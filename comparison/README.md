@@ -352,3 +352,26 @@ The completed second campaign has 100 distinct worker reviews and fresh referenc
 renders. Final native-candidate measurements and serial resource-enabled CPU
 trials are linked from the [integration report](../docs/research/ti2-dsp-campaign-integration.md).
 The measured full-bank equality failure remains the current result.
+
+### Original TI2 wave and HyperSaw resources (experimental)
+
+The native comparison renderer can use decoded original TI2 wave frames/bands
+and recovered fixed-period HyperSaw impulse/integrator kernels:
+
+```sh
+build/render-sequence output.wav PATCH.syx EVENTS.tsv 48000 288000 256 \
+  ARP_LIBRARY SAMPLED_WAVE_LIBRARY CLASSIC_LIBRARY \
+  --ti2-envelopes ENVELOPE_TABLES --ti2-filters FILTER_TABLES \
+  --ti2-waves private/ti2-waves.t2w \
+  --ti2-oscillators private/ti2-oscillators.tables
+```
+
+A decoded wave resource can replace the sampled-wave library (`-`) when it
+contains the requested identities. The optional HyperSaw adapter requires
+48 kHz. `benchmark` accepts the same two final flags. The full-bank comparison
+script accepts `--ti2-wave-library` and `--oscillator-library` and hashes both.
+
+These paths remain opt-in: exact component checks pass, but full EDM parity
+fails and the current full-bank median spectral error regresses. Classic
+oscillator matching, HyperSaw sync/sub/transitions, voice control/gain and
+phase remain unfinished. See [evidence and extraction instructions](../docs/research/ti2-native-oscillators.md).

@@ -25,3 +25,5 @@ disassemble
 # Locally prepared sample libraries; source samples are personal-use only.
 *.vwt
 *.vcw
+
+*.t2w

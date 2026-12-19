@@ -25,16 +25,18 @@ std::size_t integer(const char* text, std::size_t low, std::size_t high) {
 }
 int main(int argc, char** argv) {
     try {
-        std::string envelopePath,filterPath;
+        std::string envelopePath,filterPath,wavePath,oscillatorPath;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
             if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
+            else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
+            else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
             else if(flag=="--ti2-filters" && filterPath.empty())filterPath=argv[argc-1];
             else break;
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -119,6 +121,20 @@ int main(int argc, char** argv) {
                 std::cerr<<"Native TI2 analog ladder kernel enabled; full gain/routing matching remains unverified.\n";
             std::cerr<<(patch.ti2ClassicFilters?"Native TI2 classic filter kernels enabled; gain/routing and modulation remain under validation.\n":
                 "Classic filter routing/saturation combination is unrecovered; earlier native approximation retained where required.\n");
+        }
+        if(!wavePath.empty()) {
+            if(!cli::distinct(wavePath,argv[1]))throw std::runtime_error("Output must differ from wave resource");
+            std::ifstream resource(wavePath);virion::ti2::WaveLibrary tables;std::string error;
+            if(!virion::ti2::loadWaveLibrary(resource,tables,&error)||!engine.setTI2Waves(tables))
+                throw std::runtime_error("TI2 wave resource: "+error);
+            std::cerr<<"Native TI2 wave lookup enabled; pitch, modulation and full voice parity remain under validation.\n";
+        }
+        if(!oscillatorPath.empty()) {
+            if(!cli::distinct(oscillatorPath,argv[1]))throw std::runtime_error("Output must differ from oscillator resource");
+            std::ifstream resource(oscillatorPath);virion::ti2::OscillatorTables tables;std::string error;
+            if(!virion::ti2::loadOscillatorTables(resource,tables,&error)||!engine.setTI2OscillatorTables(tables))
+                throw std::runtime_error("TI2 oscillator resource: "+error+" (requires 48 kHz)");
+            std::cerr<<"Native TI2 HyperSaw fixed-period kernels enabled; sync, note-on phase and transitions remain under validation.\n";
         }
         if (!engine.setPatch(patch)) throw std::runtime_error("Required arp/wavetable/analog-filter data is missing or invalid");
         engine.setTempo(tempo);

@@ -2,6 +2,8 @@
 #include "effects.hpp"
 #include "arpeggiator.hpp"
 #include "wavetable.hpp"
+#include "ti2_waves.hpp"
+#include "ti2_oscillators.hpp"
 #include <stdexcept>
 
 namespace virion {
@@ -21,6 +23,7 @@ public:
     // Allocates effect storage. The host must stop rendering before calling.
     void prepare(double sampleRate) {
         const double requested=bounded(sampleRate,8000.0,192000.0,48000.0);
+        if(ti2OscillatorsLoaded_ && requested!=48000)throw std::invalid_argument("TI2 oscillator adapter requires 48000 Hz");
         if((ti2TablesLoaded_ || ti2FiltersLoaded_) && requested!=48000 && requested!=44100)
             throw std::invalid_argument("TI2 envelopes require 44100 or 48000 Hz");
         sampleRate_ = requested;
@@ -64,12 +67,21 @@ public:
         for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};}
         return true;
     }
+    // Setup only. Copy the resource so host lifetime cannot affect rendering.
+    bool setTI2OscillatorTables(const ti2::OscillatorTables& tables) {
+        if(activeVoices()||sampleRate_!=48000||!tables.valid())return false;
+        ti2Oscillators_=tables;ti2OscillatorsLoaded_=true;return true;
+    }
+    bool setTI2Waves(const ti2::WaveLibrary& library) {
+        if(activeVoices() || !library.valid() || !waveResourcesReady(patch_,wavetables_,classicWaves_,&library))return false;
+        ti2Waves_=library;ti2WavesLoaded_=true;return true;
+    }
     bool setWavetables(const WavetableLibrary* library) {
-        if (!waveResourcesReady(patch_, library, classicWaves_)) return false;
+        if (!waveResourcesReady(patch_, library, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr)) return false;
         wavetables_ = library; return true;
     }
     bool setClassicWaveforms(const ClassicWaveLibrary* library) {
-        if (!waveResourcesReady(patch_, wavetables_, library)) return false;
+        if (!waveResourcesReady(patch_, wavetables_, library,ti2WavesLoaded_?&ti2Waves_:nullptr)) return false;
         classicWaves_ = library; return true;
     }
     bool setArpPatterns(const ArpPatternLibrary* patterns) {
@@ -82,7 +94,7 @@ public:
         for (auto identity : patch.wavetableIds) if (identity > 99) return false;
         for (auto identity : patch.classicWaveIds) if (identity > 63) return false;
         patch = sanitized(patch, sampleRate_);
-        if (!waveResourcesReady(patch, wavetables_, classicWaves_)) return false;
+        if (!waveResourcesReady(patch, wavetables_, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr)) return false;
         if (!arpeggiator_.configure(patch.arpeggiator, arpPatterns_)) return false;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool modesChanged = patch.filter1Mode != patch_.filter1Mode ||
@@ -221,12 +233,12 @@ public:
                     for (std::size_t index = 0; index < count; ++index) {
                         auto& lane = voice.lanes[index];
                         const double masterPhase = lane.osc1.phase();
-                        const double a = oscillatorSample(lane.osc1, patch_.oscillator1, lane.dt1, width, 0, c, &mod);
+                        const double a = oscillatorSample(lane.osc1, lane.hyper[0], patch_.oscillator1, lane.dt1, width, 0, c, &mod);
                         double carrierStep = lane.dt2;
                         if (patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + c[fmDepth] * a;
                         else if (patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(c[fmDepth] * a / 12.0);
                         const double carrierPhase = lane.osc2.phase();
-                        double b = oscillatorSample(lane.osc2, patch_.oscillator2, carrierStep, width2, 1, c, &mod) + lane.syncCorrection;
+                        double b = oscillatorSample(lane.osc2, lane.hyper[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod) + lane.syncCorrection;
                         lane.syncCorrection = 0.0;
                         if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
                             const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
@@ -243,7 +255,7 @@ public:
                         const auto subWave = patch_.subWaveform == SubWaveform::square ? Waveform::pulse :
                             patch_.subWaveform == SubWaveform::triangle ? Waveform::triangle : Waveform::sine;
                         const double sub = lane.sub.process(subWave, lane.dtSub, 0.5);
-                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, patch_.oscillator3, lane.dt3, width, 2, c, &mod) : 0.0;
+                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod) : 0.0;
                         const double input = (c[mainLevel] * (a + mix * (b - a)) + c[subLevel] * sub + c[noiseLevel] * lane.noise.next() +
                             c[osc3Level] * third + c[ringLevel] * a * b) /
                             std::max(1.0, c[mainLevel] + c[subLevel] + c[noiseLevel] + c[osc3Level] + c[ringLevel]);
@@ -293,6 +305,7 @@ private:
         gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, bend, wheel, pressure, controlCount };
     struct Lane {
         Oscillator osc1, osc2, osc3, sub;
+        std::array<ti2::HyperSawVoice,3> hyper;
         Filter filter1, filter2;
         Noise noise;
         double dt1 = 0.0, dt2 = 0.0, dt3 = 0.0, dtSub = 0.0;
@@ -313,10 +326,10 @@ private:
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
         std::array<double, 3> wavetable{}, classic{};
     };
-    static bool waveResourcesReady(const Patch& patch, const WavetableLibrary* library, const ClassicWaveLibrary* classic) {
+    static bool waveResourcesReady(const Patch& patch, const WavetableLibrary* library, const ClassicWaveLibrary* classic,const ti2::WaveLibrary* original=nullptr) {
         const std::array<Waveform, 3> waves{{patch.oscillator1, patch.oscillator2, patch.oscillator3}};
         for (std::size_t i = 0; i < waves.size(); ++i) {
-            if (waves[i] == Waveform::wavetable && (!library || !library->tables[patch.wavetableIds[i]].ready())) return false;
+            if (waves[i] == Waveform::wavetable && !(original && original->has(patch.wavetableIds[i])) && (!library || !library->tables[patch.wavetableIds[i]].ready())) return false;
             if (waves[i] == Waveform::classic && patch.classicWaveIds[i] >= 2 &&
                 (!classic || !classic->tables[patch.classicWaveIds[i]].ready())) return false;
         }
@@ -324,6 +337,17 @@ private:
     }
     double oscillatorAt(Waveform wave, double phase, double increment, double width, std::size_t index,
                         const std::array<double, controlCount>& controls, const Modulation* mod = nullptr) const {
+        if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
+            const auto& table=ti2Waves_.waves[patch_.wavetableIds[index]];
+            const auto step=int32_t(std::llround(std::abs(bounded(increment,-0.45,0.45,0.0))*16777216.0));
+            const double position=std::clamp(controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),0.0,1.0);
+            const auto c=ti2::waveControls(table,step,int32_t(std::llround(position*8388604.0)),
+                ti2::waveIndexSharpness(ti2Waves_,patch_.wavetableSharpness[index]));
+            phase-=std::floor(phase);
+            const auto bits=uint32_t(phase*16777216.0);
+            const auto signedPhase=bits&0x800000u?int32_t(bits)-0x1000000:int32_t(bits);
+            return ti2::waveSample(table,signedPhase,c)/8388608.0;
+        }
         if (wave == Waveform::wavetable)
             return wavetables_->tables[patch_.wavetableIds[index]].sample(phase, increment,
                 controls[tablePosition1 + index] + (mod ? mod->wavetable[index] : 0.0), patch_.wavetableInterpolation[index]);
@@ -341,9 +365,17 @@ private:
         }
         return Oscillator::raw(wave, phase, width);
     }
-    double oscillatorSample(Oscillator& oscillator, Waveform wave, double increment, double width, std::size_t index,
+    double oscillatorSample(Oscillator& oscillator, ti2::HyperSawVoice& hyper, Waveform wave, double increment, double width, std::size_t index,
                             const std::array<double, controlCount>& controls, const Modulation* mod = nullptr) const {
+        if(ti2OscillatorsLoaded_ && patch_.ti2HyperSaw[index] && wave==Waveform::saw) {
+            oscillator.advance(increment);
+            return hyper.process(ti2Oscillators_,increment,patch_.hyperDensity[index],patch_.hyperSpread[index]);
+        }
         if (wave != Waveform::wavetable && wave != Waveform::classic) return oscillator.process(wave, increment, width);
+        if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
+            oscillator.advance24(increment);
+            return oscillatorAt(wave,oscillator.phase(),increment,width,index,controls,mod);
+        }
         const double sample = oscillatorAt(wave, oscillator.phase(), increment, width, index, controls, mod);
         oscillator.advance(increment); return sample;
     }
@@ -477,6 +509,10 @@ private:
     Effects effects_;
     Arpeggiator arpeggiator_;
     const ArpPatternLibrary* arpPatterns_ = nullptr;
+    ti2::OscillatorTables ti2Oscillators_;
+    bool ti2OscillatorsLoaded_=false;
+    ti2::WaveLibrary ti2Waves_;
+    bool ti2WavesLoaded_=false;
     const WavetableLibrary* wavetables_ = nullptr;
     const ClassicWaveLibrary* classicWaves_ = nullptr;
     std::array<ModSlot, 32> modulationRoutes_{};

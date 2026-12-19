@@ -35,6 +35,9 @@ struct Patch {
     std::array<double, 3> classicShapes{};
     std::array<double, 3> wavetablePositions{};
     std::array<bool, 3> wavetableInterpolation{{true, true, true}};
+    std::array<bool,3> ti2HyperSaw{};
+    std::array<std::uint8_t,3> hyperDensity{},hyperSpread{};
+    std::array<std::uint8_t, 3> wavetableSharpness{}; // Original continuous TI index control.
     double oscillator3Level = 0.0, oscillator3Semitones = 0.0, oscillator3DetuneCents = 0.0;
     double ringModLevel = 0.0, oscillator12Level = 1.0;
     FmMode fmMode = FmMode::off;
@@ -94,6 +97,9 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
 inline Patch sanitized(Patch patch, double sampleRate) {
     for (auto& identity : patch.classicWaveIds) identity = std::min<std::uint8_t>(identity, 63);
     for (auto& shape : patch.classicShapes) shape = bounded(shape, 0, 1, 0);
+    for(auto& raw:patch.hyperDensity)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.hyperSpread)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.wavetableSharpness)raw=std::min(raw,std::uint8_t{127});
     for (auto& identity : patch.wavetableIds) identity = std::min<std::uint8_t>(identity, 99);
     for (auto& position : patch.wavetablePositions) position = bounded(position, 0, 1, 0);
     patch.oscillatorMix = bounded(patch.oscillatorMix, 0.0, 1.0, 0.5);

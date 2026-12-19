@@ -38,9 +38,16 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         if (mode == 2) {
             patch.wavetableIds[index] = static_cast<std::uint8_t>(std::min(wave,99u));
             patch.wavetablePositions[index] = normal(shape);
-            patch.wavetableInterpolation[index] = get(index == 0 ? 300 : 320) != 0;
-            warn("Sampled wavetable playback requires local wave resources; TI index/interpolation transfer functions remain uncalibrated.");
+            patch.wavetableSharpness[index] = static_cast<std::uint8_t>(get(index == 0 ? 300 : 320));
+            patch.wavetableInterpolation[index] = patch.wavetableSharpness[index] < 127;
+            warn("Wavetable playback requires local wave resources; native TI2 lookup kernels require the decoded TI2 resource.");
             return Waveform::wavetable;
+        }
+        if(mode==1) {
+            patch.ti2HyperSaw[index]=true;patch.hyperDensity[index]=static_cast<std::uint8_t>(shape);
+            patch.hyperSpread[index]=static_cast<std::uint8_t>(get(index==0?18:23));
+            warn("HyperSaw requires native TI2 oscillator resources; without them the earlier saw approximation remains. Sync, sub and transitions remain unverified.");
+            return Waveform::saw;
         }
         if (mode != 0) {
             warn("Unsupported oscillator mode " + std::to_string(mode) + " (HyperSaw/Wave PWM/grain/formant); using saw fallback.");
@@ -82,6 +89,9 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
             patch.classicWaveIds[2] = patch.classicWaveIds[1];patch.classicShapes[2] = patch.classicShapes[1];
             patch.wavetableIds[2] = patch.wavetableIds[1];patch.wavetablePositions[2] = patch.wavetablePositions[1];
             patch.wavetableInterpolation[2] = patch.wavetableInterpolation[1];
+            patch.wavetableSharpness[2] = patch.wavetableSharpness[1];
+            patch.ti2HyperSaw[2] = patch.ti2HyperSaw[1];
+            patch.hyperDensity[2] = patch.hyperDensity[1];patch.hyperSpread[2] = patch.hyperSpread[1];
             warn("Oscillator 3 Slave copies oscillator 2's waveform; TI slave tuning/phase coupling remains uncalibrated.");
             break;
         case 2: patch.oscillator3 = Waveform::saw;break;

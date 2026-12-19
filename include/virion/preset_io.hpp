@@ -27,6 +27,10 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
             const auto key = "wavetable" + std::to_string(i);
             visit(key + ".id", patch.wavetableIds[i]); visit(key + ".position", patch.wavetablePositions[i]);
             visit(key + ".interpolate", patch.wavetableInterpolation[i]);
+            visit(key + ".sharpness", patch.wavetableSharpness[i]);
+            visit("hyper"+std::to_string(i)+".enabled",patch.ti2HyperSaw[i]);
+            visit("hyper"+std::to_string(i)+".density",patch.hyperDensity[i]);
+            visit("hyper"+std::to_string(i)+".spread",patch.hyperSpread[i]);
             const auto classic = "classic" + std::to_string(i);
             visit(classic + ".id", patch.classicWaveIds[i]); visit(classic + ".shape", patch.classicShapes[i]);
         }
@@ -177,6 +181,10 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
        std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2Amplitude",0)==0;}))expected-=6;
     if(advanced && !seen.count("ti2FilterEnvelope") &&
        std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2FilterEnvelope",0)==0;}))expected-=6;
+    if(advanced)for(std::size_t i=0;i<3;++i)if(!seen.count("wavetable"+std::to_string(i)+".sharpness")) {
+        --expected;candidate.wavetableSharpness[i]=candidate.wavetableInterpolation[i]?0:127;
+    }
+    if(advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("hyper",0)==0;}))expected-=9;
     if (seen.size() != expected) return fail("Incomplete preset");
     destination = sanitized(candidate, 192000.0);
     if (error) error->clear();

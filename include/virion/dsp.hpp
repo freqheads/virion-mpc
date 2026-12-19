@@ -85,6 +85,14 @@ public:
         if (phase_ >= 1.0) phase_ -= 1.0;
         if (phase_ < 0.0) phase_ += 1.0;
     }
+    // Quantized phase adapter for recovered TI2 table sampling. Pitch/control
+    // conversion upstream remains the portable engine's adapter.
+    void advance24(double increment) {
+        constexpr double unit=16777216.0;
+        const auto phase=static_cast<uint32_t>(phase_*unit);
+        const auto step=static_cast<int32_t>(std::llround(bounded(increment,-0.45,0.45,0.0)*unit));
+        phase_=double((phase+static_cast<uint32_t>(step))&0xffffffu)/unit;
+    }
     double process(Waveform waveform, double increment, double pulseWidth) {
         // Two-sample polynomial discontinuity correction, not a perfect bandlimit.
         const double step = bounded(increment, -0.45, 0.45, 0.0);

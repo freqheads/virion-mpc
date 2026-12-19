@@ -39,7 +39,7 @@ int main() {
     check(imported.patch.oscillator1==Waveform::wavetable && imported.patch.oscillator2==Waveform::wavetable,"both TI wavetable modes mapped");
     check(imported.patch.wavetableIds[0]==99 && imported.patch.wavetableIds[1]==58 && imported.patch.wavetablePositions[0]==100.0/127,
         "independent table identity and position preserved");
-    check(imported.patch.wavetableInterpolation[0] && !imported.patch.wavetableInterpolation[1],"independent interpolation choices mapped");
+    check(!imported.patch.wavetableInterpolation[0] && imported.patch.wavetableInterpolation[1],"TI sharpness endpoints map to stepped and linear playback");
     raw=source();raw.parameters[17]=20;raw.parameters[19]=63;
     imported=importVirusSingle(raw);
     check(imported.patch.oscillator1==Waveform::classic && imported.patch.classicWaveIds[0]==63 &&

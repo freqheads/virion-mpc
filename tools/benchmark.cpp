@@ -12,16 +12,18 @@
 
 int main(int argc, char** argv) {
     try {
-        std::string envelopePath,filterPath;
+        std::string envelopePath,filterPath,wavePath,oscillatorPath;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
             if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
+            else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
+            else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
             else if(flag=="--ti2-filters" && filterPath.empty())filterPath=argv[argc-1];
             else break;
             argc-=2;
         }
         if (argc < 7 || argc > 11) throw std::runtime_error(
-            "Usage: benchmark factory-name|preset|bank rate block voices seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource]");
+            "Usage: benchmark factory-name|preset|bank rate block voices seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource]");
         const auto number = [](const char* value, int low, int high) {
             const std::string text(value);
             if (text.empty() || text.find_first_not_of("0123456789") != std::string::npos)
@@ -72,9 +74,21 @@ int main(int argc, char** argv) {
             if(!virion::ti2::loadFilterTables(resource,filterTables,&error))
                 throw std::runtime_error("TI2 filter resource: "+error);
         }
+        virion::ti2::OscillatorTables oscillatorTables;
+        if(!oscillatorPath.empty()) {
+            std::ifstream resource(oscillatorPath);std::string error;
+            if(!virion::ti2::loadOscillatorTables(resource,oscillatorTables,&error))throw std::runtime_error(error);
+        }
+        virion::ti2::WaveLibrary originalWaves;
+        if(!wavePath.empty()) {
+            std::ifstream resource(wavePath);std::string error;
+            if(!virion::ti2::loadWaveLibrary(resource,originalWaves,&error))throw std::runtime_error(error);
+        }
         std::vector<float> left(static_cast<std::size_t>(block)), right(static_cast<std::size_t>(block));
         std::cout << "{\"engine\":\"virion\",\"rate\":" << rate << ",\"block\":" << block
                   << ",\"unison_lanes_per_note\":" << static_cast<int>(patch.unison) << ",\"voices\":" << voices << ",\"audio_seconds\":" << seconds
+                  << ",\"ti2_oscillator_resource\":" << (!oscillatorPath.empty()?"true":"false")
+                  << ",\"ti2_wave_resource\":" << (!wavePath.empty()?"true":"false")
                   << ",\"ti2_envelope_resource\":" << (!envelopePath.empty()?"true":"false")
                   << ",\"ti2_filter_resource_version\":" << (filterPath.empty()?0:filterTables.hasParallelMix?3:filterTables.hasAnalog?2:1)
                   << ",\"trials\":[";
@@ -83,6 +97,8 @@ int main(int argc, char** argv) {
             if (haveArp) engine.setArpPatterns(&arpPatterns);
             if (haveWaves) engine.setWavetables(&wavetables);
             if (haveClassic) engine.setClassicWaveforms(&classicWaves);
+            if(!oscillatorPath.empty() && !engine.setTI2OscillatorTables(oscillatorTables))throw std::runtime_error("Incompatible TI2 oscillator resource/rate");
+            if(!wavePath.empty() && !engine.setTI2Waves(originalWaves))throw std::runtime_error("Incompatible TI2 wave resource");
             if(!envelopePath.empty() && !engine.setTI2EnvelopeTables(envelopeTables))
                 throw std::runtime_error("TI2 envelope resource/rate is incompatible");
             if(!filterPath.empty() && !engine.setTI2FilterTables(filterTables))
