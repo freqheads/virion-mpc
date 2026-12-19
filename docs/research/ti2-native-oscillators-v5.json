@@ -1,0 +1,502 @@
+{
+  "format": 1,
+  "status": "experimental_native_Wave_PWM_full_oscillator_and_patch_parity_unfinished",
+  "complete_sound_equivalence": false,
+  "firmware_provenance": {
+    "source_archive": "Access-Virus-Ti.zip",
+    "archive_sha256": "e4cd2aef6fe5f0f6d61dfcf5de6bbd7dc50f438151f063c5f8a6c2445e3c9a16",
+    "member": "Access Virus TI.bin",
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+    "bytes": 8569757,
+    "reference_model": "TI2",
+    "exact_match_to_downloads": true
+  },
+  "reference_manifest_sha256": "0959deab1e569df57865831d0a65eaa7ea46863134adf4d63c85580770861359",
+  "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+  "reference_calibration": {
+    "format": 1,
+    "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+    "probe_patch_sha256": "37a2311218e2f1a9ac648eb1caca37299a4b484458e0233730166d19acf6d6e4",
+    "checks": [
+      {
+        "rate": 44100,
+        "expected_hz": 440,
+        "measured_hz": 440.075043268984,
+        "error_cents": 0.2952417835885281,
+        "tolerance_cents": 1,
+        "passed": true
+      },
+      {
+        "rate": 48000,
+        "expected_hz": 440,
+        "measured_hz": 440.07407753188266,
+        "error_cents": 0.29144261612288896,
+        "tolerance_cents": 1,
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "events_sha256": "aedfb1ecef70010785f999007c313df22a7a75215ed94844bce1ba6e670f0a06",
+  "rate": 48000,
+  "frames": 288000,
+  "block": 256,
+  "normalization": "none",
+  "candidate_offset_frames": 0,
+  "manifest_sha256": {
+    "previous": "a0fee143513365a8e70abfc18615e269cb8cf69abea5b4d77cd763cd6c579a30",
+    "candidate": "be685625b489bfcf9114d8c3f31665a4e604dec064bb56ebec238b35d10bbe60"
+  },
+  "native_binary_sha256": {
+    "previous": "99056e75817b5700139e87aa11c8139c24d172441bc2c839a7d0de0fd4f2b0c0",
+    "candidate": "c3bf9929125f9f768081cf82f1f636b643e722713749946ec2d17e5d2b1e8848"
+  },
+  "resource_sha256": {
+    "arp": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "envelope": "88c17a23bcf768caf81d794bc9db5031a1d01c9058af38bedff0fa2e1b4f44fa",
+    "filter": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "ti2_waves": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "oscillator": "fc6ba476fcd653d3c05babe2b356c6d00bf02c98de8ad82cebe746452f8aaaf5"
+  },
+  "strict_parity_summary": {
+    "fixture_pcm_identical": 0,
+    "different": 220,
+    "inconclusive_silence_or_clipping": 36,
+    "render_failed": 0,
+    "patches": 256
+  },
+  "strict_parity_audit_sha256": "a0db8a242227eae5262650e8b7571d48ff1506c66e47d3d5e178cabce0a5f72a",
+  "cpu_report_sha256": "ed7f31a5b4a0e7119bc7d875bbdf6d2aab62aa4ba0b4df318e03bf207a9e2338",
+  "verification_binary_sha256": {
+    "pwm": "45c85a5f0184b26076ff644e725c4e284d7d1d894f59055b4d6b8658d076dc99",
+    "trace": "2cf0b9f72bcce5c5cf503b34df541c9f52c974772acd0c95c736bc028a476166"
+  },
+  "component_checks": {
+    "exact_randomized_phase_shift_samples": 5504736,
+    "phase_shift_persistent_transitions": 32768,
+    "detune_pitch_offsets": 32768,
+    "detune_drift_and_RNG_transitions": 32768,
+    "width_working_controls": 32768,
+    "internal_detune_lookup_controls": 128,
+    "two_stage_mixer_samples": 262144,
+    "tested_vector_sizes": [
+      16,
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "unique_random_seed_campaigns": 1,
+    "live_phase_shift_samples": 768,
+    "live_mixer_samples": 768,
+    "live_drift_width_shift_nodes": 36,
+    "live_vector_sizes": [
+      64
+    ],
+    "asan_ubsan_additional_original_Wave_PWM_cases": 45
+  },
+  "live_evidence": {
+    "cases": [
+      {
+        "width": 0,
+        "detune": 0,
+        "note": 69,
+        "exact_phase_samples": 128,
+        "exact_output_samples": 128,
+        "exact_nodes": 6,
+        "capture_sha256": {
+          ".syx": "e9219303405593f9069185c9f7e2a0da78abd875ac9746ae4a8a139ca38820f2",
+          "-pwm.tsv": "2fdd21a65ca7bf8c92da13bd20e68be06d84b6411bb33be096cc61f2e296ce8b",
+          "-pwm-output.tsv": "a307807cd8cebe8590b032bbb743e480b08211fcbd17286e83dac115ad37d7a8",
+          "-wavetable.tsv": "e61b6b9fbc182e29b32ef83179d5ccd7c82216d09a248aa289e98ab3b73b836e",
+          "-phase.tsv": "0eaecd49bdc2adc4804de7fe4fe879733d53bc6c1bebb5d3755c04a0a2d9a7c2"
+        }
+      },
+      {
+        "width": 32,
+        "detune": 0,
+        "note": 69,
+        "exact_phase_samples": 128,
+        "exact_output_samples": 128,
+        "exact_nodes": 6,
+        "capture_sha256": {
+          ".syx": "1d5917a5ffa474fe79adee358403fff34e5e41555b920003d7b9af5d4e9a7151",
+          "-pwm.tsv": "ae9d98a3f87aaa7ea4d874c3a0fa703597fc1696411cb74d55551d0fb88f8d12",
+          "-pwm-output.tsv": "bad44549e51d7f8877c954c47f5baca009e3cab9974013cdd2fa0017b3223244",
+          "-wavetable.tsv": "64facc54e9fb065a23ad690afc62e1237353f0321f69d474af97af8d27822906",
+          "-phase.tsv": "0eaecd49bdc2adc4804de7fe4fe879733d53bc6c1bebb5d3755c04a0a2d9a7c2"
+        }
+      },
+      {
+        "width": 64,
+        "detune": 64,
+        "note": 69,
+        "exact_phase_samples": 128,
+        "exact_output_samples": 128,
+        "exact_nodes": 6,
+        "capture_sha256": {
+          ".syx": "ea87faec058e94fb299333ed7ed6fc29593222e0507aa1242324fa9e2c9f02e3",
+          "-pwm.tsv": "4748c9304ba9b201f804460556a97b90cca66da486b41f3d3296fb2139feadae",
+          "-pwm-output.tsv": "756b28cd728db6580aca4c156c580408508383a4f87599d185c93b8e96efbe20",
+          "-wavetable.tsv": "3e489195a3671fa7a1c3b70602d5a11af6c543f78303f2c866655f1c0b1a6185",
+          "-phase.tsv": "ff211da94096a86daa38e9e41d06e1e18e525b98476c7a1eef44caddd6c6548d"
+        }
+      },
+      {
+        "width": 127,
+        "detune": 127,
+        "note": 69,
+        "exact_phase_samples": 128,
+        "exact_output_samples": 128,
+        "exact_nodes": 6,
+        "capture_sha256": {
+          ".syx": "193f6cf777fef9004bb5dec03b1b25437741e82c746e78543d15bca8d55dc78f",
+          "-pwm.tsv": "56334710cb7f609cb687557f9dedc17e91486cd810f45dc7c17b736d1a17a428",
+          "-pwm-output.tsv": "22d181c50395dfd34013d7a768733b77fb531e487263cd406b9dd55c8b7dec19",
+          "-wavetable.tsv": "62d10df6123e2f61ea4b60f98ba8d05f2c7fa901542f16a2321f374388ada52f",
+          "-phase.tsv": "dbc0957d524757f1efa8493cd2dac6969988032a842abfa27463bf90b50b66ad"
+        }
+      },
+      {
+        "width": 32,
+        "detune": 64,
+        "note": 36,
+        "exact_phase_samples": 128,
+        "exact_output_samples": 128,
+        "exact_nodes": 6,
+        "capture_sha256": {
+          ".syx": "77ab89eadb6eea9b78867f2e6fe78b3c79fcf70f32d59ff27bbe22a65b3ec3ff",
+          "-pwm.tsv": "30ee669b9c9e37d1743dd354dfe5ecb34bf26ccb5f820cd5f96b226a589a0910",
+          "-pwm-output.tsv": "46b6f660e4f9e87a20a45266377557f2878fa07d9ba778550ca39a6c8d6e400d",
+          "-wavetable.tsv": "174e450e05d9cf3945a5ae42eb3564b8dc87767f19d9e6e79b578761cd1e1463",
+          "-phase.tsv": "c564b61b2ad85e76d2f4bd31f1a752fa4ca79bbf37409be0099d33d5a6f93e2d"
+        }
+      },
+      {
+        "width": 96,
+        "detune": 127,
+        "note": 96,
+        "exact_phase_samples": 128,
+        "exact_output_samples": 128,
+        "exact_nodes": 6,
+        "capture_sha256": {
+          ".syx": "6edcdbdda95df71dd6518fce6515ed17c8d2dce6ee935c7dcf8ce03f17a03053",
+          "-pwm.tsv": "02209c630d7dc6d53e114ce686278d7182983592a1583d6fec8f2e1b3f429f2f",
+          "-pwm-output.tsv": "f0aad9ce7a002fdb266de587c750ca002a7ee71a3d4a31f4d2303a1e50c31d42",
+          "-wavetable.tsv": "be9adcca31110916cec7ea785cc751231deae6691a743694eddd202657a3804d",
+          "-phase.tsv": "99d10d26ef46012e0afb7afb8c2659e794f54e57f08dd97ee4e0d02e904df867"
+        }
+      }
+    ],
+    "unique_random_seed_runs": 1,
+    "live_samples": 768,
+    "live_output_samples": 768,
+    "live_nodes": 36
+  },
+  "source_sha256": {
+    "include/virion/ti2_wavetable_pwm.hpp": "148a328c97b3859b07f81954c8a5dd6a197bc10a4f3d1c5ef4a052d36863e8f7",
+    "include/virion/engine.hpp": "9c190c14569e7d976816e35c633b36dd29f4981a34d5c118a3da91f9ca594a4f",
+    "include/virion/virus_import.hpp": "8a65cd46645bf48e2a920080a6cc93d8acb67d64ff6203d755c286f2a313ca98",
+    "include/virion/patch.hpp": "c98a6ce828ed0d34f3bde3c6bb0fcc140d0fe4859e944a7ce4613e8b58bdf936",
+    "include/virion/preset_io.hpp": "40f10f5c886e6057e578222af79aa033aa3b569df5e44169df710e060218cfdc",
+    "comparison/reference/wavetable_pwm_check.cpp": "baa13e7b97e0bc607c6e617ba6803ec98c78dc197db3f467382ae8618f043065",
+    "comparison/reference/oscillator_trace.cpp": "685e43446a74ae7a5df0018291ed2809e23ce9351fe1c3625c24a999ba9c02d0"
+  },
+  "limitations": [
+    "No complete EDM patch fixture is PCM-identical; aggregate spectral error regresses from v4",
+    "The five Wave PWM patches use seven mode-3 oscillators; two spectral errors improve and three regress",
+    "Classic coupled saw/pulse generators and grain/formant modes 4-7 still use portable adapters or saw fallbacks",
+    "Wave PWM width envelope/LFO/velocity modulation, source mixing, global RNG/call ordering, oscillator-3 coupling and full voice/effect timing remain unproved",
+    "Native oscillator resource adapter currently requires 48 kHz",
+    "Interpreter initialization diagnostics remain; working-word component and captured-node checks do not prove hardware or complete oscillator equivalence",
+    "The CPU measurements compare unequal-sound workloads, not matched-sound performance"
+  ],
+  "affected_patches": [
+    {
+      "id": "bank01-patch072",
+      "name": "Rollin' BC",
+      "source_sysex_sha256": "2be79ac4deeef9f57a24c1eec22e89bcd187ce55575b1be48163c9ffcd6d80a4",
+      "oscillator_modes": [
+        3,
+        1
+      ],
+      "width_raw": [
+        29,
+        0
+      ],
+      "internal_detune_raw": [
+        0,
+        0
+      ],
+      "audit_status": "different",
+      "previous": {
+        "wav_sha256": "59e5ca2e523fa74c1555be225a4d7a2c3c44cf9b871ef679b6881672c5e25829",
+        "spectral_magnitude_rmse_db": 19.305132817045333,
+        "envelope_rmse": 0.31765826264418523,
+        "level_delta_db": 10.752865000821796,
+        "audio_stats": {
+          "rms_dbfs": -7.209911536336527,
+          "peak_dbfs": -3.934676096862486e-05,
+          "dc_per_channel": [
+            0.021687720389829742,
+            0.021687720389829742
+          ],
+          "clipped_samples": 140,
+          "silent": false
+        }
+      },
+      "candidate": {
+        "wav_sha256": "e8505bd3d9e14494c002d48eb3a984e624f9639cde25f8f8eb8333495be8750c",
+        "spectral_magnitude_rmse_db": 12.351400329935739,
+        "envelope_rmse": 0.061397466026612876,
+        "level_delta_db": 2.3843921219343542,
+        "audio_stats": {
+          "rms_dbfs": -15.578384415223969,
+          "peak_dbfs": -2.1833498751040934,
+          "dc_per_channel": [
+            -0.001785080976370308,
+            -0.001785080976370308
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        }
+      }
+    },
+    {
+      "id": "bank01-patch073",
+      "name": "FibocadeBC",
+      "source_sysex_sha256": "e62d5ee1d54cbee762cf8cf92b355946db6708fd3f91246eed4d848eb5dbdc45",
+      "oscillator_modes": [
+        3,
+        3
+      ],
+      "width_raw": [
+        127,
+        26
+      ],
+      "internal_detune_raw": [
+        0,
+        45
+      ],
+      "audit_status": "different",
+      "previous": {
+        "wav_sha256": "c09095ba9df32b9f1312b3f54559ea237ac5987e1d631f3e764f3f432e9809bd",
+        "spectral_magnitude_rmse_db": 21.483090490267312,
+        "envelope_rmse": 0.07355635645545587,
+        "level_delta_db": 10.32438004414054,
+        "audio_stats": {
+          "rms_dbfs": -19.717919848065854,
+          "peak_dbfs": -1.2611203066995276,
+          "dc_per_channel": [
+            -4.927898570895195e-05,
+            -4.927898570895195e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        }
+      },
+      "candidate": {
+        "wav_sha256": "8062dea4878572f4f82a25f803e686e6f67511a3a9121f1ac10006ed7b0d5db7",
+        "spectral_magnitude_rmse_db": 19.475041018711508,
+        "envelope_rmse": 0.025598832589451705,
+        "level_delta_db": -14.091869559415933,
+        "audio_stats": {
+          "rms_dbfs": -44.13416945162233,
+          "peak_dbfs": -24.35936252611194,
+          "dc_per_channel": [
+            8.939583268430498e-07,
+            8.939583268430498e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        }
+      }
+    },
+    {
+      "id": "bank02-patch043",
+      "name": "Heligo",
+      "source_sysex_sha256": "fa56bdb5df705d2d236b9dc5438c65d18d91101d297fed3250012d356d6aa23e",
+      "oscillator_modes": [
+        3,
+        3
+      ],
+      "width_raw": [
+        0,
+        0
+      ],
+      "internal_detune_raw": [
+        82,
+        81
+      ],
+      "audit_status": "different",
+      "previous": {
+        "wav_sha256": "216aa22f9525756af9519c6ec77c1a94a1650ecc739e17ebbd78c34df49b741a",
+        "spectral_magnitude_rmse_db": 22.326144331757078,
+        "envelope_rmse": 0.07875187029058899,
+        "level_delta_db": -10.404085877085869,
+        "audio_stats": {
+          "rms_dbfs": -30.133297120472346,
+          "peak_dbfs": -6.979325646770866,
+          "dc_per_channel": [
+            2.2744652297761706e-06,
+            2.2694774799876745e-06
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        }
+      },
+      "candidate": {
+        "wav_sha256": "abaa24fc4879667285672596eda66ec704dc6c8d5338224dd5a760e8833a41c4",
+        "spectral_magnitude_rmse_db": 40.80842755727273,
+        "envelope_rmse": 0.09963366701215896,
+        "level_delta_db": -27.71935394465957,
+        "audio_stats": {
+          "rms_dbfs": -47.44856518804605,
+          "peak_dbfs": -27.918262231399083,
+          "dc_per_channel": [
+            -1.1197725931803386e-07,
+            -1.127181781662835e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        }
+      }
+    },
+    {
+      "id": "bank02-patch052",
+      "name": "SimmFill @",
+      "source_sysex_sha256": "b87186955346df7e43169408dc8c9bd4922baa112665b8f19a8d864eabc85548",
+      "oscillator_modes": [
+        3,
+        2
+      ],
+      "width_raw": [
+        0,
+        0
+      ],
+      "internal_detune_raw": [
+        0,
+        0
+      ],
+      "audit_status": "inconclusive_silence_or_clipping",
+      "previous": {
+        "wav_sha256": "8be0ad50dee9b0a3abc5908bdb4c626945e0fde0de9350da7e2eb3ff782b1f84",
+        "spectral_magnitude_rmse_db": 100.07882870070557,
+        "envelope_rmse": 0.20094456987963177,
+        "level_delta_db": -13.186715347756984,
+        "audio_stats": {
+          "rms_dbfs": -25.443192631331165,
+          "peak_dbfs": -15.455760075884132,
+          "dc_per_channel": [
+            -0.030569054275751115,
+            -0.03056905421656039
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        }
+      },
+      "candidate": {
+        "wav_sha256": "beb273c2330f84bbba49d2274167a95ffcea5a4b039cdfd5c87f13cdaf89a8cb",
+        "spectral_magnitude_rmse_db": 103.34094603291929,
+        "envelope_rmse": 0.22160606541847344,
+        "level_delta_db": -18.95943015696289,
+        "audio_stats": {
+          "rms_dbfs": -31.21590744053707,
+          "peak_dbfs": -20.268953438072487,
+          "dc_per_channel": [
+            -0.015809033674498398,
+            -0.01580903398286965
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        }
+      }
+    },
+    {
+      "id": "bank02-patch062",
+      "name": "E-GUIT. FZ",
+      "source_sysex_sha256": "e40451db034620f22f7ad786fdccdc9e51e0befe8cbea17fb9a7ecbd1226a22a",
+      "oscillator_modes": [
+        0,
+        3
+      ],
+      "width_raw": [
+        0,
+        0
+      ],
+      "internal_detune_raw": [
+        0,
+        0
+      ],
+      "audit_status": "different",
+      "previous": {
+        "wav_sha256": "661651ee20934952c1641bd39ec0d98e6f4657fb3a18935f0e21b519698dd345",
+        "spectral_magnitude_rmse_db": 81.36114932840958,
+        "envelope_rmse": 0.08188074984920476,
+        "level_delta_db": -14.137550200305725,
+        "audio_stats": {
+          "rms_dbfs": -35.30818049426379,
+          "peak_dbfs": -8.784842824221743,
+          "dc_per_channel": [
+            0.0012935954990486304,
+            0.0012935781019429366
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        }
+      },
+      "candidate": {
+        "wav_sha256": "55596fcd3c8a5d14b58c3330b8d177050b8fab45e62af6c51d8db71c2b8b06d7",
+        "spectral_magnitude_rmse_db": 82.15153200095784,
+        "envelope_rmse": 0.08213761077860181,
+        "level_delta_db": -13.898824529824942,
+        "audio_stats": {
+          "rms_dbfs": -35.069454823783005,
+          "peak_dbfs": -8.688469399095888,
+          "dc_per_channel": [
+            0.00021281012561586167,
+            0.00021281308515204322
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        }
+      }
+    }
+  ],
+  "summary": {
+    "all": {
+      "patches": 256,
+      "previous": {
+        "spectral_magnitude_rmse_db": 23.230523322360405,
+        "envelope_rmse": 0.0682089779294775,
+        "level_delta_db": -8.295117791782161,
+        "clipped_patches": 11
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 23.339679593784467,
+        "envelope_rmse": 0.06764644868940085,
+        "level_delta_db": -8.439548072430743,
+        "clipped_patches": 10
+      }
+    },
+    "Wave_PWM": {
+      "patches": 5,
+      "previous": {
+        "spectral_magnitude_rmse_db": 22.326144331757078,
+        "envelope_rmse": 0.08188074984920476,
+        "level_delta_db": -10.404085877085869,
+        "clipped_patches": 1
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 40.80842755727273,
+        "envelope_rmse": 0.08213761077860181,
+        "level_delta_db": -14.091869559415933,
+        "clipped_patches": 0
+      }
+    }
+  },
+  "unchanged_audio_patches": 251,
+  "unchanged_audio_catalog_sha256": "620de57eac4b550616da9b5b678ab75b60d2789fbcff6bd4104787b53959514a"
+}

@@ -24,7 +24,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     const auto warn = [&](const std::string& message) { result.warnings.push_back(message); };
     warn("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
     warn("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
-    if(source.parameterCount==512&&(source.parameters[286]==2||source.parameters[291]==2)) {
+    if(source.parameterCount==512&&(source.parameters[286]==2||source.parameters[291]==2||source.parameters[286]==3||source.parameters[291]==3)) {
         patch.ti2WavePhase=true;patch.ti2WaveFmAmount=static_cast<uint8_t>(get(27));
         patch.ti2WaveFmMode=static_cast<uint8_t>(std::min(get(162),1u));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
     }
@@ -39,7 +39,13 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         const auto mode = source.parameterCount == 512 ? get(modeOffset) : 0;
         const auto shape = get(shapeOffset);
         const auto wave = get(waveOffset);
-        if (mode == 2) {
+        if (mode == 2 || mode == 3) {
+            if(mode==3) {
+                patch.ti2WavePWM[index]=true;
+                patch.ti2WavePWMWidth[index]=static_cast<std::uint8_t>(get(index==0?18:23));
+                patch.ti2WavePWMDetune[index]=static_cast<std::uint8_t>(get(index==0?299:319));
+                warn("Wave PWM uses native TI2 phase-offset/drift and wavetable kernels with original resources; modulation and voice timing remain uncalibrated. Portable resources retain an approximate two-read fallback.");
+            }
             patch.wavetableIds[index] = static_cast<std::uint8_t>(std::min(wave,99u));
             patch.wavetablePositions[index] = normal(shape);
             patch.wavetableSharpness[index] = static_cast<std::uint8_t>(get(index == 0 ? 300 : 320));
@@ -97,6 +103,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
             patch.wavetableSharpness[2] = patch.wavetableSharpness[1];
             patch.ti2HyperSaw[2] = patch.ti2HyperSaw[1];
             patch.hyperSync[2] = patch.hyperSync[1];
+            patch.ti2WavePWM[2]=patch.ti2WavePWM[1];patch.ti2WavePWMWidth[2]=patch.ti2WavePWMWidth[1];patch.ti2WavePWMDetune[2]=patch.ti2WavePWMDetune[1];
             patch.hyperDensity[2] = patch.hyperDensity[1];patch.hyperSpread[2] = patch.hyperSpread[1];
             warn("Oscillator 3 Slave copies oscillator 2's waveform; TI slave tuning/phase coupling remains uncalibrated.");
             break;

@@ -29,6 +29,9 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
             visit(key + ".id", patch.wavetableIds[i]); visit(key + ".position", patch.wavetablePositions[i]);
             visit(key + ".interpolate", patch.wavetableInterpolation[i]);
             visit(key + ".sharpness", patch.wavetableSharpness[i]);
+            visit("wavePWM"+std::to_string(i)+".enabled",patch.ti2WavePWM[i]);
+            visit("wavePWM"+std::to_string(i)+".width",patch.ti2WavePWMWidth[i]);
+            visit("wavePWM"+std::to_string(i)+".detune",patch.ti2WavePWMDetune[i]);
             visit("hyper"+std::to_string(i)+".enabled",patch.ti2HyperSaw[i]);
             visit("hyper"+std::to_string(i)+".density",patch.hyperDensity[i]);
             visit("hyper"+std::to_string(i)+".spread",patch.hyperSpread[i]);
@@ -190,6 +193,7 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     else if(advanced)for(unsigned i=0;i<3;++i)if(!seen.count("hyper"+std::to_string(i)+".sync"))--expected;
     if(advanced&&!seen.count("ti2WavePhase")&&!seen.count("ti2WaveFmAmount")&&
        !seen.count("ti2WaveFmMode")&&!seen.count("ti2OscInitPhase"))expected-=4;
+    if(advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("wavePWM",0)==0;}))expected-=9;
     if (seen.size() != expected) return fail("Incomplete preset");
     destination = sanitized(candidate, 192000.0);
     if (error) error->clear();

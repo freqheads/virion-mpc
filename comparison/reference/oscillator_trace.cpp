@@ -53,6 +53,8 @@ int main(int argc,char** argv) {
         rows<<"pc sr r[8] n[8] m[8] a b x y args[20] dereferenced_X[20] constants_Y18_to43\n";
         std::ofstream samples(prefix.string()+"-wavetable.tsv");samples<<"sr coefficients_Y34_to39 phase[64] output[64]\n";
         std::ofstream phases(prefix.string()+"-phase.tsv");phases<<"frames flag phaseControl amount increment mode phase previous rngA rngB input[64] output[64] afterPhase afterAmount afterFlag afterRngA afterRngB\n";
+        std::ofstream pwm(prefix.string()+"-pwm.tsv");pwm<<"# D drift; W width; S phase shift; all DSP words and lengths hexadecimal\n";
+        std::ofstream pwmOutput(prefix.string()+"-pwm-output.tsv");pwmOutput<<"# frames primary[frames] secondary[frames] output[frames], hexadecimal\n";
         bool assetSaved=false;bool definitionSaved=false;bool started=false;unsigned boundaries=0,nodes=0;std::atomic<bool> done{false};
         wrapper.runOnDspThread([&]{
             for(unsigned i=0;i<2000000;++i){
@@ -80,6 +82,46 @@ int main(int argc,char** argv) {
                         for(unsigned a=0;a<0x100000;++a){auto w=memory.get(dsp56k::MemArea_X,a);for(unsigned b=0;b<4;++b)dump.put(char(w>>(8*b)));}
                         assetSaved=true;break;
                     }
+                }
+                if(started&&pc==0x12c9) {
+                    const auto regs=core.readRegs();const unsigned args=regs.r[3].var;
+                    const auto get=[&](unsigned a){return memory.get(dsp56k::MemArea_X,a);};
+                    if(get(get(args))==0x800000&&get(args+4)==0x800000&&get(args+5)==0x12a4&&
+                       get(get(args+6))==0x5a827a&&get(args+9)==0x5a827a) {
+                        const auto frames=memory.get(dsp56k::MemArea_Y,0x22),offset=memory.get(dsp56k::MemArea_Y,0x27);
+                        pwmOutput<<std::hex<<frames;
+                        for(unsigned index:{2u,1u})for(unsigned j=0;j<frames;++j)pwmOutput<<' '<<get(get(args+index)+offset+j);
+                        unsigned steps=0;do{core.execInterpreter();}while(core.getPC().var!=0x12a4&&++steps<10000);
+                        if(core.getPC().var!=0x12a4)throw std::runtime_error("Unexpected PWM subtract path");
+                        const auto next=get(args+10),output=get(args+8);steps=0;
+                        do{core.execInterpreter();}while(core.getPC().var!=next&&++steps<10000);
+                        if(core.getPC().var!=next)throw std::runtime_error("Unexpected PWM mixer path");
+                        for(unsigned j=0;j<frames;++j)pwmOutput<<' '<<get(output+offset+j);
+                        pwmOutput<<'\n';continue;
+                    }
+                }
+                if(started&&(pc==0x59058||pc==0x59094||pc==0x59029)) {
+                    const auto regs=core.readRegs();const unsigned args=regs.r[3].var;
+                    const auto get=[&](unsigned a){return memory.get(dsp56k::MemArea_X,a);};
+                    const unsigned frames=memory.get(dsp56k::MemArea_Y,0x22),offset=memory.get(dsp56k::MemArea_Y,0x27);
+                    unsigned next=0,output=0;
+                    if(pc==0x59058) {
+                        next=get(args+5);output=get(args+2);
+                        pwm<<"D "<<std::hex<<frames<<' '<<get(get(args))<<' '<<get(get(args+1))<<' '<<(get(args+3)==get(0x54146))<<' '<<get(args+4)<<' '<<memory.get(dsp56k::MemArea_Y,0x4a)<<' '<<memory.get(dsp56k::MemArea_Y,0x4b);
+                    } else if(pc==0x59094) {
+                        next=get(args+3);output=get(args+2);
+                        pwm<<"W "<<std::hex<<get(get(args))<<' '<<get(get(args+1));
+                    } else {
+                        next=get(args+4);output=get(args+2);
+                        pwm<<"S "<<std::hex<<frames<<' '<<get(get(args))<<' '<<get(args+3);
+                        for(unsigned j=0;j<frames;++j)pwm<<' '<<get(get(args+1)+offset+j);
+                    }
+                    unsigned steps=0;do{core.execInterpreter();}while(core.getPC().var!=next&&++steps<10000);
+                    if(core.getPC().var!=next)throw std::runtime_error("Unexpected Wave PWM path");
+                    if(pc==0x59058)pwm<<' '<<get(output)<<' '<<get(args+4)<<' '<<memory.get(dsp56k::MemArea_Y,0x4a)<<' '<<memory.get(dsp56k::MemArea_Y,0x4b);
+                    else if(pc==0x59094)pwm<<' '<<get(output);
+                    else {for(unsigned j=0;j<frames;++j)pwm<<' '<<get(output+offset+j);pwm<<' '<<get(args+3);}
+                    pwm<<'\n';continue;
                 }
                 if(started&&pc==0x17db) {
                     const auto r=core.readRegs();const unsigned args=r.r[3].var;

@@ -56,6 +56,14 @@ int main(int argc,char** argv){
  check(!allocation_probe::allocations&&al==bl&&ar==br,"streaming phase/FM output is allocation-free and callback independent");
  p.ti2WaveFmMode=0;b.panic();check(b.setPatch(p),"frequency FM mode binds");b.prepare(48000);b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());
  check(al!=bl,"frequency and phase modulation reach distinct audible paths");
+ p.ti2WavePWM={true,true,false};p.ti2WavePWMWidth={32,96,0};p.ti2WavePWMDetune={0,100,0};
+ a.panic();b.panic();check(a.setPatch(p)&&b.setPatch(p),"Wave PWM controls bind decoded tables");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ a.render(al.data(),ar.data(),al.size());for(unsigned j=0;j<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-j);b.render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
+ allocation_probe::trackAllocations=false;check(!allocation_probe::allocations&&al==bl&&ar==br,"Wave PWM is allocation-free and callback independent");
+ p.ti2WavePWMWidth[0]=100;b.panic();check(b.setPatch(p),"Wave PWM width change binds");b.prepare(48000);b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());check(al!=bl,"Wave PWM width changes native audio");
+ const auto widthAudio=bl;p.ti2WavePWMDetune[0]=127;b.panic();check(b.setPatch(p),"Wave PWM detune change binds");b.prepare(48000);b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());check(bl!=widthAudio,"Wave PWM internal detune changes native audio");
+ p.ti2WavePWM={false,false,false};
  p.ti2WavePhase=false;
  p.wavetableIds[0]=2;a.panic();check(!a.setPatch(p),"missing original wave identity is rejected");
  auto resource=oscillators();check(resource.valid(),"synthetic oscillator resource valid");
@@ -73,8 +81,8 @@ int main(int argc,char** argv){
  h2.panic();auto oldSyncResource=oscillators();oldSyncResource.hasPitchWarp=false;
  check(!h2.setTI2OscillatorTables(oldSyncResource),"removing required CrossSync pitch data is rejected atomically");
  h1.panic();bool threw=false;try{h1.prepare(44100);}catch(const std::invalid_argument&){threw=true;}check(threw&&h1.sampleRate()==48000,"unverified oscillator rates fail atomically");
- h.wavetableSharpness={0,43,127};h.ti2WavePhase=true;h.ti2WaveFmAmount=97;h.ti2WaveFmMode=1;h.ti2OscInitPhase=64;std::ostringstream saved;check(savePreset(saved,h),"new oscillator metadata serializes");Patch loaded;std::istringstream text(saved.str());check(loadPreset(text,loaded)&&loaded.hyperDensity==h.hyperDensity&&loaded.hyperSpread==h.hyperSpread&&loaded.hyperSync==h.hyperSync&&loaded.ti2HyperSaw==h.ti2HyperSaw&&loaded.wavetableSharpness==h.wavetableSharpness&&loaded.ti2WavePhase&&loaded.ti2WaveFmAmount==97&&loaded.ti2WaveFmMode==1&&loaded.ti2OscInitPhase==64,"raw oscillator controls survive round trip");
- std::istringstream rows(saved.str());std::ostringstream old;std::string line;while(std::getline(rows,line))if(line.rfind("hyper",0)!=0&&line.rfind("ti2Wave",0)!=0&&line.rfind("ti2OscInitPhase",0)!=0&&line.find(".sharpness ")==std::string::npos)old<<line<<'\n';
+ h.ti2WavePWM={true,false,true};h.ti2WavePWMWidth={32,64,127};h.ti2WavePWMDetune={0,64,127};h.wavetableSharpness={0,43,127};h.ti2WavePhase=true;h.ti2WaveFmAmount=97;h.ti2WaveFmMode=1;h.ti2OscInitPhase=64;std::ostringstream saved;check(savePreset(saved,h),"new oscillator metadata serializes");Patch loaded;std::istringstream text(saved.str());check(loadPreset(text,loaded)&&loaded.hyperDensity==h.hyperDensity&&loaded.hyperSpread==h.hyperSpread&&loaded.hyperSync==h.hyperSync&&loaded.ti2HyperSaw==h.ti2HyperSaw&&loaded.wavetableSharpness==h.wavetableSharpness&&loaded.ti2WavePhase&&loaded.ti2WaveFmAmount==97&&loaded.ti2WaveFmMode==1&&loaded.ti2OscInitPhase==64&&loaded.ti2WavePWM==h.ti2WavePWM&&loaded.ti2WavePWMWidth==h.ti2WavePWMWidth&&loaded.ti2WavePWMDetune==h.ti2WavePWMDetune,"raw oscillator controls survive round trip");
+ std::istringstream rows(saved.str());std::ostringstream old;std::string line;while(std::getline(rows,line))if(line.rfind("wavePWM",0)!=0&&line.rfind("hyper",0)!=0&&line.rfind("ti2Wave",0)!=0&&line.rfind("ti2OscInitPhase",0)!=0&&line.find(".sharpness ")==std::string::npos)old<<line<<'\n';
  std::istringstream legacy(old.str());check(loadPreset(legacy,loaded)&&!loaded.ti2HyperSaw[0],"older presets retain their original oscillator behavior");
  Engine classic;const auto original=oscillators();check(classic.setTI2OscillatorTables(original),"original classic resource installs");
  Patch cp;cp.oscillator1=cp.oscillator2=Waveform::classic;cp.classicWaveIds={63,63,0};cp.classicShapes={0,0,0};
@@ -107,6 +115,12 @@ int main(int argc,char** argv){
    probe.ti2WavePhase=true;probe.ti2WaveFmAmount=uint8_t(raw);probe.ti2WaveFmMode=uint8_t(mode);probe.ti2OscInitPhase=uint8_t(phase);
    sweep.panic();check(sweep.setPatch(probe),"native FM/phase controls bind");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),2048);
    for(unsigned j=0;j<2048;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"native FM/phase sweep remains finite");
+  }
+  for(unsigned raw:{0u,32u,64u,96u,127u})for(unsigned detune:{0u,64u,127u})for(int note:{0,69,127}) {
+   Patch probe;probe.oscillator1=probe.oscillator2=Waveform::wavetable;probe.wavetableIds={1,1,0};probe.ti2WavePhase=true;probe.ti2WavePWM={true,true,false};
+   probe.ti2WavePWMWidth={uint8_t(raw),uint8_t(raw),0};probe.ti2WavePWMDetune={uint8_t(detune),uint8_t(detune),0};
+   sweep.panic();check(sweep.setPatch(probe),"original Wave PWM controls bind");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),2048);
+   for(unsigned j=0;j<2048;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"original Wave PWM sweep remains finite");
   }
   if(originalOscillators.hasClassic)for(unsigned id=0;id<64;++id)for(int note:{0,69,127}) {
    Patch probe;probe.oscillator1=probe.oscillator2=Waveform::classic;probe.classicWaveIds={uint8_t(id),uint8_t(id),0};probe.classicShapes={0,0,0};

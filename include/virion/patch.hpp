@@ -36,6 +36,8 @@ struct Patch {
     std::array<double, 3> wavetablePositions{};
     std::array<bool, 3> wavetableInterpolation{{true, true, true}};
     bool ti2WavePhase=false;
+    std::array<bool,3> ti2WavePWM{};
+    std::array<std::uint8_t,3> ti2WavePWMWidth{},ti2WavePWMDetune{};
     std::uint8_t ti2WaveFmAmount=0,ti2WaveFmMode=0,ti2OscInitPhase=0;
     std::array<bool,3> ti2HyperSaw{};
     std::array<std::uint8_t,3> hyperDensity{},hyperSpread{},hyperSync{};
@@ -102,6 +104,8 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     patch.ti2WaveFmAmount=std::min(patch.ti2WaveFmAmount,std::uint8_t{127});
     patch.ti2WaveFmMode=std::min(patch.ti2WaveFmMode,std::uint8_t{1});
     patch.ti2OscInitPhase=std::min(patch.ti2OscInitPhase,std::uint8_t{127});
+    for(auto& raw:patch.ti2WavePWMWidth)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.ti2WavePWMDetune)raw=std::min(raw,std::uint8_t{127});
     for(auto& raw:patch.hyperDensity)raw=std::min(raw,std::uint8_t{127});
     for(auto& raw:patch.hyperSync)raw=std::min(raw,std::uint8_t{127});
     for(auto& raw:patch.hyperSpread)raw=std::min(raw,std::uint8_t{127});

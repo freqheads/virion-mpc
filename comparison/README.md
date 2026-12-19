@@ -384,3 +384,8 @@ The [version-4 follow-up](../docs/research/ti2-native-oscillators-v4.md) adds na
 wavetable phase/frequency-FM/phase-FM processing and connects HyperSaw
 CrossOscSyncFreq. Nonzero native cross-sync requires a version-4 oscillator
 resource. Reimport source banks to retain the new FM/initial-phase fields.
+
+Native Wave PWM mode 3 and its firmware/capture checks are documented in
+[`ti2-native-oscillators-v5.md`](../docs/research/ti2-native-oscillators-v5.md).
+The complete-bank comparison still fails parity and includes regressions; the
+resource-enabled oscillator path remains experimental.
