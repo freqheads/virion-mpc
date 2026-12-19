@@ -4,6 +4,11 @@
 namespace virion::ti2 {
 struct OscillatorTables {
     struct ClassicWave {int32_t center=0,scale=0;};
+    bool hasMix=false;
+    std::array<int32_t,6> mixProfile{};
+    bool hasGrain=false;
+    std::array<int32_t,4> grainProfile{};
+    std::array<int32_t,129> grainWindow{};
     bool hasPitchWarp=false;
     std::array<int32_t,13> pitchWarp{};
     bool hasClassic=false;
@@ -19,6 +24,16 @@ struct OscillatorTables {
     // Fourteen samples at each of 128 event-time fractions, interleaved.
     std::array<int32_t,1792> impulse{};
     bool valid() const {
+        if(hasMix) {
+            for(auto value:mixProfile)if(value< -8388608||value>8388607)return false;
+            if(mixProfile[0]<=0||mixProfile[1]<=0)return false;
+        }
+        if(hasGrain) {
+            if(!hasPitchWarp||grainWindow.front()!=0||grainWindow.back()!=0||grainWindow[64]!=0x7fffff)return false;
+            for(auto value:grainProfile)if(value< -8388608||value>8388607)return false;
+            for(unsigned j=0;j<129;++j)if(grainWindow[j]<0||grainWindow[j]>0x7fffff)return false;
+            for(unsigned j=1;j<=64;++j)if(grainWindow[j]<grainWindow[j-1]||grainWindow[128-j]!=grainWindow[j])return false;
+        }
         if(hasPitchWarp) {
             if(pitchWarp.front()!=0||pitchWarp.back()!=0xc0000)return false;
             for(unsigned j=1;j<13;++j)if(pitchWarp[j]<pitchWarp[j-1]||pitchWarp[j]>0xc0000)return false;
@@ -51,7 +66,7 @@ struct OscillatorTables {
 inline bool loadOscillatorTables(std::istream& input,OscillatorTables& output,std::string* error=nullptr) {
     std::string label;unsigned version=0;OscillatorTables next;
     const auto fail=[&](){if(error)*error="Invalid TI2 oscillator tables";return false;};
-    if(!(input>>label>>version)||label!="VirionOscillatorTables"||(version<1||version>4))return fail();
+    if(!(input>>label>>version)||label!="VirionOscillatorTables"||(version<1||version>6))return fail();
     const auto section=[&](const char* name,auto& values){
         if(!(input>>label)||label!=name)return false;
         for(auto& v:values){int64_t word=0;if(!(input>>word)||word< -8388608||word>8388607)return false;v=int32_t(word);}return true;
@@ -69,6 +84,8 @@ inline bool loadOscillatorTables(std::istream& input,OscillatorTables& output,st
         for(auto& sample:next.classicSamples){int64_t v=0;if(!(input>>v)||v< -8388608||v>8388607)return fail();sample=int32_t(v);}
     }
     if(version>=4){next.hasPitchWarp=true;if(!section("pitchWarp",next.pitchWarp))return fail();}
+    if(version>=5){next.hasGrain=true;if(!section("grainProfile",next.grainProfile)||!section("grainWindow",next.grainWindow))return fail();}
+    if(version>=6){next.hasMix=true;if(!section("mixProfile",next.mixProfile))return fail();}
     if(input>>label||input.bad()||!next.valid())return fail();
     output=next;if(error)error->clear();return true;
 }

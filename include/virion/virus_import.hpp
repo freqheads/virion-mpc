@@ -24,7 +24,12 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     const auto warn = [&](const std::string& message) { result.warnings.push_back(message); };
     warn("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
     warn("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
-    if(source.parameterCount==512&&(source.parameters[286]==2||source.parameters[291]==2||source.parameters[286]==3||source.parameters[291]==3)) {
+    if(source.parameterCount==512) {
+        patch.ti2OscillatorMix=true;
+        patch.ti2LevelCalibration=(source.parameters[286]>=1&&source.parameters[286]<=7)||(source.parameters[291]>=1&&source.parameters[291]<=7);
+        if(patch.ti2LevelCalibration)warn("Original-resource oscillator playback uses a shared level calibration relative to the classic volume scale; the full firmware gain chain is not reconstructed.");
+    }
+    if(source.parameterCount==512&&((source.parameters[286]>=2&&source.parameters[286]<=7)||(source.parameters[291]>=2&&source.parameters[291]<=7))) {
         patch.ti2WavePhase=true;patch.ti2WaveFmAmount=static_cast<uint8_t>(get(27));
         patch.ti2WaveFmMode=static_cast<uint8_t>(std::min(get(162),1u));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
     }
@@ -39,7 +44,14 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         const auto mode = source.parameterCount == 512 ? get(modeOffset) : 0;
         const auto shape = get(shapeOffset);
         const auto wave = get(waveOffset);
-        if (mode == 2 || mode == 3) {
+        if (mode>=2&&mode<=7) {
+            if(mode>=4) {
+                patch.ti2GrainMode[index]=static_cast<std::uint8_t>(mode);
+                patch.ti2GrainSpread[index]=static_cast<std::uint8_t>(get(index==0?293:313));
+                patch.ti2GrainShift[index]=static_cast<std::uint8_t>(get(index==0?298:318));
+                patch.ti2GrainDetune[index]=static_cast<std::uint8_t>(get(index==0?299:319));
+                warn("Grain/formant playback uses native TI2 ratio, phase and window kernels with version-5 oscillator resources; modulation, tuning, initialization and full-patch parity remain under validation. Portable resources use an approximate wavetable fallback.");
+            }
             if(mode==3) {
                 patch.ti2WavePWM[index]=true;
                 patch.ti2WavePWMWidth[index]=static_cast<std::uint8_t>(get(index==0?18:23));
@@ -103,6 +115,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
             patch.wavetableSharpness[2] = patch.wavetableSharpness[1];
             patch.ti2HyperSaw[2] = patch.ti2HyperSaw[1];
             patch.hyperSync[2] = patch.hyperSync[1];
+            patch.ti2GrainMode[2]=patch.ti2GrainMode[1];patch.ti2GrainSpread[2]=patch.ti2GrainSpread[1];patch.ti2GrainShift[2]=patch.ti2GrainShift[1];patch.ti2GrainDetune[2]=patch.ti2GrainDetune[1];
             patch.ti2WavePWM[2]=patch.ti2WavePWM[1];patch.ti2WavePWMWidth[2]=patch.ti2WavePWMWidth[1];patch.ti2WavePWMDetune[2]=patch.ti2WavePWMDetune[1];
             patch.hyperDensity[2] = patch.hyperDensity[1];patch.hyperSpread[2] = patch.hyperSpread[1];
             warn("Oscillator 3 Slave copies oscillator 2's waveform; TI slave tuning/phase coupling remains uncalibrated.");

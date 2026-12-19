@@ -15,7 +15,9 @@ virion::ti2::WaveLibrary waves(){
  w.samples={-4194304,0,4194304,0,-4194304,4194304,0,-4194304,0,4194304};return t;
 }
 virion::ti2::OscillatorTables oscillators(){
- virion::ti2::OscillatorTables t;t.rateOffset=0x18b4ec;t.hasSubMix=t.hasClassic=t.hasPitchWarp=true;
+ virion::ti2::OscillatorTables t;t.rateOffset=0x18b4ec;t.hasSubMix=t.hasClassic=t.hasPitchWarp=t.hasGrain=t.hasMix=true;
+ t.mixProfile={0x600000,0x600000,-0x200000,0x600000,-0x600000,0x200000};
+ t.grainProfile={-0x220000,-0x40000,0x80000,0x300000};for(unsigned j=0;j<129;++j)t.grainWindow[j]=int32_t(std::min(8388607u,(j<=64?j:128-j)*131072u));
  for(unsigned j=0;j<13;++j)t.pitchWarp[j]=int32_t(j*65536u);
  for(unsigned j=0;j<33;++j)t.subMix[j]=t.pairedGain[j]=int32_t(std::min(8388607u,j*262144u));
  t.classicSamples={-4194304,0,4194304,0,-4194304,0};for(auto& w:t.classic){w.center=32;w.scale=32;}
@@ -54,6 +56,9 @@ int main(int argc,char** argv){
  a.render(al.data(),ar.data(),al.size());for(unsigned j=0;j<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-j);b.render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
  allocation_probe::trackAllocations=false;
  check(!allocation_probe::allocations&&al==bl&&ar==br,"streaming phase/FM output is allocation-free and callback independent");
+ p.ti2OscInitPhase=64;b.panic();check(b.setPatch(p),"advanced fixed phase alternative binds");b.prepare(48000);b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());
+ check(al==bl&&ar==br,"all nonzero advanced phase controls select the firmware half-cycle phase");
+ p.ti2OscInitPhase=1;
  p.ti2WaveFmMode=0;b.panic();check(b.setPatch(p),"frequency FM mode binds");b.prepare(48000);b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());
  check(al!=bl,"frequency and phase modulation reach distinct audible paths");
  p.ti2WavePWM={true,true,false};p.ti2WavePWMWidth={32,96,0};p.ti2WavePWMDetune={0,100,0};
@@ -64,6 +69,27 @@ int main(int argc,char** argv){
  p.ti2WavePWMWidth[0]=100;b.panic();check(b.setPatch(p),"Wave PWM width change binds");b.prepare(48000);b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());check(al!=bl,"Wave PWM width changes native audio");
  const auto widthAudio=bl;p.ti2WavePWMDetune[0]=127;b.panic();check(b.setPatch(p),"Wave PWM detune change binds");b.prepare(48000);b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());check(bl!=widthAudio,"Wave PWM internal detune changes native audio");
  p.ti2WavePWM={false,false,false};
+ for(unsigned mode=4;mode<=7;++mode) {
+  p.ti2GrainMode={uint8_t(mode),uint8_t(mode),0};p.ti2GrainSpread={64,64,0};p.ti2GrainShift={64,64,0};p.ti2GrainDetune={32,64,0};
+  a.panic();b.panic();check(a.setPatch(p)&&b.setPatch(p),"all four native grain/formant modes bind");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);
+  allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+  a.render(al.data(),ar.data(),al.size());for(unsigned j=0;j<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-j);b.render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
+  allocation_probe::trackAllocations=false;check(!allocation_probe::allocations&&al==bl&&ar==br,"grain/formant streaming allocates nothing and ignores host callback size");
+  p.ti2GrainShift[0]=127;b.panic();check(b.setPatch(p),"grain center change binds");b.prepare(48000);b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());check(al!=bl,"grain/formant center reaches native audio");
+ }
+ a.panic();auto missingGrain=phaseTables;missingGrain.hasGrain=false;
+ check(!a.setTI2OscillatorTables(missingGrain),"required grain window removal is rejected atomically");p.ti2GrainMode={0,0,0};
+ // Level calibration belongs to audible ingress, after raw FM-source evaluation.
+ p.ti2WaveFmMode=1;p.ti2WaveFmAmount=64;p.ti2LevelCalibration=false;p.filter1Mode=p.filter2Mode=FilterMode::bypass;p.amplitude={0,0,1,0};p.gain=.01;
+ a.panic();b.panic();check(a.setPatch(p),"uncalibrated native level binds");p.ti2LevelCalibration=true;check(b.setPatch(p),"shared level calibration binds");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);a.render(al.data(),ar.data(),al.size());b.render(bl.data(),br.data(),bl.size());
+ for(unsigned j=0;j<al.size();++j)check(std::abs(double(bl[j])+double(al[j])*std::sqrt(8.0))<1e-7,"shared audible calibration preserves raw frequency/phase modulation");
+ p.ti2OscillatorMix=true;b.panic();check(b.setPatch(p),"recovered balance profile binds");auto noMix=phaseTables;noMix.hasMix=false;
+ check(!b.setTI2OscillatorTables(noMix),"removing a required source-mixer profile fails atomically");
+ p.modulation[1]={ModSource::lfo1,ModDestination::oscillatorMix,.4};a.panic();b.panic();check(a.setPatch(p)&&b.setPatch(p),"dynamic original oscillator balance binds");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;a.render(al.data(),ar.data(),al.size());for(unsigned j=0;j<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-j);b.render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
+ allocation_probe::trackAllocations=false;check(!allocation_probe::allocations&&al==bl&&ar==br,"recovered oscillator mix rendering allocates nothing and is callback independent");p.modulation[1]={};
+ p.ti2OscillatorMix=false;p.oscillator1=p.oscillator2=Waveform::sine;p.ti2LevelCalibration=false;a.panic();b.panic();check(a.setPatch(p),"classic comparison binds");p.ti2LevelCalibration=true;check(b.setPatch(p),"classic calibration flag binds");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);a.render(al.data(),ar.data(),al.size());b.render(bl.data(),br.data(),bl.size());check(al==bl&&ar==br,"shared advanced calibration leaves classic audible sources unchanged");
+ p.oscillator1=p.oscillator2=Waveform::wavetable;
  p.ti2WavePhase=false;
  p.wavetableIds[0]=2;a.panic();check(!a.setPatch(p),"missing original wave identity is rejected");
  auto resource=oscillators();check(resource.valid(),"synthetic oscillator resource valid");
@@ -78,11 +104,11 @@ int main(int argc,char** argv){
  energy=0;for(auto v:al){check(std::isfinite(v),"finite HyperSaw audio");energy+=v*v;}check(energy>.01,"native impulses/integrator drive audible engine");
  h.hyperSync={0,64,0};h2.panic();check(h2.setPatch(h),"native CrossSync control binds");h2.prepare(48000);h2.noteOn(69,100);h2.render(bl.data(),br.data(),bl.size());
  check(al!=bl,"cross-sync changes audible native HyperSaw output");
- h2.panic();auto oldSyncResource=oscillators();oldSyncResource.hasPitchWarp=false;
+ h2.panic();auto oldSyncResource=oscillators();oldSyncResource.hasPitchWarp=oldSyncResource.hasGrain=false;
  check(!h2.setTI2OscillatorTables(oldSyncResource),"removing required CrossSync pitch data is rejected atomically");
  h1.panic();bool threw=false;try{h1.prepare(44100);}catch(const std::invalid_argument&){threw=true;}check(threw&&h1.sampleRate()==48000,"unverified oscillator rates fail atomically");
- h.ti2WavePWM={true,false,true};h.ti2WavePWMWidth={32,64,127};h.ti2WavePWMDetune={0,64,127};h.wavetableSharpness={0,43,127};h.ti2WavePhase=true;h.ti2WaveFmAmount=97;h.ti2WaveFmMode=1;h.ti2OscInitPhase=64;std::ostringstream saved;check(savePreset(saved,h),"new oscillator metadata serializes");Patch loaded;std::istringstream text(saved.str());check(loadPreset(text,loaded)&&loaded.hyperDensity==h.hyperDensity&&loaded.hyperSpread==h.hyperSpread&&loaded.hyperSync==h.hyperSync&&loaded.ti2HyperSaw==h.ti2HyperSaw&&loaded.wavetableSharpness==h.wavetableSharpness&&loaded.ti2WavePhase&&loaded.ti2WaveFmAmount==97&&loaded.ti2WaveFmMode==1&&loaded.ti2OscInitPhase==64&&loaded.ti2WavePWM==h.ti2WavePWM&&loaded.ti2WavePWMWidth==h.ti2WavePWMWidth&&loaded.ti2WavePWMDetune==h.ti2WavePWMDetune,"raw oscillator controls survive round trip");
- std::istringstream rows(saved.str());std::ostringstream old;std::string line;while(std::getline(rows,line))if(line.rfind("wavePWM",0)!=0&&line.rfind("hyper",0)!=0&&line.rfind("ti2Wave",0)!=0&&line.rfind("ti2OscInitPhase",0)!=0&&line.find(".sharpness ")==std::string::npos)old<<line<<'\n';
+ h.ti2LevelCalibration=h.ti2OscillatorMix=true;h.ti2GrainMode={4,5,7};h.ti2GrainSpread={0,64,127};h.ti2GrainShift={32,64,96};h.ti2GrainDetune={0,17,127};h.ti2WavePWM={true,false,true};h.ti2WavePWMWidth={32,64,127};h.ti2WavePWMDetune={0,64,127};h.wavetableSharpness={0,43,127};h.ti2WavePhase=true;h.ti2WaveFmAmount=97;h.ti2WaveFmMode=1;h.ti2OscInitPhase=64;std::ostringstream saved;check(savePreset(saved,h),"new oscillator metadata serializes");Patch loaded;std::istringstream text(saved.str());check(loadPreset(text,loaded)&&loaded.hyperDensity==h.hyperDensity&&loaded.hyperSpread==h.hyperSpread&&loaded.hyperSync==h.hyperSync&&loaded.ti2HyperSaw==h.ti2HyperSaw&&loaded.wavetableSharpness==h.wavetableSharpness&&loaded.ti2WavePhase&&loaded.ti2WaveFmAmount==97&&loaded.ti2WaveFmMode==1&&loaded.ti2OscInitPhase==64&&loaded.ti2LevelCalibration&&loaded.ti2OscillatorMix&&loaded.ti2GrainMode==h.ti2GrainMode&&loaded.ti2GrainSpread==h.ti2GrainSpread&&loaded.ti2GrainShift==h.ti2GrainShift&&loaded.ti2GrainDetune==h.ti2GrainDetune&&loaded.ti2WavePWM==h.ti2WavePWM&&loaded.ti2WavePWMWidth==h.ti2WavePWMWidth&&loaded.ti2WavePWMDetune==h.ti2WavePWMDetune,"raw oscillator controls survive round trip");
+ std::istringstream rows(saved.str());std::ostringstream old;std::string line;while(std::getline(rows,line))if(line.rfind("ti2LevelCalibration",0)!=0&&line.rfind("ti2OscillatorMix",0)!=0&&line.rfind("grain",0)!=0&&line.rfind("wavePWM",0)!=0&&line.rfind("hyper",0)!=0&&line.rfind("ti2Wave",0)!=0&&line.rfind("ti2OscInitPhase",0)!=0&&line.find(".sharpness ")==std::string::npos)old<<line<<'\n';
  std::istringstream legacy(old.str());check(loadPreset(legacy,loaded)&&!loaded.ti2HyperSaw[0],"older presets retain their original oscillator behavior");
  Engine classic;const auto original=oscillators();check(classic.setTI2OscillatorTables(original),"original classic resource installs");
  Patch cp;cp.oscillator1=cp.oscillator2=Waveform::classic;cp.classicWaveIds={63,63,0};cp.classicShapes={0,0,0};
@@ -121,6 +147,13 @@ int main(int argc,char** argv){
    probe.ti2WavePWMWidth={uint8_t(raw),uint8_t(raw),0};probe.ti2WavePWMDetune={uint8_t(detune),uint8_t(detune),0};
    sweep.panic();check(sweep.setPatch(probe),"original Wave PWM controls bind");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),2048);
    for(unsigned j=0;j<2048;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"original Wave PWM sweep remains finite");
+  }
+  if(originalOscillators.hasGrain)for(unsigned mode=4;mode<=7;++mode)for(unsigned id=0;id<100;++id)for(int note:{0,69,127})for(unsigned control:{0u,64u,127u}) {
+   if(!original.has(id))continue;
+   Patch probe;probe.oscillator1=probe.oscillator2=Waveform::wavetable;probe.wavetableIds={uint8_t(id),uint8_t(id),0};probe.ti2WavePhase=true;
+   probe.ti2GrainMode={uint8_t(mode),uint8_t(mode),0};probe.ti2GrainSpread={uint8_t(control),uint8_t(127-control),0};probe.ti2GrainShift={uint8_t(control),uint8_t(127-control),0};probe.ti2GrainDetune={uint8_t(control),uint8_t(control),0};
+   sweep.panic();check(sweep.setPatch(probe),"all original grain/formant identities bind");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),512);
+   for(unsigned j=0;j<512;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"grain/formant identity and control sweep remains finite");
   }
   if(originalOscillators.hasClassic)for(unsigned id=0;id<64;++id)for(int note:{0,69,127}) {
    Patch probe;probe.oscillator1=probe.oscillator2=Waveform::classic;probe.classicWaveIds={uint8_t(id),uint8_t(id),0};probe.classicShapes={0,0,0};

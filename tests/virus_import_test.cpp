@@ -41,12 +41,19 @@ int main() {
     check(imported.patch.wavetableIds[0]==99 && imported.patch.wavetableIds[1]==58 && imported.patch.wavetablePositions[0]==100.0/127,
         "independent table identity and position preserved");
     check(!imported.patch.wavetableInterpolation[0] && imported.patch.wavetableInterpolation[1],"TI sharpness endpoints map to stepped and linear playback");
-    check(imported.patch.ti2WavePhase&&imported.patch.ti2WaveFmAmount==77&&imported.patch.ti2WaveFmMode==1&&imported.patch.ti2OscInitPhase==65,"TI2 wavetable FM mode, amount and initial phase retained");
+    check(imported.patch.ti2OscillatorMix&&imported.patch.ti2LevelCalibration&&imported.patch.ti2WavePhase&&imported.patch.ti2WaveFmAmount==77&&imported.patch.ti2WaveFmMode==1&&imported.patch.ti2OscInitPhase==65,"TI2 wavetable FM mode, amount and initial phase retained");
     auto pwm=source();pwm.parameters[286]=pwm.parameters[291]=3;pwm.parameters[18]=32;pwm.parameters[23]=96;pwm.parameters[299]=17;pwm.parameters[319]=99;pwm.parameters[169]=1;
     const auto pwmImported=importVirusSingle(pwm);
     check(pwmImported.patch.oscillator1==Waveform::wavetable&&pwmImported.patch.oscillator2==Waveform::wavetable&&pwmImported.patch.ti2WavePhase&&pwmImported.patch.ti2WavePWM[0]&&pwmImported.patch.ti2WavePWM[1],"Wave PWM imports both oscillators without saw fallback");
     check(pwmImported.patch.ti2WavePWMWidth[0]==32&&pwmImported.patch.ti2WavePWMWidth[1]==96&&pwmImported.patch.ti2WavePWMDetune[0]==17&&pwmImported.patch.ti2WavePWMDetune[1]==99,"Wave PWM width and internal detune offsets retained independently");
     check(pwmImported.patch.ti2WavePWM[2]&&pwmImported.patch.ti2WavePWMWidth[2]==96&&pwmImported.patch.ti2WavePWMDetune[2]==99,"oscillator 3 slave retains Wave PWM controls");
+    for(unsigned mode=4;mode<=7;++mode) {
+        auto grain=source();grain.parameters[286]=grain.parameters[291]=uint8_t(mode);grain.parameters[293]=12;grain.parameters[313]=97;grain.parameters[298]=21;grain.parameters[318]=111;grain.parameters[299]=31;grain.parameters[319]=101;grain.parameters[169]=1;
+        const auto native=importVirusSingle(grain);
+        check(native.patch.oscillator1==Waveform::wavetable&&native.patch.oscillator2==Waveform::wavetable&&native.patch.ti2WavePhase&&native.patch.ti2GrainMode[0]==mode&&native.patch.ti2GrainMode[1]==mode,"all grain/formant modes retain their native mode instead of saw fallback");
+        check(native.patch.ti2GrainSpread[0]==12&&native.patch.ti2GrainSpread[1]==97&&native.patch.ti2GrainShift[0]==21&&native.patch.ti2GrainShift[1]==111&&native.patch.ti2GrainDetune[0]==31&&native.patch.ti2GrainDetune[1]==101,"grain spread/shift/detune offsets map independently");
+        check(native.patch.ti2GrainMode[2]==mode&&native.patch.ti2GrainShift[2]==111,"grain oscillator-3 slave metadata survives import");
+    }
     auto hs=source();hs.parameters[291]=1;hs.parameters[27]=91;const auto hsImported=importVirusSingle(hs);
     check(hsImported.patch.ti2HyperSaw[1]&&hsImported.patch.hyperSync[1]==91&&hsImported.patch.hyperSync[0]==0,"HyperSaw CrossSyncFreq maps independently to oscillator 2");
     raw=source();raw.parameters[17]=20;raw.parameters[19]=63;

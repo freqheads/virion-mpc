@@ -1,0 +1,1754 @@
+{
+  "format": 1,
+  "campaign": "100 independent native oscillator experiment agents",
+  "status": "complete",
+  "generated_at_utc": "2026-12-19T19:04:09.897714+00:00",
+  "actual_spawned_agents": 100,
+  "completed_result_files": 100,
+  "completed_agents": 100,
+  "planned_experiments": 100,
+  "maximum_concurrent_experiment_agents": 2,
+  "counting_rule": "Each listed canonical agent ID comes from one distinct actual spawn_agent return; repeated tests and follow-ups are not extra agents.",
+  "evidence_policy": "Raw firmware, tables, snapshots and audio are private and omitted. Per-agent result-file hashes identify retained private evidence.",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "interpretation": [
+    "This is not a100-pass or full-audio-equivalence claim. Supported, rejected, partial and inconclusive hypotheses are retained.",
+    "Source298 is the ratio center; source293 is paired complex-mode depth and is unused by simple modes4/6.",
+    "Recovered source balance passes128 raw controls with zero amplitude/coordinate mismatches.",
+    "Wave1 live and exported resource samples match exactly; resource amplitude contamination is rejected for that capture.",
+    "The shared magnitude calibration remains empirical; recovered mixer polarity, balance and component arithmetic are separate claims.",
+    "The independent runtime API reports255 frames of TI2 MIDI-to-output latency; callback16/64 and128/256/512 form two PCM groups differing by one sample. No delay is fitted into native DSP.",
+    "Deterministic final audio fixtures have close secondary reported-latency diagnostics, while raw unshifted errors, residuals, clipping risk and global RNG/pitch scheduling limitations remain."
+  ],
+  "experiments": [
+    {
+      "experiment_id": "001",
+      "actual_agent_id": "/root/grain_campaign_100/exp001",
+      "agent_status": "completed",
+      "task": "Measure baseline simple-grain phase progression",
+      "hypothesis": "The simple-grain phase descriptor reveals a grain-specific progression different from ordinary wavetable stepping.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The generic phase stage is a wrapped ramp; 126 adjacent deltas equal 153792. Grain transformation occurs downstream.",
+      "result": {
+        "local_evidence_file": "virion-exp-001/result.json",
+        "sha256": "2b934ae92742d1085889ddf020bbcf44340f286cfded962ad1fea9e35f9a37db"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "002",
+      "actual_agent_id": "/root/grain_campaign_100/exp002",
+      "agent_status": "completed",
+      "task": "Test paired architecture in complex grain",
+      "hypothesis": "Mode 5 adds a paired carrier/formant phase path beyond mode 4",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Mode 5 has 89 captured nodes and four lookup vectors versus 70 and two in mode 4; generic phase increment halves.",
+      "result": {
+        "local_evidence_file": "virion-exp-002/result.json",
+        "sha256": "00ee3658e5da17246478834d021b5be4f874ce4db92f6f793931a0b39cc9d3be"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "003",
+      "actual_agent_id": "/root/grain_campaign_100/exp003",
+      "agent_status": "completed",
+      "task": "Distinguish literal from pointer in constant-fill node",
+      "hypothesis": "P5AF00 fills literal descriptor constant 0x1f03 rather than X[0x1f03]",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The node fills literal 7939; interpreting the descriptor as a pointer incorrectly produces zero.",
+      "result": {
+        "local_evidence_file": "virion-exp-003/result.json",
+        "sha256": "f01c6513cb640dfc0ef331764ded1f38d02b26d36ae554ee84a84b1fc1e8e179"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "004",
+      "actual_agent_id": "/root/grain_campaign_100/exp004",
+      "agent_status": "completed",
+      "task": "Separate formant compensation from generic phase",
+      "hypothesis": "Formant compensation changes lookup ratios without changing generic base phase ramp",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Modes 5/7 share all 128 generic phase values; formant compensation changes paired downstream ratios and frequencies.",
+      "result": {
+        "local_evidence_file": "virion-exp-004/result.json",
+        "sha256": "a59f026f246dc868a68bca755dba2d3fae6ecd485ab8e7ca4afe5ac1b6bdd184"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "005",
+      "actual_agent_id": "/root/grain_campaign_100/exp005",
+      "agent_status": "completed",
+      "task": "Test mode 4 frame index 0",
+      "hypothesis": "mode 4 index 0 changes lookup coefficients rather than generic phase increment",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Generic and grain lookup phases are unchanged while table interpolation and outputs change.",
+      "result": {
+        "local_evidence_file": "virion-exp-005/result.json",
+        "sha256": "a49e96915f2ecf57d022a837d006edf2fbe300fdaff0f2cb3c4332c05807a3dd"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "006",
+      "actual_agent_id": "/root/grain_campaign_100/exp006",
+      "agent_status": "completed",
+      "task": "Test mode 5 frame index 0",
+      "hypothesis": "Mode 5 index 0 changes paired frame coefficients but preserves generic phase ramp relative to index64",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Generic and grain lookup phases are unchanged while table interpolation and outputs change.",
+      "result": {
+        "local_evidence_file": "virion-exp-006/result.json",
+        "sha256": "331918db13c21f4ca3564dc1aca00af5a65a59cb4ccdade75c192c205d356393"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "007",
+      "actual_agent_id": "/root/grain_campaign_100/exp007",
+      "agent_status": "completed",
+      "task": "Test mode 6 frame index 0",
+      "hypothesis": "Mode 6 index 0 changes lookup frame coefficients and table pointers while leaving compensated phase unchanged",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Generic and grain lookup phases are unchanged while table interpolation and outputs change.",
+      "result": {
+        "local_evidence_file": "virion-exp-007/result.json",
+        "sha256": "bdca42b9828d160e2e805b1c8ba353f79255cb164fee957b84ecd523fdafac1e"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "008",
+      "actual_agent_id": "/root/grain_campaign_100/exp008",
+      "agent_status": "completed",
+      "task": "Test mode 7 frame index 0",
+      "hypothesis": "Index 0 changes table frame interpolation independently of formant pitch preparation and paired phase",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Generic and grain lookup phases are unchanged while table interpolation and outputs change.",
+      "result": {
+        "local_evidence_file": "virion-exp-008/result.json",
+        "sha256": "f268ab5ee7cd95c685eff01f526baf23481a4c8430b63e2227e95c2ee8077df7"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "009",
+      "actual_agent_id": "/root/grain_campaign_100/exp009",
+      "agent_status": "completed",
+      "task": "Test mode 4 frame index127",
+      "hypothesis": "Upper endpoint changes frame interpolation without changing phase",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Generic and grain lookup phases are unchanged while table interpolation and outputs change.",
+      "result": {
+        "local_evidence_file": "virion-exp-009/result.json",
+        "sha256": "7c83be98ac6f1aa84a021f37a1dcd7012d8e789e3cf3208f6ef3355b502c8b97"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "010",
+      "actual_agent_id": "/root/grain_campaign_100/exp010",
+      "agent_status": "completed",
+      "task": "Test mode 5 frame index127",
+      "hypothesis": "Mode 5 index127 changes upper endpoint frame selection independently of paired phase generation",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Generic and grain lookup phases are unchanged while table interpolation and outputs change. The secondary lookup is silent in this capture.",
+      "result": {
+        "local_evidence_file": "virion-exp-010/result.json",
+        "sha256": "495f95ea11db57d5157f6106bd8e9f6fe73c37548645bbb851d29b9b14cbaa9d"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "011",
+      "actual_agent_id": "/root/grain_campaign_100/exp011",
+      "agent_status": "completed",
+      "task": "Test mode 6 frame index127",
+      "hypothesis": "Mode 6 index127 modifies frame coefficients and pointers while preserving generic and formant-compensated phase",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Generic and grain lookup phases are unchanged while table interpolation and outputs change.",
+      "result": {
+        "local_evidence_file": "virion-exp-011/result.json",
+        "sha256": "10168022186b25ef1d05c9a078ab43a4acdbef23d6888eda78995ddc435588ae"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "012",
+      "actual_agent_id": "/root/grain_campaign_100/exp012",
+      "agent_status": "completed",
+      "task": "Test mode 7 frame index127",
+      "hypothesis": "Mode 7 index127 changes upper frame lookup while preserving compensated phases; check secondary branch silence",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Generic and grain lookup phases are unchanged while table interpolation and outputs change.",
+      "result": {
+        "local_evidence_file": "virion-exp-012/result.json",
+        "sha256": "a80903ebc80fe7a23d741f26d010a85d8ff76d9fb0bafe3c0a16a16d55061c0c"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "013",
+      "actual_agent_id": "/root/grain_campaign_100/exp013",
+      "agent_status": "completed",
+      "task": "Test mode 4 width 0",
+      "hypothesis": "Mode 4 width 0 versus baseline width 32 changes grain descriptor or phase/output; alternatively width is inactive in captured grain graph.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The parameter is applied in storage, but graph descriptors, phases and lookup outputs exactly match the baseline warm capture.",
+      "result": {
+        "local_evidence_file": "virion-exp-013/result.json",
+        "sha256": "35bd1663e1d0126b307b0e7c976b0a6809c3ed0037210b1130b0b68e9bf4cbd9"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "014",
+      "actual_agent_id": "/root/grain_campaign_100/exp014",
+      "agent_status": "completed",
+      "task": "Test mode 5 width 0",
+      "hypothesis": "Mode 5 width 0 versus baseline width 32 changes descriptor working words, paired drift/width adapter, phases or outputs.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The parameter is applied in storage, but graph descriptors, phases and lookup outputs exactly match the baseline warm capture.",
+      "result": {
+        "local_evidence_file": "virion-exp-014/result.json",
+        "sha256": "7248c94d4baae3d8f3bda5533fd4ad73a484c95931aaf2afefb6f00b24bbdd9a"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "015",
+      "actual_agent_id": "/root/grain_campaign_100/exp015",
+      "agent_status": "completed",
+      "task": "Test mode 6 width 0",
+      "hypothesis": "Mode 6 width raw parameter 18 = 0 versus baseline 32 leaves captured grain/formant downstream path invariant.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The parameter is applied in storage, but graph descriptors, phases and lookup outputs exactly match the baseline warm capture.",
+      "result": {
+        "local_evidence_file": "virion-exp-015/result.json",
+        "sha256": "0f627e29708c6ce60d85372408e65ee76c263c094ec1ebc61b1eefc86933acfb"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "016",
+      "actual_agent_id": "/root/grain_campaign_100/exp016",
+      "agent_status": "completed",
+      "task": "Test mode 7 width 0",
+      "hypothesis": "Mode 7 width 0 has no effect on captured paired formant phase or graph despite stored parameter change.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The parameter is applied in storage, but graph descriptors, phases and lookup outputs exactly match the baseline warm capture.",
+      "result": {
+        "local_evidence_file": "virion-exp-016/result.json",
+        "sha256": "2bb80ae19236b17c135ee42257d49eca24484c89758efc672afcf190ff69fd90"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "017",
+      "actual_agent_id": "/root/grain_campaign_100/exp017",
+      "agent_status": "completed",
+      "task": "Test mode 4 width 127",
+      "hypothesis": "Mode 4 width 127 upper endpoint is inactive downstream relative to width 32 baseline.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The parameter is applied in storage, but graph descriptors, phases and lookup outputs exactly match the baseline warm capture.",
+      "result": {
+        "local_evidence_file": "virion-exp-017/result.json",
+        "sha256": "23d21507eb9df0b30f1f76b1747ee653d1ec0f686d57fa02984af7aaf1b7335d"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "018",
+      "actual_agent_id": "/root/grain_campaign_100/exp018",
+      "agent_status": "completed",
+      "task": "Test mode 5 width 127",
+      "hypothesis": "Mode 5 width 127 leaves paired grain drift/shift graph invariant relative to width 32 baseline.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The parameter is applied in storage, but graph descriptors, phases and lookup outputs exactly match the baseline warm capture.",
+      "result": {
+        "local_evidence_file": "virion-exp-018/result.json",
+        "sha256": "84befb7da13638674c3e77a9db05dd662b3d1f620c06f26eef0a99f7dae22307"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "019",
+      "actual_agent_id": "/root/grain_campaign_100/exp019",
+      "agent_status": "completed",
+      "task": "Test mode 6 width 127",
+      "hypothesis": "Mode 6 width upper endpoint 127 leaves formant phase, grain ratio, descriptors and sampled outputs unchanged relative to width 32 baseline.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The parameter is applied in storage, but graph descriptors, phases and lookup outputs exactly match the baseline warm capture.",
+      "result": {
+        "local_evidence_file": "virion-exp-019/result.json",
+        "sha256": "d2e0e981b9dc6ff81b269dfebb132c578688b9b1d5758e42873e97f59b1194b0"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "020",
+      "actual_agent_id": "/root/grain_campaign_100/exp020",
+      "agent_status": "completed",
+      "task": "Test mode 7 width 127",
+      "hypothesis": "Mode 7 width 127 upper endpoint leaves paired formant graph unchanged relative to width 32 baseline.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The parameter is applied in storage, but graph descriptors, phases and lookup outputs exactly match the baseline warm capture.",
+      "result": {
+        "local_evidence_file": "virion-exp-020/result.json",
+        "sha256": "b89429b0a1735b7e559d9b891f6667037725d20894cdcddfef79e4e6d10678ec"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "021",
+      "actual_agent_id": "/root/grain_campaign_100/exp021",
+      "agent_status": "completed",
+      "task": "Test mode 4 wave identity13",
+      "hypothesis": "Changing wave 1 to wave 13 selects different table coefficients while grain ratio and phase preparation remain independent.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Table definition, coefficients and outputs change while phase preparation and conditional native frontend predictions remain unchanged.",
+      "result": {
+        "local_evidence_file": "virion-exp-021/result.json",
+        "sha256": "792916623a8a7a9180657da6cd747102cc9e7ded68daaba8d950a4dc1463a9ec"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "022",
+      "actual_agent_id": "/root/grain_campaign_100/exp022",
+      "agent_status": "completed",
+      "task": "Test mode 5 wave identity13",
+      "hypothesis": "Changing mode 5 wave 1 to wave 13 leaves paired phase/frontend ratios unchanged but changes table definition and active lookup output.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Table definition, coefficients and outputs change while phase preparation and conditional native frontend predictions remain unchanged.",
+      "result": {
+        "local_evidence_file": "virion-exp-022/result.json",
+        "sha256": "b1aa0e5204b55582a8b5dc5942a3e31845384224c1252e8798af8b9797c7a561"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "023",
+      "actual_agent_id": "/root/grain_campaign_100/exp023",
+      "agent_status": "completed",
+      "task": "Test mode 6 wave identity13",
+      "hypothesis": "Mode 6 formant compensation stays stable across wavetable identity: wave 13 versus baseline wave 1 changes lookup data/output but not ratio, frequency, or phase generation.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Table definition, coefficients and outputs change while phase preparation and conditional native frontend predictions remain unchanged.",
+      "result": {
+        "local_evidence_file": "virion-exp-023/result.json",
+        "sha256": "5b501852e50ff18e6effdd96a5630d978128e5ff7b3990c75b9cae10dd08868f"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "024",
+      "actual_agent_id": "/root/grain_campaign_100/exp024",
+      "agent_status": "completed",
+      "task": "Test mode 7 wave identity13",
+      "hypothesis": "Changing wave 1 to wave 13 preserves paired formant ratios and phase preparation while pitch bands and table dimensions may vary independently.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Table definition, coefficients and outputs change while phase preparation and conditional native frontend predictions remain unchanged.",
+      "result": {
+        "local_evidence_file": "virion-exp-024/result.json",
+        "sha256": "4d6de24306be496a8916ae21a93f41e9b7540422a79387dd3faf0b2e0e567f38"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "025",
+      "actual_agent_id": "/root/grain_campaign_100/exp025",
+      "agent_status": "completed",
+      "task": "Test whether missing advanced ingress alone explains the level deficit",
+      "hypothesis": "Advanced ingress uses X566B8=-2*source gain and P12A4; omission of fixed transfer scale explains native -9.08 dB",
+      "outcome_class": "proposed explanation rejected or narrowed",
+      "outcome": "All 64 measured ingress output words match the signed multiplication. The isolated coefficient predicts the opposite level trend and cannot explain the shared deficit.",
+      "result": {
+        "local_evidence_file": "virion-exp-025/result.json",
+        "sha256": "c3867c818340ee2bac87b2d40ecb9374bc70df2f92d0b43ed2564fa3d610b02e"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "An isolated gain component or short audio window does not derive a universal end-to-end gain law."
+      ]
+    },
+    {
+      "experiment_id": "026",
+      "actual_agent_id": "/root/grain_campaign_100/exp026",
+      "agent_status": "completed",
+      "task": "Derive classic versus advanced source-coefficient ratio",
+      "hypothesis": "Classic and advanced source coefficient chains differ and may explain the relative level offset.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The recovered magnitude ratio is approximately 2.66666921, or 8.519383 dB. Complete output gain is not determined by this coefficient alone.",
+      "result": {
+        "local_evidence_file": "virion-exp-026/result.json",
+        "sha256": "328441c5a1d1aa792caf8425031b6aadc40c9ec232b0be0df2bd7032d473bfaf"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "An isolated gain component or short audio window does not derive a universal end-to-end gain law."
+      ]
+    },
+    {
+      "experiment_id": "027",
+      "actual_agent_id": "/root/grain_campaign_100/exp027",
+      "agent_status": "completed",
+      "task": "Separate HyperSaw ingress from density normalization",
+      "hypothesis": "HyperSaw 1 ingress shares advanced fixed source scale; test whether density changes post-kernel source gain.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Ingress is identical at density 0 and 127; voice count changes from 1 to 9 and per-voice normalization changes. End-to-end gain remains a separate question.",
+      "result": {
+        "local_evidence_file": "virion-exp-027/result.json",
+        "sha256": "bb605bf317e1614cf5b13fa7e9cfd2692c84f6c9348171f9298a5af42cc148e1"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "An isolated gain component or short audio window does not derive a universal end-to-end gain law."
+      ]
+    },
+    {
+      "experiment_id": "028",
+      "actual_agent_id": "/root/grain_campaign_100/exp028",
+      "agent_status": "completed",
+      "task": "Recover raw balance 0 combined mixer behavior",
+      "hypothesis": "raw 33=0 selects full source 1 advanced ingress and zero source 2; legacy buffer contribution must be assessed from actual graph",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The legacy contribution clears the mix buffer, then advanced output is added with the recovered signed gain. All 128 reconstructed samples match exactly.",
+      "result": {
+        "local_evidence_file": "virion-exp-028/result.json",
+        "sha256": "5d1e663e025678cb971765c90a9bc862462eef000e1bda9cd62d753f6a586335"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence."
+      ]
+    },
+    {
+      "experiment_id": "029",
+      "actual_agent_id": "/root/grain_campaign_100/exp029",
+      "agent_status": "completed",
+      "task": "Test conservation of gain at raw balance 64",
+      "hypothesis": "Midpoint source 1/source 2 mix conserves combined gain, and advanced 12 C 9 adds into the classic buffer.",
+      "outcome_class": "proposed explanation rejected or narrowed",
+      "outcome": "Both source amplitudes equal approximately 0.794 of the endpoint amplitude; neither their linear sum nor squared sum is constant. The legacy buffer is handed to the advanced additive node.",
+      "result": {
+        "local_evidence_file": "virion-exp-029/result.json",
+        "sha256": "9b7b04d23b2912ba170e2b09e781fccf5fb3307a36598e320bba2b0510f9cad0"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "An isolated gain component or short audio window does not derive a universal end-to-end gain law."
+      ]
+    },
+    {
+      "experiment_id": "030",
+      "actual_agent_id": "/root/grain_campaign_100/exp030",
+      "agent_status": "completed",
+      "task": "Recover raw balance 127 combined mixer behavior",
+      "hypothesis": "Raw 33=127 zeros advanced source 1 and selects full legacy source 2 gain.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The advanced contribution is zero. All 64 legacy multiplication samples and 64 subsequent zero-addition samples match exactly.",
+      "result": {
+        "local_evidence_file": "virion-exp-030/result.json",
+        "sha256": "bb4f4bbc0c597a21061fe09da1a36a61cb7fa420d9039ee5a1733f49da137c31"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence."
+      ]
+    },
+    {
+      "experiment_id": "031",
+      "actual_agent_id": "/root/grain_campaign_100/exp031",
+      "agent_status": "completed",
+      "task": "Test whether paired normalization explains a shared deficit",
+      "hypothesis": "Missing or misplaced 1/sqrt(2) paired mixer normalization accounts for part of shared advanced oscillator gain deficit.",
+      "outcome_class": "proposed explanation rejected or narrowed",
+      "outcome": "The paired normalization occurs only in WavePWM among modes 2\u20137 and already matches 128 live samples exactly. It cannot explain the shared simple-mode deficit.",
+      "result": {
+        "local_evidence_file": "virion-exp-031/result.json",
+        "sha256": "f013ce199cc1860a610482a7f3a8b297994d2bb96b1462e65f9c17d0be875df3"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "An isolated gain component or short audio window does not derive a universal end-to-end gain law."
+      ]
+    },
+    {
+      "experiment_id": "032",
+      "actual_agent_id": "/root/grain_campaign_100/exp032",
+      "agent_status": "completed",
+      "task": "Test original-wave resource amplitude contamination",
+      "hypothesis": "wave 1 resource carries differing amplitude versus neutral live cache",
+      "outcome_class": "proposed explanation rejected or narrowed",
+      "outcome": "All 3528 signed samples match across 72 frame/band regions in live memory, extraction cache, JSON and native resource. Maximum difference is 0; RMS and peak ratios are 1.",
+      "result": {
+        "local_evidence_file": "virion-exp-032/result.json",
+        "sha256": "7fce516f648d2e9d9afb4772be0890d86474e9ec4ddf08193addccda7068e11f"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence."
+      ]
+    },
+    {
+      "experiment_id": "033",
+      "actual_agent_id": "/root/grain_campaign_100/exp033",
+      "agent_status": "completed",
+      "task": "Identify source 293 routing in simplegrain",
+      "hypothesis": "Mode 4 raw spread 0 (parameter 293) maps through raw<<16,17 A 0,1963 and changes ratio/frequency relative to spread 64.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Source 293 changes the complex-depth workingword while the ratio-center workingword remains unchanged. The simple-mode graph and outputs remain identical; the apparent helper mismatch was argument routing, not arithmetic.",
+      "result": {
+        "local_evidence_file": "virion-exp-033/result.json",
+        "sha256": "7a8793a90d6a8e3ea53b3e827869b0e6a5e6a037f7c48cd468ba1130b50cd83c"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "034",
+      "actual_agent_id": "/root/grain_campaign_100/exp034",
+      "agent_status": "completed",
+      "task": "Identify source 293 routing in complexgrain",
+      "hypothesis": "Mode 5 parameter 293=0 changes frontend; test whether it drives spread or shift workingword.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Source 293 zero makes both branch ratios 131071 and frequencies 153790. The helper matches exactly when center 64 and depth 0 are used, independently exposing the reversed adapter argument order.",
+      "result": {
+        "local_evidence_file": "virion-exp-034/result.json",
+        "sha256": "8d7152bdcd991ca964956db09d778c8ed8e11eea3fd5fb8821e870357891340b"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "035",
+      "actual_agent_id": "/root/grain_campaign_100/exp035",
+      "agent_status": "completed",
+      "task": "Test mode 6 complex depth 0 at center 64",
+      "hypothesis": "Source 293=0 changes depth X56685 only and is unused by simple formant mode 6; live graph, phase, output unchanged. Native center 64/depth 0 predicts live ratio/frequency.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The depth parameter is applied but unused by this simple mode; captured graph, phases and outputs match baseline.",
+      "result": {
+        "local_evidence_file": "virion-exp-035/result.json",
+        "sha256": "682270c759666a7d752780c11ae4cc5ee0a4baf950216a13b1adc75201cf8b76"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "036",
+      "actual_agent_id": "/root/grain_campaign_100/exp036",
+      "agent_status": "completed",
+      "task": "Test mode 7 complex depth 0 at center 64",
+      "hypothesis": "Mode 7 source 293=0 removes paired formant depth: ratio and frequency branches become equal, generic phase generation stays unchanged.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Paired ratios and frequencies change according to center plus/minus depth; native predictions match live descriptors at the actual inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-036/result.json",
+        "sha256": "50135fff2134ebdb645656f6c267ed4c17fa3eb967c3e954ac0bdca4115495c4"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "037",
+      "actual_agent_id": "/root/grain_campaign_100/exp037",
+      "agent_status": "completed",
+      "task": "Test mode 4 complex depth 127 at center 64",
+      "hypothesis": "Mode 4 source 293 depth 127 remains unused by simple grain graph; center 64/depth 127 gives unchanged ratios, phase and table output.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The depth parameter is applied but unused by this simple mode; captured graph, phases and outputs match baseline.",
+      "result": {
+        "local_evidence_file": "virion-exp-037/result.json",
+        "sha256": "92ec7908c7ae7784c31447bfecbd9d28bae10d9cc5bf21cde77de322dae0df5e"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "038",
+      "actual_agent_id": "/root/grain_campaign_100/exp038",
+      "agent_status": "completed",
+      "task": "Test mode 5 complex depth 127 at center 64",
+      "hypothesis": "Mode 5 depth upper endpoint follows rounded depth then exact center plus/minus depth, splitting branch ratios.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Paired ratios and frequencies change according to center plus/minus depth; native predictions match live descriptors at the actual inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-038/result.json",
+        "sha256": "4049d2aa14a05f4c5c79946c1da80321b68c21ecfc547cbb84cd41c58ec61eee"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "039",
+      "actual_agent_id": "/root/grain_campaign_100/exp039",
+      "agent_status": "completed",
+      "task": "Test mode 6 complex depth 127 at center 64",
+      "hypothesis": "Mode 6 simple formant ignores the depth input at raw 293=127, despite successful parameter application; center 64 preserves ratio 38968 and frequency91445.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The depth parameter is applied but unused by this simple mode; captured graph, phases and outputs match baseline.",
+      "result": {
+        "local_evidence_file": "virion-exp-039/result.json",
+        "sha256": "5fd88dd1485c88209c7919eaeee10c3414285717129bf2e1a68389ba92d37940"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "040",
+      "actual_agent_id": "/root/grain_campaign_100/exp040",
+      "agent_status": "completed",
+      "task": "Test mode 7 complex depth 127 at center 64",
+      "hypothesis": "Mode 7 raw source 293=127 is depth 127; source 298 remains center 64. Native frontend predicts both positive and negative exponential branches exactly, with actual per-node halved base input.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Paired ratios and frequencies change according to center plus/minus depth; native predictions match live descriptors at the actual inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-040/result.json",
+        "sha256": "6cffaa81f6d3a68f6736b7355e35ff97173ed50f0cd73d11412facc22032d89c"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "041",
+      "actual_agent_id": "/root/grain_campaign_100/exp041",
+      "agent_status": "completed",
+      "task": "Test mode 4 ratio center 0 at depth 64",
+      "hypothesis": "p298 drives center X56686 and changes ratio/frequency. Helper controls must receive p298 first, p293 second.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-041/result.json",
+        "sha256": "d521c4ea604e822cc4842ff677e4cf543f030fc37892637b166cee9f3e32c782"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "042",
+      "actual_agent_id": "/root/grain_campaign_100/exp042",
+      "agent_status": "completed",
+      "task": "Test mode 5 ratio center 0 at depth 64",
+      "hypothesis": "Mode 5 source parameter 298(raw 0) routes to X56686 center, while raw 293 remains depth 64 at X56685; helper(center=0,depth=64) must reproduce both branch ratios and frequency preparation.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-042/result.json",
+        "sha256": "569b9e358cbfb641b52e22f845ec228e1493286a40b61ad7ada011641eea3847"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "043",
+      "actual_agent_id": "/root/grain_campaign_100/exp043",
+      "agent_status": "completed",
+      "task": "Test mode 6 ratio center 0 at depth 64",
+      "hypothesis": "Mode 6 source parameter 298=0 maps formant center X56686=0; native controls(center 0,depth 64) matches live P1963 ratio and prepared frequency after inverse-pitch compensation.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-043/result.json",
+        "sha256": "3b7de779f1278a312c6f6060d86cbe4f771a4fb8c62f81947098ab8174f49676"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "044",
+      "actual_agent_id": "/root/grain_campaign_100/exp044",
+      "agent_status": "completed",
+      "task": "Test mode 7 ratio center 0 at depth 64",
+      "hypothesis": "Mode 7 raw 298=0 controls center=0 with depth(raw 293)=64; native frontend predicts both live ratios/frequencies exactly.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-044/result.json",
+        "sha256": "21398ac0cc54a086277f1057bb7aab09396dc0a0e7318163243b8b9bf2e58be4"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "045",
+      "actual_agent_id": "/root/grain_campaign_100/exp045",
+      "agent_status": "completed",
+      "task": "Test mode 4 ratio center 127 at depth 64",
+      "hypothesis": "Mode 4 upper center endpoint source parameter 298=127 maps X56686=0x7f0000, matches native(center 127,depth 64), changing ratio and frequency through P1963 to P1947.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-045/result.json",
+        "sha256": "39b7dad1c77d2802f878c7dd3134959cd994503433a8c72236d9915828c4bce2"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "046",
+      "actual_agent_id": "/root/grain_campaign_100/exp046",
+      "agent_status": "completed",
+      "task": "Test mode 5 ratio center 127 at depth 64",
+      "hypothesis": "Mode 5 raw 298=127 center endpoint, depth/raw 293=64: native frontend paired ratios and frequencies match live, including exponential shifts and wrapping.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-046/result.json",
+        "sha256": "29fe2372af1972a9476a3d488745cdddf67157ca4a03a079a4af1a7b1c492674"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "047",
+      "actual_agent_id": "/root/grain_campaign_100/exp047",
+      "agent_status": "completed",
+      "task": "Test mode 6 ratio center 127 at depth 64",
+      "hypothesis": "Mode 6 raw 298=127 maps center 127/depth 64 and matches native frontend using actual working pitch and base increment.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-047/result.json",
+        "sha256": "513fd5a97c6a48907968c59e3821ac3287126d147ba25af054fab5be5050c0c9"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "048",
+      "actual_agent_id": "/root/grain_campaign_100/exp048",
+      "agent_status": "completed",
+      "task": "Test mode 7 ratio center 127 at depth 64",
+      "hypothesis": "Mode 7 raw 298=127 maps to native center 127/depth 64 with exponent-shift ratio and frequency parity; quantify lookup activity independently.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-048/result.json",
+        "sha256": "ad81552d0aea755021fe41ef8017677bc46f19c8e29d2519d555fb3c9a0b8720"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "049",
+      "actual_agent_id": "/root/grain_campaign_100/exp049",
+      "agent_status": "completed",
+      "task": "Test mode 4 internal detune 0",
+      "hypothesis": "Mode 4 simple grain ignores internal detune parameter 299 at this warm captured state, although the raw patch and working parameter are updated.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The control is applied but unused by this simple mode; graph, phases and outputs match baseline.",
+      "result": {
+        "local_evidence_file": "virion-exp-049/result.json",
+        "sha256": "92ba45cec464a7e3e83cb3b3a07392d1af393f4596e474439cffc802af19add1"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "050",
+      "actual_agent_id": "/root/grain_campaign_100/exp050",
+      "agent_status": "completed",
+      "task": "Test mode 5 internal detune 0",
+      "hypothesis": "Mode 5 internal detune 299=0 disables paired drift RNG initialization while center/depth ratios remain unchanged.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The detune curve and paired drift/shift state change while center/depth ratios remain unchanged and native frontend predictions match.",
+      "result": {
+        "local_evidence_file": "virion-exp-050/result.json",
+        "sha256": "f52492e9d046d8ca14598b3e81880dcf0d6ae40d38bcda6c16c371083a035b17"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "051",
+      "actual_agent_id": "/root/grain_campaign_100/exp051",
+      "agent_status": "completed",
+      "task": "Test mode 6 internal detune 0",
+      "hypothesis": "Internal detune parameter 299=0 is stored but ignored by the mode 6 simple-formant warm graph.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The control is applied but unused by this simple mode; graph, phases and outputs match baseline.",
+      "result": {
+        "local_evidence_file": "virion-exp-051/result.json",
+        "sha256": "de9f1a391514549a08b3a98bf72cb53ae0f334b1a13c59ecf8883c4818ff9400"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "052",
+      "actual_agent_id": "/root/grain_campaign_100/exp052",
+      "agent_status": "completed",
+      "task": "Test mode 7 internal detune 0",
+      "hypothesis": "Internal detune zero clears curve/paired drift states without changing center/depth ratio frontend.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The detune curve and paired drift/shift state change while center/depth ratios remain unchanged and native frontend predictions match.",
+      "result": {
+        "local_evidence_file": "virion-exp-052/result.json",
+        "sha256": "7623209c1c3694894f50680aba9ced3b094d1f55b6b705b44775f2b6a5e40ad8"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "053",
+      "actual_agent_id": "/root/grain_campaign_100/exp053",
+      "agent_status": "completed",
+      "task": "Test mode 4 internal detune 127",
+      "hypothesis": "Mode 4 simple grain ignores internal detune parameter 299 at maximum value 127 in this warm captured graph.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The control is applied but unused by this simple mode; graph, phases and outputs match baseline.",
+      "result": {
+        "local_evidence_file": "virion-exp-053/result.json",
+        "sha256": "2f776a4dcc37d716368864a5cd8631aaafa7186c13b40784026280777a284099"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "054",
+      "actual_agent_id": "/root/grain_campaign_100/exp054",
+      "agent_status": "completed",
+      "task": "Test mode 5 internal detune 127",
+      "hypothesis": "Maximum detune changes the 124 D curve and paired 59058 drift / 59029 shift state while center/depth and ratio preparation remain unchanged.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The detune curve and paired drift/shift state change while center/depth ratios remain unchanged and native frontend predictions match.",
+      "result": {
+        "local_evidence_file": "virion-exp-054/result.json",
+        "sha256": "af3f12c1eee31ccf5e0904d2c461eb5838a1c62896cbd2e56d26aab10339d10a"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "055",
+      "actual_agent_id": "/root/grain_campaign_100/exp055",
+      "agent_status": "completed",
+      "task": "Test mode 6 internal detune 127",
+      "hypothesis": "Mode 6 simple formant ignores parameter 299 detune 127 in the captured graph and outputs despite X56687=0x7f0000.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The control is applied but unused by this simple mode; graph, phases and outputs match baseline.",
+      "result": {
+        "local_evidence_file": "virion-exp-055/result.json",
+        "sha256": "343a9536ec7899b5dca70a6847f92eb2e2334ff40e5eb1681fc1066ed7afaa3d"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "056",
+      "actual_agent_id": "/root/grain_campaign_100/exp056",
+      "agent_status": "completed",
+      "task": "Test mode 7 internal detune 127",
+      "hypothesis": "Mode 7 maximum parameter 299 detune changes curve/drift/shift and lookup outputs while center 64/depth 64 ratios remain unchanged.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The detune curve and paired drift/shift state change while center/depth ratios remain unchanged and native frontend predictions match.",
+      "result": {
+        "local_evidence_file": "virion-exp-056/result.json",
+        "sha256": "f8ecd8d9fa01d97b2c04b0fde0eb0448ef997e2975556aab0886de70170d77a2"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "057",
+      "actual_agent_id": "/root/grain_campaign_100/exp057",
+      "agent_status": "completed",
+      "task": "Test mode 4 initialization phase 0",
+      "hypothesis": "Mode 4 phase control 0 selects random initialization; ratio graph unchanged, phase and lookup outputs differ from nonzero baseline.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "Zero maps to random-phase control; warm phase and output samples change. Native predictions match actual upstream pitch/frequency inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-057/result.json",
+        "sha256": "8de512e988b8946c12f56da763c99f823a65a50b3f7c97017f46005986215bba"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Actual upstream pitch/frequency context differs; raw phase causation and global RNG ordering are not isolated."
+      ]
+    },
+    {
+      "experiment_id": "058",
+      "actual_agent_id": "/root/grain_campaign_100/exp058",
+      "agent_status": "completed",
+      "task": "Test mode 5 initialization phase 0",
+      "hypothesis": "Mode 5 phase parameter 163=0 selects random initialization, changes warm generic and paired phase/output, but leaves ratio control functions intact.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "Zero maps to random-phase control; warm phase and output samples change. Native predictions match actual upstream pitch/frequency inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-058/result.json",
+        "sha256": "0a1af6044afe65e86073a12b6965987dc7b861d80c17a07a70b7f0c8773e929e"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Actual upstream pitch/frequency context differs; raw phase causation and global RNG ordering are not isolated."
+      ]
+    },
+    {
+      "experiment_id": "059",
+      "actual_agent_id": "/root/grain_campaign_100/exp059",
+      "agent_status": "completed",
+      "task": "Test mode 6 initialization phase 0",
+      "hypothesis": "Zero random phase changes generic phase epoch; formant frontend remains exact for actual working pitch and base frequency despite changed global RNG context.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "Zero maps to random-phase control; warm phase and output samples change. Native predictions match actual upstream pitch/frequency inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-059/result.json",
+        "sha256": "f263b8b59902e416607256ab60f2b3390ddf138e316c7d83a5ef70dd158d32d1"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Actual upstream pitch/frequency context differs; raw phase causation and global RNG ordering are not isolated."
+      ]
+    },
+    {
+      "experiment_id": "060",
+      "actual_agent_id": "/root/grain_campaign_100/exp060",
+      "agent_status": "completed",
+      "task": "Test mode 7 initialization phase 0",
+      "hypothesis": "Zero random phase changes warm phase epoch/global RNG context while mode 7 formant frontend matches actual node pitch/base inputs.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "Zero maps to random-phase control; warm phase and output samples change. Native predictions match actual upstream pitch/frequency inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-060/result.json",
+        "sha256": "ca7767a851d7157a5fec6ae539206687a050ea0bd805b878f8e1410ad7db4c7e"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Actual upstream pitch/frequency context differs; raw phase causation and global RNG ordering are not isolated."
+      ]
+    },
+    {
+      "experiment_id": "061",
+      "actual_agent_id": "/root/grain_campaign_100/exp061",
+      "agent_status": "completed",
+      "task": "Test mode 4 initialization phase 127",
+      "hypothesis": "P566F1 classic X566BE preserves encoded raw-dependent phase, advanced X566B7 is 0x800000 for every nonzero raw 163, and 0 for raw 0.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "All nonzero raw controls retain the same advanced phase control; classic phase differs. Conditional native predictions match, but changed upstream pitch prevents whole-graph invariance.",
+      "result": {
+        "local_evidence_file": "virion-exp-061/result.json",
+        "sha256": "1f1dd1b1fbb03c7fec85bf27ae497aa828afa5d154252c9bde2fc62592f2ecab"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Actual upstream pitch/frequency context differs; raw phase causation and global RNG ordering are not isolated."
+      ]
+    },
+    {
+      "experiment_id": "062",
+      "actual_agent_id": "/root/grain_campaign_100/exp062",
+      "agent_status": "completed",
+      "task": "Test mode 5 initialization phase 127",
+      "hypothesis": "Mode 5 advanced raw phase 127 and baseline 1 map to the same advanced control 800000, yielding identical captured graph, paired phases and internal output data despite classic setter word changes.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "All nonzero raw controls retain the same advanced phase control; classic phase differs. Conditional native predictions match, but changed upstream pitch prevents whole-graph invariance.",
+      "result": {
+        "local_evidence_file": "virion-exp-062/result.json",
+        "sha256": "99227f131d72dd804be9404d194ac350128d6e6929d8406d5440a6c750a59fdf"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Actual upstream pitch/frequency context differs; raw phase causation and global RNG ordering are not isolated."
+      ]
+    },
+    {
+      "experiment_id": "063",
+      "actual_agent_id": "/root/grain_campaign_100/exp063",
+      "agent_status": "completed",
+      "task": "Test mode 6 initialization phase 127",
+      "hypothesis": "Mode 6 raw phase 163=127 versus baseline 1 changes classic phase working word only; advanced phase control and simple formant trajectory/output identical.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "All nonzero raw controls retain the same advanced phase control; classic phase differs. Conditional native predictions match, but changed upstream pitch prevents whole-graph invariance.",
+      "result": {
+        "local_evidence_file": "virion-exp-063/result.json",
+        "sha256": "b9c5114ada3cef97d265f566766c42cd276ce3de80e268f945bc4a703d76166b"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Actual upstream pitch/frequency context differs; raw phase causation and global RNG ordering are not isolated."
+      ]
+    },
+    {
+      "experiment_id": "064",
+      "actual_agent_id": "/root/grain_campaign_100/exp064",
+      "agent_status": "completed",
+      "task": "Test mode 7 initialization phase 127",
+      "hypothesis": "Mode 7 raw phase 163=127 changes classic phase word; advanced control remains 0x800000. Test conditional frontend correctness rather than assume whole-graph invariance.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "All nonzero raw controls retain the same advanced phase control; classic phase differs. Conditional native predictions match, but changed upstream pitch prevents whole-graph invariance.",
+      "result": {
+        "local_evidence_file": "virion-exp-064/result.json",
+        "sha256": "6f9feec91963785bbe1d8a4c04521b8ea97f9422388e7608bf958d0ab1e2dd0c"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Actual upstream pitch/frequency context differs; raw phase causation and global RNG ordering are not isolated."
+      ]
+    },
+    {
+      "experiment_id": "065",
+      "actual_agent_id": "/root/grain_campaign_100/exp065",
+      "agent_status": "completed",
+      "task": "Test mode 4 at note 36",
+      "hypothesis": "Mode 4 grain ratio 65535 is note-independent; base frequency selector follows note; lookup band coefficients may follow grain frequency.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The grain ratios are note independent; base frequency and lookup selection track pitch, matching native frontend predictions.",
+      "result": {
+        "local_evidence_file": "virion-exp-065/result.json",
+        "sha256": "d9389be73ec0b9fcd9b95500b50cf3762b9ae6fdb03d4ef38a3d5fe5d8a6e25f"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "066",
+      "actual_agent_id": "/root/grain_campaign_100/exp066",
+      "agent_status": "completed",
+      "task": "Test mode 5 at note 36",
+      "hypothesis": "Mode 5 note 36 leaves center/depth ratios 524287/32767 unchanged but changes base pitch, halved increment, lookup selector frequency and table bands versus note 69.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The grain ratios are note independent; base frequency and lookup selection track pitch, matching native frontend predictions.",
+      "result": {
+        "local_evidence_file": "virion-exp-066/result.json",
+        "sha256": "85cd940098a306b5f5082cefb165cd27bcc6e10bf4f75167a3c49dd5b9874709"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "067",
+      "actual_agent_id": "/root/grain_campaign_100/exp067",
+      "agent_status": "completed",
+      "task": "Test mode 6 at note 36",
+      "hypothesis": "Inverse-pitch formant compensation offsets slow base pitch so selector frequency remains about 91445 while grain ratio grows.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Inverse-pitch compensation changes ratios while preserving formant selector frequencies approximately or exactly; native frontend predictions match.",
+      "result": {
+        "local_evidence_file": "virion-exp-067/result.json",
+        "sha256": "c9969a3e2ea00bb6fbad340bd837448b81615013024a59c2c6330113c6097e0d"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "068",
+      "actual_agent_id": "/root/grain_campaign_100/exp068",
+      "agent_status": "completed",
+      "task": "Test mode 7 at note 36",
+      "hypothesis": "Inverse-pitch formant pair compensation keeps selector frequencies near note 69 365781/22861 while the low original base near 22900 increases phase ratios.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Inverse-pitch compensation changes ratios while preserving formant selector frequencies approximately or exactly; native frontend predictions match.",
+      "result": {
+        "local_evidence_file": "virion-exp-068/result.json",
+        "sha256": "680e54647ea39be97c9e6e6a194751a34bcafcb210440c1a9a6ce162f841828b"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "069",
+      "actual_agent_id": "/root/grain_campaign_100/exp069",
+      "agent_status": "completed",
+      "task": "Test mode 4 at note 96",
+      "hypothesis": "High pitch leaves mode 4 grain ratio 65535 unchanged while base/selector frequency and lookup selection change.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The grain ratios are note independent; base frequency and lookup selection track pitch, matching native frontend predictions.",
+      "result": {
+        "local_evidence_file": "virion-exp-069/result.json",
+        "sha256": "9e4d1339c556ac9acf767c52d15e1101beb81d16bad8513fa9d19e511c9f7d98"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "070",
+      "actual_agent_id": "/root/grain_campaign_100/exp070",
+      "agent_status": "completed",
+      "task": "Test mode 5 at note 96",
+      "hypothesis": "Mode 5 note 96 preserves complex-grain ratios 0x7FFFF/0x7FFF while halving pitch-derived base; greater branch frequencies select different lookup bands.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The grain ratios are note independent; base frequency and lookup selection track pitch, matching native frontend predictions.",
+      "result": {
+        "local_evidence_file": "virion-exp-070/result.json",
+        "sha256": "f6a6d9af758a950eaead4c7bcc06bc4708391b6a04557365b05c8bc3f1dceb23"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "071",
+      "actual_agent_id": "/root/grain_campaign_100/exp071",
+      "agent_status": "completed",
+      "task": "Test mode 6 at note 96",
+      "hypothesis": "Inverse pitch compensation lowers ratio at note 96 while preserving formant selector frequency near 91445; native center 64/depth 64 predicts actual live ratio and frequency.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Inverse-pitch compensation changes ratios while preserving formant selector frequencies approximately or exactly; native frontend predictions match.",
+      "result": {
+        "local_evidence_file": "virion-exp-071/result.json",
+        "sha256": "2de9c1078645280fd9c43ea8501d8be6d00535cc1cfa2be7f07e5bbf30bb402c"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "072",
+      "actual_agent_id": "/root/grain_campaign_100/exp072",
+      "agent_status": "completed",
+      "task": "Test mode 7 at note 96",
+      "hypothesis": "Inverse pitch compensation keeps mode 7 branch frequencies about 365781/22861 when note 96 increases base frequency, while ratios decrease.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Inverse-pitch compensation changes ratios while preserving formant selector frequencies approximately or exactly; native frontend predictions match.",
+      "result": {
+        "local_evidence_file": "virion-exp-072/result.json",
+        "sha256": "3a3ae57ecde0634b8846a2e781d9dd82d50c8821ce85666d9d2c98e53a44bf86"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain.",
+        "Invalid-read diagnostics and/or silent lookup branches make downstream audio conclusions inconclusive."
+      ]
+    },
+    {
+      "experiment_id": "073",
+      "actual_agent_id": "/root/grain_campaign_100/exp073",
+      "agent_status": "completed",
+      "task": "Test long steady HyperSaw density127 at spread 0",
+      "hypothesis": "Density127 spread 0 coherent phase/interference may explain short-window level deficit; this probe is not proof of a wrong density gain.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Eight-second raw level delta is-2.639673 dB; separately adding the fixed shared calibration gives+6.391227 dB. Per-second variation is below 0.000264 dB. This coherent case differs strongly from larger spreads.",
+      "result": {
+        "local_evidence_file": "virion-exp-073/result.json",
+        "sha256": "15c02fd6e265116a851cae0daf1c12dfe6486a95c17a4ea0cd56dd570b50b4af"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Reference/native phases and interference can differ; any shared-calibration delta is a separate fixed diagnostic, with no per-case fitting."
+      ]
+    },
+    {
+      "experiment_id": "074",
+      "actual_agent_id": "/root/grain_campaign_100/exp074",
+      "agent_status": "completed",
+      "task": "Test long steady HyperSaw density127 at spread 64",
+      "hypothesis": "Long steady averaging at larger HyperSaw spread reduces finite-phase interference bias.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Eight-second raw level delta is-9.068805 dB; separate shared-calibration residual is-0.037905 dB. Short-window interference varies substantially, without clipping.",
+      "result": {
+        "local_evidence_file": "virion-exp-074/result.json",
+        "sha256": "f879f4f796d29b6c67cfcf2bbfa97c33ef98488fb51b117722955092a632e366"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Reference/native phases and interference can differ; any shared-calibration delta is a separate fixed diagnostic, with no per-case fitting."
+      ]
+    },
+    {
+      "experiment_id": "075",
+      "actual_agent_id": "/root/grain_campaign_100/exp075",
+      "agent_status": "completed",
+      "task": "Test long steady HyperSaw density127 at spread 127",
+      "hypothesis": "Long steady averaging at maximum HyperSaw spread reduces finite-phase interference bias.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Eight-second raw level delta is-9.077913 dB; separate shared-calibration residual is-0.047013 dB. The long larger-spread case supports a shared level offset, without proving a universal gain law.",
+      "result": {
+        "local_evidence_file": "virion-exp-075/result.json",
+        "sha256": "183beb903d11752e3bcfd8473b64f95c29e9f4854816f2e4819a6cc5fc85393a"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Reference/native phases and interference can differ; any shared-calibration delta is a separate fixed diagnostic, with no per-case fitting."
+      ]
+    },
+    {
+      "experiment_id": "076",
+      "actual_agent_id": "/root/grain_campaign_100/exp076",
+      "agent_status": "completed",
+      "task": "Verify cold loader seeds and preservation through boot",
+      "hypothesis": "Both global RNG seeds load the same half-scale value and remain preserved through boot before phase use.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "Both loader seeds are 400000 hexadecimal. Initial boot clearing is disjoint, but initialization callees, interrupts and indirect writes prevent a complete preservation proof.",
+      "result": {
+        "local_evidence_file": "virion-exp-076/result.json",
+        "sha256": "04130466f04cf886285f0d195eec75705850222a0da978888c3dc929fe8fcc9d"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Static or loader evidence is partial; missing runtime state prevents an audible integration claim."
+      ]
+    },
+    {
+      "experiment_id": "077",
+      "actual_agent_id": "/root/grain_campaign_100/exp077",
+      "agent_status": "completed",
+      "task": "Derive analog pitch drift and investigate phase-control confounds",
+      "hypothesis": "A distinct analog drift stage changes working pitch independently of advanced phase control.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "A separate drift path feeds working pitch; observed shifts are-1.238711 and+2.744527 cents. Missing live recurrence and branch state prevents attributing those shifts to raw phase control.",
+      "result": {
+        "local_evidence_file": "virion-exp-077/result.json",
+        "sha256": "a8b92d56ea853ed8c0511b2bc04249b487e76e619bd0c3950a50c0ed118d0123"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Static or loader evidence is partial; missing runtime state prevents an audible integration claim."
+      ]
+    },
+    {
+      "experiment_id": "078",
+      "actual_agent_id": "/root/grain_campaign_100/exp078",
+      "agent_status": "completed",
+      "task": "Independently verify final deterministic WavePWM audio",
+      "hypothesis": "Final deterministic WavePWM WAV hashes and metrics match independent PCM recomputation, with close reported-latency diagnostics.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "All four WAV hashes and declared metrics match independent PCM calculations. Separate reported-latency correlations are 0.999989827 and 0.999972334; raw steady correlations remain 0.283859 and-0.344645.",
+      "result": {
+        "local_evidence_file": "virion-exp-078/result.json",
+        "sha256": "726424b95587ad1cd84110a1743d86287b8e11b1a0834662585c6743db81902d"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied.",
+        "Deterministic internal-detune-zero fixtures do not establish matching global RNG ordering or arbitrary-bank equivalence."
+      ]
+    },
+    {
+      "experiment_id": "079",
+      "actual_agent_id": "/root/grain_campaign_100/exp079",
+      "agent_status": "completed",
+      "task": "Independently verify final deterministic complex-grain audio",
+      "hypothesis": "Final deterministic complex-grain WAV hashes and metrics match independent PCM recomputation, with close reported-latency diagnostics.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "All four WAV hashes and declared metrics match. Separate reported-latency correlations are 0.999830 and 0.999572; raw steady correlations remain-0.418302 and-0.393060.",
+      "result": {
+        "local_evidence_file": "virion-exp-079/result.json",
+        "sha256": "275133bdfedf43ec7b6ff792c9f9c5d3168e08ee78675eba062c61e75ea8403d"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied.",
+        "Deterministic internal-detune-zero fixtures do not establish matching global RNG ordering or arbitrary-bank equivalence."
+      ]
+    },
+    {
+      "experiment_id": "080",
+      "actual_agent_id": "/root/grain_campaign_100/exp080",
+      "agent_status": "completed",
+      "task": "Independently verify final deterministic complex-formant audio",
+      "hypothesis": "Final deterministic complex-formant WAV hashes and metrics match independent PCM recomputation, with close reported-latency diagnostics.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "All four WAV hashes match; metrics agree within 1 e-10. Separate reported-latency correlations are 0.999399 and 0.997698; raw steady correlations remain-0.453099 and 0.163269.",
+      "result": {
+        "local_evidence_file": "virion-exp-080/result.json",
+        "sha256": "a1ba62863c16954e9cf8089562035329b9e8998b9f7226560a2fd3847f027c8f"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied.",
+        "Deterministic internal-detune-zero fixtures do not establish matching global RNG ordering or arbitrary-bank equivalence."
+      ]
+    },
+    {
+      "experiment_id": "081",
+      "actual_agent_id": "/root/grain_campaign_100/exp081",
+      "agent_status": "completed",
+      "task": "Test reference callback 16 against callback 256",
+      "hypothesis": "Changing calibrated reference callback from 256 to 16 preserves exact PCM and observed onset for original authored mode 4-wave 13 fixture.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Callback 16 differs from 256: threshold onsets move from 255/319 to 256/320 samples; maximum PCM difference is 0.12501335 FS. Timestamp patch success is logged. API latency255 is independent evidence.",
+      "result": {
+        "local_evidence_file": "virion-exp-081/result.json",
+        "sha256": "50b831ed5ba1e547126a0e22165bbb35514d53e0b781d8a9d524d0821e806547"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied."
+      ]
+    },
+    {
+      "experiment_id": "082",
+      "actual_agent_id": "/root/grain_campaign_100/exp082",
+      "agent_status": "completed",
+      "task": "Test reference callback 64 against callback 256",
+      "hypothesis": "Changing calibrated reference callback from 256 to 64 preserves exact PCM and observed onset for original authored mode 4-wave 13 fixture.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Callback 64 exactly matches callback 16 and differs from 256. Threshold onsets are one sample later; a separate one-sample diagnostic correlation is 0.999104859. Raw metrics remain unshifted.",
+      "result": {
+        "local_evidence_file": "virion-exp-082/result.json",
+        "sha256": "fcf6d15a8e8300c7992e0d2440927d6eece0c16467fc9eb529a975b131b75d06"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied."
+      ]
+    },
+    {
+      "experiment_id": "083",
+      "actual_agent_id": "/root/grain_campaign_100/exp083",
+      "agent_status": "completed",
+      "task": "Test reference callback 128 against callback 256",
+      "hypothesis": "Reference callback 128 changes observed timing or PCM relative to callback 256 despite the same reported API latency.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Callback 128 exactly matches callback 256 PCM. Both differ from callbacks 16/64, which form a second identical group. Runtime API metadata and timestamp logs are verified.",
+      "result": {
+        "local_evidence_file": "virion-exp-083/result.json",
+        "sha256": "90e343956d88ee039a228ffcb78ebbe9c67f34f58d65ef407d3fb22d53c6ed13"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied."
+      ]
+    },
+    {
+      "experiment_id": "084",
+      "actual_agent_id": "/root/grain_campaign_100/exp084",
+      "agent_status": "completed",
+      "task": "Test reference callback 512 against callback 256",
+      "hypothesis": "Reference callback 512 changes observed timing or PCM relative to callback 256 despite the same reported API latency.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Callback 512 exactly matches callbacks 128/256 PCM. Threshold onsets remain 255/319 samples; timestamps and runtime API metadata are verified.",
+      "result": {
+        "local_evidence_file": "virion-exp-084/result.json",
+        "sha256": "1772a8df382fba15528d2fd703ad4cd252208de915b4c539c4b3fab7cfc81157"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied."
+      ]
+    },
+    {
+      "experiment_id": "085",
+      "actual_agent_id": "/root/grain_campaign_100/exp085",
+      "agent_status": "completed",
+      "task": "Test mode 4 complex depth 32 at center 64",
+      "hypothesis": "Intermediate complex-depth input is unused by simple grain mode 4: source 293=32 applies X56685=0x200000 while center X56686 stays0x400000; graph, descriptor words, phase and wavetable remain equal to baseline.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The depth parameter is applied but unused by this simple mode; captured graph, phases and outputs match baseline.",
+      "result": {
+        "local_evidence_file": "virion-exp-085/result.json",
+        "sha256": "2e27d7735008190c53d6d56d97d92c231025164c597a29d6b0139ace03f7ef28"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "086",
+      "actual_agent_id": "/root/grain_campaign_100/exp086",
+      "agent_status": "completed",
+      "task": "Test mode 5 complex depth 32 at center 64",
+      "hypothesis": "Intermediate complex depth produces predictable symmetric center +/- depth branches while generic phase remains unchanged.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Paired ratios and frequencies change according to center plus/minus depth; native predictions match live descriptors at the actual inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-086/result.json",
+        "sha256": "a78c1f196b8ad87b03fafa760f8e2414e5287968619d7fdc9398aa23d087b1f0"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "087",
+      "actual_agent_id": "/root/grain_campaign_100/exp087",
+      "agent_status": "completed",
+      "task": "Test mode 6 complex depth 32 at center 64",
+      "hypothesis": "Mode 6 simple formant does not use intermediate depth (source parameter 293=32), while center remains 64.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The depth parameter is applied but unused by this simple mode; captured graph, phases and outputs match baseline.",
+      "result": {
+        "local_evidence_file": "virion-exp-087/result.json",
+        "sha256": "5290361bdf702a1c2a85110e221576b33e4608f54877a5f280b4bda7c55e9531"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "088",
+      "actual_agent_id": "/root/grain_campaign_100/exp088",
+      "agent_status": "completed",
+      "task": "Test mode 7 complex depth 32 at center 64",
+      "hypothesis": "Intermediate complex formant depth splits center +/- depth branch ratios; generic phase remains unchanged.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "Paired ratios and frequencies change according to center plus/minus depth; native predictions match live descriptors at the actual inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-088/result.json",
+        "sha256": "b3fcd619fdd814d31de47194a15b219445d1f8788c7eef34ad98c542f0acc5b5"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "089",
+      "actual_agent_id": "/root/grain_campaign_100/exp089",
+      "agent_status": "completed",
+      "task": "Test mode 4 ratio center 32 at depth 64",
+      "hypothesis": "Mode 4 source 298=32 maps center X56686=0x200000; fixed source 293=64 maps depth X56685=0x400000; intermediate center changes ratio/frequency nonlinearly through 17 A 0/1963 while depth is absent from this graph. Native controls(center 32,depth 64) must match live 1963/1947 with actual inputs.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-089/result.json",
+        "sha256": "61699a11e8a2e82ff43f82937e69746d496a0a4e6fff69d54ff92504aa18dd37"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "090",
+      "actual_agent_id": "/root/grain_campaign_100/exp090",
+      "agent_status": "completed",
+      "task": "Test mode 5 ratio center 32 at depth 64",
+      "hypothesis": "Source 298=32 maps center X56686=0x200000 and changes both complex-grain ratio/frequency branches according to recovered 17 A 0/1963 law; depth source 293 remains 64.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-090/result.json",
+        "sha256": "0eeddb24dd659806b116f40552d636fe44d225eaa02b3b860fbbbcf1ac2091ad"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "091",
+      "actual_agent_id": "/root/grain_campaign_100/exp091",
+      "agent_status": "completed",
+      "task": "Test mode 6 ratio center 32 at depth 64",
+      "hypothesis": "Source parameter 298=32 sets formant center 32; with depth 64, inverse-pitch mode 6 changes compensated ratio/frequency and native controls(center 32,depth 64) predicts live P1963/P1947.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-091/result.json",
+        "sha256": "48aed7e14f863b0d814bdc373f031fb07238b258d6f1c01aea1d062aa9e3ef63"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "092",
+      "actual_agent_id": "/root/grain_campaign_100/exp092",
+      "agent_status": "completed",
+      "task": "Test mode 7 ratio center 32 at depth 64",
+      "hypothesis": "Mode 7 center 32 alters both branch ratios and prepared frequencies under inverse-pitch plus depth law; native controls(center 32,depth 64) match captured actual node inputs.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The center workingword changes and native ratios/frequencies match live descriptors using actual node inputs.",
+      "result": {
+        "local_evidence_file": "virion-exp-092/result.json",
+        "sha256": "40815012fbac909c339358c7cce6766c5cbe236413376d2505391b7bbb6f70db"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Warm interpreter capture; cold initialization and global scheduling are not proven. Interpreter initialization diagnostics remain."
+      ]
+    },
+    {
+      "experiment_id": "093",
+      "actual_agent_id": "/root/grain_campaign_100/exp093",
+      "agent_status": "completed",
+      "task": "Measure neutral HyperSaw audio at three densities",
+      "hypothesis": "Native HyperSaw level varies with density under a neutral one-second steady fixture.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "One-second raw native level deltas at density 0/64/127 are-9.077818/-10.474213/-12.126510 dB. No clipping occurs. Finite phase interference prevents concluding that density gain is wrong.",
+      "result": {
+        "local_evidence_file": "virion-exp-093/results.json",
+        "sha256": "8a9b52fa314eb1a0ad5cd9f6fe545ffa11bd55951bc0771013a082640c3d48b5"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "An isolated gain component or short audio window does not derive a universal end-to-end gain law.",
+        "Reference/native phases and interference can differ; any shared-calibration delta is a separate fixed diagnostic, with no per-case fitting."
+      ]
+    },
+    {
+      "experiment_id": "094",
+      "actual_agent_id": "/root/grain_campaign_100/exp094",
+      "agent_status": "completed",
+      "task": "Recover the exact raw oscillator-balance controller law",
+      "hypothesis": "Recover the exact raw oscillator-balance controller law.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The recovered piecewise affine controller and endpoint mapping match all 128 raw controls:256 amplitude words and 128 coordinate checks, zero mismatches; all three live endpoint/midpoint captures also match.",
+      "result": {
+        "local_evidence_file": "virion-exp-094/result.json",
+        "sha256": "b4ffe50119d95cea3ab44bd49ec0b61e108297e2e9cb7fcf9fbebeacb0fb230a"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence."
+      ]
+    },
+    {
+      "experiment_id": "095",
+      "actual_agent_id": "/root/grain_campaign_100/exp095",
+      "agent_status": "completed",
+      "task": "Audit fixed-point to float scaling and shared normalization",
+      "hypothesis": "Classic-calibrated virusPatchVolume plus different native source float scales explains advanced deficit.",
+      "outcome_class": "proposed explanation rejected or narrowed",
+      "outcome": "All four native oscillator families divide source words by the same power of two. No code-derived universal calibration factor is established; the shared magnitude correction remains empirical.",
+      "result": {
+        "local_evidence_file": "virion-exp-095/result.json",
+        "sha256": "153d5806f43f36651df0e23221dc518eaccb48a437228c369fb88332a9c65d8a"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "An isolated gain component or short audio window does not derive a universal end-to-end gain law."
+      ]
+    },
+    {
+      "experiment_id": "096",
+      "actual_agent_id": "/root/grain_campaign_100/exp096",
+      "agent_status": "completed",
+      "task": "Test grain-window and literal contribution as gain-deficit causes",
+      "hypothesis": "Simplegrain complementary window and secondary literal cannot explain a shared advanced-mode roughly -9.08 dB deficit.",
+      "outcome_class": "proposed explanation rejected or narrowed",
+      "outcome": "Complementary weights sum to unity. The literal contribution is bounded by7939 codes, approximately-60.478 dBFS. Grain and ordinary wavetable use identical native word-to-float scaling.",
+      "result": {
+        "local_evidence_file": "virion-exp-096/result.json",
+        "sha256": "e6843c3cd0511175c8946564434977295001fc0687b048d21d6a8471c1f9f891"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "An isolated gain component or short audio window does not derive a universal end-to-end gain law."
+      ]
+    },
+    {
+      "experiment_id": "097",
+      "actual_agent_id": "/root/grain_campaign_100/exp097",
+      "agent_status": "completed",
+      "task": "Diagnose ordinary-wavetable onset and phase timing",
+      "hypothesis": "One fixed integer onset delay explains poor raw PCM correlation in ordinary wavetable mode.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "The candidate onset leads by319frames, but onset alignment alone gives poor waveform correspondence and periodic lag ambiguity. Full spectral and level errors must not be confused.",
+      "result": {
+        "local_evidence_file": "virion-exp-097/result.json",
+        "sha256": "9674ebe9f1973a9e9c2863b994fce4a6cc4d567f5dcce4fb95cbe5ae3cbe5975"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied."
+      ]
+    },
+    {
+      "experiment_id": "098",
+      "actual_agent_id": "/root/grain_campaign_100/exp098",
+      "agent_status": "completed",
+      "task": "Diagnose simple-grain onset and polarity",
+      "hypothesis": "Simple-grain timing and polarity differences explain poor raw PCM correlation.",
+      "outcome_class": "measured component/fixture evidence",
+      "outcome": "The candidate onset leads by255frames. At that independently observed epoch the steady correlation is approximately-0.999972, supporting a polarity discrepancy alongside firmware coefficient evidence.",
+      "result": {
+        "local_evidence_file": "virion-exp-098/result.json",
+        "sha256": "cba7386f7c8c5230dd012e8e78127824884f0aa5f882acd3a495f736bde7cbd9"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied."
+      ]
+    },
+    {
+      "experiment_id": "099",
+      "actual_agent_id": "/root/grain_campaign_100/exp099",
+      "agent_status": "completed",
+      "task": "Diagnose simple-formant onset and polarity",
+      "hypothesis": "Simple-formant onset and waveform correspondence share one fixed timing epoch.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "Strong onset rises 319 frames after the event, but waveform correspondence is near inversion at 255 frames: steady correlation approximately-0.999895. Envelope rise and oscillator epoch are distinct diagnostics.",
+      "result": {
+        "local_evidence_file": "virion-exp-099/result.json",
+        "sha256": "f3d274fa30186c7fd690dba9d68cbc3b71f38476475269a0d48a240d8a8bd55b"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied."
+      ]
+    },
+    {
+      "experiment_id": "100",
+      "actual_agent_id": "/root/grain_campaign_100/exp100",
+      "agent_status": "completed",
+      "task": "Diagnose WavePWM onset and constituent phase",
+      "hypothesis": "A fixed255 or 319-frame epoch and polarity account for WavePWM waveform differences.",
+      "outcome_class": "partial; explicit confounds remain",
+      "outcome": "Onset leads by319frames, but correlations at 255/319 frame epochs remain weak. The paired constituent phase remains unresolved; this fixture does not independently establish inversion.",
+      "result": {
+        "local_evidence_file": "virion-exp-100/result.json",
+        "sha256": "868dd91413cce3d39f4b0938f78e9f4ada36fde744790109d88a9b440f5903a2"
+      },
+      "confounds": [
+        "Component or fixture evidence does not establish full patch/audio equivalence.",
+        "Raw unshifted metrics remain primary. Reported-latency or lag analysis is secondary; no fitted delay, gain, phase or pitch is applied."
+      ]
+    }
+  ],
+  "terminal_completion_verification": {
+    "verified_at_utc": "2026-12-19T19:02:40.537170+00:00",
+    "actual_distinct_spawn_returns": 100,
+    "terminal_final_messages_received": 100,
+    "unique_private_result_paths": 100,
+    "result_sha256_matches": 100,
+    "active_experiment_workers": 0,
+    "status": "complete",
+    "completion_provenance": "Coordinator received one final completion for each distinct canonical spawn return in this campaign; follow-up100 counted once. Agent manager only retains recent archived-completion entries."
+  }
+}

@@ -74,8 +74,11 @@ inline std::array<int32_t,2> classicSourceGains(int32_t shape,int32_t amplitude,
 }
 // Firmware's $1BD endpoint convention, used by the wavetable FM amount setter.
 inline int32_t wavetableFMAmount(unsigned raw) {return raw>=127?0x7fffff:int32_t(raw*65536u);}
-// P:$566F1-$566F9 fixed note-on phase. Zero selects the shared phase recurrence.
-inline int32_t wavetableInitialPhase(unsigned raw) {
+// P:$566F1-$566F9: classic encoded phase is stored in X:$566BE.
+inline int32_t classicInitialPhase(unsigned raw) {
     return raw?OscillatorRandom::wrap(int64_t(std::min(raw,127u))*131072+0x800001):0;
 }
+// The advanced graph reads X:$566B7: every nonzero setting selects half-cycle.
+// X:$566BE is a separate classic-oscillator control, not its phase input.
+inline int32_t wavetableInitialPhase(unsigned raw) {return raw?-8388608:0;}
 } // namespace virion::ti2

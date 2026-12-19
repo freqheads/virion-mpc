@@ -55,6 +55,7 @@ int main(int argc,char** argv) {
         std::ofstream phases(prefix.string()+"-phase.tsv");phases<<"frames flag phaseControl amount increment mode phase previous rngA rngB input[64] output[64] afterPhase afterAmount afterFlag afterRngA afterRngB\n";
         std::ofstream pwm(prefix.string()+"-pwm.tsv");pwm<<"# D drift; W width; S phase shift; all DSP words and lengths hexadecimal\n";
         std::ofstream pwmOutput(prefix.string()+"-pwm-output.tsv");pwmOutput<<"# frames primary[frames] secondary[frames] output[frames], hexadecimal\n";
+        std::ofstream grain(prefix.string()+"-grain.tsv");grain<<"# R ratio; S scaled phase; H half phase; M window mix; F literal fill; hexadecimal\n";
         bool assetSaved=false;bool definitionSaved=false;bool started=false;unsigned boundaries=0,nodes=0;std::atomic<bool> done{false};
         wrapper.runOnDspThread([&]{
             for(unsigned i=0;i<2000000;++i){
@@ -82,6 +83,28 @@ int main(int argc,char** argv) {
                         for(unsigned a=0;a<0x100000;++a){auto w=memory.get(dsp56k::MemArea_X,a);for(unsigned b=0;b<4;++b)dump.put(char(w>>(8*b)));}
                         assetSaved=true;break;
                     }
+                }
+                if(started&&(pc==0x1963||pc==0x1947||pc==0x58ff0||pc==0x591ec||pc==0x5af00)) {
+                    const auto regs=core.readRegs();const unsigned args=regs.r[3].var;
+                    const auto get=[&](unsigned a){return memory.get(dsp56k::MemArea_X,a);};
+                    const unsigned frames=memory.get(dsp56k::MemArea_Y,0x22),offset=memory.get(dsp56k::MemArea_Y,0x27);
+                    unsigned next=0,output=0;grain<<std::hex;
+                    if(pc==0x1963) {grain<<"R "<<get(get(args))<<' '<<get(get(args+1))<<' '<<get(args+3);next=get(args+5);output=get(args+2);}
+                    else if(pc==0x1947) {
+                        grain<<"S "<<frames<<' '<<get(get(args))<<' '<<get(args+3)<<' '<<get(args+4);next=get(args+5);output=get(args+2);
+                        for(unsigned j=0;j<frames;++j)grain<<' '<<get(get(args+1)+offset+j);
+                    } else if(pc==0x58ff0) {
+                        grain<<"H "<<frames<<' '<<get(get(args))<<' '<<get(get(args+1))<<' '<<memory.get(dsp56k::MemArea_Y,0x58ee9);next=get(args+4);output=get(args+3);
+                        for(unsigned j=0;j<frames;++j)grain<<' '<<get(get(args+2)+offset+j);
+                    } else if(pc==0x591ec) {
+                        grain<<"M "<<frames;next=get(args+4);output=get(args+3);
+                        for(unsigned index=0;index<3;++index)for(unsigned j=0;j<frames;++j)grain<<' '<<get(get(args+index)+offset+j);
+                    } else {grain<<"F "<<frames<<' '<<get(args);next=get(args+2);output=get(args+1);}
+                    unsigned steps=0;do{core.execInterpreter();}while(core.getPC().var!=next&&++steps<20000);
+                    if(core.getPC().var!=next)throw std::runtime_error("Unexpected grain/formant kernel path");
+                    if(pc==0x1963)grain<<' '<<get(output)<<' '<<get(get(args+4));
+                    else {for(unsigned j=0;j<frames;++j)grain<<' '<<get(output+offset+j);if(pc==0x1947)grain<<' '<<get(args+3);}
+                    grain<<'\n';continue;
                 }
                 if(started&&pc==0x12c9) {
                     const auto regs=core.readRegs();const unsigned args=regs.r[3].var;

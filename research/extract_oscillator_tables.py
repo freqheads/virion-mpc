@@ -16,7 +16,7 @@ def extract(snapshot):
     return {name:[signed(v) for v in words[start:start+count]] for name,start,count in sections}
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('snapshot',type=Path);parser.add_argument('output',type=Path);args=parser.parse_args()
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('snapshot',type=Path);parser.add_argument('output',type=Path);parser.add_argument("--x-snapshot",type=Path,help="Add grain/formant controls and window from matching runtime snapshots");args=parser.parse_args()
     sections=extract(args.snapshot)
     rate_word=struct.unpack_from('<I',args.snapshot.read_bytes(),0x43*4)[0]
     if rate_word&0x800000:rate_word-=0x1000000
@@ -25,6 +25,16 @@ def main():
     samples=[v-0x1000000 if v&0x800000 else v for v in words[0x40082:0x453be]]
     if any(v&4095 for v in samples):raise ValueError('Unrecognized classic sample quantization')
     classic='classic '+str(len(samples))+'\n'+''.join(f'{words[0x40002+2*i]-0x820} {words[0x40003+2*i]}\n' for i in range(64))+' '.join(map(str,samples))+'\n'
-    args.output.write_text(f'VirionOscillatorTables 4\nrate 48000 {rate_word}\n'+''.join(name+'\n'+' '.join(map(str,values))+'\n' for name,values in sections.items())+classic+'pitchWarp\n'+' '.join(str(v) for v in words[0x59280:0x5928d])+'\n')
+    version=6 if args.x_snapshot else 4
+    extra=''
+    if args.x_snapshot:
+        raw=args.x_snapshot.read_bytes()
+        if len(raw)!=0x400000:raise ValueError('Expected matching 1M-word X snapshot')
+        x=struct.unpack('<1048576I',raw)
+        signed=lambda v:v-0x1000000 if v&0x800000 else v
+        if x[0x1f04]!=0x7fffff or x[0x568ea]!=0xfc0000 or x[0x568eb]!=0x80000:raise ValueError('Unrecognized grain control profile')
+        extra='grainProfile\n'+' '.join(str(signed(x[a])) for a in [0x1e70,0x568ea,0x568eb,0x1e77])+'\ngrainWindow\n'+' '.join(str(v) for v in words[0x58e68:0x58ee9])+'\n'
+        extra+='mixProfile\n'+' '.join(str(signed(value)) for address in range(0xb2a,0xb2d) for value in (x[address],words[address]))+'\n'
+    args.output.write_text(f'VirionOscillatorTables {version}\nrate 48000 {rate_word}\n'+''.join(name+'\n'+' '.join(map(str,values))+'\n' for name,values in sections.items())+classic+'pitchWarp\n'+' '.join(str(v) for v in words[0x59280:0x5928d])+'\n'+extra)
     print('Prepared private native oscillator lookup data')
 if __name__=='__main__':main()

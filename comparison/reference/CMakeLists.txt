@@ -23,6 +23,8 @@ add_subdirectory("${GEARMULATOR_SOURCE}/source/framework/synthLib" synth EXCLUDE
 add_subdirectory("${GEARMULATOR_SOURCE}/source/axel/virusLib" virus EXCLUDE_FROM_ALL)
 add_executable(ti2-reference render.cpp)
 target_link_libraries(ti2-reference PRIVATE virusLib)
+add_executable(ti2-reference-info info.cpp)
+target_link_libraries(ti2-reference-info PRIVATE virusLib)
 
 if(NOT MSVC)
   target_compile_options(ti2-reference PRIVATE -Wall -Wextra -pedantic)
@@ -79,7 +81,7 @@ add_executable(ti2-oscillator-controls-check oscillator_controls_check.cpp)
 target_include_directories(ti2-oscillator-controls-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
 target_link_libraries(ti2-oscillator-controls-check PRIVATE dsp56kEmu)
 
-foreach(check oscillator_pitch wavetable_kernel hypersaw_kernel classic_wave wavetable_phase wavetable_pwm oscillator_source_gain)
+foreach(check oscillator_pitch wavetable_kernel hypersaw_kernel classic_wave wavetable_phase wavetable_pwm grain_kernel oscillator_mix oscillator_source_gain)
   string(REPLACE "_" "-" target_name "${check}")
   add_executable(ti2-${target_name}-check ${check}_check.cpp)
   target_include_directories(ti2-${target_name}-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")

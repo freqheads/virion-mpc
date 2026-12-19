@@ -20,6 +20,10 @@ def expression(key):
         (r'wavetable(\d+)\.position',r'wavetablePositions[\1]'),
         (r'wavetable(\d+)\.interpolate',r'wavetableInterpolation[\1]'),
         (r'wavetable(\d+)\.sharpness',r'wavetableSharpness[\1]'),
+        (r'grain(\d+)\.mode',r'ti2GrainMode[\1]'),
+        (r'grain(\d+)\.spread',r'ti2GrainSpread[\1]'),
+        (r'grain(\d+)\.shift',r'ti2GrainShift[\1]'),
+        (r'grain(\d+)\.detune',r'ti2GrainDetune[\1]'),
         (r'wavePWM(\d+)\.enabled',r'ti2WavePWM[\1]'),
         (r'wavePWM(\d+)\.width',r'ti2WavePWMWidth[\1]'),
         (r'wavePWM(\d+)\.detune',r'ti2WavePWMDetune[\1]'),
@@ -67,6 +71,7 @@ def descriptor(field):
     elif kind=='int':
         d['max']=127
         if key.endswith('.id'):d['max']=99 if key.startswith('wavetable') else 63
+        if re.fullmatch(r'grain\d+\.mode',key):d['max']=7
         if key=='arpeggiator.pattern':d['max']=63
         if key=='arpeggiator.octaves':d.update(min=1,max=4)
         if key=='arpeggiator.clock':d.update(max=17)

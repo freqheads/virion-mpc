@@ -389,3 +389,12 @@ Native Wave PWM mode 3 and its firmware/capture checks are documented in
 [`ti2-native-oscillators-v5.md`](../docs/research/ti2-native-oscillators-v5.md).
 The complete-bank comparison still fails parity and includes regressions; the
 resource-enabled oscillator path remains experimental.
+
+The [version-6 grain/formant follow-up](../docs/research/ti2-native-oscillators-v6.md)
+adds native modes 4–7, advanced phase initialization, recovered oscillator
+balance and shared audible-source calibration. It records 100 actual experiment
+agents, deterministic authored probes, explicit reference-reported latency
+diagnostics and the complete 256-patch audit. Aggregate spectral error improves,
+but clipping rises and some groups regress; full sound parity remains unfinished.
+Version-6 private oscillator resources are required for the new imported balance
+controls. The core renderer/benchmark is validated; MPC packaging is not.

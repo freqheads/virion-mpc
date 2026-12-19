@@ -6,6 +6,8 @@
 #include "ti2_oscillators.hpp"
 #include "ti2_wavetable_phase.hpp"
 #include "ti2_wavetable_pwm.hpp"
+#include "ti2_grain.hpp"
+#include "ti2_oscillator_mix.hpp"
 #include <stdexcept>
 
 namespace virion {
@@ -234,16 +236,18 @@ public:
                     const double width = std::clamp(c[pulse] + mod.pulseWidth, 0.05, 0.95);
                     const double width2 = std::clamp(c[pulse2] + mod.pulseWidth, 0.05, 0.95);
                     const double mix = std::clamp(c[oscMix] + mod.oscillatorMix, 0.0, 1.0);
+                    const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
+                    const auto weights=originalMix?ti2::oscillatorMixWeights(ti2Oscillators_,int32_t(std::llround(mix*127*65536))):std::array<double,2>{1-mix,mix};
                     const auto count = static_cast<std::size_t>(patch_.unison);
                     for (std::size_t index = 0; index < count; ++index) {
                         auto& lane = voice.lanes[index];
                         const double masterPhase = lane.osc1.phase();
-                        const double a = oscillatorSample(lane.osc1, lane.hyper[0], lane.wavePhase[0], lane.wavePWM[0], lane.waveControls[0], lane.waveControlIds[0], patch_.oscillator1, lane.dt1, width, 0, c, &mod);
+                        const double a = oscillatorSample(lane.osc1, lane.hyper[0], lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], patch_.oscillator1, lane.dt1, width, 0, c, &mod);
                         double carrierStep = lane.dt2;
                         if (!nativeWavePhase(1,patch_.oscillator2)&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + c[fmDepth] * a;
                         else if (!nativeWavePhase(1,patch_.oscillator2)&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(c[fmDepth] * a / 12.0);
                         const double carrierPhase = lane.osc2.phase();
-                        double b = oscillatorSample(lane.osc2, lane.hyper[1], lane.wavePhase[1], lane.wavePWM[1], lane.waveControls[1], lane.waveControlIds[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod, (nativeWavePhase(1,patch_.oscillator2)&&patch_.ti2WaveFmAmount?nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod):0)) + lane.syncCorrection;
+                        double b = oscillatorSample(lane.osc2, lane.hyper[1], lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod, (nativeWavePhase(1,patch_.oscillator2)&&patch_.ti2WaveFmAmount?nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod):0)) + lane.syncCorrection;
                         lane.syncCorrection = 0.0;
                         if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
                             const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
@@ -264,11 +268,14 @@ public:
                         const auto subWave = patch_.subWaveform == SubWaveform::square ? Waveform::pulse :
                             patch_.subWaveform == SubWaveform::triangle ? Waveform::triangle : Waveform::sine;
                         const double sub = lane.sub.process(subWave, lane.dtSub, 0.5);
-                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], lane.wavePhase[2], lane.wavePWM[2], lane.waveControls[2], lane.waveControlIds[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod) : 0.0;
+                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod) : 0.0;
                         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
                         const double subMix=nativeHyperSub?0:c[subLevel];
-                        const double input = (c[mainLevel] * (a + mix * (b - a)) + subMix * sub + c[noiseLevel] * lane.noise.next() +
-                            c[osc3Level] * third + c[ringLevel] * a * b) /
+                        const auto audibleA=oscillatorLevel(0,patch_.oscillator1,a),audibleB=oscillatorLevel(1,patch_.oscillator2,b);
+                        const auto audibleThird=oscillatorLevel(2,patch_.oscillator3,third);
+                        const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
+                        const double input = (c[mainLevel] * oscillatorInput + subMix * sub + c[noiseLevel] * lane.noise.next() +
+                            c[osc3Level] * audibleThird + c[ringLevel] * a * b) /
                             std::max(1.0, c[mainLevel] + subMix + c[noiseLevel] + c[osc3Level] + c[ringLevel]);
                         const double first = lane.filter1.process(input, patch_.filter1Mode);
                         double filtered = 0.0;
@@ -319,6 +326,7 @@ private:
         std::array<ti2::HyperSawVoice,3> hyper;
         std::array<ti2::WavetablePhase,3> wavePhase;
         std::array<ti2::WavetablePWM,3> wavePWM;
+        std::array<ti2::GrainVoice,3> grain;
         std::array<ti2::WaveControls,3> waveControls;
         std::array<unsigned,3> waveControlIds{{100,100,100}};
         Filter filter1, filter2;
@@ -342,6 +350,8 @@ private:
         std::array<double, 3> wavetable{}, classic{};
     };
     static bool oscillatorResourcesReady(const Patch& patch,const ti2::OscillatorTables& tables) {
+        if(patch.ti2OscillatorMix&&!tables.hasMix)return false;
+        for(auto mode:patch.ti2GrainMode)if(mode&&!tables.hasGrain)return false;
         for(unsigned i=0;i<3;++i)if(patch.ti2HyperSaw[i]&&patch.hyperSync[i]&&!tables.hasPitchWarp)return false;
         return true;
     }
@@ -401,6 +411,14 @@ private:
         return patch_.ti2WavePhase&&wave==Waveform::wavetable&&ti2WavesLoaded_&&
             ti2Waves_.has(patch_.wavetableIds[index])&&ti2OscillatorsLoaded_;
     }
+    double oscillatorLevel(std::size_t index,Waveform wave,double value) const {
+        if(!patch_.ti2LevelCalibration)return value;
+        const bool originalHyper=ti2OscillatorsLoaded_&&patch_.ti2HyperSaw[index]&&wave==Waveform::saw;
+        // The advanced source enters the firmware mixer with negative polarity.
+        // Its magnitude is a shared reference calibration relative to the
+        // classic-volume adapter, not a recovered full firmware gain law.
+        return (nativeWavePhase(index,wave)||originalHyper)?value*(-2.8284271247461900976):value;
+    }
     int32_t nativeFMSource(double phase,double increment,double width,double output,
                            const std::array<double,controlCount>& c,const Modulation* mod) const {
         const auto word=[](double v){return int32_t(std::clamp(std::llround(v*8388608.0),-8388608LL,8388607LL));};
@@ -421,8 +439,51 @@ private:
             word(id<2?Oscillator::raw(id?Waveform::triangle:Waveform::sine,phase,width):classicWaves_->tables[id].sample(phase,increment,0));
         return ti2::filterWord(2*(int64_t(spectral)*gains[0]+int64_t(sawWord)*gains[1]));
     }
-    double oscillatorSample(Oscillator& oscillator, ti2::HyperSawVoice& hyper, ti2::WavetablePhase& phaseState, ti2::WavetablePWM& pwm, ti2::WaveControls& waveControl, unsigned& waveControlId, Waveform wave, double increment, double width, std::size_t index,
+    double grainSample(Oscillator& oscillator,ti2::WavetablePhase& phaseState,ti2::GrainVoice& grain,
+                       double increment,std::size_t index,const std::array<double,controlCount>& controls,
+                       const Modulation* mod,int32_t fmInput) {
+        if(!grain.active&&phaseState.cursor!=phaseState.blockFrames) {
+            phaseState.phase=ti2::phaseWord(phaseState.accumulator);phaseState.cursor=phaseState.blockFrames;
+        }
+        const bool boundary=phaseState.cursor==phaseState.blockFrames;
+        if(boundary) {
+            const auto pitch=ti2::oscillatorWorkingPitch(increment);
+            const auto frequency=ti2::oscillatorPitch(ti2Oscillators_,pitch,ti2Oscillators_.rateOffset);
+            grain.controls=ti2::grainControls(ti2Oscillators_,patch_.ti2GrainMode[index],pitch,frequency,
+                patch_.ti2GrainShift[index],patch_.ti2GrainSpread[index]);
+            for(unsigned j=0;j<(grain.controls.complex?2u:1u);++j)grain.scale[j].begin(grain.controls.ratio[j]);
+            grain.half.begin();grain.active=true;
+        }
+        const auto identity=patch_.wavetableIds[index];const auto& table=ti2Waves_.waves[identity];
+        if(boundary||grain.identity!=identity) {
+            grain.identity=identity;
+            const auto position=int32_t(std::llround(std::clamp(controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),0.0,1.0)*8388604.0));
+            const auto sharpness=ti2::waveIndexSharpness(ti2Waves_,patch_.wavetableSharpness[index]);
+            for(unsigned j=0;j<(grain.controls.complex?2u:1u);++j)grain.lookup[j]=ti2::waveControls(table,grain.controls.increment[j],position,sharpness);
+        }
+        const auto amount=index==1?ti2::wavetableFMAmount(patch_.ti2WaveFmAmount):0;
+        const auto phase=phaseState.sample(fmInput,grain.controls.baseIncrement,amount,patch_.ti2WaveFmMode+1,
+            ti2::wavetableInitialPhase(patch_.ti2OscInitPhase),oscillatorRandom_);
+        if(boundary&&grain.controls.complex) {
+            const auto detune=ti2::wavePWMDetuneControl(ti2Oscillators_,patch_.ti2GrainDetune[index]);
+            for(unsigned j=0;j<2;++j)grain.shift[j].begin(grain.drift[j].advance(ti2Oscillators_,j?-detune:detune,grain.controls.increment[j],oscillatorRandom_));
+        }
+        auto firstPhase=grain.scale[0].sample(phase);
+        if(grain.controls.complex)firstPhase=grain.shift[0].sample(firstPhase);
+        const auto first=ti2::waveSample(table,firstPhase,grain.lookup[0]);
+        int32_t second=0x1f03; // Literal fill descriptor at P:$5AF00, not its dereference.
+        if(grain.controls.complex) {
+            const auto half=grain.half.sample(phase,grain.controls.baseIncrement,0x7fffff,amount);
+            const auto secondPhase=grain.shift[1].sample(grain.scale[1].sample(half));
+            second=ti2::waveSample(table,secondPhase,grain.lookup[1]);
+        }
+        oscillator.reset(double(uint32_t(phase)&0xffffffu)/16777216.0);
+        return ti2::grainMix(ti2Oscillators_,phase,first,second)/8388608.0;
+    }
+    double oscillatorSample(Oscillator& oscillator, ti2::HyperSawVoice& hyper, ti2::WavetablePhase& phaseState, ti2::WavetablePWM& pwm, ti2::GrainVoice& grain, ti2::WaveControls& waveControl, unsigned& waveControlId, Waveform wave, double increment, double width, std::size_t index,
                             const std::array<double, controlCount>& controls, const Modulation* mod = nullptr,int32_t fmInput=0) {
+        if(nativeWavePhase(index,wave)&&patch_.ti2GrainMode[index])return grainSample(oscillator,phaseState,grain,increment,index,controls,mod,fmInput);
+        grain.active=false;
         if(nativeWavePhase(index,wave)) {
             const auto& table=ti2Waves_.waves[patch_.wavetableIds[index]];
             auto incrementWord=phaseState.blockIncrement;

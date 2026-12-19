@@ -35,7 +35,9 @@ struct Patch {
     std::array<double, 3> classicShapes{};
     std::array<double, 3> wavetablePositions{};
     std::array<bool, 3> wavetableInterpolation{{true, true, true}};
+    bool ti2LevelCalibration=false,ti2OscillatorMix=false;
     bool ti2WavePhase=false;
+    std::array<std::uint8_t,3> ti2GrainMode{},ti2GrainSpread{},ti2GrainShift{},ti2GrainDetune{};
     std::array<bool,3> ti2WavePWM{};
     std::array<std::uint8_t,3> ti2WavePWMWidth{},ti2WavePWMDetune{};
     std::uint8_t ti2WaveFmAmount=0,ti2WaveFmMode=0,ti2OscInitPhase=0;
@@ -104,6 +106,8 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     patch.ti2WaveFmAmount=std::min(patch.ti2WaveFmAmount,std::uint8_t{127});
     patch.ti2WaveFmMode=std::min(patch.ti2WaveFmMode,std::uint8_t{1});
     patch.ti2OscInitPhase=std::min(patch.ti2OscInitPhase,std::uint8_t{127});
+    for(auto& mode:patch.ti2GrainMode)mode=mode>=4?std::min(mode,std::uint8_t{7}):0;
+    for(auto* values:{&patch.ti2GrainSpread,&patch.ti2GrainShift,&patch.ti2GrainDetune})for(auto& raw:*values)raw=std::min(raw,std::uint8_t{127});
     for(auto& raw:patch.ti2WavePWMWidth)raw=std::min(raw,std::uint8_t{127});
     for(auto& raw:patch.ti2WavePWMDetune)raw=std::min(raw,std::uint8_t{127});
     for(auto& raw:patch.hyperDensity)raw=std::min(raw,std::uint8_t{127});
