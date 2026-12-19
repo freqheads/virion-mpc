@@ -15,7 +15,8 @@ virion::ti2::WaveLibrary waves(){
  w.samples={-4194304,0,4194304,0,-4194304,4194304,0,-4194304,0,4194304};return t;
 }
 virion::ti2::OscillatorTables oscillators(){
- virion::ti2::OscillatorTables t;t.rateOffset=0x18b4ec;t.hasSubMix=t.hasClassic=true;
+ virion::ti2::OscillatorTables t;t.rateOffset=0x18b4ec;t.hasSubMix=t.hasClassic=t.hasPitchWarp=true;
+ for(unsigned j=0;j<13;++j)t.pitchWarp[j]=int32_t(j*65536u);
  for(unsigned j=0;j<33;++j)t.subMix[j]=t.pairedGain[j]=int32_t(std::min(8388607u,j*262144u));
  t.classicSamples={-4194304,0,4194304,0,-4194304,0};for(auto& w:t.classic){w.center=32;w.scale=32;}
  for(unsigned i=0;i<65;++i)t.exponential[i]=int32_t(std::min(8388607.0,std::round(std::exp2(double(i)/64-1)*8388608.0)));
@@ -27,7 +28,14 @@ virion::ti2::OscillatorTables oscillators(){
 }
 }
 int main(int argc,char** argv){
- using namespace virion;auto library=waves();check(library.valid(),"synthetic two-frame original wave is valid");
+ using namespace virion;
+ ti2::WavetablePhase shortPhase;ti2::OscillatorRandom shortNoise;std::array<int32_t,16> phaseInput{},phaseOutput{};
+ shortPhase.process(phaseOutput,phaseInput,0x258c0,0,1,1,shortNoise);
+ check(shortPhase.cursor==16&&shortPhase.phase==phaseOutput.back(),"phase vectors default to their actual capacity");
+ const auto savedPhase=shortPhase.phase;bool badFrames=false;
+ try{shortPhase.process(phaseOutput,phaseInput,0x258c0,0,1,1,shortNoise,64);}catch(const std::invalid_argument&){badFrames=true;}
+ check(badFrames&&shortPhase.phase==savedPhase,"oversized phase vectors fail before modifying state");
+ auto library=waves();check(library.valid(),"synthetic two-frame original wave is valid");
  Engine a,b;check(a.setTI2Waves(library)&&b.setTI2Waves(library),"original waves install without sampled-wave fallback");
  library.waves[1].samples.assign(10,0);
  Patch p;p.oscillator1=p.oscillator2=Waveform::wavetable;p.wavetableIds={1,1,0};p.wavetablePositions={.25,.25,0};p.amplitude={0,0,1,.02};p.gain=.2;
@@ -38,6 +46,17 @@ int main(int argc,char** argv){
  a.render(al.data(),ar.data(),al.size());for(unsigned j=0;j<bl.size();){auto n=std::min<std::size_t>(37,bl.size()-j);b.render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
  allocation_probe::trackAllocations=false;check(!allocation_probe::allocations,"decoded wave rendering allocates nothing");
  check(al==bl&&ar==br,"wave ownership and callback block independence");double energy=0;for(auto v:al){check(std::isfinite(v),"finite table audio");energy+=v*v;}check(energy>.01,"decoded waves drive audible native engine");
+ a.panic();b.panic();p.modulation[0]={ModSource::lfo1,ModDestination::wavetablePosition1,.4};p.lfos[0].rateHz=3;
+ p.ti2WavePhase=true;p.ti2WaveFmAmount=64;p.ti2WaveFmMode=1;p.ti2OscInitPhase=1;
+ const auto phaseTables=oscillators();check(a.setTI2OscillatorTables(phaseTables)&&b.setTI2OscillatorTables(phaseTables),"phase resources install");
+ check(a.setPatch(p)&&b.setPatch(p),"native phase/FM parameters bind");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ a.render(al.data(),ar.data(),al.size());for(unsigned j=0;j<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-j);b.render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
+ allocation_probe::trackAllocations=false;
+ check(!allocation_probe::allocations&&al==bl&&ar==br,"streaming phase/FM output is allocation-free and callback independent");
+ p.ti2WaveFmMode=0;b.panic();check(b.setPatch(p),"frequency FM mode binds");b.prepare(48000);b.noteOn(69,100);b.render(bl.data(),br.data(),bl.size());
+ check(al!=bl,"frequency and phase modulation reach distinct audible paths");
+ p.ti2WavePhase=false;
  p.wavetableIds[0]=2;a.panic();check(!a.setPatch(p),"missing original wave identity is rejected");
  auto resource=oscillators();check(resource.valid(),"synthetic oscillator resource valid");
  Engine h1,h2,plain;check(h1.setTI2OscillatorTables(resource)&&h2.setTI2OscillatorTables(resource),"HyperSaw tables copied on setup");resource.impulse.fill(0);
@@ -49,9 +68,13 @@ int main(int argc,char** argv){
  allocation_probe::trackAllocations=false;check(!allocation_probe::allocations,"native HyperSaw audio allocates nothing");check(al==bl&&ar==br,"HyperSaw resource ownership and block independence");
  plain.render(bl.data(),br.data(),bl.size());check(al!=bl,"native HyperSaw reaches audio instead of the earlier saw fallback");
  energy=0;for(auto v:al){check(std::isfinite(v),"finite HyperSaw audio");energy+=v*v;}check(energy>.01,"native impulses/integrator drive audible engine");
+ h.hyperSync={0,64,0};h2.panic();check(h2.setPatch(h),"native CrossSync control binds");h2.prepare(48000);h2.noteOn(69,100);h2.render(bl.data(),br.data(),bl.size());
+ check(al!=bl,"cross-sync changes audible native HyperSaw output");
+ h2.panic();auto oldSyncResource=oscillators();oldSyncResource.hasPitchWarp=false;
+ check(!h2.setTI2OscillatorTables(oldSyncResource),"removing required CrossSync pitch data is rejected atomically");
  h1.panic();bool threw=false;try{h1.prepare(44100);}catch(const std::invalid_argument&){threw=true;}check(threw&&h1.sampleRate()==48000,"unverified oscillator rates fail atomically");
- h.wavetableSharpness={0,43,127};std::ostringstream saved;check(savePreset(saved,h),"new oscillator metadata serializes");Patch loaded;std::istringstream text(saved.str());check(loadPreset(text,loaded)&&loaded.hyperDensity==h.hyperDensity&&loaded.hyperSpread==h.hyperSpread&&loaded.ti2HyperSaw==h.ti2HyperSaw&&loaded.wavetableSharpness==h.wavetableSharpness,"raw oscillator controls survive round trip");
- std::istringstream rows(saved.str());std::ostringstream old;std::string line;while(std::getline(rows,line))if(line.rfind("hyper",0)!=0&&line.find(".sharpness ")==std::string::npos)old<<line<<'\n';
+ h.wavetableSharpness={0,43,127};h.ti2WavePhase=true;h.ti2WaveFmAmount=97;h.ti2WaveFmMode=1;h.ti2OscInitPhase=64;std::ostringstream saved;check(savePreset(saved,h),"new oscillator metadata serializes");Patch loaded;std::istringstream text(saved.str());check(loadPreset(text,loaded)&&loaded.hyperDensity==h.hyperDensity&&loaded.hyperSpread==h.hyperSpread&&loaded.hyperSync==h.hyperSync&&loaded.ti2HyperSaw==h.ti2HyperSaw&&loaded.wavetableSharpness==h.wavetableSharpness&&loaded.ti2WavePhase&&loaded.ti2WaveFmAmount==97&&loaded.ti2WaveFmMode==1&&loaded.ti2OscInitPhase==64,"raw oscillator controls survive round trip");
+ std::istringstream rows(saved.str());std::ostringstream old;std::string line;while(std::getline(rows,line))if(line.rfind("hyper",0)!=0&&line.rfind("ti2Wave",0)!=0&&line.rfind("ti2OscInitPhase",0)!=0&&line.find(".sharpness ")==std::string::npos)old<<line<<'\n';
  std::istringstream legacy(old.str());check(loadPreset(legacy,loaded)&&!loaded.ti2HyperSaw[0],"older presets retain their original oscillator behavior");
  Engine classic;const auto original=oscillators();check(classic.setTI2OscillatorTables(original),"original classic resource installs");
  Patch cp;cp.oscillator1=cp.oscillator2=Waveform::classic;cp.classicWaveIds={63,63,0};cp.classicShapes={0,0,0};
@@ -68,18 +91,30 @@ int main(int argc,char** argv){
   Engine sweep;check(sweep.setTI2Waves(original)&&sweep.setTI2OscillatorTables(originalOscillators),"original resources install");
   for(unsigned id=0;id<100;++id)for(int note:{0,69,127})for(unsigned position:{0u,64u,127u}) {
    if(!original.has(id))continue;
-   Patch probe;probe.oscillator1=probe.oscillator2=Waveform::wavetable;probe.wavetableIds={uint8_t(id),uint8_t(id),0};
+   Patch probe;probe.ti2WavePhase=true;probe.oscillator1=probe.oscillator2=Waveform::wavetable;probe.wavetableIds={uint8_t(id),uint8_t(id),0};
    probe.wavetablePositions={position/127.0,position/127.0,0};probe.wavetableSharpness={uint8_t(position),uint8_t(position),0};
    sweep.panic();check(sweep.setPatch(probe),"original wave identity binds");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),512);
    for(unsigned j=0;j<512;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"original wave sweep remains finite");
+  }
+  {
+   Patch changing;changing.oscillator1=changing.oscillator2=Waveform::wavetable;changing.wavetableIds={99,99,0};changing.wavetablePositions={1,1,0};changing.ti2WavePhase=true;
+   sweep.panic();check(sweep.setPatch(changing),"large table binds for live switching");sweep.prepare(48000);sweep.noteOn(69,100);sweep.render(al.data(),ar.data(),37);
+   changing.wavetableIds={0,0,0};check(sweep.setPatch(changing),"held-note table switch binds the smaller table");sweep.render(al.data(),ar.data(),1024);
+   for(unsigned j=0;j<1024;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"held-note table switch invalidates cached sample addressing");
+  }
+  for(unsigned raw:{0u,64u,127u})for(unsigned mode:{0u,1u})for(unsigned phase:{0u,1u,64u,127u})for(int note:{0,69,127}) {
+   Patch probe;probe.oscillator1=Waveform::sine;probe.oscillator2=Waveform::wavetable;probe.wavetableIds[1]=1;probe.oscillatorMix=1;
+   probe.ti2WavePhase=true;probe.ti2WaveFmAmount=uint8_t(raw);probe.ti2WaveFmMode=uint8_t(mode);probe.ti2OscInitPhase=uint8_t(phase);
+   sweep.panic();check(sweep.setPatch(probe),"native FM/phase controls bind");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),2048);
+   for(unsigned j=0;j<2048;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"native FM/phase sweep remains finite");
   }
   if(originalOscillators.hasClassic)for(unsigned id=0;id<64;++id)for(int note:{0,69,127}) {
    Patch probe;probe.oscillator1=probe.oscillator2=Waveform::classic;probe.classicWaveIds={uint8_t(id),uint8_t(id),0};probe.classicShapes={0,0,0};
    sweep.panic();check(sweep.setPatch(probe),"original classic identities bind without sampled waves");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),1024);
    for(unsigned j=0;j<1024;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"original classic sweep remains finite");
   }
-  for(unsigned density:{0u,32u,64u,96u,127u})for(unsigned spread:{0u,64u,127u})for(int note:{0,69,127}) {
-   Patch probe;probe.ti2HyperSaw={true,true,false};probe.hyperDensity={uint8_t(density),uint8_t(density),0};probe.hyperSpread={uint8_t(spread),uint8_t(spread),0};
+  for(unsigned density:{0u,32u,64u,96u,127u})for(unsigned spread:{0u,64u,127u})for(int note:{0,69,127})for(unsigned sync:{0u,64u,127u}) {
+   Patch probe;probe.ti2HyperSaw={true,true,false};probe.hyperDensity={uint8_t(density),uint8_t(density),0};probe.hyperSpread={uint8_t(spread),uint8_t(spread),0};if(originalOscillators.hasPitchWarp)probe.hyperSync={0,uint8_t(sync),0};
    sweep.panic();check(sweep.setPatch(probe),"original HyperSaw controls bind");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),1024);
    for(unsigned j=0;j<1024;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"original HyperSaw sweep remains finite");
   }

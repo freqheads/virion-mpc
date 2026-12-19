@@ -21,6 +21,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         for(std::size_t i=0;i<5;++i)visit("ti2FilterEnvelope"+std::to_string(i),patch.ti2FilterEnvelopeControls[i]);
         VIRION_FIELD(ti2Amplitude);
         for(std::size_t i=0;i<5;++i)visit("ti2Amplitude"+std::to_string(i),patch.ti2AmplitudeControls[i]);
+        VIRION_FIELD(ti2WavePhase);VIRION_FIELD(ti2WaveFmAmount);VIRION_FIELD(ti2WaveFmMode);VIRION_FIELD(ti2OscInitPhase);
         VIRION_FIELD(subWaveform);
         VIRION_FIELD(amplitudeVelocityAmount);
         for (std::size_t i = 0; i < 3; ++i) {
@@ -31,6 +32,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
             visit("hyper"+std::to_string(i)+".enabled",patch.ti2HyperSaw[i]);
             visit("hyper"+std::to_string(i)+".density",patch.hyperDensity[i]);
             visit("hyper"+std::to_string(i)+".spread",patch.hyperSpread[i]);
+            visit("hyper"+std::to_string(i)+".sync",patch.hyperSync[i]);
             const auto classic = "classic" + std::to_string(i);
             visit(classic + ".id", patch.classicWaveIds[i]); visit(classic + ".shape", patch.classicShapes[i]);
         }
@@ -184,7 +186,10 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if(advanced)for(std::size_t i=0;i<3;++i)if(!seen.count("wavetable"+std::to_string(i)+".sharpness")) {
         --expected;candidate.wavetableSharpness[i]=candidate.wavetableInterpolation[i]?0:127;
     }
-    if(advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("hyper",0)==0;}))expected-=9;
+    if(advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("hyper",0)==0;}))expected-=12;
+    else if(advanced)for(unsigned i=0;i<3;++i)if(!seen.count("hyper"+std::to_string(i)+".sync"))--expected;
+    if(advanced&&!seen.count("ti2WavePhase")&&!seen.count("ti2WaveFmAmount")&&
+       !seen.count("ti2WaveFmMode")&&!seen.count("ti2OscInitPhase"))expected-=4;
     if (seen.size() != expected) return fail("Incomplete preset");
     destination = sanitized(candidate, 192000.0);
     if (error) error->clear();

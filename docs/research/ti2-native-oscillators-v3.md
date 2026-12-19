@@ -1,5 +1,7 @@
 # Original classic waves and dynamic HyperSaw in native playback
 
+See the [version-4 follow-up](ti2-native-oscillators-v4.md) for native wavetable phase/FM and connected HyperSaw cross-sync controls.
+
 Virion now loads all 64 original classic spectral waves and runs the recovered
 HyperSaw event, note-on, density and submix arithmetic in its native audio path.
 Together with the previous 100-table wavetable implementation, all 256 EDM

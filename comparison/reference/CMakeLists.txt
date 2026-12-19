@@ -79,7 +79,7 @@ add_executable(ti2-oscillator-controls-check oscillator_controls_check.cpp)
 target_include_directories(ti2-oscillator-controls-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
 target_link_libraries(ti2-oscillator-controls-check PRIVATE dsp56kEmu)
 
-foreach(check oscillator_pitch wavetable_kernel hypersaw_kernel classic_wave)
+foreach(check oscillator_pitch wavetable_kernel hypersaw_kernel classic_wave wavetable_phase oscillator_source_gain)
   string(REPLACE "_" "-" target_name "${check}")
   add_executable(ti2-${target_name}-check ${check}_check.cpp)
   target_include_directories(ti2-${target_name}-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")

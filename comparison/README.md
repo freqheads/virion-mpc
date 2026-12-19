@@ -379,3 +379,8 @@ phase remain unfinished. See [evidence and extraction instructions](../docs/rese
 Version-3 oscillator resources also provide all 64 original classic spectral
 waves and the recovered dynamic HyperSaw event/submix controls. Both sampled
 WAV library arguments can then be `-`. See the [latest oscillator evidence](../docs/research/ti2-native-oscillators-v3.md), including the remaining full-bank regression.
+
+The [version-4 follow-up](../docs/research/ti2-native-oscillators-v4.md) adds native
+wavetable phase/frequency-FM/phase-FM processing and connects HyperSaw
+CrossOscSyncFreq. Nonzero native cross-sync requires a version-4 oscillator
+resource. Reimport source banks to retain the new FM/initial-phase fields.

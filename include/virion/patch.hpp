@@ -35,8 +35,10 @@ struct Patch {
     std::array<double, 3> classicShapes{};
     std::array<double, 3> wavetablePositions{};
     std::array<bool, 3> wavetableInterpolation{{true, true, true}};
+    bool ti2WavePhase=false;
+    std::uint8_t ti2WaveFmAmount=0,ti2WaveFmMode=0,ti2OscInitPhase=0;
     std::array<bool,3> ti2HyperSaw{};
-    std::array<std::uint8_t,3> hyperDensity{},hyperSpread{};
+    std::array<std::uint8_t,3> hyperDensity{},hyperSpread{},hyperSync{};
     std::array<std::uint8_t, 3> wavetableSharpness{}; // Original continuous TI index control.
     double oscillator3Level = 0.0, oscillator3Semitones = 0.0, oscillator3DetuneCents = 0.0;
     double ringModLevel = 0.0, oscillator12Level = 1.0;
@@ -97,7 +99,11 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
 inline Patch sanitized(Patch patch, double sampleRate) {
     for (auto& identity : patch.classicWaveIds) identity = std::min<std::uint8_t>(identity, 63);
     for (auto& shape : patch.classicShapes) shape = bounded(shape, 0, 1, 0);
+    patch.ti2WaveFmAmount=std::min(patch.ti2WaveFmAmount,std::uint8_t{127});
+    patch.ti2WaveFmMode=std::min(patch.ti2WaveFmMode,std::uint8_t{1});
+    patch.ti2OscInitPhase=std::min(patch.ti2OscInitPhase,std::uint8_t{127});
     for(auto& raw:patch.hyperDensity)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.hyperSync)raw=std::min(raw,std::uint8_t{127});
     for(auto& raw:patch.hyperSpread)raw=std::min(raw,std::uint8_t{127});
     for(auto& raw:patch.wavetableSharpness)raw=std::min(raw,std::uint8_t{127});
     for (auto& identity : patch.wavetableIds) identity = std::min<std::uint8_t>(identity, 99);

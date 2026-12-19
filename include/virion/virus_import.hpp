@@ -24,6 +24,10 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     const auto warn = [&](const std::string& message) { result.warnings.push_back(message); };
     warn("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
     warn("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
+    if(source.parameterCount==512&&(source.parameters[286]==2||source.parameters[291]==2)) {
+        patch.ti2WavePhase=true;patch.ti2WaveFmAmount=static_cast<uint8_t>(get(27));
+        patch.ti2WaveFmMode=static_cast<uint8_t>(std::min(get(162),1u));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
+    }
     const auto normal = [](unsigned value) { return value / 127.0; };
     const auto bipolar = [](unsigned value) { return (static_cast<double>(value) - 64.0) / 64.0; };
     const auto seconds = [&](unsigned value) { return (std::exp2(14.0 * normal(value)) - 1.0) * 0.001; };
@@ -46,6 +50,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         if(mode==1) {
             patch.ti2HyperSaw[index]=true;patch.hyperDensity[index]=static_cast<std::uint8_t>(shape);
             patch.hyperSpread[index]=static_cast<std::uint8_t>(get(index==0?18:23));
+            patch.hyperSync[index]=index==1?static_cast<uint8_t>(get(27)):0;
             warn("HyperSaw requires native TI2 oscillator resources; without them the earlier saw approximation remains. Sync, sub and transitions remain unverified.");
             return Waveform::saw;
         }
@@ -91,6 +96,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
             patch.wavetableInterpolation[2] = patch.wavetableInterpolation[1];
             patch.wavetableSharpness[2] = patch.wavetableSharpness[1];
             patch.ti2HyperSaw[2] = patch.ti2HyperSaw[1];
+            patch.hyperSync[2] = patch.hyperSync[1];
             patch.hyperDensity[2] = patch.hyperDensity[1];patch.hyperSpread[2] = patch.hyperSpread[1];
             warn("Oscillator 3 Slave copies oscillator 2's waveform; TI slave tuning/phase coupling remains uncalibrated.");
             break;
@@ -263,7 +269,9 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         if(unison) warn("Unison uses native detune/pan distributions; TI tuning, free oscillator phase and LFO-phase offsets remain uncalibrated.");
         if (source.parameters[508] || source.parameters[510]) warn("External input/Atomizer modes are not synthesized.");
     }
-    if (source.parameters[27]) warn("Virus FM source/amount transfer functions are not synthesized by this importer.");
+    if(source.parameters[27])warn(patch.ti2WavePhase?
+        "Native wavetable FM requires original TI2 wave/oscillator resources; source mixing and upstream modulation remain under validation.":
+        "Virus FM/CrossSync source and amount routing remain unimplemented for this oscillator mode.");
     if (source.parameters[5] || source.parameters[94]) warn("Portamento/mono/hold key modes are retained but not synthesized.");
     if (source.parameters[49]) warn("Per-filter saturation is retained but not synthesized.");
     for (std::size_t i = 240; i < 250; ++i) mapped[i] = true;

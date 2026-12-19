@@ -34,12 +34,16 @@ int main() {
     profile.parameters[51]=0;profile.parameters[53]=3;check(!importVirusSingle(profile).patch.ti2ClassicFilters,"split routing excluded from classic profile");
     profile.parameters[53]=1;profile.parameters[49]=1;check(!importVirusSingle(profile).patch.ti2ClassicFilters,"unrecovered saturation excluded from classic profile");
     auto raw=source();raw.parameters[286]=2;raw.parameters[19]=99;raw.parameters[17]=100;
+    raw.parameters[27]=77;raw.parameters[162]=1;raw.parameters[163]=65;
     raw.parameters[300]=127;raw.parameters[291]=2;raw.parameters[24]=58;raw.parameters[320]=0;
     auto imported=importVirusSingle(raw);
     check(imported.patch.oscillator1==Waveform::wavetable && imported.patch.oscillator2==Waveform::wavetable,"both TI wavetable modes mapped");
     check(imported.patch.wavetableIds[0]==99 && imported.patch.wavetableIds[1]==58 && imported.patch.wavetablePositions[0]==100.0/127,
         "independent table identity and position preserved");
     check(!imported.patch.wavetableInterpolation[0] && imported.patch.wavetableInterpolation[1],"TI sharpness endpoints map to stepped and linear playback");
+    check(imported.patch.ti2WavePhase&&imported.patch.ti2WaveFmAmount==77&&imported.patch.ti2WaveFmMode==1&&imported.patch.ti2OscInitPhase==65,"TI2 wavetable FM mode, amount and initial phase retained");
+    auto hs=source();hs.parameters[291]=1;hs.parameters[27]=91;const auto hsImported=importVirusSingle(hs);
+    check(hsImported.patch.ti2HyperSaw[1]&&hsImported.patch.hyperSync[1]==91&&hsImported.patch.hyperSync[0]==0,"HyperSaw CrossSyncFreq maps independently to oscillator 2");
     raw=source();raw.parameters[17]=20;raw.parameters[19]=63;
     imported=importVirusSingle(raw);
     check(imported.patch.oscillator1==Waveform::classic && imported.patch.classicWaveIds[0]==63 &&

@@ -31,6 +31,17 @@ int main(int argc,char** argv) {
   }
   if(get(MemArea_X,0x71004)!=expected.dc){std::cerr<<"DC mismatch "<<test<<" native "<<expected.dc<<" actual "<<get(MemArea_X,0x71004)<<'\n';return 1;}
  }
+ if(tables.hasPitchWarp) {
+  for(unsigned j=0;j<13;++j)put(MemArea_Y,0x59280+j,tables.pitchWarp[j]);
+  for(unsigned test=0;test<32768;++test) {
+   reset();const auto pitch=virion::ti2::OscillatorRandom::wrap(random()),control=virion::ti2::OscillatorRandom::wrap(random());
+   const int32_t bias=int32_t(random()%0x200001)-0x100000,coefficient=int32_t(random()&0x7fffff);
+   const int32_t args[]={0x71000,0x71001,0x71002,bias,coefficient,0x1f00};for(unsigned j=0;j<6;++j)put(MemArea_X,0x70000+j,args[j]);
+   put(MemArea_X,0x71000,control);put(MemArea_X,0x71001,pitch);if(!run(0x17a0))return 2;
+   if(get(MemArea_X,0x71002)!=virion::ti2::oscillatorPitchControl(tables,pitch,control,bias,coefficient)){std::cerr<<"Sync pitch control mismatch "<<test<<'\n';return 1;}
+  }
+  std::cout<<"PASS: 32768 exact oscillator pitch wrapping/interpolation controls\n";
+ }
  if(tables.hasSubMix) {
   for(unsigned j=0;j<33;++j)put(MemArea_Y,0x5bb36+j,tables.pairedGain[j]);
   for(unsigned test=0;test<8192;++test) {

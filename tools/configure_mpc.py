@@ -23,6 +23,7 @@ def expression(key):
         (r'hyper(\d+)\.enabled',r'ti2HyperSaw[\1]'),
         (r'hyper(\d+)\.density',r'hyperDensity[\1]'),
         (r'hyper(\d+)\.spread',r'hyperSpread[\1]'),
+        (r'hyper(\d+)\.sync',r'hyperSync[\1]'),
         (r'classic(\d+)\.id',r'classicWaveIds[\1]'),
         (r'classic(\d+)\.shape',r'classicShapes[\1]'),
         (r'arpStep(\d+)\.(\w+)',r'arpeggiator.steps[\1].\2'),

@@ -136,7 +136,7 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("TI2 oscillator resource: "+error+" (requires 48 kHz)");
             std::cerr<<"Native TI2 oscillator kernels enabled; control/voice routing and complete sound matching remain under validation.\n";
         }
-        if (!engine.setPatch(patch)) throw std::runtime_error("Required arp/wavetable/analog-filter data is missing or invalid");
+        if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter resources are missing or incompatible");
         engine.setTempo(tempo);
         engine.prepare(static_cast<double>(rate));
         std::vector<float> left(blockSize), right(blockSize);

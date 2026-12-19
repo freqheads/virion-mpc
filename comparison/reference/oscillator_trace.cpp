@@ -52,6 +52,7 @@ int main(int argc,char** argv) {
         std::ofstream rows(prefix.string()+"-nodes.tsv");
         rows<<"pc sr r[8] n[8] m[8] a b x y args[20] dereferenced_X[20] constants_Y18_to43\n";
         std::ofstream samples(prefix.string()+"-wavetable.tsv");samples<<"sr coefficients_Y34_to39 phase[64] output[64]\n";
+        std::ofstream phases(prefix.string()+"-phase.tsv");phases<<"frames flag phaseControl amount increment mode phase previous rngA rngB input[64] output[64] afterPhase afterAmount afterFlag afterRngA afterRngB\n";
         bool assetSaved=false;bool definitionSaved=false;bool started=false;unsigned boundaries=0,nodes=0;std::atomic<bool> done{false};
         wrapper.runOnDspThread([&]{
             for(unsigned i=0;i<2000000;++i){
@@ -80,11 +81,24 @@ int main(int argc,char** argv) {
                         assetSaved=true;break;
                     }
                 }
+                if(started&&pc==0x17db) {
+                    const auto r=core.readRegs();const unsigned args=r.r[3].var;
+                    const auto get=[&](unsigned a){return memory.get(dsp56k::MemArea_X,a);};
+                    const unsigned fm=get(args+5),output=get(args+6),next=get(args+9),offset=memory.get(dsp56k::MemArea_Y,0x27);
+                    const unsigned frames=memory.get(dsp56k::MemArea_Y,0x22);
+                    phases<<std::hex<<frames<<' '<<get(args);for(unsigned j=1;j<5;++j)phases<<' '<<get(get(args+j));
+                    phases<<' '<<get(args+7)<<' '<<get(args+8)<<' '<<memory.get(dsp56k::MemArea_Y,0x4a)<<' '<<memory.get(dsp56k::MemArea_Y,0x4b);
+                    for(unsigned j=0;j<frames;++j)phases<<' '<<get(fm+offset+j);
+                    unsigned steps=0;do{core.execInterpreter();}while(core.getPC().var!=next&&++steps<10000);
+                    if(core.getPC().var!=next)throw std::runtime_error("Unexpected phase-generator path");
+                    for(unsigned j=0;j<frames;++j)phases<<' '<<get(output+offset+j);
+                    phases<<' '<<get(args+7)<<' '<<get(args+8)<<' '<<get(args)<<' '<<memory.get(dsp56k::MemArea_Y,0x4a)<<' '<<memory.get(dsp56k::MemArea_Y,0x4b)<<'\n';continue;
+                }
                 if(started && pc==0x18a1) {
                     auto regs=core.readRegs();const auto arguments=regs.r[3].var;
                     const auto input=memory.get(dsp56k::MemArea_X,arguments),output=memory.get(dsp56k::MemArea_X,arguments+1),next=memory.get(dsp56k::MemArea_X,arguments+2);
                     const auto offset=memory.get(dsp56k::MemArea_Y,0x27),frames=memory.get(dsp56k::MemArea_Y,0x22);
-                    if(frames!=64)throw std::runtime_error("Unexpected wavetable block size");
+                    if(frames!=64){core.execInterpreter();continue;}
                     samples<<std::hex<<regs.sr.var;
                     for(unsigned j=0x34;j<=0x39;++j)samples<<' '<<memory.get(dsp56k::MemArea_Y,j);
                     for(unsigned j=0;j<frames;++j)samples<<' '<<memory.get(dsp56k::MemArea_X,input+offset+j);

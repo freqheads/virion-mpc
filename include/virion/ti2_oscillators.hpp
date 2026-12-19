@@ -4,6 +4,8 @@
 namespace virion::ti2 {
 struct OscillatorTables {
     struct ClassicWave {int32_t center=0,scale=0;};
+    bool hasPitchWarp=false;
+    std::array<int32_t,13> pitchWarp{};
     bool hasClassic=false;
     std::array<ClassicWave,64> classic{};
     std::vector<int32_t> classicSamples;
@@ -17,6 +19,10 @@ struct OscillatorTables {
     // Fourteen samples at each of 128 event-time fractions, interleaved.
     std::array<int32_t,1792> impulse{};
     bool valid() const {
+        if(hasPitchWarp) {
+            if(pitchWarp.front()!=0||pitchWarp.back()!=0xc0000)return false;
+            for(unsigned j=1;j<13;++j)if(pitchWarp[j]<pitchWarp[j-1]||pitchWarp[j]>0xc0000)return false;
+        }
         if(hasClassic) {
             if(classicSamples.size()<2||classicSamples.size()>65536)return false;
             for(const auto& w:classic) {
@@ -45,7 +51,7 @@ struct OscillatorTables {
 inline bool loadOscillatorTables(std::istream& input,OscillatorTables& output,std::string* error=nullptr) {
     std::string label;unsigned version=0;OscillatorTables next;
     const auto fail=[&](){if(error)*error="Invalid TI2 oscillator tables";return false;};
-    if(!(input>>label>>version)||label!="VirionOscillatorTables"||(version<1||version>3))return fail();
+    if(!(input>>label>>version)||label!="VirionOscillatorTables"||(version<1||version>4))return fail();
     const auto section=[&](const char* name,auto& values){
         if(!(input>>label)||label!=name)return false;
         for(auto& v:values){int64_t word=0;if(!(input>>word)||word< -8388608||word>8388607)return false;v=int32_t(word);}return true;
@@ -55,13 +61,14 @@ inline bool loadOscillatorTables(std::istream& input,OscillatorTables& output,st
     if(!section("exponential",next.exponential)||!section("distribution",next.distribution)||
        !section("density",next.density)||!section("spread",next.spread)||!section("impulse",next.impulse))return fail();
     if(version>=2){next.hasSubMix=true;if(!section("subMix",next.subMix)||!section("pairedGain",next.pairedGain))return fail();}
-    if(version==3) {
+    if(version>=3) {
         next.hasClassic=true;unsigned words=0;
         if(!(input>>label>>words)||label!="classic"||words<2||words>65536)return fail();
         for(auto& wave:next.classic)if(!(input>>wave.center>>wave.scale))return fail();
         next.classicSamples.resize(words);
         for(auto& sample:next.classicSamples){int64_t v=0;if(!(input>>v)||v< -8388608||v>8388607)return fail();sample=int32_t(v);}
     }
+    if(version>=4){next.hasPitchWarp=true;if(!section("pitchWarp",next.pitchWarp))return fail();}
     if(input>>label||input.bad()||!next.valid())return fail();
     output=next;if(error)error->clear();return true;
 }
@@ -105,6 +112,17 @@ inline std::array<int32_t,2> hyperPairedAmplitude(const OscillatorTables& t,int3
     };
     const auto coordinate=64*int64_t(mix);
     return {filterWord(2*int64_t(lookup(32*unit-coordinate))*level),filterWord(2*int64_t(lookup(coordinate))*level)};
+}
+// P:$17A0-$17BD: octave wrapping and original within-octave pitch curve.
+inline int32_t oscillatorPitchControl(const OscillatorTables& t,int32_t pitch,int32_t control,
+                                      int32_t bias=0,int32_t coefficient=0x300000) {
+    constexpr int64_t unit=int64_t{1}<<24,octave=0xc0000;
+    const auto coordinate=2*int64_t(coefficient)*control-int64_t(bias)*unit;
+    const auto coarse=filterFloor(coordinate,octave*unit);
+    const auto residual=filterFloor(coordinate-coarse*octave*unit,65536);
+    const auto index=unsigned(residual>>24);const auto fraction=(uint32_t(residual)&0xffffffu)&~1u;
+    return filterWord((int64_t(pitch)+coarse*octave+t.pitchWarp[index])*unit+
+        int64_t(fraction)*(t.pitchWarp[index+1]-t.pitchWarp[index]));
 }
 struct HyperDistribution {
     std::array<int32_t,9> pitches{},gains{};
@@ -278,11 +296,13 @@ struct HyperSawVoice {
     int32_t densityState=-8388608;
     unsigned cursor=64;
     double process(const OscillatorTables& t,double increment,unsigned rawDensity,unsigned rawSpread,
-                   unsigned rawSub,OscillatorRandom& random) {
+                   unsigned rawSub,unsigned rawSync,OscillatorRandom& random) {
         if(cursor==64) {
             const auto pitch=oscillatorWorkingPitch(increment);
-            const auto phaseIncrement=oscillatorPitch(t,pitch,t.rateOffset);
-            const auto requested=hyperDensityLimit(pitch,int32_t(std::min(rawDensity,127u)*66052u));
+            const auto syncWord=rawSync>=127?0x7fffff:int32_t(rawSync*65536u);
+            const auto syncPitch=t.hasPitchWarp?oscillatorPitchControl(t,pitch,syncWord):pitch;
+            const auto phaseIncrement=oscillatorPitch(t,syncPitch,t.rateOffset);
+            const auto requested=hyperDensityLimit(syncPitch,int32_t(std::min(rawDensity,127u)*66052u));
             densityState=hyperDensitySlew(oscillatorCurveWord(t.density,requested),densityState);
             const auto sub=t.hasSubMix?oscillatorCurveWord(t.subMix,int32_t(std::min(rawSub,127u)*65536u)):0;
             const auto weighted=t.hasSubMix?hyperPairedAmplitude(t,sub,phaseIncrement)[0]:phaseIncrement;
@@ -292,11 +312,13 @@ struct HyperSawVoice {
             for(unsigned i=0;i<9;++i) {
                 // The graph skips zero-gain nodes without advancing their state.
                 if(!controls.gains[i])continue;
-                const auto period=oscillatorPitch(t,controls.pitches[i],t.rateOffset,true);
+                const auto resetPeriod=oscillatorPitch(t,controls.pitches[i],t.rateOffset,true);
+                const auto localPitch=t.hasPitchWarp?oscillatorPitchControl(t,controls.pitches[i],syncWord):controls.pitches[i];
+                const auto period=oscillatorPitch(t,localPitch,t.rateOffset,true);
                 const auto gains=t.hasSubMix?hyperPairedAmplitude(t,sub,controls.gains[i]):
                     std::array<int32_t,2>{controls.gains[i],0};
                 if(!events[i].previousPeriod)hyperInitialize(block.buffer,period,gains[0],gains[1],events[i],random);
-                hyperEvents(t,block.buffer,period,period,gains[0],gains[1],events[i]);
+                hyperEvents(t,block.buffer,period,resetPeriod,gains[0],gains[1],events[i]);
             }
             block.integrate(phaseIncrement);cursor=0;
         }

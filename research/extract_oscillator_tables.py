@@ -25,6 +25,6 @@ def main():
     samples=[v-0x1000000 if v&0x800000 else v for v in words[0x40082:0x453be]]
     if any(v&4095 for v in samples):raise ValueError('Unrecognized classic sample quantization')
     classic='classic '+str(len(samples))+'\n'+''.join(f'{words[0x40002+2*i]-0x820} {words[0x40003+2*i]}\n' for i in range(64))+' '.join(map(str,samples))+'\n'
-    args.output.write_text(f'VirionOscillatorTables 3\nrate 48000 {rate_word}\n'+''.join(name+'\n'+' '.join(map(str,values))+'\n' for name,values in sections.items())+classic)
+    args.output.write_text(f'VirionOscillatorTables 4\nrate 48000 {rate_word}\n'+''.join(name+'\n'+' '.join(map(str,values))+'\n' for name,values in sections.items())+classic+'pitchWarp\n'+' '.join(str(v) for v in words[0x59280:0x5928d])+'\n')
     print('Prepared private native oscillator lookup data')
 if __name__=='__main__':main()
