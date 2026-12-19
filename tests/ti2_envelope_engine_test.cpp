@@ -2,6 +2,7 @@
 #include "virion/preset_io.hpp"
 #include "allocation_probe.hpp"
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <vector>
@@ -14,7 +15,7 @@ virion::ti2::EnvelopeTables tables(){
     return t;
 }
 }
-int main(){
+int main(int argc,char** argv){
     using namespace virion;
     // A linear attack at Q23/128 per tick reaches the observed 127/128 target at 127*16 samples.
     ti2::AudibleEnvelope env;env.configure({16384,-16384,0x200000,0,-524288});env.start();
@@ -40,10 +41,14 @@ int main(){
 
     Patch patch;patch.oscillator1=patch.oscillator2=Waveform::sine;
     patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+    patch.ti2AmplitudeVelocity=true;patch.ti2AmplitudeVelocityDepth=17;
     patch.ti2Amplitude=true;patch.ti2AmplitudeControls={32,64,64,64,0};
     std::ostringstream saved;check(savePreset(saved,patch),"raw TI2 controls serialize");
     Patch loaded;std::istringstream input(saved.str());check(loadPreset(input,loaded),"raw controls reload");
-    check(loaded.ti2Amplitude && loaded.ti2AmplitudeControls==patch.ti2AmplitudeControls,"raw controls round-trip");
+    check(loaded.ti2Amplitude && loaded.ti2AmplitudeControls==patch.ti2AmplitudeControls&&loaded.ti2AmplitudeVelocity&&loaded.ti2AmplitudeVelocityDepth==17,"raw controls round-trip");
+    auto incompleteVelocity=saved.str();const auto velocityLine=incompleteVelocity.find("ti2AmplitudeVelocityDepth ");
+    incompleteVelocity.erase(velocityLine,incompleteVelocity.find('\n',velocityLine)-velocityLine+1);std::istringstream missingVelocity(incompleteVelocity);
+    check(!loadPreset(missingVelocity,loaded)&&loaded.ti2AmplitudeVelocityDepth==17,"partial velocity metadata is rejected atomically");
     std::istringstream oldRows(saved.str());std::ostringstream oldFile;std::string row;
     while(std::getline(oldRows,row))if(row.rfind("ti2Amplitude",0)!=0)oldFile<<row<<'\n';
     std::istringstream oldInput(oldFile.str());Patch oldPatch;
@@ -107,5 +112,30 @@ int main(){
     const auto filterParameters=ti2::filterEnvelopeParameters(filterResource,{0,0,127,64,0},0x3e8000);
     env.configure(filterParameters);env.start();for(unsigned i=0;i<16;++i)last=env.process();
     check(last==8388607.0/8388608.0,"filter attack reaches its distinct full-scale firmware target");
+    // The new velocity path must drive audio, leave old-resource playback intact,
+    // and keep its cached gain independent of callback partitioning.
+    Engine va,vb,vlegacy;auto velocityResource=tables();velocityResource.hasVelocityGuard=true;velocityResource.velocityGuard=123;
+    check(va.setTI2EnvelopeTables(velocityResource)&&vb.setTI2EnvelopeTables(velocityResource),"velocity resource installs");
+    auto noGuard=velocityResource;noGuard.hasVelocityGuard=false;check(vlegacy.setTI2EnvelopeTables(noGuard),"legacy resource remains supported");
+    Patch vp;vp.oscillator1=vp.oscillator2=Waveform::sine;vp.filter1Mode=vp.filter2Mode=FilterMode::bypass;
+    vp.amplitude={0,0,1,0};vp.gain=.01;vp.amplitudeVelocityAmount=0;vp.ti2AmplitudeVelocity=true;vp.ti2AmplitudeVelocityDepth=127;
+    check(va.setPatch(vp)&&vb.setPatch(vp)&&vlegacy.setPatch(vp),"native velocity metadata binds");
+    va.noteOn(69,32);vb.noteOn(69,32);vlegacy.noteOn(69,32);
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+    va.render(al.data(),ar.data(),size);for(unsigned j=0;j<size;){auto n=std::min(37u,size-j);vb.render(bl.data()+j,br.data()+j,n);j+=n;}
+    allocation_probe::trackAllocations=false;check(!allocation_probe::allocations&&al==bl&&ar==br,"cached velocity gain is allocation-free and callback-independent");
+    vlegacy.render(ll.data(),lr.data(),size);double nativeEnergy=0,legacyEnergy=0;
+    for(unsigned j=0;j<size;++j){check(std::isfinite(al[j]),"finite native velocity output");nativeEnergy+=al[j]*al[j];legacyEnergy+=ll[j]*ll[j];}
+    check(nativeEnergy>0&&nativeEnergy<legacyEnergy/8,"recovered velocity lookup attenuates audible output beyond legacy neutral fallback");
+    auto signedEndpoint=velocityResource;check(ti2::amplitudeVelocityWord(signedEndpoint,0,127)<0,"inverse full-velocity endpoint safely uses the preceding private lookup word");
+    check(ti2::amplitudeVelocityWord(signedEndpoint,127,0)==0,"MIDI velocity zero is note-off");
+    if(argc==2) {
+        std::ifstream resourceFile(argv[1]);ti2::EnvelopeTables actual;
+        check(ti2::loadEnvelopeTables(resourceFile,actual)&&actual.hasVelocityGuard,"optional original velocity resource loads");
+        for(unsigned depth=0;depth<128;++depth)for(unsigned velocity=0;velocity<128;++velocity) {
+            const auto word=ti2::amplitudeVelocityWord(actual,depth,velocity);
+            check(word>=-8388608&&word<=8388607,"original velocity endpoint/interpolation sweep stays in range");
+        }
+    }
     std::cout<<"PASS: audible TI2 stages, slopes, retrigger, lifecycle, preset controls, blocks, allocation and rates\n";
 }

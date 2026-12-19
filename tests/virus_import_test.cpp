@@ -41,7 +41,11 @@ int main() {
     check(imported.patch.wavetableIds[0]==99 && imported.patch.wavetableIds[1]==58 && imported.patch.wavetablePositions[0]==100.0/127,
         "independent table identity and position preserved");
     check(!imported.patch.wavetableInterpolation[0] && imported.patch.wavetableInterpolation[1],"TI sharpness endpoints map to stepped and linear playback");
-    check(imported.patch.ti2OscillatorMix&&imported.patch.ti2LevelCalibration&&imported.patch.ti2WavePhase&&imported.patch.ti2WaveFmAmount==77&&imported.patch.ti2WaveFmMode==1&&imported.patch.ti2OscInitPhase==65,"TI2 wavetable FM mode, amount and initial phase retained");
+    check(imported.patch.ti2ClassicPulseWidth&&imported.patch.ti2WaveBootstrap&&imported.patch.ti2OutputHighpass&&imported.patch.ti2OscillatorMix&&imported.patch.ti2ClassicSourceGain&&imported.patch.ti2AmplitudeVelocity&&imported.patch.ti2AmplitudeVelocityDepth==raw.parameters[188]&&imported.patch.ti2LevelCalibration&&imported.patch.ti2WavePhase&&imported.patch.ti2WaveFmAmount==77&&imported.patch.ti2WaveFmMode==1&&imported.patch.ti2OscInitPhase==65,"TI2 wavetable FM mode, amount and initial phase retained");
+    auto narrowSource=source();narrowSource.parameters[18]=127;narrowSource.parameters[23]=0;
+    const auto narrowImported=importVirusSingle(narrowSource).patch;
+    check(narrowImported.ti2ClassicPulseWidth&&narrowImported.pulseWidth==1.0/4194304&&narrowImported.pulseWidth2==.5,"TI2 pulse duty preserves near-zero endpoint and half-cycle default");
+    auto oldWidth=Patch{};oldWidth.pulseWidth=.001;check(sanitized(oldWidth,48000).pulseWidth==.05,"older native pulse-width limits are retained");
     auto pwm=source();pwm.parameters[286]=pwm.parameters[291]=3;pwm.parameters[18]=32;pwm.parameters[23]=96;pwm.parameters[299]=17;pwm.parameters[319]=99;pwm.parameters[169]=1;
     const auto pwmImported=importVirusSingle(pwm);
     check(pwmImported.patch.oscillator1==Waveform::wavetable&&pwmImported.patch.oscillator2==Waveform::wavetable&&pwmImported.patch.ti2WavePhase&&pwmImported.patch.ti2WavePWM[0]&&pwmImported.patch.ti2WavePWM[1],"Wave PWM imports both oscillators without saw fallback");

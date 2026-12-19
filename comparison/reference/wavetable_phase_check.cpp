@@ -20,13 +20,13 @@ int main(int argc,char** argv){
   wr(Reg_SR,0);wr(Reg_R1,0x71000);for(unsigned j=0;j<8;++j)wr(EReg(Reg_M0+j),0xffffff);
   put(MemArea_X,0x7100f,int32_t(raw<<16));put(MemArea_Y,0x16,1);dsp.setPC(0x566f1);unsigned steps=0;
   while(dsp.getPC().var!=0x566fb&&steps++<40)dsp.execInterpreter();
-  if(dsp.getPC().var!=0x566fb||get(MemArea_X,0x566be)!=virion::ti2::classicInitialPhase(raw)||get(MemArea_X,0x566b7)!=virion::ti2::wavetableInitialPhase(raw)){std::cerr<<"Initial phase setter mismatch "<<raw<<'\n';return 1;}
+  if(dsp.getPC().var!=0x566fb||get(MemArea_X,0x566be)!=virion::ti2::wavetableInitialPhase(raw,1)||get(MemArea_X,0x566b7)!=virion::ti2::wavetableInitialPhase(raw)){std::cerr<<"Initial phase setter mismatch "<<raw<<'\n';return 1;}
   wr(Reg_SR,0);dsp.writeReg(Reg_A,TReg56(uint64_t(raw)<<40));dsp.setPC(0x1bd);steps=0;
   while(dsp.getPC().var!=0x1c1&&steps++<20)dsp.execInterpreter();TReg56 value;dsp.readReg(Reg_A,value);
   const auto bits=value.var&((uint64_t{1}<<56)-1);const auto actual=bits&(uint64_t{1}<<55)?int64_t(bits)-(int64_t{1}<<56):int64_t(bits);
   if(dsp.getPC().var!=0x1c1||virion::ti2::filterWord(actual)!=virion::ti2::wavetableFMAmount(raw)){std::cerr<<"FM endpoint setter mismatch "<<raw<<'\n';return 1;}
  }
- std::cout<<"PASS: 128 exact classic and advanced fixed-phase setters and 128 FM endpoint transfers\n";
+ std::cout<<"PASS: 128 exact oscillator1/oscillator2 fixed-phase setters and 128 FM endpoint transfers\n";
  std::mt19937 random(1463);const auto word=[&](){return virion::ti2::OscillatorRandom::wrap(random());};unsigned samples=0;
  put(MemArea_Y,0x27,0);
  const int32_t modes[]={-1,0,1,2,65536,131072,3};

@@ -1,5 +1,11 @@
 # Native TI2 grain/formant integration and 100-agent experiments
 
+**Initialization correction:** subsequent live descriptor checks identify X:`$566B7`
+as oscillator 1 and X:`$566BE` as oscillator 2, including when both are advanced
+oscillators. The older “classic versus advanced” classification below was wrong.
+The version-7 follow-up corrects oscillator-2 routing; historical version-6
+measurements and campaign results remain unchanged.
+
 Virion's native core now renders Grain Simple, Grain Complex, Formant Simple and
 Formant Complex (oscillator modes 4–7) through recovered ratio, phase, wavetable
 lookup and complementary-window kernels. It also corrects advanced oscillator
@@ -23,8 +29,9 @@ control these grain/formant graphs. Controls and selectors update on 64-sample
 vectors, independently of host callback boundaries; table changes invalidate
 the cached selector.
 
-The advanced phase initializer uses half-cycle for every nonzero parameter 163.
-The encoded classic initializer remains separate. Controller 33 uses the recovered
+Version 6 used the half-cycle initializer for both advanced oscillators. This
+was correct only for oscillator 1; oscillator 2 needs the encoded initializer
+identified in the erratum above and corrected in version 7. Controller 33 uses the recovered
 piecewise balance graph instead of a linear crossfade. Its center produces about
 0.794 per source relative to an endpoint. Old presets without the new flags
 retain their previous behavior; reimport source SysEx to enable the new mappings.

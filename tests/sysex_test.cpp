@@ -108,7 +108,7 @@ int main() {
     check(converted.source.parameters==patch.parameters && converted.tempo==120,"original source and patch tempo retained");
     check(converted.patch.oscillator1==Waveform::saw && converted.patch.oscillator2==Waveform::pulse,"classic waveform anchors mapped");
     check(converted.patch.oscillator1Semitones==12 && converted.patch.oscillator2Semitones==0,"independent oscillator tuning mapped");
-    check(converted.patch.pulseWidth==0.5 && converted.patch.pulseWidth2>0.7,"independent pulse widths mapped");
+    check(converted.patch.pulseWidth==0.5 && converted.patch.pulseWidth2>0&&converted.patch.pulseWidth2<0.3,"independent TI2 pulse widths narrow in the positive controller direction");
     check(converted.patch.filterRouting==FilterRouting::parallel && converted.patch.effects.reverbMix>0,"filters and TI effects mapped");
     check(converted.patch.modulation[2].source==ModSource::modWheel,"supported Virus matrix route mapped");
     check(!converted.warnings.empty() && !converted.unmappedParameters.empty(),"approximation and unmapped parameters reported");

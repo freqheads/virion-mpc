@@ -25,7 +25,7 @@ def main():
     samples=[v-0x1000000 if v&0x800000 else v for v in words[0x40082:0x453be]]
     if any(v&4095 for v in samples):raise ValueError('Unrecognized classic sample quantization')
     classic='classic '+str(len(samples))+'\n'+''.join(f'{words[0x40002+2*i]-0x820} {words[0x40003+2*i]}\n' for i in range(64))+' '.join(map(str,samples))+'\n'
-    version=6 if args.x_snapshot else 4
+    version=7 if args.x_snapshot else 4
     extra=''
     if args.x_snapshot:
         raw=args.x_snapshot.read_bytes()
@@ -35,6 +35,7 @@ def main():
         if x[0x1f04]!=0x7fffff or x[0x568ea]!=0xfc0000 or x[0x568eb]!=0x80000:raise ValueError('Unrecognized grain control profile')
         extra='grainProfile\n'+' '.join(str(signed(x[a])) for a in [0x1e70,0x568ea,0x568eb,0x1e77])+'\ngrainWindow\n'+' '.join(str(v) for v in words[0x58e68:0x58ee9])+'\n'
         extra+='mixProfile\n'+' '.join(str(signed(value)) for address in range(0xb2a,0xb2d) for value in (x[address],words[address]))+'\n'
+        extra+='outputHighpass\n'+' '.join(str(words[a]) for a in [0x5988e,0x5990f])+'\n'
     args.output.write_text(f'VirionOscillatorTables {version}\nrate 48000 {rate_word}\n'+''.join(name+'\n'+' '.join(map(str,values))+'\n' for name,values in sections.items())+classic+'pitchWarp\n'+' '.join(str(v) for v in words[0x59280:0x5928d])+'\n'+extra)
     print('Prepared private native oscillator lookup data')
 if __name__=='__main__':main()

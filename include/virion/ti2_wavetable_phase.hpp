@@ -72,13 +72,22 @@ inline std::array<int32_t,2> classicSourceGains(int32_t shape,int32_t amplitude,
     spectral+=filterFloor(spectral,2);
     return {filterWord(spectral),saw};
 }
+// Audible classic gains relative to the existing single-sine volume adapter.
+// This preserves the recovered shape law, but not the complete gain frontend.
+inline std::array<double,2> classicAudibleWeights(int32_t shape) {
+    const auto gains=classicSourceGains(shape,0,0x7fffff,true);
+    const auto endpoint=classicSourceGains(0,0,0x7fffff,true)[0];
+    return {double(gains[0])/endpoint,double(gains[1])/endpoint};
+}
 // Firmware's $1BD endpoint convention, used by the wavetable FM amount setter.
 inline int32_t wavetableFMAmount(unsigned raw) {return raw>=127?0x7fffff:int32_t(raw*65536u);}
-// P:$566F1-$566F9: classic encoded phase is stored in X:$566BE.
-inline int32_t classicInitialPhase(unsigned raw) {
+// P:$566F1-$566F9: oscillator2 encoded phase is stored in X:$566BE.
+inline int32_t secondOscillatorInitialPhase(unsigned raw) {
     return raw?OscillatorRandom::wrap(int64_t(std::min(raw,127u))*131072+0x800001):0;
 }
-// The advanced graph reads X:$566B7: every nonzero setting selects half-cycle.
-// X:$566BE is a separate classic-oscillator control, not its phase input.
-inline int32_t wavetableInitialPhase(unsigned raw) {return raw?-8388608:0;}
+// Oscillator1 reads X:$566B7; oscillator2 reads X:$566BE. Both can be advanced.
+// The oscillator3 adapter retains its earlier policy; TI slave coupling is unproved.
+inline int32_t wavetableInitialPhase(unsigned raw,unsigned index=0) {
+    return index==1?secondOscillatorInitialPhase(raw):(raw?-8388608:0);
+}
 } // namespace virion::ti2

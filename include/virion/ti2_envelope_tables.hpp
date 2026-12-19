@@ -10,12 +10,13 @@ namespace virion::ti2 {
 struct EnvelopeTables {
     std::array<std::int32_t,33> attack{},sustain{};
     std::array<std::int32_t,37> decay{};
-    bool hasSustainSlope=false;
+    bool hasSustainSlope=false,hasVelocityGuard=false;
+    std::int32_t velocityGuard=0;
 };
 inline bool loadEnvelopeTables(std::istream& input,EnvelopeTables& destination,std::string* error=nullptr) {
     const auto fail=[&](const char* message){if(error)*error=message;return false;};
     std::string magic;unsigned version=0,count=0;
-    if(!(input>>magic>>version>>count)||magic!="VirionEnvelopeTables"||!((version==1&&count==33)||(version==2&&count==37)))
+    if(!(input>>magic>>version>>count)||magic!="VirionEnvelopeTables"||!((version==1&&count==33)||((version==2||version==3)&&count==37)))
         return fail("Invalid TI2 envelope table header");
     EnvelopeTables candidate;
     const auto section=[&](const char* label,auto& table,unsigned size,bool ascending) {
@@ -30,9 +31,14 @@ inline bool loadEnvelopeTables(std::istream& input,EnvelopeTables& destination,s
         return true;
     };
     if(!section("attack",candidate.attack,33,false)||
-       !section("decay",candidate.decay,version==2?37:33,false)||
+       !section("decay",candidate.decay,version>=2?37:33,false)||
        !section("sustain",candidate.sustain,33,true))return fail("Invalid TI2 envelope table section");
-    candidate.hasSustainSlope=version==2;
+    candidate.hasSustainSlope=version>=2;
+    if(version>=3) {
+        std::string label;std::int64_t word=0;
+        if(!(input>>label>>word)||label!="velocityGuard"||word< -8388608||word>8388607)return fail("Invalid TI2 velocity lookup guard");
+        candidate.velocityGuard=static_cast<std::int32_t>(word);candidate.hasVelocityGuard=true;
+    }
     std::string extra;if(input>>extra||input.bad())return fail("Trailing or unreadable envelope data");
     destination=candidate;if(error)error->clear();return true;
 }

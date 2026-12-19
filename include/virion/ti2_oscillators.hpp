@@ -4,7 +4,8 @@
 namespace virion::ti2 {
 struct OscillatorTables {
     struct ClassicWave {int32_t center=0,scale=0;};
-    bool hasMix=false;
+    bool hasMix=false,hasOutputHighpass=false;
+    std::array<int32_t,2> outputHighpassProfile{};
     std::array<int32_t,6> mixProfile{};
     bool hasGrain=false;
     std::array<int32_t,4> grainProfile{};
@@ -24,6 +25,8 @@ struct OscillatorTables {
     // Fourteen samples at each of 128 event-time fractions, interleaved.
     std::array<int32_t,1792> impulse{};
     bool valid() const {
+        if(hasOutputHighpass&&(outputHighpassProfile[0]<=0||outputHighpassProfile[0]>=0x400000||
+            outputHighpassProfile[1]<=0||outputHighpassProfile[1]>outputHighpassProfile[0]))return false;
         if(hasMix) {
             for(auto value:mixProfile)if(value< -8388608||value>8388607)return false;
             if(mixProfile[0]<=0||mixProfile[1]<=0)return false;
@@ -66,7 +69,7 @@ struct OscillatorTables {
 inline bool loadOscillatorTables(std::istream& input,OscillatorTables& output,std::string* error=nullptr) {
     std::string label;unsigned version=0;OscillatorTables next;
     const auto fail=[&](){if(error)*error="Invalid TI2 oscillator tables";return false;};
-    if(!(input>>label>>version)||label!="VirionOscillatorTables"||(version<1||version>6))return fail();
+    if(!(input>>label>>version)||label!="VirionOscillatorTables"||(version<1||version>7))return fail();
     const auto section=[&](const char* name,auto& values){
         if(!(input>>label)||label!=name)return false;
         for(auto& v:values){int64_t word=0;if(!(input>>word)||word< -8388608||word>8388607)return false;v=int32_t(word);}return true;
@@ -86,6 +89,7 @@ inline bool loadOscillatorTables(std::istream& input,OscillatorTables& output,st
     if(version>=4){next.hasPitchWarp=true;if(!section("pitchWarp",next.pitchWarp))return fail();}
     if(version>=5){next.hasGrain=true;if(!section("grainProfile",next.grainProfile)||!section("grainWindow",next.grainWindow))return fail();}
     if(version>=6){next.hasMix=true;if(!section("mixProfile",next.mixProfile))return fail();}
+    if(version>=7){next.hasOutputHighpass=true;if(!section("outputHighpass",next.outputHighpassProfile))return fail();}
     if(input>>label||input.bad()||!next.valid())return fail();
     output=next;if(error)error->clear();return true;
 }

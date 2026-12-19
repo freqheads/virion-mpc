@@ -21,10 +21,11 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         for(std::size_t i=0;i<5;++i)visit("ti2FilterEnvelope"+std::to_string(i),patch.ti2FilterEnvelopeControls[i]);
         VIRION_FIELD(ti2Amplitude);
         for(std::size_t i=0;i<5;++i)visit("ti2Amplitude"+std::to_string(i),patch.ti2AmplitudeControls[i]);
-        VIRION_FIELD(ti2LevelCalibration);VIRION_FIELD(ti2OscillatorMix);
+        VIRION_FIELD(ti2ClassicPulseWidth);VIRION_FIELD(ti2WaveBootstrap);VIRION_FIELD(ti2OutputHighpass);VIRION_FIELD(ti2LevelCalibration);VIRION_FIELD(ti2OscillatorMix);VIRION_FIELD(ti2ClassicSourceGain);
         VIRION_FIELD(ti2WavePhase);VIRION_FIELD(ti2WaveFmAmount);VIRION_FIELD(ti2WaveFmMode);VIRION_FIELD(ti2OscInitPhase);
         VIRION_FIELD(subWaveform);
         VIRION_FIELD(amplitudeVelocityAmount);
+        VIRION_FIELD(ti2AmplitudeVelocity);VIRION_FIELD(ti2AmplitudeVelocityDepth);
         for (std::size_t i = 0; i < 3; ++i) {
             const auto key = "wavetable" + std::to_string(i);
             visit(key + ".id", patch.wavetableIds[i]); visit(key + ".position", patch.wavetablePositions[i]);
@@ -188,7 +189,7 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if(advanced && !seen.count("ti2Serial6"))--expected;
     if(advanced && !seen.count("ti2ParallelMix"))--expected;
     if(advanced && !seen.count("ti2Amplitude") &&
-       std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2Amplitude",0)==0;}))expected-=6;
+       std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2Amplitude",0)==0&&key.rfind("ti2AmplitudeVelocity",0)!=0;}))expected-=6;
     if(advanced && !seen.count("ti2FilterEnvelope") &&
        std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2FilterEnvelope",0)==0;}))expected-=6;
     if(advanced)for(std::size_t i=0;i<3;++i)if(!seen.count("wavetable"+std::to_string(i)+".sharpness")) {
@@ -202,6 +203,12 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if(advanced&&std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("grain",0)==0;}))expected-=12;
     if(advanced&&!seen.count("ti2LevelCalibration"))--expected;
     if(advanced&&!seen.count("ti2OscillatorMix"))--expected;
+    if(advanced&&!seen.count("ti2ClassicSourceGain"))--expected;
+    if(advanced&&!seen.count("ti2OutputHighpass"))--expected;
+    if(advanced&&!seen.count("ti2WaveBootstrap"))--expected;
+    if(advanced&&!seen.count("ti2ClassicPulseWidth"))--expected;
+    if(advanced&&(seen.count("ti2AmplitudeVelocity")!=seen.count("ti2AmplitudeVelocityDepth")))return fail("Incomplete TI2 amplitude-velocity controls");
+    if(advanced&&!seen.count("ti2AmplitudeVelocity"))expected-=2;
     if (seen.size() != expected) return fail("Incomplete preset");
     destination = sanitized(candidate, 192000.0);
     if (error) error->clear();

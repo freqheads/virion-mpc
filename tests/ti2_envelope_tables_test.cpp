@@ -34,6 +34,11 @@ int main(){
     check(sustainSlopeCoefficient(extended,64,0x400000)==0,"center slope holds");
     check(sustainSlopeCoefficient(extended,0,0x400000)==-32 &&
         sustainSlopeCoefficient(extended,127,0x400000)==15,"slope sign, mirroring and scale");
+    auto version3=version2;version3.replace(0,std::string("VirionEnvelopeTables 2 37").size(),"VirionEnvelopeTables 3 37");
+    version3+="velocityGuard 123\n";std::istringstream v3(version3);EnvelopeTables guarded;
+    check(loadEnvelopeTables(v3,guarded)&&guarded.hasVelocityGuard&&guarded.velocityGuard==123&&guarded.hasSustainSlope,"version3 preserves the adjacent velocity lookup word");
+    auto badGuard=version3;badGuard.replace(badGuard.find("velocityGuard 123"),17,"velocityGuard 8388608");std::istringstream badV3(badGuard);
+    check(!loadEnvelopeTables(badV3,guarded)&&guarded.velocityGuard==123,"out-of-range lookup guards fail atomically");
     const auto saved=tables;
     for(const auto& malformed:{std::string("VirionEnvelopeTables 2 33\n"),fixture()+"junk\n",fixture().substr(0,35)}){
         std::istringstream bad(malformed);check(!loadEnvelopeTables(bad,tables,&error)&&!error.empty(),"malformed resource rejected");

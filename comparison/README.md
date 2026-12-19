@@ -398,3 +398,11 @@ diagnostics and the complete 256-patch audit. Aggregate spectral error improves,
 but clipping rises and some groups regress; full sound parity remains unfinished.
 Version-6 private oscillator resources are required for the new imported balance
 controls. The core renderer/benchmark is validated; MPC packaging is not.
+
+The [version-7 controller and readiness follow-up](../docs/research/ti2-native-oscillators-v7.md)
+records 100 new actual agent investigations, recovered velocity and global bus
+high-pass kernels, the oscillator-2 initialization correction, shared per-wave
+readiness and classic source/pulse controls. Controlled advanced-FM probes are
+close, but full-bank median spectral error regresses and PCM parity still fails.
+Private envelope/oscillator formats 3/7 enable the new stages. The native MPC
+resource loader and packaging remain outside this validation.

@@ -35,7 +35,8 @@ struct Patch {
     std::array<double, 3> classicShapes{};
     std::array<double, 3> wavetablePositions{};
     std::array<bool, 3> wavetableInterpolation{{true, true, true}};
-    bool ti2LevelCalibration=false,ti2OscillatorMix=false;
+    bool ti2OutputHighpass=false,ti2WaveBootstrap=false,ti2ClassicPulseWidth=false;
+    bool ti2LevelCalibration=false,ti2OscillatorMix=false,ti2ClassicSourceGain=false;
     bool ti2WavePhase=false;
     std::array<std::uint8_t,3> ti2GrainMode{},ti2GrainSpread{},ti2GrainShift{},ti2GrainDetune{};
     std::array<bool,3> ti2WavePWM{};
@@ -53,6 +54,8 @@ struct Patch {
     double unisonDetuneCents = 12.0, unisonStereoSpread = 0.7, unisonPhaseSpread = 0.75;
     double cutoffHz = 5000.0, resonanceQ = 0.707, gain = 0.18;
     double amplitudeVelocityAmount = 1.0;
+    bool ti2AmplitudeVelocity=false;
+    std::uint8_t ti2AmplitudeVelocityDepth=64;
     FilterMode filter1Mode = FilterMode::lowpass12;
     FilterMode filter2Mode = FilterMode::bypass;
     double cutoff2Hz = 1200.0, resonance2Q = 0.707;
@@ -118,8 +121,8 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     for (auto& position : patch.wavetablePositions) position = bounded(position, 0, 1, 0);
     patch.oscillatorMix = bounded(patch.oscillatorMix, 0.0, 1.0, 0.5);
     patch.detuneCents = bounded(patch.detuneCents, -100.0, 100.0, 0.0);
-    patch.pulseWidth = bounded(patch.pulseWidth, 0.05, 0.95, 0.5);
-    patch.pulseWidth2 = bounded(patch.pulseWidth2, 0.05, 0.95, 0.5);
+    patch.pulseWidth = bounded(patch.pulseWidth, patch.ti2ClassicPulseWidth?0.0:0.05, patch.ti2ClassicPulseWidth?1.0:0.95, 0.5);
+    patch.pulseWidth2 = bounded(patch.pulseWidth2, patch.ti2ClassicPulseWidth?0.0:0.05, patch.ti2ClassicPulseWidth?1.0:0.95, 0.5);
     patch.oscillator1Semitones = bounded(patch.oscillator1Semitones, -96.0, 96.0, 0.0);
     patch.oscillator2Semitones = bounded(patch.oscillator2Semitones, -96.0, 96.0, 0.0);
     patch.subLevel = bounded(patch.subLevel, 0.0, 1.0, 0.0);
@@ -140,6 +143,7 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     patch.resonance2Q = bounded(patch.resonance2Q, 0.5, 10.0, 0.707);
     patch.gain = bounded(patch.gain, 0.0, 1.0, 0.18);
     patch.amplitudeVelocityAmount = bounded(patch.amplitudeVelocityAmount, -1.0, 1.0, 1.0);
+    patch.ti2AmplitudeVelocityDepth=std::min(patch.ti2AmplitudeVelocityDepth,std::uint8_t{127});
     patch.filterEnvelopeOctaves = bounded(patch.filterEnvelopeOctaves, -8.0, 8.0, 0.0);
     patch.keyTracking = bounded(patch.keyTracking, -2.0, 2.0, 0.0);
     patch.velocityToCutoff = bounded(patch.velocityToCutoff, -8.0, 8.0, 0.0);

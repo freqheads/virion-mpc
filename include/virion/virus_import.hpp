@@ -2,6 +2,7 @@
 #include "patch.hpp"
 #include "virus_sysex.hpp"
 #include "virus_calibration.hpp"
+#include "ti2_classic_controls.hpp"
 
 namespace virion {
 struct VirusImport {
@@ -25,7 +26,8 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     warn("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
     warn("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
     if(source.parameterCount==512) {
-        patch.ti2OscillatorMix=true;
+        patch.ti2ClassicPulseWidth=true;patch.ti2WaveBootstrap=true;patch.ti2OutputHighpass=true;patch.ti2OscillatorMix=true;patch.ti2ClassicSourceGain=true;
+        patch.ti2AmplitudeVelocity=true;patch.ti2AmplitudeVelocityDepth=static_cast<std::uint8_t>(get(188));
         patch.ti2LevelCalibration=(source.parameters[286]>=1&&source.parameters[286]<=7)||(source.parameters[291]>=1&&source.parameters[291]<=7);
         if(patch.ti2LevelCalibration)warn("Original-resource oscillator playback uses a shared level calibration relative to the classic volume scale; the full firmware gain chain is not reconstructed.");
     }
@@ -87,8 +89,9 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         return Waveform::classic;
     };
     patch.oscillator1 = oscillator(0,17,19,286); patch.oscillator2 = oscillator(1,22,24,291);
-    patch.oscillatorMix = normal(get(33)); patch.pulseWidth = 0.5 + 0.45 * normal(get(18));
-    patch.pulseWidth2 = 0.5 + 0.45 * normal(get(23));
+    patch.oscillatorMix = normal(get(33));
+    patch.pulseWidth = patch.ti2ClassicPulseWidth?ti2::classicPulseDuty(get(18)):0.5+0.45*normal(get(18));
+    patch.pulseWidth2 = patch.ti2ClassicPulseWidth?ti2::classicPulseDuty(get(23)):0.5+0.45*normal(get(23));
     const double transpose = static_cast<double>(get(93)) - 64.0;
     patch.oscillator1Semitones = static_cast<double>(get(20)) - 64.0 + transpose;
     patch.oscillator2Semitones = static_cast<double>(get(25)) - 64.0 + transpose;
@@ -131,7 +134,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     }
     patch.pan = bipolar(get(10)); patch.gain = virusPatchVolume(get(91));
     patch.amplitudeVelocityAmount = bipolar(get(188));
-    if(patch.amplitudeVelocityAmount!=0) warn("Nonzero Virus amp-velocity depth uses a native linear sensitivity curve; TI depth law remains uncalibrated.");
+    if(patch.amplitudeVelocityAmount!=0) warn("TI2 amplitude-velocity controls use the recovered native lookup law when version-3 envelope tables are installed; portable playback retains the linear approximation.");
     patch.ti2Amplitude=true;
     patch.ti2FilterEnvelope=true;
     for(std::size_t i=0;i<5;++i)patch.ti2FilterEnvelopeControls[i]=static_cast<std::uint8_t>(get(54+i));
@@ -208,7 +211,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         else if (clock) warn("Unknown LFO clock divider; using free rate.");
         if (source.parameters[offset + 2] || source.parameters[offset + 6]) warn("LFO envelope/key-trigger mode is not reproduced.");
     }
-    route(ModSource::lfo1, ModDestination::pulseWidth, 0.45 * bipolar(get(76)));
+    route(ModSource::lfo1, ModDestination::pulseWidth, patch.ti2ClassicPulseWidth?ti2::classicPulseDepth(get(76)):0.45*bipolar(get(76)));
     route(ModSource::lfo2, ModDestination::cutoff1, 8.0 * bipolar(get(88)));
     route(ModSource::lfo2, ModDestination::cutoff2, 8.0 * bipolar(get(89)));
     route(ModSource::lfo2, ModDestination::pan, bipolar(get(90)));
