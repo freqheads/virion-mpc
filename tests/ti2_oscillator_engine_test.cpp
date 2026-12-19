@@ -15,7 +15,9 @@ virion::ti2::WaveLibrary waves(){
  w.samples={-4194304,0,4194304,0,-4194304,4194304,0,-4194304,0,4194304};return t;
 }
 virion::ti2::OscillatorTables oscillators(){
- virion::ti2::OscillatorTables t;t.rateOffset=0x18b4ec;
+ virion::ti2::OscillatorTables t;t.rateOffset=0x18b4ec;t.hasSubMix=t.hasClassic=true;
+ for(unsigned j=0;j<33;++j)t.subMix[j]=t.pairedGain[j]=int32_t(std::min(8388607u,j*262144u));
+ t.classicSamples={-4194304,0,4194304,0,-4194304,0};for(auto& w:t.classic){w.center=32;w.scale=32;}
  for(unsigned i=0;i<65;++i)t.exponential[i]=int32_t(std::min(8388607.0,std::round(std::exp2(double(i)/64-1)*8388608.0)));
  t.distribution.fill(0x400000);for(unsigned i=19;i<28;++i)t.distribution[i]=0x7fffff;
  for(unsigned i=0;i<5;++i)t.density[i]=int32_t(std::min(8388607u,i*2097152u));
@@ -51,6 +53,12 @@ int main(int argc,char** argv){
  h.wavetableSharpness={0,43,127};std::ostringstream saved;check(savePreset(saved,h),"new oscillator metadata serializes");Patch loaded;std::istringstream text(saved.str());check(loadPreset(text,loaded)&&loaded.hyperDensity==h.hyperDensity&&loaded.hyperSpread==h.hyperSpread&&loaded.ti2HyperSaw==h.ti2HyperSaw&&loaded.wavetableSharpness==h.wavetableSharpness,"raw oscillator controls survive round trip");
  std::istringstream rows(saved.str());std::ostringstream old;std::string line;while(std::getline(rows,line))if(line.rfind("hyper",0)!=0&&line.find(".sharpness ")==std::string::npos)old<<line<<'\n';
  std::istringstream legacy(old.str());check(loadPreset(legacy,loaded)&&!loaded.ti2HyperSaw[0],"older presets retain their original oscillator behavior");
+ Engine classic;const auto original=oscillators();check(classic.setTI2OscillatorTables(original),"original classic resource installs");
+ Patch cp;cp.oscillator1=cp.oscillator2=Waveform::classic;cp.classicWaveIds={63,63,0};cp.classicShapes={0,0,0};
+ check(classic.setPatch(cp),"classic identity 63 binds without a sampled-wave library");classic.prepare(48000);classic.noteOn(69,100);classic.render(al.data(),ar.data(),al.size());
+ energy=0;for(auto v:al){check(std::isfinite(v),"finite original classic audio");energy+=v*v;}check(energy>.01,"original classic spectral data drives audio");
+ classic.panic();auto withoutClassic=original;withoutClassic.hasClassic=false;
+ check(!classic.setTI2OscillatorTables(withoutClassic),"removing a resource required by the current classic patch is rejected atomically");
  VirusSingle raw;raw.parameters[286]=1;raw.parameters[17]=96;raw.parameters[18]=37;const auto imported=importVirusSingle(raw);check(imported.patch.ti2HyperSaw[0]&&imported.patch.hyperDensity[0]==96&&imported.patch.hyperSpread[0]==37,"Virus HyperSaw mode and independent controls retained");
  ti2::WaveLibrary unchanged=waves();std::istringstream malformed("VirionTI2Waves 2 100\nindexSharpness\n");check(!ti2::loadWaveLibrary(malformed,unchanged)&&unchanged.has(1),"truncated resources fail atomically");
  if(argc==3) {
@@ -64,6 +72,11 @@ int main(int argc,char** argv){
    probe.wavetablePositions={position/127.0,position/127.0,0};probe.wavetableSharpness={uint8_t(position),uint8_t(position),0};
    sweep.panic();check(sweep.setPatch(probe),"original wave identity binds");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),512);
    for(unsigned j=0;j<512;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"original wave sweep remains finite");
+  }
+  if(originalOscillators.hasClassic)for(unsigned id=0;id<64;++id)for(int note:{0,69,127}) {
+   Patch probe;probe.oscillator1=probe.oscillator2=Waveform::classic;probe.classicWaveIds={uint8_t(id),uint8_t(id),0};probe.classicShapes={0,0,0};
+   sweep.panic();check(sweep.setPatch(probe),"original classic identities bind without sampled waves");sweep.prepare(48000);sweep.noteOn(note,100);sweep.render(al.data(),ar.data(),1024);
+   for(unsigned j=0;j<1024;++j)check(std::isfinite(al[j])&&std::isfinite(ar[j]),"original classic sweep remains finite");
   }
   for(unsigned density:{0u,32u,64u,96u,127u})for(unsigned spread:{0u,64u,127u})for(int note:{0,69,127}) {
    Patch probe;probe.ti2HyperSaw={true,true,false};probe.hyperDensity={uint8_t(density),uint8_t(density),0};probe.hyperSpread={uint8_t(spread),uint8_t(spread),0};

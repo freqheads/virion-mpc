@@ -134,7 +134,7 @@ int main(int argc, char** argv) {
             std::ifstream resource(oscillatorPath);virion::ti2::OscillatorTables tables;std::string error;
             if(!virion::ti2::loadOscillatorTables(resource,tables,&error)||!engine.setTI2OscillatorTables(tables))
                 throw std::runtime_error("TI2 oscillator resource: "+error+" (requires 48 kHz)");
-            std::cerr<<"Native TI2 HyperSaw fixed-period kernels enabled; sync, note-on phase and transitions remain under validation.\n";
+            std::cerr<<"Native TI2 oscillator kernels enabled; control/voice routing and complete sound matching remain under validation.\n";
         }
         if (!engine.setPatch(patch)) throw std::runtime_error("Required arp/wavetable/analog-filter data is missing or invalid");
         engine.setTempo(tempo);

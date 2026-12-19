@@ -88,6 +88,7 @@ int main(int argc, char** argv) {
         std::cout << "{\"engine\":\"virion\",\"rate\":" << rate << ",\"block\":" << block
                   << ",\"unison_lanes_per_note\":" << static_cast<int>(patch.unison) << ",\"voices\":" << voices << ",\"audio_seconds\":" << seconds
                   << ",\"ti2_oscillator_resource\":" << (!oscillatorPath.empty()?"true":"false")
+                  << ",\"ti2_oscillator_resource_version\":" << (oscillatorPath.empty()?0:oscillatorTables.hasClassic?3:oscillatorTables.hasSubMix?2:1)
                   << ",\"ti2_wave_resource\":" << (!wavePath.empty()?"true":"false")
                   << ",\"ti2_envelope_resource\":" << (!envelopePath.empty()?"true":"false")
                   << ",\"ti2_filter_resource_version\":" << (filterPath.empty()?0:filterTables.hasParallelMix?3:filterTables.hasAnalog?2:1)

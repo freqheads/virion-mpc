@@ -5,7 +5,7 @@
 #include <random>
 using namespace dsp56k;
 int main(int argc,char** argv) {
- if(argc!=3)return 2;
+ if(argc!=3&&argc!=4)return 2;
  std::ifstream input(argv[1]);virion::ti2::OscillatorTables tables;if(!virion::ti2::loadOscillatorTables(input,tables))return 2;
  DefaultMemoryValidator validator;Peripherals56362 px;Peripherals56367 py;
  Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
@@ -31,6 +31,33 @@ int main(int argc,char** argv) {
   }
   if(get(MemArea_X,0x71004)!=expected.dc){std::cerr<<"DC mismatch "<<test<<" native "<<expected.dc<<" actual "<<get(MemArea_X,0x71004)<<'\n';return 1;}
  }
+ if(tables.hasSubMix) {
+  for(unsigned j=0;j<33;++j)put(MemArea_Y,0x5bb36+j,tables.pairedGain[j]);
+  for(unsigned test=0;test<8192;++test) {
+   reset();const int32_t mix=int32_t(random()&0x7fffff),level=int32_t(random()&0x7fffff);
+   const int32_t args[]={0x71000,0x71001,0x71002,0x71003,0x1f00};for(unsigned j=0;j<5;++j)put(MemArea_X,0x70000+j,args[j]);
+   put(MemArea_X,0x71000,mix);put(MemArea_X,0x71001,level);if(!run(0x17c0))return 2;
+   const auto expected=virion::ti2::hyperPairedAmplitude(tables,mix,level);
+   if(expected[0]!=get(MemArea_X,0x71002)||expected[1]!=get(MemArea_X,0x71003)){std::cerr<<"Paired amplitude mismatch "<<test<<'\n';return 1;}
+  }
+  std::cout<<"PASS: 8192 exact HyperSaw paired amplitude controls\n";
+ }
+ if(argc==4) {
+  std::ifstream image(argv[3]);unsigned address=0,word=0;while(image>>std::hex>>address>>word)memory.set(MemArea_P,address,word);if(!image.eof())return 2;
+  put(MemArea_Y,0x20,6);
+  for(unsigned test=0;test<32768;++test) {
+   reset();const int32_t pitch=int32_t(random()%0xc00000)-0x400000,requested=int32_t(random()&0x7fffff);
+   const int32_t args[]={0x71000,0x71001,0x71002,0x1f00};for(unsigned j=0;j<4;++j)put(MemArea_X,0x70000+j,args[j]);
+   put(MemArea_X,0x71000,pitch);put(MemArea_X,0x71001,requested);if(!run(0x59405))return 2;
+   if(get(MemArea_X,0x71002)!=virion::ti2::hyperDensityLimit(pitch,requested)){std::cerr<<"Density ceiling mismatch "<<test<<'\n';return 1;}
+   const int32_t previous=test%8?int32_t(random()&0x7fffff):-8388608;
+   reset();put(MemArea_X,0x70000,0x71000);put(MemArea_X,0x70001,0x71001);put(MemArea_X,0x70002,previous);put(MemArea_X,0x70003,0x1f00);put(MemArea_X,0x71000,requested);
+   if(!run(0x59425))return 2;
+   const auto expected=virion::ti2::hyperDensitySlew(requested,previous);
+   if(get(MemArea_X,0x71001)!=expected||get(MemArea_X,0x70002)!=expected){std::cerr<<"Density slew mismatch "<<test<<'\n';return 1;}
+  }
+  std::cout<<"PASS: 32768 exact pitch-density ceilings and density slew transitions\n";
+ }
  std::cout<<"PASS: 4096 exact HyperSaw distributions\n";
  for(unsigned j=0;j<1792;++j)put(MemArea_Y,0x583d4-127+j,tables.impulse[j]);
  put(MemArea_Y,0x18,128);put(MemArea_Y,0x1a,7);put(MemArea_Y,0x1b,1280);put(MemArea_Y,0x1c,0x583d4);put(MemArea_Y,0x23,8192);put(MemArea_Y,0x27,0);put(MemArea_Y,0x1e,0x3fffff);put(MemArea_X,0x54146,0x10000);
@@ -45,6 +72,44 @@ int main(int argc,char** argv) {
   if(get(MemArea_X,0x70008)!=time){std::cerr<<"Time mismatch\n";return 1;}
  }
  std::cout<<"PASS: 4096 exact fixed-period HyperSaw impulse buffers\n";
+
+ for(unsigned test=0;test<16384;++test) {
+  const int32_t period=256+int32_t(random()%0x40000),syncPeriod=test%3?period:256+int32_t(random()%0x40000);
+  const int32_t amplitude=int32_t(random()&0x7fffff),otherAmplitude=test%2?int32_t(random()&0x7fffff):0;
+  virion::ti2::HyperEventState state;
+  state.previousPeriod=test%4?period:256+int32_t(random()%0x40000);
+  state.time=int32_t(random()%unsigned(state.previousPeriod));state.syncTime=test%2?state.time:int32_t(random()%unsigned(syncPeriod));
+  state.signedOther=int32_t(random()%0x400000);if(test%3)state.signedOther=-state.signedOther;
+  state.nextOther=int32_t(random()%0x400000);if(test%4)state.nextOther=-state.nextOther;
+  std::array<int32_t,96> buffer{};for(unsigned j=0;j<96;++j){buffer[j]=int32_t(random()%0x400000)-0x200000;put(MemArea_X,0x72000+j,buffer[j]);}
+  reset();const int32_t args[]={0x10000,0x72000,0x71000,0x71001,0x71002,0x71003,state.signedOther,state.nextOther,state.time,state.syncTime,state.previousPeriod,0x1f00};
+  for(unsigned j=0;j<12;++j)put(MemArea_X,0x70000+j,args[j]);
+  put(MemArea_X,0x71000,period);put(MemArea_X,0x71001,syncPeriod);put(MemArea_X,0x71002,amplitude);put(MemArea_X,0x71003,otherAmplitude);
+  if(!run(0x1701))return 2;
+  virion::ti2::hyperEvents(tables,buffer,period,syncPeriod,amplitude,otherAmplitude,state);
+  for(unsigned j=0;j<96;++j)if(get(MemArea_X,0x72000+j)!=buffer[j]){std::cerr<<"Dynamic impulse mismatch "<<test<<" sample "<<j<<" native "<<std::hex<<buffer[j]<<" actual "<<get(MemArea_X,0x72000+j)<<'\n';return 1;}
+  const int32_t expected[]={state.signedOther,state.nextOther,state.time,state.syncTime,state.previousPeriod};
+  for(unsigned j=0;j<5;++j)if(get(MemArea_X,0x70006+j)!=expected[j]){std::cerr<<"Dynamic state mismatch "<<test<<" word "<<j<<" native "<<std::hex<<expected[j]<<" actual "<<get(MemArea_X,0x70006+j)<<'\n';return 1;}
+ }
+ std::cout<<"PASS: 16384 exact dynamic/synchronized/alternate-stream HyperSaw buffers and states\n";
+
+ for(unsigned test=0;test<8192;++test) {
+  const int32_t period=256+int32_t(random()%0x40000),syncPeriod=test%3?period:256+int32_t(random()%0x40000);
+  const int32_t amplitude=int32_t(random()&0x7fffff),otherAmplitude=int32_t(random()&0x7fffff);
+  virion::ti2::HyperEventState state;virion::ti2::OscillatorRandom noise;
+  noise.first=virion::ti2::OscillatorRandom::wrap(random());noise.second=virion::ti2::OscillatorRandom::wrap(random());
+  std::array<int32_t,96> buffer{};for(unsigned j=0;j<96;++j){buffer[j]=int32_t(random()%0x400000)-0x200000;put(MemArea_X,0x72000+j,buffer[j]);}
+  reset();const int32_t args[]={0,0x72000,0x71000,0x71001,0x71002,0x71003,0,0,0,0,0,0x1f00};for(unsigned j=0;j<12;++j)put(MemArea_X,0x70000+j,args[j]);
+  put(MemArea_X,0x71000,period);put(MemArea_X,0x71001,syncPeriod);put(MemArea_X,0x71002,amplitude);put(MemArea_X,0x71003,otherAmplitude);put(MemArea_Y,0x4a,noise.first);put(MemArea_Y,0x4b,noise.second);
+  if(!run(0x1701))return 2;
+  virion::ti2::hyperInitialize(buffer,period,amplitude,otherAmplitude,state,noise);
+  virion::ti2::hyperEvents(tables,buffer,period,syncPeriod,amplitude,otherAmplitude,state);
+  for(unsigned j=0;j<96;++j)if(get(MemArea_X,0x72000+j)!=buffer[j]){std::cerr<<"Initialization mismatch "<<test<<" sample "<<j<<" native "<<std::hex<<buffer[j]<<" actual "<<get(MemArea_X,0x72000+j)<<'\n';return 1;}
+  const int32_t expected[]={state.signedOther,state.nextOther,state.time,state.syncTime,state.previousPeriod};
+  for(unsigned j=0;j<5;++j)if(get(MemArea_X,0x70006+j)!=expected[j]){std::cerr<<"Initialization state mismatch "<<test<<" word "<<j<<'\n';return 1;}
+  if(noise.first!=get(MemArea_Y,0x4a)||noise.second!=get(MemArea_Y,0x4b)){std::cerr<<"Phase recurrence mismatch\n";return 1;}
+ }
+ std::cout<<"PASS: 8192 exact HyperSaw phase initializations and first impulse buffers\n";
  put(MemArea_Y,0x22,64);put(MemArea_Y,0x17,0x7fffff);
  for(unsigned test=0;test<4096;++test) {
   virion::ti2::HyperSawBlock block;block.initialized=test%2;block.previous=int32_t(random()%0x800000)-0x400000;

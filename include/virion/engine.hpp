@@ -69,19 +69,20 @@ public:
     }
     // Setup only. Copy the resource so host lifetime cannot affect rendering.
     bool setTI2OscillatorTables(const ti2::OscillatorTables& tables) {
-        if(activeVoices()||sampleRate_!=48000||!tables.valid())return false;
+        if(activeVoices()||sampleRate_!=48000||!tables.valid()||
+            !waveResourcesReady(patch_,wavetables_,classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,tables.hasClassic))return false;
         ti2Oscillators_=tables;ti2OscillatorsLoaded_=true;return true;
     }
     bool setTI2Waves(const ti2::WaveLibrary& library) {
-        if(activeVoices() || !library.valid() || !waveResourcesReady(patch_,wavetables_,classicWaves_,&library))return false;
+        if(activeVoices() || !library.valid() || !waveResourcesReady(patch_,wavetables_,classicWaves_,&library,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic))return false;
         ti2Waves_=library;ti2WavesLoaded_=true;return true;
     }
     bool setWavetables(const WavetableLibrary* library) {
-        if (!waveResourcesReady(patch_, library, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr)) return false;
+        if (!waveResourcesReady(patch_, library, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
         wavetables_ = library; return true;
     }
     bool setClassicWaveforms(const ClassicWaveLibrary* library) {
-        if (!waveResourcesReady(patch_, wavetables_, library,ti2WavesLoaded_?&ti2Waves_:nullptr)) return false;
+        if (!waveResourcesReady(patch_, wavetables_, library,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
         classicWaves_ = library; return true;
     }
     bool setArpPatterns(const ArpPatternLibrary* patterns) {
@@ -94,7 +95,7 @@ public:
         for (auto identity : patch.wavetableIds) if (identity > 99) return false;
         for (auto identity : patch.classicWaveIds) if (identity > 63) return false;
         patch = sanitized(patch, sampleRate_);
-        if (!waveResourcesReady(patch, wavetables_, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr)) return false;
+        if (!waveResourcesReady(patch, wavetables_, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
         if (!arpeggiator_.configure(patch.arpeggiator, arpPatterns_)) return false;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool modesChanged = patch.filter1Mode != patch_.filter1Mode ||
@@ -190,7 +191,7 @@ public:
         for (auto& voice : voices_) { voice.held = false; release(voice); }
     }
     void panic() {
-        analogDither_={};voices_ = {}; lfos_ = {}; effects_.reset(); arpeggiator_.reset(); sustain_ = false; serial_ = 0;
+        analogDither_={};oscillatorRandom_={};voices_ = {}; lfos_ = {}; effects_.reset(); arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0);
     }
     std::size_t activeVoices() const {
@@ -256,9 +257,11 @@ public:
                             patch_.subWaveform == SubWaveform::triangle ? Waveform::triangle : Waveform::sine;
                         const double sub = lane.sub.process(subWave, lane.dtSub, 0.5);
                         const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod) : 0.0;
-                        const double input = (c[mainLevel] * (a + mix * (b - a)) + c[subLevel] * sub + c[noiseLevel] * lane.noise.next() +
+                        const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
+                        const double subMix=nativeHyperSub?0:c[subLevel];
+                        const double input = (c[mainLevel] * (a + mix * (b - a)) + subMix * sub + c[noiseLevel] * lane.noise.next() +
                             c[osc3Level] * third + c[ringLevel] * a * b) /
-                            std::max(1.0, c[mainLevel] + c[subLevel] + c[noiseLevel] + c[osc3Level] + c[ringLevel]);
+                            std::max(1.0, c[mainLevel] + subMix + c[noiseLevel] + c[osc3Level] + c[ringLevel]);
                         const double first = lane.filter1.process(input, patch_.filter1Mode);
                         double filtered = 0.0;
                         if (patch_.filterRouting == FilterRouting::parallel) {
@@ -326,11 +329,11 @@ private:
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
         std::array<double, 3> wavetable{}, classic{};
     };
-    static bool waveResourcesReady(const Patch& patch, const WavetableLibrary* library, const ClassicWaveLibrary* classic,const ti2::WaveLibrary* original=nullptr) {
+    static bool waveResourcesReady(const Patch& patch, const WavetableLibrary* library, const ClassicWaveLibrary* classic,const ti2::WaveLibrary* original=nullptr,bool originalClassic=false) {
         const std::array<Waveform, 3> waves{{patch.oscillator1, patch.oscillator2, patch.oscillator3}};
         for (std::size_t i = 0; i < waves.size(); ++i) {
             if (waves[i] == Waveform::wavetable && !(original && original->has(patch.wavetableIds[i])) && (!library || !library->tables[patch.wavetableIds[i]].ready())) return false;
-            if (waves[i] == Waveform::classic && patch.classicWaveIds[i] >= 2 &&
+            if (waves[i] == Waveform::classic && !originalClassic && patch.classicWaveIds[i] >= 2 &&
                 (!classic || !classic->tables[patch.classicWaveIds[i]].ready())) return false;
         }
         return true;
@@ -351,12 +354,15 @@ private:
         if (wave == Waveform::wavetable)
             return wavetables_->tables[patch_.wavetableIds[index]].sample(phase, increment,
                 controls[tablePosition1 + index] + (mod ? mod->wavetable[index] : 0.0), patch_.wavetableInterpolation[index]);
+        if(wave==Waveform::sine&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)
+            return ti2::classicSpectralSample(ti2Oscillators_,0,ti2::oscillatorPhaseWord(phase))/8388608.0;
         if (wave == Waveform::classic) {
             const auto evaluate = [&](Waveform kind, double offset = 0.0) {
                 Oscillator copy; copy.reset(phase + offset); return copy.process(kind, increment, width);
             };
             const auto identity = patch_.classicWaveIds[index];
-            const double spectral = identity == 0 ? evaluate(Waveform::sine) : identity == 1 ?
+            const double spectral = ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic?
+                ti2::classicSpectralSample(ti2Oscillators_,identity,ti2::oscillatorPhaseWord(phase))/8388608.0:identity == 0 ? evaluate(Waveform::sine) : identity == 1 ?
                 evaluate(Waveform::triangle, .75) : classicWaves_->tables[identity].sample(phase, increment, 0.0);
             const double shape = std::clamp(controls[classicShape1 + index] + (mod ? mod->classic[index] : 0.0), 0.0, 1.0) * 127;
             const double saw = evaluate(Waveform::saw);
@@ -366,10 +372,15 @@ private:
         return Oscillator::raw(wave, phase, width);
     }
     double oscillatorSample(Oscillator& oscillator, ti2::HyperSawVoice& hyper, Waveform wave, double increment, double width, std::size_t index,
-                            const std::array<double, controlCount>& controls, const Modulation* mod = nullptr) const {
+                            const std::array<double, controlCount>& controls, const Modulation* mod = nullptr) {
         if(ti2OscillatorsLoaded_ && patch_.ti2HyperSaw[index] && wave==Waveform::saw) {
             oscillator.advance(increment);
-            return hyper.process(ti2Oscillators_,increment,patch_.hyperDensity[index],patch_.hyperSpread[index]);
+            return hyper.process(ti2Oscillators_,increment,patch_.hyperDensity[index],patch_.hyperSpread[index],
+                index==0?unsigned(std::clamp(std::llround(controls[subLevel]*127),0LL,127LL)):0,oscillatorRandom_);
+        }
+        if(wave==Waveform::sine&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic) {
+            const auto sample=oscillatorAt(wave,oscillator.phase(),increment,width,index,controls,mod);
+            oscillator.advance24(increment);return sample;
         }
         if (wave != Waveform::wavetable && wave != Waveform::classic) return oscillator.process(wave, increment, width);
         if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
@@ -377,7 +388,9 @@ private:
             return oscillatorAt(wave,oscillator.phase(),increment,width,index,controls,mod);
         }
         const double sample = oscillatorAt(wave, oscillator.phase(), increment, width, index, controls, mod);
-        oscillator.advance(increment); return sample;
+        if(wave==Waveform::classic&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)oscillator.advance24(increment);
+        else oscillator.advance(increment);
+        return sample;
     }
     void release(Voice& voice) {
         voice.envelope.stop(patch_.amplitude.release, sampleRate_);
@@ -509,6 +522,7 @@ private:
     Effects effects_;
     Arpeggiator arpeggiator_;
     const ArpPatternLibrary* arpPatterns_ = nullptr;
+    ti2::OscillatorRandom oscillatorRandom_;
     ti2::OscillatorTables ti2Oscillators_;
     bool ti2OscillatorsLoaded_=false;
     ti2::WaveLibrary ti2Waves_;

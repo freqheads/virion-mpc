@@ -1,5 +1,7 @@
 # Native TI2 wavetable and HyperSaw kernels
 
+This is the initial-kernel report. See the [version-3 follow-up](ti2-native-oscillators-v3.md) for original classic waves, dynamic HyperSaw events, note-on phases and submix controls.
+
 The native engine now has opt-in original TI2 wavetable lookup and the recovered
 fixed-period, unsynchronized HyperSaw saw path. The firmware is used by separate
 research tools. Virion rendering uses C++ arithmetic and private lookup data;

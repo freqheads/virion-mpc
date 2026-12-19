@@ -375,3 +375,7 @@ These paths remain opt-in: exact component checks pass, but full EDM parity
 fails and the current full-bank median spectral error regresses. Classic
 oscillator matching, HyperSaw sync/sub/transitions, voice control/gain and
 phase remain unfinished. See [evidence and extraction instructions](../docs/research/ti2-native-oscillators.md).
+
+Version-3 oscillator resources also provide all 64 original classic spectral
+waves and the recovered dynamic HyperSaw event/submix controls. Both sampled
+WAV library arguments can then be `-`. See the [latest oscillator evidence](../docs/research/ti2-native-oscillators-v3.md), including the remaining full-bank regression.
