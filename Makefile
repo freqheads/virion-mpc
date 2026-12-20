@@ -5,7 +5,7 @@ PYTHON ?= python3
 
 .PHONY: all test demo clean comparison-test comparison-suite
 HEADERS := $(wildcard include/virion/*.hpp)
-all: build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/virus-import-test build/sysex-test build/wave-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/benchmark build/triangle-test build/engine-test build/features-test build/preset-test build/render-demo build/preset-tool build/render-sequence
+all: build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/virus-import-test build/sysex-test build/wave-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/benchmark build/triangle-test build/engine-test build/features-test build/preset-test build/render-demo build/preset-tool build/render-sequence
 
 build:
 	mkdir -p $@
@@ -58,10 +58,11 @@ build/preset-tool: tools/preset_tool.cpp tools/patch_files.hpp $(HEADERS) | buil
 build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-test: build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test
+test: build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test
 	./build/native-output-rate-test
 	./build/ti2-section-gain-test
 	./build/patch-update-test
+	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test
 	./build/effects-test
 	./build/ti2-classic-test
@@ -98,6 +99,7 @@ comparison-test: all
 	$(PYTHON) tests/reference_pipeline_test.py
 	$(PYTHON) tests/experiment_campaign_test.py
 	$(PYTHON) tests/campaign_candidate_test.py
+	$(PYTHON) tests/osc_filter_ablation_test.py
 
 comparison-suite: all
 	$(PYTHON) comparison/suite.py build/comparison
@@ -134,3 +136,6 @@ build/serial-filter-balance-test: tests/serial_filter_balance_test.cpp tests/all
 
 build/native-output-rate-test: tests/native_output_rate_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/legacy-unison-import-test: tests/legacy_unison_import_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@

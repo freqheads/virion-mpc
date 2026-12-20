@@ -1,0 +1,736 @@
+{
+  "scope": "partial legacy unison parameter-location correction, not a full program upgrade or unison DSP parity claim",
+  "legacy_layouts": [
+    9,
+    10
+  ],
+  "mapping": {
+    "97": 504,
+    "98": 505,
+    "99": 506,
+    "100": 507
+  },
+  "modern_controls": [
+    11,
+    12
+  ],
+  "controlled_original_cases": 20,
+  "controlled_stored_words": 80,
+  "controlled_zero_fault_logs": 20,
+  "entire_edm_patches": 256,
+  "entire_edm_canonical_words": 1024,
+  "legacy_edm_programs": 124,
+  "legacy_voice_count_changes": 54,
+  "lossless_source_preserved": true,
+  "preset_version_relabelled": false,
+  "native_new_fields": 0,
+  "legacy_phase_100_still_unmapped": true,
+  "full_legacy_migration": false,
+  "cases": [
+    {
+      "version": 9,
+      "legacy_values": [
+        0,
+        0,
+        127,
+        13
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        0,
+        0,
+        127,
+        13
+      ],
+      "observed": [
+        0,
+        0,
+        127,
+        13
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "3d7786267b10bb8eee0d2fe318a9c986423a67a0aa60a9fb0840e981c52064ff",
+        "emulator_faults": 0
+      },
+      "source_sha256": "7f9936b9ad4199b4a62f7b7846f855afbae85fe116a5f3c61581d0ba0461903f",
+      "state_sha256": "d99d9acae087cfc5b117933384969d95513f3bb93dc9f4fec577f8900c7935d4",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 9,
+      "legacy_values": [
+        1,
+        17,
+        116,
+        22
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        1,
+        17,
+        116,
+        22
+      ],
+      "observed": [
+        1,
+        17,
+        116,
+        22
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "ea91592800311a5b6fee20be51b59d0da9a47d3dcec8798034c0f12a40cf9494",
+        "emulator_faults": 0
+      },
+      "source_sha256": "bdfbf718864219b43bdbc23fd94f82cc563e1f4787024023b086243bfe4e1144",
+      "state_sha256": "09454e9f9b4d381ba4eeec1094a0f7204385f8181feff4d99b779ae61a59ccf0",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 9,
+      "legacy_values": [
+        2,
+        34,
+        105,
+        31
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        2,
+        34,
+        105,
+        31
+      ],
+      "observed": [
+        2,
+        34,
+        105,
+        31
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "bf0e016dada744eecee985ffc5693a7aa38baaab98aec4dfd050f421251916b8",
+        "emulator_faults": 0
+      },
+      "source_sha256": "da067809880e6cee40650ef896ae77f9577600962bbcfc1ace67a27684b6f3aa",
+      "state_sha256": "a0fc24bf866c4f9e9053c03395e62c206e847d3341cad23949bad98d27edfc0e",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 9,
+      "legacy_values": [
+        3,
+        51,
+        94,
+        40
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        3,
+        51,
+        94,
+        40
+      ],
+      "observed": [
+        3,
+        51,
+        94,
+        40
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "ab34b93953f85fa348348baefbdc9a607a94b2769efc636b6d2c10d9461232ec",
+        "emulator_faults": 0
+      },
+      "source_sha256": "ddaf19319d655efeed4d0353f0aea5b9bb1c4f12426645db3812fd9567f356b9",
+      "state_sha256": "134da32ebf9ecfe5edb3e092b4e84a2dbe3a8a620b4fc4eec02a72261875ed17",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 9,
+      "legacy_values": [
+        4,
+        68,
+        83,
+        49
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        4,
+        68,
+        83,
+        49
+      ],
+      "observed": [
+        4,
+        68,
+        83,
+        49
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "476241b2d421464fccc6973c3ba692d70bbc0dedf40c37e8d2012e1b0b9e46e1",
+        "emulator_faults": 0
+      },
+      "source_sha256": "4d3a71f3156b2d12c380714e051dd741c380c414dd0854e85f775dda37ecbfd1",
+      "state_sha256": "ff56d442495d8516e7e76f04b5d5dac7d7239cf1b774bd6f45b4e65268e2982c",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 9,
+      "legacy_values": [
+        5,
+        85,
+        72,
+        58
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        5,
+        85,
+        72,
+        58
+      ],
+      "observed": [
+        5,
+        85,
+        72,
+        58
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "476241b2d421464fccc6973c3ba692d70bbc0dedf40c37e8d2012e1b0b9e46e1",
+        "emulator_faults": 0
+      },
+      "source_sha256": "d00590825d2f73564fdd8a95e6bd3356bb5490ded1b41f6a305f675d267ab08c",
+      "state_sha256": "9332f3336c81f6a0a4bb6387149f29246737585be27b1c6c5913b9266b0fda50",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 9,
+      "legacy_values": [
+        6,
+        102,
+        61,
+        67
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        6,
+        102,
+        61,
+        67
+      ],
+      "observed": [
+        6,
+        102,
+        61,
+        67
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "c4ca356716da3024e36160867da37e6312e66dade7d1a9921e4a027e8d1750ad",
+        "emulator_faults": 0
+      },
+      "source_sha256": "4377ce386e8e9f4a0acb8f70eb5889f3956b4e82d2076d7f57ce2cabd6a5c4d8",
+      "state_sha256": "290dbc7532c4af4f2c32ec87af939df13fc46c1bc97c11a763ada781a4589f3b",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 9,
+      "legacy_values": [
+        7,
+        119,
+        50,
+        76
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        7,
+        119,
+        50,
+        76
+      ],
+      "observed": [
+        7,
+        119,
+        50,
+        76
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "82e0a3f1fb4afa2798948921bc3fae6190e3452b6cecb188c16bad68cc0b0a7a",
+        "emulator_faults": 0
+      },
+      "source_sha256": "13031cb89184cfd041ab0e23c52a8090e6fd29c21bb0faf7b15a6288dc4b2376",
+      "state_sha256": "477a85d471bc43acef005e2fbf70ac0aff9031205572eae167467fd1428ac665",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 10,
+      "legacy_values": [
+        0,
+        0,
+        127,
+        13
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        0,
+        0,
+        127,
+        13
+      ],
+      "observed": [
+        0,
+        0,
+        127,
+        13
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "476241b2d421464fccc6973c3ba692d70bbc0dedf40c37e8d2012e1b0b9e46e1",
+        "emulator_faults": 0
+      },
+      "source_sha256": "0cc98a299ce6199dc5e7214fcb4824715c8ecee400f417af5d2b9a696844aa83",
+      "state_sha256": "b575a90f05f8512479e6d03604c51e12f8a213673019ea2a23a5c5e63f58cf4e",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 10,
+      "legacy_values": [
+        1,
+        17,
+        116,
+        22
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        1,
+        17,
+        116,
+        22
+      ],
+      "observed": [
+        1,
+        17,
+        116,
+        22
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "ab34b93953f85fa348348baefbdc9a607a94b2769efc636b6d2c10d9461232ec",
+        "emulator_faults": 0
+      },
+      "source_sha256": "aa83574b366fbf5683e220c64da3771aed75b68b38d00fbaef8835dfc76118e0",
+      "state_sha256": "f130dbc28ff01508dd7a5398428f30d5817ec248952b75c0b8a6dd20e5616967",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 10,
+      "legacy_values": [
+        2,
+        34,
+        105,
+        31
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        2,
+        34,
+        105,
+        31
+      ],
+      "observed": [
+        2,
+        34,
+        105,
+        31
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "02566d49d6f6d36e3ea29398b50e42c639670688a2a6bd4132a17419bcb9068d",
+        "emulator_faults": 0
+      },
+      "source_sha256": "2850d54f21aca158bfb298b4549b5b96faa3ad9d38408370c92a55b2013b35d5",
+      "state_sha256": "dba70f7ceab7cd7a746ddfdff93c202d6647f09a2f17ca803b30ba94dae628fe",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 10,
+      "legacy_values": [
+        3,
+        51,
+        94,
+        40
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        3,
+        51,
+        94,
+        40
+      ],
+      "observed": [
+        3,
+        51,
+        94,
+        40
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "6fd1a10897b9806213d6fcd623a6d9e2f3664444d8fc4c00ed4db26769102236",
+        "emulator_faults": 0
+      },
+      "source_sha256": "a1627b79d180814d0f78318d1ee3e1786c880c1889cab099e7050f453eefdf55",
+      "state_sha256": "993021bd1ebd43bdb3f8be3d02a64e85887d7b367fd916868d38102a2c6700d4",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 10,
+      "legacy_values": [
+        4,
+        68,
+        83,
+        49
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        4,
+        68,
+        83,
+        49
+      ],
+      "observed": [
+        4,
+        68,
+        83,
+        49
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "f7a5f1138576feef0770991f2592e303713311e56f65cb2b4efdfebba5eb610a",
+        "emulator_faults": 0
+      },
+      "source_sha256": "6501829f4bb785a1bc20c479d533cfbce985ae40e11a33ab25371707e0acd12a",
+      "state_sha256": "f182bf227532da2a80fb1be86c76ba149a259a73d84ee3c260b2711256ad82e9",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 10,
+      "legacy_values": [
+        5,
+        85,
+        72,
+        58
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        5,
+        85,
+        72,
+        58
+      ],
+      "observed": [
+        5,
+        85,
+        72,
+        58
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "141623d9a3ace6804dbdc8b5aaec617df650a7312e2f555561682360d3ab7438",
+        "emulator_faults": 0
+      },
+      "source_sha256": "5367743a70b1158093b2b959486a1ee53a6e71d99016b4dc750e8ccd5cf4fcac",
+      "state_sha256": "7bb2cab69e905c0d57e77c857714773cecb875a58c6c82adbfffe2a89b87ac01",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 10,
+      "legacy_values": [
+        6,
+        102,
+        61,
+        67
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        6,
+        102,
+        61,
+        67
+      ],
+      "observed": [
+        6,
+        102,
+        61,
+        67
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "e8f9f80bdd9e85e5e13128f92f76850a0d19cb2d93442c7d625693662c5b5d58",
+        "emulator_faults": 0
+      },
+      "source_sha256": "a0620cdde0fb36844a3ad31de75a8444102536d2f9f49d70bb65f5144c986e97",
+      "state_sha256": "9c332886dc3570921170ad66e9a07870f063b42adfd0c5ec5a41609406ed13d5",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 10,
+      "legacy_values": [
+        7,
+        119,
+        50,
+        76
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        7,
+        119,
+        50,
+        76
+      ],
+      "observed": [
+        7,
+        119,
+        50,
+        76
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "ab34b93953f85fa348348baefbdc9a607a94b2769efc636b6d2c10d9461232ec",
+        "emulator_faults": 0
+      },
+      "source_sha256": "09cb1f318963efad6519489204d78145626120b6020b4209d16738707354aa66",
+      "state_sha256": "1f840a966eb250ecbeba34051d16ad5a559d964dbc5e47a3296ea1eecef0e5f3",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 11,
+      "legacy_values": [
+        0,
+        0,
+        127,
+        13
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "observed": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "71ffb3e8adcd97563259fa1b9fab180014aadb73e0b661619e107fe9230bd0a0",
+        "emulator_faults": 0
+      },
+      "source_sha256": "7d0364d54477b0b1a431abd719b6bc296534b78f7be247b60f86baa0f7bc4046",
+      "state_sha256": "2d768cbb2bfeb27eb34b6dd627e1dfefca7369fe19d3909c4c59d5ad2870f990",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 11,
+      "legacy_values": [
+        3,
+        51,
+        94,
+        40
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "observed": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "6fd1a10897b9806213d6fcd623a6d9e2f3664444d8fc4c00ed4db26769102236",
+        "emulator_faults": 0
+      },
+      "source_sha256": "9e892a629d7c79aa280f2a031922fb41d944d1b051fc5257e45f9763118a61bd",
+      "state_sha256": "0b53c4207b158c0369a2affeafd7e6a77d0e1e0b7ebc3941bc56baffa1818869",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 12,
+      "legacy_values": [
+        0,
+        0,
+        127,
+        13
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "observed": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "44a3aefdc59d39a495406cd6d9db923dc3b709c30190e9e901325838f174943a",
+        "emulator_faults": 0
+      },
+      "source_sha256": "d9d379781e4904636ecec2daec858ee44a4ecdf0c4b55670d4f5f2529f302aa7",
+      "state_sha256": "8b533d32f292b3a9ae31deee419215cefea9f0b8ec56926ea0eedade484d891b",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    },
+    {
+      "version": 12,
+      "legacy_values": [
+        3,
+        51,
+        94,
+        40
+      ],
+      "conflicting_new_values": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "expected": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "observed": [
+        5,
+        73,
+        31,
+        95
+      ],
+      "exact": true,
+      "reference_log": {
+        "sha256": "884a6746a29c8e2788f09f9b25b508f887a25ba539df186814df6fd2e128453b",
+        "emulator_faults": 0
+      },
+      "source_sha256": "c2221eebe37e34947da48b26e103365f137bbd3ae0b992d54bde69e7d59cceda",
+      "state_sha256": "bb177e9b2ff30f8063d46bd6a94999c11728d541e19c14279fc2a854be1aab92",
+      "scope": "actual upgraded stored program values, not unison audio equivalence"
+    }
+  ],
+  "tests": {
+    "all_edm_native_log": "23119140d7502dfa0b5cc3d980ce172ee6166af71ee093aef2c30b58a7f879da",
+    "native_suite_log": "46f0775bc357f10f542baa36889add5eb01952414ccb2f62871d6367dceb093e",
+    "sanitizer_log": "4221f0bb7a4df9765a172b692dc052db3cce38714286bd00d27529dd3d829c49"
+  }
+}
