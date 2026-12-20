@@ -7,7 +7,7 @@ coverage inventory remains incomplete.
 
 ## Install
 
-Unzip `virion-0.1.5-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.6-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -76,7 +76,7 @@ for higher velocity. Popup open/page state uses shared plugin parameter handles
 so triggers, option panels and Done buttons resolve the same state.
 The host still draws navigation outside the 1280 × 628 plugin area.
 
-There are **16 native pages in six sections**. Press the section's native page/function key again to cycle its substates.
+There are **17 native pages in six sections**. Press the section's native page/function key again to cycle its substates.
 
 | Section | States/pages | Controls |
 | --- | --- | --- |
@@ -84,14 +84,34 @@ There are **16 native pages in six sections**. Press the section's native page/f
 | OSC | 2 | OSC 1/2; then OSC 3 and the TI mixer. Each source is type-adaptive |
 | FLT/ENV/LFO | 3 | Filter → Envelope → LFO; two filter panels, four editable envelopes with ADSR knobs and two LFO panels |
 | MOD | 8 | Four routes per page, with source/destination dropdowns and amount controls |
-| FX | 1 | Separate Drive, Chorus, Delay and Reverb panels |
+| FX | 2 | Step 1: Reverb, Delay, Chorus; Step 2: Distortion & Analog Coloration, Atomizer, EQ |
 | ARP | 1 | All 32 steps with individual enable, length and velocity controls |
+
+Press the FX page/function key again to switch between **Step 1** and **Step 2**.
+These steps group the editors; they do not change the DSP processing order.
+Both pages expose the **Expanded FX** switch. It defaults off so existing patches
+retain their legacy effect path. Turn it on to hear the additional algorithms.
+Step 1 includes phaser controls in the Chorus panel. Step 2's **More / Back**
+view exposes the filter bank, ring modulator, frequency shifter, vowel and comb
+controls. Continuous parameters have knobs with native ranges and units; named
+selectors open the existing paginated touch option panels.
+
+All 65 appended effect controls are exposed, including seven chorus algorithms,
+26 distortion choices, nine coloration types, four delay families with 23
+classic delay modes/patterns, four reverb modes and four recovered room presets
+(Ambience, Small Room, Large Room, Hall), and Atomizer Off/On/2–16.
+These are algorithm/profile selectors, not newly recovered banks of effect-only
+patches. No separate factory preset bank has been verified for each effect.
+The native extended processors approximate the TI topology; full TI DSP recovery
+and sound parity remain unfinished. Phaser stages 1–6 select native allpass
+stages. Atomizer processes Virion's synth output; TI external-input/MIDI
+performance behavior has not been recovered.
 
 Oscillator, Filter and Envelope each have a **More / Back** view for their secondary settings.
 These views do not add states to the three-state tab. Their controls use touch
 and the data wheel; Q-Links keep their primary-state assignments.
 
-All 322 native patch fields and eight macros remain available. Predefined choice
+All 448 native patch fields and eight macros remain available. Predefined choice
 lists open explicit option panels with radio buttons with captions baked into their images, page buttons for
 long lists, and a Done button. These replace the stock MenuOverlay editor, which
 showed blank pages on the MPC XL. Touch behavior still needs hardware verification. MAIN's preset grid shows 21 names in three columns, sorted by category/name, with
@@ -192,7 +212,7 @@ visitor inside the audio callback.
 
 Full Virus TI control/algorithm and sound compatibility is not implemented. Missing
 families include HyperSaw, grain/formant modes, LFO 3, the complete TI routing
-vocabulary, vocoder, phaser, Atomizer and additional TI effect variants. This
+vocabulary, vocoder and exact TI effect algorithms and Atomizer external-input behavior. This
 native engine's 32 routes are not equivalent to the TI's entire modulation system.
 No external audio-input path or 16-part multi mode is implemented by this wrapper.
 TI SysEx/MIDI bank import is available through the fixed drive-root Virion/ folder

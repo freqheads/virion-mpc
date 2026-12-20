@@ -72,6 +72,31 @@ def main():
         run(SEQUENCE,sequence_direct,midi,events,48000,24000,256,'-','-','-',0)
         run(SEQUENCE,sequence_native,native,events,48000,24000,256)
         assert sequence_direct.read_bytes()==sequence_native.read_bytes()
+        # Recovered effect data is optional; enabling the new chain is explicit.
+        effect_resource=work/'effects.tables'
+        effect_lines=['VirionEffectPresets 1']
+        for room in range(4):
+            effect_lines += [f'geometry{room}',' '.join(str(100+room*100+i) for i in range(43)),
+                             f'curve{room}',' '.join(str(min(8388607,i*1048576)) for i in range(9))]
+        effect_lines += ['sharedDelayRecords','0 0 0 8388607 -1 0 -2 0 -3 0 '+'12 8388607 '*21]
+        effect_resource.write_text('\n'.join(effect_lines)+'\n')
+        with_effects=work/'with-effects.wav'
+        run(SEQUENCE,with_effects,native,events,48000,24000,37,'--ti2-effects',effect_resource)
+        assert with_effects.read_bytes()==sequence_native.read_bytes()  # OFF preserves PCM
+        expanded=work/'expanded.virion'
+        expanded.write_text(native.read_text().replace('effects.expanded 0','effects.expanded 1'))
+        run(SEQUENCE,with_effects,expanded,events,48000,24000,256,'--ti2-effects',effect_resource)
+        other_block=work/'effects-small-block.wav'
+        run(SEQUENCE,other_block,expanded,events,48000,24000,37,'--ti2-effects',effect_resource)
+        assert with_effects.read_bytes()==other_block.read_bytes()
+        assert with_effects.read_bytes()!=sequence_native.read_bytes()
+        saved_effects=effect_resource.read_bytes()
+        run(SEQUENCE,effect_resource,expanded,events,48000,24000,256,'--ti2-effects',effect_resource,success=False)
+        assert effect_resource.read_bytes()==saved_effects
+        invalid_effects=work/'invalid-effects.tables';invalid_effects.write_text('VirionEffectPresets 2\n')
+        bad_effect_output=work/'bad-effect.wav'
+        run(SEQUENCE,bad_effect_output,expanded,events,48000,24000,256,'--ti2-effects',invalid_effects,success=False)
+        assert not bad_effect_output.exists()
         # A converted preset has no implicit host tempo. Preserve original source
         # tempo explicitly when comparing clocked modulation through native overrides.
         tempo_parameters=bytearray(parameters)

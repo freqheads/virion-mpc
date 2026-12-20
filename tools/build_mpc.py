@@ -29,6 +29,8 @@ def main():
     # This optional local resource stays ignored with the other personal tables.
     filter_resource=ROOT/'private/filter-integration/ti2-filter-v2.tables'
     if filter_resource.exists():shutil.copy2(filter_resource,PROJECT/'Content/ti2-filter.tables')
+    effect_resource=ROOT/'private/ti2-effect-presets/extracted/ti2-effect-presets.tables'
+    if effect_resource.exists():shutil.copy2(effect_resource,PROJECT/'Content/ti2-effect-presets.tables')
     log=ROOT/'build/mpc-validation.txt'
     compiler=shutil.which('c++') or shutil.which('g++')
     if not compiler:parser.error('a C++17 compiler is required')

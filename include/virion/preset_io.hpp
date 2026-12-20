@@ -90,6 +90,11 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
     VIRION_FIELD(effects.delaySeconds); VIRION_FIELD(effects.delayFeedback); VIRION_FIELD(effects.delayMix);
     VIRION_FIELD(effects.delaySync); VIRION_FIELD(effects.delayBeats);
     VIRION_FIELD(effects.reverbSize); VIRION_FIELD(effects.reverbDamping); VIRION_FIELD(effects.reverbMix);
+    if(advanced) {
+#define VIRION_VISIT_FX(type,name,value,low,high) visit("effects." #name,patch.effects.name);
+        VIRION_EXTENDED_EFFECT_FIELDS(VIRION_VISIT_FX)
+#undef VIRION_VISIT_FX
+    }
 #undef VIRION_FIELD
     const auto envelope = [&visit](const std::string& key, EnvelopeSettings& env) {
         visit(key + ".attack", env.attack); visit(key + ".decay", env.decay);
@@ -112,6 +117,9 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
     }
 }
 inline bool validDiscreteField(const std::string& name, double value) {
+#define VIRION_VALIDATE_FX(type,field,initial,low,high) if(name=="effects." #field) return value>=low&&value<=high;
+    VIRION_EXTENDED_EFFECT_FIELDS(VIRION_VALIDATE_FX)
+#undef VIRION_VALIDATE_FX
     if (name.compare(0, 9, "wavetable") == 0 && name.size() >= 3 && name.substr(name.size()-3) == ".id")
         return value >= 0 && value <= 99 && std::floor(value) == value;
     if (name.compare(0, 7, "classic") == 0 && name.size() >= 3 && name.substr(name.size()-3) == ".id")
@@ -218,6 +226,14 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     }
     if(advanced)for(const char* key:{"filter1EnvelopeOctaves","filter2EnvelopeOctaves","filter1EnvelopePositive","filter2EnvelopePositive","filter1KeyTracking","filter2KeyTracking","filterKeytrackBase","filterCutoffLink","filter2OffsetSemitones","filter1VelocityEnvelope","filter2VelocityEnvelope","filter1VelocityResonance","filter2VelocityResonance","filterEnvelopeSlope","filterSaturation"})if(!seen.count(key))--expected;
     if(advanced && !seen.count("oscillatorSectionGain"))--expected;
+    if(advanced) {
+        unsigned effectFields=0;
+#define VIRION_COUNT_PRESENT_FX(type,name,value,low,high) effectFields+=seen.count("effects." #name)!=0;
+        VIRION_EXTENDED_EFFECT_FIELDS(VIRION_COUNT_PRESENT_FX)
+#undef VIRION_COUNT_PRESENT_FX
+        if(!effectFields)expected-=extendedEffectFieldCount;
+        else if(effectFields!=extendedEffectFieldCount)return fail("Incomplete extended effect controls");
+    }
     if(advanced && !seen.count("analogDriveRaw"))--expected;
     if(advanced && !seen.count("ti2ClassicFilters"))--expected;
     if(advanced && !seen.count("ti2Serial6"))--expected;

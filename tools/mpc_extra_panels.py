@@ -4,6 +4,25 @@ import mpc_skin_theme as theme
 
 WHITE='#f4f3ef';MUTED='#aeb0b7';RED='#ed2443';PANEL='#212225';EDGE='#393b40'
 
+# The two FX substates share this grouping in native controls and previews.
+FX_STAGES = [
+    [('REVERB', ['reverbSize','reverbDamping','reverbMix','reverbMode','reverbType','reverbPredelayMs','reverbSync','reverbBeats','reverbColor','reverbFeedback']),
+     ('DELAY', ['delaySeconds','delayFeedback','delayMix','delaySync','delayBeats','delayType','delayMode','tapeRatio','tapeLeftClock','tapeRightClock','delayModRateHz','delayModDepthMs','delayWaveform','delayBandwidthHz','delayColor']),
+     ('CHORUS', ['chorusRateHz','chorusDepthMs','chorusMix','chorusType','chorusWaveform','chorusDelayMs','chorusFeedback','chorusSecondaryMix','chorusBalance','chorusCrossoverHz','phaserStages','phaserMix','phaserRateHz','phaserDepth','phaserFrequencyHz','phaserFeedback','phaserSpread'])],
+    [('DISTORTION & ANALOG COLORATION', ['drive','distortionMix','distortionType','distortionHighCutHz','distortionTreble','distortionTone','distortionQuality','characterType','characterAmount','characterTuneHz']),
+     ('ATOMIZER', ['atomizerMode','atomizerMix','atomizerBeats','atomizerReverse','atomizerFreeze','atomizerTranspose','atomizerGate']),
+     ('EQ', ['eqLowGainDb','eqLowFrequencyHz','eqMidGainDb','eqMidFrequencyHz','eqMidQ','eqHighGainDb','eqHighFrequencyHz'])]
+]
+
+def fx_caption(key):
+    aliases={'expanded':'EXPANDED FX','reverbType':'ROOM PRESET','chorusType':'ALGORITHM','delayType':'ALGORITHM','delayMode':'MODE / PATTERN','characterType':'COLORATION','distortionType':'ALGORITHM','drive':'DRIVE','distortionMix':'MIX','delaySeconds':'TIME','chorusRateHz':'RATE','chorusDepthMs':'DEPTH','chorusMix':'MIX','reverbSize':'SIZE','reverbDamping':'DAMPING','reverbMix':'MIX'}
+    if key in aliases:return aliases[key]
+    import re
+    key=re.sub(r'^(reverb|chorus|delay|distortion|atomizer|eq)', '', key)
+    key=re.sub(r'(Hz|Ms|Db)$','',key)
+    return re.sub(r'([a-z])([A-Z])',r'\1 \2',key).upper()
+
+
 def when(node,handle,ui):
     bounds=next(v for k,v in node if k=='bounds')
     for i,(key,value) in enumerate(bounds):
@@ -100,21 +119,37 @@ def build(c):
             c.rects.append(f'{x-4} 84 612 496')
         return True
     if kind=='effectpanels':
-        groups=[('DRIVE',['effects.drive','effects.distortionMix']),('CHORUS',['effects.chorusRateHz','effects.chorusDepthMs','effects.chorusMix']),('DELAY',['effects.delaySeconds','effects.delayFeedback','effects.delayMix','effects.delaySync','effects.delayBeats']),('REVERB',['effects.reverbSize','effects.reverbDamping','effects.reverbMix'])]
-        captions={'drive':'DRIVE','distortionMix':'MIX','chorusRateHz':'RATE','chorusDepthMs':'DEPTH','chorusMix':'MIX','delaySeconds':'TIME','delayFeedback':'FEEDBACK','delayMix':'MIX','delaySync':'SYNC','delayBeats':'DIVISION','reverbSize':'SIZE','reverbDamping':'DAMPING','reverbMix':'MIX'}
+        groups=FX_STAGES[page['fx_stage']]
+        enable=byid['effects.expanded']
+        custom(enable,'Expanded FX',[c.label('caption','EXPANDED FX','0 0 148 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred'),ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),'24 16 100 48','Yes','Show','Always')],'906 4 148 64',ui.control_actions('knob overlay'))
+        add(enable,906,4,148,64,'fxenable')
+        q=1
         for group,(title,keys) in enumerate(groups):
-            x=24+628*(group%2);y=88+248*(group//2);d.rounded_rectangle((x,y,x+604,y+240),radius=8,fill=PANEL,outline=EDGE);d.text((x+14,y+12),title,font=c.font(22,True),fill=WHITE)
-            d.line((x+14,y+44,x+590,y+44),fill='#5b5d5f')
-            theme.effect_icon(d,title,x+512,y+9)
-            positions=[]
+            x=24+416*group
+            d.rounded_rectangle((x,88,x+400,584),radius=8,fill=PANEL,outline=EDGE)
+            d.text((x+12,102),title,font=c.font(15 if len(title)>20 else 22,True),fill=WHITE)
+            d.line((x+12,134,x+388,134),fill='#5b5d5f')
+            columns=3 if len(keys)>12 else 2
+            cell=384//columns
             for i,key in enumerate(keys):
-                index=byid[key];p=c.params[index];xx=x+14+round((i+.5)*576/len(keys)-56);yy=y+58;positions.append(xx)
-                kids=[c.label('name',captions[key.split('.')[-1]],'0 0 112 30',16,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
-                if p['kind']=='bool':kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),'6 52 100 48','Yes','Show','Always'))
-                else:kids.extend([ui.entry('knob','Knob',ui.knob_filmstrip_data('knob-80-uni.png',127),'16 34 80 80','No','Show','Always'),c.label('value',None,'0 126 112 30',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])])
-                custom(index,'Effect control',kids,f'{xx} {yy} 112 160',ui.control_actions('knob overlay'));add(index,xx,yy,112,160,'fxmini')
-                if i<4:mapq(13-4*group+i,index)
-            c.rects.append(f'{min(positions)-4} {y+54} {max(positions)-min(positions)+120} 168')
+                index=byid['effects.'+key];p=c.params[index];xx=x+8+(i%columns)*cell;yy=142+(i//columns)*73
+                caption=fx_caption(key)
+                kids=[c.label('name',caption,f'0 0 {cell} 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
+                choice=p['kind']=='choice' or p.get('menuChoices')
+                options=p.get('menuChoices',p.get('choices',[]))
+                size=min(16,max(10,int((cell-12)/max(1,max(map(len,options),default=1))/.6)))
+                if p['kind']=='bool':
+                    kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(cell-100)//2} 20 100 48','Yes','Show','Always'))
+                elif choice:
+                    d.rounded_rectangle((xx+3,yy+20,xx+cell-3,yy+68),radius=4,fill='#18191d',outline=EDGE)
+                    kids.append(c.label('value',None,f'4 20 {cell-8} 48',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'))
+                else:
+                    kids.extend([ui.entry('knob','Knob',ui.knob_filmstrip_data('knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',127),f'{(cell-48)//2} 13 48 48','No','Show','Always'),c.label('value',None,f'0 59 {cell} 14',12,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])])
+                actions=[ui.action('Mouse Down','Show Overlay','Data','menu overlay')] if choice else ui.control_actions('knob bipolar' if p['min']<0 else 'knob overlay')
+                custom(index,'Effect control',kids,f'{xx} {yy} {cell} 73',actions)
+                add(index,xx,yy,cell,73,'fxmini');c.slots[-1]['caption']=caption;c.slots[-1]['value_size']=size
+                if i<5 and q<=16:mapq(q,index);q+=1
+            c.rects.append(f'{x} 88 400 496')
         return True
     if kind=='arpgrid':
         for n,index in enumerate(page['params'][:10]):
@@ -171,12 +206,16 @@ def render(c):
             for point in range(96):c.line_preview(im,'lfo-line.png',x+14+point*6,142,192,'lfo',channel,point)
     for slot in page['slots']:
         p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
-        if style=='fxmini':
-            caption=p['id'].split('.')[-1]
-            aliases={'distortionMix':'MIX','chorusRateHz':'RATE','chorusDepthMs':'DEPTH','chorusMix':'MIX','delaySeconds':'TIME','delayFeedback':'FEEDBACK','delayMix':'MIX','delaySync':'SYNC','delayBeats':'DIVISION','reverbSize':'SIZE','reverbDamping':'DAMPING','reverbMix':'MIX'}
-            d.text((x+56,y+14),aliases.get(caption,caption.upper()),font=c.font(16),fill=MUTED,anchor='mm')
-            if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+6,y+52)
-            else:paste(im,'knob-80-uni.png',x+16,y+34,c.norm(p));d.text((x+56,y+141),c.value(p),font=c.font(18),fill=WHITE,anchor='mm')
+        if style=='fxenable':
+            d.text((x+74,y+7),'EXPANDED FX',font=c.font(11),fill=MUTED,anchor='mm')
+            paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+24,y+16)
+        elif style=='fxmini':
+            d.text((x+w/2,y+7),slot['caption'],font=c.font(11),fill=MUTED,anchor='mm')
+            if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+20)
+            elif p['kind']=='choice' or p.get('menuChoices'):d.text((x+w/2,y+44),c.value(p),font=c.font(slot['value_size']),fill=WHITE,anchor='mm')
+            else:
+                paste(im,'knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',x+(w-48)//2,y+13,c.norm(p))
+                d.text((x+w/2,y+66),c.value(p),font=c.font(12),fill=WHITE,anchor='mm')
         elif style=='chip':
             d.text((x+4,y),theme.title(p).replace('ARP ','').upper(),font=c.font(12),fill=MUTED)
             if p['kind']=='choice' or p.get('menuChoices'):d.text((x+4,y+28),c.value(p),font=c.font(17),fill=WHITE);d.text((x+96,y+28),'v',font=c.font(16),fill=WHITE)

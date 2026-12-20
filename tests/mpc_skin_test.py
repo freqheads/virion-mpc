@@ -62,6 +62,46 @@ class MpcSkinTests(unittest.TestCase):
             self.assertTrue(mapped<=touch)
             if page['section'] not in ('MAIN','FX','ARP') and page['kind']!='sources' and not page.get('table3d'):self.assertEqual(mapped,touch)
 
+    def test_fx_has_two_stages_with_every_effect_control_reachable(self):
+        sys.path.insert(0,str(ROOT/'tools'))
+        from mpc_extra_panels import FX_STAGES
+        pages=[p for p in self.layout if p['section']=='FX' and not p.get('is_more')]
+        self.assertEqual([p['title'] for p in pages],['STEP 1 / 2','STEP 2 / 2'])
+        self.assertEqual([p['subtab'] for p in pages],[0,1])
+        self.assertEqual([[g[0] for g in stage] for stage in FX_STAGES],
+                         [['REVERB','DELAY','CHORUS'],['DISTORTION & ANALOG COLORATION','ATOMIZER','EQ']])
+        for page,groups in zip(pages,FX_STAGES):
+            ids={self.params[s['index']]['id'] for s in page['slots']}
+            self.assertEqual(ids,{'effects.expanded'}|{'effects.'+key for _,keys in groups for key in keys})
+            self.assertEqual(sum(s['style']=='fxenable' for s in page['slots']),1)
+            self.assertEqual(len([s for s in page['slots'] if s['style']=='fxmini']),len(ids)-1)
+        fx_ids={self.params[s['index']]['id'] for p in self.layout if p['section']=='FX' for s in p['slots']}
+        self.assertEqual(fx_ids,{p['id'] for p in self.params if p['id'].startswith('effects.')})
+        detail=next(p for p in self.layout if p['title']=='FX FILTER BANK')
+        self.assertTrue(detail['is_more'])
+        native=[t for t in self.tui['tabs'] if t['fnKeyIndex']==4]
+        self.assertEqual([t['fnKeySubIndex'] for t in native],[0,1])
+        self.assertTrue(any(n['componentData']['name']=='More settings' for n in native[1]['componentDefinition']['componentsData']))
+
+    def test_fx_selectors_cover_native_ranges_and_recovered_presets(self):
+        sys.path.insert(0,str(ROOT/'tools'))
+        from mpc_effects import CHOICES, specifications
+        params={p['id']:p for p in self.params}
+        for name,choices in CHOICES.items():
+            parameter=params['effects.'+name];spec=specifications()[name]
+            self.assertEqual(parameter.get('menuChoices',parameter.get('choices')),choices,name)
+            self.assertEqual(len(choices),int(spec['high']-spec['low'])+1,name)
+            self.assertEqual(parameter['min'],spec['low'],name)
+            self.assertEqual(parameter['max'],spec['high'],name)
+        self.assertEqual(CHOICES['reverbType'],['Ambience','Small Room','Large Room','Hall'])
+        self.assertEqual(len(CHOICES['distortionType']),26)
+        self.assertEqual(len(CHOICES['delayMode']),23)
+        self.assertEqual(len(CHOICES['filterBankType']),12)
+        for name in ['eqLowGainDb','eqMidGainDb','eqHighGainDb']:
+            self.assertEqual((params['effects.'+name]['min'],params['effects.'+name]['max']),(-24,24))
+        self.assertEqual(params['effects.atomizerTranspose']['unit'],'st')
+        self.assertEqual(params['effects.frequencyShiftHz']['min'],-20000)
+
     def test_filter_envelope_lfo_share_exactly_three_native_states(self):
         pages=[p for p in self.layout if p['section']=='SHAPE' and not p.get('is_more')]
         self.assertEqual([p['state_name'] for p in pages],['FILTER','ENVELOPE','LFO'])

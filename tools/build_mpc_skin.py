@@ -75,11 +75,10 @@ def build_pages(parameters):
     page('LFO','LOW FREQUENCY OSCILLATORS',[f'lfo{i}.{s}' for i in range(2) for s in ['waveform','rateHz','tempoSync','beatsPerCycle']],'lfopanels')
     for start in range(0,32,4):
         page('MOD',f'MODULATION {start+1:02d} - {start+4:02d}',[f'mod{i}.{s}' if s else None for i in range(start,start+4) for s in ['source','destination','amount',None]],'modlist')
-    page('FX','STEREO EFFECTS',[
-        'effects.drive','effects.distortionMix',None,None,
-        'effects.chorusRateHz','effects.chorusDepthMs','effects.chorusMix',None,
-        'effects.delaySeconds','effects.delayFeedback','effects.delayMix','effects.delaySync',
-        'effects.delayBeats','effects.reverbSize','effects.reverbDamping','effects.reverbMix'],'effectpanels')
+    for stage,groups in enumerate(mpc_extra_panels.FX_STAGES):
+        page('FX',f'STEP {stage+1} / 2', ['effects.expanded']+['effects.'+key for _,keys in groups for key in keys],'effectpanels')
+        pages[-1]['fx_stage']=stage
+    page('FX','FX FILTER BANK',['effects.'+key for key in ['filterBankType','filterBankMix','filterBankFrequencyHz','frequencyShiftHz','combNote','vowelMorph','filterBankStereoPhase','filterBankShapeL','filterBankShapeR','filterBankResonanceQ','filterBankSlope']])
     page('ARP','ARPEGGIATOR',[
         'arpeggiator.mode','arpeggiator.clock','arpeggiator.octaves','arpeggiator.hold',
         'arpeggiator.noteLength','arpeggiator.swing','arpeggiator.userLength','arpeggiator.pattern',
@@ -98,12 +97,12 @@ def group_shape_tabs(ui,tabs,qlinks,layout,define,label,params):
             if k==key:node[i]=(k,value);return
         node.append((key,value))
     sections=['MAIN','OSC','SHAPE','MOD','FX','ARP']
-    details={'OSC COMMON':'OSCILLATORS','FILTER COMMON':'DUAL FILTERS','AMPLITUDE DETAIL':'FOUR ENVELOPES'}
+    details={'OSC COMMON':'OSCILLATORS','FILTER COMMON':'DUAL FILTERS','AMPLITUDE DETAIL':'FOUR ENVELOPES','FX FILTER BANK':'STEP 2 / 2'}
     bytitle={page['title']:i for i,page in enumerate(layout)}
     for detail,title in details.items():
         parent=bytitle[title];extra=bytitle[detail]
         root=get(tabs[parent],'componentDefinition');children=get(root,'componentsData')
-        handle=f"Parameter {next(i for i,p in enumerate(params) if p['id']==('ui.osc.details' if detail=='OSC COMMON' else 'ui.filter.details' if detail=='FILTER COMMON' else 'ui.envelope.details'))}"
+        handle=f"Parameter {next(i for i,p in enumerate(params) if p['id']==('ui.fx.details' if detail=='FX FILTER BANK' else 'ui.osc.details' if detail=='OSC COMMON' else 'ui.filter.details' if detail=='FILTER COMMON' else 'ui.envelope.details'))}"
         for node in children:mpc_extra_panels.when(node,'IndexedEnabling/0/2/'+handle,ui)
         # The detail scene keeps every original control and its background.
         key='MoreScene'+str(parent)
@@ -509,7 +508,7 @@ def render_previews(skins,out,pages,params,sections):
             if slot.get('family') is not None and round(params[byid[f"source{slot['source']}.type"]]['default'])!=slot['family']:continue
             if slot.get('mode') is not None and round(params[byid[f"oscillator{slot['source']+1}"]]['default'])!=slot['mode']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
-            if style in ('mode','fxmini','chip','dropdown','amount','browser','source.mode','source.smooth') or style.startswith('step.'):continue
+            if style in ('mode','fxmini','fxenable','chip','dropdown','amount','browser','source.mode','source.smooth') or style.startswith('step.'):continue
             if style=='macro':
                 d.text((x+144,y+12),(slot.get('caption') or theme.title(p)),font=font(20,True),fill=WHITE,anchor='mm')
                 paste(im,'knob-80-uni.png',x+28,y+22,norm(p))
@@ -617,9 +616,9 @@ def render_previews(skins,out,pages,params,sections):
         d.text((1188,34),value(params[0]),font=font(20),fill=WHITE,anchor='ra')
         d.text((640,609),'READY',font=font(14),fill=MUTED,anchor='mm')
         content=im.convert('RGB')
-        if page['section']=='SHAPE' or (page['section']=='OSC' and page['title'] in ('OSCILLATORS','OSC COMMON')):
+        if (page['section']=='FX' and (page.get('is_more') or page.get('fx_stage')==1)) or page['section']=='SHAPE' or (page['section']=='OSC' and page['title'] in ('OSCILLATORS','OSC COMMON')):
             content_draw=ImageDraw.Draw(content)
-            if page.get('is_more') or page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSCILLATORS'):
+            if page.get('is_more') or page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSCILLATORS','STEP 2 / 2'):
                 content_draw.text((819,36),'<  BACK' if page.get('is_more') else 'MORE  >',font=font(21),fill=WHITE,anchor='mm')
         content.save(out/f'{n:02d}-{page["section"].lower()}-content.png')
         screen=Image.new('RGB',(1280,800),'#111214');screen.paste(content,(0,110));hd=ImageDraw.Draw(screen)

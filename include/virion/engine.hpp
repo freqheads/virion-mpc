@@ -47,6 +47,8 @@ public:
     }
     // Setup only, while no notes/tails are sounding. Resource is copied, never
     // accessed through a host-owned pointer during rendering.
+    // Install private extracted effect data outside the render callback.
+    void setTI2EffectPresets(const ti2::EffectPresets& presets) { effects_.setPresets(presets); }
     bool setTI2EnvelopeTables(const ti2::EnvelopeTables& tables) {
         if(activeVoices() || (sampleRate_!=44100 && sampleRate_!=48000))return false;
         const auto valid=[](const auto& data,bool ascending) {

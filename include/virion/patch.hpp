@@ -1,6 +1,7 @@
 #pragma once
 #include "dsp.hpp"
 #include "arp_settings.hpp"
+#include "extended_effect_fields.hpp"
 
 namespace virion {
 enum class FmMode { off, linear, exponential };
@@ -23,6 +24,9 @@ struct EffectsSettings {
     bool delaySync = false;
     double delayBeats = 0.75;
     double reverbSize = 0.7, reverbDamping = 0.4, reverbMix = 0.0;
+#define VIRION_DECLARE_FX(type,name,value,low,high) type name=value;
+    VIRION_EXTENDED_EFFECT_FIELDS(VIRION_DECLARE_FX)
+#undef VIRION_DECLARE_FX
 };
 struct Patch {
     Waveform oscillator1 = Waveform::saw, oscillator2 = Waveform::saw;
@@ -122,6 +126,9 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
     fx.reverbSize = bounded(fx.reverbSize, 0.0, 1.0, 0.7);
     fx.reverbDamping = bounded(fx.reverbDamping, 0.0, 0.95, 0.4);
     fx.reverbMix = bounded(fx.reverbMix, 0.0, 1.0, 0.0);
+#define VIRION_SANITIZE_FX(type,name,value,low,high) fx.name=static_cast<type>(bounded(double(fx.name),low,high,value));
+    VIRION_EXTENDED_EFFECT_FIELDS(VIRION_SANITIZE_FX)
+#undef VIRION_SANITIZE_FX
     return fx;
 }
 // Recovered filters interpret this value as a reversible raw-control carrier.

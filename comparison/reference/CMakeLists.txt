@@ -80,6 +80,10 @@ add_executable(ti2-filter-balance-check filter_balance_check.cpp)
 target_include_directories(ti2-filter-balance-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
 target_link_libraries(ti2-filter-balance-check PRIVATE dsp56kEmu)
 
+add_executable(ti2-effect-presets-check effect_presets_check.cpp)
+target_include_directories(ti2-effect-presets-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
+target_link_libraries(ti2-effect-presets-check PRIVATE dsp56kEmu)
+
 add_executable(ti2-oscillator-controls-check oscillator_controls_check.cpp)
 target_include_directories(ti2-oscillator-controls-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
 target_link_libraries(ti2-oscillator-controls-check PRIVATE dsp56kEmu)
