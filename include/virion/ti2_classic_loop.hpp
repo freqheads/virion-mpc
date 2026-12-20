@@ -31,7 +31,7 @@ template <class Memory> struct ClassicSpectralLoop {
     explicit ClassicSpectralLoop(Memory &view) : memory(view) {}
     std::array<int, 8> r{};
     I a = 0, b = 0, x0 = 0, x1 = 0, y0 = 0, y1 = 0;
-    bool e = true, init = true, pendingSecond = false;
+    bool e = true, init = true, pendingSecond = false, spectralSecond = false;
     unsigned crosses = 0, secondCrosses = 0, skips = 0;
     I X(int p) { return memory.readX(p); }
     I Y(int p) { return memory.readY(p); }
@@ -281,6 +281,65 @@ template <class Memory> struct ClassicSpectralLoop {
         x0 = Y(r[0]);
         x1 = X(r[0]);
     }
+    void spectralSecondCrossing() {
+        // Spectral OSC2 crossing: retain parallel-load order and deferred pitch refresh.
+        X(r[0]++, word(a));
+        Y(r[4], y1);
+        b = std::abs(b);
+        x0 = X(r[1]);
+        r[1] += 2;
+        y1 = Y(r[5]);
+        I savedB = word(b);
+        b = y1 * Q;
+        a = X(r[1]--) * Q;
+        y0 = savedB;
+        b = wrap(b + mul(y0, x0));
+        x1 = X(r[1]);
+        x0 = Y(r[1]);
+        ++r[1];
+        // The MAC consumes the old y1 before the parallel X-space load.
+        a = wrap(a + mul(x0, y1));
+        y1 = X(r[5]);
+        a >>= 4;
+        b = wrap(b + y1 * Q);
+        y0 = Y(r[1]);
+        r[1] -= 2;
+        b = wrap(b + y1 * Q);
+        r[2] = word(a) & 0xffffff;
+        if (pendingSecond && ext(b)) {
+            r[1] += 2;
+            deferredSecondPitchUpdate();
+            x0 = 0;
+            pendingSecond = false;
+            a = X(r[1]--) * Q;
+            y1 = Y(r[5]);
+            x1 = X(r[1]);
+            x0 = Y(r[1]);
+            ++r[1];
+            a = wrap(a + mul(x0, y1));
+            a >>= 4;
+            y0 = Y(r[1]);
+            r[1] -= 2;
+            r[2] = word(a) & 0xffffff;
+        }
+        a = logicalleft(a, 1);
+        Y(r[5], s24(b >> 24));
+        a >>= 1;
+        x0 = X(r[2]++);
+        y1 = low(a);
+        a = x0 * Q;
+        a = wrap(a - mul(x0, y1));
+        x0 = X(r[2]);
+        a = wrap(a + mul(x0, y1));
+        --r[1];
+        x0 = Y(r[5]);
+        r[5] -= 6;
+        I sampled = word(a);
+        a = mul(x1, x0);
+        x0 = sampled;
+        a = wrap(a + mul(y0, x0));
+        b = Y(r[0]) * Q;
+    }
     void secondPhase() {
         a = x1 * Q;
         x1 = X(r[4]--);
@@ -298,6 +357,9 @@ template <class Memory> struct ClassicSpectralLoop {
             b = X(r[0]) * Q;
             --r[1];
             r[5] -= 6;
+        } else if (spectralSecond) {
+            ++secondCrosses;
+            spectralSecondCrossing();
         } else {
             ++secondCrosses;
             // Active helper6EB: triangular transform and original parallel state writes.

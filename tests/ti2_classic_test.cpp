@@ -11,9 +11,66 @@ void check(bool value, const char *message) {
         std::exit(1);
     }
 }
+// Authored, deliberately distinct X/Y memories. No captured source words.
+struct CrossingMemory {
+    std::array<int32_t, 128> x{}, y{};
+    int32_t readX(int p) { return x.at(unsigned(p)); }
+    int32_t readY(int p) { return y.at(unsigned(p)); }
+    void writeX(int p, int32_t v) { x.at(unsigned(p)) = v; }
+    void writeY(int p, int32_t v) { y.at(unsigned(p)) = v; }
+};
+void spectralParallelLoadTest() {
+    using namespace virion::ti2::classic_detail;
+    CrossingMemory memory;
+    memory.x[21] = 0x200000;
+    memory.x[22] = 16;
+    memory.x[40] = 0x20000;
+    memory.y[40] = 0x10000;
+    ClassicSpectralLoop<CrossingMemory> loop(memory);
+    loop.r = {60, 20, 0, 0, 80, 40, 0, 0};
+    loop.spectralSecondCrossing();
+    check(memory.y[40] == 0x50000 && word(loop.a) == 0x14000,
+          "spectral parallel load reads X, not Y, and retains old multiplier input");
+    check(loop.r[1] == 19 && loop.r[5] == 34 && !loop.pendingSecond,
+          "spectral crossing preserves register and deferred-update continuation");
+
+    // A real crossing with an authored triangle history distinguishes the
+    // legacy default path from the explicitly selected spectral path.
+    CrossingMemory triangle;
+    triangle.x[21] = 0x200000;
+    triangle.x[22] = 16;
+    triangle.x[40] = 0x20000;
+    triangle.x[41] = 7;
+    triangle.y[40] = 0x10000;
+    auto spectral = triangle;
+    ClassicSpectralLoop<CrossingMemory> legacy(triangle), selected(spectral);
+    legacy.r = selected.r = {60, 20, 0, 0, 80, 40, 0, 0};
+    legacy.x0 = legacy.x1 = selected.x0 = selected.x1 = LO;
+    selected.spectralSecond = true;
+    legacy.secondPhase();
+    selected.secondPhase();
+    check(legacy.secondCrosses == 1 && word(legacy.a) == 0x14007,
+          "default OSC2 crossing retains the triangle history transform");
+    check(selected.secondCrosses == 1 && word(selected.a) == 0x14000,
+          "explicit spectral OSC2 crossing uses the spectral transform");
+
+    // A nonzero pre-load y1 distinguishes old operand use from loading X early.
+    CrossingMemory fractional;
+    fractional.x[21] = 0x200000;
+    fractional.y[21] = 0x4000;
+    fractional.x[22] = 16;
+    fractional.x[40] = 0x20000;
+    fractional.y[40] = 0x10000;
+    ClassicSpectralLoop<CrossingMemory> parallel(fractional);
+    parallel.r = {60, 20, 0, 0, 80, 40, 0, 0};
+    parallel.spectralSecondCrossing();
+    check(parallel.r[2] == 10,
+          "spectral MAC consumes old Y before the parallel X load");
+}
 } // namespace
 int main() {
     using namespace virion::ti2;
+    spectralParallelLoadTest();
     // Authored impulses check the output filter's level, polarity, state and
     // clipping.
     ClassicSpectralBlock block;

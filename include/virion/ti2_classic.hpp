@@ -94,6 +94,9 @@ struct ClassicSpectralBlock {
         loop.e = primed.extension;
         loop.init = true;
         loop.pendingSecond = pendingSecond;
+        // Only the validated OSC2 spectral control selects this crossing family.
+        // Zero/default and triangle controls retain the original triangle path.
+        loop.spectralSecond = controls[12] == 0x584;
         loop.render(saw);
         return valid;
     }
