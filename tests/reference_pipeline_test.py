@@ -94,6 +94,15 @@ class ReferencePipelineTests(unittest.TestCase):
                 result=render_native_bank.render(args)
                 self.assertEqual(result['resource_sha256']['filter'],render_native_bank.sha256(args.filter_library))
                 self.assertIn('--ti2-filters',result['patches'][0]['command'])
+                args.section_gain=1
+                result=render_native_bank.render(args)
+                self.assertEqual(result['experimental_section_gain_override'],1)
+                self.assertEqual(result['patches'][0]['command'][-2:],['--ti2-section-gain','1'])
+                args.section_gain=0
+                result=render_native_bank.render(args)
+                self.assertEqual(result['experimental_section_gain_override'],0)
+                self.assertEqual(result['patches'][0]['command'][-2:],['--ti2-section-gain','0'])
+                del args.section_gain
                 calibration_log=reference/'calibration/sine-44100.log';calibration_log.parent.mkdir()
                 calibration_log.write_text('clean calibration\n')
                 manifest['calibration']['checks']=[{'rate':44100,'reference_log':check_reference_log(calibration_log)}]

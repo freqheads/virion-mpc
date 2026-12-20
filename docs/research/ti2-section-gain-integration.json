@@ -1,0 +1,253 @@
+{
+  "format": 1,
+  "status": "exact_bounded_control_coefficient_experimental_audio_profile_not_sound_equivalent",
+  "baseline_DSP_commit": "511d3c5",
+  "integrated_main_commit": "585fd72",
+  "native_noop_fix_commit": "7b51a29",
+  "section_gain_enabled_by_default": false,
+  "preset_schema_or_parameter_ID_changes": false,
+  "native_audio_uses_firmware_emulation": false,
+  "scope": {
+    "raw_control": 36,
+    "sources": "OSC1/2 and sub relative gain only; existing OSC3/ring/noise paths and analogDriveRaw preserved",
+    "resource": "Existing EnvelopeTables.sustain; no new extracted table format or embedded data",
+    "native_API": "Engine::setTI2SectionGain(bool), instance-local and not serialized",
+    "renderer_flag": "--ti2-section-gain 0|1; enabling requires --ti2-envelopes",
+    "bank_flag": "--section-gain 0|1; enabling requires --envelope-library"
+  },
+  "coefficient_validation": {
+    "original_instruction_raw_settings": 128,
+    "native_matches": 128,
+    "live_raw_settings": [
+      0,
+      16,
+      32,
+      48,
+      64,
+      80,
+      96,
+      112,
+      127
+    ],
+    "live_snapshots_per_setting": 2,
+    "live_snapshots_matching_original_coefficient": 18,
+    "golden_observer_WAV_pairs_identical": 9,
+    "accepted_live_log_audit": [
+      {
+        "raw": 0,
+        "kind": "golden",
+        "sha256": "2f81c3904c1973a06cfcfc07d48be9d036b04adb38782c0e36204043ec83fa9c",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 0,
+        "kind": "observer",
+        "sha256": "446197989755eef7655589d67b7dca5e236bef660d25fa0a5bf104d58aa647dc",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 16,
+        "kind": "golden",
+        "sha256": "a94546443b52b0b23b44f486a1c114598678d43794ae2365e2b29f924ba559ba",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 16,
+        "kind": "observer",
+        "sha256": "d0e2ab764c7c62b2ab1aadf2fd6fd9945a5da740ba92d7acf552de180c456d4d",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 32,
+        "kind": "golden",
+        "sha256": "f0c0e30bb9910e080ecd9c191ed25ed465d419d48dd2641e796f43c446777439",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 32,
+        "kind": "observer",
+        "sha256": "8112447bf5d131babb8940099a94b7ca8857cf58a176df6837d73ebb3a9773b3",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 48,
+        "kind": "golden",
+        "sha256": "e814f49fc0b609424765264799e6f0081553828c9444e3f8de021ae802de04bb",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 48,
+        "kind": "observer",
+        "sha256": "a94db45596b35d0793b7905bf80871589b95b9f83e2f9be37f3cf7f68c7a1c8e",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 64,
+        "kind": "golden",
+        "sha256": "5a9d8ec4aab33c8f31d70290aade30f30d15bb7a8ada6c0d99b4ce9b85857559",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 64,
+        "kind": "observer",
+        "sha256": "20f176300d5d80f0d005c6ed1b21195c980d9e18f69f5604f1dd584990b07040",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 80,
+        "kind": "golden",
+        "sha256": "50d3494f8b9d155307b263ceded2de689fd0b737e118b0d9c530b1d884360924",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 80,
+        "kind": "observer",
+        "sha256": "f41d0000052b766a2d3533abfcf4a6c4328ca4a0c495b874610030f24532b9dd",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 96,
+        "kind": "golden",
+        "sha256": "28ae86ecb700df358718e4a4d728a673205f52f38e944396f11dac81c1df6756",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 96,
+        "kind": "observer",
+        "sha256": "fadb0d1d7854fc3e9866a9d559e5c994ef701022e608efa0a9cd9ed9ab2de8f3",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 112,
+        "kind": "golden",
+        "sha256": "cefb80da1927422ac61b967a453b6ed560b50c59790f91965ffa894c3fc297af",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 112,
+        "kind": "observer",
+        "sha256": "4b55d2c4f3d68ddab9b2cb93a2964f4ada0007401eb09192a98f3aaaa9bd8161",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 127,
+        "kind": "golden",
+        "sha256": "f067302788f7d1eecf05aa779dd9615a331fdb3c76194bd672bab47d607077ad",
+        "emulator_faults": 0
+      },
+      {
+        "raw": 127,
+        "kind": "observer",
+        "sha256": "afd53bf38f2db19f58dc5ad2efb113f479dd1e9935ee42ad7ff1aeef3bd64eee",
+        "emulator_faults": 0
+      }
+    ],
+    "published_checker": {
+      "source": "comparison/reference/section_gain_check.cpp",
+      "original_entry_cases": 128,
+      "matches": 128,
+      "diagnostics": {
+        "sha256": "8feead71f724bf1b2596c65eebeded5f76c76499477319e1c930b4288484f5c1",
+        "emulator_faults": 0
+      },
+      "initialization_notes": "Interpreter reports unavailable shared backing store/profiler in this sandbox; every bounded call reaches its endpoint. The separate live JIT proof is independently recorded."
+    }
+  },
+  "audio_trial": {
+    "frames_per_preset": 288000,
+    "rate": 48000,
+    "block": 256,
+    "normalization": "none",
+    "offset_frames": 0,
+    "source": "Original SysEx with original tempo, no native preset overrides",
+    "resources_sha256": {
+      "arp": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+      "envelope": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+      "filter": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+      "ti2_waves": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+      "oscillator": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36"
+    },
+    "default_WAVs_identical_to_frozen_baseline": 256,
+    "explicit_experimental_WAVs_identical_to_first_private_trial": 256,
+    "holdout_split_sha256": "2389b11b5c46d9ab13c7855a5fe37388d444e74af2f09e467153dc219d623956",
+    "cohorts": {
+      "all": {
+        "presets": 256,
+        "baseline_median_spectral_db": 23.347962448075926,
+        "experimental_median_spectral_db": 24.605996718410616,
+        "improved": 27,
+        "regressed": 118,
+        "unchanged_wavs": 111,
+        "baseline_clipped": 8,
+        "experimental_clipped": 6,
+        "new_clipped": []
+      },
+      "development": {
+        "presets": 206,
+        "baseline_median_spectral_db": 22.898084677009464,
+        "experimental_median_spectral_db": 23.516660143511487,
+        "improved": 22,
+        "regressed": 98,
+        "unchanged_wavs": 86,
+        "baseline_clipped": 6,
+        "experimental_clipped": 5,
+        "new_clipped": []
+      },
+      "holdout": {
+        "presets": 50,
+        "baseline_median_spectral_db": 26.81898338849758,
+        "experimental_median_spectral_db": 27.011347160714998,
+        "improved": 5,
+        "regressed": 20,
+        "unchanged_wavs": 25,
+        "baseline_clipped": 2,
+        "experimental_clipped": 1,
+        "new_clipped": []
+      }
+    },
+    "decision": "Keep OFF by default: spectral error worsens on all-preset, development and holdout medians. Lower clipping does not establish sound parity."
+  },
+  "checks": {
+    "native_CLI_and_comparison_suites": "PASS",
+    "profile_routing_callback_and_allocation_checks": "PASS",
+    "ASan_UBSan": "PASS",
+    "MPC_bound_native_fields": 383,
+    "MPC_skin_checks": 17,
+    "MPC_host_checks": 19,
+    "MPC_host_warnings": 0,
+    "CPU_comparison": "Not measured during active research workers"
+  },
+  "provenance": {
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+    "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+    "original_captured_program_sha256": "2100cade4da99da43981333a7dc934b00de70c0327f71954abef01eaa091bc94",
+    "frozen_baseline_report_sha256": "a1e9eadda173696b1ffa84fa8d6d29e3d4e421a1ff468384b07dce099931dd18",
+    "final_default_report_sha256": "5462ed2d8e072ff21ea2c80b7e268e206336a4d95d6d1fa2fccad4e6bc4b0333",
+    "final_experimental_report_sha256": "a81c4d04b0a4f59aeb4cd364775c8dd7eba4bf9d5ef0d56d4b4b0ceda0b56009",
+    "frozen_final_renderer_sha256": "e5e49fe1b1170f741277a7a364c53a49907085851db4ea891ab1d7178ff1ce4a",
+    "live_receipts_sha256": "dcb64be148a22c342772c01f279879644c7bfe6e069fa8126ba77cbb017e38a9",
+    "live_snapshot_comparison_sha256": "a382d0dbeea708b05633e82884d304f900974e8d53b7c8ce83006d7354aee8da",
+    "live_fault_audit_sha256": "f0a319307933537e5a5390cbac279e78c18198f715438695099e19b7f51f149e",
+    "native_sources_sha256": {
+      "include/virion/engine.hpp": "8b9c72fc15bc4d93892c00b3e211ed171573c42ff267c681705b5b12cc6ccd52",
+      "include/virion/ti2_section_gain.hpp": "ef6564222320460d31755692978fbfbb479be9efc08d1108a1e50612353a797a",
+      "tools/render_sequence.cpp": "e68a5cc8cd3eb61209941b902ec12a0597a738c6f409660b9b1f08d50d62643b",
+      "comparison/render_native_bank.py": "50315ab93f94b19c02b388276e4cbf148941df9d9cb243d5adc567ef500bf043",
+      "comparison/reference/section_gain_check.cpp": "c3a607dd89791bfba879e734843e7d98c219f0f8f34793ad978cf25c8266c2a0"
+    },
+    "test_logs_sha256": {
+      "full-tests.log": "937fe0e69432b86f91ba87174e8f9ccd8f24fa2ed1c98aabcf372504e07953ed",
+      "sanitizer.log": "0daa2a97646d55d227d376c071209710ecb15ef05ba8f56660f10791824a4a51",
+      "mpc-build.log": "4ca80c9a20dd28fc3cb9e3b38e71fc142e364e7933ed2563089232b3a94f122f",
+      "checker.log": "8feead71f724bf1b2596c65eebeded5f76c76499477319e1c930b4288484f5c1"
+    }
+  },
+  "limitations": [
+    "The original pre-mix section coefficient matches in these bounded checks; this is not proof of complete original source, sub-consumer rounding, final bus gain or audible DSP equivalence.",
+    "The audible adapter scales the existing native sources relative to its neutral raw64 level. It preserves existing approximation stages and does not derive an absolute original output-headroom model.",
+    "Live validation covers nine steady settings at48kHz. Original hot-control smoothing, parameter ingress, consumer rounding and per-voice lifecycle remain separate.",
+    "Native gain values are mapped to the original7-bit control before computing the target. The new smoother is a native adaptation, not a recovered original transition law.",
+    "Default/full-bank regression equality applies to this frozen resource/MIDI/rate cohort. It is not a general sound-compatibility verdict.",
+    "The experimental option remains off and is not exposed as a new MPC/preset parameter. No firmware, table, capture or audio payload is committed."
+  ]
+}

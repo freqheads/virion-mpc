@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
     try {
         std::string envelopePath,filterPath,wavePath,oscillatorPath;
         bool explicitTempo=false;double requestedTempo=120;
-        int filterEnvelopeOverride=-1;
+        int filterEnvelopeOverride=-1,sectionGainOverride=-1;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
             if(flag=="--tempo"&&!explicitTempo) {
@@ -40,12 +40,13 @@ int main(int argc, char** argv) {
             else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
             else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
             else if(flag=="--ti2-filters" && filterPath.empty())filterPath=argv[argc-1];
+            else if(flag=="--ti2-section-gain" && sectionGainOverride<0)sectionGainOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-filter-envelope" && filterEnvelopeOverride<0)filterEnvelopeOverride=int(integer(argv[argc-1],0,1));
             else break;
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--ti2-filter-envelope 0|1]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -64,6 +65,7 @@ int main(int argc, char** argv) {
         }
         if(filterEnvelopeOverride>=0)patch.ti2FilterEnvelope=filterEnvelopeOverride!=0;
         if(filterEnvelopeOverride==1 && envelopePath.empty())throw std::runtime_error("Experimental TI2 filter envelope requires --ti2-envelopes");
+        if(sectionGainOverride==1 && envelopePath.empty())throw std::runtime_error("Experimental TI2 section gain requires --ti2-envelopes");
         for(int argument=3;argument<argc;++argument)
             if((argument==3 || (argument>=7 && argument<=9 && std::string(argv[argument])!="-")) &&
                 !cli::distinct(argv[argument],argv[1])) throw std::runtime_error("Output must differ from events/resources");
@@ -147,6 +149,8 @@ int main(int argc, char** argv) {
                 throw std::runtime_error("TI2 oscillator resource: "+error+" (requires 48 kHz)");
             std::cerr<<"Native TI2 oscillator kernels enabled; control/voice routing and complete sound matching remain under validation.\n";
         }
+        if(sectionGainOverride>=0&&!engine.setTI2SectionGain(sectionGainOverride!=0))
+            throw std::runtime_error("TI2 section gain requires an installed envelope resource");
         if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter resources are missing or incompatible");
         engine.setTempo(explicitTempo?requestedTempo:tempo);
         engine.prepare(static_cast<double>(rate));

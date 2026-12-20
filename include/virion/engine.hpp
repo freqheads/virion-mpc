@@ -14,6 +14,7 @@
 #include "ti2_grain.hpp"
 #include "ti2_oscillator_mix.hpp"
 #include "ti2_velocity.hpp"
+#include "ti2_section_gain.hpp"
 #include "ti2_output_highpass.hpp"
 #include <stdexcept>
 #include <vector>
@@ -62,7 +63,17 @@ public:
            !valid(tables.decay,false) || !valid(tables.sustain,true))return false;
         // Nonzero coefficients are required to leave attack/release stages.
         if(tables.attack.back()==0 || tables.decay[32]==0)return false;
-        ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();return true;
+        ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
+        if(ti2SectionGain_)setTargets(false);
+        return true;
+    }
+    // Experimental, instance-local comparison profile; default off and not
+    // stored in presets. Bounded coefficient tests match the original, while
+    // the experimental full-bank trial worsens aggregate sound error.
+    bool setTI2SectionGain(bool enabled) {
+        if(enabled&&!ti2TablesLoaded_)return false;
+        if(enabled==ti2SectionGain_)return true;
+        ti2SectionGain_=enabled;setTargets(false);return true;
     }
     bool setTI2FilterTables(const ti2::FilterTables& tables) {
         if(activeVoices() || (sampleRate_!=44100 && sampleRate_!=48000))return false;
@@ -334,8 +345,13 @@ public:
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
                         // The section control scales oscillator/sub/ring paths;
                         // TI2 noise retains its independent filter-ingress gain.
-                        const double input = (c[sectionLevel] * (c[mainLevel] * oscillatorInput + subMix * sub +
-                            c[osc3Level] * audibleThird + c[ringLevel] * a * b) + c[noiseLevel] * lane.noise.next()) /
+                        const auto noiseSample=lane.noise.next();
+                        // Experimental recovered gain applies only to OSC1/2
+                        // and sub. OSC3/ring retain their existing gain paths.
+                        const double input = (ti2SectionGain_?
+                            c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
+                                c[sectionLevel]*c[osc3Level]*audibleThird+c[sectionLevel]*c[ringLevel]*a*b+c[noiseLevel]*noiseSample:
+                            c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample) /
                             std::max(1.0, c[mainLevel] + subMix + c[noiseLevel] + c[osc3Level] + c[ringLevel]);
                         const double first = lane.filter1.process(input, patch_.filter1Mode);
                         double filtered = 0.0;
@@ -405,7 +421,7 @@ public:
     }
 private:
     enum Control : std::size_t { oscMix, detune, pulse, pulse2, subLevel, noiseLevel, cutoff1, cutoff2, q1, q2,
-        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, bend, wheel, pressure, controlCount };
+        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, sourceSectionLevel, bend, wheel, pressure, controlCount };
     struct Lane {
         Oscillator osc1, osc2, osc3, sub;
         int32_t allocationPhase=0;
@@ -702,7 +718,8 @@ private:
             patch_.oscillator1Semitones, patch_.oscillator2Semitones, patch_.oscillator3Semitones,
             patch_.oscillator3DetuneCents, patch_.ringModLevel, patch_.oscillator12Level, patch_.fmAmount, patch_.unisonDetuneCents, patch_.unisonStereoSpread,
             patch_.wavetablePositions[0], patch_.wavetablePositions[1], patch_.wavetablePositions[2],
-            patch_.classicShapes[0], patch_.classicShapes[1], patch_.classicShapes[2],patch_.oscillatorSectionGain,patch_.filter1EnvelopeOctaves,patch_.filter2EnvelopeOctaves,patch_.filter1KeyTracking,patch_.filter2KeyTracking,patch_.filter1VelocityEnvelope,patch_.filter2VelocityEnvelope,patch_.filter1VelocityResonance,patch_.filter2VelocityResonance}};
+            patch_.classicShapes[0], patch_.classicShapes[1], patch_.classicShapes[2],patch_.oscillatorSectionGain,patch_.filter1EnvelopeOctaves,patch_.filter2EnvelopeOctaves,patch_.filter1KeyTracking,patch_.filter2KeyTracking,patch_.filter1VelocityEnvelope,patch_.filter2VelocityEnvelope,patch_.filter1VelocityResonance,patch_.filter2VelocityResonance,
+            ti2SectionGain_?ti2::oscillatorSectionGain(ti2Tables_,unsigned(std::llround(patch_.oscillatorSectionGain*64))):patch_.oscillatorSectionGain}};
         for (std::size_t i = 0; i < values.size(); ++i) {
             if (immediate) controls_[i].reset(values[i]); else controls_[i].target(values[i]);
         }
@@ -835,6 +852,7 @@ private:
     ti2::OscillatorTables ti2Oscillators_;
     ti2::PitchAllocation pitchAllocation_;
     std::vector<ti2::ClassicSpectralVoice> classicVoices_;
+    bool ti2SectionGain_=false;
     bool ti2OscillatorsLoaded_=false;
     ti2::WaveLibrary ti2Waves_;
     bool ti2WavesLoaded_=false;

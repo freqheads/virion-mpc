@@ -55,6 +55,7 @@ def render(args):
             ('classic', args.classic_library), ('envelope', args.envelope_library), ('filter', args.filter_library),
             ('ti2_waves',getattr(args,'ti2_wave_library',None)),('oscillator',getattr(args,'oscillator_library',None))] if path},
         'experimental_filter_envelope_override':getattr(args,'filter_envelope',None),
+        'experimental_section_gain_override':getattr(args,'section_gain',None),
         'normalization': 'none', 'candidate_offset_frames': args.offset_frames,
         'native_preset_override': bool(getattr(args, 'native_preset_directory', None)),
         'status': 'native_partial_mapping_not_sound_equivalent', 'patches': []}
@@ -87,6 +88,7 @@ def render(args):
         if args.filter_library:command += ['--ti2-filters',str(args.filter_library.resolve())]
         if args.envelope_library:command += ['--ti2-envelopes',str(args.envelope_library.resolve())]
         if getattr(args,'filter_envelope',None) is not None:command += ['--ti2-filter-envelope',str(args.filter_envelope)]
+        if getattr(args,'section_gain',None) is not None:command += ['--ti2-section-gain',str(args.section_gain)]
         if preset_directory:
             _, raw = decode_single(source.read_bytes())
             source_tempo = 63 + raw[144]
@@ -131,11 +133,13 @@ def main():
     parser.add_argument('--filter-envelope',type=int,choices=(0,1),help='Explicit experimental raw filter-envelope override; default preserves preset mode')
     parser.add_argument('--ti2-wave-library', type=Path)
     parser.add_argument('--oscillator-library', type=Path)
+    parser.add_argument('--section-gain',type=int,choices=(0,1),help='Experimental recovered source-section gain; default off, requires envelope resource')
     parser.add_argument('--native-preset-directory', type=Path,
                         help='Explicit experimental .virion overrides, each separately hashed; original source/ref hashes remain checked')
     parser.add_argument('--offset-frames', type=int, default=0)
     args = parser.parse_args()
     if args.filter_envelope==1 and not args.envelope_library:parser.error('--filter-envelope 1 requires --envelope-library')
+    if args.section_gain==1 and not args.envelope_library:parser.error('--section-gain 1 requires --envelope-library')
     report = render(args)
     if any(p['status'] != 'measured' for p in report['patches']):
         parser.exit(1, 'Some native patches failed to render; see native-comparison.json\n')

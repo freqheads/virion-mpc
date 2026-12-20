@@ -106,6 +106,22 @@ def main():
         run(SEQUENCE,recovered_native,native,events,48000,24000,37,'--ti2-envelopes',resource)
         assert recovered.read_bytes()==recovered_native.read_bytes()
         assert recovered.read_bytes()!=sequence_direct.read_bytes()
+        section_preset=work/'section.virion'
+        section_preset.write_text('\n'.join('oscillatorSectionGain 0.5' if line.startswith('oscillatorSectionGain ') else line for line in native.read_text().splitlines())+'\n')
+        section_default=work/'section-default.wav';section_enabled=work/'section-enabled.wav';section_other=work/'section-other.wav'
+        run(SEQUENCE,section_default,section_preset,events,48000,24000,256,'--ti2-envelopes',resource)
+        run(SEQUENCE,section_other,section_preset,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-section-gain',0)
+        assert section_default.read_bytes()==section_other.read_bytes()
+        run(SEQUENCE,section_enabled,section_preset,events,48000,24000,256,'--ti2-envelopes',resource,'--ti2-section-gain',1)
+        run(SEQUENCE,section_other,section_preset,events,48000,24000,37,'--ti2-section-gain',1,'--ti2-envelopes',resource)
+        assert section_enabled.read_bytes()==section_other.read_bytes()
+        assert section_enabled.read_bytes()!=section_default.read_bytes()
+        rejected_section=work/'rejected-section.wav'
+        for value in ('2','-1','nan'):
+            run(SEQUENCE,rejected_section,native,events,48000,24000,256,'--ti2-section-gain',value,success=False)
+            assert not rejected_section.exists()
+        run(SEQUENCE,rejected_section,native,events,48000,24000,256,'--ti2-section-gain',1,success=False)
+        assert not rejected_section.exists()
         run(SEQUENCE,resource,native,events,48000,24000,256,'--ti2-envelopes',resource,success=False)
         assert resource.read_bytes()==before_resource
         unsupported=work/'unsupported-rate.wav'
