@@ -23,10 +23,18 @@ jobs:
           # Multiple large Engine fixtures share main's stack under ASan.
           ulimit -s 65536
           for source in tests/*_test.cpp; do
-            if [ "$source" = "tests/mpc_adapter_test.cpp" ]; then continue; fi
+            # These adapters need the separately installed MPC SDK; portable
+            # display/DSP tests continue through the native sanitizer loop.
+            case "$source" in
+              tests/mpc_adapter_test.cpp|tests/mpc_native_resources_test.cpp) continue ;;
+            esac
             binary="build/$(basename "$source" .cpp)-sanitized"
             extra=()
-            if [ "$source" = "tests/features_test.cpp" ] || [ "$source" = "tests/ti2_envelope_engine_test.cpp" ] || [ "$source" = "tests/ti2_filter_test.cpp" ] || [ "$source" = "tests/ti2_oscillator_engine_test.cpp" ]; then extra+=(tests/allocation_probe.cpp); fi
+            # New allocation-checking tests opt in through the same header;
+            # do not let a hand-maintained filename list omit their definitions.
+            if rg -q '^#include "allocation_probe.hpp"' "$source"; then
+              extra+=(tests/allocation_probe.cpp)
+            fi
             g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude "$source" "${extra[@]}" -o "$binary"
             "$binary"
           done
