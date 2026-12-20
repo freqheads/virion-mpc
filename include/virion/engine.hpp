@@ -361,7 +361,12 @@ public:
                             const double second = lane.filter2.process(input, patch_.filter2Mode);
                             if(useParallelMix)filtered=parallelWeights[0]*first+parallelWeights[1]*second;
                             else filtered = first + c[balance] * (second - first);
-                        } else filtered = lane.filter2.process(first, patch_.filter2Mode);
+                        } else {
+                            const double second = lane.filter2.process(first, patch_.filter2Mode);
+                            // Serial balance0 selects F1; keep F2 history running.
+                            // Other serial balance coordinates remain approximate.
+                            filtered = c[balance] == 0.0 ? first : second;
+                        }
                         sample.left += filtered * lane.panLeft;
                         sample.right += filtered * lane.panRight;
                     }

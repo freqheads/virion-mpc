@@ -1,0 +1,49 @@
+{
+  "baseline_commit": "31c5ce8",
+  "change": "Serial balance exactly0 uses F1 output, while F2 state continues to advance. Other coordinates unchanged.",
+  "original_causal_nulls": 4,
+  "original_positive_controls": 1,
+  "all_presets": 256,
+  "fixed_comparison_cohort": 249,
+  "median_spectral_rmse_before_db": 24.071713554984523,
+  "median_spectral_rmse_after_db": 21.956932023291497,
+  "improved": 46,
+  "regressed": 2,
+  "unchanged_wav": 206,
+  "regressions": [
+    {
+      "id": "bank01-patch082",
+      "delta_spectral_rmse_db": 0.1487506901360458
+    },
+    {
+      "id": "bank02-patch022",
+      "delta_spectral_rmse_db": 0.5458696648665757
+    }
+  ],
+  "recovered_native_false_silences": [
+    "bank01-patch016",
+    "bank02-patch126"
+  ],
+  "remaining_native_silent": [
+    "bank01-patch047",
+    "bank01-patch079",
+    "bank02-patch124"
+  ],
+  "new_native_full_clip_cases": [],
+  "after_both_audible_unclipped": 251,
+  "after_significant_differences": 251,
+  "baseline_report_sha256": "aba19bc083877896fc1b2354a12e460cff36f6bf4e0788775a8271ac602e8891",
+  "candidate_report_sha256": "50c3384df167266c34327bf3f3f372a85eed75b7141ac576401e5ea489fd74ec",
+  "normalization": "none",
+  "offset_frames": 0,
+  "complete_parity": false,
+  "tests": {
+    "old_behavioral_test": "FAIL as expected",
+    "new_behavioral_test": "PASS",
+    "native_cli_suite": "PASS",
+    "sanitizers": "ASan+UBSan PASS",
+    "allocation_free": true,
+    "native_log_sha256": "869182568a4be4ca3e0ac92dd50dc1b6db63d2031754f5c6a1f2cecde0db0e83",
+    "sanitizer_log_sha256": "f92736810a91f8402f05f6f8a441d53e5a49bc97c553b3104b8338ce3e285e67"
+  }
+}
