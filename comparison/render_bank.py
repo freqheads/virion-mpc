@@ -8,6 +8,7 @@ import subprocess
 
 from compare import read_wav, stats
 from calibrate_reference import calibrate
+from reference_diagnostics import check_reference_log
 
 
 def selection(patches, count):
@@ -56,11 +57,12 @@ def main():
             subprocess.run([str(args.renderer.resolve()),'render',str(args.firmware.resolve()),
                 str((args.bank/patch['reference_sysex']).resolve()),str(events.resolve()),
                 '48000','288000','256',str(target.resolve())],stdout=log,stderr=log,check=True)
+        diagnostics=check_reference_log(args.output/f"{patch['id']}.log")
         rate,audio=read_wav(target)
         if rate!=48000 or len(audio)!=288000:raise ValueError('Reference length/rate mismatch')
         summary=stats(audio)
         if summary['silent']:raise ValueError('Silent reference')
-        report['patches'].append({**patch,'wav':target.name,'stats':summary,
+        report['patches'].append({**patch,'wav':target.name,'stats':summary,'reference_log':diagnostics,
                                   'wav_sha256':hashlib.sha256(target.read_bytes()).hexdigest()})
         (args.output/'reference-manifest.json').write_text(json.dumps(report,indent=2)+'\n')
         print(f"Rendered {patch['id']} {patch['name']}",flush=True)

@@ -14,9 +14,39 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'comparison'))
 import calibrate_reference
 import render_native_bank
 import verify_bank_parity
+import render_bank
+from reference_diagnostics import check_reference_log
 
 
 class ReferencePipelineTests(unittest.TestCase):
+    def test_reference_log_rejects_faults_even_on_successful_process(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);log=root/'reference.log'
+            log.write_bytes(b'initialization notice\nRENDERED peak=0.5\n')
+            self.assertEqual(check_reference_log(log),{'sha256':render_native_bank.sha256(log),'emulator_faults':0})
+            log.write_bytes(b'get@182: DSP 56300 ERROR: Memory Read: 8f02fd\nRENDERED peak=0.5\n')
+            with self.assertRaisesRegex(ValueError,'Reference emulator reported 1 faults'):
+                check_reference_log(log)
+            renderer=root/'renderer';renderer.write_text('fixture')
+            firmware=root/'firmware';firmware.write_text('fixture')
+            def faulty_success(command,**kwargs):
+                kwargs['stdout'].write('get@182: DSP 56300 ERROR: Memory Read: 8f02fd\n')
+                return SimpleNamespace(returncode=0)
+            with patch.object(calibrate_reference.subprocess,'run',side_effect=faulty_success),patch.object(calibrate_reference,'read_wav') as read_audio:
+                with self.assertRaisesRegex(ValueError,'Reference emulator reported'):
+                    calibrate_reference.calibrate(renderer,firmware,root/'calibration')
+                read_audio.assert_not_called()
+                self.assertFalse((root/'calibration/calibration.json').exists())
+            bank=root/'bank';bank.mkdir()
+            (bank/'bank-manifest.json').write_text(json.dumps({'archive_sha256':'fixture','patches':[
+                {'id':'bank01-patch000','name':'Fixture','bank':1,'reference_sysex':'fixture.syx','unsupported_engine_features':[]}]}))
+            args=SimpleNamespace(bank=bank,firmware=firmware,renderer=renderer,output=root/'reference',count=1)
+            with patch.object(render_bank.argparse.ArgumentParser,'parse_args',return_value=args),patch.object(render_bank,'calibrate',return_value={'passed':True}),patch.object(render_bank.subprocess,'run',side_effect=faulty_success),patch.object(render_bank,'read_wav') as read_audio:
+                with self.assertRaisesRegex(ValueError,'Reference emulator reported'):
+                    render_bank.main()
+                read_audio.assert_not_called()
+                self.assertFalse((args.output/'reference-manifest.json').exists())
+
     def test_rate_probe_detects_clock_mismatch(self):
         for rate in (44100,48000):
             sine=np.sin(2*np.pi*440*np.arange(rate)/rate)
@@ -71,6 +101,19 @@ class ReferencePipelineTests(unittest.TestCase):
                 self.assertIn('--ti2-oscillators',result['patches'][0]['command'])
                 self.assertEqual(result['resource_sha256']['ti2_waves'],render_native_bank.sha256(args.ti2_wave_library))
                 self.assertEqual(result['resource_sha256']['oscillator'],render_native_bank.sha256(args.oscillator_library))
+                calibration_log=reference/'calibration/sine-44100.log';calibration_log.parent.mkdir()
+                calibration_log.write_text('clean calibration\n')
+                manifest['calibration']['checks']=[{'rate':44100,'reference_log':check_reference_log(calibration_log)}]
+                render_log=reference/'bank01-patch000.log';render_log.write_text('RENDERED peak=0.5\n')
+                identity['reference_log']=check_reference_log(render_log)
+                path.write_text(json.dumps(manifest));render_native_bank.render(args)
+                render_log.write_text('get@182: DSP 56300 ERROR: Memory Read: 8f02fd\n')
+                with self.assertRaisesRegex(ValueError,'Reference emulator reported'):render_native_bank.render(args)
+                render_log.write_text('changed but not a fault\n')
+                with self.assertRaisesRegex(ValueError,'log hash/status differs'):render_native_bank.render(args)
+                render_log.write_text('RENDERED peak=0.5\n');calibration_log.write_text('changed calibration\n')
+                with self.assertRaisesRegex(ValueError,'log hash/status differs'):render_native_bank.render(args)
+                calibration_log.write_text('clean calibration\n')
                 source.write_bytes(source.read_bytes()+b'broken')
                 with self.assertRaisesRegex(ValueError,'Source patch hash'):render_native_bank.render(args)
             manifest['calibration']['passed']=False;path.write_text(json.dumps(manifest))

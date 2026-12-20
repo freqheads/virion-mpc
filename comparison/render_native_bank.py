@@ -13,6 +13,7 @@ import subprocess
 
 from compare import compare, read_wav
 from bank import decode_single
+from reference_diagnostics import check_recorded_reference_log
 
 
 def sha256(path):
@@ -29,6 +30,11 @@ def render(args):
         raise ValueError('Reference lacks matching pitch calibration; regenerate it with render_bank.py')
     catalog = {p['id']: p for p in bank['patches']}
     fixtures = args.reference.parent
+    for check in calibration.get('checks',[]):
+        if 'reference_log' in check:
+            rate=check.get('rate')
+            if rate not in (44100,48000):raise ValueError('Invalid calibrated reference log rate')
+            check_recorded_reference_log(fixtures/'calibration'/f'sine-{rate}.log',check['reference_log'])
     events = fixtures / 'edm-probe.tsv'
     expected_events = reference.get('events_sha256')
     if not expected_events or sha256(events) != expected_events:
@@ -56,6 +62,8 @@ def render(args):
         identity = patch['id']
         if not re.fullmatch(r'bank\d+-patch\d+', identity):
             raise ValueError('Invalid reference patch identity')
+        if 'reference_log' in patch:
+            check_recorded_reference_log(fixtures/f'{identity}.log',patch['reference_log'])
         source = args.bank / catalog[identity]['reference_sysex']
         if sha256(source) != patch['edit_buffer_sha256']:
             raise ValueError(f'Source patch hash differs: {identity}')
