@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 
 import numpy as np
+from reference_diagnostics import check_reference_log
 from compare import read_wav
 
 
@@ -67,6 +68,7 @@ def calibrate(renderer, firmware, output):
             subprocess.run([str(renderer.resolve()), 'render', str(firmware.resolve()), str(patch.resolve()),
                             str(events.resolve()), str(rate), str(rate*3), '256', str(wav.resolve())],
                            check=True, stdout=log, stderr=log)
+        diagnostics = check_reference_log(output / f'sine-{rate}.log')
         actual_rate, audio = read_wav(wav)
         if actual_rate != rate or len(audio) != rate*3:
             raise ValueError('Reference calibration rate/length differs')
@@ -76,7 +78,8 @@ def calibrate(renderer, firmware, output):
         # 44.1/48 kHz firmware notification produces roughly 147 cents error.
         passed = abs(cents) < 1
         report['checks'].append({'rate': rate, 'expected_hz': 440, 'measured_hz': measured,
-                                 'error_cents': cents, 'tolerance_cents': 1, 'passed': passed})
+                                 'error_cents': cents, 'tolerance_cents': 1, 'passed': passed,
+                                 'reference_log': diagnostics})
         report['passed'] &= passed
     (output / 'calibration.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
     if not report['passed']:
@@ -95,6 +98,7 @@ def calibrate_volume(renderer, firmware, output):
         subprocess.run([str(renderer.resolve()),'render',str(firmware.resolve()),
             str((output/'tuning/sine.syx').resolve()),str(events.resolve()),
             '48000','1608000','256',str(wav.resolve())],check=True,stdout=log,stderr=log)
+    diagnostics=check_reference_log(output/'volume-sweep.log')
     rate,audio=read_wav(wav)
     if rate!=48000 or len(audio)!=1608000:raise ValueError('Volume sweep format differs')
     hz=next(c['measured_hz'] for c in tuning['checks'] if c['rate']==rate)
@@ -107,7 +111,7 @@ def calibrate_volume(renderer, firmware, output):
         gains.append(float(np.hypot(*coefficients[:2])))
     if gains[0]>1e-7 or any(a>b for a,b in zip(gains,gains[1:])):
         raise ValueError('Nonmonotonic or nonzero-muted reference volume curve')
-    report={'format':1,'calibration':tuning,'rate':rate,'parameter_offset':91,
+    report={'format':1,'calibration':tuning,'rate':rate,'parameter_offset':91,'reference_log':diagnostics,
         'method':'single-sine peak from least-squares sine/cosine/DC fit; 150 ms settle, 100 ms measurement per setting',
         'scope':'end-to-end sine output amplitude at open neutral filters, velocity sensitivity disabled; not a recovered DSP formula',
         'audio_sha256':hashlib.sha256(wav.read_bytes()).hexdigest(),'gain':gains}
