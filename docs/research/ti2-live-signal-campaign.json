@@ -1,0 +1,1043 @@
+{
+  "campaign": "live-signal-301-400",
+  "baseline": "511d3c5",
+  "actual_distinct_workers": 100,
+  "coordinator_counted": false,
+  "method": "New bounded live time-domain control/source handoff interventions, paired original/native observations where available; private raw artifacts retained. Each result specifies limits and incomplete original associations.",
+  "limitations": [
+    "No complete TI2/EDM parity claim. No CPU or quality advantage inferred. No fitted gains, delays, pitch or warm random seed constants. Root owns production integration and frozen full-bank comparison.",
+    "Original state reads may be asynchronous host-block snapshots; exact source-vector timing must be independently established. Native-only or blocked hypotheses do not prove original live behavior.",
+    "This summary contains no firmware table/state/audio payloads."
+  ],
+  "errata": [
+    {
+      "experiment": 320,
+      "erratum": "Initial run helper decoded original PCM24 as int16. Final worker report had already recomputed correct signed24 metrics. Coordinator independently verified final counts/frame positions, fixed stale helper and added explicit result erratum; byteidentity null/native float32 metrics unchanged.",
+      "result_sha256": "4cca32305bf2264b421777849f49c351c823d849345f0afa63be96e52e849c9c"
+    },
+    {
+      "experiment": 347,
+      "erratum": "Coordinator initially supplied incorrect presumed-silent preset IDs. Worker rejected that premise and completed the experiment using the two actual silent presets verified against the frozen baseline. The private result preserves the correction.",
+      "result_sha256": "b57cda4d014a1e5bbb573fdf23deb9bdaccf3534deaeb75e534179e0bcf39524"
+    },
+    {
+      "experiment": 355,
+      "erratum": "Coordinator quickstart initially gave the wrong extended SysEx wire offset. Worker retained the original fixture/result as rejected, corrected the embedded-checksum offset, verified decoded mode fields and reran this same experiment under the same actual agent identity. No extra worker counted.",
+      "result_sha256": "91138ad6e8d9715110a3e6540d1fa15fcf3bc46e5076b2896f70bfcb237dcefa"
+    },
+    {
+      "experiment": 358,
+      "erratum": "Coordinator quickstart initially gave the wrong extended SysEx wire offset. Worker retained the original fixture/result as rejected, corrected the embedded-checksum offset, verified decoded mode fields and reran this same experiment under the same actual agent identity. No extra worker counted.",
+      "result_sha256": "75befafbdce294205723cbae3268f8e1380a4ba801a28e2187ee6c9dcc8c7c9f"
+    },
+    {
+      "experiment": 360,
+      "erratum": "Worker detected the coordinator extended SysEx offset error during its initial run and corrected/verified fixtures before its first final receipt. Initial wrong-offset evidence does not support an advanced-only Slave restriction.",
+      "result_sha256": "3751c39490650c0ffecd1d7221b120910f39f745fbe001999562b04e801ab986"
+    }
+  ],
+  "experiments": [
+    {
+      "experiment": 301,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp301",
+      "task": "Live one-source pitch event reaches prepared pitch before source dispatch",
+      "outcome": "mixed",
+      "result_sha256": "e8feedd37b887dbb61c4210133e4dda37574a9a474ac9ae914b05f45ded59f3b",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 302,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp302",
+      "task": "Held oscillator mode transition event state ownership and history timing",
+      "outcome": "inconclusive",
+      "result_sha256": "4e7a05c377990c688cc8933b0406093488dc26122490dd10fb52902b1e53b4da",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 303,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp303",
+      "task": "Held TYPE event receipt versus note-allocation latching distinguished by retrigger",
+      "outcome": "mixed",
+      "result_sha256": "6a6a387b16dec1763df224812d8c62d3aaee351a99373ca955c0560099ca71c2",
+      "limits": [
+        "Pre-note type receipt does not establish complete active-voice graph lifecycle."
+      ]
+    },
+    {
+      "experiment": 304,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp304",
+      "task": "Pitch-bend held step reaches both prepared sources without falling to generic pitch",
+      "outcome": "mixed",
+      "result_sha256": "ee8273079ad55223001962de0c3b5bfe6a83d6e98e5c88dd490d8c29b966d4f5",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 305,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp305",
+      "task": "Mod-wheel routed OSC1 transpose event survives prepared pitch overwrite",
+      "outcome": "mixed",
+      "result_sha256": "15e363372b72483b5ff358ef298e39bda2f5450a62bfdff9ebb46602f2f35158",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 306,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp306",
+      "task": "Pressure routed OSC2 transpose event preserves source independence",
+      "outcome": "supported_missing_route",
+      "result_sha256": "a54a2b783256be5bae856ecfa06657d4730db9751d13f01b2c1b4f294cc78f15",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 307,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp307",
+      "task": "Unequal LFO pitch depths produce source-specific prepared pitch during held control cycle",
+      "outcome": "supported_route_omission",
+      "result_sha256": "eea5099f9bd99dfd9f692ef1791a868ff72c489f5c34a9cea1919050567f6f27",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 308,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp308",
+      "task": "Keyfollow event changes source pitch independently of filter keytracking",
+      "outcome": "supported_native_source_independence_original_causal",
+      "result_sha256": "cf990e46a5965d4a98b673019105f5ce291fb1d39b3c1640c42d9af0323b55f4",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 309,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp309",
+      "task": "Note-off tail preserves versus freezes oscillator phase and prepared pitch",
+      "outcome": "mixed",
+      "result_sha256": "0f78a66a21390940830f3bbcf1d2b005a2bc8ad34d9667c8f8fa4b42d45da3ed",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 310,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp310",
+      "task": "Sustain pedal changes source-state lifetime while note-off tail continues",
+      "outcome": "bounded_lifecycle_evidence",
+      "result_sha256": "fff7ad5d2c14dceebc9204c6572dd121ca36fce526c08a44a04692b17ec6b333",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 311,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp311",
+      "task": "Same-note retrigger phase ownership compared with fresh note-on",
+      "outcome": "bounded_observation",
+      "result_sha256": "d9e4ccc29f324dd4c512f1a9b9bd60203cb6171cf8c07b7929e53e0b78f26583",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 312,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp312",
+      "task": "Legato note transition reuses versus resets prepared source state",
+      "outcome": "bounded_runtime_difference",
+      "result_sha256": "058db8af39e8225a1987264792cb793b1ff077b859e44351430b8215a6dbc25e",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 313,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp313",
+      "task": "Source1 octave event and inverse return retain oscillator history",
+      "outcome": "bounded_observation",
+      "result_sha256": "854d66adb44120864a08fdc31f9a5591a7c31ae47e8c057a5f5021b9f1e4f3c7",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 314,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp314",
+      "task": "Source2 octave event leaves source1 prepared state invariant",
+      "outcome": "bounded_noninterference_confirmed",
+      "result_sha256": "7a3294af793170cd07671d1a9899867d1ac872d74d7b35cd2e03f53cbebf7569",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 315,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp315",
+      "task": "Global transpose held event before versus after coarse-source change is compositional",
+      "outcome": "same_frame_order_and_sequential_final_output_invariant_in_fixture",
+      "result_sha256": "c240e7a72399a001ff9b99bf4ad70c4def840b53790af9ceb8aa447b8f7d868d",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 316,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp316",
+      "task": "Per-source keyfollow zero held event decouples subsequent note pitch",
+      "outcome": "native_decoupling_supported_original_causal_only",
+      "result_sha256": "8c4a1cdcb6b92b7ef6d9543dcb515ce1e05ed812e6cda6c1f3143a6ea89d62a5",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 317,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp317",
+      "task": "Source coarse event exactly on64-sample phase-vector boundary",
+      "outcome": "bounded_timing_observation_original_latch_unresolved",
+      "result_sha256": "c235f121dc5c2a6e007eeb0186c4b4792546428ab61460420d6064e231825191",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 318,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp318",
+      "task": "Two coarse events inside one64-sample source vector consume versus overwrite intermediate target before phase latch",
+      "outcome": "reproduced_original_native_intermediate_event_divergence",
+      "result_sha256": "db5ca0ee8a90b6930f95b99a1d3969606b4f3692183b41f534e807e6ff04734e",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 319,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp319",
+      "task": "Host render partition changes prepared pitch control-step timing",
+      "outcome": "bounded native partition invariance; original heldout partition sensitivity observed",
+      "result_sha256": "4ee39c31be676e3652519cf9733ad098fdd9e9168a6cd29269e985aa509f7780",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 320,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp320",
+      "task": "No-op native patch event restarts control tick without original matching reset",
+      "outcome": "confirmed_native_noop_event_noninvariance",
+      "result_sha256": "4cca32305bf2264b421777849f49c351c823d849345f0afa63be96e52e849c9c",
+      "limits": [
+        "The specific raw25 no-op result does not imply universal original setter no-op invariance."
+      ]
+    },
+    {
+      "experiment": 321,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp321",
+      "task": "Spectral-to-Saw held shape event resets coupled classic state versus continuing phase",
+      "outcome": "live_causal_supported_continuity_reset_unresolved",
+      "result_sha256": "4047481e0e83d246a623054465a4acec2a3605f53fd7d8bfca6f342cba8399e3",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 322,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp322",
+      "task": "Original host-buffer parameter ingress coalesces or preserves two short same-vector coarse events",
+      "outcome": "host_buffer_only_coalescing_hypothesis_not_supported; deeper_event_receipt_or_latch_unresolved",
+      "result_sha256": "3f3911bf29744a5b2abeab3c71512f6c18771f69111f4507b7c5df5d96fcb9fe",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 323,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp323",
+      "task": "Pulse-width held step inside phase vector is latched or immediate",
+      "outcome": "live_generic_immediate_phase_continuity_supported_original_latch_unresolved",
+      "result_sha256": "e85ea0a89e4f0bca0aeaf798281ec0c873413a4ce92d001325cc5dfadedd865c",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 324,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp324",
+      "task": "PWM control reversal within one phase vector retains previous target history",
+      "outcome": "no_persistent_history_observed_for_within_vector_width_pulse; original_ingress_vs_kernel_latch_unresolved",
+      "result_sha256": "c5e9e996fe9ed9ef3a3bd7d5f5b0cd9048920bd93806adc241558593a4b09038",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 325,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp325",
+      "task": "FM amount held sign/zero transition maintains carrier state through off interval",
+      "outcome": "partially_supported",
+      "result_sha256": "656326d161e14f6b7b4f6aab0406b770f0ed81a24b8c89b612c44d4ee30f9307",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 326,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp326",
+      "task": "FM mode frequency-to-phase event on same note has distinct previous-amount lifetime",
+      "outcome": "supported_control_effect_with_lifetime_limit",
+      "result_sha256": "9346b55b41d92259a7d574a6912a8ae9e7a3ea3df60b9b73c9298b13b36d6fec",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 327,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp327",
+      "task": "Grain width held event transfers source coordinate without resetting carrier",
+      "outcome": "reproduced_live_shape_event_history_divergence",
+      "result_sha256": "f88af002cf89b04a10f53b2dd130cbb7e4285500ed5e53dd3c3379838f144acf",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 328,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp328",
+      "task": "Grain center control held reversal preserves grain window ownership",
+      "outcome": "live_control_ownership_supported_timing_unresolved",
+      "result_sha256": "1faca3103ff714456fd4fdda547e351356bab8521c4026cbdd1cab3aebb52096",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 329,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp329",
+      "task": "Grain density held transition changes restart timing separately from carrier phase",
+      "outcome": "live_grain_internal_state_change_supported_original_state_unresolved",
+      "result_sha256": "2f4262f15839ccfed4abe937bf5ccf1f26b28b0911bfd2952a0dd6106093e79a",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 330,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp330",
+      "task": "Grain detune zero-to-nonzero held event preserves initialized drift phase versus reseeding",
+      "outcome": "native_state_confirmed_original_audio_consistent_but_hidden_state_unproved",
+      "result_sha256": "7fd42253ec3e9831b63385d128f68bd163fd73b5c70fbe90719add6aae5552c8",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 331,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp331",
+      "task": "Wavetable index held ramp affects sample phase independently of wave identity cache",
+      "outcome": "supported_with_timing_mismatch",
+      "result_sha256": "c4989764b87f12392a32ed1b60f1db22e9b1b3c4ee8ab81c1f0128496ab4819a",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 332,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp332",
+      "task": "WavePWM detune zero-to-nonzero held event consumes or preserves per-source drift initialization",
+      "outcome": "native_lifetime_confirmed_original_audio_causal_hidden_state_unproved",
+      "result_sha256": "25e2eea23ee28e98859d13545f37a593d84a676f30e4a99838db66a0f3578e9d",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 333,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp333",
+      "task": "WavePWM width event changes shift coefficient while preserving initialized detune drift state",
+      "outcome": "supported_native_internal_independence_with_original_audible_receipt",
+      "result_sha256": "0a35eeb38cd8c928e54e9e72cb93d12dedb0f35d95610c1378d96ca36f887af2",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 334,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp334",
+      "task": "Wavetable sharpness held event selects new sample band without resetting prepared carrier",
+      "outcome": "supported_control_change_not_band_change",
+      "result_sha256": "87dc8187955d673fb50d88afc01b28a59e9737c37aae80571c62761f53ccc20f",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 335,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp335",
+      "task": "Grain wave identity event during active vector changes lookup while retaining carrier and window-scale state",
+      "outcome": "partial_live_evidence_original_internal_retention_unresolved",
+      "result_sha256": "bdc99bfbc42325e4776b77f93c52cd2833ce534a96b9a9cf0eec73ddf66f7ab3",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 336,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp336",
+      "task": "Live source coarse event changes grain sample frequency differently in grain4 versus formant6 while preserving prepared handoff",
+      "outcome": "native_compensation_handoff_supported_original_audio_response_only",
+      "result_sha256": "e9ff3df55dc760dd1c0dee465dac66e14dc975968694bb34083f26e748d39244",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 337,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp337",
+      "task": "Oscillator mix mute event acts before versus after FM driver and preserves or changes grain carrier input",
+      "outcome": "supported_bounded_causal_placement",
+      "result_sha256": "ca89e328878c4bee55f90928440b62d6189b7011d3d569a0bfba24faa319b8d5",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 338,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp338",
+      "task": "Source mix event exposes stale inactive-source advancement on later unmute",
+      "outcome": "native-stale-advancement-hypothesis-rejected; original-phase-inconclusive",
+      "result_sha256": "5d0d07c0d30bd3924bc580bf660b9bc864e9d17f9e4bcea5689e946bd89a9b21",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 339,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp339",
+      "task": "Filter bypass-like open cutoff event cannot alter upstream oscillator sample words",
+      "outcome": "confirmed_native_cross_control_upstream_contamination",
+      "result_sha256": "00ac9fdc6ecd3876295c829048e1ad4a86c97cb2864bfd8d0e5b41ef4cbce8d7",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 340,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp340",
+      "task": "Filter routing event resets filters and inadvertently restarts oscillator control schedule",
+      "outcome": "confirmed_native_upstream_schedule_contamination_with_filter_specific_reset",
+      "result_sha256": "ba9221330c29d19fd7cf6627a03d1bda8f9df2fe787e1973425f87c5f582244b",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 341,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp341",
+      "task": "Filter cutoff held event while pitchbend active retains source prepared pitch",
+      "outcome": "confirmed_native_cutoff_tick_contamination_during_external_bend_smoothing",
+      "result_sha256": "c7f5be9a3ff40d8cdeaad7d3f2ae3fcb04cf984eb79fee7e592090b9b63a6ccc",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 342,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp342",
+      "task": "Read-only natural JIT source-vector boundary observation preserves golden PCM and identifies source-to-filter handoff",
+      "outcome": "blocked_boundary_observable",
+      "result_sha256": "34abc42c5dd295c101b57db5cbaae5d4c539f4e0a12e1ed4b1ce6d2e93adc156",
+      "limits": [
+        "Compilation callbacks did not establish runtime source-boundary observation.",
+        "The requested original association or runtime mechanism remains blocked or incomplete; no workaround is promoted."
+      ]
+    },
+    {
+      "experiment": 343,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp343",
+      "task": "Noise-level held event changes filter ingress but not source-phase observations",
+      "outcome": "supported_native_boundary_with_original_audible_receipt_rng_unobserved",
+      "result_sha256": "589baf60916c172590193457a5e7e73838a0bd87ca2d5abae0db4c5acb1e18e5",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 344,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp344",
+      "task": "Sub-level held event preserves parent source pitch and half-rate phase relation",
+      "outcome": "bounded_native_state_preservation_and_original_positive_control",
+      "result_sha256": "f3f7f6664a068bc004bc4ae00d092c563679cbf68485f08b25dbfe945d072d67",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 345,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp345",
+      "task": "Ring-level held event preserves source phases while changing downstream boundary",
+      "outcome": "bounded_native_causal_proof_original_receipt_with_failed_original_null",
+      "result_sha256": "6fd18d5b71b41ed40a6315bb2b822a739d8c137761eddf0c060d3e157b0aab87",
+      "limits": [
+        "Original redundant-event null failed; original upstream independence is not claimed."
+      ]
+    },
+    {
+      "experiment": 346,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp346",
+      "task": "Oscillator-volume raw36 held zero event leaves noise ingress alive",
+      "outcome": "dynamic_lifetime_confirmed_no_new_fix",
+      "result_sha256": "71127c04dc02d36e28e3ea545f5591007f78573dd15813d61b6919a190be01d5",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 347,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp347",
+      "task": "Raw36-zero high-Q preset source/filter boundary responds to public noise-control excitation versus native zero-input startup",
+      "outcome": "executed_live_pair",
+      "result_sha256": "b57cda4d014a1e5bbb573fdf23deb9bdaccf3534deaeb75e534179e0bcf39524",
+      "limits": [
+        "Initial preset premise was corrected; original zero-input state remains unproved."
+      ]
+    },
+    {
+      "experiment": 348,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp348",
+      "task": "JIT creation metadata supports a private host-side runtime source-block observer without changing active-note golden PCM",
+      "outcome": "blocked_runtime_wrapper_unproved",
+      "result_sha256": "3aee9c44c0677f4de6ff71d59d10332236fbf299a4ec9673bd8941ba0fbb22b3",
+      "limits": [
+        "Host-function metadata does not establish wrapper ABI, register flushing or runtime observer safety.",
+        "The requested original association or runtime mechanism remains blocked or incomplete; no workaround is promoted."
+      ]
+    },
+    {
+      "experiment": 349,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp349",
+      "task": "Unison spread held event preserves source pitch state while routing coefficients change",
+      "outcome": "supported_native_source_invariance_original_audible_change",
+      "result_sha256": "a8778665bc8db11f6cb0f1120b4568ef0386700f978b456fffed30007baacf57",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 350,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp350",
+      "task": "Unison detune held event updates prepared sources without resetting allocation state",
+      "outcome": "supported_native_live_pitch_handoff_original_audible_response",
+      "result_sha256": "6ffdca04d9fdd00b0a0c89f25232864dcbb85689962b8676608aa2f281975c2c",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 351,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp351",
+      "task": "Same-frame note-on versus source-coarse event order determines first allocated pitch and source phase",
+      "outcome": "bounded_null_order_dependence",
+      "result_sha256": "ad3b3f1a42c77c81adc665491daadae697754a3c9faee9975708977608ce0803",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 352,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp352",
+      "task": "Silent bank02-patch124 early-versus-late public noise pulse separates source/filter excitation from closed amplitude VCA timing",
+      "outcome": "executed_native_live",
+      "result_sha256": "dd4d7fb56050c9613e79658145ee82a1190c9c1f041d4f3060085e665995e90d",
+      "limits": [
+        "Native stage observations do not prove the original excitation source."
+      ]
+    },
+    {
+      "experiment": 353,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp353",
+      "task": "Overlapping note with same source controls owns independent wave/grain cursor",
+      "outcome": "native_independence_confirmed_original_ownership_inconclusive",
+      "result_sha256": "7f69d83301abf6d972b93e455b2cc4225bc1d30fcb255d6f0660d0786ea0c6cc",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 354,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp354",
+      "task": "Voice-steal transition retains versus resets grain carrier/history",
+      "outcome": "native_reset_confirmed_original_allocation_inconclusive",
+      "result_sha256": "a688991f0fb4bd3f516268f37e8b76a23c395cbdc0c7d54a8c4465bdbb59ff4f",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 355,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp355",
+      "task": "Panic/reset then note-on phase and readiness ownership versus fresh engine",
+      "outcome": "native_lifetime_difference_confirmed_original_panic_unsupported",
+      "result_sha256": "91138ad6e8d9715110a3e6540d1fa15fcf3bc46e5076b2896f70bfcb237dcefa",
+      "limits": [
+        "Original panic transport/reset policy was not established."
+      ]
+    },
+    {
+      "experiment": 356,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp356",
+      "task": "Live original zero-section sub-coefficient state confirms or rejects one-LSB residual in active silent-preset voices",
+      "outcome": "executed_live_receipt",
+      "result_sha256": "6a13787082a8e6d09eb53f4854ee6a022edf2e4d61ba41dc1a31a7ab17dfc178",
+      "limits": [
+        "Stored coefficient receipt alone does not prove scheduled consumer, scale or excitation causation."
+      ]
+    },
+    {
+      "experiment": 357,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp357",
+      "task": "Pitch event during release updates active source versus deferred note startup",
+      "outcome": "supported_bounded",
+      "result_sha256": "51781857f7fcb1b449bf473f8d5a4c7cd25e9a94c6bed3a20c6f42bf3e1930e1",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 358,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp358",
+      "task": "OSC3 level mute/unmute controls advancement versus retained grain carrier history",
+      "outcome": "corrected-mode4-native-freeze-confirmed-original-source3-ablation-null",
+      "result_sha256": "75befafbdce294205723cbae3268f8e1380a4ba801a28e2187ee6c9dcc8c7c9f",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 359,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp359",
+      "task": "Mod-wheel zero-depth null leaves prepared sources and source/filter boundary unchanged",
+      "outcome": "measured_null",
+      "result_sha256": "81a97ae4c22292e38277ea09a585914a4e2bec9397ff61aac516e1b435e256be",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 360,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp360",
+      "task": "OSC3 advanced Slave original silence is separated from missing level ingress using fixed-Saw and classic-Slave controls",
+      "outcome": "positive-fixedSaw-level-ingress-Slave-level-independent",
+      "result_sha256": "3751c39490650c0ffecd1d7221b120910f39f745fbe001999562b04e801ab986",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 361,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp361",
+      "task": "Negative pitch modulation clamp occurs before or after coarse raw coordinate handoff",
+      "outcome": "mixed",
+      "result_sha256": "e13b5395060b2af8a58e55555750c53d76d583e517e9f1dd0722764c1a38e750",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 362,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp362",
+      "task": "Live ambiguous voice sub-word sign cadence responds to source coarse octave and SUB waveform controls while section gain is zero",
+      "outcome": "inconclusive_sign_transient_not_periodic_cadence",
+      "result_sha256": "31bd7ef99f0f2f12226963ec6a91cdb6382372890a5d6a58db6a0628833e558b",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 363,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp363",
+      "task": "Source coarse plus keyfollow held events commute in prepared coordinate domain",
+      "outcome": "supported_same_frame_commutation_with_ordered_spaced_history",
+      "result_sha256": "b9b6e8d04b28e7312234b7207c7305d8825ca2d0afebeff1d91868ea37b21e7e",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 364,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp364",
+      "task": "Coarse pitch event during silent cold-source startup reaches prepared frame before first nonzero source output",
+      "outcome": "confirmed_native_pre_audio_handoff_with_original_preset_equivalence_and_native_mismatch",
+      "result_sha256": "ba89d5d6aa05f8265c75762b3e2fc4a99fa3fbe0ac636f3f159fb5069a630c4f",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 365,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp365",
+      "task": "Raw fine nonzero-to-zero held event enters prepared source2 path with preserved phase",
+      "outcome": "supported_native_delayed_handoff_original_audio_response_only",
+      "result_sha256": "94077b72d2e99a26dfbb33026731bde7e0cb8b68b4c9560dfa35e0325ff8d1bf",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 366,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp366",
+      "task": "Raw fine zero-to-nonzero event exits prepared source2 path continuously or discontinuously",
+      "outcome": "supported_native_immediate_pitch_branch_exit_phase_preserved_original_response_only",
+      "result_sha256": "ddf2515894382454770e0876706296bf37b6f32cc263696003734a5f60b3a685",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 367,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp367",
+      "task": "Native detune-zero crossing switches prepared source2 ownership during active grain",
+      "outcome": "supported_native_user_field_delayed_guarded_handoff",
+      "result_sha256": "2a619fff06a9d5c3fe44e2a47a3d7310f07c7f155120dafbb7bdf2d9004c1e60",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 368,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp368",
+      "task": "Live native oscillator1 semitone UI event with retained raw metadata reaches sourceOffset before prepared pitch overwrites generic frequency",
+      "outcome": "supported_bounded",
+      "result_sha256": "1eef370d18254200b2a0ecd331f6ed75af31d59f18a1470563ff6604c41ea635",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 369,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp369",
+      "task": "Coupled classic guarded source rejects unsupported pitch route rather than dropping it",
+      "outcome": "supported_actual_native_rejection_original_route_causal_only",
+      "result_sha256": "7b40436ef2886a6a07e93fa812502204c06ead1b6a0cc69ac02051710a96ff00",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 370,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp370",
+      "task": "Simultaneous opposite source1/source2 transpose preserves common pitch input",
+      "outcome": "supports-zero-common-independent-opposite-source-handoff",
+      "result_sha256": "b3c654863ebc6c92d6df7ac8c46ed082f11eafe9daf82b41a0d9062b2f6e3caf",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 371,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp371",
+      "task": "Matrix destination cutoff event leaves oscillator prepared state invariant",
+      "outcome": "supported_bounded",
+      "result_sha256": "4ea4021252f342188f62d832c574ff9f9da9e2b5c0d17beb0624069926886a26",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 372,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp372",
+      "task": "Matrix source wheel-to-pitch event changes prepared state only at actual control update",
+      "outcome": "executed_native_scheduling_original_causal_comparison",
+      "result_sha256": "887e1a72f2cf88fc2f9aa76632045e87543839e6223c2620cac6d4595a24129e",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 373,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp373",
+      "task": "Matrix source velocity pitch route is sampled per note versus per control block",
+      "outcome": "supported_per_voice_scope",
+      "result_sha256": "3f146bfc585694bd2bc2cfca521dca4a08b9ff791607573188309d10182cbe91",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 374,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp374",
+      "task": "Matrix source keytrack pitch route follows note identity independent of generic voice frequency",
+      "outcome": "native_hypothesis_supported_original_causality_only",
+      "result_sha256": "ecd6f085ad689cba7d2bb16dcd1cee8d784aeab9a088edd2b7151026e977c65b",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 375,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp375",
+      "task": "Matrix route amount held change updates active source offset before phase preparation",
+      "outcome": "supported_native_refresh_with_null_lifecycle_regression",
+      "result_sha256": "10a0e4ac0df4eadc3567cacadcbaa51364511e319650943bcb9b11bbdb945713",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 376,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp376",
+      "task": "Matrix route disable/re-enable retains oscillator phase while removing prepared offset",
+      "outcome": "supported_native_handoff_original_pcm_only",
+      "result_sha256": "45318155f415e7cd01af6b1ad92bfa706489230de9af6777c183ceec9201d379",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 377,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp377",
+      "task": "Multiple pitch matrix routes sum before source-specific prepared pitch",
+      "outcome": "supported_common_pitch_route_cancellation_before_prepare",
+      "result_sha256": "afd26cb9e819fc9d4010453422d2853a50441daea84b09ce4636deef1d57a73c",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 378,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp378",
+      "task": "Common pitch route and per-source pitch route retain source independence",
+      "outcome": "supported_missing_conjunction_route",
+      "result_sha256": "21cc4e048f0a9fcc7c9aeba97033935eced66f90b19d23e929f468d38ac30c82",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 379,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp379",
+      "task": "Pitch route destination change to filter cutoff transfers offset without stale source pitch",
+      "outcome": "supported_native_pitch_handoff_original_pcm_only",
+      "result_sha256": "6a93bcdbfa9a3b31cae6a4fa0f59e406cba353164304bed97a1ea1e2892d2864",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 380,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp380",
+      "task": "One controller simultaneously routed to pitch and cutoff reaches prepared pitch/filter coefficients before distinct source-vector latch",
+      "outcome": "executed_live_native_control_handoff_original_audio_only",
+      "result_sha256": "36c2ab4349ec3522d18ae7780b40dfedbec2a9fe699241806ce3d25ab11f7756",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 381,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp381",
+      "task": "Tempo change held event alters synchronized modulation scheduling without source reset",
+      "outcome": "native_only_association_confirmed",
+      "result_sha256": "47794ef55223e7430d5cf597603ced3cea92215727a27baac0842683ee3c5c72",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 382,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp382",
+      "task": "Control smoothing timebase under matched host block sizes on live source-to-filter handoff",
+      "outcome": "executed_partition_invariance_test",
+      "result_sha256": "d483d9e03515f544a2c9b55b02fd7a40e2cd3a30770836e33cc92187a3ea8b17",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 383,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp383",
+      "task": "Rate48000 off-grid event partition null for grain carrier versus filter control tick",
+      "outcome": "bounded_partition_invariance_confirmed",
+      "result_sha256": "e8826613d96fbd5b230fe936c6592d96e737c5686c5ec753b46589a01cbee312",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 384,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp384",
+      "task": "Late note-off and same-frame parameter event ordering preserves last source vector",
+      "outcome": "same_frame_release_order_null_with_active_native_prepared_calls",
+      "result_sha256": "160cdf329d80f2783517ca85a620443c3f2637823d6c57f18de83bc3a63ea1aa",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 385,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp385",
+      "task": "Same-frame source TYPE and fine-detune events atomically select prepared versus fallback dispatch independent of order",
+      "outcome": "native_commutation_supported_original_held_type_not_audibly_received",
+      "result_sha256": "d9039a081d49e308133a286eaf3319a5253e18dff655ede3235416664f5db428",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 386,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp386",
+      "task": "Zero-length render between control events changes no live source state",
+      "outcome": "native zero-frame invariance demonstrated in bounded PWM and grain tests",
+      "result_sha256": "5bdd617a2568185c63287b254eb5779933407656c8fd6fc775223a594c046a80",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 387,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp387",
+      "task": "One-sample render split around source-type event retains same controls as larger partition",
+      "outcome": "bounded_native_partition_invariance_pass_original_hot_type_response_inconclusive",
+      "result_sha256": "cb72d74735f88943d05f3c098f7812e7ddb8575a6d7016c5c997d4004da9d27a",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 388,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp388",
+      "task": "Source sample-word quantization point before filter input under amplitude step",
+      "outcome": "native_live_quantization_location_proved_original_bus_word_unresolved",
+      "result_sha256": "af699c9ea7ef0046e0e9e82c6385b653086824d5870977d84f0d7f33564a34f9",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 389,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp389",
+      "task": "Source clipping versus filter saturation under matched source mix step",
+      "outcome": "bounded_no_clipping_observed_original_stage_location_unresolved",
+      "result_sha256": "40f7c2a0bfc6a5c2b7692c6c2fbd01b51cc8e1e46e894e38dc70393495f294d0",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 390,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp390",
+      "task": "Filter state reset cannot explain upstream grain transient after mode event",
+      "outcome": "executed_native_causal_boundary_only",
+      "result_sha256": "63d7b0250d24849f6f8500fe6585b89c1b77d2a4fcb4cb74a6ee97ff9e20732b",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 391,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp391",
+      "task": "OSC3 fixed-Saw classic mismatch is localized across generation, tuning, gain and filter ingress with verified controls",
+      "outcome": "localized-native-mixer-normalization-degeneracy-not-OSC3-mute",
+      "result_sha256": "dd33bd318a3d74e74eb97635431706c30e46eedd2f6873db1197bcdb99987c3f",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 392,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp392",
+      "task": "Both sources phase-init control hot event applies on next note versus immediately",
+      "outcome": "supported_for_tested_fixture",
+      "result_sha256": "de2c4f0f164abe35395f99b2ac9076f8f6a4c0afea48b581f7b38ea675ee0600",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 393,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp393",
+      "task": "Wavetable control event after note-off but before retrigger is not lost to cached config",
+      "outcome": "bounded_pass_no_stale_nextvoice_wavetable",
+      "result_sha256": "4ba4001b25c7f8696405de46694971f448c5858ac7225cc8e7fdd9b0f21d285b",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 394,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp394",
+      "task": "Grain TYPE event during muted source retains versus discards prepared carrier history",
+      "outcome": "confirmed_original_hot_type_deferred_even_when_mix_muted_native_eager",
+      "result_sha256": "006e91c0110b2d20c524d1de90ab0021c1f880cd304ca8bd3e7ebe570eb0091c",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 395,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp395",
+      "task": "Initial phase zero/free event after deterministic phase note does not reuse old fixed origin",
+      "outcome": "supported_lifecycle_with_original_audio_only",
+      "result_sha256": "d371e903a1e85749ed23136a910ec09a80b45416e420519e74239282c478ae75",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 396,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp396",
+      "task": "Per-source octave round-trip during unison retains lane-specific allocation words",
+      "outcome": "executed-native-lane-invariance-with-original-audio-causality",
+      "result_sha256": "5244de635ab1fc5c9c521541ea65345b00681952efafe7cfe09704ea4ad150d6",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 397,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp397",
+      "task": "Opposed pitch offsets at high note preserve saturation ordering in actual prepared caller",
+      "outcome": "supported_native_opposed_smoothing_and_saturation_original_limited",
+      "result_sha256": "ca62abad73eb2b18a2b08c7f6ede3909bf7b2e9c90d822cf51ab232db78b0c81",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 398,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp398",
+      "task": "Low-note pitch event exposes integer coordinate quantization before source-to-filter vector",
+      "outcome": "executed_low_note_native_quantization_original_causal_audio",
+      "result_sha256": "5f86d6fff2ae44a54f4ea2112b9a2fc9b2083f800d761ff782c080319dccc4e9",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 399,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp399",
+      "task": "Zero-valued controller input protects prepared carrier from hot matrix-route amount changes",
+      "outcome": "zero_input_audio_and_prepared_source_null_with_known_tick_reset",
+      "result_sha256": "10666a17176be44f3b697043190ea32a2a7ca5d2ed01e8ae8eb31382ff646480",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    },
+    {
+      "experiment": 400,
+      "actual_agent_id": "/root/live_signal_campaign_400/exp400",
+      "task": "Independent heldout simultaneous source pitch and grain TYPE events preserve distinct handoffs under live note lifecycle",
+      "outcome": "executed_held_graph_lifetime_mismatch_with_newnote_null_limit",
+      "result_sha256": "d854dfc48f123b2c24778caf284775d7f62520a4c480ecd9124f232ea9de8ea3",
+      "limits": [
+        "No complete equivalence of original hidden state, event timing or transfer scaling is established; the hashed private result specifies actual observables."
+      ]
+    }
+  ]
+}

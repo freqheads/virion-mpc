@@ -1,0 +1,212 @@
+{
+  "format": 1,
+  "counted_as_campaign_worker": false,
+  "method": "Private process-local NOP\u2192DEBUG instrumentation, existing pinned JIT register-flush callback, explicit program-cache invalidation; no shared files/libraries/binaries modified",
+  "reference_is_unmodified": false,
+  "underlying_golden_reference_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+  "observed_points": [
+    {
+      "program_address": "4FC9D",
+      "meaning": "Raw36 coefficient after shift, before store",
+      "expected_original_opcode": "NOP",
+      "instrumented_opcode": "DEBUG",
+      "real_callbacks_per_case_per_DSP": 2
+    },
+    {
+      "program_address": "4F7E7",
+      "meaning": "Function boundary before its high-pass sample loop; samples observed in Y(R6)",
+      "real_callbacks_DSP0": [
+        65,
+        129
+      ],
+      "captured_records_per_case": 64,
+      "observed_first_case_context": {
+        "R0": "50",
+        "R1": "B20",
+        "N0": 31,
+        "N6": 2
+      },
+      "role_in_complete_source_filter_graph": "Not established by these observations"
+    }
+  ],
+  "coefficient_checks": [
+    {
+      "case": "final-setter",
+      "cpu": 0,
+      "raw36": 32,
+      "captured_coefficient_matches_independent_original_check": true
+    },
+    {
+      "case": "final-setter",
+      "cpu": 0,
+      "raw36": 16,
+      "captured_coefficient_matches_independent_original_check": true
+    },
+    {
+      "case": "final-setter",
+      "cpu": 1,
+      "raw36": 32,
+      "captured_coefficient_matches_independent_original_check": true
+    },
+    {
+      "case": "final-setter",
+      "cpu": 1,
+      "raw36": 16,
+      "captured_coefficient_matches_independent_original_check": true
+    },
+    {
+      "case": "heldout-setter",
+      "cpu": 0,
+      "raw36": 48,
+      "captured_coefficient_matches_independent_original_check": true
+    },
+    {
+      "case": "heldout-setter",
+      "cpu": 0,
+      "raw36": 80,
+      "captured_coefficient_matches_independent_original_check": true
+    },
+    {
+      "case": "heldout-setter",
+      "cpu": 1,
+      "raw36": 48,
+      "captured_coefficient_matches_independent_original_check": true
+    },
+    {
+      "case": "heldout-setter",
+      "cpu": 1,
+      "raw36": 80,
+      "captured_coefficient_matches_independent_original_check": true
+    }
+  ],
+  "active_audio_checks": [
+    {
+      "case": "primary setter",
+      "command": [
+        "/private/tmp/virion-debug-tap-400/observer",
+        "render",
+        "/Users/cnolet/.codex/worktrees/ti2-native-filters/virion-mpc/private/ostirus/Access Virus TI.bin",
+        "/private/tmp/virion-root-section-gain/raw32.syx",
+        "/private/tmp/virion-debug-tap-400/events.tsv",
+        "48000",
+        "4096",
+        "256",
+        "/private/tmp/virion-debug-tap-400/final-setter.wav"
+      ],
+      "log_audit": {
+        "sha256": "c05c428a9d548c294f8563c4caa3dfbdd6b6ed40b2d517fe13b14b9902e87b8c",
+        "emulator_faults": 0
+      },
+      "byte_identical": true,
+      "binary_sha256": "81065a2e2ee637a9779b2bf02ec3e69cbd4c846a93a4f890c6146804443ee4a6"
+    },
+    {
+      "case": "primary pre-HP",
+      "command": [
+        "/private/tmp/virion-debug-tap-400/observer",
+        "render",
+        "/Users/cnolet/.codex/worktrees/ti2-native-filters/virion-mpc/private/ostirus/Access Virus TI.bin",
+        "/private/tmp/virion-root-section-gain/raw32.syx",
+        "/private/tmp/virion-debug-tap-400/events.tsv",
+        "48000",
+        "4096",
+        "256",
+        "/private/tmp/virion-debug-tap-400/source-tap.wav"
+      ],
+      "returncode": 0,
+      "byte_identical": true,
+      "log_audit": {
+        "sha256": "f10120bc113d4a9e4068489189cb61a864b82065f5b3dd0f44b4bbb846e53873",
+        "emulator_faults": 0
+      }
+    },
+    {
+      "case": "independent heldout note76/raw48\u219280/block64",
+      "receipts": [
+        {
+          "case": "heldout-golden",
+          "command": [
+            "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/ti2-reference",
+            "render",
+            "/Users/cnolet/.codex/worktrees/ti2-native-filters/virion-mpc/private/ostirus/Access Virus TI.bin",
+            "/private/tmp/virion-root-section-gain/raw48.syx",
+            "/private/tmp/virion-debug-tap-400/heldout.tsv",
+            "48000",
+            "8192",
+            "64",
+            "/private/tmp/virion-debug-tap-400/heldout-golden.wav"
+          ],
+          "wav_sha256": "f43f27341c9256f72a2a8235ace8785af172637c8394b00bf98c1b27259e8790",
+          "log_audit": {
+            "sha256": "302669a45845a8f15c8629f4f53346ab86dde4080f377a3ae7f3cbbfe34555df",
+            "emulator_faults": 0
+          }
+        },
+        {
+          "case": "heldout-source",
+          "command": [
+            "/private/tmp/virion-debug-tap-400/observer",
+            "render",
+            "/Users/cnolet/.codex/worktrees/ti2-native-filters/virion-mpc/private/ostirus/Access Virus TI.bin",
+            "/private/tmp/virion-root-section-gain/raw48.syx",
+            "/private/tmp/virion-debug-tap-400/heldout.tsv",
+            "48000",
+            "8192",
+            "64",
+            "/private/tmp/virion-debug-tap-400/heldout-source.wav"
+          ],
+          "wav_sha256": "f43f27341c9256f72a2a8235ace8785af172637c8394b00bf98c1b27259e8790",
+          "log_audit": {
+            "sha256": "abbb8753403e8c0ff0dedb5f8dfa5aa7fe347cec073756111b66838aa1dbf160",
+            "emulator_faults": 0
+          }
+        },
+        {
+          "case": "heldout-setter",
+          "command": [
+            "/private/tmp/virion-debug-tap-400/observer",
+            "render",
+            "/Users/cnolet/.codex/worktrees/ti2-native-filters/virion-mpc/private/ostirus/Access Virus TI.bin",
+            "/private/tmp/virion-root-section-gain/raw48.syx",
+            "/private/tmp/virion-debug-tap-400/heldout.tsv",
+            "48000",
+            "8192",
+            "64",
+            "/private/tmp/virion-debug-tap-400/heldout-setter.wav"
+          ],
+          "wav_sha256": "f43f27341c9256f72a2a8235ace8785af172637c8394b00bf98c1b27259e8790",
+          "log_audit": {
+            "sha256": "d81bbfe3ddb1dc51cc4331292c4ec98d2bd10d2cd0ff463d46a60c7d3cf35ae5",
+            "emulator_faults": 0
+          }
+        }
+      ],
+      "three_WAVs_byte_identical": true
+    }
+  ],
+  "provenance": {
+    "observer_source_sha256": "1163bd88281d41fa97a92c4e4780b9fdb128a3a0479a7b844391892f54d23a91",
+    "observer_binary_sha256": "81065a2e2ee637a9779b2bf02ec3e69cbd4c846a93a4f890c6146804443ee4a6",
+    "build_commands_sha256": "54d2848551b26235b9bdd7af02b32f0ae2ae9c7d90bafa86d034af24d62c3c96",
+    "heldout_receipts_sha256": "524ea5f777487326b32402656c39715e92610e57cc485d89e0bebbedc92b7de1",
+    "primary_source_trace_sha256": "44de19cc0650c43175508b2a5bb520d0c5e81c72d8b159054ddf5545885c2c87",
+    "heldout_source_trace_sha256": "30095ceeb1c4407629ee0bea81831373a3c6b59a9e44e1208d2dbd46e02dd72d"
+  },
+  "rejected_diagnostics": [
+    {
+      "case": "Initial4FC9Dattempt",
+      "reason": "No callbacks because program-cache invalidation was missing; byte-null alone did not establish observation"
+    },
+    {
+      "case": "ADEbiquadNOPcandidate",
+      "reason": "Installed marker but no callbacks for this fixture; not runtime filter evidence"
+    }
+  ],
+  "limitations": [
+    "Two short active-note fixtures,4096/8192frames at48kHz and blocks256/64. This does not establish universal observational equivalence.",
+    "The private program is instrumented; the gold reference remains unchanged and is compared separately. NOP substitution, JIT flushing and host callback I/O can affect other contexts, requiring fresh own-null validation.",
+    "The callback observes actual DSP instruction-boundary registers and bounded memory. Host-call ordinals are not exact output sample timestamps; cached PC may name the preceding instruction.",
+    "Y(R6) is observed at the documented function, not asserted to be the complete main filter ingress or to share native floating-point gain units.",
+    "All raw registers, sample buffers, firmware/capture data and audio remain private. No production audible DSP uses this instrumentation."
+  ]
+}

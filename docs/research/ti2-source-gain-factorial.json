@@ -1,0 +1,285 @@
+{
+  "format": 1,
+  "candidate_source_commit": "87cf4f9",
+  "baseline_DSP_commit": "511d3c5",
+  "root_followup_excluded_from_agent_count": true,
+  "predeclared_intent": {
+    "hypothesis": "Independently recovered unison and section gain controls may interact through source level and filter headroom; neither single profile establishes a complete bus model.",
+    "frozen_baseline": "511d3c5",
+    "current_candidate": "87cf4f9",
+    "counted_worker": false,
+    "cells": [
+      "default",
+      "section gain only",
+      "unison N2-N4 only",
+      "section gain plus unison N2-N4"
+    ],
+    "predeclared_unison_scope": [
+      2,
+      3,
+      4
+    ],
+    "scope_reason": "Earlier original-instruction and controlled-source support is limited to N2-N4; N6 is known to over-amplify. Do not choose presets by this trial's errors or fit any gain.",
+    "policy": "All256 original SysEx/reference/MIDI hashes and tempo retained; separately hashed native opt-in presets;offset0/no normalization; compare all/dev/holdout and false-positive clips. Record all cells, including regressions. No default promotion from aggregate metrics alone."
+  },
+  "intent_sha256": "745d6b2edd903ae5500cbb93438f8107a58535c90d2ce4e0ec3a44c593e695e7",
+  "profile_defaults_changed": false,
+  "independent_controls": "Previously recovered N2-N4 unison taper/pan and section coefficient; no measured gain ratios added",
+  "cohorts": {
+    "all": {
+      "default": {
+        "presets": 256,
+        "median_spectral_db": 23.347962448075926,
+        "median_envelope_rmse": 0.07190970989900308,
+        "clipped_presets": 8,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 0,
+        "regressed_vs_default": 0,
+        "WAV_unchanged_vs_default": 256
+      },
+      "section": {
+        "presets": 256,
+        "median_spectral_db": 24.605996718410616,
+        "median_envelope_rmse": 0.07183962783174268,
+        "clipped_presets": 6,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 27,
+        "regressed_vs_default": 118,
+        "WAV_unchanged_vs_default": 111
+      },
+      "unison": {
+        "presets": 256,
+        "median_spectral_db": 21.868352223079103,
+        "median_envelope_rmse": 0.07144994162819161,
+        "clipped_presets": 10,
+        "new_clipped_vs_default": [
+          "bank02-patch012",
+          "bank02-patch038"
+        ],
+        "improved_vs_default": 63,
+        "regressed_vs_default": 12,
+        "WAV_unchanged_vs_default": 181
+      },
+      "combined": {
+        "presets": 256,
+        "median_spectral_db": 22.729412790262607,
+        "median_envelope_rmse": 0.07150011961191316,
+        "clipped_presets": 7,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 83,
+        "regressed_vs_default": 86,
+        "WAV_unchanged_vs_default": 87
+      }
+    },
+    "development": {
+      "default": {
+        "presets": 206,
+        "median_spectral_db": 22.898084677009464,
+        "median_envelope_rmse": 0.07190970989900308,
+        "clipped_presets": 6,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 0,
+        "regressed_vs_default": 0,
+        "WAV_unchanged_vs_default": 206
+      },
+      "section": {
+        "presets": 206,
+        "median_spectral_db": 23.516660143511487,
+        "median_envelope_rmse": 0.07183962783174268,
+        "clipped_presets": 5,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 22,
+        "regressed_vs_default": 98,
+        "WAV_unchanged_vs_default": 86
+      },
+      "unison": {
+        "presets": 206,
+        "median_spectral_db": 21.868352223079103,
+        "median_envelope_rmse": 0.07114488801978935,
+        "clipped_presets": 8,
+        "new_clipped_vs_default": [
+          "bank02-patch012",
+          "bank02-patch038"
+        ],
+        "improved_vs_default": 46,
+        "regressed_vs_default": 10,
+        "WAV_unchanged_vs_default": 150
+      },
+      "combined": {
+        "presets": 206,
+        "median_spectral_db": 22.729412790262607,
+        "median_envelope_rmse": 0.07114488801978935,
+        "clipped_presets": 5,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 65,
+        "regressed_vs_default": 73,
+        "WAV_unchanged_vs_default": 68
+      }
+    },
+    "holdout": {
+      "default": {
+        "presets": 50,
+        "median_spectral_db": 26.81898338849758,
+        "median_envelope_rmse": 0.07252414665085462,
+        "clipped_presets": 2,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 0,
+        "regressed_vs_default": 0,
+        "WAV_unchanged_vs_default": 50
+      },
+      "section": {
+        "presets": 50,
+        "median_spectral_db": 27.011347160714998,
+        "median_envelope_rmse": 0.0715321917647801,
+        "clipped_presets": 1,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 5,
+        "regressed_vs_default": 20,
+        "WAV_unchanged_vs_default": 25
+      },
+      "unison": {
+        "presets": 50,
+        "median_spectral_db": 22.743936036378656,
+        "median_envelope_rmse": 0.07839604324900146,
+        "clipped_presets": 2,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 17,
+        "regressed_vs_default": 2,
+        "WAV_unchanged_vs_default": 31
+      },
+      "combined": {
+        "presets": 50,
+        "median_spectral_db": 23.902390712288216,
+        "median_envelope_rmse": 0.07839667974524579,
+        "clipped_presets": 2,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 18,
+        "regressed_vs_default": 13,
+        "WAV_unchanged_vs_default": 19
+      }
+    },
+    "N2-N4": {
+      "default": {
+        "presets": 75,
+        "median_spectral_db": 28.736563707177414,
+        "median_envelope_rmse": 0.08009918868238979,
+        "clipped_presets": 2,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 0,
+        "regressed_vs_default": 0,
+        "WAV_unchanged_vs_default": 75
+      },
+      "section": {
+        "presets": 75,
+        "median_spectral_db": 28.736563707177414,
+        "median_envelope_rmse": 0.08208886614224616,
+        "clipped_presets": 1,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 7,
+        "regressed_vs_default": 44,
+        "WAV_unchanged_vs_default": 24
+      },
+      "unison": {
+        "presets": 75,
+        "median_spectral_db": 22.184954955235963,
+        "median_envelope_rmse": 0.08587536297433118,
+        "clipped_presets": 4,
+        "new_clipped_vs_default": [
+          "bank02-patch012",
+          "bank02-patch038"
+        ],
+        "improved_vs_default": 63,
+        "regressed_vs_default": 12,
+        "WAV_unchanged_vs_default": 0
+      },
+      "combined": {
+        "presets": 75,
+        "median_spectral_db": 24.214569384312938,
+        "median_envelope_rmse": 0.08262873373243979,
+        "clipped_presets": 2,
+        "new_clipped_vs_default": [],
+        "improved_vs_default": 63,
+        "regressed_vs_default": 12,
+        "WAV_unchanged_vs_default": 0
+      }
+    }
+  },
+  "disabled_WAV_identity_checks": {
+    "unison_disabled_identical": 181,
+    "combined_disabled_identical": 181
+  },
+  "reference_unclipped_native_clips": {
+    "default": [
+      "bank01-patch024",
+      "bank01-patch031",
+      "bank01-patch066",
+      "bank01-patch098",
+      "bank01-patch099",
+      "bank02-patch011",
+      "bank02-patch077",
+      "bank02-patch081"
+    ],
+    "section": [
+      "bank01-patch024",
+      "bank01-patch031",
+      "bank01-patch098",
+      "bank02-patch011",
+      "bank02-patch077",
+      "bank02-patch081"
+    ],
+    "unison": [
+      "bank01-patch024",
+      "bank01-patch031",
+      "bank01-patch066",
+      "bank01-patch098",
+      "bank01-patch099",
+      "bank02-patch011",
+      "bank02-patch038",
+      "bank02-patch077",
+      "bank02-patch081"
+    ],
+    "combined": [
+      "bank01-patch024",
+      "bank01-patch031",
+      "bank01-patch098",
+      "bank01-patch099",
+      "bank02-patch011",
+      "bank02-patch077",
+      "bank02-patch081"
+    ]
+  },
+  "new_unison_clip_context": {
+    "bank02-patch012": "Reference also clips; not a false-positive clip",
+    "bank02-patch038": "Reference does not clip; false-positive introduced by unison-only trial"
+  },
+  "holdout_note": "Fixed previously examined206/50 split; this is not a fresh blind generalization test. No per-preset selection or fitted gain is used.",
+  "normalization": "none",
+  "offset_frames": 0,
+  "rate": 48000,
+  "frames": 288000,
+  "resources_sha256": {
+    "arp": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "envelope": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "filter": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "ti2_waves": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "oscillator": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36"
+  },
+  "source_tempo_policy": "Original SysEx tempo passed explicitly for every native preset override",
+  "provenance": {
+    "cell_report_sha256": {
+      "default": "5462ed2d8e072ff21ea2c80b7e268e206336a4d95d6d1fa2fccad4e6bc4b0333",
+      "section": "a81c4d04b0a4f59aeb4cd364775c8dd7eba4bf9d5ef0d56d4b4b0ceda0b56009",
+      "unison": "93e82130c9ff976f101676bfcb04dc175a90a9c4506d96ab5200fbf291e96df7",
+      "combined": "9c766821dd5ce19083d6d32ca0f4f86c1f1c51263c6ba64da4d74700e2b7eabc"
+    },
+    "native_preset_manifest_sha256": "d4d390fd6642636ed3823e7070889c996f3d3c866d4ab972de55d6bba32d40b6",
+    "commands_sha256": "3add69d3de224da89522fd52f27a344b81cad7fb88557e1ecea58e172625eb77",
+    "renderer_sha256": "e5e49fe1b1170f741277a7a364c53a49907085851db4ea891ab1d7178ff1ce4a"
+  },
+  "decision": "Keep all experimental defaults off. Combined median improves and adds no clipping, but86presets regress and original full bus/renderer lifecycle is not established.",
+  "limitations": [
+    "All metrics describe the same full-patch MIDI/resource cohort; do not transfer them to oscillator/filter-only ablations.",
+    "The75N2-N4 flags follow the prior controlled support scope, not this trial metric. Original arbitrary detune/FM/unison scheduling and full absolute gain composition remain unresolved.",
+    "The combined adapter remains approximate audible integration even though its component integer controls have bounded original-instruction checks. Complete TI2 sound matching is unfinished."
+  ]
+}
