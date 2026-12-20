@@ -3,6 +3,7 @@
 // All serializable native fields are directly bound by Parameters.hpp.
 #include "mpc_plugin.h"
 #include "../../../include/virion/engine.hpp"
+#include "../../../include/virion/native_output_rate.hpp"
 #include "../../../include/virion/presets.hpp"
 #include "../../../include/virion/virus_import.hpp"
 #include "Parameters.hpp"
@@ -11,6 +12,7 @@
 #include <atomic>
 #include <fstream>
 #include <limits>
+#include <memory>
 #include <thread>
 #include <chrono>
 #include "PresetLibrary.hpp"
@@ -50,14 +52,16 @@ public:
         if(param(index).automatable)visualDirty_.store(true,std::memory_order_release);
     }
     void prepare(double rate,int) override {
-        engine_.prepare(rate);
-        visualRate_.store(rate);visualDirty_.store(true);
+        const double engineRate=oscillatorsReady_?48000:rate;
+        engine_.prepare(engineRate);
+        outputRate_.prepare(rate,oscillatorsReady_);setLatency(outputRate_.latency());
+        visualRate_.store(engineRate);visualDirty_.store(true);
         widthDecay_=std::exp(-1.0/(.01*rate));
         reset();
         hostReady_.store(true,std::memory_order_release);
     }
     void reset() override {
-        engine_.panic();
+        engine_.panic();outputRate_.reset();
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         visualSettleSamples_=int(visualRate_.load()*.05);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
@@ -110,12 +114,12 @@ public:
         }
         std::array<bool,3> selectedTables{};bool changed=sourceChanged;
         for(size_t osc=0;osc<3;++osc){selectedTables[osc]=pendingWavetableSelection_[osc].exchange(false);changed=changed || selectedTables[osc];}
-        for(const int i:kEditableParameters) {
+        for(const int i:kPatchParameters) {
             normalized_[size_t(i)]=getNormalised(i);
             changed=changed || normalized_[size_t(i)]!=last_[size_t(i)];
         }
         if(changed) {
-            for(const int i:kEditableParameters)snapshot_[size_t(i)]=param(i).toPlain(normalized_[size_t(i)]);
+            for(const int i:kPatchParameters)snapshot_[size_t(i)]=param(i).toPlain(normalized_[size_t(i)]);
             for(size_t osc=0;osc<3;++osc)if(selectedTables[osc] && sourceTypes_[osc]<2) {
                 const int mode=kOscillatorModeParameters[osc];publishParameter(mode,4);
                 publishParameter(kSourceTypeParameters[osc],1);sourceTypes_[osc]=1;sourceModes_[osc]=4;
@@ -163,14 +167,14 @@ public:
             int status=0;
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (patch.oscillator3Level>0 && patch.oscillator3==wave);};
             if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_)status=1;
-            else if(uses(virion::Waveform::wavetable) && !wavesReady_)status=2;
-            else if(uses(virion::Waveform::classic) && !classicReady_)status=3;
+            else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
+            else if(uses(virion::Waveform::classic) && !classicReady_ && !oscillatorsReady_)status=3;
             else if(patch.arpeggiator.mode!=virion::ArpMode::off && patch.arpeggiator.pattern && !arpReady_)status=4;
             const bool nextReady=status==0 && engine_.setPatch(patch);
             if(!nextReady && status==0)status=5;
             resourceStatus_.store(status,std::memory_order_relaxed);
             publishParameter(kResourceStatusIndex,float(status));
-            if(!nextReady || !ready_)engine_.panic();
+            if(!nextReady || !ready_){engine_.panic();outputRate_.reset();}
             ready_=nextReady;last_=normalized_;
         }
         const double bpm=ctx.transport.tempoValid?ctx.transport.bpm:120;
@@ -187,7 +191,7 @@ public:
             else if(e.isPitchBend())engine_.pitchBend(e.pitchBend()/8192.0*2);
             else if(e.isAftertouch())engine_.aftertouch(e.data[1]/127.0);
             else if(e.isAllNotesOff()) {
-                if(e.controller()==120)engine_.panic();else engine_.allNotesOff();
+                if(e.controller()==120){engine_.panic();outputRate_.clearHistory();}else engine_.allNotesOff();
             } else if(e.isController()) {
                 if(e.controller()==1)engine_.modWheel(e.controllerValue()/127.0);
                 if(e.controller()==64)engine_.sustain(e.controllerValue()>=64);
@@ -195,6 +199,10 @@ public:
         }
         render(ctx,pos,ctx.numFrames);
     }
+    bool nativeOscillatorsReady() const {return oscillatorsReady_;}
+#ifdef VIRION_ADAPTER_TEST
+    const virion::Patch& audiblePatch() const {return engine_.patch();}
+#endif
     bool formatValue(int index,float plain,std::string& out) override {
         const auto& id=param(index).id;
         if(index==kBrowserCurrentIndex){out=programName(std::clamp(int(std::lround(plain)),0,numPrograms()-1));return true;}
@@ -206,7 +214,7 @@ public:
             out=names[resourceStatus_.load(std::memory_order_relaxed)];return true;
         }
         if((id=="oscillator1" || id=="oscillator2" || id=="oscillator3") &&
-           ((std::lround(plain)==4 && !wavesReady_) || (std::lround(plain)==5 && !classicReady_))) {
+           ((std::lround(plain)==4 && !wavesReady_ && !oscillatorsReady_) || (std::lround(plain)==5 && !classicReady_ && !oscillatorsReady_))) {
             out=std::lround(plain)==4?"WT: load library":"Classic: load library";return true;
         }
         if(id=="arpeggiator.pattern" && plain>=.5f && !arpReady_) {
@@ -297,7 +305,7 @@ private:
                 visualDirty_.exchange(false,std::memory_order_acq_rel);
                 const int slot=1-getInt(kVisualFrameIndex);
                 std::array<float,kParamCount> values{};
-                for(const int i:kEditableParameters)values[size_t(i)]=get(i);
+                for(const int i:kPatchParameters)values[size_t(i)]=get(i);
                 const auto patch=virion::sanitized(makePatch(values),visualRate_.load());
                 auto& buffer=visualBuffers_[size_t(slot)];size_t index=0;
                 for(int osc=0;osc<3;++osc) {
@@ -379,12 +387,23 @@ private:
             virion::ti2::EnvelopeTables tables;
             envelopeReady_=input && virion::ti2::loadEnvelopeTables(input,tables) && engine_.setTI2EnvelopeTables(tables);
         }
+        // Private, optional pair. Setup happens at the engine's initial 48 kHz;
+        // prepare() retains that backend rate and converts only its output.
+        std::ifstream waveInput(mpc::contentPath("ti2-waves.t2w"));
+        std::ifstream oscillatorInput(mpc::contentPath("ti2-oscillators.tables"));
+        if(waveInput && oscillatorInput) {
+            auto waves=std::make_unique<virion::ti2::WaveLibrary>();
+            auto tables=std::make_unique<virion::ti2::OscillatorTables>();
+            if(virion::ti2::loadWaveLibrary(waveInput,*waves) &&
+               virion::ti2::loadOscillatorTables(oscillatorInput,*tables))
+                oscillatorsReady_=engine_.setTI2Waves(*waves) && engine_.setTI2OscillatorTables(*tables);
+        }
     }
     void render(mpc::ProcessContext& ctx,int begin,int end) {
         if(end<=begin)return;
         float* l=ctx.outputs[0];float* r=ctx.outputs[1];
         if(!ready_){std::fill(l+begin,l+end,0);std::fill(r+begin,r+end,0);return;}
-        engine_.render(l+begin,r+begin,size_t(end-begin));
+        outputRate_.render(l+begin,r+begin,size_t(end-begin),[&](float* left,float* right,size_t count){engine_.render(left,right,count);});
         const double target=snapshot_[8]*.01;
         for(int i=begin;i<end;++i) {
             width_=target+(width_-target)*widthDecay_;
@@ -403,6 +422,8 @@ private:
     virion::ClassicWaveLibrary classic_;
     virion::ArpPatternLibrary arp_;
     virion::Engine engine_;
+    virion::NativeOutputRate outputRate_;
+    bool oscillatorsReady_=false;
     std::array<float,kParamCount> last_{},snapshot_{},normalized_{};
     double lastTempo_=-1,width_=1,widthDecay_=0;
     bool ready_=false,wasPlaying_=false;

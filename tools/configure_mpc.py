@@ -145,9 +145,11 @@ def descriptor(field):
 
 def generate_header(parameters):
     editable=[i for i,p in enumerate(parameters) if not p.get('readonly') and not p['id'].startswith('browser.')]
+    patch_parameters=[i for i,p in enumerate(parameters) if i in editable or 'expression' in p]
     byid={p['id']:i for i,p in enumerate(parameters)}
     lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>',f'constexpr int kParamCount={len(parameters)};',
            f'inline constexpr std::array<int,{len(editable)}> kEditableParameters{{'+','.join(map(str,editable))+'};',
+           f'inline constexpr std::array<int,{len(patch_parameters)}> kPatchParameters{{'+','.join(map(str,patch_parameters))+'};',
            'inline constexpr std::array<int,4> kAmpParameters{'+','.join(str(byid['amplitude.'+s]) for s in ['attack','decay','sustain','release'])+'};',
            'inline constexpr std::array<int,4> kFilterEnvParameters{'+','.join(str(byid['filterEnvelope.'+s]) for s in ['attack','decay','sustain','release'])+'};',
            'inline constexpr std::array<int,4> kRawFilterEnvParameters{'+','.join(str(byid['ti2FilterEnvelope'+str(i)]) for i in [0,1,2,4])+'};',

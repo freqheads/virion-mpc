@@ -22,6 +22,8 @@ def main():
     parser.add_argument('--sdk',type=Path,required=True)
     parser.add_argument('--target',choices=['native','all'],default='all')
     parser.add_argument('--package',action='store_true')
+    parser.add_argument('--ti2-oscillators',type=Path,help='private extracted 48 kHz oscillator tables')
+    parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
     args=parser.parse_args();sdk=args.sdk.resolve()
     if args.package and args.target!='all':parser.error('--package requires --target all')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
@@ -31,6 +33,12 @@ def main():
     if filter_resource.exists():shutil.copy2(filter_resource,PROJECT/'Content/ti2-filter.tables')
     effect_resource=ROOT/'private/ti2-effect-presets/extracted/ti2-effect-presets.tables'
     if effect_resource.exists():shutil.copy2(effect_resource,PROJECT/'Content/ti2-effect-presets.tables')
+    if bool(args.ti2_oscillators)!=bool(args.ti2_waves):parser.error('--ti2-oscillators and --ti2-waves must be supplied together')
+    for source,name in [(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w')]:
+        if source:
+            if not source.is_file():parser.error(f'resource not found: {source}')
+            destination=PROJECT/'Content'/name
+            if source.resolve()!=destination.resolve():shutil.copy2(source,destination)
     log=ROOT/'build/mpc-validation.txt'
     compiler=shutil.which('c++') or shutil.which('g++')
     if not compiler:parser.error('a C++17 compiler is required')
@@ -66,6 +74,17 @@ def main():
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
     testenv=env.copy();testenv['MPC_PLUGIN_FOLDER']=str(fixture)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
+    run([compiler,*flags,ROOT/'tests/native_output_rate_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/native-output-rate-test'])
+    run([ROOT/'build/native-output-rate-test'])
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_native_resources_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-native-resources-test'])
+    run([ROOT/'build/mpc-native-resources-test','--missing'],environment=testenv)
+    if all((PROJECT/'Content'/name).is_file() for name in ['ti2-oscillators.tables','ti2-waves.t2w']):
+        native_fixture=ROOT/'build/mpc-native-test-fixture'
+        if native_fixture.exists():shutil.rmtree(native_fixture)
+        shutil.copytree(PROJECT/'Content',native_fixture/'Content')
+        native_env=env.copy();native_env['MPC_PLUGIN_FOLDER']=str(native_fixture)
+        run([ROOT/'build/mpc-native-resources-test'],environment=native_env)
+
     run([compiler,*flags,ROOT/'tests/mpc_filter_visual_test.cpp','-o',ROOT/'build/mpc-filter-visual-test'])
     run([ROOT/'build/mpc-filter-visual-test'])
     run([compiler,*flags,ROOT/'tests/ti_filter_controls_test.cpp','-o',ROOT/'build/ti-filter-controls-test'])
