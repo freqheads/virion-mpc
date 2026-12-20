@@ -1,0 +1,2463 @@
+{
+  "scope": "One audible oscillator; LPF1 cutoff127/resonance0/type0, serial balance0 excludes F2 output. Residual F1, VCA, pan/master and fixed source mixer remain. No fitted gain, pitch, phase or time.",
+  "baseline": "6baedf8b3c120d11e16c79018da48e00e4bacc75",
+  "summary": {
+    "requested_workers": 100,
+    "actual_unique_identities": 100,
+    "completed_reports": 100,
+    "audited_paired_conditions": 194,
+    "errors": 0
+  },
+  "errors": [],
+  "workers": [
+    {
+      "id": 1,
+      "actual_identity": "/root/source001_isolation",
+      "completed": true,
+      "paired_conditions": 0,
+      "report_sha256": "848f188ea63273b54f60cfe7530ce08cb1630a9ece086dde50b48586053ff17b",
+      "kind": "bootstrap"
+    },
+    {
+      "id": 2,
+      "actual_identity": "/root/source002_kernel_gaps",
+      "completed": true,
+      "paired_conditions": 0,
+      "report_sha256": "7d53b9cba783a322bf83ffe76d95bd1e65b07453928edd1635dc14a67efa462f",
+      "kind": "bootstrap"
+    },
+    {
+      "id": 3,
+      "actual_identity": "/root/source003_live_taps",
+      "completed": true,
+      "paired_conditions": 0,
+      "report_sha256": "68cf3d6c44ace3a339f8c794bcccddd74b06635d1e5fd7451e43cc22f677a1be",
+      "kind": "bootstrap"
+    },
+    {
+      "id": 4,
+      "actual_identity": "/root/source004",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 48,
+      "report_sha256": "7703cc16946dc3287545ebb8a1eed0b662227d1f4b81621134c9418a248fb5f5",
+      "measurement_sha256": "1672e0c9674fa890acba2ed0112793aaa8beff59c8f98e3e51adc3c83aca8506",
+      "interventions": {
+        "original": {
+          "changed_samples": 141152,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14809322357177734
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 5,
+      "actual_identity": "/root/source005",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 84,
+      "report_sha256": "b1a430c37b1e61b01db77a7813b3ba33a83b4e93b78a89979b92545fb950776d",
+      "measurement_sha256": "a60589f5b56e711c4d0323d1922f8abad8ea8db407b24559b50ebdb267bf2f81",
+      "interventions": {
+        "original": {
+          "changed_samples": 143456,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13012075424194336
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 6,
+      "actual_identity": "/root/source004/source006",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 48,
+      "report_sha256": "157d404af00d1639f725036c81fdbd0e1f9a08490e645b0e98f55694f1a3216a",
+      "measurement_sha256": "5071f4991b006ceb4ac22a7690314700626c482ede5b7014e1ea0915523795a9",
+      "interventions": {
+        "original": {
+          "changed_samples": 138902,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13572907447814941
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 7,
+      "actual_identity": "/root/source005/source007",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 84,
+      "report_sha256": "67215296c25948032a9ea427cbd56473c09832697420da5f7d169e54979addbb",
+      "measurement_sha256": "08583f348b699b3502b9f812f6e789a8e7ca6a9fba729f9ee369b393da803125",
+      "interventions": {
+        "original": {
+          "changed_samples": 138848,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14424991607666016
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 8,
+      "actual_identity": "/root/source004/source006/source008",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 48,
+      "report_sha256": "9584033706b54c58dda957870a16be26a03311773ea7c86b40bd9519d48fe535",
+      "measurement_sha256": "23b426e94eb26988f4d3c339cc7c8ad1eef5860f5f56cde71a2225369237f919",
+      "interventions": {
+        "original": {
+          "changed_samples": 142176,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13772845268249512
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 9,
+      "actual_identity": "/root/source005/source007/source009",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 84,
+      "report_sha256": "252e64e4d5f587033efb57e9c503ab10e4c391669978b3a2f6b5d8a376d815c7",
+      "measurement_sha256": "7c788ac2e8091c87ce80c34ee622bef5012db702b34e36a8baca9b839af24d84",
+      "interventions": {
+        "original": {
+          "changed_samples": 137058,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.12374544143676758
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 10,
+      "actual_identity": "/root/source004/source006/source008/source010",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "75b258565695143bceb8d039d2c815a96361eec5094e6b114205da99b7619260",
+      "measurement_sha256": "021293fa9e5f9fb746165362367afbf72f9c0b47abc314cc296b5e27dafafabe",
+      "interventions": {
+        "original": {
+          "changed_samples": 138850,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14794707298278809
+        },
+        "native": {
+          "changed_samples": 196606,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14771509170532227
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 11,
+      "actual_identity": "/root/source005/source007/source009/source011",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "b94581b0bd47be35ef6dcc264dc2ec5de1fa3dc8df689dafc77064b9496fb7da",
+      "measurement_sha256": "8f9efe93f59bf4eb86590b08b0917efed6f4907569a2843437c1a5725cd4489d",
+      "interventions": {
+        "original": {
+          "changed_samples": 138590,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.1479175090789795
+        },
+        "native": {
+          "changed_samples": 196606,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.1476994752883911
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 12,
+      "actual_identity": "/root/source004/source006/source008/source010/source012",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "005cf14a6df7af66354f287d50cd1c23985e064b08d25fafc834177c2b5ede44",
+      "measurement_sha256": "e55235775ffa6f11e97ee602b20ae831319bddeebc72dc3065799a91a9067d46",
+      "interventions": {
+        "original": {
+          "changed_samples": 135008,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14314007759094238
+        },
+        "native": {
+          "changed_samples": 196606,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14773297309875488
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 13,
+      "actual_identity": "/root/source005/source007/source009/source011/source013",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "89e1a2eaf0fd97b2f1aa26b648b4ea6fc0c5c5ce48e317876ae791167d6e62c8",
+      "measurement_sha256": "29832d3e14870ad72008df6393bf97c67614e33bc8a50433c75afb5998e5bc9c",
+      "interventions": {
+        "original": {
+          "changed_samples": 138592,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13245558738708496
+        },
+        "native": {
+          "changed_samples": 196606,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13229596614837646
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 14,
+      "actual_identity": "/root/source014",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 48,
+      "report_sha256": "bc3a950cb2ed7a7c5555552c45629ff37b76a4630bdf108eb8029225b8067154",
+      "measurement_sha256": "0e241e5e41031693462b93092dd14e95e65312867df39d79c66a4ad9ff2dc622",
+      "interventions": {
+        "original": {
+          "changed_samples": 141282,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14770793914794922
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 15,
+      "actual_identity": "/root/source005/source007/source009/source011/source013/source015",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 84,
+      "report_sha256": "f7f8cee1fbcaf355ec8dbfafd0d9868df90e873eeddf1cadee43784746617ec9",
+      "measurement_sha256": "6000e627415463dfe3f45bbcb9b9ff7aa0b2e998dadfceaa18eee8264e8917d2",
+      "interventions": {
+        "original": {
+          "changed_samples": 143458,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.1299912929534912
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 16,
+      "actual_identity": "/root/source014/source016",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 48,
+      "report_sha256": "fec183142d265ffaf2a709830125e7f5cf51503c89d3278593473f21f7d7ee51",
+      "measurement_sha256": "45807d740fbec94d7bd119e0d936e35ba158466b50d9cf52a55f38aa853069b5",
+      "interventions": {
+        "original": {
+          "changed_samples": 138674,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.1370537281036377
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 17,
+      "actual_identity": "/root/source005/source007/source009/source011/source013/source015/source017",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 84,
+      "report_sha256": "670f52d7eaf2475f600215403c7b622b35bbecc385e44e4d66e6b7dfad5b74e7",
+      "measurement_sha256": "f39843cb81a5305d3ebfb4d0c262c6784c3cc4e4d7d85ac3fd6cbaaa50ea136a",
+      "interventions": {
+        "original": {
+          "changed_samples": 139106,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.1448054313659668
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 18,
+      "actual_identity": "/root/source014/source016/source018",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 48,
+      "report_sha256": "2f2810c5816ed76f96b52a0e63722b4585229675f8c9821ebfdface94f83a92c",
+      "measurement_sha256": "2b0cdf4e01cbe0ad93c8e5f6f9ee91db90b20a0586aafcffe0b8d57987792a88",
+      "interventions": {
+        "original": {
+          "changed_samples": 142178,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13866829872131348
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 19,
+      "actual_identity": "/root/source019",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 84,
+      "report_sha256": "138dc308d2f3ff39ec73e177b4a088176af65c744538a65e96a0a850411559a4",
+      "measurement_sha256": "7cff5018703c06c1d4be51bb036da648c1edf29e4847ca9f7afcb061fc3dd27e",
+      "interventions": {
+        "original": {
+          "changed_samples": 137056,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.12331438064575195
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 20,
+      "actual_identity": "/root/source020",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "4c5dc6435b4f9a26bf31ba3858da7bd7b6233426f12cd6dbe76a711b53d43c34",
+      "measurement_sha256": "62729c56573fd546614e02e78f2661ba7142c9f091aa494094fd13fd22cad572",
+      "interventions": {
+        "original": {
+          "changed_samples": 138594,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14789843559265137
+        },
+        "native": {
+          "changed_samples": 196606,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14771509170532227
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 21,
+      "actual_identity": "/root/source019/source021",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "7374740dc3a1f16aa13a6313ab5f2a24f6726ab21a82e1638ba6a5b87659c108",
+      "measurement_sha256": "239afc758d9e2d5dd4fabc58ec1bb25d7443bbebfcb38c75f6592a16730ca028",
+      "interventions": {
+        "original": {
+          "changed_samples": 138080,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.14792799949645996
+        },
+        "native": {
+          "changed_samples": 196606,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.1476994752883911
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 22,
+      "actual_identity": "/root/source020/source022",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "2e1da7a2869e5ab86d1a52609e27f4bf3661028e74034ea7ffd2bbe9d1150b38",
+      "measurement_sha256": "df09862ebd569f5beb388842d12d5b8ea3da3ad2b08252ba647716baa2309226",
+      "interventions": {
+        "original": {
+          "changed_samples": 133646,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.1439368724822998
+        },
+        "native": {
+          "changed_samples": 196606,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.14773297309875488
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 23,
+      "actual_identity": "/root/source019/source021/source023",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-pitch",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "9b4c4b987e6335cedf8e282af7531d81b9755def827554db09cc6497405ad2c5",
+      "measurement_sha256": "b507d320fd2948ff935620257cb2e667c1e939fdc3c3ab382c170a4236caf7f6",
+      "interventions": {
+        "original": {
+          "changed_samples": 138082,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13373661041259766
+        },
+        "native": {
+          "changed_samples": 196606,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13229596614837646
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 24,
+      "actual_identity": "/root/source020/source022/source024",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "0d4867784c3295e190f18bd29c373a12feb5b124880d5086ab6617582cf220f8",
+      "measurement_sha256": "24c43b2133c205a924f8b88ba7525e394f522d1ce167106c74c8d4ca17f71b05",
+      "interventions": {
+        "original": {
+          "changed_samples": 134240,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.016266822814941406
+        },
+        "native": {
+          "changed_samples": 134182,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.016158103942871094
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 25,
+      "actual_identity": "/root/source019/source021/source023/source025",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "5e9f8cd77370af1744d0462bbdd995c3e5953769d9b03dc2573d1f766d691429",
+      "measurement_sha256": "8fc9e6a9b4cb4c268114af7cf3c93f337d6f83bed799166f713f80bd0bf0f6b1",
+      "interventions": {
+        "original": {
+          "changed_samples": 138722,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13974523544311523
+        },
+        "native": {
+          "changed_samples": 196608,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13668286800384521
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 26,
+      "actual_identity": "/root/source020/source022/source024/source026",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "0c03128c3a1685199fcb8222c72f709ba68b680ae9949b07773c46bb7c0f3794",
+      "measurement_sha256": "ee6d35219dc20db7aa779e296bfb24065699b63fafbbed90b6de73a40ba1f2da",
+      "interventions": {
+        "original": {
+          "changed_samples": 135056,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07949042320251465
+        },
+        "native": {
+          "changed_samples": 133788,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07623660564422607
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 27,
+      "actual_identity": "/root/source019/source021/source023/source025/source027",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "d6dd5f86a73401166038eca41a8b2002e049d1344fa38714b2408374b7d373dc",
+      "measurement_sha256": "acf20162f96d0961acbf0dbfa5f632c6c78740d2b744d9e2212c40cce49104e3",
+      "interventions": {
+        "original": {
+          "changed_samples": 138722,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.06006979942321777
+        },
+        "native": {
+          "changed_samples": 196608,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05250751972198486
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 28,
+      "actual_identity": "/root/source020/source022/source024/source026/source028",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "c1c8e621c9fa3824289a2e2530d7ee73ed178b5b8d93721e207d653f755d0bb0",
+      "measurement_sha256": "a181e53a4e5087d59ec892541650f3c3ecae5158f6563216e2ecb7e43cc4d982",
+      "interventions": {
+        "original": {
+          "changed_samples": 138464,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.05891084671020508
+        },
+        "native": {
+          "changed_samples": 196608,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05250883102416992
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 29,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "d5b609cbdadd2747362e3267d870c31ebedfdb65d31d657edd6c028f9d24e553",
+      "measurement_sha256": "96d1ca853a63c07a84e0afbe422cae58dea9c5ff8a839372dd2a7e2342cad1f1",
+      "interventions": {
+        "original": {
+          "changed_samples": 134888,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.02796459197998047
+        },
+        "native": {
+          "changed_samples": 133182,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.023679494857788086
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 30,
+      "actual_identity": "/root/source020/source022/source024/source026/source028/source030",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "ea5407ace1cdafe16f98920649179f2c0a84912dbc7e0e3f3e7520569ba9e800",
+      "measurement_sha256": "c31a1504b633780c4cb1c6fb6db5eaa98e415c5287d524f4f42ca3e6e570cf6d",
+      "interventions": {
+        "original": {
+          "changed_samples": 138466,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05505180358886719
+        },
+        "native": {
+          "changed_samples": 133214,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.04736626148223877
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 31,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "f7761327274c78bb0115271b62514f1e1731ab79247c8cfcf8ccc9c7472f5e1d",
+      "measurement_sha256": "381e3036d678b2ea0f5be1c7a5043f3cfabb701439ce89c46491befcfb6f81e5",
+      "interventions": {
+        "original": {
+          "changed_samples": 138210,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.06973099708557129
+        },
+        "native": {
+          "changed_samples": 133662,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.06100821495056152
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 32,
+      "actual_identity": "/root/source020/source022/source024/source026/source028/source030/source032",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 1,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "2bd8754340150aeebe6a2601e31037cb162192b78aa5f96b9fb857e4b554bc41",
+      "measurement_sha256": "06bf55bc9d5f08717eca1459509bc7874559436ee781dd351a541daf283565d1",
+      "interventions": {
+        "original": {
+          "changed_samples": 136928,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07153010368347168
+        },
+        "native": {
+          "changed_samples": 196608,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.061269521713256836
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 33,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "feca546ef63f961cd05d7ce6b2cbc4dad25cdb7b211b166db80c2f6095c68af8",
+      "measurement_sha256": "bdd30fa8e046a98d6b03a34f6e49748497553742d3682a9c2dbde73cf4c4d93b",
+      "interventions": {
+        "original": {
+          "changed_samples": 133646,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.016261577606201172
+        },
+        "native": {
+          "changed_samples": 134182,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.016158103942871094
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 34,
+      "actual_identity": "/root/source020/source022/source024/source026/source028/source030/source032/source034",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "2a4c01d0463d3c5727d6bbafe3ca00b78bd0e7d3bfeb524a6747680f5088b535",
+      "measurement_sha256": "25ff0e431b2d2d8051e5b27e577eaed1a46ac60cf005d0ed42581ca42e370f05",
+      "interventions": {
+        "original": {
+          "changed_samples": 138466,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13957667350769043
+        },
+        "native": {
+          "changed_samples": 196608,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13668286800384521
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 35,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "d8694a38712b6d4d5cd8fb933b96eb1867904c1d685f57fee3b8d8f5f5c93064",
+      "measurement_sha256": "b842dcc56f6c7486bfc3c43d920bd6c4bbb7a0c797d66cd60e6464fda4044a19",
+      "interventions": {
+        "original": {
+          "changed_samples": 134654,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0783238410949707
+        },
+        "native": {
+          "changed_samples": 133788,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07623660564422607
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 36,
+      "actual_identity": "/root/source020/source022/source024/source026/source028/source030/source032/source034/source036",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "e260915b05470a6ff824172e7cb38fbe279012f729bc35b8dd9d483f8d664455",
+      "measurement_sha256": "5e60ff18f621a5af68531a12d38686c44f13e6c9b8c20361804fa7a307b1524c",
+      "interventions": {
+        "original": {
+          "changed_samples": 138466,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05994439125061035
+        },
+        "native": {
+          "changed_samples": 196608,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05250751972198486
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 37,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "ef1d7bc6f8e8f27bca77ac800f7e9cd577308975fdcc190af25853010fa282b0",
+      "measurement_sha256": "7197d4091718e77e4c150224ecb2b8bbbdbcbf614117fa728bb2371791329548",
+      "interventions": {
+        "original": {
+          "changed_samples": 138338,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.058788299560546875
+        },
+        "native": {
+          "changed_samples": 196608,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05250883102416992
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 38,
+      "actual_identity": "/root/source020/source022/source024/source026/source028/source030/source032/source034/source036/source038",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "32e0420c75b42adbb328678af3fa529d9c5a61bd2905192c24c89faf28b497a5",
+      "measurement_sha256": "cb5416d50acab63ba879b6a13d6ae88f0aaa3901ae28731fb8636ada4ab26abd",
+      "interventions": {
+        "original": {
+          "changed_samples": 135074,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.02764892578125
+        },
+        "native": {
+          "changed_samples": 133182,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.023679494857788086
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 39,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "d0f4b1c9788706ad3e35421a20aab2051f135eeb11c8caeb954a4122deda2575",
+      "measurement_sha256": "6134eda1368a9508b707581915363c3574d2b704650a9aa7b385234874273388",
+      "interventions": {
+        "original": {
+          "changed_samples": 138336,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.054434776306152344
+        },
+        "native": {
+          "changed_samples": 133214,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.04736626148223877
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 40,
+      "actual_identity": "/root/source020/source022/source024/source026/source028/source030/source032/source034/source036/source038/source040",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "0f455e83a32e460cfc6d4cfc7a4dcd3e9f3e0c645a45c9aee1a2ff36ceba8d7f",
+      "measurement_sha256": "0c9ae5d109db82eeef203cc4193d597979cba8c399ac68a8876591abe0816f25",
+      "interventions": {
+        "original": {
+          "changed_samples": 137442,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0686502456665039
+        },
+        "native": {
+          "changed_samples": 133662,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.06100821495056152
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 41,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "classic-wave-shape",
+      "source": 2,
+      "mode": 0,
+      "note": 69,
+      "report_sha256": "c250594a513cc0dff0758d489e142d1f2d8af45c06cbe28146d0bc9f2f8b3844",
+      "measurement_sha256": "8a87af7659382063f373a0d0c118a53b51b9653720aba49b49d8ba3955ce6356",
+      "interventions": {
+        "original": {
+          "changed_samples": 137314,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07017254829406738
+        },
+        "native": {
+          "changed_samples": 196608,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.061269521713256836
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 42,
+      "actual_identity": "/root/source020/source022/source024/source026/source028/source030/source032/source034/source036/source038/source040/source042",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "ab5bcc45bca191262d05c4b240623d324580f6c0c87470639bcdc60dbeac8e54",
+      "measurement_sha256": "8675982b00649387086920bbed70dc3bb212a810144772cb74c4163d030d8781",
+      "interventions": {
+        "original": {
+          "changed_samples": 158562,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0528712272644043
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05257272720336914
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 43,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "9d63c5b1b728e9b0e17360bb98df144cf1d90d5ec88fb3337a5fde6320835006",
+      "measurement_sha256": "e1bc31a812cf862b103c52b45348ddb39605a8efd7c64975b6c3d846710fe01a",
+      "interventions": {
+        "original": {
+          "changed_samples": 158562,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05845379829406738
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05809581279754639
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 44,
+      "actual_identity": "/root/source044",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "7f18b520c46d9a4398452117008a87031140e173dbf4ffe5f7ee0b7088de3c0f",
+      "measurement_sha256": "55289d2a0be233f8cc42520ba06de3042b230a5b7b84f39f4864d502957a761e",
+      "interventions": {
+        "original": {
+          "changed_samples": 158556,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.04745364189147949
+        },
+        "native": {
+          "changed_samples": 196476,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.047046780586242676
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 45,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "b4ca5679eeea01667592f9ccb0a34d7f4c4a400095ecb9b868dd924f654f2279",
+      "measurement_sha256": "b428136edc9842399542388ae67726a58b164018df0d71014ed063d0f0989abc",
+      "interventions": {
+        "original": {
+          "changed_samples": 158542,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.07726287841796875
+        },
+        "native": {
+          "changed_samples": 196476,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.0768200159072876
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 46,
+      "actual_identity": "/root/source044/source046",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "f595f9c74e20cdd25f5a8960d5f837aebce2d3dac0d926da11cb15945f7b17b3",
+      "measurement_sha256": "4e57e465594def0f97b454d458f7c30d2655e0557dd737be69f40b07bf9b02db",
+      "interventions": {
+        "original": {
+          "changed_samples": 158560,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08862495422363281
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08810949325561523
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 47,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "84639ba30e00b87e7b11b63397b29e13b0bfe3bfa4da6cd4e6335b8d69f368e0",
+      "measurement_sha256": "9fdb12c6793c55d9d15d7466bea9f8dd0ca78ad99b591e268aaf288fc0d306dd",
+      "interventions": {
+        "original": {
+          "changed_samples": 158562,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08346438407897949
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08306825160980225
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 48,
+      "actual_identity": "/root/source044/source046/source048",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "33293ed3949f6b2544f4b3500194de03daf26a5cba111db80da39e40694fd3c2",
+      "measurement_sha256": "20a5e7ab2c287a1d03d3a1d9b0b15da335a0b2a94b3f2ec58152f4136834fe6d",
+      "interventions": {
+        "original": {
+          "changed_samples": 158554,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0863189697265625
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08583235740661621
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 49,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "d9ffe0794c173e02046eb3797b37ed3c41d1f3a7d87411d6e8908ebd5288dc07",
+      "measurement_sha256": "b90163a095659ac64b6a20d5ae759d54e2efb20d12741d830bc4aa14a9031b7e",
+      "interventions": {
+        "original": {
+          "changed_samples": 136730,
+          "steady_changed_samples": 65532,
+          "maximum_absolute_error": 0.0035779476165771484
+        },
+        "native": {
+          "changed_samples": 196468,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.0035535097122192383
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 50,
+      "actual_identity": "/root/source044/source046/source048/source050",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "0528e5e6a2c7ef64ff7e70c23f60dd67802eeb73623a4c2d56cb9951d44c17f5",
+      "measurement_sha256": "48b5e16b8dd2ad0fa9aa919950ea0e40fb1adc19d38545d6e71987b099703edc",
+      "interventions": {
+        "original": {
+          "changed_samples": 138594,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.09728527069091797
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0967259407043457
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 51,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049/source051",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 1,
+      "mode": 2,
+      "note": 84,
+      "report_sha256": "0e8ed3e473c1ce00649534fd0f26231d1d021c4e2e7896038a57abe0adef7f3c",
+      "measurement_sha256": "31f601780c04fbbf1e36a296a0ffa1947e66797be0d36e430ff520d693105568",
+      "interventions": {
+        "original": {
+          "changed_samples": 137058,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08739686012268066
+        },
+        "native": {
+          "changed_samples": 196478,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08685004711151123
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 52,
+      "actual_identity": "/root/source044/source046/source048/source050/source052",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "e224179c220093b0fe8789841851e6ee3a0941dfa434f39491154e20b43f1894",
+      "measurement_sha256": "1023c724fbd1842e71ba43212ebadbe549777d25c9b745a9807b3d8cadb1db55",
+      "interventions": {
+        "original": {
+          "changed_samples": 158690,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05288076400756836
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05257570743560791
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 53,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049/source051/source053",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "035c46b9f3e7e87f08de8bf07cba921455e0910f9e99413db1dcb1ee7cd2561a",
+      "measurement_sha256": "61b63f93b18bd4185644ac30c4b23a4ba240acca30c2e7c3e1bca2a143963145",
+      "interventions": {
+        "original": {
+          "changed_samples": 158686,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05842995643615723
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0580974817276001
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 54,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "b8b7ffb1e81cbe62eb9779b1898cbe8f4353ccfb33f9c6f90a40360e8329756b",
+      "measurement_sha256": "5daabf24d4f531f24741f6bf5cc0844be154ec526901e8729e02c029c72bafeb",
+      "interventions": {
+        "original": {
+          "changed_samples": 136674,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.04739499092102051
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.047046661376953125
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 55,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049/source051/source053/source055",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "6c5befe80f5dbfadfcf19a948e4bb414549e253b7ee5a5b88580a3db6297c8e7",
+      "measurement_sha256": "c13e2363d010d523f38dd6cf690d03340845b9e81b1b0bbdd87eb9ff16a111a7",
+      "interventions": {
+        "original": {
+          "changed_samples": 136668,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07731151580810547
+        },
+        "native": {
+          "changed_samples": 196478,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07681858539581299
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 56,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "330fe0191ad9bff02dbd2a50ad41a62fbc940bd37f7de7661771a8b9c8b4890a",
+      "measurement_sha256": "36b55bd06f5dc91ee813895f3a4279f82dd30fc77c1e2f134af9eb9173cc8c2f",
+      "interventions": {
+        "original": {
+          "changed_samples": 137698,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08861184120178223
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08810245990753174
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 57,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049/source051/source053/source055/source057",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "ef122d5284429cae13cef9bba5e3c6fecdde270726dc425e7b8825b3a8b55b02",
+      "measurement_sha256": "a8dda44f28a53d3c3ab5f66b157a8aa15b1239fcf7da95f4fe4106ebbd666e19",
+      "interventions": {
+        "original": {
+          "changed_samples": 138466,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08254504203796387
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08215689659118652
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 58,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "169f1b1cb39a84e640c96c4e3c748f6c7a0c38c890831b943e1164e496335051",
+      "measurement_sha256": "042456c3227e10f3d2d6ed3f8e0d323e3bfd1c18cbddbda47615093d44a31f86",
+      "interventions": {
+        "original": {
+          "changed_samples": 136784,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.08633852005004883
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08583664894104004
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 59,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049/source051/source053/source055/source057/source059",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "64fdeea2857d9f4b334cea337fedae9edee0b338e9509b114d69040c4b8c1bdf",
+      "measurement_sha256": "4b81e0029063ca4396b24fe2e721a9be89309dcca5bc0407f76c0767e3664646",
+      "interventions": {
+        "original": {
+          "changed_samples": 136754,
+          "steady_changed_samples": 65528,
+          "maximum_absolute_error": 0.003575563430786133
+        },
+        "native": {
+          "changed_samples": 196462,
+          "steady_changed_samples": 65524,
+          "maximum_absolute_error": 0.0035521984100341797
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 60,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058/source060",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "6767ea23d11030952c793c6be4d08cc5cde0069666321cde03a024ef49128100",
+      "measurement_sha256": "29d682f9859745afa9b895ff94ee2e4aeef30f5d69af3175faca454eab60d90e",
+      "interventions": {
+        "original": {
+          "changed_samples": 138592,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.09764790534973145
+        },
+        "native": {
+          "changed_samples": 196478,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.09700143337249756
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 61,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049/source051/source053/source055/source057/source059/source061",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wavetable",
+      "source": 2,
+      "mode": 2,
+      "note": 84,
+      "report_sha256": "bf774a22786c57c6cb482e8d354531c83e6f7caa55e5bcca1b3215e786ee8082",
+      "measurement_sha256": "dc4931314f8a90b1474a960a26f4b6a2bf6c389062cc239d382d1e47b53d00cd",
+      "interventions": {
+        "original": {
+          "changed_samples": 137438,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.09346485137939453
+        },
+        "native": {
+          "changed_samples": 196478,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.09289324283599854
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 62,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058/source060/source062",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 1,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "e6c6cf34713dbb2c128d312a9314a134e6b2ec225ab4ff63844a9cb39e43b5a2",
+      "measurement_sha256": "17d5f6efa999fba92103154019e89c1a7cdd494f9ea61ac40a5d1fdce151ecf3",
+      "interventions": {
+        "original": {
+          "changed_samples": 158682,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.030362367630004883
+        },
+        "native": {
+          "changed_samples": 196474,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.03018200397491455
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 63,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049/source051/source053/source055/source057/source059/source061/source063",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 1,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "d2e8b0122f5985183ffaa1f865fb679568f370cc915d0825ec57785de9f1b97f",
+      "measurement_sha256": "2bf15a8768ac592cfb898c59d3ed476577a81566d79dddce60218bb35bf525a4",
+      "interventions": {
+        "original": {
+          "changed_samples": 158686,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.058687448501586914
+        },
+        "native": {
+          "changed_samples": 196478,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.058293938636779785
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 64,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058/source060/source062/source064",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 1,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "f6e9b08b28ee498a2b08c29d923ae57deec0e2a240684bef56960b5f598243f3",
+      "measurement_sha256": "ff84aa99188d3fe28a88ab922903025a0200edc6ebf3966dcc629c35b9c6e475",
+      "interventions": {
+        "original": {
+          "changed_samples": 158688,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.059050798416137695
+        },
+        "native": {
+          "changed_samples": 196476,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.058710575103759766
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 65,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049/source051/source053/source055/source057/source059/source061/source063/source065",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 1,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "84004e0a3aab847b3828061d0eabeb6f768febcf47e5717aeae2d2a0b13a1fe3",
+      "measurement_sha256": "b459d236b74d0b20506906f03b8827a970309de512f9fc6796312a0294becd3d",
+      "interventions": {
+        "original": {
+          "changed_samples": 158688,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.03165245056152344
+        },
+        "native": {
+          "changed_samples": 196476,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.03142285346984863
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 66,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058/source060/source062/source064/source066",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 1,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "a393263b5a95cb2820db6d59e892d26976eccf2593abaed0d2e840bf01df69c4",
+      "measurement_sha256": "7169ce1afb7e60a4aad1aa9fb6bd298135f69765c3c38fd1403b4b2eb45d12d8",
+      "interventions": {
+        "original": {
+          "changed_samples": 158688,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08755707740783691
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08667182922363281
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 67,
+      "actual_identity": "/root/source019/source021/source023/source025/source027/source029/source031/source033/source035/source037/source039/source041/source043/source045/source047/source049/source051/source053/source055/source057/source059/source061/source063/source065/source067",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 1,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "0de9d3463c0d396793b57adcd6fdbb8c744e5223a7d252952ef66498d5cc8c98",
+      "measurement_sha256": "e44b81f5f5ee122113899c51452815a4df8fcdfb79747bc3e1899e2bc8653ee0",
+      "interventions": {
+        "original": {
+          "changed_samples": 158690,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0885617733001709
+        },
+        "native": {
+          "changed_samples": 196478,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0854259729385376
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 68,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058/source060/source062/source064/source066/source068",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 2,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "4674689f4294fda439cec5ebcb5ba738a7d5be86843db95b668d291c2a784351",
+      "measurement_sha256": "6079f39235f98135b31d2d7e3c062140172b1d9533ccdf6f9a2c289f0c13a686",
+      "interventions": {
+        "original": {
+          "changed_samples": 136788,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.030373334884643555
+        },
+        "native": {
+          "changed_samples": 196474,
+          "steady_changed_samples": 65532,
+          "maximum_absolute_error": 0.03018331527709961
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 69,
+      "actual_identity": "/root/source069",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 2,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "263b8e327fa890fb4a122188ffd015521cd389263aeacc82e351c7894445635a",
+      "measurement_sha256": "51063ecedcc8fb3df42d0baac68447c8843deb502ffec236473eb668b2235b00",
+      "interventions": {
+        "original": {
+          "changed_samples": 158538,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05872178077697754
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05829346179962158
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 70,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058/source060/source062/source064/source066/source068/source070",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 2,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "8793db61b7d55cd77f4cfb1bd5a182c5bef3840cdd586d64254bc0e2e64ee9b3",
+      "measurement_sha256": "7df9529d1cfa574e928ce0c951d05c3aaed9a0849e2d5fc5537c8e6c5742ffbb",
+      "interventions": {
+        "original": {
+          "changed_samples": 158552,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.059398651123046875
+        },
+        "native": {
+          "changed_samples": 196478,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.05905616283416748
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 71,
+      "actual_identity": "/root/source069/source071",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 2,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "b2289498ea7650c68fcdf2e9ce9fc386548846ac2a23e8ced69a4732aff278aa",
+      "measurement_sha256": "1d6182b241afee444e0f2a4116e366ccfa5c13cbc6fcd92af2c52914b0e4f712",
+      "interventions": {
+        "original": {
+          "changed_samples": 136792,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.03163886070251465
+        },
+        "native": {
+          "changed_samples": 196454,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.03142404556274414
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 72,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058/source060/source062/source064/source066/source068/source070/source072",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 2,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "6d2f238ec3e38685266f3b82d94e4752e1f98b8bb595ae920a526e6cce490a14",
+      "measurement_sha256": "4357f2ae547a9d6c90a629d243ee26e5227d0ca1648ad4412bd0d40c15f42d1a",
+      "interventions": {
+        "original": {
+          "changed_samples": 136792,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0878911018371582
+        },
+        "native": {
+          "changed_samples": 196476,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08644139766693115
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 73,
+      "actual_identity": "/root/source069/source071/source073",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "wave-pwm",
+      "source": 2,
+      "mode": 3,
+      "note": 69,
+      "report_sha256": "4d47253fb136c9b39bfbc3735ee3ecb38460d1a095c790f75242182303d971ff",
+      "measurement_sha256": "ed45b5db79703d7664e743c7e2470ca1c63e07cc2aa7791d2125039691f0eacf",
+      "interventions": {
+        "original": {
+          "changed_samples": 158682,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.08986496925354004
+        },
+        "native": {
+          "changed_samples": 196476,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08803367614746094
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 74,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058/source060/source062/source064/source066/source068/source070/source072/source074",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 4,
+      "note": 69,
+      "report_sha256": "169b11a609981489d4a5e77138d40ca38fb9eb9517ebc29ce7ed009550878d83",
+      "measurement_sha256": "d5a2872d929e97520621d3f878cad510ad3fb91194e1f9199973d189cbacd35d",
+      "interventions": {
+        "original": {
+          "changed_samples": 136902,
+          "steady_changed_samples": 65528,
+          "maximum_absolute_error": 0.07496380805969238
+        },
+        "native": {
+          "changed_samples": 196452,
+          "steady_changed_samples": 65528,
+          "maximum_absolute_error": 0.07452738285064697
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 75,
+      "actual_identity": "/root/source069/source071/source073/source075",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 4,
+      "note": 69,
+      "report_sha256": "7a31c083f3efb5de984d9fad7a36e93a4dcb78de5a502398fa48fe44cef71ee4",
+      "measurement_sha256": "06118c78f4fc597ea0c976c9285f67e9eb66c8c4863dc78491869757b3775462",
+      "interventions": {
+        "original": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 76,
+      "actual_identity": "/root/source044/source046/source048/source050/source052/source054/source056/source058/source060/source062/source064/source066/source068/source070/source072/source074/source076",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 5,
+      "note": 69,
+      "report_sha256": "3603bc50a5c370d68deaae064cd98e9e20e048ad2e2bd771e6f4435dced774f8",
+      "measurement_sha256": "8c28ff8c7b112015da887d56484ab7e2a10b53db3c6dd45297928df09158fd61",
+      "interventions": {
+        "original": {
+          "changed_samples": 137822,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.07932543754577637
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07887506484985352
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 77,
+      "actual_identity": "/root/source069/source071/source073/source075/source077",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 5,
+      "note": 69,
+      "report_sha256": "a03e0924084d5d7930b38c1144a993f19f0c22d27fa232f7642cad71c927d1a8",
+      "measurement_sha256": "5c14e76da41ac3c06adb2f7f5cd774530842b0ba398800198c125807de38b631",
+      "interventions": {
+        "original": {
+          "changed_samples": 140638,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07455873489379883
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07414412498474121
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 78,
+      "actual_identity": "/root/source078",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 6,
+      "note": 69,
+      "report_sha256": "83d8c4ee12eac1602e7b3f973d43d94d45de6a782b6ad4805c6ac90448b01fa6",
+      "measurement_sha256": "ea7a2c8856835fd4fa8a7eb399a5d331ee74ddd730fc2d273b0828637ae9df0c",
+      "interventions": {
+        "original": {
+          "changed_samples": 137694,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07809853553771973
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07762980461120605
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 79,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 6,
+      "note": 69,
+      "report_sha256": "e120d5f0c1d4064ba77f0587329794f042567eaa74f5c0f178c5f9d022d5f3cc",
+      "measurement_sha256": "6995026d31b6e27b91773ff043c4cf9b05c177e36d2348ce3fe16e4659dfe141",
+      "interventions": {
+        "original": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 80,
+      "actual_identity": "/root/source078/source080",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 7,
+      "note": 69,
+      "report_sha256": "9281cf6d0b72c2d293ef368893d00b1cd24e957705d3d9b10a0914c32a61147f",
+      "measurement_sha256": "ae09827be87091c7673560f47d4aa31fcd480d612a805837396aaa42cd31cc2c",
+      "interventions": {
+        "original": {
+          "changed_samples": 139362,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07898473739624023
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07854294776916504
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 81,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 7,
+      "note": 69,
+      "report_sha256": "d23222d14a44bcf9294042c46e72e7d0e03febcee8b82e2921d4ebac86c7c034",
+      "measurement_sha256": "3f97410c2baa62da8a0d81e551edaa66ea97014b650bdf9936010b9229c52b02",
+      "interventions": {
+        "original": {
+          "changed_samples": 138600,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0724639892578125
+        },
+        "native": {
+          "changed_samples": 136616,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07201659679412842
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 82,
+      "actual_identity": "/root/source078/source080/source082",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 4,
+      "note": 69,
+      "report_sha256": "7d2be6fdec46ccb9c1f07e39e74d58654229aeb1a807470397725a6ab1dfb889",
+      "measurement_sha256": "e396d09e313263b2c2cd4bab0e9a094a175723622a35e87087793257a402e3bc",
+      "interventions": {
+        "original": {
+          "changed_samples": 136764,
+          "steady_changed_samples": 65524,
+          "maximum_absolute_error": 0.07498502731323242
+        },
+        "native": {
+          "changed_samples": 196446,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.07452976703643799
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 83,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081/source083",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 4,
+      "note": 69,
+      "report_sha256": "20d5985c44f7836e09b71d5e92f7d0d14d96fb00fcb8a3af22b4ea350308ce67",
+      "measurement_sha256": "a4d414ca9a432ab947ef72e8f33d1ddb1bc41db31db3513aea34316d1ef26777",
+      "interventions": {
+        "original": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 84,
+      "actual_identity": "/root/source078/source080/source082/source084",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 5,
+      "note": 69,
+      "report_sha256": "21f57e83e6ec3c5bdcf3c737e63248b8c6d7c30ae29aca20999ca6c276b342c0",
+      "measurement_sha256": "1a599f3f29a95b0c70b9671bc9b883cca4f3bf56b174a7b820f49f3c1f9d7de0",
+      "interventions": {
+        "original": {
+          "changed_samples": 158560,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07931780815124512
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07886922359466553
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 85,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081/source083/source085",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 5,
+      "note": 69,
+      "report_sha256": "1b3932c93eb3df74933fa85b017dfb46cca04f8a3da71b15fd98119ab4dbd8be",
+      "measurement_sha256": "691a4fa93b9edf2d82653bc0d81109546e47d42c68e34bb025703f8ae165e54d",
+      "interventions": {
+        "original": {
+          "changed_samples": 140640,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.07418370246887207
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07375812530517578
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 86,
+      "actual_identity": "/root/source078/source080/source082/source084/source086",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 6,
+      "note": 69,
+      "report_sha256": "5ef59e93f4a2ae8b6d750c2bbf4dbe798d584190cca4d9ff815aed36babd93d5",
+      "measurement_sha256": "3bb834bacd2b05781b51540e5315f7ab32ab701ded4f81d56098714cae1754db",
+      "interventions": {
+        "original": {
+          "changed_samples": 137694,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07814192771911621
+        },
+        "native": {
+          "changed_samples": 196478,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0776287317276001
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 87,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081/source083/source085/source087",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 6,
+      "note": 69,
+      "report_sha256": "69571c9d25a04f4ca73de1335ae08144ac6670633dd028f3fcc979677242086b",
+      "measurement_sha256": "280a15e3148a7ad2c58f9061e41f4a66958b8b5d6abe3e6504496633212f5af3",
+      "interventions": {
+        "original": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        },
+        "native": {
+          "changed_samples": 0,
+          "steady_changed_samples": 0,
+          "maximum_absolute_error": 0.0
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 88,
+      "actual_identity": "/root/source088",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 7,
+      "note": 69,
+      "report_sha256": "525bc10a56ba8ba9b664c576c2e0c0905b57f8251733174a6cfead1a6836c136",
+      "measurement_sha256": "0c5338496f8c0bf0c36a043fcc47242dc4b1a526ea2755fb6a3d4a4cef98dcff",
+      "interventions": {
+        "original": {
+          "changed_samples": 139360,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.07924222946166992
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07877635955810547
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 89,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081/source083/source085/source087/source089",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 7,
+      "note": 69,
+      "report_sha256": "67a1db2953175493a4c6d3da31598e30613a298bc7af97ae4d0e90cf358a659c",
+      "measurement_sha256": "9a739e24365f3842a3da3a47ec0c7cca9591abce5c656922184996a17198a8de",
+      "interventions": {
+        "original": {
+          "changed_samples": 138596,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07477807998657227
+        },
+        "native": {
+          "changed_samples": 136614,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.07434701919555664
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 90,
+      "actual_identity": "/root/source088/source090",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "hypersaw",
+      "source": 1,
+      "mode": 1,
+      "note": 69,
+      "report_sha256": "cb77e7759fd6712707d5bd8e6fd450a6c655b88ad0a68377d3f9c25d36f6d530",
+      "measurement_sha256": "f35cb46528f83e9dc22b49949397e55faef275dc634209e8f839a93a8dce1b42",
+      "interventions": {
+        "original": {
+          "changed_samples": 136900,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13898921012878418
+        },
+        "native": {
+          "changed_samples": 196576,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.1649991273880005
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 91,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081/source083/source085/source087/source089/source091",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "hypersaw",
+      "source": 1,
+      "mode": 1,
+      "note": 69,
+      "report_sha256": "8421bf9677861aaed0d11af56899c39d89f8eba5382e315b5e3d9a24d83f28e5",
+      "measurement_sha256": "eb1456a393909f7839434ce598bc6ee14c161fc151e68e49e961789a9aa7db2c",
+      "interventions": {
+        "original": {
+          "changed_samples": 138574,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.16169428825378418
+        },
+        "native": {
+          "changed_samples": 196576,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.18173730373382568
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 92,
+      "actual_identity": "/root/source088/source090/source092",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "hypersaw",
+      "source": 1,
+      "mode": 1,
+      "note": 69,
+      "report_sha256": "33570aad7a14342a463d012efc8ce11bddf7190117be0e7ffe8697f16d9bf25d",
+      "measurement_sha256": "fe308f39b52d444859e329d79a4b6d18ca608328fba1bfa6c8d8eb9599232f4a",
+      "interventions": {
+        "original": {
+          "changed_samples": 137994,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.1742713451385498
+        },
+        "native": {
+          "changed_samples": 133870,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.18709611892700195
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 93,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081/source083/source085/source087/source089/source091/source093",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 5,
+      "note": 69,
+      "report_sha256": "6c745a06d52b95fb139ed19c071553ddb649cab79c1f373bc5cd218c8e498f04",
+      "measurement_sha256": "e9db01f3d13d3549e2e34347b7782fa58363449173444ed11133284b50db012e",
+      "interventions": {
+        "original": {
+          "changed_samples": 137826,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08736753463745117
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08647298812866211
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 94,
+      "actual_identity": "/root/source088/source090/source092/source094",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 1,
+      "mode": 7,
+      "note": 69,
+      "report_sha256": "c428a21328f756914b33e44fa12f0ce26474b71fcc96bbe9c4c451fc33dab0c7",
+      "measurement_sha256": "dfca776f63e1d4bebf876f42882965ba08c8b10d36bf4219fbac49617b30a931",
+      "interventions": {
+        "original": {
+          "changed_samples": 140642,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08895039558410645
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08895564079284668
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 95,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081/source083/source085/source087/source089/source091/source093/source095",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "hypersaw",
+      "source": 2,
+      "mode": 1,
+      "note": 69,
+      "report_sha256": "0fa3997a69a132753dedf82f444db3fa00afde0b704cd4c356e2664e8495577d",
+      "measurement_sha256": "3a931b05211f8b4a9d3a28f58a2ef5b3df36b9e946685c7d3ee1753adb9f58fd",
+      "interventions": {
+        "original": {
+          "changed_samples": 136900,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.13898921012878418
+        },
+        "native": {
+          "changed_samples": 196576,
+          "steady_changed_samples": 65534,
+          "maximum_absolute_error": 0.1649991273880005
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 96,
+      "actual_identity": "/root/source088/source090/source092/source094/source096",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "hypersaw",
+      "source": 2,
+      "mode": 1,
+      "note": 69,
+      "report_sha256": "dfcd3776551e2ff79b5c9368d87b25524f36a921f972324ab4edec611094f6e8",
+      "measurement_sha256": "bc86d064d35c914688f6cf1d68c6e6412e6d937d7fd841c6a11d6af85c03da8e",
+      "interventions": {
+        "original": {
+          "changed_samples": 138574,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.16169428825378418
+        },
+        "native": {
+          "changed_samples": 196576,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.18173730373382568
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 97,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081/source083/source085/source087/source089/source091/source093/source095/source097",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "hypersaw",
+      "source": 2,
+      "mode": 1,
+      "note": 69,
+      "report_sha256": "602570816cc67a6bdfeb249076ca9344622ccf20372c43a44ead971eba3b0e65",
+      "measurement_sha256": "66f6276289f830504b754cd377705976a598d9e28815d342228d1dfe81514f6d",
+      "interventions": {
+        "original": {
+          "changed_samples": 137994,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.1742713451385498
+        },
+        "native": {
+          "changed_samples": 133870,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.18709611892700195
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 98,
+      "actual_identity": "/root/source088/source090/source092/source094/source096/source098",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 5,
+      "note": 69,
+      "report_sha256": "b34f16ceb5d21353425002d4399dc4b4a1a94384bcac5fbc8c4f117a722cd3d6",
+      "measurement_sha256": "87c815093519fc855fef80f6deedee01e5aea9a85d46b2d6b677953947508e2b",
+      "interventions": {
+        "original": {
+          "changed_samples": 137826,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08746218681335449
+        },
+        "native": {
+          "changed_samples": 196478,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08647811412811279
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 99,
+      "actual_identity": "/root/source069/source071/source073/source075/source077/source079/source081/source083/source085/source087/source089/source091/source093/source095/source097/source099",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "grain-formant",
+      "source": 2,
+      "mode": 7,
+      "note": 69,
+      "report_sha256": "88ca9869fdca2809dc72170c595681934149f5b21289183519b14af6286d2106",
+      "measurement_sha256": "8f2291521e5de98da6318b37c95ef033ae9b297a22b2f7d601fc9cb0207b9f0e",
+      "interventions": {
+        "original": {
+          "changed_samples": 140642,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08730006217956543
+        },
+        "native": {
+          "changed_samples": 196480,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.0902329683303833
+        }
+      },
+      "kind": "paired source intervention"
+    },
+    {
+      "id": 100,
+      "actual_identity": "/root/source088/source090/source092/source094/source096/source098/source100",
+      "completed": true,
+      "paired_conditions": 2,
+      "domain": "source-initial-phase",
+      "source": 2,
+      "mode": 2,
+      "note": 69,
+      "report_sha256": "a5ee678f84db1449155db50584b2d4e11ce3ec766bd1f23dfb4b5ab75da3730b",
+      "measurement_sha256": "8f67fa533b91be56e0a46ae0effd2c1dfe3a621a37ea5f58017a97663781bd16",
+      "interventions": {
+        "original": {
+          "changed_samples": 136792,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08894896507263184
+        },
+        "native": {
+          "changed_samples": 196474,
+          "steady_changed_samples": 65536,
+          "maximum_absolute_error": 0.08845949172973633
+        }
+      },
+      "kind": "paired source intervention"
+    }
+  ]
+}

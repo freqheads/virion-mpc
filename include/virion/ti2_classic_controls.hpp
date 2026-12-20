@@ -18,6 +18,11 @@ inline int32_t classicKeyfollowCorrection(unsigned raw) {
     const auto mapped = raw == 127 ? 128 : int(raw);
     return (mapped - 96) * 0x4000;
 }
+// Relative keyfollow correction for the generic classic DDS pitch path.
+// Full stored-word rounding remains part of the separate raw-pitch frontend.
+inline double classicKeyfollowSemitones(unsigned raw, unsigned note) {
+    return double(classicKeyfollowCorrection(raw)) * (double(note) - 60.0) / 524288.0;
+}
 // Coarse source20/25 uses an original twelve-note remainder table. The caller
 // supplies private table data; octave reduction itself contains no payload.
 inline int32_t classicTuningWord(unsigned raw, const std::array<int32_t, 12> &remainderPitch) {

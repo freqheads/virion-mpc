@@ -1,0 +1,98 @@
+#include "virion/engine.hpp"
+#include "virion/preset_io.hpp"
+#include "allocation_probe.hpp"
+#include <array>
+#include <cstdlib>
+#include <iostream>
+#include <memory>
+#include <sstream>
+#include <vector>
+namespace {
+void check(bool okay,const char* message){if(!okay){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);}}
+using Audio=std::array<std::vector<float>,2>;
+virion::Patch patch(unsigned source){
+    virion::Patch p;p.oscillator1=p.oscillator2=virion::Waveform::sine;
+    p.oscillatorMix=source?1:0;p.detuneCents=0;p.amplitude={0,0,1,0};p.gain=.1;
+    p.filter1Mode=p.filter2Mode=virion::FilterMode::bypass;
+    p.ti2PitchControls=true;p.ti2FineRaw=0;p.ti2OscInitPhase=1;
+    return p;
+}
+virion::ti2::OscillatorTables hyperTables(){
+    virion::ti2::OscillatorTables t;t.rateOffset=0x18b4ec;
+    for(unsigned i=0;i<65;++i)t.exponential[i]=int32_t(std::min(8388607.0,std::round(std::exp2(double(i)/64-1)*8388608.0)));
+    t.distribution.fill(0x400000);for(unsigned i=19;i<28;++i)t.distribution[i]=0x7fffff;
+    for(unsigned i=0;i<5;++i)t.density[i]=int32_t(std::min(8388607u,i*2097152u));
+    for(unsigned i=0;i<33;++i)t.spread[i]=int32_t(std::min(8388607u,i*262144u));
+    for(unsigned i=0;i<128;++i)t.impulse[i]=0x7fffff;
+    return t;
+}
+Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resources=false,int profile=1){
+    virion::Engine e;
+    if(profile>=0)check(e.setTI2ClassicKeyfollow(profile!=0),"explicit instance profile configures before notes");
+    if(resources){
+        virion::ti2::WaveLibrary w;w.indexSharpness.fill(32768);
+        auto& table=w.waves[1];table.frames=1;table.bands.push_back({0x7fffff,2,2,false});
+        table.samples={-4194304,0,4194304,0,-4194304,0};
+        check(e.setTI2Waves(w)&&e.setTI2OscillatorTables(hyperTables()),"authored advanced resources bind");
+    }
+    check(e.setPatch(p),"keyfollow patch accepted");e.prepare(48000);e.noteOn(int(note),100);
+    Audio result{{std::vector<float>(32768),std::vector<float>(32768)}};
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+    for(unsigned at=0;at<result[0].size();at+=block){const auto n=std::min<std::size_t>(block,result[0].size()-at);e.render(result[0].data()+at,result[1].data()+at,n);}
+    allocation_probe::trackAllocations=false;check(!allocation_probe::allocations,"keyfollow render allocates nothing");
+    return result;
+}
+double frequency(const Audio& audio){
+    double first=0,last=0;unsigned count=0;
+    for(unsigned i=2048;i+1<audio[0].size();++i){const double a=audio[0][i],b=audio[0][i+1];
+        if(a<0&&b>=0){last=i-a/(b-a);if(!count)first=last;++count;}}
+    check(count>4,"frequency fixture remains audible");return 48000*(count-1)/(last-first);
+}
+}
+int main(){
+    using namespace virion;
+    // Original fixed-F1 sine probes independently establish these physical
+    // note slopes: raw0=-2, raw64=0, raw96=1, raw127=2, centered on MIDI60.
+    // These tests exercise audible consumers rather than duplicate helper math.
+    const std::array<unsigned,4> keys{{0,64,96,127}};
+    const std::array<int,4> slopes{{-2,0,1,2}};
+    for(unsigned source=0;source<2;++source)for(unsigned k=0;k<keys.size();++k)for(unsigned note:{48u,60u,84u}){
+        auto p=patch(source);p.ti2KeyfollowRaw[source]=uint8_t(keys[k]);
+        const auto audio=render(p,note);const auto expectedNote=60+slopes[k]*(int(note)-60);
+        const double expected=440*std::exp2((expectedNote-69.0)/12);
+        check(std::abs(1200*std::log2(frequency(audio)/expected))<.02,"nondefault keyfollow reaches selected source frequency");
+        auto changed=p;changed.ti2KeyfollowRaw[1-source]=0;
+        check(audio==render(changed,note),"other source keyfollow does not alter selected source");
+    }
+    for(unsigned source=0;source<2;++source){
+        auto p=patch(source);p.ti2KeyfollowRaw[source]=64;
+        const auto audio=render(p,84);check(audio==render(p,84,37),"classic keyfollow ignores host callback partitions");
+        check(render(p,84,256,false,-1)==render(p,84,256,false,0),"default instance profile stays off");
+        auto neutral=p;neutral.ti2KeyfollowRaw[source]=96;
+        check(render(p,84,256,false,-1)==render(neutral,84,256,false,-1),"default preserves legacy source pitch PCM");
+        p.ti2PitchControls=false;const auto generic=render(p,84);p.ti2KeyfollowRaw[source]=127;
+        check(generic==render(p,84),"native nonTI patch ignores retained raw keyfollow metadata");
+        p=patch(source);const auto full=render(p,84);p.ti2PitchControls=false;
+        check(full==render(p,84),"default raw96 preserves existing full keytracking PCM");
+        p=patch(source);p.ti2KeyfollowRaw[source]=0;const auto center=render(p,60);p.ti2KeyfollowRaw[source]=127;
+        check(center==render(p,60),"keyfollow center note is an exact PCM null");
+        for(auto wave:{Waveform::saw,Waveform::pulse,Waveform::classic}){
+            p=patch(source);(source?p.oscillator2:p.oscillator1)=wave;
+            p.ti2KeyfollowRaw[source]=64;const auto held=render(p,84);
+            check(held==render(p,60),"all classic source kinds consume the same zero-keytrack law");
+        }
+        for(bool hyper:{false,true}){
+            p=patch(source);(source?p.oscillator2:p.oscillator1)=hyper?Waveform::saw:Waveform::wavetable;
+            p.ti2HyperSaw[source]=hyper;p.hyperDensity[source]=96;p.hyperSpread[source]=64;p.wavetableIds[source]=1;
+            const auto before=render(p,84,256,true);p.ti2KeyfollowRaw[source]=0;
+            check(before==render(p,84,256,true),"advanced sources bypass generic classic keyfollow adapter");
+        }
+        p=patch(source);p.ti2KeyfollowRaw[source]=127;std::ostringstream saved;
+        check(savePreset(saved,p),"retained source keyfollow serializes");Patch loaded;std::istringstream input(saved.str());
+        check(loadPreset(input,loaded)&&render(loaded,84)==render(p,84),"existing preset metadata restores keyfollow behavior");
+    }
+    auto active=std::make_unique<Engine>();check(active->setPatch(patch(0)),"active profile fixture binds");active->prepare(48000);active->noteOn(69,100);
+    check(!active->setTI2ClassicKeyfollow(true),"profile cannot change during active voices");active->panic();
+    check(active->setTI2ClassicKeyfollow(true),"profile can change after panic");
+    std::cout<<"PASS: classic keyfollow source isolation, physical pitch, guards, serialization and allocation-free partitions\n";
+}

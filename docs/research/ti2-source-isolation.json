@@ -1,0 +1,390 @@
+{
+  "scope": "One audible oscillator; LPF1 cutoff127/resonance0/type0, serial balance0 excludes F2 output. Residual F1, VCA, pan/master and fixed source mixer remain. No fitted gain, pitch, phase or time.",
+  "baseline_commit": "6baedf8b3c120d11e16c79018da48e00e4bacc75",
+  "campaign": {
+    "requested_workers": 100,
+    "actual_unique_identities": 100,
+    "completed_reports": 100,
+    "audited_paired_conditions": 194,
+    "errors": 0
+  },
+  "paired_investigations": 97,
+  "executed_conditions": 194,
+  "unique_original_input_groups": 125,
+  "duplicate_input_output_mismatches": {
+    "original": 0,
+    "native": 0
+  },
+  "optin_profile": {
+    "flag": "--ti2-classic-keyfollow 1",
+    "default": false,
+    "changed_cells": 12,
+    "unchanged_cells": 182,
+    "spectral_improve": 8,
+    "spectral_regress": 4,
+    "new_clipped_cells": []
+  },
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+  "baseline_native_sha256": "1ab4764766b4da02d60dbd347f934e6d5bc040edd414fe18bef25b14a13bb8d9",
+  "profile_native_sha256": "e603496093557e032c44ba0f4b3ab5d1b9ce611f4e85632f0ab85259e01418cd",
+  "resource_sha256": {
+    "envelope": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "oscillator": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2_waves": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "filter": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "wavetable": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "classic": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "arp": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d"
+  },
+  "audit_sha256": "384e6c02b4566230b3a37b0ac49c3b6e51430e8f8696e25e0a7371a1f1aeb0bc",
+  "profile_report_sha256": "56d499dfd540b72bbe4e7e373e7743c5abf33e3ece4ae834435d610ed2258af4",
+  "near_bypass": {
+    "10": 64,
+    "17": 0,
+    "18": 64,
+    "19": 0,
+    "20": 64,
+    "21": 96,
+    "22": 0,
+    "23": 64,
+    "24": 0,
+    "25": 64,
+    "26": 0,
+    "27": 0,
+    "28": 0,
+    "31": 96,
+    "33": 0,
+    "34": 0,
+    "35": 0,
+    "36": 64,
+    "37": 0,
+    "40": 127,
+    "41": 127,
+    "42": 0,
+    "43": 0,
+    "46": 64,
+    "47": 64,
+    "48": 0,
+    "49": 0,
+    "50": 0,
+    "51": 0,
+    "52": 0,
+    "53": 0,
+    "91": 80,
+    "93": 64,
+    "160": 0,
+    "162": 0,
+    "163": 1,
+    "169": 0,
+    "170": 0,
+    "282": 0,
+    "286": 0,
+    "291": 0,
+    "293": 64,
+    "298": 64,
+    "299": 0,
+    "300": 0,
+    "313": 64,
+    "318": 64,
+    "319": 0,
+    "320": 0,
+    "504": 0,
+    "505": 0,
+    "506": 0,
+    "507": 0
+  },
+  "isolation_qualification": {
+    "protocol": "LPF1max/res0/serialzero;111Off controls; key96/fixedphase1/note69; same setter schedule",
+    "source1": {
+      "muted_source2_coarse_full_wav_identical": true,
+      "original_sha256": [
+        "da0de6e788abec467b56377fe613716ca07728f8c19fdfc36df06a52d95ac032",
+        "da0de6e788abec467b56377fe613716ca07728f8c19fdfc36df06a52d95ac032"
+      ]
+    },
+    "source2": {
+      "changed_samples": 48390,
+      "max_error": 7.152557373046875e-07,
+      "steady": {
+        "original_frames": 32768,
+        "compared_frames": 32768,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -25.63577676099574,
+          "peak_dbfs": -22.614847789510016,
+          "dc_per_channel": [
+            -7.318680582102388e-05,
+            -7.318680582102388e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -25.635769769535752,
+          "peak_dbfs": -22.614819806392763,
+          "dc_per_channel": [
+            -7.318731513805687e-05,
+            -7.318731513805687e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -136.1706811475012,
+        "snr_db": 110.53490438650547,
+        "correlation": 0.9999999999959033,
+        "level_delta_db": 6.991459986949167e-06,
+        "envelope_rmse": 4.260006516374583e-08,
+        "spectral_magnitude_rmse_db": 0.0008672477248198886,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      }
+    },
+    "qualification": "OSC2endpoint127 has tiny residual original dependence on nominally mutedOSC1; do not claim mathematically isolated or exactsourcebypass. Rootdiagnostic original residual measured, no audio modified."
+  },
+  "fullpatch_key_only_guard": {
+    "scope": "Secondary full-preset regression guard ONLY; all effects/envelopes retained here intentionally. NOT source-isolation metrics.13 presets with classic rawkey!=96, note48/55/60; same currentbaseline/resources/events beforeafter; no fitting.",
+    "cases": 13,
+    "improve": 4,
+    "regress": 4,
+    "byte_unchanged": 5,
+    "new_clips": [
+      "bank02-patch118"
+    ],
+    "new_false_positive_clips": [
+      "bank02-patch118"
+    ],
+    "new_silences": [],
+    "rows": [
+      {
+        "id": "bank01-patch079",
+        "name": "FmPrcKt2BC",
+        "spectral_before_db": 169.47941858291054,
+        "spectral_after_db": 169.47941858291054,
+        "spectral_delta_db": 0.0,
+        "wav_unchanged": true,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": true,
+        "candidate_silent": true
+      },
+      {
+        "id": "bank01-patch121",
+        "name": "BassdrumBB",
+        "spectral_before_db": 13.860461610644514,
+        "spectral_after_db": 13.974776148793607,
+        "spectral_delta_db": 0.11431453814909354,
+        "wav_unchanged": false,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank01-patch122",
+        "name": "Crash   BB",
+        "spectral_before_db": 15.345190399447763,
+        "spectral_after_db": 15.345190399447763,
+        "spectral_delta_db": 0.0,
+        "wav_unchanged": true,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank01-patch123",
+        "name": "WoodblckBB",
+        "spectral_before_db": 10.047244664013354,
+        "spectral_after_db": 10.047244664013354,
+        "spectral_delta_db": 0.0,
+        "wav_unchanged": true,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank01-patch125",
+        "name": "Clap    BB",
+        "spectral_before_db": 23.630910587212945,
+        "spectral_after_db": 23.74188744920155,
+        "spectral_delta_db": 0.11097686198860401,
+        "wav_unchanged": false,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank02-patch010",
+        "name": "Heave   HS",
+        "spectral_before_db": 17.95256939977656,
+        "spectral_after_db": 18.01729907863671,
+        "spectral_delta_db": 0.06472967886015013,
+        "wav_unchanged": false,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank02-patch096",
+        "name": "ME LOW",
+        "spectral_before_db": 5.637617821292478,
+        "spectral_after_db": 5.642315328431596,
+        "spectral_delta_db": 0.0046975071391175405,
+        "wav_unchanged": false,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank02-patch118",
+        "name": "DRY DRUM",
+        "spectral_before_db": 33.577222936755845,
+        "spectral_after_db": 27.214366647809495,
+        "spectral_delta_db": -6.36285628894635,
+        "wav_unchanged": false,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": true,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank02-patch119",
+        "name": "HARD DRUM",
+        "spectral_before_db": 34.57943863866853,
+        "spectral_after_db": 32.190465408163064,
+        "spectral_delta_db": -2.3889732305054636,
+        "wav_unchanged": false,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank02-patch120",
+        "name": "HAT1",
+        "spectral_before_db": 17.313776483745272,
+        "spectral_after_db": 17.271432485896277,
+        "spectral_delta_db": -0.04234399784899523,
+        "wav_unchanged": false,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank02-patch121",
+        "name": "HAT2",
+        "spectral_before_db": 16.11632822174648,
+        "spectral_after_db": 16.11632822174648,
+        "spectral_delta_db": 0.0,
+        "wav_unchanged": true,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank02-patch122",
+        "name": "TrncHat QR",
+        "spectral_before_db": 7.605510327558161,
+        "spectral_after_db": 7.605510327558161,
+        "spectral_delta_db": 0.0,
+        "wav_unchanged": true,
+        "reference_clip": false,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      },
+      {
+        "id": "bank02-patch123",
+        "name": "TrncKickQR",
+        "spectral_before_db": 39.66921922714718,
+        "spectral_after_db": 39.66013243975264,
+        "spectral_delta_db": -0.00908678739454416,
+        "wav_unchanged": false,
+        "reference_clip": true,
+        "baseline_clip": false,
+        "candidate_clip": false,
+        "baseline_silent": false,
+        "candidate_silent": false
+      }
+    ]
+  },
+  "fullpatch_combined_guard": {
+    "scope": {
+      "scope": "Secondary full-preset release guard ONLY; fullFX/envelopes retained. Not oscillator-isolation results.",
+      "profiles": [
+        "frozen6baedf8",
+        "classic keyfollow + independently recovered sectiongain1 globally"
+      ],
+      "selection": "All256 original EDM presets, no per-preset selection/fitting; same7resources/tempo/referenceevents/offset0",
+      "reason": "13-case guard found new key-only clip; test existing recovered volume law composition before promotion"
+    },
+    "cases": 256,
+    "before_median": 22.697686848555158,
+    "combined_median": 23.288254807331253,
+    "improve": 29,
+    "regress": 120,
+    "unchanged": 107,
+    "new_clips": [],
+    "new_false_clips": [],
+    "new_silent": []
+  },
+  "limits": [
+    "Residual F1, VCA and source-mixer paths remain; no claim of direct source-bus capture or physical bypass.",
+    "The OSC2 endpoint has small measured nominally-muted OSC1 leakage in the sine qualification.",
+    "Spectral scores are raw offset0 measurements, not a perceptual verdict; near-cancellation PWM cases are retained with levels.",
+    "24 independent original sine cases prove corrected keyboard tracking, not whole-waveform parity.",
+    "Default profile stays off because key-only fullpatch DRYDRUM newly clips; globally enabling recovered section gain worsens fullbank median."
+  ],
+  "verification": {
+    "default_256_byte_proof": {
+      "cases": 256,
+      "byte_identical": 256,
+      "changed": [],
+      "default_profile": "OFF",
+      "source": "Same256 fullpatch sources/events/resources/reference; no fitting"
+    },
+    "profile_13_prototype_byte_proof": {
+      "cases": 13,
+      "byte_identical": 13,
+      "changed": [],
+      "meaning": "Final explicit --ti2-classic-keyfollow 1 reproduces the experimental prototype, including DRY DRUM148 clipped samples. Default-off separately matches all256 WAVs."
+    },
+    "source_prefix_byte_proof": {
+      "old_prototype_cells": 152,
+      "final_profile_cells": 194,
+      "matched_prefix": 152,
+      "changed": [],
+      "default_byte_proof": {
+        "cases": 256,
+        "byte_identical": 256,
+        "changed": [],
+        "default_profile": "OFF",
+        "source": "Same256 fullpatch sources/events/resources/reference; no fitting"
+      }
+    },
+    "native_cli_suite": "PASS",
+    "comparison_suite": "PASS",
+    "asan_ubsan_profile_tests": "PASS",
+    "profile_lifecycle_and_default_off": "PASS"
+  }
+}

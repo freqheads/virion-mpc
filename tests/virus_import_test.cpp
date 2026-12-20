@@ -74,6 +74,8 @@ int main() {
     // Compare output amplitude with the hardware velocity sensitivity disabled.
     for(const auto anchor: {std::pair<unsigned,double>{32,.009717}, {64,.046467}, {100,.132075}, {127,.288741}}) {
         auto probe=source();probe.parameters[17]=probe.parameters[22]=0;
+        // Match the original volume-probe fixture's neutral keyboard tracking.
+        probe.parameters[21]=probe.parameters[31]=96;
         for(unsigned offset:{10u,46u,47u,48u,74u,75u,76u,88u,89u,90u})probe.parameters[offset]=64;
         probe.parameters[40]=probe.parameters[41]=127;probe.parameters[53]=2;probe.parameters[61]=127;
         probe.parameters[188]=64;probe.parameters[91]=static_cast<std::uint8_t>(anchor.first);
