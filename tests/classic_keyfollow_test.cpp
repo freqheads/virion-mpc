@@ -28,7 +28,7 @@ virion::ti2::OscillatorTables hyperTables(){
     return t;
 }
 struct OriginalResources { virion::ti2::OscillatorTables oscillators;virion::ti2::WaveLibrary waves; };
-Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resources=false,int profile=1,const OriginalResources* original=nullptr,int highFine=-1){
+Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resources=false,int profile=1,const OriginalResources* original=nullptr,int highFine=-1,int classicPitch=-1){
     virion::Engine e;
     if(profile>=0)check(e.setTI2ClassicKeyfollow(profile!=0),"explicit instance profile configures before notes");
     if(original){
@@ -40,6 +40,7 @@ Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resour
         check(e.setTI2Waves(w)&&e.setTI2OscillatorTables(hyperTables()),"authored advanced resources bind");
     }
     if(highFine>=0)check(e.setTI2HighFinePitch(highFine!=0),"high-fine instance profile configures before notes");
+    if(classicPitch>=0)check(e.setTI2ClassicPitch(classicPitch!=0),"classic base-pitch profile configures before notes");
     check(e.setPatch(p),"keyfollow patch accepted");e.prepare(48000);e.noteOn(int(note),100);
     Audio result{{std::vector<float>(32768),std::vector<float>(32768)}};
     allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
@@ -110,6 +111,39 @@ int main(int argc,char** argv){
         auto original=std::make_unique<OriginalResources>();std::ifstream oscillators(argv[1],std::ios::binary),waves(argv[2],std::ios::binary);std::string error;
         check(ti2::loadOscillatorTables(oscillators,original->oscillators,&error)&&original->oscillators.hasRawPitch,"original raw pitch tables load");
         check(ti2::loadWaveLibrary(waves,original->waves,&error),"original decoded waves load");
+        for(unsigned source=0;source<2;++source){
+            auto p=patch(source);p.ti2CoarseRaw[source]=79;
+            (source?p.oscillator2Semitones:p.oscillator1Semitones)=15;
+            const auto legacy=render(p,57,256,false,1,original.get());
+            check(legacy==render(p,57,256,false,1,original.get(),-1,0),"classic base-pitch profile stays default OFF");
+            const auto enabled=render(p,57,256,false,1,original.get(),-1,1);
+            check(enabled!=legacy&&frequency(enabled)>frequency(legacy),"non-ET coarse law reaches audible classic pitch");
+            check(enabled==render(p,57,37,false,1,original.get(),-1,1),"classic base pitch is callback independent");
+            if(source==0){
+                p.ti2FineRaw=127;p.detuneCents=100;
+                check(enabled==render(p,57,256,false,1,original.get(),-1,1),"muted source2 fine cannot change source1 base correction");
+            } else {
+                for(unsigned fine:{1u,48u,127u}){
+                    p.ti2FineRaw=uint8_t(fine);p.detuneCents=100.0*fine/127;
+                    const auto tuned=render(p,57,256,false,1,original.get(),-1,1);
+                    check(std::abs(1200*std::log2(frequency(tuned)/frequency(enabled))-p.detuneCents)<.1,"base correction preserves the existing native fine interval, not a recovered TI fine law");
+                }
+            }
+            p=patch(source);p.ti2PitchControls=false;
+            check(render(p,57,256,false,1,original.get(),-1,1)==render(p,57,256,false,1,original.get(),-1,0),"nonTI patches ignore classic base correction");
+        }
+        {
+            auto engine=std::make_unique<Engine>();
+            check(engine->setTI2Waves(original->waves)&&engine->setTI2OscillatorTables(original->oscillators),"classic pitch lifecycle resources bind");
+            check(!engine->setTI2ClassicPitch(true),"classic pitch requires explicit keyfollow profile");
+            check(engine->setTI2ClassicKeyfollow(true)&&engine->setTI2ClassicPitch(true),"classic pitch enables in ready context");
+            check(!engine->setTI2ClassicKeyfollow(false),"required keyfollow profile cannot be removed");
+            auto missingRaw=original->oscillators;missingRaw.hasRawPitch=false;
+            check(!engine->setTI2OscillatorTables(missingRaw),"required raw resources cannot be removed");
+            check(engine->setPatch(patch(0)),"classic pitch lifecycle patch binds");engine->noteOn(57,100);
+            check(engine->setTI2ClassicPitch(true)&&!engine->setTI2ClassicPitch(false),"active classic pitch profile is idempotent but cannot change");
+            engine->panic();check(engine->setTI2ClassicPitch(false)&&engine->setTI2ClassicKeyfollow(false),"inactive classic profile dependencies disable in order");
+        }
         for(unsigned source=0;source<2;++source)for(unsigned mode=1;mode<=7;++mode){
             auto p=patch(source);(source?p.oscillator2:p.oscillator1)=mode==1?Waveform::saw:Waveform::wavetable;
             p.ti2HyperSaw[source]=mode==1;p.ti2WavePhase=mode!=1;p.wavetableIds[source]=1;
@@ -117,6 +151,7 @@ int main(int argc,char** argv){
             p.ti2WavePWM[source]=mode==3;p.ti2WavePWMWidth[source]=64;
             if(mode>=4){p.ti2GrainMode[source]=uint8_t(mode);p.ti2GrainShift[source]=64;}
             const auto exact=render(p,84,256,false,0,original.get());
+            check(render(p,84,256,false,1,original.get(),-1,1)==render(p,84,256,false,1,original.get(),-1,0),"classic base correction leaves selected advanced generators unchanged");
             check(exact==render(p,84,256,false,1,original.get()),"eligible prepared pitch overwrites generic correction exactly once");
             check(exact==render(p,84,37,false,1,original.get()),"prepared pitch ignores callback partitions");
             p.ti2FineRaw=50;p.detuneCents=12;
@@ -190,7 +225,8 @@ int main(int argc,char** argv){
         check(lifecycle->setTI2HighFinePitch(true)&&!lifecycle->setTI2HighFinePitch(false),"active high-fine setting is idempotent but cannot change");
         lifecycle->panic();check(lifecycle->setTI2HighFinePitch(false),"high-fine disables after panic");
     }
-    { Engine missing;check(!missing.setTI2HighFinePitch(true),"high-fine profile rejects missing original resources"); }
+    { Engine missing;check(!missing.setTI2HighFinePitch(true),"high-fine profile rejects missing original resources");
+      check(!missing.setTI2ClassicPitch(true)&&missing.setTI2ClassicPitch(false),"classic base profile rejects missing resources and remains OFF"); }
     auto active=std::make_unique<Engine>();check(active->setPatch(patch(0)),"active profile fixture binds");active->prepare(48000);active->noteOn(69,100);
     check(!active->setTI2ClassicKeyfollow(true),"profile cannot change during active voices");active->panic();
     check(active->setTI2ClassicKeyfollow(true),"profile can change after panic");

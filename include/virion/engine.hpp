@@ -10,6 +10,7 @@
 #include "ti2_pitch_controls.hpp"
 #include "ti2_unison.hpp"
 #include "ti2_classic_controls.hpp"
+#include "ti2_classic_pitch.hpp"
 #include "ti2_wavetable_phase.hpp"
 #include "ti2_wavetable_pwm.hpp"
 #include "ti2_grain.hpp"
@@ -82,8 +83,17 @@ public:
     // preset gain/phase composition still has a known clipping regression.
     bool setTI2ClassicKeyfollow(bool enabled) noexcept {
         if(enabled==ti2ClassicKeyfollow_)return true;
-        if(activeVoices())return false;
+        if(activeVoices()||(!enabled&&ti2ClassicPitch_))return false;
         ti2ClassicKeyfollow_=enabled;return true;
+    }
+    // Functional classic base-pitch comparison profile, default OFF. Recover
+    // coarse/keyfollow/allocation behavior while preserving native continuous
+    // fine/host offsets; this is not the original fine-control or clock law.
+    bool setTI2ClassicPitch(bool enabled) noexcept {
+        if(enabled==ti2ClassicPitch_)return true;
+        if(activeVoices()||(enabled&&(!ti2ClassicKeyfollow_||!ti2OscillatorsLoaded_||
+            !ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
+        ti2ClassicPitch_=enabled;return true;
     }
     // Instance-only, default-OFF high-fine comparison profile. The executed
     // D-bypass branch is verified; lower fine values retain their old guard.
@@ -129,7 +139,7 @@ public:
     }
     // Setup only. Copy the resource so host lifetime cannot affect rendering.
     bool setTI2OscillatorTables(const ti2::OscillatorTables& tables) {
-        if(activeVoices()||sampleRate_!=48000||!tables.valid()||
+        if(activeVoices()||sampleRate_!=48000||(ti2ClassicPitch_&&!tables.hasRawPitch)||!tables.valid()||
             !oscillatorResourcesReady(patch_,tables)||
             !waveResourcesReady(patch_,wavetables_,classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,tables.hasClassic))return false;
         std::vector<ti2::ClassicSpectralVoice> classicVoices;
@@ -852,6 +862,20 @@ private:
                     lane.rawPitchReady=effective[0]||effective[1];
                 }
             }
+            if(ti2ClassicPitch_&&ti2ClassicKeyfollow_&&patch_.ti2PitchControls&&
+               ti2OscillatorsLoaded_&&sampleRate_==48000&&count==1&&!patch_.ti2ClassicCoupled) {
+                ti2::ClassicBasePitchInputs input;input.note=unsigned(voice.note);
+                input.transpose=patch_.ti2TransposeRaw;input.allocationWord=lane.allocationPhase;
+                const auto corrected=[&](unsigned source,Waveform wave,double& increment) {
+                    const bool ordinary=wave==Waveform::sine||wave==Waveform::saw||
+                        wave==Waveform::pulse||wave==Waveform::classic;
+                    if(!ordinary||patch_.ti2HyperSaw[source])return;
+                    input.coarse=patch_.ti2CoarseRaw[source];input.keyfollow=patch_.ti2KeyfollowRaw[source];
+                    double ratio=1;
+                    if(ti2::classicBasePitchRatio(ti2Oscillators_,input,source,ratio))increment*=ratio;
+                };
+                corrected(0,patch_.oscillator1,lane.dt1);corrected(1,patch_.oscillator2,lane.dt2);
+            }
             lane.dtSub = lane.dt1 * 0.5;
             if(analogFilterMode(patch_.filter1Mode)||(ti2FiltersLoaded_ && patch_.ti2ClassicFilters))
                 configureTI2Filter(lane.filter1,hz1,q1,patch_.filter1Mode,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6);
@@ -902,6 +926,7 @@ private:
     std::vector<ti2::ClassicSpectralVoice> classicVoices_;
     bool ti2SectionGain_=false;
     bool ti2ClassicKeyfollow_=false;
+    bool ti2ClassicPitch_=false;
     bool ti2HighFinePitch_=false;
     bool ti2ResidentWave_=false;
     bool ti2OscillatorsLoaded_=false;

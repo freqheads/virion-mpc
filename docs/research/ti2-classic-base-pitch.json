@@ -1,0 +1,439 @@
+{
+  "objective": "Functional classic base-frequency and control behavior; exact output separate diagnostic",
+  "default": false,
+  "instance_only": true,
+  "preset_schema_changes": 0,
+  "API": "Engine::setTI2ClassicPitch(bool)",
+  "CLI": "--ti2-classic-pitch 0|1",
+  "requirements": [
+    "48k",
+    "raw oscillator tables",
+    "keyfollow profile ON",
+    "singleton",
+    "ordinary classic source",
+    "coupled profile OFF"
+  ],
+  "law": "Multiply existing DDS increment by recovered raw-base/legacy-base frequency ratio; same-frontend neutral MIDI69=440Hz anchor,4096units/semitone; no fitted correction",
+  "fine_policy": "Preserves existing native fine adapter, NOT a recovered original fine-control law",
+  "protocol": {
+    "presets": 256,
+    "conditions": 512,
+    "note": 69,
+    "neutralized_live_controls": 111,
+    "source_shared_live_controls": 54,
+    "source": "OSC1/2 balance0/127; OSC3/sub/noise/ring/FM/sync OFF; singleton",
+    "filter": "LPF1type0/cutoff127/res0/serialbalance0; residualfilter/VCA remain",
+    "reference": "Revalidated immutable canonical originals, no new512 reference captures claimed",
+    "metrics": "Raw offset0, no normalization/fitted gain,pitch,phase,delay"
+  },
+  "bank": {
+    "cells": 512,
+    "changed": 333,
+    "unchanged": 179,
+    "raw_full_spectral_median_before": 13.673186150643982,
+    "raw_full_spectral_median_after": 13.370623635504627,
+    "spectral_improve": 248,
+    "spectral_regress": 85,
+    "new_clipped": [],
+    "new_silent": [],
+    "advanced_changes": [],
+    "pure_sine": {
+      "defined": 31,
+      "changed": 31,
+      "dominant_f0_abs_median_cents_before": 0.9436780316056046,
+      "dominant_f0_abs_median_cents_after": 0.30508643496808185,
+      "improve": 26,
+      "regress": 0,
+      "unchanged": 5
+    }
+  },
+  "raw_spectral_regressions": [
+    {
+      "id": "bank01-patch001-osc2",
+      "change_db": 0.2117914275759034
+    },
+    {
+      "id": "bank01-patch002-osc2",
+      "change_db": 0.03150926696898182
+    },
+    {
+      "id": "bank01-patch003-osc2",
+      "change_db": 0.5131753462497883
+    },
+    {
+      "id": "bank01-patch007-osc2",
+      "change_db": 1.7476409901109697
+    },
+    {
+      "id": "bank01-patch009-osc1",
+      "change_db": 0.7713978284383511
+    },
+    {
+      "id": "bank01-patch011-osc2",
+      "change_db": 0.2635927626403678
+    },
+    {
+      "id": "bank01-patch013-osc2",
+      "change_db": 0.5463967256446978
+    },
+    {
+      "id": "bank01-patch015-osc2",
+      "change_db": 0.14829516761587058
+    },
+    {
+      "id": "bank01-patch023-osc1",
+      "change_db": 0.3212304996851536
+    },
+    {
+      "id": "bank01-patch024-osc2",
+      "change_db": 0.005276941279738878
+    },
+    {
+      "id": "bank01-patch025-osc2",
+      "change_db": 0.07066223948722694
+    },
+    {
+      "id": "bank01-patch030-osc2",
+      "change_db": 0.7068644102026838
+    },
+    {
+      "id": "bank01-patch033-osc2",
+      "change_db": 0.14954563896533202
+    },
+    {
+      "id": "bank01-patch037-osc2",
+      "change_db": 0.36797298368637144
+    },
+    {
+      "id": "bank01-patch039-osc1",
+      "change_db": 0.3212304996851536
+    },
+    {
+      "id": "bank01-patch041-osc2",
+      "change_db": 0.15740734748107954
+    },
+    {
+      "id": "bank01-patch044-osc2",
+      "change_db": 1.3401212347961486
+    },
+    {
+      "id": "bank01-patch049-osc2",
+      "change_db": 0.1508919825904016
+    },
+    {
+      "id": "bank01-patch052-osc2",
+      "change_db": 0.15740734748107954
+    },
+    {
+      "id": "bank01-patch053-osc2",
+      "change_db": 0.2547010968658938
+    },
+    {
+      "id": "bank01-patch054-osc1",
+      "change_db": 0.11197938525685469
+    },
+    {
+      "id": "bank01-patch054-osc2",
+      "change_db": 0.061524659103831425
+    },
+    {
+      "id": "bank01-patch057-osc2",
+      "change_db": 0.1703218654351133
+    },
+    {
+      "id": "bank01-patch060-osc1",
+      "change_db": 0.0015394261102050777
+    },
+    {
+      "id": "bank01-patch061-osc2",
+      "change_db": 0.8064152458854217
+    },
+    {
+      "id": "bank01-patch068-osc2",
+      "change_db": 1.809196187017374
+    },
+    {
+      "id": "bank01-patch069-osc2",
+      "change_db": 0.6730147763580234
+    },
+    {
+      "id": "bank01-patch070-osc2",
+      "change_db": 0.26592098458332636
+    },
+    {
+      "id": "bank01-patch074-osc1",
+      "change_db": 0.4203549701491589
+    },
+    {
+      "id": "bank01-patch074-osc2",
+      "change_db": 0.20920475118015958
+    },
+    {
+      "id": "bank01-patch076-osc2",
+      "change_db": 0.09800395497829939
+    },
+    {
+      "id": "bank01-patch078-osc2",
+      "change_db": 0.9650849494385625
+    },
+    {
+      "id": "bank01-patch082-osc2",
+      "change_db": 1.1180961975333403
+    },
+    {
+      "id": "bank01-patch083-osc2",
+      "change_db": 0.11776065718696316
+    },
+    {
+      "id": "bank01-patch088-osc1",
+      "change_db": 0.2860766451872383
+    },
+    {
+      "id": "bank01-patch090-osc2",
+      "change_db": 0.5982748325737894
+    },
+    {
+      "id": "bank01-patch091-osc2",
+      "change_db": 1.6396782808842936
+    },
+    {
+      "id": "bank01-patch096-osc2",
+      "change_db": 0.11988697213923061
+    },
+    {
+      "id": "bank01-patch098-osc2",
+      "change_db": 0.14549112090047167
+    },
+    {
+      "id": "bank01-patch102-osc2",
+      "change_db": 0.4904407326165394
+    },
+    {
+      "id": "bank01-patch103-osc2",
+      "change_db": 0.16994129043943573
+    },
+    {
+      "id": "bank01-patch104-osc1",
+      "change_db": 0.9303836722444228
+    },
+    {
+      "id": "bank01-patch105-osc2",
+      "change_db": 0.7230142415911516
+    },
+    {
+      "id": "bank01-patch106-osc2",
+      "change_db": 0.014155801074528185
+    },
+    {
+      "id": "bank01-patch108-osc2",
+      "change_db": 1.0023880175994577
+    },
+    {
+      "id": "bank01-patch108-osc1",
+      "change_db": 0.14916152724605247
+    },
+    {
+      "id": "bank01-patch109-osc2",
+      "change_db": 0.07407371534130291
+    },
+    {
+      "id": "bank01-patch110-osc2",
+      "change_db": 0.3081890241549736
+    },
+    {
+      "id": "bank01-patch112-osc2",
+      "change_db": 0.04197986341471527
+    },
+    {
+      "id": "bank01-patch116-osc2",
+      "change_db": 0.0026529733723386073
+    },
+    {
+      "id": "bank01-patch119-osc2",
+      "change_db": 1.2486505355125832
+    },
+    {
+      "id": "bank02-patch001-osc2",
+      "change_db": 0.08358868142244091
+    },
+    {
+      "id": "bank02-patch003-osc2",
+      "change_db": 0.5666978103604254
+    },
+    {
+      "id": "bank02-patch011-osc2",
+      "change_db": 0.5353658412603579
+    },
+    {
+      "id": "bank02-patch012-osc2",
+      "change_db": 0.0337595875100174
+    },
+    {
+      "id": "bank02-patch014-osc2",
+      "change_db": 0.2525339545397802
+    },
+    {
+      "id": "bank02-patch023-osc2",
+      "change_db": 0.20792080569401072
+    },
+    {
+      "id": "bank02-patch028-osc2",
+      "change_db": 0.384176481046973
+    },
+    {
+      "id": "bank02-patch033-osc1",
+      "change_db": 0.004103763409069927
+    },
+    {
+      "id": "bank02-patch038-osc1",
+      "change_db": 0.24718122568163814
+    },
+    {
+      "id": "bank02-patch044-osc1",
+      "change_db": 0.03663927795444977
+    },
+    {
+      "id": "bank02-patch044-osc2",
+      "change_db": 0.04547317977137055
+    },
+    {
+      "id": "bank02-patch046-osc1",
+      "change_db": 0.0364162732648623
+    },
+    {
+      "id": "bank02-patch046-osc2",
+      "change_db": 0.5021093663079803
+    },
+    {
+      "id": "bank02-patch049-osc2",
+      "change_db": 1.14994316138589
+    },
+    {
+      "id": "bank02-patch053-osc2",
+      "change_db": 1.0688527191346306
+    },
+    {
+      "id": "bank02-patch055-osc1",
+      "change_db": 0.0350888347470093
+    },
+    {
+      "id": "bank02-patch055-osc2",
+      "change_db": 0.09202579439501868
+    },
+    {
+      "id": "bank02-patch060-osc2",
+      "change_db": 0.19920416831656595
+    },
+    {
+      "id": "bank02-patch064-osc2",
+      "change_db": 0.3700791274894719
+    },
+    {
+      "id": "bank02-patch071-osc1",
+      "change_db": 0.5356029464902878
+    },
+    {
+      "id": "bank02-patch071-osc2",
+      "change_db": 3.1215782221084645
+    },
+    {
+      "id": "bank02-patch076-osc2",
+      "change_db": 0.3119194597301984
+    },
+    {
+      "id": "bank02-patch085-osc2",
+      "change_db": 0.46146298417971465
+    },
+    {
+      "id": "bank02-patch088-osc2",
+      "change_db": 0.2683367135522676
+    },
+    {
+      "id": "bank02-patch089-osc1",
+      "change_db": 1.662334835352631
+    },
+    {
+      "id": "bank02-patch095-osc1",
+      "change_db": 0.02155031789531847
+    },
+    {
+      "id": "bank02-patch100-osc2",
+      "change_db": 1.1291032119359166
+    },
+    {
+      "id": "bank02-patch109-osc2",
+      "change_db": 0.7772631239679839
+    },
+    {
+      "id": "bank02-patch111-osc2",
+      "change_db": 0.07694379857664302
+    },
+    {
+      "id": "bank02-patch116-osc2",
+      "change_db": 1.9018503935318094
+    },
+    {
+      "id": "bank02-patch118-osc2",
+      "change_db": 3.4004014722810645
+    },
+    {
+      "id": "bank02-patch119-osc2",
+      "change_db": 3.410152870049039
+    },
+    {
+      "id": "bank02-patch120-osc2",
+      "change_db": 0.5533943267987489
+    },
+    {
+      "id": "bank02-patch120-osc1",
+      "change_db": 0.00158155476797317
+    }
+  ],
+  "final_compatibility": {
+    "completed": 512,
+    "off_exact": 512,
+    "on_exact": 512,
+    "receipt_sha256": "a43f9b2a4ac5b2e6184780abd3cce90f20e3b430a95d0b02846818c726c26981",
+    "policy_sha256": "3cbd69984003cbfd2748ea1714d24fb30076694a9dd9dc5f51a268c01f17c6bf"
+  },
+  "proof": {
+    "original_pitch_lookup_records": 2092,
+    "fresh_frequency_cases": 22,
+    "initial_trial_frequency_max_abs_cents_before": 15.776375,
+    "initial_trial_frequency_max_abs_cents_after": 0.438874,
+    "initial_cases_improve": 19,
+    "initial_cases_same": 3,
+    "initial_cases_regress": 0,
+    "helper_exact_ratio_checks": 131072,
+    "helper_other_source_invariance_checks": 131072,
+    "native_continuity_checks": 30,
+    "source_receipts": {
+      "worker010": "55b660f6fb3f939b89d04c1f06d1a461f4907bb8f2b027728f9f1b2e5ecaf814",
+      "worker021": "991e6461e08431e0392be47d6daafe3ad67ed351deb3e08e3d755ace5515610f"
+    }
+  },
+  "validation": {
+    "native_CLI_comparison_packet_suite": "PASS",
+    "suite_log_sha256": "df26f714abf3f0ecdc6ef7ffe3ea6f218abd0e7f57addad65657ebb76f075807",
+    "real_resources_engine": "PASS",
+    "ASan_UBSan_real_resources": "PASS;65520KBstack;detect_leaks=0;halt_on_error=1",
+    "sanitizer_log_sha256": "4b3897ca651449b9b7d12b8988b3a2bd7f8441a9db8871ee3113d8d656381c77",
+    "sanitizer_setup_retry": "Python preexec setrlimit rejected before test child ran; zsh ulimit65520 retry passed",
+    "production_source_sha256": {
+      "include/virion/ti2_classic_pitch.hpp": "b45c15786531df08846d357894b0bb13abdff7181303b20a480fdccdca69fc4c",
+      "include/virion/engine.hpp": "75e150d6e1667630d0a3bf3816bfe4fe3cad428a5cab9f45babdd5e38f797e1e",
+      "tools/render_sequence.cpp": "1ea3eaf1f9e5c45f5a36e704d3c87e18f596d10cfda1b5bfcfe6e0d5bd21312d",
+      "tests/ti2_classic_pitch_test.cpp": "e49ab0c2855c66bfb29ee9263b066fa80b16b26b6149fc7b37bb7468defe803b",
+      "tests/classic_keyfollow_test.cpp": "6da197c257bbe99ed70143a68c0b56dc4fc1fa21f324158aba530900c500e89d",
+      "tests/source_cli_test.py": "e8fb905990260c5c038f99d3e2ac1583a320311442c4c54cef4a69fc208cd488"
+    }
+  },
+  "limitations": [
+    "Original neutral classic clock/calibration residual remains ~.3-.4cents",
+    "Nonzero original fine law unresolved; native maximum100cents vs observed~51cents is separate",
+    "Phase retention/fixedphase controls and waveform coordinate mapping unresolved",
+    "No allgenerator or fullpatch parity claim",
+    "No MPC build/install/hardware/CPU claim",
+    "New100-investigator campaign ongoing, separate final ledger pending"
+  ]
+}

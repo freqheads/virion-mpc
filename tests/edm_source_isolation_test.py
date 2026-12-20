@@ -13,7 +13,7 @@ class EDMSourceIsolationTest(unittest.TestCase):
         from edm_source_probe import native_profile_arguments
         legacy=['--ti2-classic-keyfollow','1']
         self.assertEqual(native_profile_arguments({}),legacy)
-        selected=legacy+['--ti2-high-fine-pitch','1','--ti2-resident-wave','0']
+        selected=legacy+['--ti2-high-fine-pitch','1','--ti2-resident-wave','0','--ti2-classic-pitch','1']
         self.assertEqual(native_profile_arguments({'native_profile':selected}),selected)
         for invalid in ([],legacy[:-1],['--ti2-classic-keyfollow','0'],
                         legacy+legacy,legacy+['--ti2-high-fine-pitch','2'],

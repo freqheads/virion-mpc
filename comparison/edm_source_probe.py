@@ -11,7 +11,7 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def native_profile_arguments(freeze):
     """Use declared TI2 instance profiles without changing archived defaults."""
     arguments=freeze.get('native_profile',['--ti2-classic-keyfollow','1'])
-    allowed={'--ti2-classic-keyfollow','--ti2-high-fine-pitch','--ti2-resident-wave'}
+    allowed={'--ti2-classic-keyfollow','--ti2-classic-pitch','--ti2-high-fine-pitch','--ti2-resident-wave'}
     if not isinstance(arguments,list) or not arguments or len(arguments)%2:
         raise ValueError('Invalid frozen native source profile')
     selected={}

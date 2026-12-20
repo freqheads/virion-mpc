@@ -458,7 +458,7 @@ do not establish a timbre error; pitch/drift, waveform shape, harmonic balance,
 level, phase relationships, grain windows and retrigger behavior still matter.
 
 `edm_source_probe.run` honors an optional frozen `native_profile` list containing
-the declared keyfollow/high-fine/resident flags. The list is validated, rejects
+the declared keyfollow/classic-pitch/high-fine/resident flags. The list is validated, rejects
 duplicates, and must keep keytracking enabled. A freeze without this field
 preserves the historical keytracking-only native command.
 
@@ -469,3 +469,11 @@ This optional research adapter requires the separately recorded DSP Lab
 functional-metrics development wheel; the normal published dependency pin is
 unchanged. Its installation and full hash are recorded in each local experiment.
 It does not fit alignment, change audio, or invent pass/fail thresholds.
+
+The default-OFF `--ti2-classic-pitch 0|1` profile recovers ordinary classic base
+pitch while preserving native continuous fine/host offsets. It requires raw
+48-kHz oscillator tables, keytracking enabled and singleton unison; it is
+instance-only and rejects active changes. Its [report](../docs/research/ti2-classic-base-pitch.md)
+includes the full 512-condition trial, pure-sine frequency tier, regressions and
+default compatibility. It is a functional base-clock model with remaining
+calibration error, not the original fine-control or phase-lifecycle model.
