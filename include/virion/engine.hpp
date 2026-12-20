@@ -60,6 +60,7 @@ public:
         } else if(analogFilterMode(patch_.filter1Mode)||analogFilterMode(patch_.filter2Mode))return false;
         ti2FilterTables_=tables;ti2FiltersLoaded_=true;
         for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};}
+        setTargets(false);
         return true;
     }
     // Worker-only analysis uses the same immutable coefficient tables and
@@ -362,6 +363,9 @@ private:
         for (const auto& slot : patch_.modulation)
             if (slot.source != ModSource::none && slot.amount != 0.0) modulationRoutes_[modulationCount_++] = slot;
     }
+    double cutoffMaximum(unsigned which) const {
+        return ti2FiltersLoaded_?filterCutoffMaximum(patch_,sampleRate_,which):sampleRate_*.45;
+    }
     void setTargets(bool immediate) {
         const auto rate = [this](std::size_t index) {
             const auto& lfo = patch_.lfos[index];
@@ -369,7 +373,7 @@ private:
         };
         const std::array<double, bend> values{{patch_.oscillatorMix, patch_.detuneCents, patch_.pulseWidth,
             patch_.pulseWidth2,
-            patch_.subLevel, patch_.noiseLevel, patch_.cutoffHz, patch_.filterCutoffLink?std::clamp(patch_.cutoffHz*std::exp2(patch_.filter2OffsetSemitones/12),20.,sampleRate_*.45):patch_.cutoff2Hz, patch_.resonanceQ,
+            patch_.subLevel, patch_.noiseLevel, std::min(patch_.cutoffHz,cutoffMaximum(0)), patch_.filterCutoffLink?std::clamp(std::min(patch_.cutoffHz,cutoffMaximum(1))*std::exp2(patch_.filter2OffsetSemitones/12),20.,cutoffMaximum(1)):std::min(patch_.cutoff2Hz,cutoffMaximum(1)), patch_.resonanceQ,
             patch_.resonance2Q, patch_.gain, patch_.filterEnvelopeOctaves, patch_.keyTracking,
             patch_.velocityToCutoff, patch_.filterBalance, patch_.pan, rate(0), rate(1), patch_.oscillator3Level,
             patch_.oscillator1Semitones, patch_.oscillator2Semitones, patch_.oscillator3Semitones,
@@ -434,8 +438,8 @@ private:
         const double env2=c[filterEnv2]*(patch_.filter2EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv2]*(voice.velocity-1),0.,2.);
         const double q1=std::clamp(c[Engine::q1]+9.5*c[filterVelQ1]*voice.velocity,.5,10.);
         const double q2=std::clamp(c[Engine::q2]+9.5*c[filterVelQ2]*voice.velocity,.5,10.);
-        const double hz1 = std::clamp(c[cutoff1] * std::exp2(std::clamp(common + env1*filterEnv+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, sampleRate_ * 0.45);
-        const double hz2 = std::clamp(c[cutoff2] * std::exp2(std::clamp(common + env2*filterEnv+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, sampleRate_ * 0.45);
+        const double hz1 = std::clamp(c[cutoff1] * std::exp2(std::clamp(common + env1*filterEnv+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, cutoffMaximum(0));
+        const double hz2 = std::clamp(c[cutoff2] * std::exp2(std::clamp(common + env2*filterEnv+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, cutoffMaximum(1));
         const auto count = static_cast<std::size_t>(patch_.unison);
         for (std::size_t index = 0; index < count; ++index) {
             auto& lane = voice.lanes[index];
