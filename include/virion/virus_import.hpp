@@ -303,6 +303,40 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         if(unison) warn("Unison uses native detune/pan distributions; TI tuning, free oscillator phase and LFO-phase offsets remain uncalibrated.");
         if (source.parameters[508] || source.parameters[510]) warn("External input/Atomizer modes are not synthesized.");
     }
+    // Preserve the established render path until Expanded Effects is enabled.
+    // These physical mappings are native approximations, not recovered TI laws.
+    fx.chorusType=static_cast<std::uint8_t>(std::min(get(103),6u));
+    fx.chorusSecondaryMix=normal(get(104));fx.chorusDelayMs=.05+39.95*normal(get(108));
+    fx.chorusFeedback=.95*bipolar(get(109));fx.chorusBalance=bipolar(source.parameters[109]);
+    fx.chorusWaveform=static_cast<std::uint8_t>(std::min(get(110),5u));fx.chorusCrossoverHz=cutoff(get(111));
+    fx.phaserStages=static_cast<std::uint8_t>(std::min(get(212),5u)+1);fx.phaserMix=normal(get(213));
+    fx.phaserRateHz=.01*std::pow(2000.,normal(get(214)));fx.phaserDepth=normal(get(215));
+    fx.phaserFrequencyHz=cutoff(get(216));fx.phaserFeedback=.95*bipolar(get(217));fx.phaserSpread=normal(get(218));
+    fx.eqLowFrequencyHz=20*std::pow(100.,normal(get(173)));fx.eqHighFrequencyHz=1000*std::pow(20.,normal(get(174)));
+    fx.eqMidGainDb=24*bipolar(get(220));fx.eqMidFrequencyHz=cutoff(get(221));fx.eqMidQ=.1*std::pow(120.,normal(get(222)));
+    fx.eqLowGainDb=24*bipolar(get(223));fx.eqHighGainDb=24*bipolar(get(224));
+    fx.characterAmount=normal(get(225));fx.characterTuneHz=20*std::pow(50.,normal(get(226)));
+    fx.distortionType=static_cast<std::uint8_t>(std::min(get(228),25u));
+    fx.delayMode=static_cast<std::uint8_t>(get(112)<=22?source.parameters[112]:1);
+    fx.delayModRateHz=.01*std::pow(2000.,normal(get(116)));fx.delayModDepthMs=50*normal(get(117));
+    fx.delayWaveform=static_cast<std::uint8_t>(std::min(get(118),5u));fx.delayColor=bipolar(get(119));
+    if(source.parameterCount==512) {
+        fx.reverbMode=static_cast<std::uint8_t>(std::min(get(257),3u));fx.reverbType=static_cast<std::uint8_t>(std::min(get(259),3u));
+        fx.reverbColor=bipolar(get(262));fx.reverbPredelayMs=500*normal(get(263));
+        const auto clock=get(264);fx.reverbSync=clock>0&&clock<17;if(fx.reverbSync)fx.reverbBeats=std::clamp(beats[clock],.0625,4.);
+        fx.reverbFeedback=.95*bipolar(get(265));fx.delayType=static_cast<std::uint8_t>(std::min(get(266),3u));
+        fx.tapeRatio=static_cast<std::uint8_t>(std::min(get(268),6u));
+        fx.tapeLeftClock=static_cast<std::uint8_t>(std::min(get(269),8u));fx.tapeRightClock=static_cast<std::uint8_t>(std::min(get(270),8u));
+        fx.delayBandwidthHz=cutoff(get(273));fx.filterBankType=static_cast<std::uint8_t>(std::min(get(275),11u));
+        fx.filterBankMix=normal(get(276));const auto frequency=get(277);
+        fx.filterBankFrequencyHz=cutoff(frequency);fx.frequencyShiftHz=20000*bipolar(frequency);fx.combNote=96*normal(frequency);fx.vowelMorph=normal(frequency);
+        fx.filterBankStereoPhase=180*bipolar(get(278));fx.filterBankShapeL=bipolar(get(279));fx.filterBankShapeR=bipolar(get(280));
+        fx.filterBankSlope=normal(source.parameters[280]);fx.filterBankResonanceQ=.5+19.5*normal(get(281));
+        fx.characterType=static_cast<std::uint8_t>(std::min(get(282),8u));
+        fx.distortionTreble=normal(get(326));fx.distortionHighCutHz=cutoff(get(327));
+        fx.distortionQuality=static_cast<std::uint8_t>(1+std::min(get(329),3u));fx.distortionTone=bipolar(get(330));
+        fx.atomizerMode=static_cast<std::uint8_t>(std::min(get(510),16u));
+    }
     if(source.parameters[27])warn(patch.ti2WavePhase?
         "Native wavetable FM requires original TI2 wave/oscillator resources; source mixing and upstream modulation remain under validation.":
         "Virus FM/CrossSync source and amount routing remain unimplemented for this oscillator mode.");

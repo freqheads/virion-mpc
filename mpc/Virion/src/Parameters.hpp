@@ -1,8 +1,8 @@
 // Generated from parameters.json; IDs/order are permanent.
 #pragma once
 #include <array>
-constexpr int kParamCount=4226;
-inline constexpr std::array<int,330> kEditableParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162};
+constexpr int kParamCount=4332;
+inline constexpr std::array<int,395> kEditableParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290};
 inline constexpr std::array<int,4> kAmpParameters{186,187,188,189};
 inline constexpr std::array<int,4> kFilterEnvParameters{190,191,192,193};
 inline constexpr std::array<int,4> kRawFilterEnvParameters{4159,4160,4161,4162};
@@ -19,7 +19,7 @@ inline constexpr std::array<int,2> kFilterAvailableParameters{4126,4129};
 inline constexpr std::array<int,2> kFilterCutoffParameters{4127,4130};
 inline constexpr std::array<int,2> kFilterQParameters{4128,4131};
 inline constexpr std::array<int,3> kScopeWindowParameters{3312,3314,3316};
-constexpr int kNativeFieldCount=383;
+constexpr int kNativeFieldCount=448;
 constexpr int kResourceStatusIndex=306;
 constexpr int kTI2AmplitudeIndex=9;
 constexpr int kMacroStart=1;
@@ -4250,6 +4250,112 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::intParam("hyper2.density","Hyper2.density",0,127,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("hyper2.spread","Hyper2.spread",0,127,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("hyper2.sync","Hyper2.sync",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    plugin.addParam(mpc::boolParam("effects.expanded","Expanded",false));
+    plugin.addParam(mpc::intParam("effects.chorusType","Chorus Type",0.0,6.0,1,""));
+    plugin.addParam(mpc::intParam("effects.chorusWaveform","Chorus Waveform",0.0,5.0,0,""));
+    plugin.addParam(mpc::floatParam("effects.chorusDelayMs","Chorus Delay Ms",0.05,40.0,12,"ms",2,1));
+    plugin.addParam(mpc::floatParam("effects.chorusFeedback","Chorus Feedback",-95.0,95.0,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("effects.chorusSecondaryMix","Chorus Secondary Mix",0.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("effects.chorusBalance","Chorus Balance",-100.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::logParam("effects.chorusCrossoverHz","Chorus Crossover Hz",20.0,20000.0,1000,"Hz",0));
+    plugin.addParam(mpc::intParam("effects.phaserStages","Phaser Stages",1.0,6.0,4,""));
+    plugin.addParam(mpc::floatParam("effects.phaserMix","Phaser Mix",0.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::logParam("effects.phaserRateHz","Phaser Rate Hz",0.01,20.0,0.3,"Hz",2));
+    plugin.addParam(mpc::floatParam("effects.phaserDepth","Phaser Depth",0.0,100.0,80.0,"%",0,1));
+    plugin.addParam(mpc::logParam("effects.phaserFrequencyHz","Phaser Frequency Hz",20.0,18000.0,1000,"Hz",0));
+    plugin.addParam(mpc::floatParam("effects.phaserFeedback","Phaser Feedback",-95.0,95.0,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("effects.phaserSpread","Phaser Spread",0.0,100.0,100,"%",0,1));
+    plugin.addParam(mpc::intParam("effects.characterType","Character Type",0.0,8.0,0,""));
+    plugin.addParam(mpc::floatParam("effects.characterAmount","Character Amount",0.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::logParam("effects.characterTuneHz","Character Tune Hz",20.0,1000.0,100,"Hz",0));
+    plugin.addParam(mpc::floatParam("effects.eqLowGainDb","Eq Low Gain Db",-24.0,24.0,0,"dB",2,1));
+    plugin.addParam(mpc::logParam("effects.eqLowFrequencyHz","Eq Low Frequency Hz",20.0,2000.0,80,"Hz",0));
+    plugin.addParam(mpc::floatParam("effects.eqMidGainDb","Eq Mid Gain Db",-24.0,24.0,0,"dB",2,1));
+    plugin.addParam(mpc::logParam("effects.eqMidFrequencyHz","Eq Mid Frequency Hz",20.0,20000.0,1000,"Hz",0));
+    plugin.addParam(mpc::floatParam("effects.eqMidQ","Eq Mid Q",0.1,12.0,1,"",2,1));
+    plugin.addParam(mpc::floatParam("effects.eqHighGainDb","Eq High Gain Db",-24.0,24.0,0,"dB",2,1));
+    plugin.addParam(mpc::logParam("effects.eqHighFrequencyHz","Eq High Frequency Hz",1000.0,20000.0,6000,"Hz",0));
+    plugin.addParam(mpc::intParam("effects.filterBankType","Filter Bank Type",0.0,11.0,0,""));
+    plugin.addParam(mpc::floatParam("effects.filterBankMix","Filter Bank Mix",0.0,100.0,100,"%",0,1));
+    plugin.addParam(mpc::logParam("effects.filterBankFrequencyHz","Filter Bank Frequency Hz",20.0,20000.0,1000,"Hz",0));
+    plugin.addParam(mpc::floatParam("effects.frequencyShiftHz","Frequency Shift Hz",-20000.0,20000.0,0,"Hz",0,1));
+    plugin.addParam(mpc::floatParam("effects.combNote","Comb Note",0.0,96.0,48,"",0,1));
+    plugin.addParam(mpc::floatParam("effects.vowelMorph","Vowel Morph",0.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("effects.filterBankStereoPhase","Filter Bank Stereo Phase",-180.0,180.0,0,"",0,1));
+    plugin.addParam(mpc::floatParam("effects.filterBankShapeL","Filter Bank Shape L",-100.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("effects.filterBankShapeR","Filter Bank Shape R",-100.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("effects.filterBankResonanceQ","Filter Bank Resonance Q",0.5,20.0,0.707,"",2,1));
+    plugin.addParam(mpc::floatParam("effects.filterBankSlope","Filter Bank Slope",0.0,100.0,50.0,"%",0,1));
+    plugin.addParam(mpc::intParam("effects.distortionType","Distortion Type",0.0,25.0,1,""));
+    plugin.addParam(mpc::logParam("effects.distortionHighCutHz","Distortion High Cut Hz",20.0,20000.0,20000,"Hz",0));
+    plugin.addParam(mpc::floatParam("effects.distortionTreble","Distortion Treble",0.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("effects.distortionTone","Distortion Tone",-100.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::intParam("effects.distortionQuality","Distortion Quality",1.0,4.0,2,""));
+    plugin.addParam(mpc::intParam("effects.delayType","Delay Type",0.0,3.0,0,""));
+    plugin.addParam(mpc::intParam("effects.delayMode","Delay Mode",0.0,22.0,1,""));
+    plugin.addParam(mpc::intParam("effects.tapeRatio","Tape Ratio",0.0,6.0,3,""));
+    plugin.addParam(mpc::intParam("effects.tapeLeftClock","Tape Left Clock",0.0,8.0,4,""));
+    plugin.addParam(mpc::intParam("effects.tapeRightClock","Tape Right Clock",0.0,8.0,2,""));
+    plugin.addParam(mpc::logParam("effects.delayModRateHz","Delay Mod Rate Hz",0.01,20.0,0.3,"Hz",2));
+    plugin.addParam(mpc::floatParam("effects.delayModDepthMs","Delay Mod Depth Ms",0.0,50.0,0,"ms",0,1));
+    plugin.addParam(mpc::intParam("effects.delayWaveform","Delay Waveform",0.0,5.0,0,""));
+    plugin.addParam(mpc::logParam("effects.delayBandwidthHz","Delay Bandwidth Hz",20.0,20000.0,20000,"Hz",0));
+    plugin.addParam(mpc::floatParam("effects.delayColor","Delay Color",-100.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::intParam("effects.reverbMode","Reverb Mode",0.0,3.0,1,""));
+    plugin.addParam(mpc::intParam("effects.reverbType","Reverb Type",0.0,3.0,3,""));
+    plugin.addParam(mpc::floatParam("effects.reverbPredelayMs","Reverb Predelay Ms",0.0,500.0,20,"ms",0,1));
+    plugin.addParam(mpc::boolParam("effects.reverbSync","Reverb Sync",false));
+    plugin.addParam(mpc::logParam("effects.reverbBeats","Reverb Beats",0.0625,4.0,0.25,"beats",2));
+    plugin.addParam(mpc::floatParam("effects.reverbColor","Reverb Color",-100.0,100.0,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("effects.reverbFeedback","Reverb Feedback",-95.0,95.0,0,"%",0,1));
+    plugin.addParam(mpc::intParam("effects.atomizerMode","Atomizer Mode",0.0,16.0,0,""));
+    plugin.addParam(mpc::floatParam("effects.atomizerMix","Atomizer Mix",0.0,100.0,100,"%",0,1));
+    plugin.addParam(mpc::logParam("effects.atomizerBeats","Atomizer Beats",0.03125,16.0,1,"beats",2));
+    plugin.addParam(mpc::boolParam("effects.atomizerReverse","Atomizer Reverse",false));
+    plugin.addParam(mpc::boolParam("effects.atomizerFreeze","Atomizer Freeze",false));
+    plugin.addParam(mpc::floatParam("effects.atomizerTranspose","Atomizer Transpose",-24.0,24.0,0,"st",2,1));
+    plugin.addParam(mpc::floatParam("effects.atomizerGate","Atomizer Gate",0.0,100.0,100,"%",0,1));
+    {auto p=mpc::boolParam("ui.choice.effects.expanded.open","UI choice.effects.expanded.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.expanded.page","UI choice.effects.expanded.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.chorusType.open","UI choice.effects.chorusType.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.chorusType.page","UI choice.effects.chorusType.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.chorusWaveform.open","UI choice.effects.chorusWaveform.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.chorusWaveform.page","UI choice.effects.chorusWaveform.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.phaserStages.open","UI choice.effects.phaserStages.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.phaserStages.page","UI choice.effects.phaserStages.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.characterType.open","UI choice.effects.characterType.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.characterType.page","UI choice.effects.characterType.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.filterBankType.open","UI choice.effects.filterBankType.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.filterBankType.page","UI choice.effects.filterBankType.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.distortionType.open","UI choice.effects.distortionType.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.distortionType.page","UI choice.effects.distortionType.page",0,2,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.distortionQuality.open","UI choice.effects.distortionQuality.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.distortionQuality.page","UI choice.effects.distortionQuality.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.delayType.open","UI choice.effects.delayType.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.delayType.page","UI choice.effects.delayType.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.delayMode.open","UI choice.effects.delayMode.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.delayMode.page","UI choice.effects.delayMode.page",0,2,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.tapeRatio.open","UI choice.effects.tapeRatio.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.tapeRatio.page","UI choice.effects.tapeRatio.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.tapeLeftClock.open","UI choice.effects.tapeLeftClock.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.tapeLeftClock.page","UI choice.effects.tapeLeftClock.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.tapeRightClock.open","UI choice.effects.tapeRightClock.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.tapeRightClock.page","UI choice.effects.tapeRightClock.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.delayWaveform.open","UI choice.effects.delayWaveform.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.delayWaveform.page","UI choice.effects.delayWaveform.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.reverbMode.open","UI choice.effects.reverbMode.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.reverbMode.page","UI choice.effects.reverbMode.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.reverbType.open","UI choice.effects.reverbType.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.reverbType.page","UI choice.effects.reverbType.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.reverbSync.open","UI choice.effects.reverbSync.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.reverbSync.page","UI choice.effects.reverbSync.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.atomizerMode.open","UI choice.effects.atomizerMode.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.atomizerMode.page","UI choice.effects.atomizerMode.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.atomizerReverse.open","UI choice.effects.atomizerReverse.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.atomizerReverse.page","UI choice.effects.atomizerReverse.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.effects.atomizerFreeze.open","UI choice.effects.atomizerFreeze.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.effects.atomizerFreeze.page","UI choice.effects.atomizerFreeze.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.fx.details","UI fx.details",false);p.automatable=false;plugin.addParam(p);}
 }
 template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.gain=static_cast<std::decay_t<decltype(patch.gain)>>(read(0)*0.01);
@@ -4635,6 +4741,71 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.hyperDensity[2]=static_cast<std::decay_t<decltype(patch.hyperDensity[2])>>(read(4223)*1);
     patch.hyperSpread[2]=static_cast<std::decay_t<decltype(patch.hyperSpread[2])>>(read(4224)*1);
     patch.hyperSync[2]=static_cast<std::decay_t<decltype(patch.hyperSync[2])>>(read(4225)*1);
+    patch.effects.expanded=static_cast<std::decay_t<decltype(patch.effects.expanded)>>(read(4226)*1);
+    patch.effects.chorusType=static_cast<std::decay_t<decltype(patch.effects.chorusType)>>(read(4227)*1);
+    patch.effects.chorusWaveform=static_cast<std::decay_t<decltype(patch.effects.chorusWaveform)>>(read(4228)*1);
+    patch.effects.chorusDelayMs=static_cast<std::decay_t<decltype(patch.effects.chorusDelayMs)>>(read(4229)*1);
+    patch.effects.chorusFeedback=static_cast<std::decay_t<decltype(patch.effects.chorusFeedback)>>(read(4230)*0.01);
+    patch.effects.chorusSecondaryMix=static_cast<std::decay_t<decltype(patch.effects.chorusSecondaryMix)>>(read(4231)*0.01);
+    patch.effects.chorusBalance=static_cast<std::decay_t<decltype(patch.effects.chorusBalance)>>(read(4232)*0.01);
+    patch.effects.chorusCrossoverHz=static_cast<std::decay_t<decltype(patch.effects.chorusCrossoverHz)>>(read(4233)*1);
+    patch.effects.phaserStages=static_cast<std::decay_t<decltype(patch.effects.phaserStages)>>(read(4234)*1);
+    patch.effects.phaserMix=static_cast<std::decay_t<decltype(patch.effects.phaserMix)>>(read(4235)*0.01);
+    patch.effects.phaserRateHz=static_cast<std::decay_t<decltype(patch.effects.phaserRateHz)>>(read(4236)*1);
+    patch.effects.phaserDepth=static_cast<std::decay_t<decltype(patch.effects.phaserDepth)>>(read(4237)*0.01);
+    patch.effects.phaserFrequencyHz=static_cast<std::decay_t<decltype(patch.effects.phaserFrequencyHz)>>(read(4238)*1);
+    patch.effects.phaserFeedback=static_cast<std::decay_t<decltype(patch.effects.phaserFeedback)>>(read(4239)*0.01);
+    patch.effects.phaserSpread=static_cast<std::decay_t<decltype(patch.effects.phaserSpread)>>(read(4240)*0.01);
+    patch.effects.characterType=static_cast<std::decay_t<decltype(patch.effects.characterType)>>(read(4241)*1);
+    patch.effects.characterAmount=static_cast<std::decay_t<decltype(patch.effects.characterAmount)>>(read(4242)*0.01);
+    patch.effects.characterTuneHz=static_cast<std::decay_t<decltype(patch.effects.characterTuneHz)>>(read(4243)*1);
+    patch.effects.eqLowGainDb=static_cast<std::decay_t<decltype(patch.effects.eqLowGainDb)>>(read(4244)*1);
+    patch.effects.eqLowFrequencyHz=static_cast<std::decay_t<decltype(patch.effects.eqLowFrequencyHz)>>(read(4245)*1);
+    patch.effects.eqMidGainDb=static_cast<std::decay_t<decltype(patch.effects.eqMidGainDb)>>(read(4246)*1);
+    patch.effects.eqMidFrequencyHz=static_cast<std::decay_t<decltype(patch.effects.eqMidFrequencyHz)>>(read(4247)*1);
+    patch.effects.eqMidQ=static_cast<std::decay_t<decltype(patch.effects.eqMidQ)>>(read(4248)*1);
+    patch.effects.eqHighGainDb=static_cast<std::decay_t<decltype(patch.effects.eqHighGainDb)>>(read(4249)*1);
+    patch.effects.eqHighFrequencyHz=static_cast<std::decay_t<decltype(patch.effects.eqHighFrequencyHz)>>(read(4250)*1);
+    patch.effects.filterBankType=static_cast<std::decay_t<decltype(patch.effects.filterBankType)>>(read(4251)*1);
+    patch.effects.filterBankMix=static_cast<std::decay_t<decltype(patch.effects.filterBankMix)>>(read(4252)*0.01);
+    patch.effects.filterBankFrequencyHz=static_cast<std::decay_t<decltype(patch.effects.filterBankFrequencyHz)>>(read(4253)*1);
+    patch.effects.frequencyShiftHz=static_cast<std::decay_t<decltype(patch.effects.frequencyShiftHz)>>(read(4254)*1);
+    patch.effects.combNote=static_cast<std::decay_t<decltype(patch.effects.combNote)>>(read(4255)*1);
+    patch.effects.vowelMorph=static_cast<std::decay_t<decltype(patch.effects.vowelMorph)>>(read(4256)*0.01);
+    patch.effects.filterBankStereoPhase=static_cast<std::decay_t<decltype(patch.effects.filterBankStereoPhase)>>(read(4257)*1);
+    patch.effects.filterBankShapeL=static_cast<std::decay_t<decltype(patch.effects.filterBankShapeL)>>(read(4258)*0.01);
+    patch.effects.filterBankShapeR=static_cast<std::decay_t<decltype(patch.effects.filterBankShapeR)>>(read(4259)*0.01);
+    patch.effects.filterBankResonanceQ=static_cast<std::decay_t<decltype(patch.effects.filterBankResonanceQ)>>(read(4260)*1);
+    patch.effects.filterBankSlope=static_cast<std::decay_t<decltype(patch.effects.filterBankSlope)>>(read(4261)*0.01);
+    patch.effects.distortionType=static_cast<std::decay_t<decltype(patch.effects.distortionType)>>(read(4262)*1);
+    patch.effects.distortionHighCutHz=static_cast<std::decay_t<decltype(patch.effects.distortionHighCutHz)>>(read(4263)*1);
+    patch.effects.distortionTreble=static_cast<std::decay_t<decltype(patch.effects.distortionTreble)>>(read(4264)*0.01);
+    patch.effects.distortionTone=static_cast<std::decay_t<decltype(patch.effects.distortionTone)>>(read(4265)*0.01);
+    patch.effects.distortionQuality=static_cast<std::decay_t<decltype(patch.effects.distortionQuality)>>(read(4266)*1);
+    patch.effects.delayType=static_cast<std::decay_t<decltype(patch.effects.delayType)>>(read(4267)*1);
+    patch.effects.delayMode=static_cast<std::decay_t<decltype(patch.effects.delayMode)>>(read(4268)*1);
+    patch.effects.tapeRatio=static_cast<std::decay_t<decltype(patch.effects.tapeRatio)>>(read(4269)*1);
+    patch.effects.tapeLeftClock=static_cast<std::decay_t<decltype(patch.effects.tapeLeftClock)>>(read(4270)*1);
+    patch.effects.tapeRightClock=static_cast<std::decay_t<decltype(patch.effects.tapeRightClock)>>(read(4271)*1);
+    patch.effects.delayModRateHz=static_cast<std::decay_t<decltype(patch.effects.delayModRateHz)>>(read(4272)*1);
+    patch.effects.delayModDepthMs=static_cast<std::decay_t<decltype(patch.effects.delayModDepthMs)>>(read(4273)*1);
+    patch.effects.delayWaveform=static_cast<std::decay_t<decltype(patch.effects.delayWaveform)>>(read(4274)*1);
+    patch.effects.delayBandwidthHz=static_cast<std::decay_t<decltype(patch.effects.delayBandwidthHz)>>(read(4275)*1);
+    patch.effects.delayColor=static_cast<std::decay_t<decltype(patch.effects.delayColor)>>(read(4276)*0.01);
+    patch.effects.reverbMode=static_cast<std::decay_t<decltype(patch.effects.reverbMode)>>(read(4277)*1);
+    patch.effects.reverbType=static_cast<std::decay_t<decltype(patch.effects.reverbType)>>(read(4278)*1);
+    patch.effects.reverbPredelayMs=static_cast<std::decay_t<decltype(patch.effects.reverbPredelayMs)>>(read(4279)*1);
+    patch.effects.reverbSync=static_cast<std::decay_t<decltype(patch.effects.reverbSync)>>(read(4280)*1);
+    patch.effects.reverbBeats=static_cast<std::decay_t<decltype(patch.effects.reverbBeats)>>(read(4281)*1);
+    patch.effects.reverbColor=static_cast<std::decay_t<decltype(patch.effects.reverbColor)>>(read(4282)*0.01);
+    patch.effects.reverbFeedback=static_cast<std::decay_t<decltype(patch.effects.reverbFeedback)>>(read(4283)*0.01);
+    patch.effects.atomizerMode=static_cast<std::decay_t<decltype(patch.effects.atomizerMode)>>(read(4284)*1);
+    patch.effects.atomizerMix=static_cast<std::decay_t<decltype(patch.effects.atomizerMix)>>(read(4285)*0.01);
+    patch.effects.atomizerBeats=static_cast<std::decay_t<decltype(patch.effects.atomizerBeats)>>(read(4286)*1);
+    patch.effects.atomizerReverse=static_cast<std::decay_t<decltype(patch.effects.atomizerReverse)>>(read(4287)*1);
+    patch.effects.atomizerFreeze=static_cast<std::decay_t<decltype(patch.effects.atomizerFreeze)>>(read(4288)*1);
+    patch.effects.atomizerTranspose=static_cast<std::decay_t<decltype(patch.effects.atomizerTranspose)>>(read(4289)*1);
+    patch.effects.atomizerGate=static_cast<std::decay_t<decltype(patch.effects.atomizerGate)>>(read(4290)*0.01);
 }
 inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     std::vector<float> values(kParamCount);
@@ -8864,6 +9035,112 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[4223]=float(double(patch.hyperDensity[2])/1);
     values[4224]=float(double(patch.hyperSpread[2])/1);
     values[4225]=float(double(patch.hyperSync[2])/1);
+    values[4226]=float(double(patch.effects.expanded)/1);
+    values[4227]=float(double(patch.effects.chorusType)/1);
+    values[4228]=float(double(patch.effects.chorusWaveform)/1);
+    values[4229]=float(double(patch.effects.chorusDelayMs)/1);
+    values[4230]=float(double(patch.effects.chorusFeedback)/0.01);
+    values[4231]=float(double(patch.effects.chorusSecondaryMix)/0.01);
+    values[4232]=float(double(patch.effects.chorusBalance)/0.01);
+    values[4233]=float(double(patch.effects.chorusCrossoverHz)/1);
+    values[4234]=float(double(patch.effects.phaserStages)/1);
+    values[4235]=float(double(patch.effects.phaserMix)/0.01);
+    values[4236]=float(double(patch.effects.phaserRateHz)/1);
+    values[4237]=float(double(patch.effects.phaserDepth)/0.01);
+    values[4238]=float(double(patch.effects.phaserFrequencyHz)/1);
+    values[4239]=float(double(patch.effects.phaserFeedback)/0.01);
+    values[4240]=float(double(patch.effects.phaserSpread)/0.01);
+    values[4241]=float(double(patch.effects.characterType)/1);
+    values[4242]=float(double(patch.effects.characterAmount)/0.01);
+    values[4243]=float(double(patch.effects.characterTuneHz)/1);
+    values[4244]=float(double(patch.effects.eqLowGainDb)/1);
+    values[4245]=float(double(patch.effects.eqLowFrequencyHz)/1);
+    values[4246]=float(double(patch.effects.eqMidGainDb)/1);
+    values[4247]=float(double(patch.effects.eqMidFrequencyHz)/1);
+    values[4248]=float(double(patch.effects.eqMidQ)/1);
+    values[4249]=float(double(patch.effects.eqHighGainDb)/1);
+    values[4250]=float(double(patch.effects.eqHighFrequencyHz)/1);
+    values[4251]=float(double(patch.effects.filterBankType)/1);
+    values[4252]=float(double(patch.effects.filterBankMix)/0.01);
+    values[4253]=float(double(patch.effects.filterBankFrequencyHz)/1);
+    values[4254]=float(double(patch.effects.frequencyShiftHz)/1);
+    values[4255]=float(double(patch.effects.combNote)/1);
+    values[4256]=float(double(patch.effects.vowelMorph)/0.01);
+    values[4257]=float(double(patch.effects.filterBankStereoPhase)/1);
+    values[4258]=float(double(patch.effects.filterBankShapeL)/0.01);
+    values[4259]=float(double(patch.effects.filterBankShapeR)/0.01);
+    values[4260]=float(double(patch.effects.filterBankResonanceQ)/1);
+    values[4261]=float(double(patch.effects.filterBankSlope)/0.01);
+    values[4262]=float(double(patch.effects.distortionType)/1);
+    values[4263]=float(double(patch.effects.distortionHighCutHz)/1);
+    values[4264]=float(double(patch.effects.distortionTreble)/0.01);
+    values[4265]=float(double(patch.effects.distortionTone)/0.01);
+    values[4266]=float(double(patch.effects.distortionQuality)/1);
+    values[4267]=float(double(patch.effects.delayType)/1);
+    values[4268]=float(double(patch.effects.delayMode)/1);
+    values[4269]=float(double(patch.effects.tapeRatio)/1);
+    values[4270]=float(double(patch.effects.tapeLeftClock)/1);
+    values[4271]=float(double(patch.effects.tapeRightClock)/1);
+    values[4272]=float(double(patch.effects.delayModRateHz)/1);
+    values[4273]=float(double(patch.effects.delayModDepthMs)/1);
+    values[4274]=float(double(patch.effects.delayWaveform)/1);
+    values[4275]=float(double(patch.effects.delayBandwidthHz)/1);
+    values[4276]=float(double(patch.effects.delayColor)/0.01);
+    values[4277]=float(double(patch.effects.reverbMode)/1);
+    values[4278]=float(double(patch.effects.reverbType)/1);
+    values[4279]=float(double(patch.effects.reverbPredelayMs)/1);
+    values[4280]=float(double(patch.effects.reverbSync)/1);
+    values[4281]=float(double(patch.effects.reverbBeats)/1);
+    values[4282]=float(double(patch.effects.reverbColor)/0.01);
+    values[4283]=float(double(patch.effects.reverbFeedback)/0.01);
+    values[4284]=float(double(patch.effects.atomizerMode)/1);
+    values[4285]=float(double(patch.effects.atomizerMix)/0.01);
+    values[4286]=float(double(patch.effects.atomizerBeats)/1);
+    values[4287]=float(double(patch.effects.atomizerReverse)/1);
+    values[4288]=float(double(patch.effects.atomizerFreeze)/1);
+    values[4289]=float(double(patch.effects.atomizerTranspose)/1);
+    values[4290]=float(double(patch.effects.atomizerGate)/0.01);
+    values[4291]=0;
+    values[4292]=0;
+    values[4293]=0;
+    values[4294]=0;
+    values[4295]=0;
+    values[4296]=0;
+    values[4297]=0;
+    values[4298]=0;
+    values[4299]=0;
+    values[4300]=0;
+    values[4301]=0;
+    values[4302]=0;
+    values[4303]=0;
+    values[4304]=0;
+    values[4305]=0;
+    values[4306]=0;
+    values[4307]=0;
+    values[4308]=0;
+    values[4309]=0;
+    values[4310]=0;
+    values[4311]=0;
+    values[4312]=0;
+    values[4313]=0;
+    values[4314]=0;
+    values[4315]=0;
+    values[4316]=0;
+    values[4317]=0;
+    values[4318]=0;
+    values[4319]=0;
+    values[4320]=0;
+    values[4321]=0;
+    values[4322]=0;
+    values[4323]=0;
+    values[4324]=0;
+    values[4325]=0;
+    values[4326]=0;
+    values[4327]=0;
+    values[4328]=0;
+    values[4329]=0;
+    values[4330]=0;
+    values[4331]=0;
     return values;
 }
 constexpr int kVisualFrameIndex=3282;

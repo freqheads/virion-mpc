@@ -5,6 +5,7 @@ Run after compiling dump_mpc_fields.cpp. Existing IDs and indices are kept.
 The generated C++ uses direct field access, never visitPatch() on the audio thread.
 """
 import mpc_graphics as graphics
+import mpc_effects
 import argparse
 import json
 from pathlib import Path
@@ -75,7 +76,27 @@ def internal_dsp_metadata(key):
         r'|wavePWM[0-2]\.(?:enabled|width|detune)|hyper[0-2]\.(?:enabled|density|spread|sync)', key))
 
 
+def extended_effect_descriptor(field):
+    name=field['field'].removeprefix('effects.')
+    source=(ROOT/'include/virion/extended_effect_fields.hpp').read_text()
+    match=re.search(r'X\(([^,]+), '+re.escape(name)+r', ([^,]+), ([^,]+), ([^)]+)\)',source)
+    if not match:return None
+    native_type,_,low,high=match.groups();low=float(low);high=float(high)
+    d=dict(id=field['field'],name=human(field['field']),field=field['field'],expression=field['field'],kind=field['kind'],default=field['default'],min=low,max=high,scale=1,unit='')
+    if name.endswith('Hz'):d.update(kind='log',unit='Hz') if low>0 else d.update(unit='Hz')
+    elif name.endswith('Ms'):d['unit']='ms'
+    elif name.endswith('Db'):d['unit']='dB'
+    elif name.endswith('Beats'):d.update(kind='log',unit='beats')
+    elif name=='atomizerTranspose':d['unit']='st'
+    elif native_type=='double' and low>=-1 and high<=1:
+        d.update(min=low*100,max=high*100,default=field['default']*100,scale=.01,unit='%')
+    if native_type=='std::uint8_t':d['menuChoices']=mpc_effects.CHOICES.get(name,[str(i) for i in range(int(low),int(high)+1)])
+    return d
+
+
 def descriptor(field):
+    extended=extended_effect_descriptor(field) if field['field'].startswith('effects.') else None
+    if extended:return extended
     key=field['field'];kind=field['kind'];default=field['default']
     d=dict(id=key,name=human(key),field=key,expression=expression(key),kind=kind,default=default,min=0,max=1,scale=1,unit='')
     if internal_dsp_metadata(key):d['readonly']=True
@@ -221,6 +242,9 @@ def main():
     if {p.get('field') for p in parameters if 'field' in p}!={f['field'] for f in fields}:
         raise ValueError('Native fields were removed: preserve the ABI and migrate explicitly')
     for parameter in parameters:
+        if parameter.get('field','').startswith('effects.'):
+            extended=extended_effect_descriptor(next(f for f in fields if f['field']==parameter['field']))
+            if extended:parameter.update(extended)
         key=parameter['id']
         if key=='filter1Mode':parameter.update(choices=['LP12','LP24','HP12','HP24','Bandpass','Notch','Bypass','Analog 1 Pole','Analog 2 Pole','Analog 3 Pole','Analog 4 Pole'],max=10)
         if key=='filterRouting':parameter.update(choices=['Serial 4','Parallel 4','Serial 6','Split (approx)'],max=3)
@@ -260,7 +284,7 @@ def main():
         prefix='ui.choice.'+parameter['id']
         ui_specs.extend([(prefix+'.open','bool',1),(prefix+'.page','int',max(1,(len(options)+9)//10-1))])
     ui_specs.append(('ui.filter.settings','int',2))
-    ui_specs.extend((key,'bool',1) for key in ['ui.presets.open','ui.filter.details','ui.envelope.details'])
+    ui_specs.extend((key,'bool',1) for key in ['ui.presets.open','ui.filter.details','ui.envelope.details','ui.fx.details'])
     for key,kind,maximum in ui_specs:
         if key not in existing:parameters.append(dict(id=key,name='UI '+key[3:],kind=kind,min=0,max=maximum,default=0,scale=1,unit='',readonly=True))
     for parameter in parameters:

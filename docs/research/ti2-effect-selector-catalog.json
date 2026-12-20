@@ -1,0 +1,605 @@
+{
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "f_image_sha256": "f33b85ed4c95dba4113f0c4354eefcdfcc04f628e4282d0cbb7e5fa9a7eed2fe",
+  "resource_sha256": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b",
+  "scope": "Recovered profile/selector data; native reverb/delay algorithms are not implemented by this extraction",
+  "reverbs": [
+    {
+      "raw": 0,
+      "name": "Ambience",
+      "label_offset": 436874,
+      "geometry_address": 290305,
+      "curve_address": 290269
+    },
+    {
+      "raw": 1,
+      "name": "Small Room",
+      "label_offset": 436886,
+      "geometry_address": 290348,
+      "curve_address": 290278
+    },
+    {
+      "raw": 2,
+      "name": "Large Room",
+      "label_offset": 436900,
+      "geometry_address": 290391,
+      "curve_address": 290287
+    },
+    {
+      "raw": 3,
+      "name": "Hall",
+      "label_offset": 436914,
+      "geometry_address": 290434,
+      "curve_address": 290296
+    }
+  ],
+  "delays": [
+    {
+      "raw": 0,
+      "name": "Off",
+      "label_offset": 327736,
+      "internal_index": 0
+    },
+    {
+      "raw": 1,
+      "name": "Simple Delay",
+      "label_offset": 327742,
+      "internal_index": 1
+    },
+    {
+      "raw": 2,
+      "name": "Ping Pong 2:1",
+      "label_offset": 327758,
+      "internal_index": 5
+    },
+    {
+      "raw": 3,
+      "name": "Ping Pong 4:3",
+      "label_offset": 327774,
+      "internal_index": 6
+    },
+    {
+      "raw": 4,
+      "name": "Ping Pong 4:1",
+      "label_offset": 327790,
+      "internal_index": 7
+    },
+    {
+      "raw": 5,
+      "name": "Ping Pong 8:7",
+      "label_offset": 327806,
+      "internal_index": 8
+    },
+    {
+      "raw": 6,
+      "name": "Pattern 1+1",
+      "label_offset": 327822,
+      "internal_index": 9
+    },
+    {
+      "raw": 7,
+      "name": "Pattern 2+1",
+      "label_offset": 327836,
+      "internal_index": 10
+    },
+    {
+      "raw": 8,
+      "name": "Pattern 3+1",
+      "label_offset": 327850,
+      "internal_index": 11
+    },
+    {
+      "raw": 9,
+      "name": "Pattern 4+1",
+      "label_offset": 327864,
+      "internal_index": 12
+    },
+    {
+      "raw": 10,
+      "name": "Pattern 5+1",
+      "label_offset": 327878,
+      "internal_index": 13
+    },
+    {
+      "raw": 11,
+      "name": "Pattern 2+3",
+      "label_offset": 327892,
+      "internal_index": 14
+    },
+    {
+      "raw": 12,
+      "name": "Pattern 2+5",
+      "label_offset": 327906,
+      "internal_index": 15
+    },
+    {
+      "raw": 13,
+      "name": "Pattern 3+2",
+      "label_offset": 327920,
+      "internal_index": 16
+    },
+    {
+      "raw": 14,
+      "name": "Pattern 3+3",
+      "label_offset": 327934,
+      "internal_index": 17
+    },
+    {
+      "raw": 15,
+      "name": "Pattern 3+4",
+      "label_offset": 327948,
+      "internal_index": 18
+    },
+    {
+      "raw": 16,
+      "name": "Pattern 3+5",
+      "label_offset": 327962,
+      "internal_index": 19
+    },
+    {
+      "raw": 17,
+      "name": "Pattern 4+3",
+      "label_offset": 327976,
+      "internal_index": 20
+    },
+    {
+      "raw": 18,
+      "name": "Pattern 4+5",
+      "label_offset": 327990,
+      "internal_index": 21
+    },
+    {
+      "raw": 19,
+      "name": "Pattern 5+2",
+      "label_offset": 328004,
+      "internal_index": 22
+    },
+    {
+      "raw": 20,
+      "name": "Pattern 5+3",
+      "label_offset": 328018,
+      "internal_index": 23
+    },
+    {
+      "raw": 21,
+      "name": "Pattern 5+4",
+      "label_offset": 328032,
+      "internal_index": 24
+    },
+    {
+      "raw": 22,
+      "name": "Pattern 5+5",
+      "label_offset": 328046,
+      "internal_index": 25
+    }
+  ],
+  "reverb_modes": [
+    {
+      "raw": 0,
+      "name": "Off",
+      "label_offset": 371452,
+      "internal_index": 0,
+      "marker": 0
+    },
+    {
+      "raw": 1,
+      "name": "Reverb",
+      "label_offset": 371458,
+      "internal_index": 2,
+      "marker": -1
+    },
+    {
+      "raw": 2,
+      "name": "Feedback 1",
+      "label_offset": 371468,
+      "internal_index": 3,
+      "marker": -2
+    },
+    {
+      "raw": 3,
+      "name": "Feedback 2",
+      "label_offset": 371482,
+      "internal_index": 4,
+      "marker": -3
+    }
+  ],
+  "delay_families": [
+    {
+      "raw": 0,
+      "name": "Classic",
+      "label_offset": 327682,
+      "data_scope": "labels only; tape DSP not recovered"
+    },
+    {
+      "raw": 1,
+      "name": "Tape Clocked",
+      "label_offset": 327692,
+      "data_scope": "labels only; tape DSP not recovered"
+    },
+    {
+      "raw": 2,
+      "name": "Tape Free",
+      "label_offset": 327708,
+      "data_scope": "labels only; tape DSP not recovered"
+    },
+    {
+      "raw": 3,
+      "name": "Tape Doppler",
+      "label_offset": 327720,
+      "data_scope": "labels only; tape DSP not recovered"
+    }
+  ],
+  "effect_selectors": {
+    "chorus": {
+      "parameter": 103,
+      "entries": [
+        {
+          "raw": 0,
+          "name": "Off",
+          "label_offset": 425986
+        },
+        {
+          "raw": 1,
+          "name": "Classic",
+          "label_offset": 425994
+        },
+        {
+          "raw": 2,
+          "name": "Vintage",
+          "label_offset": 426006
+        },
+        {
+          "raw": 3,
+          "name": "Hyper Chorus",
+          "label_offset": 426018
+        },
+        {
+          "raw": 4,
+          "name": "Air Chorus",
+          "label_offset": 426034
+        },
+        {
+          "raw": 5,
+          "name": "Vibrato",
+          "label_offset": 426048
+        },
+        {
+          "raw": 6,
+          "name": "Rotary Speaker",
+          "label_offset": 426060
+        }
+      ],
+      "data_scope": "firmware labels verified; DSP topology and any additional preset bank not recovered"
+    },
+    "character": {
+      "parameter": 282,
+      "entries": [
+        {
+          "raw": 0,
+          "name": "Analog Boost",
+          "label_offset": 426078
+        },
+        {
+          "raw": 1,
+          "name": "Vintage 1",
+          "label_offset": 426094
+        },
+        {
+          "raw": 2,
+          "name": "Vintage 2",
+          "label_offset": 426106
+        },
+        {
+          "raw": 3,
+          "name": "Vintage 3",
+          "label_offset": 426118
+        },
+        {
+          "raw": 4,
+          "name": "Pad Opener",
+          "label_offset": 426130
+        },
+        {
+          "raw": 5,
+          "name": "Lead Enhancer",
+          "label_offset": 426144
+        },
+        {
+          "raw": 6,
+          "name": "Bass Enhancer",
+          "label_offset": 426160
+        },
+        {
+          "raw": 7,
+          "name": "Stereo Widener",
+          "label_offset": 426176
+        },
+        {
+          "raw": 8,
+          "name": "Speaker Cabinet",
+          "label_offset": 426194
+        }
+      ],
+      "data_scope": "firmware labels verified; DSP topology and any additional preset bank not recovered"
+    },
+    "filter_bank": {
+      "parameter": 275,
+      "entries": [
+        {
+          "raw": 0,
+          "name": "Off",
+          "label_offset": 426302
+        },
+        {
+          "raw": 1,
+          "name": "Ring Modulator",
+          "label_offset": 426314
+        },
+        {
+          "raw": 2,
+          "name": "Frequency Shifter",
+          "label_offset": 426332
+        },
+        {
+          "raw": 3,
+          "name": "Vowel Filter",
+          "label_offset": 426352
+        },
+        {
+          "raw": 4,
+          "name": "Comb Filter",
+          "label_offset": 426370
+        },
+        {
+          "raw": 5,
+          "name": "1 Pole XFade",
+          "label_offset": 426386
+        },
+        {
+          "raw": 6,
+          "name": "2 Pole XFade",
+          "label_offset": 426406
+        },
+        {
+          "raw": 7,
+          "name": "4 Pole XFade",
+          "label_offset": 426426
+        },
+        {
+          "raw": 8,
+          "name": "6 Pole XFade",
+          "label_offset": 426446
+        },
+        {
+          "raw": 9,
+          "name": "LP VariSlope",
+          "label_offset": 426466
+        },
+        {
+          "raw": 10,
+          "name": "HP VariSlope",
+          "label_offset": 426486
+        },
+        {
+          "raw": 11,
+          "name": "BP VariSlope",
+          "label_offset": 426506
+        }
+      ],
+      "data_scope": "firmware labels verified; DSP topology and any additional preset bank not recovered"
+    },
+    "distortion": {
+      "parameter": 228,
+      "entries": [
+        {
+          "raw": 0,
+          "name": "Off",
+          "label_offset": 336054
+        },
+        {
+          "raw": 1,
+          "name": "Light",
+          "label_offset": 336078
+        },
+        {
+          "raw": 2,
+          "name": "Soft",
+          "label_offset": 336092
+        },
+        {
+          "raw": 3,
+          "name": "Medium",
+          "label_offset": 336106
+        },
+        {
+          "raw": 4,
+          "name": "Hard",
+          "label_offset": 336118
+        },
+        {
+          "raw": 5,
+          "name": "Digital",
+          "label_offset": 336130
+        },
+        {
+          "raw": 6,
+          "name": "Wave Shaper",
+          "label_offset": 336144
+        },
+        {
+          "raw": 7,
+          "name": "Rectifier",
+          "label_offset": 336158
+        },
+        {
+          "raw": 8,
+          "name": "Bit Reducer Old",
+          "label_offset": 336306
+        },
+        {
+          "raw": 9,
+          "name": "Rate Reducer Old",
+          "label_offset": 336324
+        },
+        {
+          "raw": 10,
+          "name": "Low Pass",
+          "label_offset": 336278
+        },
+        {
+          "raw": 11,
+          "name": "High Pass",
+          "label_offset": 336292
+        },
+        {
+          "raw": 12,
+          "name": "Wide",
+          "label_offset": 336066
+        },
+        {
+          "raw": 13,
+          "name": "Soft Bounce",
+          "label_offset": 336204
+        },
+        {
+          "raw": 14,
+          "name": "Hard Bounce",
+          "label_offset": 336218
+        },
+        {
+          "raw": 15,
+          "name": "Sine Fold",
+          "label_offset": 336232
+        },
+        {
+          "raw": 16,
+          "name": "Triangle Fold",
+          "label_offset": 336246
+        },
+        {
+          "raw": 17,
+          "name": "Sawtooth Fold",
+          "label_offset": 336262
+        },
+        {
+          "raw": 18,
+          "name": "Rate Reducer",
+          "label_offset": 336188
+        },
+        {
+          "raw": 19,
+          "name": "Bit Reducer",
+          "label_offset": 336174
+        },
+        {
+          "raw": 20,
+          "name": "Mint Overdrive",
+          "label_offset": 336344
+        },
+        {
+          "raw": 21,
+          "name": "Curry Overdrive",
+          "label_offset": 336362
+        },
+        {
+          "raw": 22,
+          "name": "Saffron Overdrive",
+          "label_offset": 336380
+        },
+        {
+          "raw": 23,
+          "name": "Onion Overdrive",
+          "label_offset": 336400
+        },
+        {
+          "raw": 24,
+          "name": "Pepper Overdrive",
+          "label_offset": 336418
+        },
+        {
+          "raw": 25,
+          "name": "Chili Overdrive",
+          "label_offset": 336438
+        }
+      ],
+      "data_scope": "firmware labels verified; DSP topology and any additional preset bank not recovered"
+    },
+    "phaser": {
+      "parameter": 212,
+      "entries": [
+        {
+          "raw": 0,
+          "name": "1 Stage",
+          "label_offset": 436804
+        },
+        {
+          "raw": 1,
+          "name": "2 Stages",
+          "label_offset": 436814
+        },
+        {
+          "raw": 2,
+          "name": "3 Stages",
+          "label_offset": 436826
+        },
+        {
+          "raw": 3,
+          "name": "4 Stages",
+          "label_offset": 436838
+        },
+        {
+          "raw": 4,
+          "name": "5 Stages",
+          "label_offset": 436850
+        },
+        {
+          "raw": 5,
+          "name": "6 Stages",
+          "label_offset": 436862
+        }
+      ],
+      "data_scope": "firmware labels verified; DSP topology and any additional preset bank not recovered"
+    },
+    "tape_ratio": {
+      "parameter": 268,
+      "entries": [
+        {
+          "raw": 0,
+          "name": "1/4",
+          "label_offset": 426260
+        },
+        {
+          "raw": 1,
+          "name": "2/4",
+          "label_offset": 426266
+        },
+        {
+          "raw": 2,
+          "name": "3/4",
+          "label_offset": 426272
+        },
+        {
+          "raw": 3,
+          "name": "4/4",
+          "label_offset": 426278
+        },
+        {
+          "raw": 4,
+          "name": "4/3",
+          "label_offset": 426284
+        },
+        {
+          "raw": 5,
+          "name": "4/2",
+          "label_offset": 426290
+        },
+        {
+          "raw": 6,
+          "name": "4/1",
+          "label_offset": 426296
+        }
+      ],
+      "data_scope": "firmware labels verified; DSP topology and any additional preset bank not recovered"
+    }
+  }
+}

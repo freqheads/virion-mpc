@@ -20,7 +20,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=105;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=106;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -353,6 +353,11 @@ private:
         }
     }
     void loadResources() {
+        {
+            std::ifstream input(mpc::contentPath("ti2-effect-presets.tables"));
+            virion::ti2::EffectPresets presets;
+            if(input && virion::ti2::loadEffectPresets(input,presets))engine_.setTI2EffectPresets(presets);
+        }
         {
             std::ifstream input(mpc::contentPath("ti2-filter.tables"));virion::ti2::FilterTables tables;
             filtersReady_=input && virion::ti2::loadFilterTables(input,tables) && tables.hasAnalog && engine_.setTI2FilterTables(tables);

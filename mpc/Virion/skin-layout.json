@@ -3055,142 +3055,899 @@
   },
   {
     "section": "FX",
-    "title": "STEREO EFFECTS",
+    "title": "STEP 1 / 2",
     "params": [
-      173,
-      174,
-      null,
-      null,
-      175,
-      176,
-      177,
-      null,
+      4226,
+      183,
+      184,
+      185,
+      4277,
+      4278,
+      4279,
+      4280,
+      4281,
+      4282,
+      4283,
       178,
       179,
       180,
       181,
       182,
-      183,
-      184,
-      185
+      4267,
+      4268,
+      4269,
+      4270,
+      4271,
+      4272,
+      4273,
+      4274,
+      4275,
+      4276,
+      175,
+      176,
+      177,
+      4227,
+      4228,
+      4229,
+      4230,
+      4231,
+      4232,
+      4233,
+      4234,
+      4235,
+      4236,
+      4237,
+      4238,
+      4239,
+      4240
     ],
     "kind": "effectpanels",
+    "fx_stage": 0,
     "slots": [
       {
-        "index": 173,
-        "x": 126,
-        "y": 146,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
-      },
-      {
-        "index": 174,
-        "x": 414,
-        "y": 146,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
-      },
-      {
-        "index": 175,
-        "x": 706,
-        "y": 146,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
-      },
-      {
-        "index": 176,
-        "x": 898,
-        "y": 146,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
-      },
-      {
-        "index": 177,
-        "x": 1090,
-        "y": 146,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
-      },
-      {
-        "index": 178,
-        "x": 40,
-        "y": 394,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
-      },
-      {
-        "index": 179,
-        "x": 155,
-        "y": 394,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
-      },
-      {
-        "index": 180,
-        "x": 270,
-        "y": 394,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
-      },
-      {
-        "index": 181,
-        "x": 385,
-        "y": 394,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
-      },
-      {
-        "index": 182,
-        "x": 500,
-        "y": 394,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
+        "index": 4226,
+        "x": 906,
+        "y": 4,
+        "w": 148,
+        "h": 64,
+        "style": "fxenable"
       },
       {
         "index": 183,
-        "x": 706,
-        "y": 394,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
+        "x": 32,
+        "y": 142,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "SIZE",
+        "value_size": 16
       },
       {
         "index": 184,
-        "x": 898,
-        "y": 394,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
+        "x": 224,
+        "y": 142,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "DAMPING",
+        "value_size": 16
       },
       {
         "index": 185,
-        "x": 1090,
-        "y": 394,
-        "w": 112,
-        "h": 160,
-        "style": "fxmini"
+        "x": 32,
+        "y": 215,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MIX",
+        "value_size": 16
+      },
+      {
+        "index": 4277,
+        "x": 224,
+        "y": 215,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MODE",
+        "value_size": 16
+      },
+      {
+        "index": 4278,
+        "x": 32,
+        "y": 288,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "ROOM PRESET",
+        "value_size": 16
+      },
+      {
+        "index": 4279,
+        "x": 224,
+        "y": 288,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "PREDELAY",
+        "value_size": 16
+      },
+      {
+        "index": 4280,
+        "x": 32,
+        "y": 361,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "SYNC",
+        "value_size": 16
+      },
+      {
+        "index": 4281,
+        "x": 224,
+        "y": 361,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "BEATS",
+        "value_size": 16
+      },
+      {
+        "index": 4282,
+        "x": 32,
+        "y": 434,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "COLOR",
+        "value_size": 16
+      },
+      {
+        "index": 4283,
+        "x": 224,
+        "y": 434,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "FEEDBACK",
+        "value_size": 16
+      },
+      {
+        "index": 178,
+        "x": 448,
+        "y": 142,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "TIME",
+        "value_size": 16
+      },
+      {
+        "index": 179,
+        "x": 576,
+        "y": 142,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "FEEDBACK",
+        "value_size": 16
+      },
+      {
+        "index": 180,
+        "x": 704,
+        "y": 142,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MIX",
+        "value_size": 16
+      },
+      {
+        "index": 181,
+        "x": 448,
+        "y": 215,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "SYNC",
+        "value_size": 16
+      },
+      {
+        "index": 182,
+        "x": 576,
+        "y": 215,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "BEATS",
+        "value_size": 16
+      },
+      {
+        "index": 4267,
+        "x": 704,
+        "y": 215,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "ALGORITHM",
+        "value_size": 16
+      },
+      {
+        "index": 4268,
+        "x": 448,
+        "y": 288,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MODE / PATTERN",
+        "value_size": 14
+      },
+      {
+        "index": 4269,
+        "x": 576,
+        "y": 288,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "TAPE RATIO",
+        "value_size": 16
+      },
+      {
+        "index": 4270,
+        "x": 704,
+        "y": 288,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "TAPE LEFT CLOCK",
+        "value_size": 16
+      },
+      {
+        "index": 4271,
+        "x": 448,
+        "y": 361,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "TAPE RIGHT CLOCK",
+        "value_size": 16
+      },
+      {
+        "index": 4272,
+        "x": 576,
+        "y": 361,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MOD RATE",
+        "value_size": 16
+      },
+      {
+        "index": 4273,
+        "x": 704,
+        "y": 361,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MOD DEPTH",
+        "value_size": 16
+      },
+      {
+        "index": 4274,
+        "x": 448,
+        "y": 434,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "WAVEFORM",
+        "value_size": 16
+      },
+      {
+        "index": 4275,
+        "x": 576,
+        "y": 434,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "BANDWIDTH",
+        "value_size": 16
+      },
+      {
+        "index": 4276,
+        "x": 704,
+        "y": 434,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "COLOR",
+        "value_size": 16
+      },
+      {
+        "index": 175,
+        "x": 864,
+        "y": 142,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "RATE",
+        "value_size": 16
+      },
+      {
+        "index": 176,
+        "x": 992,
+        "y": 142,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "DEPTH",
+        "value_size": 16
+      },
+      {
+        "index": 177,
+        "x": 1120,
+        "y": 142,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MIX",
+        "value_size": 16
+      },
+      {
+        "index": 4227,
+        "x": 864,
+        "y": 215,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "ALGORITHM",
+        "value_size": 13
+      },
+      {
+        "index": 4228,
+        "x": 992,
+        "y": 215,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "WAVEFORM",
+        "value_size": 16
+      },
+      {
+        "index": 4229,
+        "x": 1120,
+        "y": 215,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "DELAY",
+        "value_size": 16
+      },
+      {
+        "index": 4230,
+        "x": 864,
+        "y": 288,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "FEEDBACK",
+        "value_size": 16
+      },
+      {
+        "index": 4231,
+        "x": 992,
+        "y": 288,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "SECONDARY MIX",
+        "value_size": 16
+      },
+      {
+        "index": 4232,
+        "x": 1120,
+        "y": 288,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "BALANCE",
+        "value_size": 16
+      },
+      {
+        "index": 4233,
+        "x": 864,
+        "y": 361,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "CROSSOVER",
+        "value_size": 16
+      },
+      {
+        "index": 4234,
+        "x": 992,
+        "y": 361,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "PHASER STAGES",
+        "value_size": 16
+      },
+      {
+        "index": 4235,
+        "x": 1120,
+        "y": 361,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "PHASER MIX",
+        "value_size": 16
+      },
+      {
+        "index": 4236,
+        "x": 864,
+        "y": 434,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "PHASER RATE",
+        "value_size": 16
+      },
+      {
+        "index": 4237,
+        "x": 992,
+        "y": 434,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "PHASER DEPTH",
+        "value_size": 16
+      },
+      {
+        "index": 4238,
+        "x": 1120,
+        "y": 434,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "PHASER FREQUENCY",
+        "value_size": 16
+      },
+      {
+        "index": 4239,
+        "x": 864,
+        "y": 507,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "PHASER FEEDBACK",
+        "value_size": 16
+      },
+      {
+        "index": 4240,
+        "x": 992,
+        "y": 507,
+        "w": 128,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "PHASER SPREAD",
+        "value_size": 16
       }
     ],
     "background": "page-17.png",
     "function_key": 4,
     "subtab": 0,
     "qlink_rects": [
-      "122 142 408 168",
-      "702 142 504 168",
-      "36 390 580 168",
-      "702 390 504 168"
+      "24 88 400 496",
+      "440 88 400 496",
+      "856 88 400 496"
     ],
     "bank_direction": "RowTopDown"
+  },
+  {
+    "section": "FX",
+    "title": "STEP 2 / 2",
+    "params": [
+      4226,
+      173,
+      174,
+      4262,
+      4263,
+      4264,
+      4265,
+      4266,
+      4241,
+      4242,
+      4243,
+      4284,
+      4285,
+      4286,
+      4287,
+      4288,
+      4289,
+      4290,
+      4244,
+      4245,
+      4246,
+      4247,
+      4248,
+      4249,
+      4250
+    ],
+    "kind": "effectpanels",
+    "fx_stage": 1,
+    "slots": [
+      {
+        "index": 4226,
+        "x": 906,
+        "y": 4,
+        "w": 148,
+        "h": 64,
+        "style": "fxenable"
+      },
+      {
+        "index": 173,
+        "x": 32,
+        "y": 142,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "DRIVE",
+        "value_size": 16
+      },
+      {
+        "index": 174,
+        "x": 224,
+        "y": 142,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MIX",
+        "value_size": 16
+      },
+      {
+        "index": 4262,
+        "x": 32,
+        "y": 215,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "ALGORITHM",
+        "value_size": 16
+      },
+      {
+        "index": 4263,
+        "x": 224,
+        "y": 215,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "HIGH CUT",
+        "value_size": 16
+      },
+      {
+        "index": 4264,
+        "x": 32,
+        "y": 288,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "TREBLE",
+        "value_size": 16
+      },
+      {
+        "index": 4265,
+        "x": 224,
+        "y": 288,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "TONE",
+        "value_size": 16
+      },
+      {
+        "index": 4266,
+        "x": 32,
+        "y": 361,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "QUALITY",
+        "value_size": 16
+      },
+      {
+        "index": 4241,
+        "x": 224,
+        "y": 361,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "COLORATION",
+        "value_size": 16
+      },
+      {
+        "index": 4242,
+        "x": 32,
+        "y": 434,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "CHARACTER AMOUNT",
+        "value_size": 16
+      },
+      {
+        "index": 4243,
+        "x": 224,
+        "y": 434,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "CHARACTER TUNE",
+        "value_size": 16
+      },
+      {
+        "index": 4284,
+        "x": 448,
+        "y": 142,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MODE",
+        "value_size": 16
+      },
+      {
+        "index": 4285,
+        "x": 640,
+        "y": 142,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MIX",
+        "value_size": 16
+      },
+      {
+        "index": 4286,
+        "x": 448,
+        "y": 215,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "BEATS",
+        "value_size": 16
+      },
+      {
+        "index": 4287,
+        "x": 640,
+        "y": 215,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "REVERSE",
+        "value_size": 16
+      },
+      {
+        "index": 4288,
+        "x": 448,
+        "y": 288,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "FREEZE",
+        "value_size": 16
+      },
+      {
+        "index": 4289,
+        "x": 640,
+        "y": 288,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "TRANSPOSE",
+        "value_size": 16
+      },
+      {
+        "index": 4290,
+        "x": 448,
+        "y": 361,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "GATE",
+        "value_size": 16
+      },
+      {
+        "index": 4244,
+        "x": 864,
+        "y": 142,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "LOW GAIN",
+        "value_size": 16
+      },
+      {
+        "index": 4245,
+        "x": 1056,
+        "y": 142,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "LOW FREQUENCY",
+        "value_size": 16
+      },
+      {
+        "index": 4246,
+        "x": 864,
+        "y": 215,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MID GAIN",
+        "value_size": 16
+      },
+      {
+        "index": 4247,
+        "x": 1056,
+        "y": 215,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MID FREQUENCY",
+        "value_size": 16
+      },
+      {
+        "index": 4248,
+        "x": 864,
+        "y": 288,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "MID Q",
+        "value_size": 16
+      },
+      {
+        "index": 4249,
+        "x": 1056,
+        "y": 288,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "HIGH GAIN",
+        "value_size": 16
+      },
+      {
+        "index": 4250,
+        "x": 864,
+        "y": 361,
+        "w": 192,
+        "h": 73,
+        "style": "fxmini",
+        "caption": "HIGH FREQUENCY",
+        "value_size": 16
+      }
+    ],
+    "background": "page-18.png",
+    "function_key": 4,
+    "subtab": 1,
+    "qlink_rects": [],
+    "bank_direction": "RowTopDown"
+  },
+  {
+    "section": "FX",
+    "title": "FX FILTER BANK",
+    "params": [
+      4251,
+      4252,
+      4253,
+      4254,
+      4255,
+      4256,
+      4257,
+      4258,
+      4259,
+      4260,
+      4261
+    ],
+    "kind": "grid",
+    "slots": [
+      {
+        "index": 4251,
+        "x": 24,
+        "y": 94,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4252,
+        "x": 334,
+        "y": 94,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4253,
+        "x": 644,
+        "y": 94,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4254,
+        "x": 954,
+        "y": 94,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4255,
+        "x": 24,
+        "y": 216,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4256,
+        "x": 334,
+        "y": 216,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4257,
+        "x": 644,
+        "y": 216,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4258,
+        "x": 954,
+        "y": 216,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4259,
+        "x": 24,
+        "y": 338,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4260,
+        "x": 334,
+        "y": 338,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4261,
+        "x": 644,
+        "y": 338,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      }
+    ],
+    "background": "page-19.png",
+    "function_key": 4,
+    "subtab": 0,
+    "qlink_rects": [
+      "16 86 1234 126",
+      "16 208 1234 126",
+      "16 330 924 126"
+    ],
+    "bank_direction": "RowTopDown",
+    "is_more": true
   },
   {
     "section": "ARP",
@@ -4154,7 +4911,7 @@
         "style": "step.velocity"
       }
     ],
-    "background": "page-18.png",
+    "background": "page-20.png",
     "function_key": 5,
     "subtab": 0,
     "qlink_rects": [

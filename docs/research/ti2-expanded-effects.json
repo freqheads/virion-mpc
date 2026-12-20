@@ -1,0 +1,86 @@
+{
+  "version": "0.1.6",
+  "status": "native models implemented; complete TI2 DSP parity not established",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "resource_sha256": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b",
+  "extraction": {
+    "reverb_profiles": 4,
+    "profile_words": 260,
+    "active_reverb_modes": 3,
+    "classic_delay_modes": 23,
+    "delay_patterns": 17,
+    "delay_types": 4,
+    "additional_verified_selector_labels": 67
+  },
+  "original_instruction_cases": 384,
+  "live_selector_cases": 62,
+  "live_sample_rates": [
+    44100,
+    48000
+  ],
+  "live_zero_faults": true,
+  "native_tests": {
+    "variants_and_reset": 173,
+    "synthetic_extraction_tests": 4,
+    "sanitizers": [
+      "AddressSanitizer",
+      "UndefinedBehaviorSanitizer"
+    ],
+    "realtime_allocations": 0,
+    "host_block_sizes": [
+      37,
+      256
+    ],
+    "full_native_cli_suite": "PASS"
+  },
+  "ui": {
+    "fx_tab_states": 2,
+    "native_effect_controls": 78,
+    "appended_native_fields": 65,
+    "previous_parameter_ids_preserved": 4226,
+    "skin_tests": 19,
+    "native_fields": 448,
+    "total_parameters": 4332
+  },
+  "limitations": [
+    "Recovered reverb profiles are data. Complete 43-word original topology is not ported; native comb/diffuser use is approximate.",
+    "Delay selector records and pattern labels are recovered; native routing, tape dynamics and control scales are approximations.",
+    "Chorus/character/phaser/distortion/filter-bank names are verified firmware labels; complete original DSP code and additional preset banks are not recovered.",
+    "Atomizer is a native loop processor on Virion synth audio. Original TI2 external-input and MIDI performance semantics remain unrecovered.",
+    "Expanded effects are opt-in. No full-bank sound-parity improvement, hardware CPU or on-MPC validation claim."
+  ],
+  "legacy_regression": {
+    "baseline": "585fd72",
+    "scope": "legacy FX; same original SysEx/resources/tempo/note60vel100; fixed-half noteoff; not original TI2 parity",
+    "sample_rate": 48000,
+    "frames_per_patch": 32768,
+    "patches": 256,
+    "byte_identical": 256,
+    "result_sha256": "af0cc447185600b7fcf27cd84e357e046994e838900911aaa1b714539f8db187",
+    "resource_sha256": {
+      "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+      "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+      "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+      "ti2-envelope.tables": "88c17a23bcf768caf81d794bc9db5031a1d01c9058af38bedff0fa2e1b4f44fa",
+      "ti2-filter.tables": "013f67fb6cb0681264ec3e1a57301edac271b9ae9268305ccfa50c781cae34da"
+    }
+  },
+  "build": {
+    "targets": [
+      "native",
+      "ARM32",
+      "ARM64"
+    ],
+    "plugin_version": "0.1.6",
+    "host_version": 106,
+    "host_checks_passed": 18,
+    "host_failures": 0,
+    "host_warning": "Re-saved chunk differs due to dynamic non-parameter UI/visual state; adapter parameter and preset checks pass.",
+    "skin_checks_passed": 19
+  },
+  "native_log_sha256": "12d276f69abba4a69ceca8311489b1b296d3816816c2a4b06f27af1723af3bc5",
+  "sanitizer_log_sha256": "11a9e5477ebbcfaa50347c1a4d4dbfe5575ee267b568cb8271c53b124ec97485",
+  "build_log_sha256": "81e8a8d5ace4e0f16c60a684e41e6f09d9ec8d5ad1c6e5edb3541c65b1453bf7",
+  "host_log_sha256": "ae93f65728c50605b99557c7d5007979ef7f13ab0c466b0d1ebfa19597bf8de2",
+  "skin_log_sha256": "d8a0fb0fb5b5169824231e27783dd38b99d610389a2575a10e8701b7590293c6"
+}

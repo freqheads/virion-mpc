@@ -15,10 +15,12 @@ std::vector<float> render(int note,unsigned frame,int edit) {
     p.lfos[0].rateHz=7;p.modulation[0]={virion::ModSource::lfo1,virion::ModDestination::pitch,3};
     virion::Engine e;check(e.setPatch(p),"initial patch accepted");e.prepare(48000);e.noteOn(note,100);
     std::vector<float> left(12288),right(12288);e.render(left.data(),right.data(),frame);
-    if(edit>=0){if(edit)p.oscillator2Semitones=12;
+    if(edit>=0){if(edit==1)p.oscillator2Semitones=12;
+        if(edit==2){p.effects.expanded=true;p.effects.eqMidGainDb=12;}
         allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
         const bool accepted=e.setPatch(p);allocation_probe::trackAllocations=false;
-        check(accepted,"live patch update accepted");if(!edit)check(!allocation_probe::allocations,"unchanged patch comparison allocates nothing");}
+        check(accepted,"live patch update accepted");if(!edit)check(!allocation_probe::allocations,"unchanged patch comparison allocates nothing");
+        if(edit==2)check(!allocation_probe::allocations,"extended FX update allocates nothing");}
     e.render(left.data()+frame,right.data()+frame,left.size()-frame);
     left.insert(left.end(),right.begin(),right.end());return left;
 }
@@ -40,6 +42,7 @@ int main(){
         const auto baseline=render(pair.first,pair.second,-1);
         check(render(pair.first,pair.second,0)==baseline,"same patch preserves LFO control phase and PCM at off-grid offsets");
         check(render(pair.first,pair.second,1)!=baseline,"real oscillator pitch edit remains audible");
+        check(render(pair.first,pair.second,2)!=baseline,"extended FX-only edit reaches the audible engine");
     }
     std::cout<<"PASS: "<<fields<<" serialized field comparisons, allocation-free no-op updates and live edit controls\n";
 }
