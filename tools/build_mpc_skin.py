@@ -63,7 +63,7 @@ def build_pages(parameters):
     page('OSC','OSC 3 / MIXER',mpc_source_panels.source_keys(2)+['oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'],'sources')
     pages[-1].update(source_ids=[2],mixer=True)
     other=[p['id'] for i,p in enumerate(parameters) if i not in used and p['id'] not in ('ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
-           not p['id'].startswith(('ti2Amplitude','amplitude','filter','mod','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
+           not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
     other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2']))
     assert len(other)<=16,'OSC More must fit one scene'
     page('OSC','OSC COMMON',other)
@@ -71,7 +71,7 @@ def build_pages(parameters):
         'cutoffHz','resonanceQ','filter1Mode','filter1EnvelopeOctaves','filter1KeyTracking','cutoff2Hz','resonance2Q','filter2Mode','filter2EnvelopeOctaves','filter2KeyTracking'],'filterpanels')
     page('FILTER','FILTER COMMON',mpc_filter_panels.detail_keys(),'filterdetails')
     page('ENV','FOUR ENVELOPES',[prefix+'.'+stage for prefix in ['amplitude','filterEnvelope','modEnvelope0','modEnvelope1'] for stage in ['attack','decay','sustain','release']],'envelopepanels')
-    page('ENV','AMPLITUDE DETAIL',['amplitudeVelocityAmount','ti2Amplitude',None,None]+[f'ti2Amplitude{i}' for i in range(5)])
+    page('ENV','AMPLITUDE DETAIL',['amplitudeVelocityAmount','ti2Amplitude',None,None]+[f'ti2Amplitude{i}' for i in range(5)]+['ti2FilterEnvelope']+[f'ti2FilterEnvelope{i}' for i in (0,1,2,4)])
     page('LFO','LOW FREQUENCY OSCILLATORS',[f'lfo{i}.{s}' for i in range(2) for s in ['waveform','rateHz','tempoSync','beatsPerCycle']],'lfopanels')
     for start in range(0,32,4):
         page('MOD',f'MODULATION {start+1:02d} - {start+4:02d}',[f'mod{i}.{s}' if s else None for i in range(start,start+4) for s in ['source','destination','amount',None]],'modlist')

@@ -70,6 +70,10 @@ struct Patch {
     // Used when the host installs the user's TI2 envelope resource.
     bool ti2Amplitude=false;
     std::array<std::uint8_t,5> ti2AmplitudeControls{{0,0,127,64,0}};
+    bool ti2FilterEnvelope=false;
+    // Raw54,55,56,58 use slots0,1,2,4. Slot3 is reconstructed from the
+    // existing serialized filterEnvelopeSlope field, preserving its MPC ID.
+    std::array<std::uint8_t,5> ti2FilterEnvelopeControls{{0,0,0,64,0}};
     EnvelopeSettings filterEnvelope{0.005, 0.25, 0.0, 0.2};
     std::array<EnvelopeSettings, 2> modulationEnvelopes{};
     std::array<LfoSettings, 2> lfos{};
@@ -143,6 +147,7 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     patch.filterSaturation=std::min(patch.filterSaturation,std::uint8_t{14});
     patch.pan = bounded(patch.pan, -1.0, 1.0, 0.0);
     for(auto& raw:patch.ti2AmplitudeControls)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.ti2FilterEnvelopeControls)raw=std::min(raw,std::uint8_t{127});
     sanitize(patch.amplitude); sanitize(patch.filterEnvelope);
     for (auto& env : patch.modulationEnvelopes) sanitize(env);
     for (auto& lfo : patch.lfos) {

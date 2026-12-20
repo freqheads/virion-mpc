@@ -32,6 +32,8 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         VIRION_FIELD(filterEnvelopeSlope);
         VIRION_FIELD(filterSaturation);
         VIRION_FIELD(ti2ClassicFilters);VIRION_FIELD(ti2Serial6);VIRION_FIELD(analogDriveRaw);
+        VIRION_FIELD(ti2FilterEnvelope);
+        for(const unsigned i:{0u,1u,2u,4u})visit("ti2FilterEnvelope"+std::to_string(i),patch.ti2FilterEnvelopeControls[i]);
         VIRION_FIELD(ti2Amplitude);
         for(std::size_t i=0;i<5;++i)visit("ti2Amplitude"+std::to_string(i),patch.ti2AmplitudeControls[i]);
         VIRION_FIELD(subWaveform);
@@ -190,6 +192,11 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if(advanced && !seen.count("ti2Serial6"))--expected;
     if(advanced && !seen.count("ti2Amplitude") &&
        std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2Amplitude",0)==0;}))expected-=6;
+    if(advanced) {
+        const bool any=std::any_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2FilterEnvelope",0)==0;});
+        if(!any)expected-=5;
+        else for(const char* key:{"ti2FilterEnvelope","ti2FilterEnvelope0","ti2FilterEnvelope1","ti2FilterEnvelope2","ti2FilterEnvelope4"})if(!seen.count(key))return fail("Incomplete TI2 filter envelope metadata");
+    }
     if (seen.size() != expected) return fail("Incomplete preset");
     destination = sanitized(candidate, 192000.0);
     if (error) error->clear();

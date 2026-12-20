@@ -9,7 +9,7 @@ GROUPS=[
     [('filterRouting','ROUTING'),('filterBalance','FILTER BALANCE'),('filterCutoffLink','CUTOFF LINK'),('filter2OffsetSemitones','FILTER 2 OFFSET'),
      ('filterKeytrackBase','KEYFOLLOW BASE'),('filterSaturation','SATURATION (STORED)'),('analogDriveRaw','ANALOG DRIVE')],
     [('filterEnvelope.attack','ENV ATTACK'),('filterEnvelope.decay','ENV DECAY'),('filterEnvelope.sustain','ENV SUSTAIN'),('filterEnvelope.release','ENV RELEASE'),
-     ('filterEnvelopeSlope','SUSTAIN SLOPE (STORED)'),('filterEnvelopeOctaves','LEGACY COMMON ENV'),('keyTracking','LEGACY KEYFOLLOW'),('velocityToCutoff','VELOCITY > CUTOFF'),
+     ('filterEnvelopeSlope','SUSTAIN SLOPE'),('filterEnvelopeOctaves','LEGACY COMMON ENV'),('keyTracking','LEGACY KEYFOLLOW'),('velocityToCutoff','VELOCITY > CUTOFF'),
      ('ti2ClassicFilters','TI2 COEFFICIENTS'),('ti2Serial6','LEGACY SERIAL 6'),('pan','PAN')]
 ]
 
@@ -38,7 +38,7 @@ def build(c):
             c.slots.append(dict(index=index,x=x,y=y,w=288,h=110,style='compact',caption=title,detail_state=state))
         note=['Independent envelope polarity and velocity depths for each filter.',
               'Split routing is approximate. Saturation selection is stored; its DSP is not implemented.',
-              'Sustain slope is stored only. Legacy controls retain compatibility with existing Virion projects.'][state]
+              'Sustain slope requires experimental TI2 Filter Env mode and its resource. Legacy controls preserve existing projects.'][state]
         children.append(c.label('support note',note,'40 554 1192 24',14,'ffb8bac0'))
         name=f'FilterSettingsState{state}';c.define(name,children,[])
         c.children.append(ui.entry(name,name,ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','Children','Hide','Always',invalidating=[f'IndexedEnabling/{state}/3/{handle}']))

@@ -26,15 +26,17 @@ std::size_t integer(const char* text, std::size_t low, std::size_t high) {
 int main(int argc, char** argv) {
     try {
         std::string envelopePath,filterPath;
+        int filterEnvelopeOverride=-1;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
             if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
             else if(flag=="--ti2-filters" && filterPath.empty())filterPath=argv[argc-1];
+            else if(flag=="--ti2-filter-envelope" && filterEnvelopeOverride<0)filterEnvelopeOverride=int(integer(argv[argc-1],0,1));
             else break;
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-filter-envelope 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -51,6 +53,8 @@ int main(int argc, char** argv) {
             if(!cli::patch(name,selected,patch,tempo,warnings,error)) throw std::runtime_error("Preset: " + error);
             for(const auto& warning:warnings) std::cerr << "Import: " << warning << '\n';
         }
+        if(filterEnvelopeOverride>=0)patch.ti2FilterEnvelope=filterEnvelopeOverride!=0;
+        if(filterEnvelopeOverride==1 && envelopePath.empty())throw std::runtime_error("Experimental TI2 filter envelope requires --ti2-envelopes");
         for(int argument=3;argument<argc;++argument)
             if((argument==3 || (argument>=7 && argument<=9 && std::string(argv[argument])!="-")) &&
                 !cli::distinct(argv[argument],argv[1])) throw std::runtime_error("Output must differ from events/resources");

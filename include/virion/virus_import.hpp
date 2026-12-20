@@ -101,8 +101,9 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     for(std::size_t i=0;i<5;++i)patch.ti2AmplitudeControls[i]=static_cast<std::uint8_t>(get(59+i));
     warn("TI2 amplitude controls retained; installing the private envelope resource enables recovered native amplitude stages (full voice matching remains unverified).");
     patch.amplitude = envelope(59); patch.filterEnvelope = envelope(54);
-    if (source.parameters[57] != 64 || source.parameters[62] != 64)
-        warn("Envelope sustain-time/slope is not reproduced.");
+    patch.ti2FilterEnvelope=false; // Experimental recovered adapter is opt-in pending full-bank headroom parity.
+    for(const unsigned stage:{0u,1u,2u,4u})patch.ti2FilterEnvelopeControls[stage]=static_cast<std::uint8_t>(get(54+stage));
+    warn("Raw filter-envelope program retained; recovered mode is opt-in because full-bank clipping/depth parity remains unfinished.");
     patch.cutoffHz = cutoff(get(40));
     const unsigned cutoff2Value = get(41);
     patch.cutoff2Hz = get(160) ? patch.cutoffHz * std::exp2((static_cast<double>(cutoff2Value) - 64.0) / 12.0) : cutoff(cutoff2Value);

@@ -30,6 +30,8 @@ int main(){
     check(sustainSlopeCoefficient(extended,64,0x400000)==0,"center slope holds");
     check(sustainSlopeCoefficient(extended,0,0x400000)==-32 &&
         sustainSlopeCoefficient(extended,127,0x400000)==15,"slope sign, mirroring and scale");
+    check(filterAttackCoefficient(tables,0,0x400000)==0x7fffff && filterAttackCoefficient(tables,5,0x400000)==30,"filter attack uses its distinct falling-table conversion");
+    check(filterSustainTarget(0)==256 && filterSustainTarget(4)==264464 && filterSustainTarget(127)==0x7fffff,"filter sustain uses linear expansion and full-scale target");
     const auto saved=tables;
     for(const auto& malformed:{std::string("VirionEnvelopeTables 2 33\n"),fixture()+"junk\n",fixture().substr(0,35)}){
         std::istringstream bad(malformed);check(!loadEnvelopeTables(bad,tables,&error)&&!error.empty(),"malformed resource rejected");

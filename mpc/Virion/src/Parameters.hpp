@@ -1,9 +1,12 @@
 // Generated from parameters.json; IDs/order are permanent.
 #pragma once
 #include <array>
-constexpr int kParamCount=4158;
-inline constexpr std::array<int,325> kEditableParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146};
+constexpr int kParamCount=4165;
+inline constexpr std::array<int,330> kEditableParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162};
 inline constexpr std::array<int,4> kAmpParameters{186,187,188,189};
+inline constexpr std::array<int,4> kFilterEnvParameters{190,191,192,193};
+inline constexpr std::array<int,4> kRawFilterEnvParameters{4159,4160,4161,4162};
+constexpr int kTI2FilterEnvelopeIndex=4158;
 inline constexpr std::array<int,4> kRawAmpParameters{10,11,12,14};
 inline constexpr std::array<int,3> kWavetableIdParameters{17,22,27};
 inline constexpr std::array<int,3> kWavetablePositionParameters{18,23,28};
@@ -16,7 +19,7 @@ inline constexpr std::array<int,2> kFilterAvailableParameters{4126,4129};
 inline constexpr std::array<int,2> kFilterCutoffParameters{4127,4130};
 inline constexpr std::array<int,2> kFilterQParameters{4128,4131};
 inline constexpr std::array<int,3> kScopeWindowParameters{3312,3314,3316};
-constexpr int kNativeFieldCount=317;
+constexpr int kNativeFieldCount=322;
 constexpr int kResourceStatusIndex=306;
 constexpr int kTI2AmplitudeIndex=9;
 constexpr int kMacroStart=1;
@@ -4166,7 +4169,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::floatParam("filter2VelocityEnvelope","Filter2Velocity Envelope",-100,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("filter1VelocityResonance","Filter1Velocity Resonance",-100,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("filter2VelocityResonance","Filter2Velocity Resonance",-100,100,0,"%",0,1));
-    plugin.addParam(mpc::intParam("filterEnvelopeSlope","Sustain Slope (stored)",0,127,64,""));
+    plugin.addParam(mpc::intParam("filterEnvelopeSlope","Sustain Slope (TI2 Env)",0,127,64,""));
     plugin.addParam(mpc::intParam("filterSaturation","Saturation (stored)",0,14,0,""));
     {auto p=mpc::boolParam("ui.choice.filter1EnvelopePositive.open","UI choice.filter1EnvelopePositive.open",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.choice.filter1EnvelopePositive.page","UI choice.filter1EnvelopePositive.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
@@ -4179,6 +4182,13 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::boolParam("ui.choice.filterSaturation.open","UI choice.filterSaturation.open",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.choice.filterSaturation.page","UI choice.filterSaturation.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.filter.settings","UI filter.settings",0,2,0,"");p.automatable=false;plugin.addParam(p);}
+    plugin.addParam(mpc::boolParam("ti2FilterEnvelope","Ti2Filter Envelope",false));
+    plugin.addParam(mpc::intParam("ti2FilterEnvelope0","TI2 Filter Attack",0,127,0,""));
+    plugin.addParam(mpc::intParam("ti2FilterEnvelope1","TI2 Filter Decay",0,127,0,""));
+    plugin.addParam(mpc::intParam("ti2FilterEnvelope2","TI2 Filter Sustain",0,127,0,""));
+    plugin.addParam(mpc::intParam("ti2FilterEnvelope4","TI2 Filter Release",0,127,0,""));
+    {auto p=mpc::boolParam("ui.choice.ti2FilterEnvelope.open","UI choice.ti2FilterEnvelope.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.ti2FilterEnvelope.page","UI choice.ti2FilterEnvelope.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
 }
 template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.gain=static_cast<std::decay_t<decltype(patch.gain)>>(read(0)*0.01);
@@ -4498,6 +4508,11 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.filter2VelocityResonance=static_cast<std::decay_t<decltype(patch.filter2VelocityResonance)>>(read(4144)*0.01);
     patch.filterEnvelopeSlope=static_cast<std::decay_t<decltype(patch.filterEnvelopeSlope)>>(read(4145)*1);
     patch.filterSaturation=static_cast<std::decay_t<decltype(patch.filterSaturation)>>(read(4146)*1);
+    patch.ti2FilterEnvelope=static_cast<std::decay_t<decltype(patch.ti2FilterEnvelope)>>(read(4158)*1);
+    patch.ti2FilterEnvelopeControls[0]=static_cast<std::decay_t<decltype(patch.ti2FilterEnvelopeControls[0])>>(read(4159)*1);
+    patch.ti2FilterEnvelopeControls[1]=static_cast<std::decay_t<decltype(patch.ti2FilterEnvelopeControls[1])>>(read(4160)*1);
+    patch.ti2FilterEnvelopeControls[2]=static_cast<std::decay_t<decltype(patch.ti2FilterEnvelopeControls[2])>>(read(4161)*1);
+    patch.ti2FilterEnvelopeControls[4]=static_cast<std::decay_t<decltype(patch.ti2FilterEnvelopeControls[4])>>(read(4162)*1);
 }
 inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     std::vector<float> values(kParamCount);
@@ -8659,6 +8674,13 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[4155]=0;
     values[4156]=0;
     values[4157]=0;
+    values[4158]=float(double(patch.ti2FilterEnvelope)/1);
+    values[4159]=float(double(patch.ti2FilterEnvelopeControls[0])/1);
+    values[4160]=float(double(patch.ti2FilterEnvelopeControls[1])/1);
+    values[4161]=float(double(patch.ti2FilterEnvelopeControls[2])/1);
+    values[4162]=float(double(patch.ti2FilterEnvelopeControls[4])/1);
+    values[4163]=0;
+    values[4164]=0;
     return values;
 }
 constexpr int kVisualFrameIndex=3282;

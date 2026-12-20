@@ -91,7 +91,7 @@ Oscillator, Filter and Envelope each have a **More / Back** view for their secon
 These views do not add states to the three-state tab. Their controls use touch
 and the data wheel; Q-Links keep their primary-state assignments.
 
-All 317 native patch fields and eight macros remain available. Predefined choice
+All 322 native patch fields and eight macros remain available. Predefined choice
 lists open explicit option panels with radio buttons with captions baked into their images, page buttons for
 long lists, and a Done button. These replace the stock MenuOverlay editor, which
 showed blank pages on the MPC XL. Touch behavior still needs hardware verification. MAIN's preset grid shows 21 names in three columns, sorted by category/name, with
@@ -214,7 +214,8 @@ for each filter. Filter type uses the native MPC MenuOverlay selector, by reques
 this native selector still needs verification on hardware. More has three local
 views: Per-filter (independent polarity and velocity depths), Routing / Voice
 (routing, balance, cutoff link, filter-2 offset, keyfollow base and saturation),
-and Envelope / Legacy (filter ADSR, sustain slope and compatibility controls).
+and Envelope / Legacy (filter ADSR, experimental raw TI2 envelope controls,
+sustain slope and compatibility controls).
 These local views preserve the three-state Filter/Envelope/LFO host tab.
 
 [filter-coverage.json](filter-coverage.json) maps all 27 referenced controls in
@@ -224,8 +225,11 @@ are implemented with native approximations. Existing native field IDs and
 older preset loading are preserved. New SysEx imports populate these controls
 instead of hiding the envelope/keyfollow values in modulation slots.
 
-Saturation type and filter-envelope sustain slope are stored only and labelled
-as such. Split remains a parallel approximation, and analog modes require a
+Saturation type remains stored only. Filter-envelope sustain slope runs in
+experimental TI2 Filter Env mode with the private envelope resource. This mode
+defaults off, including for SysEx imports, because full-bank testing found new
+clipping despite aggregate improvement. Legacy filter ADSR remains the default.
+Split remains a parallel approximation, and analog modes require a
 private filter resource. The builder copies an existing local
 `private/filter-integration/ti2-filter-v2.tables` into ignored Content when present;
 no personal filter tables are committed. These are engine

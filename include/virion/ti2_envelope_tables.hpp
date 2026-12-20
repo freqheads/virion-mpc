@@ -75,5 +75,20 @@ inline std::int32_t sustainSlopeCoefficient(const EnvelopeTables& tables,unsigne
     return raw<64?static_cast<std::int32_t>(-(product+8388607)/8388608):
         static_cast<std::int32_t>(product/16777216);
 }
+// Filter attack setter $04F40C differs from the amplitude attack lookup. It
+// retains the falling-lookup fraction through ASR and the quadratic correction.
+inline std::int32_t filterAttackCoefficient(const EnvelopeTables& tables,unsigned raw,std::int32_t rateScaleQ23) {
+    raw=std::min(raw,127u);
+    if(raw==0)return 0x7fffff;
+    const std::int64_t word=interpolateEnvelopeWord(tables.decay,raw<<16);
+    const auto half=2*word*rateScaleQ23;
+    const auto high=half/16777216;
+    return static_cast<std::int32_t>(std::min<std::int64_t>(0x7fffff,(half+word*high)/16777216));
+}
+// Filter sustain setter $04F4A8 expands linearly rather than applying the
+// amplitude sustain table, and limits its maximum at signed Q23 full scale.
+inline std::int32_t filterSustainTarget(unsigned raw) {
+    return static_cast<std::int32_t>(std::min(std::min(raw,127u)*66052u+256u,0x7fffffu));
+}
 // Control conversion uses user-extracted resources; no firmware runs in audio.
 } // namespace virion::ti2

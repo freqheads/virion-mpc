@@ -140,6 +140,18 @@ public:
                     snapshot_[size_t(raw)]=get(raw);snapshot_[size_t(normal)]=get(normal);
                 }
             }
+            if(snapshot_[kTI2FilterEnvelopeIndex]>=.5f)for(size_t stage=0;stage<4;++stage) {
+                const int normal=kFilterEnvParameters[stage],raw=kRawFilterEnvParameters[stage];
+                const bool n=std::isfinite(last_[size_t(normal)])&&normalized_[size_t(normal)]!=last_[size_t(normal)];
+                const bool r=std::isfinite(last_[size_t(raw)])&&normalized_[size_t(raw)]!=last_[size_t(raw)];
+                if(n!=r) {
+                    const double value=n?(stage==2?snapshot_[size_t(normal)]*1.27:std::log2(std::max(0.,double(snapshot_[size_t(normal)]))+1)*127/14):snapshot_[size_t(raw)];
+                    const double byte=std::clamp(std::round(value),0.,127.);
+                    const double displayed=stage==2?byte/1.27:std::exp2(14*byte/127)-1;
+                    publishParameter(raw,float(byte));publishParameter(normal,float(displayed));
+                    for(const int parameter:{normal,raw}) {normalized_[size_t(parameter)]=getNormalised(parameter);snapshot_[size_t(parameter)]=get(parameter);}
+                }
+            }
             const auto patch=makePatch(snapshot_);
             const auto displayPatch=virion::sanitized(patch,visualRate_.load());
             for(size_t f=0;f<2;++f) {
@@ -149,7 +161,7 @@ public:
             }
             int status=0;
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (patch.oscillator3Level>0 && patch.oscillator3==wave);};
-            if(patch.ti2Amplitude && !envelopeReady_)status=1;
+            if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_)status=1;
             else if(uses(virion::Waveform::wavetable) && !wavesReady_)status=2;
             else if(uses(virion::Waveform::classic) && !classicReady_)status=3;
             else if(patch.arpeggiator.mode!=virion::ArpMode::off && patch.arpeggiator.pattern && !arpReady_)status=4;

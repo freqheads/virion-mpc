@@ -16,6 +16,7 @@ PROJECT=ROOT/'mpc/Virion'
 
 def expression(key):
     patterns=[
+        (r'ti2FilterEnvelope(\d+)',r'ti2FilterEnvelopeControls[\1]'),
         (r'ti2Amplitude(\d+)',r'ti2AmplitudeControls[\1]'),
         (r'wavetable(\d+)\.id',r'wavetableIds[\1]'),
         (r'wavetable(\d+)\.position',r'wavetablePositions[\1]'),
@@ -43,6 +44,7 @@ def human(key):
     key=re.sub(r'mod(\d+)\.',lambda m:f'Route {int(m[1])+1:02d} ',key)
     key=re.sub(r'lfo(\d+)\.',lambda m:f'LFO {int(m[1])+1} ',key)
     key=re.sub(r'(wavetable|classic)(\d+)\.',lambda m:f'{m[1].title()} {int(m[2])+1} ',key)
+    key=re.sub(r'ti2FilterEnvelope(\d+)',lambda m:'TI2 Filter '+{0:'Attack',1:'Decay',2:'Sustain',4:'Release'}[int(m[1])],key)
     key=re.sub(r'ti2Amplitude(\d+)',lambda m:'TI2 Amp '+['Attack','Decay','Sustain','Slope','Release'][int(m[1])],key)
     key=key.replace('arpeggiator.','Arp ').replace('effects.','').replace('amplitude.','Amp ').replace('filterEnvelope.','Filter Env ')
     key=re.sub(r'([a-z])([A-Z])',r'\1 \2',key)
@@ -101,6 +103,9 @@ def generate_header(parameters):
     lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>',f'constexpr int kParamCount={len(parameters)};',
            f'inline constexpr std::array<int,{len(editable)}> kEditableParameters{{'+','.join(map(str,editable))+'};',
            'inline constexpr std::array<int,4> kAmpParameters{'+','.join(str(byid['amplitude.'+s]) for s in ['attack','decay','sustain','release'])+'};',
+           'inline constexpr std::array<int,4> kFilterEnvParameters{'+','.join(str(byid['filterEnvelope.'+s]) for s in ['attack','decay','sustain','release'])+'};',
+           'inline constexpr std::array<int,4> kRawFilterEnvParameters{'+','.join(str(byid['ti2FilterEnvelope'+str(i)]) for i in [0,1,2,4])+'};',
+           f'constexpr int kTI2FilterEnvelopeIndex={byid["ti2FilterEnvelope"]};',
            'inline constexpr std::array<int,4> kRawAmpParameters{'+','.join(str(byid['ti2Amplitude'+str(i)]) for i in [0,1,2,4])+'};',
            'inline constexpr std::array<int,3> kWavetableIdParameters{'+','.join(str(byid[f'wavetable{i}.id']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetablePositionParameters{'+','.join(str(byid[f'wavetable{i}.position']) for i in range(3))+'};',
@@ -196,7 +201,7 @@ def main():
         if key=='filterRouting':parameter.update(choices=['Serial 4','Parallel 4','Serial 6','Split (approx)'],max=3)
         if key in ('filter1EnvelopePositive','filter2EnvelopePositive'):parameter['menuChoices']=['Negative','Positive']
         if key=='filterSaturation':parameter.update(name='Saturation (stored)',menuChoices=['Off','Light','Soft','Middle','Hard','Digital','Wave Shaper','Rectifier','Bit Reducer','Rate Reducer','Rate+Follow','Low Pass','Low+Follow','High Pass','High+Follow'])
-        if key=='filterEnvelopeSlope':parameter.update(name='Sustain Slope (stored)',menuChoices=['Infinite']+[str(n) for n in range(-63,0)]+['Fall']+['+'+str(n) for n in range(1,63)]+['Rise'])
+        if key=='filterEnvelopeSlope':parameter.update(name='Sustain Slope (TI2 Env)',menuChoices=['Fall '+str(64-n) for n in range(64)]+['Hold']+['Rise '+str(n-64) for n in range(65,128)])
         if key=='unison':parameter['menuChoices']=[str(n) for n in range(1,9)]
         elif key=='oscillatorMix':parameter['menuChoices']=[str(n-64) for n in range(128)]
         elif key in ('oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'):parameter['menuChoices']=[str(n) for n in range(128)]

@@ -207,6 +207,12 @@ int main() {
         plugin->set(kSourceTypeParameters[osc],0);plugin->process(ctx);
         check(plugin->getInt(kOscillatorModeParameters[osc])==5,"leaving grain restores the chosen oscillator waveform");
     }
+    init(*plugin);plugin->process(ctx);plugin->set(kTI2FilterEnvelopeIndex,1);plugin->process(ctx);
+    plugin->set(kFilterEnvParameters[0],1000);plugin->process(ctx);
+    const int expectedAttack=int(std::lround(std::log2(1001.)*127/14));
+    check(plugin->getInt(kRawFilterEnvParameters[0])==expectedAttack,"filter envelope time knob updates recovered raw attack control");
+    plugin->set(kRawFilterEnvParameters[2],77);plugin->process(ctx);
+    check(std::abs(plugin->get(kFilterEnvParameters[2])-77/1.27)<.01,"recovered filter sustain control updates the ordinary envelope editor");
     testCachedHostRefresh();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

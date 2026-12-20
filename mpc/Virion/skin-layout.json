@@ -1555,7 +1555,7 @@
         "w": 288,
         "h": 110,
         "style": "compact",
-        "caption": "SUSTAIN SLOPE (STORED)",
+        "caption": "SUSTAIN SLOPE",
         "detail_state": 2
       },
       {
@@ -1797,7 +1797,12 @@
       11,
       12,
       13,
-      14
+      14,
+      4158,
+      4159,
+      4160,
+      4161,
+      4162
     ],
     "kind": "grid",
     "slots": [
@@ -1856,6 +1861,46 @@
         "w": 288,
         "h": 110,
         "style": "normal"
+      },
+      {
+        "index": 4158,
+        "x": 334,
+        "y": 338,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4159,
+        "x": 644,
+        "y": 338,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4160,
+        "x": 954,
+        "y": 338,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4161,
+        "x": 24,
+        "y": 460,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 4162,
+        "x": 334,
+        "y": 460,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
       }
     ],
     "background": "page-07.png",
@@ -1864,7 +1909,8 @@
     "qlink_rects": [
       "16 86 614 126",
       "16 208 1234 126",
-      "16 330 304 126"
+      "16 330 1234 126",
+      "16 452 614 126"
     ],
     "bank_direction": "RowTopDown",
     "is_more": true

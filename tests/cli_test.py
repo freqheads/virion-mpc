@@ -97,6 +97,14 @@ def main():
         run(SEQUENCE,combined,midi,events,48000,24000,256,'--ti2-filters',filters,'--ti2-envelopes',resource)
         run(SEQUENCE,combined_native,native,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-filters',filters)
         assert combined.read_bytes()==combined_native.read_bytes()
+        recovered_filter=work/'experimental-filter.wav';recovered_native=work/'experimental-filter-native.wav'
+        run(SEQUENCE,recovered_filter,midi,events,48000,24000,256,'--ti2-envelopes',resource,'--ti2-filter-envelope',1)
+        run(SEQUENCE,recovered_native,native,events,48000,24000,37,'--ti2-filter-envelope',1,'--ti2-envelopes',resource)
+        assert recovered_filter.read_bytes()==recovered_native.read_bytes()
+        invalid_filter=work/'invalid-filter-mode.wav'
+        run(SEQUENCE,invalid_filter,native,events,48000,24000,256,'--ti2-filter-envelope',2,success=False)
+        run(SEQUENCE,invalid_filter,native,events,48000,24000,256,'--ti2-filter-envelope',1,success=False)
+        assert not invalid_filter.exists()
         filter_bytes=filters.read_bytes()
         run(SEQUENCE,filters,native,events,48000,24000,256,'--ti2-filters',filters,success=False)
         assert filters.read_bytes()==filter_bytes

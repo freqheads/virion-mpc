@@ -46,6 +46,7 @@ def render(args):
         'resource_sha256': {name: sha256(path) for name, path in [
             ('arp', args.arp_library), ('wavetable', args.wavetable_library),
             ('classic', args.classic_library), ('envelope', args.envelope_library), ('filter', args.filter_library)] if path},
+        'experimental_filter_envelope_override':getattr(args,'filter_envelope',None),
         'normalization': 'none', 'candidate_offset_frames': args.offset_frames,
         'status': 'native_partial_mapping_not_sound_equivalent', 'patches': []}
     for patch in reference['patches']:
@@ -66,6 +67,7 @@ def render(args):
                    str(reference['block']), *resource_args]
         if args.filter_library:command += ['--ti2-filters',str(args.filter_library.resolve())]
         if args.envelope_library:command += ['--ti2-envelopes',str(args.envelope_library.resolve())]
+        if getattr(args,'filter_envelope',None) is not None:command += ['--ti2-filter-envelope',str(args.filter_envelope)]
         rendered = subprocess.run(command, capture_output=True, text=True)
         (args.output / f'{identity}.log').write_text(rendered.stdout + rendered.stderr)
         entry = {'id': identity, 'name': patch['name'],
@@ -99,8 +101,10 @@ def main():
     parser.add_argument('--classic-library', type=Path)
     parser.add_argument('--filter-library', type=Path)
     parser.add_argument('--envelope-library', type=Path)
+    parser.add_argument('--filter-envelope',type=int,choices=(0,1),help='Explicit experimental raw filter-envelope override; default preserves preset mode')
     parser.add_argument('--offset-frames', type=int, default=0)
     args = parser.parse_args()
+    if args.filter_envelope==1 and not args.envelope_library:parser.error('--filter-envelope 1 requires --envelope-library')
     report = render(args)
     if any(p['status'] != 'measured' for p in report['patches']):
         parser.exit(1, 'Some native patches failed to render; see native-comparison.json\n')

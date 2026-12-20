@@ -28,7 +28,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(seen,set(range(len(self.params))))
         self.assertEqual(len({p['id'] for p in self.params}),len(self.params))
         fields={p['field'] for p in self.params if 'field' in p}
-        self.assertEqual(len(fields),317)
+        self.assertEqual(len(fields),322)
         for n in range(32):
             for field in ['source','destination','amount']:self.assertIn(f'mod{n}.{field}',fields)
             for field in ['length','velocity','enabled']:self.assertIn(f'arpStep{n}.{field}',fields)

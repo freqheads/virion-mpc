@@ -5,6 +5,7 @@
 namespace virion::ti2 {
 struct EnvelopeParameters {
     std::int32_t attack=1, decay=-1, sustain=0, slope=0, release=-1;
+    std::int32_t attackTarget=0x7f0000;
 };
 inline EnvelopeParameters envelopeParameters(const EnvelopeTables& tables,
     const std::array<std::uint8_t,5>& raw,std::int32_t rateScale) {
@@ -13,7 +14,14 @@ inline EnvelopeParameters envelopeParameters(const EnvelopeTables& tables,
         fallingCoefficient(tables,raw[4],rateScale)};
 }
 
-// Native audible adapter for the observed ordinary TI2 amplitude stages.
+inline EnvelopeParameters filterEnvelopeParameters(const EnvelopeTables& tables,
+    const std::array<std::uint8_t,5>& raw,std::int32_t rateScale) {
+    return {filterAttackCoefficient(tables,raw[0],rateScale),fallingCoefficient(tables,raw[1],rateScale),
+        filterSustainTarget(raw[2]),sustainSlopeCoefficient(tables,raw[3],rateScale),
+        fallingCoefficient(tables,raw[4],rateScale),0x7fffff};
+}
+
+// Native audible adapter for the observed ordinary TI2 amplitude/filter stages.
 // The measured live voice uses 16-sample batches with shift 2, independently
 // of host buffer size. Linear interpolation between controls is a native adapter;
 // full firmware gain routing, marker stages and event-grid phase remain unproved.
@@ -28,7 +36,7 @@ public:
             if(stage_==4){stage_=5;output_=0;return 0;}
             const auto previousStage=state_.stage;
             switch(stage_) {
-            case 0: stepEnvelope(state_,parameters_.attack,0x7f0000,2);break;
+            case 0: stepEnvelope(state_,parameters_.attack,parameters_.attackTarget,2);break;
             case 1: stepEnvelope(state_,parameters_.decay,parameters_.sustain,2);break;
             case 2:
                 if(!slopeFinished_ && parameters_.slope)
