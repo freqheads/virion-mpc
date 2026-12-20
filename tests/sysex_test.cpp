@@ -99,6 +99,7 @@ int main() {
     patch.parameters[61]=100; patch.parameters[63]=40; patch.parameters[91]=100; patch.parameters[10]=64;
     patch.parameters[74]=patch.parameters[75]=patch.parameters[76]=64;
     patch.parameters[88]=patch.parameters[89]=patch.parameters[90]=64; patch.parameters[144]=57;
+    patch.parameters[161]=60;for(int index:{182,183,184,185})patch.parameters[size_t(index)]=64;
     patch.parameters[192]=3; patch.parameters[193]=24; patch.parameters[194]=80;
     patch.parameters[257]=1; patch.parameters[258]=20;
     const std::string name="VIRIONTEST";
@@ -110,7 +111,7 @@ int main() {
     check(converted.patch.oscillator1Semitones==12 && converted.patch.oscillator2Semitones==0,"independent oscillator tuning mapped");
     check(converted.patch.pulseWidth==0.5 && converted.patch.pulseWidth2>0.7,"independent pulse widths mapped");
     check(converted.patch.filterRouting==FilterRouting::parallel && converted.patch.effects.reverbMix>0,"filters and TI effects mapped");
-    check(converted.patch.modulation[2].source==ModSource::modWheel,"supported Virus matrix route mapped");
+    check(std::any_of(converted.patch.modulation.begin(),converted.patch.modulation.end(),[](const auto& slot){return slot.source==ModSource::modWheel;}),"supported Virus matrix route mapped independently of dedicated filter controls");
     check(!converted.warnings.empty() && !converted.unmappedParameters.empty(),"approximation and unmapped parameters reported");
     Engine engine; engine.setPatch(converted.patch); engine.setTempo(converted.tempo); engine.noteOn(60,100);
     std::array<float,4096> left{},right{}; engine.render(left.data(),right.data(),left.size());

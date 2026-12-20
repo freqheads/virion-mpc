@@ -35,7 +35,7 @@ def expression(key):
 def human(key):
     aliases={'gain':'Master','cutoffHz':'Cutoff 1','cutoff2Hz':'Cutoff 2','resonanceQ':'Resonance 1','resonance2Q':'Resonance 2',
              'oscillator1':'Osc 1 Wave','oscillator2':'Osc 2 Wave','oscillator3':'Osc 3 Wave',
-             'oscillatorMix':'Osc Mix','pulseWidth':'Pulse Width 1','pulseWidth2':'Pulse Width 2',
+             'oscillatorMix':'Osc 1/2 Balance','pulseWidth':'Pulse Width 1','pulseWidth2':'Pulse Width 2',
              'ti2Amplitude':'TI2 Amp Mode'}
     if key in aliases:return aliases[key]
     key=re.sub(r'arpStep(\d+)\.',lambda m:f'Step {int(m[1])+1:02d} ',key)
@@ -64,6 +64,7 @@ def descriptor(field):
         if key=='arpeggiator.octaves':d.update(min=1,max=4)
         if key=='arpeggiator.clock':d.update(max=17)
         if key=='arpeggiator.userLength':d.update(min=1,max=32)
+        if key=='filterSaturation':d.update(max=14)
     elif key.endswith(('.attack','.decay','.release')):
         d.update(kind='float',min=0,max=30000,scale=.001,unit='ms',default=default*1000,skew=.25)
     elif key in ['cutoffHz','cutoff2Hz']:
@@ -71,6 +72,10 @@ def descriptor(field):
     elif key in ['resonanceQ','resonance2Q']:d.update(min=.5,max=10,unit='Q')
     elif 'Semitones' in key:d.update(min=-96,max=96,unit='st')
     elif 'DetuneCents' in key or key=='detuneCents':d.update(min=0 if key=='unisonDetuneCents' else -100,max=100,unit='ct')
+    elif key in ['filter1EnvelopeOctaves','filter2EnvelopeOctaves']:d.update(min=0,max=8,unit='oct')
+    elif key in ['filter1KeyTracking','filter2KeyTracking']:d.update(min=-200,max=200,default=default*100,scale=.01,unit='%')
+    elif key in ['filter1VelocityEnvelope','filter2VelocityEnvelope','filter1VelocityResonance','filter2VelocityResonance']:d.update(min=-100,max=100,default=default*100,scale=.01,unit='%')
+    elif key=='filter2OffsetSemitones':d.update(min=-64,max=63,unit='st')
     elif key in ['filterEnvelopeOctaves','velocityToCutoff']:d.update(min=-8,max=8,unit='oct')
     elif key.endswith('.amount'):d.update(min=-48,max=48)
     elif key=='fmAmount':d.update(min=0,max=48,unit='depth')
@@ -104,6 +109,9 @@ def generate_header(parameters):
            'inline constexpr std::array<int,3> kOscillatorModeParameters{'+','.join(str(byid[f'oscillator{i+1}']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kSourceTypeParameters{'+','.join(str(byid[f'source{i}.type']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kSourceShapeParameters{'+','.join(str(byid[f'source{i}.waveform']) for i in range(3))+'};',
+           'inline constexpr std::array<int,2> kFilterAvailableParameters{'+','.join(str(byid[f'visual.filter{i}.available']) for i in range(2))+'};',
+           'inline constexpr std::array<int,2> kFilterCutoffParameters{'+','.join(str(byid[f'visual.filter{i}.cutoff']) for i in range(2))+'};',
+           'inline constexpr std::array<int,2> kFilterQParameters{'+','.join(str(byid[f'visual.filter{i}.q']) for i in range(2))+'};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
            f'constexpr int kNativeFieldCount={sum("expression" in p for p in parameters)};',
            f'constexpr int kResourceStatusIndex={byid["resource.status"]};',
@@ -184,6 +192,11 @@ def main():
         raise ValueError('Native fields were removed: preserve the ABI and migrate explicitly')
     for parameter in parameters:
         key=parameter['id']
+        if key=='filter1Mode':parameter.update(choices=['LP12','LP24','HP12','HP24','Bandpass','Notch','Bypass','Analog 1 Pole','Analog 2 Pole','Analog 3 Pole','Analog 4 Pole'],max=10)
+        if key=='filterRouting':parameter.update(choices=['Serial 4','Parallel 4','Serial 6','Split (approx)'],max=3)
+        if key in ('filter1EnvelopePositive','filter2EnvelopePositive'):parameter['menuChoices']=['Negative','Positive']
+        if key=='filterSaturation':parameter.update(name='Saturation (stored)',menuChoices=['Off','Light','Soft','Middle','Hard','Digital','Wave Shaper','Rectifier','Bit Reducer','Rate Reducer','Rate+Follow','Low Pass','Low+Follow','High Pass','High+Follow'])
+        if key=='filterEnvelopeSlope':parameter.update(name='Sustain Slope (stored)',menuChoices=['Infinite']+[str(n) for n in range(-63,0)]+['Fall']+['+'+str(n) for n in range(1,63)]+['Rise'])
         if key=='unison':parameter['menuChoices']=[str(n) for n in range(1,9)]
         elif key=='oscillatorMix':parameter['menuChoices']=[str(n-64) for n in range(128)]
         elif key in ('oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'):parameter['menuChoices']=[str(n) for n in range(128)]
@@ -216,6 +229,7 @@ def main():
         if not options:continue
         prefix='ui.choice.'+parameter['id']
         ui_specs.extend([(prefix+'.open','bool',1),(prefix+'.page','int',max(1,(len(options)+9)//10-1))])
+    ui_specs.append(('ui.filter.settings','int',2))
     ui_specs.extend((key,'bool',1) for key in ['ui.presets.open','ui.filter.details','ui.envelope.details'])
     for key,kind,maximum in ui_specs:
         if key not in existing:parameters.append(dict(id=key,name='UI '+key[3:],kind=kind,min=0,max=maximum,default=0,scale=1,unit='',readonly=True))
@@ -231,10 +245,17 @@ def main():
         if parameter['id'].startswith('source') and parameter['id'].endswith('.level'):
             parameter['name']='Retired Osc '+str(int(parameter['id'][6])+1)+' Trim';parameter['readonly']=True
     for parameter in parameters:
+        if parameter['id']=='ui.filter.settings':parameter['menuChoices']=['Per-filter','Routing / Voice','Envelope / Legacy']
         if parameter['id']=='oscillator12Level':parameter['name']='Legacy Osc 1/2 Trim'
-        if parameter['id']=='oscillatorSectionGain':parameter['name']='Osc Volume'
+        if parameter['id']=='oscillatorMix':parameter['name']='Osc 1/2 Balance'
+        if parameter['id']=='oscillatorSectionGain':parameter['name']='Osc Section Volume'
         if parameter['id']=='detuneCents':parameter['name']='Osc 2 Fine'
         if parameter['id']=='oscillator3DetuneCents':parameter['name']='Osc 3 Fine'
+    existing={p['id'] for p in parameters}
+    for f in range(2):
+        for key,kind,lo,hi,default,unit in [('available','bool',0,1,1,''),('cutoff','log',20,86400,1000,'Hz'),('q','float',.5,10,.707,'Q')]:
+            identity=f'visual.filter{f}.{key}'
+            if identity not in existing:parameters.append(dict(id=identity,name=f'Filter {f+1} '+key,kind=kind,min=lo,max=hi,default=default,scale=1,unit=unit,readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

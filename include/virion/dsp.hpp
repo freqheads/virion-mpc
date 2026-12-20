@@ -166,7 +166,8 @@ public:
     void configureTI2(const std::array<int32_t,10>& coefficients) {
         recovered_.c=coefficients;recoveredEnabled_=true;
     }
-    void configure(double cutoff, double q, double rate) {
+    void configure(double cutoff, double q, double rate,bool cascade=false) {
+        cascade_=cascade;
         recoveredEnabled_=false;
         for (auto& stage : stages_) stage.configure(cutoff, q, rate);
     }
@@ -190,7 +191,7 @@ public:
             return recovered_.step(word)/unit;
         }
         const double first = stages_[0].process(input, mode);
-        if (mode == FilterMode::lowpass24 || mode == FilterMode::highpass24)
+        if (cascade_ || mode == FilterMode::lowpass24 || mode == FilterMode::highpass24)
             return stages_[1].process(first, mode);
         return first;
     }
@@ -198,10 +199,26 @@ private:
     int32_t analogNoise_=0;bool injectAnalogNoise_=false;
     ti2::AnalogState analog_;
     ti2::AnalogCoefficients analogCoefficients_;
-    bool recoveredEnabled_=false;
+    bool recoveredEnabled_=false,cascade_=false;
     ti2::Cascade recovered_;
     std::array<FilterStage, 2> stages_{};
 };
+inline void configureTI2FilterModel(Filter& filter,const ti2::FilterTables& tables,double hz,double q,FilterMode mode,bool serial6,double rate,unsigned drive,int32_t noise=0) {
+        auto shape=ti2::FilterShape::lowpass;
+        if(mode==FilterMode::highpass12 || mode==FilterMode::highpass24)shape=ti2::FilterShape::highpass;
+        else if(mode==FilterMode::bandpass)shape=ti2::FilterShape::bandpass;
+        else if(mode==FilterMode::notch)shape=ti2::FilterShape::notch;
+        const auto cutoffRaw=int32_t(std::llround(std::clamp(std::log2(hz/20.0)*127.0/10.0,0.0,127.0)*65536));
+        const auto resonance=int32_t(std::llround(std::sqrt(std::clamp((q-.5)/9.5,0.0,1.0))*127.0*65536));
+        const bool cascade=serial6 || mode==FilterMode::lowpass24 || mode==FilterMode::highpass24;
+        if(analogFilterMode(mode)) {
+            filter.configureAnalog(ti2::analogCoefficients(tables,
+                ti2::filterCutoff(cutoffRaw,rate==44100?69238:-26908),resonance,drive),noise);
+            return;
+        }
+        filter.configureTI2(ti2::filterCoefficients(tables,
+            ti2::filterCutoff(cutoffRaw,rate==44100?69238:-26908),resonance,shape,cascade));
+}
 using Lowpass = Filter;
 
 class Smoother {

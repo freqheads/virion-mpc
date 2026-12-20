@@ -50,7 +50,9 @@ def install(ui,definitions,tabs,params,label,out,font):
             actions=get(definition,'actions',[])
             if any(get(a,'handler')=='Show Overlay' and get(a,'additionalData')=='menu overlay' for a in actions):
                 if not handle or not handle.startswith('Parameter '):raise ValueError('Unresolved selection handle: '+key)
-                index=int(handle.split()[-1]);found.add(index)
+                index=int(handle.split()[-1])
+                if params[index]['id'] in ('filter1Mode','filter2Mode'):continue
+                found.add(index)
                 if key in triggers and triggers[key]!=index:raise ValueError('Ambiguous selection component: '+key)
                 triggers[key]=index
             visit(get(definition,'componentsData',[]),handle,found,stack|{key})
@@ -89,6 +91,6 @@ def install(ui,definitions,tabs,params,label,out,font):
         children=get(get(tab,'componentDefinition'),'componentsData')
         for index in sorted(indices):
             children.append(ui.entry('Selection options',f'ChoicePanel{index}',ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','Children','Hide','Always',remap=[('Data',f'Parameter {index}')],invalidating=[f'IndexedEnabling/1/2/{open_handle(index)}']))
-    # Retain only the knob overlays; no selection uses the host's empty list editor.
-    definitions[:]=[d for d in definitions if get(d,'key')!='menu overlay']
+    # Filter type deliberately uses the host's native MenuOverlay selector.
+    # Other choices retain the explicit panels verified by the existing skin.
     return sorted(set().union(*tab_choices))

@@ -28,7 +28,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(seen,set(range(len(self.params))))
         self.assertEqual(len({p['id'] for p in self.params}),len(self.params))
         fields={p['field'] for p in self.params if 'field' in p}
-        self.assertEqual(len(fields),302)
+        self.assertEqual(len(fields),317)
         for n in range(32):
             for field in ['source','destination','amount']:self.assertIn(f'mod{n}.{field}',fields)
             for field in ['length','velocity','enabled']:self.assertIn(f'arpStep{n}.{field}',fields)
@@ -110,10 +110,13 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(n['componentData']['data']['numButtonsInGroup'],len(choices))
                 self.assertEqual(n['handle remapping']['map'],[{'key':'Data','value':f'Parameter {index}'}])
                 if len(choices)>10:self.assertIn('additionalInvalidatingHandles',n['bounds'])
-        self.assertNotIn('menu overlay',self.defs)
-        for definition in self.defs.values():
+        self.assertIn('menu overlay',self.defs)
+        for key,definition in self.defs.items():
             for action in definition['actions']:
-                self.assertFalse(action['handler']=='Show Overlay' and action['additionalData']=='menu overlay')
+                if action['handler']=='Show Overlay' and action['additionalData']=='menu overlay':self.assertIn(key,('FilterMode0','FilterMode1'))
+        for f in range(2):
+            index=next(i for i,p in enumerate(self.params) if p['id']==f'filter{f+1}Mode')
+            self.assertNotIn(index,panels)
 
     def test_choice_visibility_pages_and_done_share_real_parameter_handles(self):
         byid={p['id']:i for i,p in enumerate(self.params)}
@@ -143,6 +146,32 @@ class MpcSkinTests(unittest.TestCase):
             data=node['componentData']['data']
             self.assertEqual(data['xPositionHandle'],f'Parameter {byid[f"arpStep{step}.length"]}')
             self.assertEqual(data['yPositionHandle'],f'Parameter {byid[f"arpStep{step}.velocity"]}')
+
+    def test_ti_filter_inventory_is_exposed(self):
+        coverage=json.loads((PROJECT/'filter-coverage.json').read_text())
+        inventory=json.loads((ROOT/'docs/virus-ti-control-inventory.json').read_text())
+        required={p['id'] for p in inventory['controls'] if p.get('public') and set(p.get('regions',[])) & {'Filter 1','Filter 2','Filters Common','Filter Env'}}
+        self.assertEqual(required,set(coverage['controls']))
+        ids={p['id'] for p in self.params}
+        touch={self.params[s['index']]['id'] for p in self.layout for s in p['slots']}
+        for value in coverage['controls'].values():self.assertIn(value['parameter'],ids & touch)
+        self.assertTrue(all(len(self.defs[f'FilterSettingsState{i}']['componentsData'])>1 for i in range(3)))
+
+    def test_filter_display_resolution_and_touch_geometry(self):
+        for f in range(2):
+            curve=self.defs[f'FilterResponse{f}']['componentsData']
+            self.assertEqual(len(curve),288*2*4)
+            self.assertTrue(all(n['componentData']['data']['image'].startswith('filter-detail-') for n in curve))
+        def walk(v):
+            if isinstance(v,dict):
+                if v.get('componentData',{}).get('name','').endswith('cutoff resonance editor'):yield v
+                for child in v.values():yield from walk(child)
+            elif isinstance(v,list):
+                for child in v:yield from walk(child)
+        pads=list(walk(self.tui))
+        self.assertEqual(len(pads),2)
+        self.assertTrue(all(n['componentData']['data']['image']=='filter-touch.png' for n in pads))
+        with Image.open(PROJECT/'skins/filter-touch.png') as im:self.assertIsNone(im.getbbox())
 
     def test_main_has_both_filter_pairs_and_browser_uses_three_columns(self):
         main=next(p for p in self.layout if p['section']=='MAIN')

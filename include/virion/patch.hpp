@@ -6,7 +6,7 @@ namespace virion {
 enum class FmMode { off, linear, exponential };
 enum class SubWaveform { sine, square, triangle };
 enum class UnisonCount { one = 1, two, three, four, five, six, seven, eight };
-enum class FilterRouting { serial, parallel };
+enum class FilterRouting { serial, parallel, serial6, split };
 enum class ModSource { none, lfo1, lfo2, filterEnvelope, envelope1, envelope2,
                        velocity, key, modWheel, aftertouch, amplitudeEnvelope, arpeggiator };
 enum class ModDestination { pitch, cutoff1, cutoff2, pulseWidth, oscillatorMix, amplitude, pan,
@@ -54,6 +54,16 @@ struct Patch {
     std::uint8_t analogDriveRaw=64;
     // Cutoff modulation units are octaves; key tracking 1 follows semitones 1:1.
     double filterEnvelopeOctaves = 0.0, keyTracking = 0.0, velocityToCutoff = 0.0;
+    double filter1EnvelopeOctaves=0,filter2EnvelopeOctaves=0;
+    bool filter1EnvelopePositive=true,filter2EnvelopePositive=true;
+    double filter1KeyTracking=0,filter2KeyTracking=0;
+    std::uint8_t filterKeytrackBase=60;
+    bool filterCutoffLink=false;
+    double filter2OffsetSemitones=0;
+    double filter1VelocityEnvelope=0,filter2VelocityEnvelope=0;
+    double filter1VelocityResonance=0,filter2VelocityResonance=0;
+    // Retained TI controls awaiting their corresponding DSP implementations.
+    std::uint8_t filterEnvelopeSlope=64,filterSaturation=0;
     double pan = 0.0;
     EnvelopeSettings amplitude;
     // Imported raw amplitude controls: attack, decay, sustain, slope, release.
@@ -124,6 +134,13 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     patch.velocityToCutoff = bounded(patch.velocityToCutoff, -8.0, 8.0, 0.0);
     patch.analogDriveRaw=std::min(patch.analogDriveRaw,std::uint8_t{127});
     patch.filterBalance = bounded(patch.filterBalance, 0.0, 1.0, 0.5);
+    for(auto* value:{&patch.filter1EnvelopeOctaves,&patch.filter2EnvelopeOctaves})*value=bounded(*value,0,8,0);
+    for(auto* value:{&patch.filter1KeyTracking,&patch.filter2KeyTracking})*value=bounded(*value,-2,2,0);
+    for(auto* value:{&patch.filter1VelocityEnvelope,&patch.filter2VelocityEnvelope,&patch.filter1VelocityResonance,&patch.filter2VelocityResonance})*value=bounded(*value,-1,1,0);
+    patch.filterKeytrackBase=std::min(patch.filterKeytrackBase,std::uint8_t{127});
+    patch.filter2OffsetSemitones=bounded(patch.filter2OffsetSemitones,-64,63,0);
+    patch.filterEnvelopeSlope=std::min(patch.filterEnvelopeSlope,std::uint8_t{127});
+    patch.filterSaturation=std::min(patch.filterSaturation,std::uint8_t{14});
     patch.pan = bounded(patch.pan, -1.0, 1.0, 0.0);
     for(auto& raw:patch.ti2AmplitudeControls)raw=std::min(raw,std::uint8_t{127});
     sanitize(patch.amplitude); sanitize(patch.filterEnvelope);

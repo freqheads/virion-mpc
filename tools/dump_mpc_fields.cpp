@@ -9,8 +9,8 @@
 template<class T> const char* choices() {
     using namespace virion;
     if constexpr(std::is_same_v<T,Waveform>)return "Sine|Saw|Pulse|Triangle|Wavetable|Classic";
-    if constexpr(std::is_same_v<T,FilterMode>)return "LP12|LP24|HP12|HP24|Bandpass|Notch|Bypass";
-    if constexpr(std::is_same_v<T,FilterRouting>)return "Serial|Parallel";
+    if constexpr(std::is_same_v<T,FilterMode>)return "LP12|LP24|HP12|HP24|Bandpass|Notch|Bypass|Analog 1 Pole|Analog 2 Pole|Analog 3 Pole|Analog 4 Pole";
+    if constexpr(std::is_same_v<T,FilterRouting>)return "Serial 4|Parallel 4|Serial 6|Split (approx)";
     if constexpr(std::is_same_v<T,SubWaveform>)return "Sine|Square|Triangle";
     if constexpr(std::is_same_v<T,FmMode>)return "Off|Linear|Exponential";
     if constexpr(std::is_same_v<T,UnisonCount>)return "1|2|3|4|5|6|7|8";

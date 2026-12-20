@@ -8,7 +8,15 @@ TABLE_LAYERS=5
 TABLE_REAR_SEGMENTS=32
 TABLE_FRONT_SEGMENTS=64
 TABLE_COUNT=3*(TABLE_LAYERS*TABLE_REAR_SEGMENTS+TABLE_FRONT_SEGMENTS)
-VALUE_COUNT=PRIMARY_COUNT+TABLE_COUNT
+FILTER_POINTS=288
+FILTER_LEVELS=128
+FILTER_FRAMES=FILTER_LEVELS*FILTER_LEVELS
+FILTER_BANDS=4
+FILTER_BAND_HEIGHT=59
+LEGACY_COUNT=PRIMARY_COUNT+TABLE_COUNT
+VALUE_COUNT=LEGACY_COUNT+2*(FILTER_POINTS-96)
+FILTER_DB_MIN=-60
+FILTER_DB_MAX=42
 
 
 def key(bank,kind,channel,point,layer=None):
@@ -19,6 +27,7 @@ def key(bank,kind,channel,point,layer=None):
 def bank_keys(bank):
     keys=[key(bank,kind,channel,point) for kind,channels in [('wave',3),('filter',2),('lfo',2)] for channel in range(channels) for point in range(96)]
     keys += [key(bank,'table',channel,point,layer) for channel in range(3) for layer in range(TABLE_LAYERS+1) for point in range(TABLE_FRONT_SEGMENTS if layer==TABLE_LAYERS else TABLE_REAR_SEGMENTS)]
+    keys += [key(bank,'filter',channel,point) for channel in range(2) for point in range(96,FILTER_POINTS)]
     assert len(keys)==VALUE_COUNT
     return keys
 
@@ -47,3 +56,17 @@ def make_assets(out):
         ('filter-line-grey.png',6,236,'#d5d8dc'),('lfo-line.png',6,192,'#ff304a'),
         ('table-line-grey.png',8,112,'#727c85'),('table-line-red.png',4,112,'#ff304a')]:
         make_atlas(out/name,step,height,colour)
+    for tone,colour in [('red','#ff304a'),('grey','#d5d8dc')]:
+        # Split the high-resolution strip vertically so every PNG remains below
+        # libpng's dimension limit. All four bands use the same endpoint value.
+        strips=[Image.new('RGBA',(4,FILTER_BAND_HEIGHT*FILTER_FRAMES)) for _ in range(FILTER_BANDS)]
+        for start in range(FILTER_LEVELS):
+            for end in range(FILTER_LEVELS):
+                tile=Image.new('RGBA',(16,236*4));d=ImageDraw.Draw(tile)
+                y0=(2+(1-start/(FILTER_LEVELS-1))*231)*4
+                y1=(2+(1-end/(FILTER_LEVELS-1))*231)*4
+                d.line([(4,y0),(12,y1)],fill=colour,width=13)
+                tile=tile.resize((4,236),Image.Resampling.LANCZOS)
+                frame=start*FILTER_LEVELS+end
+                for band,strip in enumerate(strips):strip.paste(tile.crop((0,band*59,4,(band+1)*59)),(0,frame*59))
+        for band,strip in enumerate(strips):strip.save(out/f'filter-detail-{tone}-{band}.png')

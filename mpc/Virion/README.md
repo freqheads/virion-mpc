@@ -40,7 +40,7 @@ audible native oscillator model. Grain table selection preserves the selected gr
 type. Oscillator and Wavetable types map to the implemented native algorithms.
 The grain controls are intentionally non-automatable until DSP support exists.
 
-The shared mixer exposes Osc Balance, Osc Volume, Osc 3 Volume, Sub Volume,
+The shared mixer exposes Osc 1/2 Balance, Osc Section Volume, Osc 3 Volume, Sub Volume,
 Noise Volume and Ring Mod Volume. This follows the TI control topology; the
 original TI gain/saturation transfer has not been calibrated. Unison is a knob.
 The zoomed-out wavetable overview draws every actual frame from the bundled
@@ -50,6 +50,19 @@ artwork is regenerated at build time; replacing wavetable resources requires
 regenerating the skin to keep the overview accurate. The generated perspective
 atlas stays local with the personal sample resources; builds without a wavetable
 resource generate a load-library placeholder instead.
+Filter response plots use 288 connected segments per filter, a labelled -60 to
++42 dB range and a highlighted unity-gain line. Their static magnitude response
+matches the native state-variable filter DSP (including 24 dB cascades), and
+includes macro cutoff/resonance offsets before envelopes, key tracking and
+modulation. Effective cutoff/Q readouts show those macro offsets. Dragging the
+plot still changes cutoff/resonance; the old puck was removed because its height
+represented Q rather than response gain. When the local filter resource is
+installed, classic and analog plots use a 32768-sample impulse measured through
+the same coefficient configuration and DSP as the audio path (input level 1/64,
+without voice dither). Without that resource, generic modes use their verified
+transfer function and unavailable analog models are identified. Full TI2 sound
+parity is not implied.
+
 Filter and LFO displays are larger; all four envelopes retain their ADSR knobs.
 Graph changes are published to the host through coalesced parameter notifications,
 without rebuilding the active page. Connected anti-aliased segments share endpoints,
@@ -78,7 +91,7 @@ Oscillator, Filter and Envelope each have a **More / Back** view for their secon
 These views do not add states to the three-state tab. Their controls use touch
 and the data wheel; Q-Links keep their primary-state assignments.
 
-All 302 native patch fields and eight macros remain available. Predefined choice
+All 317 native patch fields and eight macros remain available. Predefined choice
 lists open explicit option panels with radio buttons with captions baked into their images, page buttons for
 long lists, and a Done button. These replace the stock MenuOverlay editor, which
 showed blank pages on the MPC XL. Touch behavior still needs hardware verification. MAIN's preset grid shows 21 names in three columns, sorted by category/name, with
@@ -193,3 +206,28 @@ pages on hardware before relying on this experimental build in a live set.
 The FreqHeads source has no redistribution license selected (`UNLICENSED`). The
 external MPC Plugin SDK framework is MIT licensed; its required notice is included
 in `Content/SDK-LICENSE.txt`. No third-party DSP emulator or firmware is linked.
+
+## TI2 filter control coverage
+
+The main filter page exposes cutoff, resonance, envelope amount and keyfollow
+for each filter. Filter type uses the native MPC MenuOverlay selector, by request;
+this native selector still needs verification on hardware. More has three local
+views: Per-filter (independent polarity and velocity depths), Routing / Voice
+(routing, balance, cutoff link, filter-2 offset, keyfollow base and saturation),
+and Envelope / Legacy (filter ADSR, sustain slope and compatibility controls).
+These local views preserve the three-state Filter/Envelope/LFO host tab.
+
+[filter-coverage.json](filter-coverage.json) maps all 27 referenced controls in
+the main TI2 filter/filter-envelope section to skin parameters. Per-filter
+envelope, keyfollow and velocity depths, linked cutoff and Serial 6 cascading
+are implemented with native approximations. Existing native field IDs and
+older preset loading are preserved. New SysEx imports populate these controls
+instead of hiding the envelope/keyfollow values in modulation slots.
+
+Saturation type and filter-envelope sustain slope are stored only and labelled
+as such. Split remains a parallel approximation, and analog modes require a
+private filter resource. The builder copies an existing local
+`private/filter-integration/ti2-filter-v2.tables` into ignored Content when present;
+no personal filter tables are committed. These are engine
+gaps, not full TI2 compatibility. Effect filter-bank and vocoder controls belong
+to separate TI sections and are outside this main filter-control inventory.

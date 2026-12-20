@@ -51,15 +51,24 @@ void testCachedHostRefresh() {
         return false;
     };
     check(pump([&]{return host.notifications.load()>0 && plugin->visualsReady();}),"host receives initial graphic updates");
+    const auto graphOffset=[&](int start,int point) {
+        if(plugin->param(start).id.find("visual.filter.")==0 && point>=96) {
+            const int channel=plugin->param(start).id.find("visual.filter.1.")==0?1:0;
+            return virion_visual::legacyCount+channel*(virion_visual::filterPoints-96)+point-96;
+        }
+        return start-virion_visual::visualStart+point;
+    };
     const auto graph=[&](int start) {
         const auto& parameters=host.values[kVisualFrameIndex].load()>=.5f?kVisualBank1:kVisualBank0;
-        std::array<float,96> result{};for(int n=0;n<96;++n)result[size_t(n)]=host.values[size_t(parameters[size_t(start-virion_visual::visualStart+n)])].load();return result;
+        const int count=plugin->param(start).id.find("visual.filter.")==0?virion_visual::filterPoints:96;
+        std::vector<float> result(size_t(count),0.f);
+        for(int n=0;n<count;++n)result[size_t(n)]=host.values[size_t(parameters[size_t(graphOffset(start,n))])].load();return result;
     };
     const auto changed=[&](int start,const auto& before) {
         return pump([&]{
             if(!plugin->visualsReady())return false;
             bool different=false;const auto& parameters=host.values[kVisualFrameIndex].load()>=.5f?kVisualBank1:kVisualBank0;
-            for(int n=0;n<96;++n){const int p=parameters[size_t(start-virion_visual::visualStart+n)];const float v=host.values[size_t(p)].load();different=different || v!=before[size_t(n)];if(v!=plugin->getNormalised(p))return false;}
+            for(size_t n=0;n<before.size();++n){const int p=parameters[size_t(graphOffset(start,int(n)))];const float v=host.values[size_t(p)].load();different=different || v!=before[n];if(v!=plugin->getNormalised(p))return false;}
             return different;
         });
     };
@@ -72,6 +81,9 @@ void testCachedHostRefresh() {
     check(changed(wave,before),"oscillator edits reach the cached host waveform");
     before=graph(filter);plugin->set(indexOf(*plugin,"cutoffHz"),7000);
     check(changed(filter,before),"filter edits reach the cached host response");
+    plugin->set(indexOf(*plugin,"cutoffHz"),2000);plugin->set(1,60);
+    const int effective=indexOf(*plugin,"visual.filter0.cutoff");
+    check(pump([&]{return std::abs(plugin->get(effective)-2000*std::exp2(.8))<.01 && host.values[size_t(effective)].load()==plugin->getNormalised(effective);}),"effective filter readout includes the brightness macro and reaches the host");
     before=graph(lfo);plugin->set(indexOf(*plugin,"lfo0.waveform"),1);
     check(changed(lfo,before),"LFO shape edits reach the cached host display");
     before=graph(lfo);plugin->set(indexOf(*plugin,"lfo0.rateHz"),3);

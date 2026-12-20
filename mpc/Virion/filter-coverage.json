@@ -1,0 +1,125 @@
+{
+  "scope": "TI2 main dual-filter section and filter envelope; effect filter-bank and vocoder are separate sections",
+  "reference": {
+    "repository": "https://github.com/dsp56300/gearmulator",
+    "path": "source/axel/osTIrusJucePlugin/parameterDescriptions_TI.json",
+    "sha256": "20948617aad8fae7fcc74839b2c7092205becc187b85e0a27fd4089556547370",
+    "scope": "All descriptions in this reference, including aliases and non-public/system controls. Not proof that the reference covers every hardware behavior."
+  },
+  "controls": {
+    "70:28:Cutoff": {
+      "parameter": "cutoffHz",
+      "support": "native_approximation"
+    },
+    "70:29:Cutoff2": {
+      "parameter": "cutoff2Hz",
+      "support": "native_approximation"
+    },
+    "70:29:Offset for FilterLink": {
+      "parameter": "filter2OffsetSemitones",
+      "support": "native_approximation"
+    },
+    "70:2A:Filter1 Resonance": {
+      "parameter": "resonanceQ",
+      "support": "native_approximation"
+    },
+    "70:2B:Filter2 Resonance": {
+      "parameter": "resonance2Q",
+      "support": "native_approximation"
+    },
+    "70:2C:Filter1 Env Amt": {
+      "parameter": "filter1EnvelopeOctaves",
+      "support": "native_approximation"
+    },
+    "70:2D:Filter2 Env Amt": {
+      "parameter": "filter2EnvelopeOctaves",
+      "support": "native_approximation"
+    },
+    "70:2E:Filter1 Keyfollow": {
+      "parameter": "filter1KeyTracking",
+      "support": "native_approximation"
+    },
+    "70:2F:Filter2 Keyfollow": {
+      "parameter": "filter2KeyTracking",
+      "support": "native_approximation"
+    },
+    "70:30:Filter Balance": {
+      "parameter": "filterBalance",
+      "support": "native_approximation"
+    },
+    "70:31:Saturation Curve": {
+      "parameter": "filterSaturation",
+      "support": "stored_only"
+    },
+    "70:33:Filter1 Mode": {
+      "parameter": "filter1Mode",
+      "support": "native_approximation"
+    },
+    "70:34:Filter2 Mode": {
+      "parameter": "filter2Mode",
+      "support": "native_approximation"
+    },
+    "70:35:Filter Routing": {
+      "parameter": "filterRouting",
+      "support": "native_approximation"
+    },
+    "70:36:Filter Env Attack": {
+      "parameter": "filterEnvelope.attack",
+      "support": "native_approximation"
+    },
+    "70:37:Filter Env Decay": {
+      "parameter": "filterEnvelope.decay",
+      "support": "native_approximation"
+    },
+    "70:38:Filter Env Sustain": {
+      "parameter": "filterEnvelope.sustain",
+      "support": "native_approximation"
+    },
+    "70:39:Filter Env Sustain Time": {
+      "parameter": "filterEnvelopeSlope",
+      "support": "stored_only"
+    },
+    "70:3A:Filter Env Release": {
+      "parameter": "filterEnvelope.release",
+      "support": "native_approximation"
+    },
+    "71:1E:Filter1 Env Polarity": {
+      "parameter": "filter1EnvelopePositive",
+      "support": "native_approximation"
+    },
+    "71:1F:Filter2 Env Polarity": {
+      "parameter": "filter2EnvelopePositive",
+      "support": "native_approximation"
+    },
+    "71:20:Filter2 Cutoff Link": {
+      "parameter": "filterCutoffLink",
+      "support": "native_approximation"
+    },
+    "71:21:Filter Keytrack Base": {
+      "parameter": "filterKeytrackBase",
+      "support": "native_approximation"
+    },
+    "71:36:Flt1 EnvAmt Velocity": {
+      "parameter": "filter1VelocityEnvelope",
+      "support": "native_approximation"
+    },
+    "71:37:Flt2 EnvAmt Velocity": {
+      "parameter": "filter2VelocityEnvelope",
+      "support": "native_approximation"
+    },
+    "71:38:Resonance1 Velocity": {
+      "parameter": "filter1VelocityResonance",
+      "support": "native_approximation"
+    },
+    "71:39:Resonance2 Velocity": {
+      "parameter": "filter2VelocityResonance",
+      "support": "native_approximation"
+    }
+  },
+  "limitations": [
+    "Split routing currently uses the parallel approximation.",
+    "Analog modes require the private native filter resource, loaded only when the local resource is present.",
+    "Saturation and filter-envelope sustain slope are retained controls without DSP.",
+    "Per-filter envelope, keyfollow and velocity laws are native musical approximations, not TI sound parity."
+  ]
+}

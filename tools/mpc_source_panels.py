@@ -70,7 +70,7 @@ def build(c):
     if c.page['mixer']:
         d.rounded_rectangle((656,88,1256,568),radius=7,fill='#212225')
         d.text((680,106),'MIXER',font=c.font(20,True),fill='#f4f3ef')
-        mixer=[('oscillatorMix','OSC BALANCE'),('oscillatorSectionGain','OSC VOLUME'),('oscillator3Level','OSC 3 VOLUME'),('subLevel','SUB VOLUME'),('noiseLevel','NOISE VOLUME'),('ringModLevel','RING MOD VOLUME')]
+        mixer=[('oscillatorMix','OSC 1/2 BALANCE'),('oscillatorSectionGain','OSC SECTION VOLUME'),('oscillator3Level','OSC 3 VOLUME'),('subLevel','SUB VOLUME'),('noiseLevel','NOISE VOLUME'),('ringModLevel','RING MOD VOLUME')]
         for pos,(key,title) in enumerate(mixer):add(b[key],680+288*(pos%2),154+132*(pos//2),192,104,'mixer',caption=title)
         for q,key in [(1,'oscillatorMix'),(2,'oscillatorSectionGain'),(3,'subLevel'),(4,'noiseLevel'),(12,'ringModLevel'),(16,'oscillator3Level')]:c.mapping[f'Q-Link {q}']=b[key]
     add(b['unison'],496,12,232,48,'unisonHeader',caption='UNISON');c.mapping['Q-Link 8']=b['unison']

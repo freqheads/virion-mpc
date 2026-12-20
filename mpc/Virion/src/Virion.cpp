@@ -141,6 +141,12 @@ public:
                 }
             }
             const auto patch=makePatch(snapshot_);
+            const auto displayPatch=virion::sanitized(patch,visualRate_.load());
+            for(size_t f=0;f<2;++f) {
+                publishParameter(kFilterAvailableParameters[f],(virion::analogFilterMode(f?displayPatch.filter2Mode:displayPatch.filter1Mode)&&!filtersReady_)?0.f:1.f);
+                publishParameter(kFilterCutoffParameters[f],float(f?displayPatch.cutoff2Hz:displayPatch.cutoffHz));
+                publishParameter(kFilterQParameters[f],float(f?displayPatch.resonance2Q:displayPatch.resonanceQ));
+            }
             int status=0;
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (patch.oscillator3Level>0 && patch.oscillator3==wave);};
             if(patch.ti2Amplitude && !envelopeReady_)status=1;
@@ -217,6 +223,7 @@ public:
         }
         patch.effects.delayMix=std::max(patch.effects.delayMix,read(7)*.0035);
         patch.effects.reverbMix=std::max(patch.effects.reverbMix,read(7)*.005);
+        if(patch.filterCutoffLink)patch.cutoff2Hz=patch.cutoffHz*std::exp2(patch.filter2OffsetSemitones/12);
         return patch;
     }
     bool ready()const{return ready_;}
@@ -289,12 +296,29 @@ private:
                     virion_visual::curve(buffer.data()+index,96,[&](int p,int n){return virion_visual::wave(patch,osc,std::fmod(double(p)/n*cycles,1.0),waves_,classic_);},true);index+=96;
                 }
                 for(int filter=0;filter<2;++filter) {
-                    virion_visual::curve(buffer.data()+index,96,[&](int p,int n){
+                    virion::Filter measuredFilter;
+                    const bool measured=engine_.configureStaticFilter(measuredFilter,patch,filter,visualRate_.load());
+                    std::vector<std::complex<double>> spectrum;
+                    constexpr double analysisLevel=1./64;
+                    if(measured) {
+                        spectrum.resize(32768);
+                        for(size_t sample=0;sample<spectrum.size();++sample)spectrum[sample]=measuredFilter.process(sample==0?analysisLevel:0,filter?patch.filter2Mode:patch.filter1Mode)/analysisLevel;
+                        virion::wave_detail::fft(spectrum,false);
+                    }
+                    std::array<float,virion_visual::filterPoints> points{};
+                    virion_visual::curve(points.data(),virion_visual::filterPoints,[&](int p,int n){
                         const double frequency=20*std::pow(900.0,double(p)/n);
-                        const double magnitude=virion_visual::response(filter?patch.filter2Mode:patch.filter1Mode,
-                            filter?patch.cutoff2Hz:patch.cutoffHz,filter?patch.resonance2Q:patch.resonanceQ,frequency,visualRate_.load());
-                        return std::clamp((20*std::log10(std::max(1e-6,magnitude))+60)/78,0.0,1.0);
-                    },false);index+=96;
+                        double magnitude=virion_visual::response(filter?patch.filter2Mode:patch.filter1Mode,
+                            filter?patch.cutoff2Hz:patch.cutoffHz,filter?patch.resonance2Q:patch.resonanceQ,frequency,visualRate_.load(),filter==0 && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6));
+                        if(measured) {
+                            const double bin=frequency*spectrum.size()/visualRate_.load();
+                            const size_t first=std::min(size_t(bin),spectrum.size()/2-1);const double fraction=bin-first;
+                            magnitude=std::abs(spectrum[first]*(1-fraction)+spectrum[first+1]*fraction);
+                        }
+                        return std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
+                    },false,128);
+                    std::copy_n(points.data(),96,buffer.data()+index);index+=96;
+                    std::copy(points.begin()+96,points.end(),buffer.begin()+virion_visual::legacyCount+filter*(virion_visual::filterPoints-96));
                 }
                 for(int lfo=0;lfo<2;++lfo) {
                     virion::Lfo generator;const auto& settings=patch.lfos[size_t(lfo)];
@@ -316,6 +340,10 @@ private:
         }
     }
     void loadResources() {
+        {
+            std::ifstream input(mpc::contentPath("ti2-filter.tables"));virion::ti2::FilterTables tables;
+            filtersReady_=input && virion::ti2::loadFilterTables(input,tables) && tables.hasAnalog && engine_.setTI2FilterTables(tables);
+        }
         {
             std::ifstream input(mpc::contentPath("ti-wavetables.vwt"),std::ios::binary);
             wavesReady_=input && virion::loadWavetables(input,waves_) && engine_.setWavetables(&waves_);
@@ -360,7 +388,7 @@ private:
     std::array<float,kParamCount> last_{},snapshot_{},normalized_{};
     double lastTempo_=-1,width_=1,widthDecay_=0;
     bool ready_=false,wasPlaying_=false;
-    bool wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
+    bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
     std::array<std::atomic<bool>,kParamCount> pendingHostUpdates_{};
     std::atomic<bool> hostReady_{false};
     std::atomic<double> visualTempo_{120};

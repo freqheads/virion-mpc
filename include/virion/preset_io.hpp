@@ -16,6 +16,21 @@ namespace detail {
 template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanced = true) {
 #define VIRION_FIELD(field) visit(#field, patch.field)
     if (advanced) {
+        VIRION_FIELD(filter1EnvelopeOctaves);
+        VIRION_FIELD(filter2EnvelopeOctaves);
+        VIRION_FIELD(filter1EnvelopePositive);
+        VIRION_FIELD(filter2EnvelopePositive);
+        VIRION_FIELD(filter1KeyTracking);
+        VIRION_FIELD(filter2KeyTracking);
+        VIRION_FIELD(filterKeytrackBase);
+        VIRION_FIELD(filterCutoffLink);
+        VIRION_FIELD(filter2OffsetSemitones);
+        VIRION_FIELD(filter1VelocityEnvelope);
+        VIRION_FIELD(filter2VelocityEnvelope);
+        VIRION_FIELD(filter1VelocityResonance);
+        VIRION_FIELD(filter2VelocityResonance);
+        VIRION_FIELD(filterEnvelopeSlope);
+        VIRION_FIELD(filterSaturation);
         VIRION_FIELD(ti2ClassicFilters);VIRION_FIELD(ti2Serial6);VIRION_FIELD(analogDriveRaw);
         VIRION_FIELD(ti2Amplitude);
         for(std::size_t i=0;i<5;++i)visit("ti2Amplitude"+std::to_string(i),patch.ti2AmplitudeControls[i]);
@@ -95,7 +110,7 @@ template<class T> constexpr int enumMaximum() {
     else if constexpr (std::is_same_v<T, SubWaveform>) return static_cast<int>(SubWaveform::triangle);
     else if constexpr (std::is_same_v<T, UnisonCount>) return 8;
     else if constexpr (std::is_same_v<T, FilterMode>) return static_cast<int>(FilterMode::analog4);
-    else if constexpr (std::is_same_v<T, FilterRouting>) return static_cast<int>(FilterRouting::parallel);
+    else if constexpr (std::is_same_v<T, FilterRouting>) return static_cast<int>(FilterRouting::split);
     else if constexpr (std::is_same_v<T, LfoWave>) return static_cast<int>(LfoWave::sampleHold);
     else if constexpr (std::is_same_v<T, ModSource>) return static_cast<int>(ModSource::arpeggiator);
     else return static_cast<int>(ModDestination::classicShape3);
@@ -168,6 +183,7 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
         if (!seen.count("oscillator1Semitones")) --expected;
         if (!seen.count("oscillator2Semitones")) --expected;
     }
+    if(advanced)for(const char* key:{"filter1EnvelopeOctaves","filter2EnvelopeOctaves","filter1EnvelopePositive","filter2EnvelopePositive","filter1KeyTracking","filter2KeyTracking","filterKeytrackBase","filterCutoffLink","filter2OffsetSemitones","filter1VelocityEnvelope","filter2VelocityEnvelope","filter1VelocityResonance","filter2VelocityResonance","filterEnvelopeSlope","filterSaturation"})if(!seen.count(key))--expected;
     if(advanced && !seen.count("oscillatorSectionGain"))--expected;
     if(advanced && !seen.count("analogDriveRaw"))--expected;
     if(advanced && !seen.count("ti2ClassicFilters"))--expected;

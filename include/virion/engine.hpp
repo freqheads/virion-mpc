@@ -62,6 +62,15 @@ public:
         for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};}
         return true;
     }
+    // Worker-only analysis uses the same immutable coefficient tables and
+    // configuration function as the audio path, without advancing voice dither.
+    bool configureStaticFilter(Filter& filter,const Patch& patch,int which,double rate) const {
+        const auto mode=which?patch.filter2Mode:patch.filter1Mode;
+        if(!(analogFilterMode(mode)||(ti2FiltersLoaded_ && patch.ti2ClassicFilters)))return false;
+        if(!ti2FiltersLoaded_ || (analogFilterMode(mode)&&!ti2FilterTables_.hasAnalog))return false;
+        configureTI2FilterModel(filter,ti2FilterTables_,which?patch.cutoff2Hz:patch.cutoffHz,which?patch.resonance2Q:patch.resonanceQ,mode,which==0&&(patch.ti2Serial6||patch.filterRouting==FilterRouting::serial6),rate,patch.analogDriveRaw);
+        return true;
+    }
     bool setWavetables(const WavetableLibrary* library) {
         if (!waveResourcesReady(patch_, library, classicWaves_)) return false;
         wavetables_ = library; return true;
@@ -236,7 +245,7 @@ public:
                             std::max(1.0, c[mainLevel] + c[subLevel] + c[noiseLevel] + c[osc3Level] + c[ringLevel]);
                         const double first = lane.filter1.process(input, patch_.filter1Mode);
                         double filtered = 0.0;
-                        if (patch_.filterRouting == FilterRouting::parallel) {
+                        if (patch_.filterRouting == FilterRouting::parallel || patch_.filterRouting == FilterRouting::split) {
                             const double second = lane.filter2.process(input, patch_.filter2Mode);
                             filtered = first + c[balance] * (second - first);
                         } else filtered = lane.filter2.process(first, patch_.filter2Mode);
@@ -276,7 +285,7 @@ public:
     }
 private:
     enum Control : std::size_t { oscMix, detune, pulse, pulse2, subLevel, noiseLevel, cutoff1, cutoff2, q1, q2,
-        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, bend, wheel, pressure, controlCount };
+        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, bend, wheel, pressure, controlCount };
     struct Lane {
         Oscillator osc1, osc2, osc3, sub;
         Filter filter1, filter2;
@@ -350,13 +359,13 @@ private:
         };
         const std::array<double, bend> values{{patch_.oscillatorMix, patch_.detuneCents, patch_.pulseWidth,
             patch_.pulseWidth2,
-            patch_.subLevel, patch_.noiseLevel, patch_.cutoffHz, patch_.cutoff2Hz, patch_.resonanceQ,
+            patch_.subLevel, patch_.noiseLevel, patch_.cutoffHz, patch_.filterCutoffLink?std::clamp(patch_.cutoffHz*std::exp2(patch_.filter2OffsetSemitones/12),20.,sampleRate_*.45):patch_.cutoff2Hz, patch_.resonanceQ,
             patch_.resonance2Q, patch_.gain, patch_.filterEnvelopeOctaves, patch_.keyTracking,
             patch_.velocityToCutoff, patch_.filterBalance, patch_.pan, rate(0), rate(1), patch_.oscillator3Level,
             patch_.oscillator1Semitones, patch_.oscillator2Semitones, patch_.oscillator3Semitones,
             patch_.oscillator3DetuneCents, patch_.ringModLevel, patch_.oscillator12Level, patch_.fmAmount, patch_.unisonDetuneCents, patch_.unisonStereoSpread,
             patch_.wavetablePositions[0], patch_.wavetablePositions[1], patch_.wavetablePositions[2],
-            patch_.classicShapes[0], patch_.classicShapes[1], patch_.classicShapes[2],patch_.oscillatorSectionGain}};
+            patch_.classicShapes[0], patch_.classicShapes[1], patch_.classicShapes[2],patch_.oscillatorSectionGain,patch_.filter1EnvelopeOctaves,patch_.filter2EnvelopeOctaves,patch_.filter1KeyTracking,patch_.filter2KeyTracking,patch_.filter1VelocityEnvelope,patch_.filter2VelocityEnvelope,patch_.filter1VelocityResonance,patch_.filter2VelocityResonance}};
         for (std::size_t i = 0; i < values.size(); ++i) {
             if (immediate) controls_[i].reset(values[i]); else controls_[i].target(values[i]);
         }
@@ -404,27 +413,19 @@ private:
         return result;
     }
     void configureTI2Filter(Filter& filter,double hz,double q,FilterMode mode,bool serial6) {
-        auto shape=ti2::FilterShape::lowpass;
-        if(mode==FilterMode::highpass12 || mode==FilterMode::highpass24)shape=ti2::FilterShape::highpass;
-        else if(mode==FilterMode::bandpass)shape=ti2::FilterShape::bandpass;
-        else if(mode==FilterMode::notch)shape=ti2::FilterShape::notch;
-        const auto cutoffRaw=int32_t(std::llround(std::clamp(std::log2(hz/20.0)*127.0/10.0,0.0,127.0)*65536));
-        const auto resonance=int32_t(std::llround(std::sqrt(std::clamp((q-.5)/9.5,0.0,1.0))*127.0*65536));
-        const bool cascade=serial6 || mode==FilterMode::lowpass24 || mode==FilterMode::highpass24;
-        if(analogFilterMode(mode)) {
-            filter.configureAnalog(ti2::analogCoefficients(ti2FilterTables_,
-                ti2::filterCutoff(cutoffRaw,sampleRate_==44100?69238:-26908),resonance,patch_.analogDriveRaw),analogDither_.next());
-            return;
-        }
-        filter.configureTI2(ti2::filterCoefficients(ti2FilterTables_,
-            ti2::filterCutoff(cutoffRaw,sampleRate_==44100?69238:-26908),resonance,shape,cascade));
+        configureTI2FilterModel(filter,ti2FilterTables_,hz,q,mode,serial6,sampleRate_,patch_.analogDriveRaw,analogFilterMode(mode)?analogDither_.next():0);
     }
     void updateVoice(Voice& voice, const std::array<double, controlCount>& c, const Modulation& mod, double filterEnv) {
         const double base = voice.frequency * std::exp2((c[bend] + std::clamp(mod.pitch, -48.0, 48.0)) / 12.0) / sampleRate_;
         const double common = c[envAmount] * filterEnv + c[keyTrack] * (voice.note - 60.0) / 12.0 +
             c[velocityCutoff] * voice.velocity;
-        const double hz1 = std::clamp(c[cutoff1] * std::exp2(std::clamp(common + mod.cutoff1, -16.0, 16.0)), 20.0, sampleRate_ * 0.45);
-        const double hz2 = std::clamp(c[cutoff2] * std::exp2(std::clamp(common + mod.cutoff2, -16.0, 16.0)), 20.0, sampleRate_ * 0.45);
+        const double key=(voice.note-double(patch_.filterKeytrackBase))/12;
+        const double env1=c[filterEnv1]*(patch_.filter1EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv1]*(voice.velocity-1),0.,2.);
+        const double env2=c[filterEnv2]*(patch_.filter2EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv2]*(voice.velocity-1),0.,2.);
+        const double q1=std::clamp(c[Engine::q1]+9.5*c[filterVelQ1]*voice.velocity,.5,10.);
+        const double q2=std::clamp(c[Engine::q2]+9.5*c[filterVelQ2]*voice.velocity,.5,10.);
+        const double hz1 = std::clamp(c[cutoff1] * std::exp2(std::clamp(common + env1*filterEnv+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, sampleRate_ * 0.45);
+        const double hz2 = std::clamp(c[cutoff2] * std::exp2(std::clamp(common + env2*filterEnv+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, sampleRate_ * 0.45);
         const auto count = static_cast<std::size_t>(patch_.unison);
         for (std::size_t index = 0; index < count; ++index) {
             auto& lane = voice.lanes[index];
@@ -435,11 +436,11 @@ private:
             lane.dt3 = frequency * std::exp2(c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
             lane.dtSub = lane.dt1 * 0.5;
             if(analogFilterMode(patch_.filter1Mode)||(ti2FiltersLoaded_ && patch_.ti2ClassicFilters))
-                configureTI2Filter(lane.filter1,hz1,c[q1],patch_.filter1Mode,patch_.ti2Serial6);
-            else lane.filter1.configure(hz1,c[q1],sampleRate_);
+                configureTI2Filter(lane.filter1,hz1,q1,patch_.filter1Mode,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6);
+            else lane.filter1.configure(hz1,q1,sampleRate_,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6);
             if(analogFilterMode(patch_.filter2Mode)||(ti2FiltersLoaded_ && patch_.ti2ClassicFilters))
-                configureTI2Filter(lane.filter2,hz2,c[q2],patch_.filter2Mode,false);
-            else lane.filter2.configure(hz2,c[q2],sampleRate_);
+                configureTI2Filter(lane.filter2,hz2,q2,patch_.filter2Mode,false);
+            else lane.filter2.configure(hz2,q2,sampleRate_);
             const double panPosition = std::clamp(c[pan] + mod.pan + position * c[unisonSpread], -1.0, 1.0);
             lane.panLeft = std::sqrt(1.0 - panPosition); lane.panRight = std::sqrt(1.0 + panPosition);
         }

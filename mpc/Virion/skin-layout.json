@@ -1026,7 +1026,7 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "OSC BALANCE"
+        "caption": "OSC 1/2 BALANCE"
       },
       {
         "index": 3318,
@@ -1038,7 +1038,7 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "OSC VOLUME"
+        "caption": "OSC SECTION VOLUME"
       },
       {
         "index": 33,
@@ -1241,11 +1241,13 @@
       161,
       162,
       163,
-      null,
+      4132,
+      4136,
       165,
       166,
       164,
-      null
+      4133,
+      4137
     ],
     "kind": "filterpanels",
     "slots": [
@@ -1259,19 +1261,39 @@
       },
       {
         "index": 161,
-        "x": 30,
+        "x": 38,
         "y": 426,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "w": 136,
+        "h": 116,
+        "style": "filtermini",
+        "caption": "CUTOFF"
       },
       {
         "index": 162,
-        "x": 332,
+        "x": 182,
         "y": 426,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "w": 136,
+        "h": 116,
+        "style": "filtermini",
+        "caption": "RESONANCE"
+      },
+      {
+        "index": 4132,
+        "x": 326,
+        "y": 426,
+        "w": 136,
+        "h": 116,
+        "style": "filtermini",
+        "caption": "ENV AMOUNT"
+      },
+      {
+        "index": 4136,
+        "x": 470,
+        "y": 426,
+        "w": 136,
+        "h": 116,
+        "style": "filtermini",
+        "caption": "KEYFOLLOW"
       },
       {
         "index": 164,
@@ -1283,19 +1305,39 @@
       },
       {
         "index": 165,
-        "x": 658,
+        "x": 666,
         "y": 426,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "w": 136,
+        "h": 116,
+        "style": "filtermini",
+        "caption": "CUTOFF"
       },
       {
         "index": 166,
-        "x": 960,
+        "x": 810,
         "y": 426,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "w": 136,
+        "h": 116,
+        "style": "filtermini",
+        "caption": "RESONANCE"
+      },
+      {
+        "index": 4133,
+        "x": 954,
+        "y": 426,
+        "w": 136,
+        "h": 116,
+        "style": "filtermini",
+        "caption": "ENV AMOUNT"
+      },
+      {
+        "index": 4137,
+        "x": 1098,
+        "y": 426,
+        "w": 136,
+        "h": 116,
+        "style": "filtermini",
+        "caption": "KEYFOLLOW"
       }
     ],
     "background": "page-04.png",
@@ -1309,99 +1351,278 @@
     "section": "SHAPE",
     "title": "FILTER COMMON",
     "params": [
+      4134,
+      4141,
+      4143,
+      4135,
+      4142,
+      4144,
       167,
       168,
+      4139,
+      4140,
+      4138,
+      4146,
+      1002,
+      190,
+      191,
+      192,
+      193,
+      4145,
       169,
       170,
       171,
-      172,
       1000,
       1001,
-      1002
+      172
     ],
-    "kind": "grid",
+    "kind": "filterdetails",
     "slots": [
       {
-        "index": 167,
-        "x": 24,
-        "y": 94,
+        "index": 4134,
+        "x": 32,
+        "y": 180,
         "w": 288,
         "h": 110,
-        "style": "normal"
+        "style": "compact",
+        "caption": "F1 ENV POLARITY",
+        "detail_state": 0
+      },
+      {
+        "index": 4141,
+        "x": 342,
+        "y": 180,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "F1 VEL > ENV",
+        "detail_state": 0
+      },
+      {
+        "index": 4143,
+        "x": 652,
+        "y": 180,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "F1 VEL > RES",
+        "detail_state": 0
+      },
+      {
+        "index": 4135,
+        "x": 32,
+        "y": 302,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "F2 ENV POLARITY",
+        "detail_state": 0
+      },
+      {
+        "index": 4142,
+        "x": 342,
+        "y": 302,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "F2 VEL > ENV",
+        "detail_state": 0
+      },
+      {
+        "index": 4144,
+        "x": 652,
+        "y": 302,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "F2 VEL > RES",
+        "detail_state": 0
+      },
+      {
+        "index": 167,
+        "x": 32,
+        "y": 180,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "ROUTING",
+        "detail_state": 1
       },
       {
         "index": 168,
-        "x": 334,
-        "y": 94,
+        "x": 342,
+        "y": 180,
         "w": 288,
         "h": 110,
-        "style": "normal"
+        "style": "compact",
+        "caption": "FILTER BALANCE",
+        "detail_state": 1
       },
       {
-        "index": 169,
-        "x": 644,
-        "y": 94,
+        "index": 4139,
+        "x": 652,
+        "y": 180,
         "w": 288,
         "h": 110,
-        "style": "normal"
+        "style": "compact",
+        "caption": "CUTOFF LINK",
+        "detail_state": 1
       },
       {
-        "index": 170,
-        "x": 954,
-        "y": 94,
+        "index": 4140,
+        "x": 962,
+        "y": 180,
         "w": 288,
         "h": 110,
-        "style": "normal"
+        "style": "compact",
+        "caption": "FILTER 2 OFFSET",
+        "detail_state": 1
       },
       {
-        "index": 171,
-        "x": 24,
-        "y": 216,
+        "index": 4138,
+        "x": 32,
+        "y": 302,
         "w": 288,
         "h": 110,
-        "style": "normal"
+        "style": "compact",
+        "caption": "KEYFOLLOW BASE",
+        "detail_state": 1
       },
       {
-        "index": 172,
-        "x": 334,
-        "y": 216,
+        "index": 4146,
+        "x": 342,
+        "y": 302,
         "w": 288,
         "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 1000,
-        "x": 644,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 1001,
-        "x": 954,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
+        "style": "compact",
+        "caption": "SATURATION (STORED)",
+        "detail_state": 1
       },
       {
         "index": 1002,
-        "x": 24,
-        "y": 338,
+        "x": 652,
+        "y": 302,
         "w": 288,
         "h": 110,
-        "style": "normal"
+        "style": "compact",
+        "caption": "ANALOG DRIVE",
+        "detail_state": 1
+      },
+      {
+        "index": 190,
+        "x": 32,
+        "y": 180,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "ENV ATTACK",
+        "detail_state": 2
+      },
+      {
+        "index": 191,
+        "x": 342,
+        "y": 180,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "ENV DECAY",
+        "detail_state": 2
+      },
+      {
+        "index": 192,
+        "x": 652,
+        "y": 180,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "ENV SUSTAIN",
+        "detail_state": 2
+      },
+      {
+        "index": 193,
+        "x": 962,
+        "y": 180,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "ENV RELEASE",
+        "detail_state": 2
+      },
+      {
+        "index": 4145,
+        "x": 32,
+        "y": 302,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "SUSTAIN SLOPE (STORED)",
+        "detail_state": 2
+      },
+      {
+        "index": 169,
+        "x": 342,
+        "y": 302,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "LEGACY COMMON ENV",
+        "detail_state": 2
+      },
+      {
+        "index": 170,
+        "x": 652,
+        "y": 302,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "LEGACY KEYFOLLOW",
+        "detail_state": 2
+      },
+      {
+        "index": 171,
+        "x": 962,
+        "y": 302,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "VELOCITY > CUTOFF",
+        "detail_state": 2
+      },
+      {
+        "index": 1000,
+        "x": 32,
+        "y": 424,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "TI2 COEFFICIENTS",
+        "detail_state": 2
+      },
+      {
+        "index": 1001,
+        "x": 342,
+        "y": 424,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "LEGACY SERIAL 6",
+        "detail_state": 2
+      },
+      {
+        "index": 172,
+        "x": 652,
+        "y": 424,
+        "w": 288,
+        "h": 110,
+        "style": "compact",
+        "caption": "PAN",
+        "detail_state": 2
       }
     ],
     "background": "page-05.png",
     "function_key": 2,
     "subtab": 0,
-    "qlink_rects": [
-      "16 86 1234 126",
-      "16 208 1234 126",
-      "16 330 304 126"
-    ],
+    "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "is_more": true
   },

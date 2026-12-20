@@ -111,7 +111,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     const unsigned routing = get(53);
     patch.ti2Serial6=routing==1;
     patch.ti2ClassicFilters=source.parameters[51]<8 && source.parameters[52]<4 && routing<3 && source.parameters[49]==0;
-    patch.filterRouting = routing >= 2 ? FilterRouting::parallel : FilterRouting::serial;
+    patch.filterRouting = routing==3?FilterRouting::split:routing==2?FilterRouting::parallel:routing==1?FilterRouting::serial6:FilterRouting::serial;
     patch.filterBalance = normal(get(48));
     if (routing == 3) warn("Split routing is approximated by parallel filters without oscillator/channel separation.");
     if (routing > 3) warn("Unknown filter routing; using parallel fallback.");
@@ -139,10 +139,16 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         if (slots == patch.modulation.size()) { warn("Native modulation-slot capacity exceeded; route retained only in source."); return; }
         patch.modulation[slots++] = {from, to, amount};
     };
-    route(ModSource::filterEnvelope, ModDestination::cutoff1, 8.0 * normal(get(44)) * (get(158) ? 1 : -1));
-    route(ModSource::filterEnvelope, ModDestination::cutoff2, 8.0 * normal(get(45)) * (get(159) ? 1 : -1));
-    route(ModSource::key, ModDestination::cutoff1, 10.0 * bipolar(get(46)));
-    route(ModSource::key, ModDestination::cutoff2, 10.0 * bipolar(get(47)));
+    patch.filter1EnvelopeOctaves=8*normal(get(44));patch.filter2EnvelopeOctaves=8*normal(get(45));
+    patch.filter1EnvelopePositive=get(158)!=0;patch.filter2EnvelopePositive=get(159)!=0;
+    patch.filter1KeyTracking=2*bipolar(get(46));patch.filter2KeyTracking=2*bipolar(get(47));
+    patch.filterKeytrackBase=static_cast<std::uint8_t>(get(161));
+    patch.filterCutoffLink=get(160)!=0;patch.filter2OffsetSemitones=double(cutoff2Value)-64;
+    patch.filter1VelocityEnvelope=bipolar(get(182));patch.filter2VelocityEnvelope=bipolar(get(183));
+    patch.filter1VelocityResonance=bipolar(get(184));patch.filter2VelocityResonance=bipolar(get(185));
+    patch.filterEnvelopeSlope=static_cast<std::uint8_t>(get(57));patch.filterSaturation=static_cast<std::uint8_t>(std::min(get(49),14u));
+    if(patch.filterSaturation)warn("Voice saturation selection is retained but not implemented by the native filter path.");
+    warn("Per-filter envelope, keyfollow and velocity controls use native musical approximations, not calibrated TI transfer laws.");
 
     constexpr std::array<double, 22> beats{{0, 0.0625, 0.125, 0.25, 0.5, 1, 2, 0.1875,
         0.375, 0.75, 1.5, 1.0/6, 1.0/3, 2.0/3, 4.0/3, 8.0/3, 3, 4, 8, 16, 32, 64}};
