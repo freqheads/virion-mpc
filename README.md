@@ -130,3 +130,6 @@ An opt-in recovered filter-envelope adapter adds raw TI2 attack, decay, sustain,
 slope and release processing. Imported presets retain the legacy default because
 experimental full-bank comparisons exposed clipping regressions. See the
 [filter-envelope integration report](docs/research/ti2-filter-envelope-integration.md).
+
+The separate [100-agent filter/LFO/envelope campaign](docs/research/ti2-filter-lfo-envelope-campaign.md)
+records completed audits, tested corrections and remaining runtime proof gaps.

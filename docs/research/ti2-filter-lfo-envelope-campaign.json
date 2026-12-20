@@ -1,0 +1,816 @@
+{
+  "format": 1,
+  "campaign": "filter-lfo-envelope-parity-20261219",
+  "baseline": "d311c2349a3456a1f9c1b59930093470706ef54b",
+  "actual_spawned_identities": 100,
+  "completed_reports": 100,
+  "coordinator_included": true,
+  "root_counted": false,
+  "scope": "filters, LFOs, envelopes; private firmware DSP analysis and frozen EDM comparison",
+  "integration_commits": [
+    "e04dbd7",
+    "4b7939b"
+  ],
+  "ledger": [
+    {
+      "id": 1,
+      "identity": "/root/parity_campaign_100",
+      "topic": "method provenance independent verification",
+      "status": "completed",
+      "private_report_sha256": "a2c867cbb173e3968011c0e3a7c748ceb45d8d792d37e81fbc806b0718f492f8",
+      "private_markdown_sha256": "62d7e67a878e314cb77ce1d4edecaeec2c32509d9ca83e1d27d6ef8d2b0900c3"
+    },
+    {
+      "id": 2,
+      "identity": "/root/parity_campaign_100/a002_filter_cutoff",
+      "topic": "raw cutoff conversion endpoints",
+      "status": "completed",
+      "private_report_sha256": "82fbc8238c5ed53459f45b55558d11fea8aa4378a446c6455b3f0ba3f1f475b8",
+      "private_markdown_sha256": "4de8f66010661b4ef60f03894917672d96840e8cb39bc8eb08646874eeb53a16"
+    },
+    {
+      "id": 3,
+      "identity": "/root/parity_campaign_100/a003_lfo_rate",
+      "topic": "free running raw rate conversion",
+      "status": "completed",
+      "private_report_sha256": "5d541aaff9847c5860fc4296defc76f49beb9054b8f712231e3eb327f3610084",
+      "private_markdown_sha256": "527db389e4f059e8bc9e705bedf3ac339bb2a7cc2839185af337516e68936293"
+    },
+    {
+      "id": 4,
+      "identity": "/root/parity_campaign_100/a004_envelope_attack",
+      "topic": "amp attack setter conversion",
+      "status": "completed",
+      "private_report_sha256": "cf03f0e2f6d5837a42f3b634f3c9abf3face61dcf094bf54101d1273c03ae281",
+      "private_markdown_sha256": "546d20491260ecd62fb40459ea8b9bce402ea1f38dd7d4979198352ac93091d3"
+    },
+    {
+      "id": 5,
+      "identity": "/root/parity_campaign_100/a005_filter_resonance",
+      "topic": "resonance conversion endpoints",
+      "status": "completed",
+      "private_report_sha256": "a9a57cd701d67ea9257bb36642e3f9f235e075e73a4e49c6180a61ffd18ced1b",
+      "private_markdown_sha256": "ce56adf246ce9a5e7a602e93f95d0846ac8c86f2e77c39fa37c948c63ea887f5"
+    },
+    {
+      "id": 6,
+      "identity": "/root/parity_campaign_100/a006_lfo3_depth",
+      "topic": "LFO3 depth scaling",
+      "status": "completed",
+      "private_report_sha256": "de7f3ff7e5095d17a1986a417bd58cb8da8bcc4bfd5e940a92b1c02e9fb51d2e",
+      "private_markdown_sha256": "fed8ad5c747c4df8e4fe4f4642ea48b3e0a3e09136fa83d76d84eb3ff460df9c"
+    },
+    {
+      "id": 7,
+      "identity": "/root/parity_campaign_100/a007",
+      "topic": "amp decay setter conversion",
+      "status": "completed",
+      "private_report_sha256": "1661c3768031999f758c19c12801a5248e0a037bab87355abfbd02a4cb6a1747",
+      "private_markdown_sha256": "98050d645a4cee583a65956632f803ca2eba2b3b17fbf0dd35ac8d975c0a9f60"
+    },
+    {
+      "id": 8,
+      "identity": "/root/parity_campaign_100/a008",
+      "topic": "serial6 coefficient consumption",
+      "status": "completed",
+      "private_report_sha256": "73833226bfe8a8b97e48086263d74ba964c296334ef86eb0fb4a6c55169550b0",
+      "private_markdown_sha256": "e3449b0826a5f90c669411d66edd04b67a174a5c855c8af8059582d556b1398e"
+    },
+    {
+      "id": 9,
+      "identity": "/root/parity_campaign_100/a009",
+      "topic": "sine waveform phase table",
+      "status": "completed",
+      "private_report_sha256": "aee67b954dc7d4c2f5c3a75312458a5788a5800b7732f9f9552b0369a5ee5a7b",
+      "private_markdown_sha256": "1c5120adcdc4ab2166fb08dc888f2ad6e90a900540cfe9a47fc0097944c09c8b"
+    },
+    {
+      "id": 10,
+      "identity": "/root/parity_campaign_100/a010",
+      "topic": "filter attack setter conversion",
+      "status": "completed",
+      "private_report_sha256": "5657eab5d8d751ab37aa1ff3bab9f9286b094ae7fe01dfe63376a7be15768421",
+      "private_markdown_sha256": "5eea977d508e4f660906df252738b8aff0a04fe30f30ae456764c59602d50709"
+    },
+    {
+      "id": 11,
+      "identity": "/root/parity_campaign_100/a011",
+      "topic": "raw36 oscillator main-volume bus placement before filters; noise/sub/ring/osc3 bypass and8 silent EDM presets",
+      "status": "completed",
+      "private_report_sha256": "7253ede18e3a84a859234ee560cb8b8552beab6a17534bf2b76f0ea071c4b63f",
+      "private_markdown_sha256": "286b88f0080b90fa5897171ee4a799ceb72aae9e60b11b7ac097a4228273fa1d"
+    },
+    {
+      "id": 12,
+      "identity": "/root/a012_lfo_triangle",
+      "topic": "triangle waveform generation",
+      "status": "completed",
+      "private_report_sha256": "a02671e8b19f6231e7a11c3c4a07178ce91b5134fb912fc5b9ee4dba7900a790",
+      "private_markdown_sha256": "b4f96b291e88e98bb246aa3d0df7493de46cf74cf3dfc322a5133ca49d3fec55"
+    },
+    {
+      "id": 13,
+      "identity": "/root/a013_env_release",
+      "topic": "amp release setter conversion",
+      "status": "completed",
+      "private_report_sha256": "f1de4f2f52dba6da2eaaa8f3d2c4d85e403c7d06556831cd70b4838029d413c4",
+      "private_markdown_sha256": "730e52899ed6f683fdd2aa6e15de0c5b322522f070ba86aa81b47bac3dd188ec"
+    },
+    {
+      "id": 14,
+      "identity": "/root/a014_filter_analog2",
+      "topic": "analog2 pole gain and state",
+      "status": "completed",
+      "private_report_sha256": "773b0466fb1c1c04974df539c15a4d54ca8daac0ed9adc1b7b6ab9e00f240ad4",
+      "private_markdown_sha256": "6c3f6e35660615ffb8ec78f94654b36368b92952c9a73acf3d39ad67060af739"
+    },
+    {
+      "id": 15,
+      "identity": "/root/a015_lfo_saw",
+      "topic": "saw waveform endpoints",
+      "status": "completed",
+      "private_report_sha256": "065eb47c355c672024e690c09dc42bd7fe821861620a3f7a49e5122d551d36dd",
+      "private_markdown_sha256": "b7a62da56ea07ff0e0b9d93fbd98f625937d35c80f9984e65c29081ed6b3ce48"
+    },
+    {
+      "id": 16,
+      "identity": "/root/a016_env_slope_negative",
+      "topic": "amp sustain slope negative",
+      "status": "completed",
+      "private_report_sha256": "7de8a97882e3989e1a58506c585526923091b37bca72b338b5037d4310de15a0",
+      "private_markdown_sha256": "d62c23ce914e024c188c061b6fa095c0735dd3eb7299113413f43d820e476ee7"
+    },
+    {
+      "id": 17,
+      "identity": "/root/a017_filter_analog3",
+      "topic": "analog3 pole gain and state",
+      "status": "completed",
+      "private_report_sha256": "8a5fd3cc9a6c8ad6225e24fd584a89f7dd6219866f69d86842d15c6674c2b729",
+      "private_markdown_sha256": "160d73598a58e49444529718bfa52a55e5777cb6f7cdfada4d03196308c912ff"
+    },
+    {
+      "id": 18,
+      "identity": "/root/a018_lfo_square",
+      "topic": "square waveform polarity",
+      "status": "completed",
+      "private_report_sha256": "b7334a309efdce479a16673acbf5bf0a35fd6bfd42764f56ac79d44a825fea9a",
+      "private_markdown_sha256": "94e2c7c8a7a4e2faa23a54875362443a8c0c91152872d4242c8beb062b335fc5"
+    },
+    {
+      "id": 19,
+      "identity": "/root/a019_env_slope_positive",
+      "topic": "amp sustain slope positive",
+      "status": "completed",
+      "private_report_sha256": "40303d12c23983b63d37e60735f39f9be1da9e5e09ace81a5ecf08462f7e2652",
+      "private_markdown_sha256": "22023a2ec2a6a3df1e53f1fb74d37000246933cbca01c7509737299754a891a1"
+    },
+    {
+      "id": 20,
+      "identity": "/root/a020_filter_analog4",
+      "topic": "analog4 pole gain and state",
+      "status": "completed",
+      "private_report_sha256": "24852a92e688f6effac3d34682e54c13ce90fc518d7e9b65090cf591f99ddf4c",
+      "private_markdown_sha256": "f50af6e376ae8aa031e5dcf805b6819968d1a62512472c0fa06ad5f4c42cf0b1"
+    },
+    {
+      "id": 21,
+      "identity": "/root/a021_lfo_sample_hold",
+      "topic": "sample hold random update",
+      "status": "completed",
+      "private_report_sha256": "5099581240a0c542306f352ba26f9b290254f5512caefdf3123c800a240ce782",
+      "private_markdown_sha256": "c15dccc61d5e89e1019e67d9883486c4f544276d3a0e5cd5561475feadd0a2dc"
+    },
+    {
+      "id": 22,
+      "identity": "/root/a022_amp_noteon",
+      "topic": "amp note-on stage selection",
+      "status": "completed",
+      "private_report_sha256": "3c1d0070889a3221a81127f6befd45e72317eb52859aef713d1e12a8928048ea",
+      "private_markdown_sha256": "4f4ab18c13ac6288f849d92a5c9014aebb2bb16c4c23541b6d2be23f10c6430e"
+    },
+    {
+      "id": 23,
+      "identity": "/root/a023_filter_drive",
+      "topic": "oscillator drive conversion",
+      "status": "completed",
+      "private_report_sha256": "21960e32c9b5fc007f7628258f0b1b6ab23434507564375e195913435d9ad246",
+      "private_markdown_sha256": "b4a4c33685680a31b035b4e4d6081505f6aa8091c551977a72b57d961450ea9a"
+    },
+    {
+      "id": 24,
+      "identity": "/root/a024_lfo_smoothed_random",
+      "topic": "smoothed random waveform",
+      "status": "completed",
+      "private_report_sha256": "040e771da9bfe42e687a4c553d1eb52788273675f798e62ceeb7ab43a1245643",
+      "private_markdown_sha256": "20bdc379cfd1b370277ade9605769b714b64e8599df9901584556e796c99f171"
+    },
+    {
+      "id": 25,
+      "identity": "/root/a025_amp_noteoff",
+      "topic": "amp note-off stage selection",
+      "status": "completed",
+      "private_report_sha256": "da9c21a84580d2a273d6950a8bdf3ed360875b9ef3563ccacc7f9e548a8b3615",
+      "private_markdown_sha256": "6752a11dc9dadc8571ec88537967c522693baefbd51adf463c19224d3a0f074f"
+    },
+    {
+      "id": 26,
+      "identity": "/root/a026_filter_saturation14",
+      "topic": "saturation mode14 transfer",
+      "status": "completed",
+      "private_report_sha256": "ddedea52cf0b631d468557e76585a15ed1916755abfc63939f596800c96da197",
+      "private_markdown_sha256": "4682cc2f265b2982060b9fc98c58c6365849867728b6089525ca6a341894540c"
+    },
+    {
+      "id": 27,
+      "identity": "/root/a027_lfo1_depth",
+      "topic": "LFO1 depth scaling",
+      "status": "completed",
+      "private_report_sha256": "ce7f105cd8fd0464e59634b820427b4e16d1a15fa9cef7492fdf45801cfed6a3",
+      "private_markdown_sha256": "0059d5395908da97b828ab039026cbe3d65993ee09f52ba45842c44598feff78"
+    },
+    {
+      "id": 28,
+      "identity": "/root/a028_amp_retrigger",
+      "topic": "amp retrigger level reset",
+      "status": "completed",
+      "private_report_sha256": "8311497be27803d8a73b3adfa62ca1d9d03982d490727c8ad808051cb7f03b85",
+      "private_markdown_sha256": "3b1baf35b87e78f9c4b4097955ffce0ba2eb799b039279eb871fce5216a8c692"
+    },
+    {
+      "id": 29,
+      "identity": "/root/a029_filter_sat1",
+      "topic": "saturation mode1 transfer",
+      "status": "completed",
+      "private_report_sha256": "f4364fcb785cc7ff634ac7c56b415c7c92505b45248c8234b0dc3b923dd2dfd8",
+      "private_markdown_sha256": "7b8903dca712870b31430527e4a83d8732c60dedeacd7b362d280436285a4739"
+    },
+    {
+      "id": 30,
+      "identity": "/root/a030_lfo2_depth",
+      "topic": "LFO2 depth scaling",
+      "status": "completed",
+      "private_report_sha256": "595b4820ef01a8d7212af14b39512caca3d0ded1da01bdd1ee254f36f3ba1c17",
+      "private_markdown_sha256": "397e66c2e5fc46f4c32cf63fd85aec5e377dcaf3af510f833526851b7f770309"
+    },
+    {
+      "id": 31,
+      "identity": "/root/a031_amp_legato",
+      "topic": "amp legato state handling",
+      "status": "completed",
+      "private_report_sha256": "3cc7f973119fba420a404d2a6d0bf628d5e1e9d679b13fd6ba576a1afe3c23f1",
+      "private_markdown_sha256": "74bd4912c0c2f42200342d82296cc85d9663ab2abd22be7d7108576ecfb25d44"
+    },
+    {
+      "id": 32,
+      "identity": "/root/a032_filter_sat2",
+      "topic": "saturation mode2 transfer",
+      "status": "completed",
+      "private_report_sha256": "edb9ca6dc0f2fa93af72d455bc59cdf7f1f7445132fdd7d94720400834b8e36d",
+      "private_markdown_sha256": "99d0d53c2167f7ccd0a40b1fc0482e868b608cf2a1290d0f04dd5356d87a13c3"
+    },
+    {
+      "id": 33,
+      "identity": "/root/a033_lfo_tempo",
+      "topic": "tempo synchronized rate conversion",
+      "status": "completed",
+      "private_report_sha256": "4ec50fe9151c4aa91e3828ff906a7df2df964e5d4ea9eb79d166b9d1134aaee0",
+      "private_markdown_sha256": "52bfab1046b55a1c842697a5b54af732fb8c730c25f5954100e0580b9b95167f"
+    },
+    {
+      "id": 34,
+      "identity": "/root/a034_amp_velocity",
+      "topic": "amp velocity multiplication",
+      "status": "completed",
+      "private_report_sha256": "225e170df1eac1b5eb42f1c010be4a2afd839559e8882d6a795a822dc311fa56",
+      "private_markdown_sha256": "69a0199594d4c30057214e94af2c52d69adeab256d59f002850467426759fc37"
+    },
+    {
+      "id": 35,
+      "identity": "/root/a035_filter_sat3",
+      "topic": "saturation mode3 transfer",
+      "status": "completed",
+      "private_report_sha256": "ac563c43eb1d67a4c325fcec134446da0bf4c8c6cc6f1d489ca549c26de73afb",
+      "private_markdown_sha256": "462c74fa00129db391c5dda8c313ea748e374e5b22aa45a19fec629561375e78"
+    },
+    {
+      "id": 36,
+      "identity": "/root/a036_lfo1_trigger",
+      "topic": "LFO1 note trigger phase",
+      "status": "completed",
+      "private_report_sha256": "456357e333a5ed365424686272b82dfe659bd15df872cf4c56c0f304c59e710a",
+      "private_markdown_sha256": "3245b83d0b34448fb351493afe5608f5a9cf8faa00769d948a29c66f7e2fb22a"
+    },
+    {
+      "id": 37,
+      "identity": "/root/a037_amp_interpolation",
+      "topic": "amp output interpolation",
+      "status": "completed",
+      "private_report_sha256": "34b3e103d962c7774c57931743bf62b9156a0604a46a0ec5054406b87e60d00c",
+      "private_markdown_sha256": "fded5c4a99740c9662c1a57a1820e075f20d582967e7a4a9ac3ddce63e0f3a09"
+    },
+    {
+      "id": 38,
+      "identity": "/root/a038_filter_sat4",
+      "topic": "saturation mode4 transfer",
+      "status": "completed",
+      "private_report_sha256": "2d47e03ce928d2aa2cb9b616040e5fa2609bcb33e44cc7e3b5ba04b02ea645fb",
+      "private_markdown_sha256": "9e2cf68c24977f87c8e4d0d54ea0e6a5b7894073837137c5f8ecddfe0ceeb7fd"
+    },
+    {
+      "id": 39,
+      "identity": "/root/a039_lfo2_trigger",
+      "topic": "LFO2 note trigger phase",
+      "status": "completed",
+      "private_report_sha256": "a85a2cfb684c0261a16321badd77ae91ae8383543a3a24618f8ab15f262679f8",
+      "private_markdown_sha256": "61692785e401ec7f2b832f28ea9d7a766aae04752a31c966c6ed1f64213a8f9a"
+    },
+    {
+      "id": 40,
+      "identity": "/root/a040_amp_retirement",
+      "topic": "amp voice retirement threshold",
+      "status": "completed",
+      "private_report_sha256": "6b4c023fde2b6508de88e7b3646d37d0726b1433b4fcb89f3d3ffea9c47bf732",
+      "private_markdown_sha256": "c050b8504afc68e73dcd3cc04fbc2fc2ece70f2d5443a65effc0b122b8abf434"
+    },
+    {
+      "id": 41,
+      "identity": "/root/a041_filter_sat5",
+      "topic": "saturation mode5 transfer",
+      "status": "completed",
+      "private_report_sha256": "ee07e4aa73c21e8990df0958446e79b66e150f93b47f1ecb284469e9e180dc4a",
+      "private_markdown_sha256": "c0b2f0365040fc6db2905157b662d01b14f1509f546db91874ab9e8f560f8ca7"
+    },
+    {
+      "id": 42,
+      "identity": "/root/a042_lfo3_fade",
+      "topic": "LFO3 fade in timing",
+      "status": "completed",
+      "private_report_sha256": "0a646b56102eca2eb62ea17823945ccce5ab2217b0c5e6f7f75f168ed5d4d913",
+      "private_markdown_sha256": "93406e9914ff57ff2aeb6d97e742f4204a62b84199aa3fbb7383a7b77cf3bdac"
+    },
+    {
+      "id": 43,
+      "identity": "/root/a043_amp_event_phase",
+      "topic": "amp batch event phase",
+      "status": "completed",
+      "private_report_sha256": "bd208e9366e02352af2b6236a135b64fd29bd9605a4e09d027bf370a5c797ab8",
+      "private_markdown_sha256": "9acac9a7caa1b0aa537796a82f252f361a46b8f888018882913b2be62f9eb955"
+    },
+    {
+      "id": 44,
+      "identity": "/root/a044_filter_sat6",
+      "topic": "saturation mode6 transfer",
+      "status": "completed",
+      "private_report_sha256": "d6e55caf6be58ead40e6294b26713b41d5c04db22614ff42866fdd156d69cfb6",
+      "private_markdown_sha256": "669e8e07b6a7d90913c82e66276b408d320d9fe395098e56ac2082e7427eb2f9"
+    },
+    {
+      "id": 45,
+      "identity": "/root/a045_lfo1_poly_clock",
+      "topic": "LFO1 mono poly clock",
+      "status": "completed",
+      "private_report_sha256": "a18fbf813a6be2187fe8ce66aa8ab5b1221cf73efe32106a03b7b25d72a63bb9",
+      "private_markdown_sha256": "52602bbce34cd6de21a6a872b065cbe2c785b0b0a9d049ea93d0892e77e26555"
+    },
+    {
+      "id": 46,
+      "identity": "/root/a046_amp_rate",
+      "topic": "amp sample rate scaling",
+      "status": "completed",
+      "private_report_sha256": "5f6fc3b3b4184851c858fa39ffe753078a6846d4e6b0ccbf8865dddcf3952a51",
+      "private_markdown_sha256": "82d83752420e4ba800d6f6b2eb87b3aa619e46a6e27f6046c3c3bf991fd648fa"
+    },
+    {
+      "id": 47,
+      "identity": "/root/a047_filter_sat7",
+      "topic": "saturation mode7 transfer",
+      "status": "completed",
+      "private_report_sha256": "397283fdd1d829cbfdff10143c219de7f8617f83cbb53f88c5079234d9bf6e59",
+      "private_markdown_sha256": "853c528ac7dc9fa50d16c670bd65ce5bcfae962e9063c30a3f88afaf287d959e"
+    },
+    {
+      "id": 48,
+      "identity": "/root/a048_lfo2_poly_clock",
+      "topic": "LFO2 mono poly clock",
+      "status": "completed",
+      "private_report_sha256": "8b37162eab2baf323c87102c0c60280d6cf8b96899b95259658d97e2f8b6d903",
+      "private_markdown_sha256": "496ed0d5b43554993911831d32bed45beb14ef27e8505365adacf94f4774ffca"
+    },
+    {
+      "id": 49,
+      "identity": "/root/a049_amp_sustain",
+      "topic": "amp sustain nonlinear target",
+      "status": "completed",
+      "private_report_sha256": "0ca93819b45e3dc70f1fc2b491296d9afdce7f78e81e0e26e6650fd265ac083e",
+      "private_markdown_sha256": "0473eff91126c73f1b19e19fe30f135d78b2ba3dfe02cc874da21452f18e4ef5"
+    },
+    {
+      "id": 50,
+      "identity": "/root/a050_filter_sat8",
+      "topic": "saturation mode8 transfer",
+      "status": "completed",
+      "private_report_sha256": "16263800ee15cc2e6b666cc34ebc137428eb6b1f61d5ea15ce745ddd49719d1b",
+      "private_markdown_sha256": "12c0747e3039dbf838dcd06f22cce41e4c6a6d1b42da8de875a77d50f2efd5c7"
+    },
+    {
+      "id": 51,
+      "identity": "/root/a051_lfo3_poly",
+      "topic": "LFO3 mono poly clock",
+      "status": "completed",
+      "private_report_sha256": "98284675eeab6cfa88aae6aacb2dd04073f61705f9980c2823d76aec12419f65",
+      "private_markdown_sha256": "b0e1e53c0643b8a0a3e7f89c6ca63d268d8f13887d2e2e3e6f668ad5d01013e3"
+    },
+    {
+      "id": 52,
+      "identity": "/root/a052_filter_env_decay",
+      "topic": "filter decay setter conversion",
+      "status": "completed",
+      "private_report_sha256": "4eeb4bef60d706bdd4e9eba5d97ff3e8068593ed5c1953689bb9ae8ce79dc53b",
+      "private_markdown_sha256": "68c93d92142d6b0ad44e63e8bcd6f65925c516bada382ac8d74f406f5d9c3353"
+    },
+    {
+      "id": 53,
+      "identity": "/root/a053_filter_sat9",
+      "topic": "saturation mode9 transfer",
+      "status": "completed",
+      "private_report_sha256": "bc35af875013fd7cdc4597d51f3b268aa546992221fcce30bf6e11d41ee78b33",
+      "private_markdown_sha256": "081816f4c6b26b8e69d9e1fc5b8b16ced48c84572be31ea909582b56a796b934"
+    },
+    {
+      "id": 54,
+      "identity": "/root/a054_lfo_transport",
+      "topic": "transport start synchronization",
+      "status": "completed",
+      "private_report_sha256": "f8d84bbba7495f41add7dfb53ec0b64f15660b54908eeb4cd3f2c710e669f94e",
+      "private_markdown_sha256": "6418ef195851d612e1185242755188d6f6484f5ca5a8b7db02dd0b75b142a3ba"
+    },
+    {
+      "id": 55,
+      "identity": "/root/a055_filter_sustain",
+      "topic": "filter sustain nonlinear target",
+      "status": "completed",
+      "private_report_sha256": "9686ada162a0ea1f0a5ee2ce148b44e789c73a4a8d84ef9e07219a9ac80afcc6",
+      "private_markdown_sha256": "a2c96dad846fd186fa6c60f91785e77c1fd448fb4c120beeb80ac0f598c8dc0b"
+    },
+    {
+      "id": 56,
+      "identity": "/root/a056_filter_sat10",
+      "topic": "saturation mode10 transfer",
+      "status": "completed",
+      "private_report_sha256": "7c4130b22e94fa3a3fd824403c22927de295e3a5d86dc57729a57b89609c1f54",
+      "private_markdown_sha256": "037340e718b8aba068915f4b33c025fbc03988ee8507b365f91b83e6d48f5b99"
+    },
+    {
+      "id": 57,
+      "identity": "/root/a057_lfo_rate_sr",
+      "topic": "clock rate sample rate adaptation",
+      "status": "completed",
+      "private_report_sha256": "1edd532340c4844b8d5076226fa6330a7969b4eb1f657b6e158c4e1bb4a14e9e",
+      "private_markdown_sha256": "e1de86064dd265653f1b788ed43218df9f6ea1ac6133a64b60a0dfe274c6a9bd"
+    },
+    {
+      "id": 58,
+      "identity": "/root/a058_filter_env_release",
+      "topic": "filter release setter conversion",
+      "status": "completed",
+      "private_report_sha256": "9692fae661c197850aa2580556e60f04a192f10826dd94e21afa8b2c07ba056b",
+      "private_markdown_sha256": "aa9818db301608a55942537c90b8c8c6cc5721467eeb16ff40e9e41808ec093a"
+    },
+    {
+      "id": 59,
+      "identity": "/root/a059_filter_sat11",
+      "topic": "saturation mode11 transfer",
+      "status": "completed",
+      "private_report_sha256": "3b20510386f9570bc93d5c6fc79b534646cc93e89a7d94d4e9ef0fecd76c0526",
+      "private_markdown_sha256": "61f38e509f31b8e1808a86e6493957884c00a8e1f21ffdcaf0c9fef58850bd6f"
+    },
+    {
+      "id": 60,
+      "identity": "/root/a060_lfo_smoothing",
+      "topic": "controller smoothing",
+      "status": "completed",
+      "private_report_sha256": "9dbcd1e782ee39a3e268eb2a627336b661a63bd9fc602e740c756edc0583e7ff",
+      "private_markdown_sha256": "f493c06f225938d4f589d25080000e4a1e40f7592a4520947ac46f57c3230741"
+    },
+    {
+      "id": 61,
+      "identity": "/root/a061_filter_slope_negative",
+      "topic": "filter sustain slope negative",
+      "status": "completed",
+      "private_report_sha256": "b081fd1eb4e32877bcd7c115a57afaf671f14a381c39f70e891e25a44f8e439b",
+      "private_markdown_sha256": "4b283d7cf395b3a7d607d656f6b92a06267f52d4d9062ceb142325a0715e8940"
+    },
+    {
+      "id": 62,
+      "identity": "/root/a062_filter_sat12",
+      "topic": "saturation mode12 transfer",
+      "status": "completed",
+      "private_report_sha256": "dfd0f652822edc8a6464bfe873aad95dcb28802bd22f91b52ae8e47acb07db7d",
+      "private_markdown_sha256": "50973ad92385d478860730d2b3abc8eb7642185f6fce3e12a51841a6508e1b7b"
+    },
+    {
+      "id": 63,
+      "identity": "/root/a063_lfo1_pitch",
+      "topic": "LFO1 pitch destination",
+      "status": "completed",
+      "private_report_sha256": "8a4e6f3620b218ea3e65020d98c9d554fc4df103b475b44f0f2f2e0a8a17a831",
+      "private_markdown_sha256": "6f85af55c5dae313ae12a04d36702519352361000e64c063ccb0c08503d1964b"
+    },
+    {
+      "id": 64,
+      "identity": "/root/a064_filter_slope_positive",
+      "topic": "filter sustain slope positive",
+      "status": "completed",
+      "private_report_sha256": "2e9974a165a480a5acb0d9af4d00e5f17379c2b0904a0182c30810d823c7603b",
+      "private_markdown_sha256": "b2ade4a406162666dc7b3306b0056019dc5fc26eccc04cde05199562578f56e5"
+    },
+    {
+      "id": 65,
+      "identity": "/root/a065_filter_sat13",
+      "topic": "saturation mode13 transfer",
+      "status": "completed",
+      "private_report_sha256": "c51fc7da717e6f99b1522dae0554dfc8173c2691b90b51cd6a1b41e42989ad2c",
+      "private_markdown_sha256": "f3263d89de4d90c53efd937ff18814bc5fc59b14a9acfa6ffd4b3a9b8dbedb90"
+    },
+    {
+      "id": 66,
+      "identity": "/root/a066_lfo1_cutoff",
+      "topic": "LFO1 cutoff destination",
+      "status": "completed",
+      "private_report_sha256": "b5dbf42e6facc0446a04b6bb729c6737bf443e5a1d28dbd748cd54307de5cb47",
+      "private_markdown_sha256": "55a21c56ade3e022006e19b4009e0fd16ec75d4460940c457cc462173709cb7a"
+    },
+    {
+      "id": 67,
+      "identity": "/root/a067_filter_noteon",
+      "topic": "filter note-on stage selection",
+      "status": "completed",
+      "private_report_sha256": "d3796cf1aa2d1310f5d6d722cf419f75b3ce6183e07778098e5bd0ae9c418089",
+      "private_markdown_sha256": "fe0b979c948b0c34868fe4c705cb987ef0575735678f2a7727431a12f6ac6a2b"
+    },
+    {
+      "id": 68,
+      "identity": "/root/a068_filter_link",
+      "topic": "filter1 filter2 link offsets",
+      "status": "completed",
+      "private_report_sha256": "0cfc9776c481c9f289e8530f3ee2fa07c0a654876867f95bac210acbc3fce21c",
+      "private_markdown_sha256": "1f55c781a8315908b137aceb80e3015807b72b6e7c4fac3c1910225b8f4e8e14"
+    },
+    {
+      "id": 69,
+      "identity": "/root/a069_lfo2_pitch",
+      "topic": "LFO2 pitch destination",
+      "status": "completed",
+      "private_report_sha256": "a5831c9b20ae69a6b13885edb1c8442b7d9d368e85e18accd944925bc872c914",
+      "private_markdown_sha256": "430991fde1c153f6515291d231ee41000528ad1b8c17f541a715908c01a7a004"
+    },
+    {
+      "id": 70,
+      "identity": "/root/a070_filter_noteoff",
+      "topic": "filter note-off stage selection",
+      "status": "completed",
+      "private_report_sha256": "97170d18f6e392bfbca67dcf44a33a8d864852cc77eb29014ffddd517e227acc",
+      "private_markdown_sha256": "9474950a3bf3b65c6d4ed1096c582848c3963e96eae78fa910b28609abbde535"
+    },
+    {
+      "id": 71,
+      "identity": "/root/a071_filter_keyfollow",
+      "topic": "keyfollow signed conversion",
+      "status": "completed",
+      "private_report_sha256": "60c7274f68dba45548f88588a83afae5ffc49e07e1b18362614add93ca10ff76",
+      "private_markdown_sha256": "e47119f8d8f4d4e44d0b99f3e757f268e1a0250afe1d265e1f1a49885f308024"
+    },
+    {
+      "id": 72,
+      "identity": "/root/a072_lfo2_cutoff",
+      "topic": "LFO2 cutoff destination",
+      "status": "completed",
+      "private_report_sha256": "d7fc1a03b9a2397fef29f3fa0869a64627b3f70135371b50cca8f50dfcb2597b",
+      "private_markdown_sha256": "f57e45cbdc7dbdd3a58fb91874af165ca86da1d1581fe8ac4f6636b8c497a7c4"
+    },
+    {
+      "id": 73,
+      "identity": "/root/a073_filter_retrigger",
+      "topic": "filter retrigger level reset",
+      "status": "completed",
+      "private_report_sha256": "c55b2134fdb0f875d627a033eb6dea392762a628b2aa602468a8fa429fcd0163",
+      "private_markdown_sha256": "4fb76356468b71e4e7d3d16f31534dc4505142f18c77a17105423f50b1c1a066"
+    },
+    {
+      "id": 74,
+      "identity": "/root/a074_velocity_cutoff",
+      "topic": "velocity cutoff destination",
+      "status": "completed",
+      "private_report_sha256": "de98c91bcd287bd9de3628aea07213949bd4e1f31ed0fdee425343b72eb40c76",
+      "private_markdown_sha256": "3e24bbab1728df03af3b1e864ebd33166e664ace29c5ff255baba09660742694"
+    },
+    {
+      "id": 75,
+      "identity": "/root/a075_lfo3_pitch",
+      "topic": "LFO3 pitch destination",
+      "status": "completed",
+      "private_report_sha256": "82491cc902a519bc936e5fb1b5e321cfee082f6b0f9fbd2d6577958d3c85b9cd",
+      "private_markdown_sha256": "3aedd5da944c51c9532824eacd21c6f9ca68831d5fd76395eed855ddafce2be0"
+    },
+    {
+      "id": 76,
+      "identity": "/root/a076_filter_legato",
+      "topic": "filter legato state handling",
+      "status": "completed",
+      "private_report_sha256": "c1eec640adc47260c3434eaaea2d27af529625eb9cb2bc28c072c7fcb328595a",
+      "private_markdown_sha256": "3dd920f593d5ec51fcf52b1da83ddfdc23d9057df3704c0e3bb0c041dd69df26"
+    },
+    {
+      "id": 77,
+      "identity": "/root/a077_filter_balance_serial4",
+      "topic": "routing balance serial4",
+      "status": "completed",
+      "private_report_sha256": "44dcddc9c12b456eaa6fc885c1e69d8e00cdb761ae6f4d75f596a805ca71b885",
+      "private_markdown_sha256": "92a71ef264ef2bcc72cf84d6b6353f97d5db91d1d1f8777ff77816e2682e3b5d"
+    },
+    {
+      "id": 78,
+      "identity": "/root/a078_lfo_pan",
+      "topic": "LFO pan destination",
+      "status": "completed",
+      "private_report_sha256": "6a986cce93f124e2a04dea36f1d82b5ecdb5eb80743137e631b91f9c784cfc2e",
+      "private_markdown_sha256": "9f544ea6c0558512a31dee03a760d39a70d42a36f0206295c91f8f03b781af14"
+    },
+    {
+      "id": 79,
+      "identity": "/root/a079_filter_env_velocity",
+      "topic": "filter envelope velocity scale",
+      "status": "completed",
+      "private_report_sha256": "1a2b0800b6145751c45db38b40371308f0b6737bdb8917e9825b18aa40a4ce9e",
+      "private_markdown_sha256": "fe1bbc5e4c6518c53978812483e5778e959cbd8f9efc7e1f56d7ef67b321efe2"
+    },
+    {
+      "id": 80,
+      "identity": "/root/a080_filter_balance_serial6",
+      "topic": "routing balance serial6",
+      "status": "completed",
+      "private_report_sha256": "00696290bcc47c91a49e7013215c67d0fed1ff62ca864f21786aa0841953e58e",
+      "private_markdown_sha256": "f7588e4fdbca3972e9780205ef064b6a8475086cd706d72211176b38ac23b1c7"
+    },
+    {
+      "id": 81,
+      "identity": "/root/a081_lfo_pulsewidth",
+      "topic": "LFO pulsewidth destination",
+      "status": "completed",
+      "private_report_sha256": "02ac7c5c707703119f0e8a05d6d295abfedacb92a7bc68056d61d5393d7a308f",
+      "private_markdown_sha256": "75e84d599e2fed9dd8959e07d7f83104285e50d29f83cad00d3b37682d507b86"
+    },
+    {
+      "id": 82,
+      "identity": "/root/a082_env_interpolation",
+      "topic": "filter output interpolation",
+      "status": "completed",
+      "private_report_sha256": "66a04225d84dd8de2ff39adfa3bbaf27ef1f19d6fa0db38d4103de046d3f0b9d",
+      "private_markdown_sha256": "fdbfb8c5d9c3a2231f9823c7580e0a820bbf081bba5b1b055ef607bd4532bf8a"
+    },
+    {
+      "id": 83,
+      "identity": "/root/a083_filter_parallel",
+      "topic": "routing parallel blend",
+      "status": "completed",
+      "private_report_sha256": "9218cf3b3ba9f98494d0af04b17b495a7ab00c0ab2cff936aa7fee4639f2187b",
+      "private_markdown_sha256": "c174210f9977e42e512ae23fd08c75b800d9a60151461ff7de86a5bbc7453e9e"
+    },
+    {
+      "id": 84,
+      "identity": "/root/a084_lfo_waveindex",
+      "topic": "LFO wavetable index destination",
+      "status": "completed",
+      "private_report_sha256": "6f72722f08711d85b8280b6a2e03270cb2e5d6407cc5ac6fe0a9a16974feb908",
+      "private_markdown_sha256": "aab365ed0d47c41163e4b9464e6f3b44586765466e4e2924d890b61aeea939ae"
+    },
+    {
+      "id": 85,
+      "identity": "/root/a085_env_depth",
+      "topic": "filter envelope modulation depth",
+      "status": "completed",
+      "private_report_sha256": "6e8c3f66f09a7c69ef3e44da93fdc0a0781208bf10f81d7dd257d765d4666dd7",
+      "private_markdown_sha256": "e3126f789b747a914068fcf66a5b78656039c2f79495b7862061fe81859830a1"
+    },
+    {
+      "id": 86,
+      "identity": "/root/a086_filter_split",
+      "topic": "routing split pan",
+      "status": "completed",
+      "private_report_sha256": "f1aa1a4271ca853544eb56d23da65b117c60a185ac728eaf0d61888323862863",
+      "private_markdown_sha256": "61e45addd4d4ece6c312a0bf0d1f5e8e9d6c3375bde4ccd15e55010b903bb57f"
+    },
+    {
+      "id": 87,
+      "identity": "/root/a087_lfo_envmode",
+      "topic": "LFO envelope mode",
+      "status": "completed",
+      "private_report_sha256": "24c9b81dc2d611363106cb9e5c787818887454b65e045bba9c858b4f8f6e7dc7",
+      "private_markdown_sha256": "044e776bd4e81f07333dde59287b94765ac1fdf344f833c21933c6a033fbb7ba"
+    },
+    {
+      "id": 88,
+      "identity": "/root/a088_env_eventphase",
+      "topic": "filter batch event phase",
+      "status": "completed",
+      "private_report_sha256": "64916be0d8405bf8c78e1d0cce86cdead417de3f7c25670e12d141f21b290723",
+      "private_markdown_sha256": "52ef645a51455f0fbd8b9b525e22776324ad4ad43a78646fb0fa6fc4dd3c595c"
+    },
+    {
+      "id": 89,
+      "identity": "/root/a089_filter_depthscale",
+      "topic": "filter envelope depth scale",
+      "status": "completed",
+      "private_report_sha256": "a99b765a6da0ebf38a722eddc641297b632b125fd0fba7e59f748d24a70888a6",
+      "private_markdown_sha256": "b1971638db3917c94e908fa5879fa91535e5d36eefc083010416e4931c9a2c56"
+    },
+    {
+      "id": 90,
+      "identity": "/root/a090_lfo_contour",
+      "topic": "LFO shape modulation",
+      "status": "completed",
+      "private_report_sha256": "0066fc0deb715e5cf1e13e0dd5ff5b2d42055c48c99c090a52ab841a327bc7b1",
+      "private_markdown_sha256": "b7411fae3c5184ec3911d16e606ade287393e4cacad2e63959de7071fdbc3405"
+    },
+    {
+      "id": 91,
+      "identity": "/root/a091_env_samplerate",
+      "topic": "filter sample rate scaling",
+      "status": "completed",
+      "private_report_sha256": "9b713e8977e806824f736fcbfa75d755bc2441c084514c5b64035634e2098cd6",
+      "private_markdown_sha256": "a05b3e26f4f02f6014c7b8467988784d9ff0d816614e8bd821c75a1c8bd8acfb"
+    },
+    {
+      "id": 92,
+      "identity": "/root/a092_filter_cutoffinterp",
+      "topic": "cutoff control interpolation",
+      "status": "completed",
+      "private_report_sha256": "8a92013660f89142937eb8a9857928e4903f794cd7ba2fa693c5f9574a504c17",
+      "private_markdown_sha256": "14eb551f614af90c004b337f5e54a1201fdb130cdaf856343fe507568455d843"
+    },
+    {
+      "id": 93,
+      "identity": "/root/a093_lfo_ratemod",
+      "topic": "LFO rate modulation",
+      "status": "completed",
+      "private_report_sha256": "78bb629a02dadf5c8afce15ad5adf10f9953f749c9e9e2247e9ac96ef7ff72d6",
+      "private_markdown_sha256": "3bfae4f9b7222cfadf236bcdfa04210de91b594258d00ffe27a6be75dee53d51"
+    },
+    {
+      "id": 94,
+      "identity": "/root/a094_env_polarity",
+      "topic": "envelope polarity targets",
+      "status": "completed",
+      "private_report_sha256": "bf960deffd378bd66a4dc0ca064fd1dcddf150d8a9354c018811ab2f02d732fa",
+      "private_markdown_sha256": "1bb3667b5edc26b28bede6024b258c7afced23daa86c51214bf7c82ebe123cdc"
+    },
+    {
+      "id": 95,
+      "identity": "/root/a095_filter_resinterp",
+      "topic": "resonance control interpolation",
+      "status": "completed",
+      "private_report_sha256": "bef128e2965670cfa2b5cbc19ecc5049f50052e052d5d07264e50c9e146eae78",
+      "private_markdown_sha256": "c28c2b882d23d91dbc59669fb79880e1e68b00c23d00767e2bf834060c7d6b44"
+    },
+    {
+      "id": 96,
+      "identity": "/root/a096_lfo_matrixscale",
+      "topic": "modmatrix LFO source scale",
+      "status": "completed",
+      "private_report_sha256": "93d6c4af9ee9650281ee3bb441049df42c413693440aa828e0d2383ee19951af",
+      "private_markdown_sha256": "f41df2e64d8d27031f1e5865bce4554016cc6d43f63ab9112945e57471517c11"
+    },
+    {
+      "id": 97,
+      "identity": "/root/a097_modenv_destscale",
+      "topic": "mod envelope destination scaling",
+      "status": "completed",
+      "private_report_sha256": "e9cfc1d513353dca86700031b0c1892d9a3f964abd9fb54dc40980c8ea254aa9",
+      "private_markdown_sha256": "149249c8ed4260ffdf5858ab218ac6c03655c1a7033f34bb8142e75b380c8055"
+    },
+    {
+      "id": 98,
+      "identity": "/root/a098_filter_offset",
+      "topic": "filter2 cutoff offset",
+      "status": "completed",
+      "private_report_sha256": "ce6c872e54d1cc686b0175c4ff82b3ff33e1c5bda82cb42b19dd00f5f8246c0c",
+      "private_markdown_sha256": "590c125f79b7743a7414cfb3f06eebf8b99ac5032b5e9466d6fa261f4eaf27d5"
+    },
+    {
+      "id": 99,
+      "identity": "/root/a099_filter_samplerate",
+      "topic": "sample rate coefficient scaling",
+      "status": "completed",
+      "private_report_sha256": "aff662e3c6009cf3281813022b94183df404531a5174c1ebbf27d4a753d3f852",
+      "private_markdown_sha256": "efc1b00f9d6cea733aef90c8048fcfde140e3ea588976ce14b0b9232364ea8b0"
+    },
+    {
+      "id": 100,
+      "identity": "/root/a100_filter_headroom",
+      "topic": "ingress egress headroom",
+      "status": "completed",
+      "private_report_sha256": "8145fdcf2b6be3f4a8b4fc91c16bea8995d9dabf9fa420e548cb3a81645be67c",
+      "private_markdown_sha256": "c5b6b7acd8035330fae5298c57ffc4eb2e5b57f36061d05ab33eaf3f69a90db5"
+    }
+  ]
+}
