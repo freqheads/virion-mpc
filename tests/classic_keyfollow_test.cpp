@@ -145,6 +145,40 @@ int main(int argc,char** argv){
             p.ti2FineRaw=uint8_t(fine);p.detuneCents=100.0*fine/127.0;
             check(render(p,81,256,false,1,original.get(),1)==render(p,81,256,false,1,original.get(),0),"source1 stays unchanged by high-fine profile");
         }
+        // Retained unison detune is inactive for the only lane at signed index0.
+        // Exercise the audible prepared-pitch consumer with original resources.
+        for(bool hyper:{false,true}){
+            auto p=patch(1);p.oscillator2=hyper?Waveform::saw:Waveform::wavetable;
+            p.ti2HyperSaw[1]=hyper;p.ti2WavePhase=!hyper;p.wavetableIds[1]=1;
+            p.hyperDensity[1]=96;p.hyperSpread[1]=64;
+            p.ti2FineRaw=127;p.detuneCents=100;
+            const auto zero=render(p,81,256,false,1,original.get(),1);
+            for(unsigned retained:{0u,48u,127u}){
+                p.ti2UnisonDetuneRaw=uint8_t(retained);
+                p.unisonDetuneCents=100.0*retained/127.0;
+                check(zero==render(p,81,256,false,1,original.get(),1),"singleton retained detune is an exact enabled-profile PCM null");
+                check(zero!=render(p,81,256,false,1,original.get(),0),"singleton retained detune still uses high-fine prepared pitch");
+                check(render(p,81,256,false,1,original.get())==render(p,81,256,false,1,original.get(),0),"retained detune leaves high-fine default off");
+                p.unison=UnisonCount::two;
+                check(render(p,81,256,false,1,original.get(),1)==render(p,81,256,false,1,original.get(),0),"multiple lanes reject high-fine at Engine boundary");
+                p.unison=UnisonCount::one;p.oscillatorMix=0;
+                check(render(p,81,256,false,1,original.get(),1)==render(p,81,256,false,1,original.get(),0),"retained detune does not change source1");
+                p.oscillatorMix=1;
+            }
+        }
+        {
+            ti2::RawPitchInputs input;input.note=81;input.unisonDetune=48;
+            ti2::HighFineGuards guards;guards.fineRaw=127;guards.nativeDetune=100;
+            ti2::RawPitchFrame output;
+            check(ti2::rawUnisonIndex(1,0)==0,"singleton recovered signed unison index is zero");
+            check(ti2::prepareHighFine(original->oscillators,input,guards,output),"singleton retained detune accepts recovered high-fine producer");
+            for(int index:{-1,1}){
+                input.unisonIndex=index;
+                check(!ti2::prepareHighFine(original->oscillators,input,guards,output),"nonzero signed unison index remains rejected");
+            }
+            input.unisonIndex=0;guards.lanes=2;
+            check(!ti2::prepareHighFine(original->oscillators,input,guards,output),"multiple lanes remain rejected even at zero index");
+        }
         auto lifecycle=std::make_unique<Engine>();
         { auto stale=patch(1);stale.ti2HyperSaw[1]=true;stale.oscillator2=Waveform::sine;
           stale.ti2FineRaw=127;stale.detuneCents=100;

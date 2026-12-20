@@ -16,10 +16,12 @@ inline bool prepareHighFine(const virion::ti2::OscillatorTables& tables,
                             virion::ti2::RawPitchFrame& output) {
     using namespace virion::ti2;
     if (guards.rate != 48000 || guards.lanes != 1 || guards.fineRaw > 127 ||
-        guards.fmRaw || guards.syncRaw || input.unisonIndex || input.unisonDetune ||
+        guards.fmRaw || guards.syncRaw || input.unisonIndex ||
         !std::isfinite(guards.nativeDetune) ||
         std::abs(guards.nativeDetune - 100.0 * double(guards.fineRaw) / 127.0) > 1e-10)
         return false;
+    // Retained unisonDetune is inactive at the required singleton/index0:
+    // prepareRawPitch multiplies its detune word by the signed unison index.
     // Recovered fixtures have no dynamic pitch routes; caller must retain this domain.
     if (input.commonOffset != 0 || input.sourceOffset[0] != 0 || input.sourceOffset[1] != 0)
         return false;
