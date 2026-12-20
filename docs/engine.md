@@ -259,3 +259,10 @@ Earlier files may omit them and retain sine/linear-velocity defaults. Virus
 imports map amp-velocity raw 64 to zero sensitivity. Neutral sine volume anchors
 are checked against the recorded TI2 response; complete patch sound remains
 unverified. See [current comparison evidence](comparison-status.md).
+
+The recovered envelope resource also drives filter-specific raw controls 54–58;
+its attack and sustain laws differ from amplitude controls. Version 3 filter
+resources optionally enable the recovered nonlinear parallel-balance controls
+for unsaturated classic parallel imports. See the
+[DSP checkpoint](research/ti2-dsp-campaign-integration.md) for audible integration,
+validation evidence, setup and current limits.

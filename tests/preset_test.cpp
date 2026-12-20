@@ -54,6 +54,20 @@ int main() {
         for (const char c : bytes) { if (c == '\n') windows += '\r'; windows += c; }
         std::istringstream win(windows); check(virion::loadPreset(win, loaded), "CRLF format supported");
     }
+    // Both published branches used the same format version with different
+    // raw57 names. Migration preserves the sound and rejects conflicting data.
+    virion::Patch slope;slope.ti2FilterEnvelope=true;slope.filterEnvelopeSlope=48;
+    const auto canonical=saved(slope);auto legacy=canonical;
+    const auto slopeAt=legacy.find("filterEnvelopeSlope 48");
+    legacy.replace(slopeAt,std::string("filterEnvelopeSlope 48").size(),"ti2FilterEnvelope3 48");
+    virion::Patch migrated;std::istringstream oldSlope(legacy);
+    check(virion::loadPreset(oldSlope,migrated)&&migrated.filterEnvelopeSlope==48&&migrated.ti2FilterEnvelopeControls[3]==48,
+        "oscillator branch raw slope migrates to canonical MPC control");
+    check(saved(migrated)==canonical,"migration saves only the canonical slope name");
+    std::istringstream compatible(canonical+"ti2FilterEnvelope3 48\n");
+    check(virion::loadPreset(compatible,migrated),"matching legacy and canonical slopes agree");
+    rejected(canonical+"ti2FilterEnvelope3 49\n");
+    rejected(canonical+"ti2FilterEnvelope3 127.5\n");
     auto text = saved(virion::Patch{});
     rejected(""); rejected("VirionPatch 2\n"); rejected(text + "gain 1\n");
     rejected(text.substr(0, text.rfind("mod7.amount"))); rejected(text + "unknown 3\n");

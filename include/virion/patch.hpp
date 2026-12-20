@@ -35,6 +35,25 @@ struct Patch {
     std::array<double, 3> classicShapes{};
     std::array<double, 3> wavetablePositions{};
     std::array<bool, 3> wavetableInterpolation{{true, true, true}};
+    bool ti2OutputHighpass=false,ti2WaveBootstrap=false,ti2ClassicPulseWidth=false;
+    bool ti2LevelCalibration=false,ti2OscillatorMix=false,ti2ClassicSourceGain=false;
+    // Opt-in captured 48-kHz coupled spectral-source profile; raw UI renderer
+    // eligibility has not yet been recovered for automatic SysEx selection.
+    bool ti2ClassicCoupled=false;
+    bool ti2PitchControls=false;
+    // Experimental relative bus adapter; original full bus scheduling remains separate.
+    bool ti2UnisonMix=false;
+    std::uint8_t ti2PanRaw=64,ti2UnisonSpreadRaw=127;
+    std::uint8_t ti2TransposeRaw=64,ti2FineRaw=32,ti2UnisonDetuneRaw=0;
+    std::array<std::uint8_t,2> ti2CoarseRaw{{64,64}},ti2KeyfollowRaw{{96,96}};
+    bool ti2WavePhase=false;
+    std::array<std::uint8_t,3> ti2GrainMode{},ti2GrainSpread{},ti2GrainShift{},ti2GrainDetune{};
+    std::array<bool,3> ti2WavePWM{};
+    std::array<std::uint8_t,3> ti2WavePWMWidth{},ti2WavePWMDetune{};
+    std::uint8_t ti2WaveFmAmount=0,ti2WaveFmMode=0,ti2OscInitPhase=0;
+    std::array<bool,3> ti2HyperSaw{};
+    std::array<std::uint8_t,3> hyperDensity{},hyperSpread{},hyperSync{};
+    std::array<std::uint8_t, 3> wavetableSharpness{}; // Original continuous TI index control.
     double oscillator3Level = 0.0, oscillator3Semitones = 0.0, oscillator3DetuneCents = 0.0;
     double ringModLevel = 0.0, oscillator12Level = 1.0;
     double oscillatorSectionGain = 1.0;
@@ -45,12 +64,14 @@ struct Patch {
     double unisonDetuneCents = 12.0, unisonStereoSpread = 0.7, unisonPhaseSpread = 0.75;
     double cutoffHz = 5000.0, resonanceQ = 0.707, gain = 0.18;
     double amplitudeVelocityAmount = 1.0;
+    bool ti2AmplitudeVelocity=false;
+    std::uint8_t ti2AmplitudeVelocityDepth=64;
     FilterMode filter1Mode = FilterMode::lowpass12;
     FilterMode filter2Mode = FilterMode::bypass;
     double cutoff2Hz = 1200.0, resonance2Q = 0.707;
     FilterRouting filterRouting = FilterRouting::serial;
     double filterBalance = 0.5;
-    bool ti2ClassicFilters=true,ti2Serial6=false;
+    bool ti2ClassicFilters=true,ti2Serial6=false,ti2ParallelMix=false;
     std::uint8_t analogDriveRaw=64;
     // Cutoff modulation units are octaves; key tracking 1 follows semitones 1:1.
     double filterEnvelopeOctaves = 0.0, keyTracking = 0.0, velocityToCutoff = 0.0;
@@ -112,13 +133,27 @@ inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned 
 inline Patch sanitized(Patch patch, double sampleRate) {
     for (auto& identity : patch.classicWaveIds) identity = std::min<std::uint8_t>(identity, 63);
     for (auto& shape : patch.classicShapes) shape = bounded(shape, 0, 1, 0);
+    patch.ti2WaveFmAmount=std::min(patch.ti2WaveFmAmount,std::uint8_t{127});
+    patch.ti2WaveFmMode=std::min(patch.ti2WaveFmMode,std::uint8_t{1});
+    patch.ti2PanRaw=std::min(patch.ti2PanRaw,std::uint8_t{127});patch.ti2UnisonSpreadRaw=std::min(patch.ti2UnisonSpreadRaw,std::uint8_t{127});
+    patch.ti2TransposeRaw=std::min(patch.ti2TransposeRaw,std::uint8_t{127});patch.ti2FineRaw=std::min(patch.ti2FineRaw,std::uint8_t{127});patch.ti2UnisonDetuneRaw=std::min(patch.ti2UnisonDetuneRaw,std::uint8_t{127});
+    for(unsigned i=0;i<2;++i){patch.ti2CoarseRaw[i]=std::min(patch.ti2CoarseRaw[i],std::uint8_t{127});patch.ti2KeyfollowRaw[i]=std::min(patch.ti2KeyfollowRaw[i],std::uint8_t{127});}
+    patch.ti2OscInitPhase=std::min(patch.ti2OscInitPhase,std::uint8_t{127});
+    for(auto& mode:patch.ti2GrainMode)mode=mode>=4?std::min(mode,std::uint8_t{7}):0;
+    for(auto* values:{&patch.ti2GrainSpread,&patch.ti2GrainShift,&patch.ti2GrainDetune})for(auto& raw:*values)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.ti2WavePWMWidth)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.ti2WavePWMDetune)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.hyperDensity)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.hyperSync)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.hyperSpread)raw=std::min(raw,std::uint8_t{127});
+    for(auto& raw:patch.wavetableSharpness)raw=std::min(raw,std::uint8_t{127});
     for (auto& identity : patch.wavetableIds) identity = std::min<std::uint8_t>(identity, 99);
     for (auto& position : patch.wavetablePositions) position = bounded(position, 0, 1, 0);
     patch.oscillatorSectionGain=bounded(patch.oscillatorSectionGain,0.0,2.0,1.0);
     patch.oscillatorMix = bounded(patch.oscillatorMix, 0.0, 1.0, 0.5);
     patch.detuneCents = bounded(patch.detuneCents, -100.0, 100.0, 0.0);
-    patch.pulseWidth = bounded(patch.pulseWidth, 0.05, 0.95, 0.5);
-    patch.pulseWidth2 = bounded(patch.pulseWidth2, 0.05, 0.95, 0.5);
+    patch.pulseWidth = bounded(patch.pulseWidth, patch.ti2ClassicPulseWidth?0.0:0.05, patch.ti2ClassicPulseWidth?1.0:0.95, 0.5);
+    patch.pulseWidth2 = bounded(patch.pulseWidth2, patch.ti2ClassicPulseWidth?0.0:0.05, patch.ti2ClassicPulseWidth?1.0:0.95, 0.5);
     patch.oscillator1Semitones = bounded(patch.oscillator1Semitones, -96.0, 96.0, 0.0);
     patch.oscillator2Semitones = bounded(patch.oscillator2Semitones, -96.0, 96.0, 0.0);
     patch.subLevel = bounded(patch.subLevel, 0.0, 1.0, 0.0);
@@ -139,6 +174,7 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     patch.resonance2Q = bounded(patch.resonance2Q, 0.5, 10.0, 0.707);
     patch.gain = bounded(patch.gain, 0.0, 1.0, 0.18);
     patch.amplitudeVelocityAmount = bounded(patch.amplitudeVelocityAmount, -1.0, 1.0, 1.0);
+    patch.ti2AmplitudeVelocityDepth=std::min(patch.ti2AmplitudeVelocityDepth,std::uint8_t{127});
     patch.filterEnvelopeOctaves = bounded(patch.filterEnvelopeOctaves, -8.0, 8.0, 0.0);
     patch.keyTracking = bounded(patch.keyTracking, -2.0, 2.0, 0.0);
     patch.velocityToCutoff = bounded(patch.velocityToCutoff, -8.0, 8.0, 0.0);

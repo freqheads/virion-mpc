@@ -28,7 +28,12 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(seen,set(range(len(self.params))))
         self.assertEqual(len({p['id'] for p in self.params}),len(self.params))
         fields={p['field'] for p in self.params if 'field' in p}
-        self.assertEqual(len(fields),322)
+        generated=(PROJECT/'src/Parameters.hpp').read_text()
+        native_count=int(re.search(r'constexpr int kNativeFieldCount=(\d+);',generated)[1])
+        self.assertEqual(len(fields),native_count)
+        for key in ['ti2PitchControls','ti2CoarseRaw0','ti2KeyfollowRaw1','ti2ClassicCoupled','grain1.mode','hyper0.enabled']:
+            param=next(p for p in self.params if p['id']==key)
+            self.assertTrue(param['readonly'],key)
         for n in range(32):
             for field in ['source','destination','amount']:self.assertIn(f'mod{n}.{field}',fields)
             for field in ['length','velocity','enabled']:self.assertIn(f'arpStep{n}.{field}',fields)
@@ -255,7 +260,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_connected_line_atlases_join_at_extreme_slopes(self):
         # Test the exact shipped pixels, including the two overlapping columns.
-        for name,step,height in [('wave-line.png',4,112),('filter-line-red.png',6,236),('lfo-line.png',6,192),('table-line-grey.png',8,112)]:
+        for name,step,height in [('wave-wide.png',6,160),('filter-line-red.png',6,236),('lfo-line.png',6,192),('table-selected-wide.png',8,44)]:
             with Image.open(PROJECT/'skins'/name) as source:
                 for a,b,c in [(0,63,0),(63,0,63),(30,31,32),(31,30,29),(0,0,63),(63,63,0)]:
                     image=Image.new('RGBA',(step*2+2,height))

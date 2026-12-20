@@ -31,17 +31,34 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         VIRION_FIELD(filter2VelocityResonance);
         VIRION_FIELD(filterEnvelopeSlope);
         VIRION_FIELD(filterSaturation);
-        VIRION_FIELD(ti2ClassicFilters);VIRION_FIELD(ti2Serial6);VIRION_FIELD(analogDriveRaw);
+        VIRION_FIELD(ti2ClassicFilters);VIRION_FIELD(ti2Serial6);VIRION_FIELD(ti2ParallelMix);VIRION_FIELD(analogDriveRaw);
         VIRION_FIELD(ti2FilterEnvelope);
         for(const unsigned i:{0u,1u,2u,4u})visit("ti2FilterEnvelope"+std::to_string(i),patch.ti2FilterEnvelopeControls[i]);
         VIRION_FIELD(ti2Amplitude);
         for(std::size_t i=0;i<5;++i)visit("ti2Amplitude"+std::to_string(i),patch.ti2AmplitudeControls[i]);
+        VIRION_FIELD(ti2UnisonMix);VIRION_FIELD(ti2PanRaw);VIRION_FIELD(ti2UnisonSpreadRaw);VIRION_FIELD(ti2ClassicCoupled);VIRION_FIELD(ti2PitchControls);VIRION_FIELD(ti2TransposeRaw);VIRION_FIELD(ti2FineRaw);VIRION_FIELD(ti2UnisonDetuneRaw);
+        for(unsigned i=0;i<2;++i){visit("ti2CoarseRaw"+std::to_string(i),patch.ti2CoarseRaw[i]);visit("ti2KeyfollowRaw"+std::to_string(i),patch.ti2KeyfollowRaw[i]);}
+        VIRION_FIELD(ti2ClassicPulseWidth);VIRION_FIELD(ti2WaveBootstrap);VIRION_FIELD(ti2OutputHighpass);VIRION_FIELD(ti2LevelCalibration);VIRION_FIELD(ti2OscillatorMix);VIRION_FIELD(ti2ClassicSourceGain);
+        VIRION_FIELD(ti2WavePhase);VIRION_FIELD(ti2WaveFmAmount);VIRION_FIELD(ti2WaveFmMode);VIRION_FIELD(ti2OscInitPhase);
         VIRION_FIELD(subWaveform);
         VIRION_FIELD(amplitudeVelocityAmount);
+        VIRION_FIELD(ti2AmplitudeVelocity);VIRION_FIELD(ti2AmplitudeVelocityDepth);
         for (std::size_t i = 0; i < 3; ++i) {
             const auto key = "wavetable" + std::to_string(i);
             visit(key + ".id", patch.wavetableIds[i]); visit(key + ".position", patch.wavetablePositions[i]);
             visit(key + ".interpolate", patch.wavetableInterpolation[i]);
+            visit(key + ".sharpness", patch.wavetableSharpness[i]);
+            visit("grain"+std::to_string(i)+".mode",patch.ti2GrainMode[i]);
+            visit("grain"+std::to_string(i)+".spread",patch.ti2GrainSpread[i]);
+            visit("grain"+std::to_string(i)+".shift",patch.ti2GrainShift[i]);
+            visit("grain"+std::to_string(i)+".detune",patch.ti2GrainDetune[i]);
+            visit("wavePWM"+std::to_string(i)+".enabled",patch.ti2WavePWM[i]);
+            visit("wavePWM"+std::to_string(i)+".width",patch.ti2WavePWMWidth[i]);
+            visit("wavePWM"+std::to_string(i)+".detune",patch.ti2WavePWMDetune[i]);
+            visit("hyper"+std::to_string(i)+".enabled",patch.ti2HyperSaw[i]);
+            visit("hyper"+std::to_string(i)+".density",patch.hyperDensity[i]);
+            visit("hyper"+std::to_string(i)+".spread",patch.hyperSpread[i]);
+            visit("hyper"+std::to_string(i)+".sync",patch.hyperSync[i]);
             const auto classic = "classic" + std::to_string(i);
             visit(classic + ".id", patch.classicWaveIds[i]); visit(classic + ".shape", patch.classicShapes[i]);
         }
@@ -164,11 +181,19 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     std::size_t expected = 0;
     detail::visitPatch(candidate, [&expected](const auto&, auto&) { ++expected; }, advanced);
     std::set<std::string> seen;
+    bool legacyFilterSlope=false;std::uint8_t legacySlope=64;
     while (input.getline(line, sizeof(line))) {
         std::istringstream row(line); row.imbue(std::locale::classic());
         std::string key, extra; double value = 0;
         if (!(row >> key >> value) || (row >> extra)) return fail("Malformed preset field");
         if (!seen.insert(key).second) return fail("Duplicate preset field");
+        // Oscillator-branch presets stored raw57 in slot3 before the MPC
+        // control became canonical. Accept that legacy name without creating
+        // another serialized parameter or changing an existing MPC identity.
+        if(advanced && key=="ti2FilterEnvelope3") {
+            if(!detail::assign(legacySlope,value))return fail("Invalid legacy filter slope");
+            legacyFilterSlope=true;continue;
+        }
         bool found = false, valid = true;
         detail::visitPatch(candidate, [&](const auto& name, auto& field) {
             if (name == key) { found = true; valid = detail::validDiscreteField(name, value) && detail::assign(field, value); }
@@ -176,6 +201,12 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
         if (!found || !valid) return fail("Unknown field or invalid value");
     }
     if (input.bad() || (!input.eof() && input.fail())) return fail("Preset read failed or line too long");
+    if(legacyFilterSlope) {
+        if(seen.count("filterEnvelopeSlope") && candidate.filterEnvelopeSlope!=legacySlope)
+            return fail("Conflicting filter envelope slope fields");
+        candidate.filterEnvelopeSlope=legacySlope;seen.erase("ti2FilterEnvelope3");
+    }
+    candidate.ti2FilterEnvelopeControls[3]=candidate.filterEnvelopeSlope;
     // Earlier version 1 files predate independent tuning/width; the first
     // version 2 files likewise predate the second pulse-width field.
     if (!seen.count("pulseWidth2")) { --expected; candidate.pulseWidth2 = candidate.pulseWidth; }
@@ -190,13 +221,34 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if(advanced && !seen.count("analogDriveRaw"))--expected;
     if(advanced && !seen.count("ti2ClassicFilters"))--expected;
     if(advanced && !seen.count("ti2Serial6"))--expected;
+    if(advanced && !seen.count("ti2ParallelMix"))--expected;
     if(advanced && !seen.count("ti2Amplitude") &&
-       std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2Amplitude",0)==0;}))expected-=6;
+       std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2Amplitude",0)==0&&key.rfind("ti2AmplitudeVelocity",0)!=0;}))expected-=6;
     if(advanced) {
         const bool any=std::any_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("ti2FilterEnvelope",0)==0;});
-        if(!any)expected-=5;
+        if(!any && !legacyFilterSlope)expected-=5;
         else for(const char* key:{"ti2FilterEnvelope","ti2FilterEnvelope0","ti2FilterEnvelope1","ti2FilterEnvelope2","ti2FilterEnvelope4"})if(!seen.count(key))return fail("Incomplete TI2 filter envelope metadata");
     }
+    if(advanced)for(std::size_t i=0;i<3;++i)if(!seen.count("wavetable"+std::to_string(i)+".sharpness")) {
+        --expected;candidate.wavetableSharpness[i]=candidate.wavetableInterpolation[i]?0:127;
+    }
+    if(advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("hyper",0)==0;}))expected-=12;
+    else if(advanced)for(unsigned i=0;i<3;++i)if(!seen.count("hyper"+std::to_string(i)+".sync"))--expected;
+    if(advanced&&!seen.count("ti2WavePhase")&&!seen.count("ti2WaveFmAmount")&&
+       !seen.count("ti2WaveFmMode")&&!seen.count("ti2OscInitPhase"))expected-=4;
+    if(advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("wavePWM",0)==0;}))expected-=9;
+    if(advanced&&std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("grain",0)==0;}))expected-=12;
+    if(advanced&&!seen.count("ti2LevelCalibration"))--expected;
+    if(advanced&&!seen.count("ti2OscillatorMix"))--expected;
+    if(advanced&&!seen.count("ti2ClassicSourceGain"))--expected;
+    if(advanced&&!seen.count("ti2OutputHighpass"))--expected;
+    if(advanced&&!seen.count("ti2WaveBootstrap"))--expected;
+    if(advanced&&!seen.count("ti2ClassicPulseWidth"))--expected;
+    if(advanced&&!seen.count("ti2UnisonMix")&&!seen.count("ti2PanRaw")&&!seen.count("ti2UnisonSpreadRaw"))expected-=3;
+    if(advanced&&!seen.count("ti2ClassicCoupled"))--expected;
+    if(advanced&&!seen.count("ti2PitchControls")&&!seen.count("ti2CoarseRaw0")&&!seen.count("ti2CoarseRaw1")&&!seen.count("ti2KeyfollowRaw0")&&!seen.count("ti2KeyfollowRaw1")&&!seen.count("ti2TransposeRaw")&&!seen.count("ti2FineRaw")&&!seen.count("ti2UnisonDetuneRaw"))expected-=8;
+    if(advanced&&(seen.count("ti2AmplitudeVelocity")!=seen.count("ti2AmplitudeVelocityDepth")))return fail("Incomplete TI2 amplitude-velocity controls");
+    if(advanced&&!seen.count("ti2AmplitudeVelocity"))expected-=2;
     if (seen.size() != expected) return fail("Incomplete preset");
     destination = sanitized(candidate, 192000.0);
     if (error) error->clear();

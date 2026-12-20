@@ -93,5 +93,43 @@ int main(){
   check(allocation_probe::allocations==0,"all filter modes render without allocations");
   for(float sample:al)check(std::isfinite(sample),"all eight filter modes render finite audio");
  }
+ // Authored synthetic mixer data verifies routing/resource plumbing without firmware tables.
+ auto mixTables=tables;mixTables.hasParallelMix=true;
+ for(unsigned i=0;i<9;++i)mixTables.balanceCurve[i]=int32_t(-8388608+2097152*int(i));
+ mixTables.balanceCurve.back()=8388607;
+ mixTables.parallelProfile={1048576,2097152,0,2097152,-1048576,0};
+ check(ti2::filterBalanceCoordinate(mixTables,64<<16)==0,"balance center survives endpoint expansion");
+ const auto centerWeights=ti2::parallelMixWeights(mixTables,64<<16);
+ check(centerWeights==std::array<double,2>{.5,.5},"parallel mixer retains neutral calibration");
+ Engine routedA,routedB,legacyMix;
+ check(routedA.setTI2FilterTables(mixTables)&&routedB.setTI2FilterTables(mixTables)&&
+       legacyMix.setTI2FilterTables(tables),"private V3 mix resources install independently");
+ Patch parallel;parallel.oscillator1=parallel.oscillator2=Waveform::sine;
+ parallel.filterRouting=FilterRouting::parallel;parallel.filterBalance=0;parallel.ti2ParallelMix=true;
+ std::ostringstream mixedPreset;check(savePreset(mixedPreset,parallel),"parallel metadata saves");
+ std::istringstream mixedInput(mixedPreset.str());Patch restoredMix;
+ check(loadPreset(mixedInput,restoredMix)&&restoredMix.ti2ParallelMix,"parallel metadata round trip");
+ check(routedA.setPatch(restoredMix)&&routedB.setPatch(restoredMix)&&legacyMix.setPatch(restoredMix),"scoped mixer patches configure");
+ routedA.noteOn(69,100);routedB.noteOn(69,100);legacyMix.noteOn(69,100);
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ routedA.render(al.data(),ar.data(),al.size());
+ for(unsigned i=0;i<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-i);routedB.render(bl.data()+i,br.data()+i,n);i+=unsigned(n);}
+ allocation_probe::trackAllocations=false;
+ check(allocation_probe::allocations==0&&al==bl&&ar==br,"recovered mixer is allocation-free and block independent");
+ legacyMix.render(bl.data(),br.data(),bl.size());check(al!=bl,"recovered parallel controls change audible output");
+ mixTables.parallelProfile.fill(0);routedA.panic();
+ check(!routedA.setTI2FilterTables(mixTables),"degenerate mixer normalization is rejected");
+ // V3 parsing preserves older resource versions and rejects truncated new sections atomically.
+ std::string v3=text.str();v3.replace(0,std::string("VirionFilterTables 1").size(),"VirionFilterTables 3");
+ std::ostringstream suffix;
+ suffix<<"\nanalogResonance\n";for(auto v:tables.analogResonance)suffix<<v<<' ';
+ suffix<<"\nanalogWarp\n";for(auto v:tables.analogWarp)suffix<<v<<' ';
+ suffix<<"\nexponential\n";for(auto v:tables.exponential)suffix<<v<<' ';
+ suffix<<"\nbalanceCurve\n";for(auto v:mixTables.balanceCurve)suffix<<v<<' ';
+ suffix<<"\nparallelProfile\n";for(int v:{1048576,2097152,0,2097152,-1048576,0})suffix<<v<<' ';
+ v3+=suffix.str();std::istringstream v3Input(v3);
+ check(ti2::loadFilterTables(v3Input,loaded)&&loaded.hasAnalog&&loaded.hasParallelMix,"V3 resource parses");
+ const auto intact=loaded.parallelProfile;std::istringstream brokenV3(v3.substr(0,v3.size()-8));
+ check(!ti2::loadFilterTables(brokenV3,loaded)&&loaded.parallelProfile==intact,"truncated V3 mixer data fails atomically");
  std::cout<<"PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates\n";
 }

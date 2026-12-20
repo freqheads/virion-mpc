@@ -28,3 +28,4 @@ disassemble
 
 # Generated overview artwork contains locally supplied wavetable samples.
 mpc/Virion/skins/table-perspective.png
+*.t2w

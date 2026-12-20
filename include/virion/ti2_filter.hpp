@@ -13,12 +13,14 @@ struct FilterTables {
     std::array<int32_t,17> analogResonance{};
     std::array<int32_t,18> analogWarp{};
     std::array<int32_t,65> exponential{};
-    bool hasAnalog=false;
+    std::array<int32_t,9> balanceCurve{};
+    std::array<int32_t,6> parallelProfile{}; // X/Y pairs at $B3D..$B3F
+    bool hasAnalog=false,hasParallelMix=false;
 };
 inline bool loadFilterTables(std::istream& input,FilterTables& output,std::string* error=nullptr) {
     const auto fail=[&](){if(error)*error="Invalid TI2 filter resource";return false;};
     std::string magic;unsigned version=0;
-    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version!=1 && version!=2))return fail();
+    if(!(input>>magic>>version)||magic!="VirionFilterTables"||(version<1 || version>3))return fail();
     FilterTables candidate;
     const auto section=[&](const std::string& expected,auto& data) {
         std::string name;if(!(input>>name)||name!=expected)return false;
@@ -27,10 +29,14 @@ inline bool loadFilterTables(std::istream& input,FilterTables& output,std::strin
     };
     if(!section("feedback",candidate.feedback)||!section("frequency",candidate.frequency))return fail();
     for(unsigned i=0;i<4;++i)if(!section("gain"+std::to_string(i),candidate.gain[i]))return fail();
-    if(version==2) {
+    if(version>=2) {
         if(!section("analogResonance",candidate.analogResonance)||!section("analogWarp",candidate.analogWarp)||
            !section("exponential",candidate.exponential))return fail();
         candidate.hasAnalog=true;
+    }
+    if(version==3) {
+        if(!section("balanceCurve",candidate.balanceCurve)||!section("parallelProfile",candidate.parallelProfile))return fail();
+        candidate.hasParallelMix=true;
     }
     std::string extra;if(input>>extra||input.bad())return fail();
     output=candidate;if(error)error->clear();return true;
@@ -41,6 +47,35 @@ inline int64_t filterFloor(int64_t value,int64_t divisor) {
 }
 inline int32_t filterWord(int64_t accumulator) {
     return int32_t(std::clamp(filterFloor(accumulator,int64_t{1}<<24),int64_t{-8388608},int64_t{8388607}));
+}
+// Original port of helper $1BD/$1C7 and parallel profile control at $9C3-$9CE.
+// A1 transfer limits expanded raw127 to signed Q23 before lookup interpolation.
+inline int32_t filterBalanceCoordinate(const FilterTables& tables,int32_t rawQ23) {
+    int64_t expanded=std::clamp(rawQ23,0,0x7f0000);
+    if(expanded>=0x7e0000)expanded=2*expanded-0x7e0000;
+    expanded=std::min(expanded,int64_t{0x7fffff});
+    const int64_t coordinate=expanded*16;
+    const unsigned index=unsigned(coordinate>>24);
+    const int64_t fraction=coordinate&0xffffff;
+    return filterWord(int64_t(tables.balanceCurve[index])*(int64_t{1}<<24)+
+        fraction*(tables.balanceCurve[index+1]-tables.balanceCurve[index]));
+}
+inline std::array<int32_t,2> parallelMixControls(const FilterTables& tables,int32_t balanceQ23) {
+    const auto& p=tables.parallelProfile;
+    const unsigned slope=balanceQ23<0?2:4;
+    return {filterWord(int64_t(p[0])*(int64_t{1}<<24)+2*int64_t(balanceQ23)*p[slope]),
+            filterWord(int64_t(p[1])*(int64_t{1}<<24)+2*int64_t(balanceQ23)*p[slope+1])};
+}
+// The firmware's S1 mixer scales the first branch relative to the second.
+// Normalize the profile's neutral sum to preserve the existing end-to-end
+// center-balance volume calibration. This is an adapter, not a reconstruction
+// of oscillator ingress, saturation, filter-coefficient gain placement or the
+// complete firmware output chain. Component checks cover control words only.
+inline std::array<double,2> parallelMixWeights(const FilterTables& tables,int32_t rawQ23) {
+    const auto controls=parallelMixControls(tables,filterBalanceCoordinate(tables,rawQ23));
+    const double center=2.0*tables.parallelProfile[0]+tables.parallelProfile[1];
+    if(center<=0)return {0,0};
+    return {2.0*controls[0]/center,controls[1]/center};
 }
 inline int32_t filterGain(const FilterTables& tables,FilterShape shape,int32_t resonance,bool cascade) {
     const unsigned which=shape==FilterShape::bandpass?(cascade?3:1):shape==FilterShape::notch?2:0;

@@ -1,0 +1,125 @@
+{
+  "format": 1,
+  "status": "native_filter_envelope_integrated_full_sound_parity_unfinished",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "scope": "OS5.1.7 TI2; actual setter instruction execution and ordinary live filter-envelope states",
+  "native_audible_integration": true,
+  "control_checks": {
+    "raw_values": 128,
+    "controls": [
+      "attack",
+      "decay",
+      "sustain",
+      "sustain_slope",
+      "release"
+    ],
+    "sample_rates": [
+      44100,
+      48000
+    ],
+    "rate_scales_q23": [
+      4458231,
+      4096000
+    ],
+    "exact_words": 1280,
+    "image_sha256": "1b2fd1a1a67603c7263bffb82285905c42ea1ecf9385ed3c7dedad7c5678f7ce",
+    "resource_sha256": "88c17a23bcf768caf81d794bc9db5031a1d01c9058af38bedff0fa2e1b4f44fa"
+  },
+  "live_checks": {
+    "entries": 1024,
+    "r0": "0x53",
+    "batch_frames": 16,
+    "shift": 2,
+    "checks": [
+      {
+        "probe": "attack-48000",
+        "stage": "attack",
+        "sample_rate": 48000,
+        "entries": 128,
+        "trace_sha256": "5a367d2e5e5736f74a769f95620c85fc0982343603f16112b931ca7e9c18b883",
+        "source_sysex_sha256": "828ee7c45b3f524a1703f214327cf148828691315c545981037ac6ee06f28b68",
+        "verification": "PASS: 128 live interpreter envelope entries match native state and stage; batch = 4 << shift"
+      },
+      {
+        "probe": "decay-48000",
+        "stage": "decay",
+        "sample_rate": 48000,
+        "entries": 128,
+        "trace_sha256": "4b092bb6925a7ddaafe7bc0f0dba681da099147d7e185f80777bcc56dee9d7e6",
+        "source_sysex_sha256": "3d1e5329c7ca3f44fe9b76d1eac9cd83121ea44a4be0e633eb2d6ed8e80d560f",
+        "verification": "PASS: 128 live interpreter envelope entries match native state and stage; batch = 4 << shift"
+      },
+      {
+        "probe": "release-long-48000",
+        "stage": "release",
+        "sample_rate": 48000,
+        "entries": 128,
+        "trace_sha256": "beb4212d270a3921ce84a17b8bbd884459b25b4e8d5b7e35a94f6002b7d21f35",
+        "source_sysex_sha256": "3d1e5329c7ca3f44fe9b76d1eac9cd83121ea44a4be0e633eb2d6ed8e80d560f",
+        "verification": "PASS: 128 live interpreter envelope entries match native state and stage; batch = 4 << shift"
+      },
+      {
+        "probe": "slope-48000",
+        "stage": "falling_sustain_slope",
+        "sample_rate": 48000,
+        "entries": 128,
+        "trace_sha256": "4bb3268bbaf5d918ecfa27b2bb6b4b78282724d24f602efe78562dcae39c1e7d",
+        "source_sysex_sha256": "7c8c1c9d1618a73584b0774a4bbe12da79af473f262ec698c1f67c59ee53265a",
+        "verification": "PASS: 128 live interpreter envelope entries match native state and stage; batch = 4 << shift"
+      },
+      {
+        "probe": "slope-up-48000",
+        "stage": "rising_sustain_slope",
+        "sample_rate": 48000,
+        "entries": 128,
+        "trace_sha256": "3a09e9e5302daa70037ad3bf9abe1f46ca50eaeef4a7ab0ef404775948e9c850",
+        "source_sysex_sha256": "b4e137e2e32c1859991663bbbdc9a481ea4e44d0cee802f0103d334e41860246",
+        "verification": "PASS: 128 live interpreter envelope entries match native state and stage; batch = 4 << shift"
+      },
+      {
+        "probe": "attack-44100",
+        "stage": "attack",
+        "sample_rate": 44100,
+        "entries": 128,
+        "trace_sha256": "be29cefbdbae3c2a1a08385a0f31d9e718b44fbd0d71792bb2ff75f94b98e562",
+        "source_sysex_sha256": "828ee7c45b3f524a1703f214327cf148828691315c545981037ac6ee06f28b68",
+        "verification": "PASS: 128 live interpreter envelope entries match native state and stage; batch = 4 << shift"
+      },
+      {
+        "probe": "decay-44100",
+        "stage": "decay",
+        "sample_rate": 44100,
+        "entries": 128,
+        "trace_sha256": "1604ee0dd1213600c2e1f30b1431c5abfec1b855fb6a67d97a06bc66d7e92381",
+        "source_sysex_sha256": "3d1e5329c7ca3f44fe9b76d1eac9cd83121ea44a4be0e633eb2d6ed8e80d560f",
+        "verification": "PASS: 128 live interpreter envelope entries match native state and stage; batch = 4 << shift"
+      },
+      {
+        "probe": "release-44100",
+        "stage": "release",
+        "sample_rate": 44100,
+        "entries": 128,
+        "trace_sha256": "03cacb326733df5113ba25ca0241d2cc5b03af5f2320568a32ecd53d511cc313",
+        "source_sysex_sha256": "3d1e5329c7ca3f44fe9b76d1eac9cd83121ea44a4be0e633eb2d6ed8e80d560f",
+        "verification": "PASS: 128 live interpreter envelope entries match native state and stage; batch = 4 << shift"
+      }
+    ]
+  },
+  "tests": [
+    "synthetic resource integer converter laws",
+    "filter attack distinct full-scale target",
+    "backward compatible and complete-only preset groups",
+    "native audible cutoff-modulation change",
+    "allocation-free rendering",
+    "host-block independence at37 frames",
+    "AddressSanitizer and UndefinedBehaviorSanitizer"
+  ],
+  "limitations": [
+    "Complete EDM sound matching remains unproved; parent campaign will measure final whole-patch audio",
+    "Linear interpolation and native event/control-grid phase remain adapters, not a proof of firmware interpolation",
+    "Filter depth, cutoff linking, key tracking and routing remain approximate",
+    "Negative target marker stages and multi-trigger special paths are outside the ordinary adapter",
+    "Full interpreter initialization emits out-of-range read diagnostics; captured component states alone are asserted",
+    "Reference audio continues to use the unchanged calibrated Ostirus JIT core"
+  ]
+}

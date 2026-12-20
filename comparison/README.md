@@ -305,3 +305,104 @@ and records its hash. Version 2 filter resources enable all four analog pole mod
 control/sample/dither kernels; missing analog resources reject the patch. Split
 routing and separate saturation combinations remain partly approximate.
 See [filter integration and validation](../docs/research/ti2-filter-integration.md).
+
+## Complete-bank fixture equality audit
+
+Use the same hashed EDM sources and events when evaluating new native kernels.
+After rendering the whole bank, run:
+
+```sh
+python comparison/verify_bank_parity.py \
+  --reference build/edm-reference-envelope-full/reference-manifest.json \
+  --candidate build/edm-native-candidate/native-comparison.json \
+  --bank private/edm --output build/edm-native-candidate/parity-audit.json
+```
+
+The audit returns 1 when the fixture fails exact decoded PCM equality and 2 for
+invalid evidence. It checks the entire bank, source/audio/event hashes, reference
+calibration, rate/length and absence of fitting. It records mismatched sample
+counts, the first differing frame/channel and maximum error. Silence or clipping
+makes a case inconclusive even when PCM agrees. A successful audit establishes
+only that recorded fixture; it does not establish all-note/controller or hardware
+sound equivalence. Aggregate spectral/envelope improvements alone cannot pass it.
+
+Version 3 filter resources additionally enable a scoped nonlinear parallel-balance
+adapter for unsaturated classic parallel imports. Generate with
+`research/extract_filter_tables.py ... --version 3`. The existing envelope resource
+also enables recovered filter-specific envelope controls on newly imported patches.
+See [DSP integration and all-bank results](../docs/research/ti2-dsp-campaign-integration.md)
+for the component checks and remaining sound mismatches.
+
+`build/benchmark` accepts the same trailing `--ti2-envelopes` and `--ti2-filters`
+resource flags as `render-sequence`. Use these flags when measuring recovered
+native DSP; omitting them measures the earlier approximations and cannot describe
+the current audible path. Output records resource activation/version. Resource
+loading, setup and one second of sounding warmup remain outside the measured
+region. Run performance trials serially after experiment workers finish; keep
+same-patch sound errors alongside any CPU numbers.
+
+After all 100 campaign references exist, evaluate a frozen improved renderer with
+`comparison/evaluate_campaign_candidate.py --campaign PRIVATE_CAMPAIGN --renderer
+FROZEN_RENDERER --filter-library PRIVATE_FILTERS --output PRIVATE_AUDIO_DIR --report
+NUMERIC_REPORT.json`. It validates all source/event/reference/resource hashes
+before rendering and requires the full 100-case campaign. Its authored probes
+are separate from the 256-preset EDM-bank fixture.
+
+The completed second campaign has 100 distinct worker reviews and fresh reference
+renders. Final native-candidate measurements and serial resource-enabled CPU
+trials are linked from the [integration report](../docs/research/ti2-dsp-campaign-integration.md).
+The measured full-bank equality failure remains the current result.
+
+### Original TI2 wave and HyperSaw resources (experimental)
+
+The native comparison renderer can use decoded original TI2 wave frames/bands
+and recovered fixed-period HyperSaw impulse/integrator kernels:
+
+```sh
+build/render-sequence output.wav PATCH.syx EVENTS.tsv 48000 288000 256 \
+  ARP_LIBRARY SAMPLED_WAVE_LIBRARY CLASSIC_LIBRARY \
+  --ti2-envelopes ENVELOPE_TABLES --ti2-filters FILTER_TABLES \
+  --ti2-waves private/ti2-waves.t2w \
+  --ti2-oscillators private/ti2-oscillators.tables
+```
+
+A decoded wave resource can replace the sampled-wave library (`-`) when it
+contains the requested identities. The optional HyperSaw adapter requires
+48 kHz. `benchmark` accepts the same two final flags. The full-bank comparison
+script accepts `--ti2-wave-library` and `--oscillator-library` and hashes both.
+
+These paths remain opt-in: exact component checks pass, but full EDM parity
+fails and the current full-bank median spectral error regresses. Classic
+oscillator matching, HyperSaw sync/sub/transitions, voice control/gain and
+phase remain unfinished. See [evidence and extraction instructions](../docs/research/ti2-native-oscillators.md).
+
+Version-3 oscillator resources also provide all 64 original classic spectral
+waves and the recovered dynamic HyperSaw event/submix controls. Both sampled
+WAV library arguments can then be `-`. See the [latest oscillator evidence](../docs/research/ti2-native-oscillators-v3.md), including the remaining full-bank regression.
+
+The [version-4 follow-up](../docs/research/ti2-native-oscillators-v4.md) adds native
+wavetable phase/frequency-FM/phase-FM processing and connects HyperSaw
+CrossOscSyncFreq. Nonzero native cross-sync requires a version-4 oscillator
+resource. Reimport source banks to retain the new FM/initial-phase fields.
+
+Native Wave PWM mode 3 and its firmware/capture checks are documented in
+[`ti2-native-oscillators-v5.md`](../docs/research/ti2-native-oscillators-v5.md).
+The complete-bank comparison still fails parity and includes regressions; the
+resource-enabled oscillator path remains experimental.
+
+The [version-6 grain/formant follow-up](../docs/research/ti2-native-oscillators-v6.md)
+adds native modes 4–7, advanced phase initialization, recovered oscillator
+balance and shared audible-source calibration. It records 100 actual experiment
+agents, deterministic authored probes, explicit reference-reported latency
+diagnostics and the complete 256-patch audit. Aggregate spectral error improves,
+but clipping rises and some groups regress; full sound parity remains unfinished.
+Version-6 private oscillator resources are required for the new imported balance
+controls. The core renderer/benchmark is validated; MPC packaging is not.
+
+The [version-7 controller and readiness follow-up](../docs/research/ti2-native-oscillators-v7.md)
+records 100 new actual agent investigations, recovered velocity and global bus
+high-pass kernels, the oscillator-2 initialization correction, shared per-wave
+readiness and classic source/pulse controls. Controlled advanced-FM probes are
+close, but full-bank median spectral error regresses and PCM parity still fails.
+Private envelope/oscillator formats 3/7 enable the new stages. The native MPC
+resource loader and packaging remain outside this validation.

@@ -121,6 +121,9 @@ int main() {
     check(plugin->param(0).id=="gain","parameter 0 is safe master gain");
     // All native fields survive direct bindings; float host storage has float precision.
     auto native=virion::presets::make("motion");native.arpeggiator.pattern=0;
+    native.ti2PitchControls=true;native.ti2CoarseRaw={63,71};native.ti2KeyfollowRaw={96,127};
+    native.ti2FineRaw=17;native.ti2OscInitPhase=64;native.ti2WavePhase=true;
+    native.ti2GrainMode[1]=7;native.hyperDensity[0]=96;native.wavetableSharpness[2]=127;
     native.arpeggiator.steps[31]={17,81,false};
     native.modulation[31]={virion::ModSource::aftertouch,virion::ModDestination::classicShape3,2.125};
     const auto values=valuesForPatch(native);
@@ -133,6 +136,9 @@ int main() {
         check(std::abs(double(value)-expected)<1e-5*std::max(1.0,std::abs(expected)),"every native field has a correct direct binding");
     });
     check(offset==kNativeFieldCount,"all native fields inspected");
+    check(!plugin->param(indexOf(*plugin,"ti2PitchControls")).automatable&&
+        !plugin->param(indexOf(*plugin,"grain1.mode")).automatable,
+        "internal source metadata survives state binding without exposing automation controls");
     std::array<float,kParamCount> macroValues{};std::copy(values.begin(),values.end(),macroValues.begin());macroValues[3]=100;
     const auto macroPatch=Virion::makePatch(macroValues);
     check(macroPatch.modulation[31].source==native.modulation[31].source && macroPatch.modulation[31].amount==native.modulation[31].amount,"macros do not steal the final modulation slot");

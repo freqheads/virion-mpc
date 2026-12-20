@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import struct
+import tempfile
 import sys
 import unittest
 
@@ -10,6 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'comparison'))
 sys.path.insert(0,str(ROOT/'research'))
 import experiment_campaign
+import experiment_campaign_v2
 import map_parameter_handlers
 from calibrate_reference import sine_patch
 from bank import decode_single
@@ -43,6 +45,39 @@ class CampaignTests(unittest.TestCase):
         with self.assertRaises(ValueError):map_parameter_handlers.describe(snapshot[:100],sine_patch())
         struct.pack_into('<I',snapshot,base*4,0x1000000)
         with self.assertRaises(ValueError):map_parameter_handlers.describe(snapshot,sine_patch())
+
+
+class CurrentKernelCampaignTests(unittest.TestCase):
+    def test_worker_identity_bounds(self):
+        self.assertEqual(experiment_campaign_v2.case_index('c201'), 0)
+        self.assertEqual(experiment_campaign_v2.case_index('c300'), 99)
+        for identity in ['c200', 'c301', 'e201', 'c0201', 'cabc', '', 'c-01']:
+            with self.assertRaises(ValueError):
+                experiment_campaign_v2.case_index(identity)
+
+    def test_local_tools_and_calibration_preferred(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            reference = root / 'build/reference/ti2-reference'
+            calibration = root / 'build/volume-calibration/volume-curve.json'
+            reference.parent.mkdir(parents=True); reference.touch()
+            calibration.parent.mkdir(parents=True); calibration.touch()
+            self.assertEqual(experiment_campaign_v2.reference_configuration(root, {}), (reference, calibration))
+
+    def test_linked_checkout_and_explicit_overrides(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory); root = base / 'linked'; origin = base / 'origin'
+            (root / 'private').mkdir(parents=True)
+            (origin / 'private/gearmulator').mkdir(parents=True)
+            (root / 'private/gearmulator').symlink_to(origin / 'private/gearmulator')
+            expected = (origin.resolve() / 'build/reference/ti2-reference', origin.resolve() / 'build/volume-calibration/volume-curve.json')
+            self.assertEqual(experiment_campaign_v2.reference_configuration(root, {}), expected)
+            override = base / 'configured'
+            env = {'VIRION_REFERENCE_ROOT': str(override)}
+            self.assertEqual(experiment_campaign_v2.reference_configuration(root, env),
+                (override / 'build/reference/ti2-reference', override / 'build/volume-calibration/volume-curve.json'))
+            env.update(VIRION_REFERENCE_RENDERER=str(base / 'renderer'), VIRION_REFERENCE_CALIBRATION=str(base / 'calibration.json'))
+            self.assertEqual(experiment_campaign_v2.reference_configuration(root, env), (base / 'renderer', base / 'calibration.json'))
 
 
 if __name__=='__main__':unittest.main()

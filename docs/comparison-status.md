@@ -1,5 +1,45 @@
 # TI2 comparison checkpoint
 
+The [main merge checkpoint](research/ti2-oscillator-main-merge.md) preserves both
+branches and verifies identical output for the 27 frozen oscillator fixtures.
+The measurements below retain their original source commits; combined-bank sound
+and CPU were not remeasured for this merge.
+
+## Latest native oscillator campaign
+
+The [native oscillator report](research/ti2-native-oscillators-v9.md) records
+100 actual completed experiment agents and native coupled spectral/saw/pulse
+source kernels, exact prepared pitch, and experimental unison controls. All
+27 guarded source/coarse-pitch probes were replayed from frozen binaries.
+Full EDM matching remains unfinished: default-bank median spectral error is
+21.5105 dB versus the v7 baseline's 21.4387 dB. Experimental unison improves it
+to 19.4305 dB but introduces three newly clipped presets, so it remains opt-in.
+
+Five paired serial CPU trials per workload show 69.6–82.8% lower native cost
+on three EDM workloads and about 94% lower on two restricted near-match source
+probes. The EDM sound differs; these measurements do not establish a full-bank
+CPU advantage at equal sound or MPC performance. See the
+[CPU evidence](research/ti2-native-oscillators-v9-cpu.json) and
+[100-agent ledger](research/ti2-native-oscillators-v9-campaign.json).
+The checkpoints below are historical or subsystem-specific.
+
+## Current recovered DSP checkpoint
+
+All 256 EDM presets have full native/reference fixture measurements. The latest
+native candidate adds recovered filter envelopes and a scoped nonlinear parallel
+balance adapter. Median spectral error improves from 25.24 to 22.39 dB; full equality still
+fails, with 217 different fixtures and 39 inconclusive due to clipping. Native
+clipping presets increase from 11 to 13. See the
+[integration report](research/ti2-dsp-campaign-integration.md) and
+[strict equality audit](research/edm-native-parity-audit.json).
+The [second independent-agent campaign](research/edm-experiment-campaign-v2.md)
+completed all 100 new workers on a frozen earlier baseline. A separate final
+candidate improves median diagnostic spectral error from 7.400 to 5.842 dB.
+[CPU trials](research/edm-current-dsp-cpu.json) show lower current native cost on
+three source patches; sound is unequal, so matching-sound CPU savings remain
+unproved.
+The development checkpoints below are historical.
+
 ## Firmware-internal 100-agent campaign
 
 All 100 distinct experiment workers completed 20 DSP families at five settings each,

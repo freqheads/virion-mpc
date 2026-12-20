@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "status": "control_boundary_exact_HyperSaw_audio_unimplemented",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "native_audio_changed": false,
+  "standalone_native_header": "include/virion/ti2_oscillator_controls.hpp",
+  "checks": {
+    "raw_setter_words": 256,
+    "randomized_control_pairs": 32768,
+    "randomized_output_words": 65536,
+    "live_control_pairs": 128,
+    "sample_rate": 48000,
+    "verification_image_sha256": "1dfea9bb08f6dc0e2dfa3057b748cb9554afac0c74c56dff6077baa2abd1b201",
+    "sanitizers": "AddressSanitizer and UndefinedBehaviorSanitizer passed"
+  },
+  "control_boundary": {
+    "density_setter": "0x04FC50",
+    "spread_setter": "0x04FC5F",
+    "raw_expander": "0x0001B9",
+    "consumer": "0x05671F..0x056735",
+    "density_working_word": "X:0x0566B3",
+    "spread_working_word": "X:0x0566B4",
+    "scope": "The nonzero advanced-oscillator mode branch; live probes explicitly select mode286=1, TI2"
+  },
+  "traces": [
+    {
+      "id": "d0-s0",
+      "live_pairs": 32,
+      "trace_sha256": "f0dd219dbdaf76c30cd6865137cbb0cf45f222efe4764824b2facc5052f5286e",
+      "source_sysex_sha256": "c0caf242957e504f82a05c5b1bf0f7c58de066c3532fcdcc80050598763d4015",
+      "first_density_q23": 0,
+      "first_spread_q23": 0
+    },
+    {
+      "id": "d127-s0",
+      "live_pairs": 32,
+      "trace_sha256": "a62d80509fe1ded1e9fbe1ee78b6cbde87527bde02ef780c39f38184a5fd84a9",
+      "source_sysex_sha256": "6d568871a8d33b23097802ef6342c91d761c04eaf890d79741f89968bff5d6a9",
+      "first_density_q23": 8388604,
+      "first_spread_q23": 0
+    },
+    {
+      "id": "d127-s64",
+      "live_pairs": 32,
+      "trace_sha256": "787d39bb29da298d9f65575888eaefc7e33ee78d19556e85f3e27643448c2e7b",
+      "source_sysex_sha256": "a09e010108e402f483cdcd1a03e8e2ee69d196ae5f41a8ea981b4a3b13184b80",
+      "first_density_q23": 8388604,
+      "first_spread_q23": 4227328
+    },
+    {
+      "id": "d127-s127",
+      "live_pairs": 32,
+      "trace_sha256": "a790957085f16809c8d5f9eba9f07a988b70e4c7dc604bae5289f4fd661d114f",
+      "source_sysex_sha256": "5c29e7b8ac1fa77eb025e68f0bc606acc4288f8e9c22bb9661767459b3419ae8",
+      "first_density_q23": 8388604,
+      "first_spread_q23": 8388604
+    }
+  ],
+  "limitations": [
+    "No audible HyperSaw implementation has been added; explicit analytic saw fallback remains",
+    "Saw count, fractional density weights, detune distribution, phase initialization/update, normalization and band limiting remain unproved",
+    "Opcode-looking graph data is not evidence of executed sample instructions",
+    "Live working-control captures use a separate full interpreter with initialization out-of-range diagnostics; full-device/hardware parity is unproved",
+    "Reference audio remains calibrated Ostirus JIT; no gain/pitch/latency fitting or native firmware fallback"
+  ]
+}
