@@ -26,9 +26,16 @@ std::size_t integer(const char* text, std::size_t low, std::size_t high) {
 int main(int argc, char** argv) {
     try {
         std::string envelopePath,filterPath,wavePath,oscillatorPath;
+        bool explicitTempo=false;double requestedTempo=120;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
-            if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
+            if(flag=="--tempo"&&!explicitTempo) {
+                std::size_t used=0;const std::string value(argv[argc-1]);requestedTempo=std::stod(value,&used);
+                if(used!=value.size()||!std::isfinite(requestedTempo)||requestedTempo<20||requestedTempo>300)
+                    throw std::runtime_error("Tempo must be a finite value from 20 to 300 BPM");
+                explicitTempo=true;
+            }
+            else if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
             else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
             else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
             else if(flag=="--ti2-filters" && filterPath.empty())filterPath=argv[argc-1];
@@ -36,7 +43,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -137,7 +144,7 @@ int main(int argc, char** argv) {
             std::cerr<<"Native TI2 oscillator kernels enabled; control/voice routing and complete sound matching remain under validation.\n";
         }
         if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter resources are missing or incompatible");
-        engine.setTempo(tempo);
+        engine.setTempo(explicitTempo?requestedTempo:tempo);
         engine.prepare(static_cast<double>(rate));
         std::vector<float> left(blockSize), right(blockSize);
         const auto dataBytes = static_cast<std::uint32_t>(frames * 6);

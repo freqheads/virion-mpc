@@ -1,7 +1,9 @@
 #pragma once
 #include "ti2_waves.hpp"
 #include <cmath>
+#include <limits>
 namespace virion::ti2 {
+inline constexpr int32_t unpreparedOscillatorPitch=std::numeric_limits<int32_t>::min();
 struct OscillatorTables {
     struct ClassicWave {int32_t center=0,scale=0;};
     bool hasMix=false,hasOutputHighpass=false;
@@ -12,6 +14,20 @@ struct OscillatorTables {
     std::array<int32_t,129> grainWindow{};
     bool hasPitchWarp=false;
     std::array<int32_t,13> pitchWarp{};
+    bool hasRawPitch=false;
+    std::array<int32_t,12> classicCoarseTune{};
+    std::array<int32_t,16> phaseAllocation{};
+    std::array<int32_t,12> noteScaleExtended{};
+    std::array<int32_t,9> fineDetuneCurve{};
+    int32_t advancedPitchOffset=0;
+    bool hasClassicPitch=false;
+    std::array<int32_t,36> classicPitchPowers{};
+    std::array<int32_t,65> classicPitchShape{};
+    std::array<int32_t,7> classicNoteScale{};
+    std::array<int32_t,5> classicFMcurve{};
+    // Captured 48-kHz control profile: rate tuning, key scale, drift scale,
+    // and output compensation coefficient. Producer/lifetime scope is documented.
+    std::array<int32_t,4> classicProfile{};
     bool hasClassic=false;
     std::array<ClassicWave,64> classic{};
     std::vector<int32_t> classicSamples;
@@ -41,6 +57,24 @@ struct OscillatorTables {
             if(pitchWarp.front()!=0||pitchWarp.back()!=0xc0000)return false;
             for(unsigned j=1;j<13;++j)if(pitchWarp[j]<pitchWarp[j-1]||pitchWarp[j]>0xc0000)return false;
         }
+        if(hasRawPitch) {
+            for(auto value:noteScaleExtended)if(value<=0||value>0x7fffff)return false;
+            if(fineDetuneCurve.front()!=0)return false;
+            for(unsigned i=1;i<9;++i)if(fineDetuneCurve[i]<fineDetuneCurve[i-1]||fineDetuneCurve[i]>0x7fffff)return false;
+            for(auto value:phaseAllocation)if(value< -0x800000||value>0x7fffff)return false;
+            if(!hasClassicPitch||classicCoarseTune.front()!=0||advancedPitchOffset< -0x800000||advancedPitchOffset>0x7fffff)return false;
+            for(unsigned i=1;i<12;++i)if(classicCoarseTune[i]<classicCoarseTune[i-1]||classicCoarseTune[i]>=0xc0000)return false;
+        }
+        if(hasClassicPitch) {
+            if(!hasClassic)return false;
+            for(auto value:classicPitchPowers)if(value<=0||value>0x7fffff)return false;
+            for(auto value:classicPitchShape)if(value<=0||value>0x7fffff)return false;
+            for(auto value:classicNoteScale)if(value<=0||value>0x7fffff)return false;
+            if(classicFMcurve.front()!=0||classicFMcurve.back()<=0)return false;
+            for(unsigned i=1;i<5;++i)if(classicFMcurve[i]<classicFMcurve[i-1]||classicFMcurve[i]>0x7fffff)return false;
+            if(classicProfile[0]<-0x800000||classicProfile[0]>0x7fffff)return false;
+            for(unsigned i=1;i<4;++i)if(classicProfile[i]<0||classicProfile[i]>0x7fffff)return false;
+        }
         if(hasClassic) {
             if(classicSamples.size()<2||classicSamples.size()>65536)return false;
             for(const auto& w:classic) {
@@ -69,7 +103,7 @@ struct OscillatorTables {
 inline bool loadOscillatorTables(std::istream& input,OscillatorTables& output,std::string* error=nullptr) {
     std::string label;unsigned version=0;OscillatorTables next;
     const auto fail=[&](){if(error)*error="Invalid TI2 oscillator tables";return false;};
-    if(!(input>>label>>version)||label!="VirionOscillatorTables"||(version<1||version>7))return fail();
+    if(!(input>>label>>version)||label!="VirionOscillatorTables"||(version<1||version>9))return fail();
     const auto section=[&](const char* name,auto& values){
         if(!(input>>label)||label!=name)return false;
         for(auto& v:values){int64_t word=0;if(!(input>>word)||word< -8388608||word>8388607)return false;v=int32_t(word);}return true;
@@ -90,6 +124,12 @@ inline bool loadOscillatorTables(std::istream& input,OscillatorTables& output,st
     if(version>=5){next.hasGrain=true;if(!section("grainProfile",next.grainProfile)||!section("grainWindow",next.grainWindow))return fail();}
     if(version>=6){next.hasMix=true;if(!section("mixProfile",next.mixProfile))return fail();}
     if(version>=7){next.hasOutputHighpass=true;if(!section("outputHighpass",next.outputHighpassProfile))return fail();}
+    if(version>=8){next.hasClassicPitch=true;if(!section("classicPitchPowers",next.classicPitchPowers)||!section("classicPitchShape",next.classicPitchShape)||!section("classicNoteScale",next.classicNoteScale)||!section("classicFMcurve",next.classicFMcurve)||!section("classicProfile",next.classicProfile))return fail();}
+    if(version>=9){
+        next.hasRawPitch=true;int64_t offset=0;
+        if(!section("classicCoarseTune",next.classicCoarseTune)||!section("phaseAllocation",next.phaseAllocation)||!section("noteScaleExtended",next.noteScaleExtended)||!section("fineDetuneCurve",next.fineDetuneCurve)||!(input>>label>>offset)||label!="advancedPitchOffset"||offset< -0x800000||offset>0x7fffff)return fail();
+        next.advancedPitchOffset=int32_t(offset);
+    }
     if(input>>label||input.bad()||!next.valid())return fail();
     output=next;if(error)error->clear();return true;
 }
@@ -317,9 +357,9 @@ struct HyperSawVoice {
     int32_t densityState=-8388608;
     unsigned cursor=64;
     double process(const OscillatorTables& t,double increment,unsigned rawDensity,unsigned rawSpread,
-                   unsigned rawSub,unsigned rawSync,OscillatorRandom& random) {
+                   unsigned rawSub,unsigned rawSync,OscillatorRandom& random,int32_t preparedPitch=unpreparedOscillatorPitch) {
         if(cursor==64) {
-            const auto pitch=oscillatorWorkingPitch(increment);
+            const auto pitch=preparedPitch==unpreparedOscillatorPitch?oscillatorWorkingPitch(increment):preparedPitch;
             const auto syncWord=rawSync>=127?0x7fffff:int32_t(rawSync*65536u);
             const auto syncPitch=t.hasPitchWarp?oscillatorPitchControl(t,pitch,syncWord):pitch;
             const auto phaseIncrement=oscillatorPitch(t,syncPitch,t.rateOffset);

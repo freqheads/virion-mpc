@@ -37,6 +37,15 @@ struct Patch {
     std::array<bool, 3> wavetableInterpolation{{true, true, true}};
     bool ti2OutputHighpass=false,ti2WaveBootstrap=false,ti2ClassicPulseWidth=false;
     bool ti2LevelCalibration=false,ti2OscillatorMix=false,ti2ClassicSourceGain=false;
+    // Opt-in captured 48-kHz coupled spectral-source profile; raw UI renderer
+    // eligibility has not yet been recovered for automatic SysEx selection.
+    bool ti2ClassicCoupled=false;
+    bool ti2PitchControls=false;
+    // Experimental relative bus adapter; original full bus scheduling remains separate.
+    bool ti2UnisonMix=false;
+    std::uint8_t ti2PanRaw=64,ti2UnisonSpreadRaw=127;
+    std::uint8_t ti2TransposeRaw=64,ti2FineRaw=32,ti2UnisonDetuneRaw=0;
+    std::array<std::uint8_t,2> ti2CoarseRaw{{64,64}},ti2KeyfollowRaw{{96,96}};
     bool ti2WavePhase=false;
     std::array<std::uint8_t,3> ti2GrainMode{},ti2GrainSpread{},ti2GrainShift{},ti2GrainDetune{};
     std::array<bool,3> ti2WavePWM{};
@@ -108,6 +117,9 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     for (auto& shape : patch.classicShapes) shape = bounded(shape, 0, 1, 0);
     patch.ti2WaveFmAmount=std::min(patch.ti2WaveFmAmount,std::uint8_t{127});
     patch.ti2WaveFmMode=std::min(patch.ti2WaveFmMode,std::uint8_t{1});
+    patch.ti2PanRaw=std::min(patch.ti2PanRaw,std::uint8_t{127});patch.ti2UnisonSpreadRaw=std::min(patch.ti2UnisonSpreadRaw,std::uint8_t{127});
+    patch.ti2TransposeRaw=std::min(patch.ti2TransposeRaw,std::uint8_t{127});patch.ti2FineRaw=std::min(patch.ti2FineRaw,std::uint8_t{127});patch.ti2UnisonDetuneRaw=std::min(patch.ti2UnisonDetuneRaw,std::uint8_t{127});
+    for(unsigned i=0;i<2;++i){patch.ti2CoarseRaw[i]=std::min(patch.ti2CoarseRaw[i],std::uint8_t{127});patch.ti2KeyfollowRaw[i]=std::min(patch.ti2KeyfollowRaw[i],std::uint8_t{127});}
     patch.ti2OscInitPhase=std::min(patch.ti2OscInitPhase,std::uint8_t{127});
     for(auto& mode:patch.ti2GrainMode)mode=mode>=4?std::min(mode,std::uint8_t{7}):0;
     for(auto* values:{&patch.ti2GrainSpread,&patch.ti2GrainShift,&patch.ti2GrainDetune})for(auto& raw:*values)raw=std::min(raw,std::uint8_t{127});

@@ -108,7 +108,7 @@ std::vector<Timed> loadEvents(const char* path,size_t frames) {
 }
 int main(int argc,char** argv) {
     try {
-        if(argc<2)throw std::runtime_error("Usage: ti2-reference render firmware patch events rate frames block output.wav | bench firmware patch rate block voices seconds trials output.json");
+        if(argc<2)throw std::runtime_error("Usage: ti2-reference render firmware patch events rate frames block output.wav | bench firmware patch rate block voices seconds trials output.json [first-note]");
         const std::string mode(argv[1]);
         if(mode=="render"&&argc==9) {
             const auto rate=number(argv[5],44100,48000),frames=number(argv[6],1,48000*600),block=number(argv[7],1,65536);
@@ -137,15 +137,17 @@ int main(int argc,char** argv) {
             if(peak<1e-8)throw std::runtime_error("Silent reference");
             std::cout<<"RENDERED peak="<<peak<<'\n';return 0;
         }
-        if(mode=="bench"&&argc==10) {
+        if(mode=="bench"&&(argc==10||argc==11)) {
             const auto rate=number(argv[4],44100,48000),block=number(argv[5],1,65536),voices=number(argv[6],0,16);
             const auto seconds=number(argv[7],1,600),trials=number(argv[8],1,30);
+            const auto firstNote=argc==11?number(argv[10],0,127):48;
+            if(voices&&firstNote+voices-1>127)throw std::runtime_error("Requested note range exceeds MIDI127");
             Reference reference(argv[2],argv[3],rate,block);
             std::ofstream report(argv[9]);if(!report)throw std::runtime_error("Cannot create report");
-            report<<"{\"engine\":\"ostirus-core-2.2.30\",\"model\":\"TI2\",\"rate\":"<<rate<<",\"block\":"<<block<<",\"voices_requested\":"<<voices<<",\"seconds\":"<<seconds<<",\"trials\":[";
+            report<<"{\"engine\":\"ostirus-core-2.2.30\",\"model\":\"TI2\",\"rate\":"<<rate<<",\"block\":"<<block<<",\"voices_requested\":"<<voices<<",\"seconds\":"<<seconds<<",\"first_note\":"<<firstNote<<",\"trials\":[";
             for(size_t trial=0;trial<trials;++trial) {
                 reference.reset();
-                for(size_t i=0;i<voices;++i)reference.events.emplace_back(synthLib::MidiEventSource::Host,0x90,static_cast<uint8_t>(48+i),100);
+                for(size_t i=0;i<voices;++i)reference.events.emplace_back(synthLib::MidiEventSource::Host,0x90,static_cast<uint8_t>(firstNote+i),100);
                 reference.renderSilence(rate);
                 const auto cpuStart=std::clock();const auto start=std::chrono::steady_clock::now();double checksum=0;
                 for(size_t frame=0;frame<rate*seconds;) {

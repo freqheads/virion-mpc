@@ -12,6 +12,7 @@ import re
 import subprocess
 
 from compare import compare, read_wav
+from bank import decode_single
 
 
 def sha256(path):
@@ -48,6 +49,7 @@ def render(args):
             ('classic', args.classic_library), ('envelope', args.envelope_library), ('filter', args.filter_library),
             ('ti2_waves',getattr(args,'ti2_wave_library',None)),('oscillator',getattr(args,'oscillator_library',None))] if path},
         'normalization': 'none', 'candidate_offset_frames': args.offset_frames,
+        'native_preset_override': bool(getattr(args, 'native_preset_directory', None)),
         'status': 'native_partial_mapping_not_sound_equivalent', 'patches': []}
     for patch in reference['patches']:
         identity = patch['id']
@@ -59,22 +61,36 @@ def render(args):
         original = fixtures / patch['wav']
         if sha256(original) != patch['wav_sha256']:
             raise ValueError(f'Reference audio hash differs: {identity}')
+        native_source = source
+        preset_directory = getattr(args, 'native_preset_directory', None)
+        if preset_directory:
+            native_source = preset_directory / f'{identity}.virion'
+            if not native_source.is_file():
+                raise ValueError(f'Missing explicit native preset override: {identity}')
         target = args.output / f'{identity}-virion.wav'
-        if target.resolve() in (source.resolve(), original.resolve(), events.resolve()):
+        if target.resolve() in (source.resolve(), native_source.resolve(), original.resolve(), events.resolve()):
             raise ValueError('Candidate output would overwrite an input')
-        command = [str(args.renderer.resolve()), str(target.resolve()), str(source.resolve()),
+        command = [str(args.renderer.resolve()), str(target.resolve()), str(native_source.resolve()),
                    str(events.resolve()), str(reference['rate']), str(reference['frames']),
                    str(reference['block']), *resource_args]
         if getattr(args,'ti2_wave_library',None):command += ['--ti2-waves',str(args.ti2_wave_library.resolve())]
         if getattr(args,'oscillator_library',None):command += ['--ti2-oscillators',str(args.oscillator_library.resolve())]
         if args.filter_library:command += ['--ti2-filters',str(args.filter_library.resolve())]
         if args.envelope_library:command += ['--ti2-envelopes',str(args.envelope_library.resolve())]
+        if preset_directory:
+            _, raw = decode_single(source.read_bytes())
+            source_tempo = 63 + raw[144]
+            command += ['--tempo', str(source_tempo)]
         rendered = subprocess.run(command, capture_output=True, text=True)
         (args.output / f'{identity}.log').write_text(rendered.stdout + rendered.stderr)
         entry = {'id': identity, 'name': patch['name'],
                  'source_sysex_sha256': sha256(source), 'command': command,
                  'import_warnings': rendered.stderr.splitlines(),
                  'native_playback': 'pending_validation'}
+        if preset_directory:
+            entry['source_host_tempo_bpm'] = source_tempo
+            entry['native_preset_sha256'] = sha256(native_source)
+            entry['native_preset_path'] = str(native_source.resolve())
         if rendered.returncode:
             entry.update(status='render_failed', returncode=rendered.returncode)
         else:
@@ -104,6 +120,8 @@ def main():
     parser.add_argument('--envelope-library', type=Path)
     parser.add_argument('--ti2-wave-library', type=Path)
     parser.add_argument('--oscillator-library', type=Path)
+    parser.add_argument('--native-preset-directory', type=Path,
+                        help='Explicit experimental .virion overrides, each separately hashed; original source/ref hashes remain checked')
     parser.add_argument('--offset-frames', type=int, default=0)
     args = parser.parse_args()
     report = render(args)

@@ -56,6 +56,9 @@ if(VIRION_FIRMWARE_MEMORY_TRACE)
   add_executable(ti2-oscillator-trace oscillator_trace.cpp)
   target_include_directories(ti2-oscillator-trace PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
   target_link_libraries(ti2-oscillator-trace PRIVATE virusLib)
+  add_executable(ti2-classic-loop-capture classic_loop_capture.cpp)
+  target_include_directories(ti2-classic-loop-capture PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
+  target_link_libraries(ti2-classic-loop-capture PRIVATE virusLib)
   add_executable(ti2-memory-trace memory_trace.cpp)
   target_include_directories(ti2-memory-trace PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
   target_link_libraries(ti2-memory-trace PRIVATE virusLib)
@@ -87,3 +90,13 @@ foreach(check oscillator_pitch wavetable_kernel hypersaw_kernel classic_wave wav
   target_include_directories(ti2-${target_name}-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
   target_link_libraries(ti2-${target_name}-check PRIVATE dsp56kEmu)
 endforeach()
+
+# Offline research checker; never linked to the native audio engine.
+add_executable(ti2-classic-loop-check classic_loop_check.cpp)
+target_link_libraries(ti2-classic-loop-check PRIVATE dsp56kEmu)
+
+add_executable(ti2-classic-native-check classic_native_check.cpp)
+target_include_directories(ti2-classic-native-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")
+
+add_executable(ti2-classic-compact-check classic_compact_check.cpp)
+target_include_directories(ti2-classic-compact-check PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../include")

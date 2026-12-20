@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <vector>
 namespace {
@@ -175,6 +176,75 @@ int main(int argc,char** argv){
   ti2::WaveLibrary original;ti2::OscillatorTables originalOscillators;
   std::ifstream waveInput(argv[1]),oscInput(argv[2]);
   check(ti2::loadWaveLibrary(waveInput,original)&&ti2::loadOscillatorTables(oscInput,originalOscillators),"optional private original resources load");
+  if(originalOscillators.hasClassicPitch) {
+   auto kernelA=std::make_unique<Engine>(),kernelB=std::make_unique<Engine>();
+   for(auto* engine:{kernelA.get(),kernelB.get()})check(engine->setTI2Waves(original)&&engine->setTI2OscillatorTables(originalOscillators),"coupled native resources install");
+   Patch probe;probe.oscillator1=Waveform::sine;probe.oscillator2=Waveform::wavetable;probe.wavetableIds[1]=1;
+   probe.ti2ClassicCoupled=probe.ti2ClassicPulseWidth=probe.ti2ClassicSourceGain=probe.ti2WavePhase=true;
+   probe.ti2OscInitPhase=1;probe.ti2WaveFmAmount=32;probe.ti2WaveFmMode=1;probe.detuneCents=0;
+   probe.pulseWidth=probe.pulseWidth2=ti2::classicPulseDuty(32);probe.oscillatorMix=1;probe.amplitude={0,0,1,.02};
+   check(kernelA->setPatch(probe)&&kernelB->setPatch(probe),"verified coupled profile reaches native FM engine");
+   auto unsupported=probe;unsupported.ti2OscInitPhase=0;
+   check(!kernelA->setPatch(unsupported)&&kernelA->patch().ti2OscInitPhase==1,"unsupported free-phase profile fails atomically");
+   unsupported=probe;unsupported.ti2OscInitPhase=64;
+   check(!kernelA->setPatch(unsupported),"legacy pitch profile cannot silently admit high-phase coupled audio");
+   if(originalOscillators.hasRawPitch) {
+    unsupported.ti2PitchControls=true;
+    check(!kernelA->setPatch(unsupported),"high-phase coupled audio rejects incomplete fine-pitch path");
+    unsupported.ti2FineRaw=0;
+    check(kernelA->setPatch(unsupported),"complete raw pitch profile admits verified high-phase coupled audio");
+    check(kernelA->setPatch(probe),"phase1 profile restores before callback test");
+   }
+   for(auto* engine:{kernelA.get(),kernelB.get()}){engine->prepare(48000);engine->noteOn(69,100);}
+   allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+   kernelA->render(al.data(),ar.data(),al.size());
+   for(unsigned j=0;j<bl.size();){const auto n=std::min<std::size_t>(37,bl.size()-j);kernelB->render(bl.data()+j,br.data()+j,n);j+=unsigned(n);}
+   allocation_probe::trackAllocations=false;
+   check(!allocation_probe::allocations&&al==bl&&ar==br,"audible coupled source and FM allocate nothing and ignore callback partitions");
+   kernelB->panic();probe.ti2ClassicCoupled=false;check(kernelB->setPatch(probe),"portable classic source remains available");
+   kernelB->prepare(48000);kernelB->noteOn(69,100);kernelB->render(bl.data(),br.data(),bl.size());
+   check(al!=bl,"recovered classic source changes the audible FM carrier");
+   if(originalOscillators.hasRawPitch) {
+    auto mixed=probe;mixed.ti2PitchControls=true;mixed.ti2FineRaw=0;mixed.ti2UnisonMix=true;
+    mixed.ti2PanRaw=64;mixed.ti2UnisonSpreadRaw=0;mixed.unisonStereoSpread=0;mixed.unisonDetuneCents=0;mixed.ti2WaveFmAmount=0;
+    kernelB->panic();check(kernelB->setPatch(mixed),"experimental unison adapter binds complete raw profile");
+    kernelB->prepare(48000);kernelB->noteOn(69,100);kernelB->render(al.data(),ar.data(),al.size());
+    mixed.unison=UnisonCount::two;
+    kernelB->panic();check(kernelB->setPatch(mixed),"two voice original unison ordering binds");
+    kernelB->prepare(48000);kernelB->noteOn(69,100);
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+    kernelB->render(bl.data(),br.data(),bl.size());
+    allocation_probe::trackAllocations=false;
+    check(!allocation_probe::allocations,"experimental unison mixing allocates nothing while rendering");
+    for(unsigned j=0;j<al.size();++j)check(std::abs(bl[j]-1.5*al[j])<1e-6&&std::abs(br[j]-1.5*ar[j])<1e-6,
+        "coherent two-voice unison has measured original 1.5 response instead of unity normalization");
+    std::ostringstream savedMix;check(savePreset(savedMix,mixed),"experimental unison profile saves");
+    Patch readMix;std::istringstream mixInput(savedMix.str());
+    check(loadPreset(mixInput,readMix)&&readMix.ti2UnisonMix&&readMix.ti2PanRaw==64&&readMix.ti2UnisonSpreadRaw==0,
+        "experimental unison metadata survives roundtrip");
+   }
+   for(unsigned shape:{64u,127u}) {
+    auto endpointA=std::make_unique<Engine>(),endpointB=std::make_unique<Engine>();
+    for(auto* engine:{endpointA.get(),endpointB.get()})check(engine->setTI2Waves(original)&&engine->setTI2OscillatorTables(originalOscillators),"endpoint source resources install");
+    auto endpoint=probe;endpoint.ti2ClassicCoupled=true;endpoint.oscillator1=shape==64?Waveform::saw:Waveform::pulse;
+    endpoint.classicShapes[0]=shape/127.0;endpoint.wavetableIds[1]=13;endpoint.ti2GrainMode[1]=7;
+    endpoint.ti2PitchControls=originalOscillators.hasRawPitch;endpoint.ti2FineRaw=0;
+    endpoint.pulseWidth=ti2::classicPulseDuty(shape==64?32:64);
+    for(auto* engine:{endpointA.get(),endpointB.get()}){check(engine->setPatch(endpoint),"bounded saw/pulse FM source binds");engine->prepare(48000);engine->noteOn(69,100);}
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+    endpointA->render(al.data(),ar.data(),al.size());
+    for(unsigned j=0;j<bl.size();){const auto count=std::min<std::size_t>(17,bl.size()-j);endpointB->render(bl.data()+j,br.data()+j,count);j+=unsigned(count);}
+    allocation_probe::trackAllocations=false;
+    check(!allocation_probe::allocations&&al==bl&&ar==br,"bounded saw/pulse FM ignores callback partitions without allocations");
+    endpointB->panic();endpoint.ti2ClassicCoupled=false;check(endpointB->setPatch(endpoint),"portable endpoint comparison binds");
+    endpointB->prepare(48000);endpointB->noteOn(69,100);endpointB->render(bl.data(),br.data(),bl.size());
+    check(al!=bl,"recovered endpoint source changes audible FM carrier");
+   }
+   std::ostringstream savedProfile;check(savePreset(savedProfile,kernelA->patch()),"coupled profile saves");
+   Patch restoredProfile;std::istringstream profileInput(savedProfile.str());
+   check(loadPreset(profileInput,restoredProfile)&&restoredProfile.ti2ClassicCoupled,"coupled profile opt-in survives serialization");
+  }
+
   Engine sweep;check(sweep.setTI2Waves(original)&&sweep.setTI2OscillatorTables(originalOscillators),"original resources install");
   for(unsigned id=0;id<100;++id)for(int note:{0,69,127})for(unsigned position:{0u,64u,127u}) {
    if(!original.has(id))continue;

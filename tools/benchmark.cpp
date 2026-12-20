@@ -12,18 +12,6 @@
 
 int main(int argc, char** argv) {
     try {
-        std::string envelopePath,filterPath,wavePath,oscillatorPath;
-        while(argc>=3) {
-            const std::string flag(argv[argc-2]);
-            if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
-            else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
-            else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
-            else if(flag=="--ti2-filters" && filterPath.empty())filterPath=argv[argc-1];
-            else break;
-            argc-=2;
-        }
-        if (argc < 7 || argc > 11) throw std::runtime_error(
-            "Usage: benchmark factory-name|preset|bank rate block voices seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource]");
         const auto number = [](const char* value, int low, int high) {
             const std::string text(value);
             if (text.empty() || text.find_first_not_of("0123456789") != std::string::npos)
@@ -32,8 +20,23 @@ int main(int argc, char** argv) {
             if (result < low || result > high) throw std::runtime_error("Argument outside range");
             return result;
         };
+        std::string envelopePath,filterPath,wavePath,oscillatorPath;
+        int firstNote=48;bool explicitFirstNote=false;
+        while(argc>=3) {
+            const std::string flag(argv[argc-2]);
+            if(flag=="--first-note"&&!explicitFirstNote){firstNote=number(argv[argc-1],0,127);explicitFirstNote=true;}
+            else if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
+            else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
+            else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
+            else if(flag=="--ti2-filters" && filterPath.empty())filterPath=argv[argc-1];
+            else break;
+            argc-=2;
+        }
+        if (argc < 7 || argc > 11) throw std::runtime_error(
+            "Usage: benchmark factory-name|preset|bank rate block voices seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--first-note midi-note]");
         const int rate = number(argv[2], 8000, 192000), block = number(argv[3], 1, 65536);
         const int voices = number(argv[4], 0, 16), seconds = number(argv[5], 1, 600), trials = number(argv[6], 1, 30);
+        if(voices&&firstNote+voices-1>127)throw std::runtime_error("Requested note range exceeds MIDI127");
         virion::Patch patch;
         double tempo=120;
         const auto selected = argc>=11 ? static_cast<std::size_t>(number(argv[10],0,4095)) : 0;
@@ -86,9 +89,9 @@ int main(int argc, char** argv) {
         }
         std::vector<float> left(static_cast<std::size_t>(block)), right(static_cast<std::size_t>(block));
         std::cout << "{\"engine\":\"virion\",\"rate\":" << rate << ",\"block\":" << block
-                  << ",\"unison_lanes_per_note\":" << static_cast<int>(patch.unison) << ",\"voices\":" << voices << ",\"audio_seconds\":" << seconds
+                  << ",\"unison_lanes_per_note\":" << static_cast<int>(patch.unison) << ",\"voices\":" << voices << ",\"audio_seconds\":" << seconds << ",\"first_note\":" << firstNote
                   << ",\"ti2_oscillator_resource\":" << (!oscillatorPath.empty()?"true":"false")
-                  << ",\"ti2_oscillator_resource_version\":" << (oscillatorPath.empty()?0:oscillatorTables.hasPitchWarp?4:oscillatorTables.hasClassic?3:oscillatorTables.hasSubMix?2:1)
+                  << ",\"ti2_oscillator_resource_version\":" << (oscillatorPath.empty()?0:oscillatorTables.hasRawPitch?9:oscillatorTables.hasClassicPitch?8:oscillatorTables.hasOutputHighpass?7:oscillatorTables.hasMix?6:oscillatorTables.hasGrain?5:oscillatorTables.hasPitchWarp?4:oscillatorTables.hasClassic?3:oscillatorTables.hasSubMix?2:1)
                   << ",\"ti2_wave_resource\":" << (!wavePath.empty()?"true":"false")
                   << ",\"ti2_envelope_resource\":" << (!envelopePath.empty()?"true":"false")
                   << ",\"ti2_filter_resource_version\":" << (filterPath.empty()?0:filterTables.hasParallelMix?3:filterTables.hasAnalog?2:1)
@@ -107,7 +110,7 @@ int main(int argc, char** argv) {
             if (!engine.setPatch(patch)) throw std::runtime_error("Required patch resource missing");
             engine.setTempo(tempo);
             engine.prepare(static_cast<double>(rate));
-            for (int i = 0; i < voices; ++i) engine.noteOn(48 + i, 100);
+            for (int i = 0; i < voices; ++i) engine.noteOn(firstNote + i, 100);
             // One second of sounding warmup outside the measured region.
             for (int frame = 0; frame < rate;) {
                 const int count = std::min(block, rate - frame);

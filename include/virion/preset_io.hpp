@@ -21,6 +21,8 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         for(std::size_t i=0;i<5;++i)visit("ti2FilterEnvelope"+std::to_string(i),patch.ti2FilterEnvelopeControls[i]);
         VIRION_FIELD(ti2Amplitude);
         for(std::size_t i=0;i<5;++i)visit("ti2Amplitude"+std::to_string(i),patch.ti2AmplitudeControls[i]);
+        VIRION_FIELD(ti2UnisonMix);VIRION_FIELD(ti2PanRaw);VIRION_FIELD(ti2UnisonSpreadRaw);VIRION_FIELD(ti2ClassicCoupled);VIRION_FIELD(ti2PitchControls);VIRION_FIELD(ti2TransposeRaw);VIRION_FIELD(ti2FineRaw);VIRION_FIELD(ti2UnisonDetuneRaw);
+        for(unsigned i=0;i<2;++i){visit("ti2CoarseRaw"+std::to_string(i),patch.ti2CoarseRaw[i]);visit("ti2KeyfollowRaw"+std::to_string(i),patch.ti2KeyfollowRaw[i]);}
         VIRION_FIELD(ti2ClassicPulseWidth);VIRION_FIELD(ti2WaveBootstrap);VIRION_FIELD(ti2OutputHighpass);VIRION_FIELD(ti2LevelCalibration);VIRION_FIELD(ti2OscillatorMix);VIRION_FIELD(ti2ClassicSourceGain);
         VIRION_FIELD(ti2WavePhase);VIRION_FIELD(ti2WaveFmAmount);VIRION_FIELD(ti2WaveFmMode);VIRION_FIELD(ti2OscInitPhase);
         VIRION_FIELD(subWaveform);
@@ -207,6 +209,9 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if(advanced&&!seen.count("ti2OutputHighpass"))--expected;
     if(advanced&&!seen.count("ti2WaveBootstrap"))--expected;
     if(advanced&&!seen.count("ti2ClassicPulseWidth"))--expected;
+    if(advanced&&!seen.count("ti2UnisonMix")&&!seen.count("ti2PanRaw")&&!seen.count("ti2UnisonSpreadRaw"))expected-=3;
+    if(advanced&&!seen.count("ti2ClassicCoupled"))--expected;
+    if(advanced&&!seen.count("ti2PitchControls")&&!seen.count("ti2CoarseRaw0")&&!seen.count("ti2CoarseRaw1")&&!seen.count("ti2KeyfollowRaw0")&&!seen.count("ti2KeyfollowRaw1")&&!seen.count("ti2TransposeRaw")&&!seen.count("ti2FineRaw")&&!seen.count("ti2UnisonDetuneRaw"))expected-=8;
     if(advanced&&(seen.count("ti2AmplitudeVelocity")!=seen.count("ti2AmplitudeVelocityDepth")))return fail("Incomplete TI2 amplitude-velocity controls");
     if(advanced&&!seen.count("ti2AmplitudeVelocity"))expected-=2;
     if (seen.size() != expected) return fail("Incomplete preset");
