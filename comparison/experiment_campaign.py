@@ -5,6 +5,8 @@ The hundred cases are twenty parameter families with five settings each. Worker
 agents own separate case directories. No shared engine changes or CPU timing
 occur during the campaign. Matching metrics never imply full sound equivalence.
 """
+
+from dsp_lab.provenance import sha256 as digest
 import argparse
 import hashlib
 import json
@@ -52,10 +54,6 @@ def cases():
                 'hypothesis':f'Native import and DSP reproduce TI2 {family} at raw {value}',
                 'status':'planned'})
     return result
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def downloads_firmware_provenance(firmware):

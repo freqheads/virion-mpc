@@ -142,3 +142,10 @@ records completed audits, tested corrections and remaining runtime proof gaps.
 The [new 100-agent five-domain campaign](docs/research/ti2-five-domain-campaign.md)
 adds clean JIT cutoff validation, reference-fault checks and MPC ADSR editor
 reconciliation, with separate modulation/effects audits and explicit parity limits.
+
+## DSP experiments
+
+Development measurements use [FreqHeads DSP Lab](https://github.com/freqheads/dsp-lab).
+See [experiment setup and usage](docs/DSP_LAB.md) for the pinned installation,
+existing commands, and contribution guidance. Released plugins install normally
+without DSP Lab.

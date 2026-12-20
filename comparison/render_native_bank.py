@@ -4,6 +4,8 @@
 Uses the same staged SysEx and MIDI event fixture. No level, latency or pitch
 fitting is applied. Reports are measurements, never automatic parity claims.
 """
+
+from dsp_lab.provenance import sha256
 import argparse
 import hashlib
 import json
@@ -14,10 +16,6 @@ import subprocess
 from compare import compare, read_wav
 from reference_diagnostics import check_recorded_reference_log
 from bank import decode_single
-
-
-def sha256(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def render(args):

@@ -10,18 +10,15 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import struct
+from dsp_lab.firmware import WordFormat, decode_words
 
 
 def snapshot(path):
     data = path.read_bytes()
     if len(data) != 0x400000:
         raise ValueError('Expected a 1M-word LEu32 runtime snapshot')
-    values = struct.unpack('<1048576I', data)
-    # The core addresses use signed 24-bit payloads in 32-bit storage slots.
-    if any(value > 0xffffff for value in values):
-        raise ValueError('Snapshot contains words outside the 24-bit payload')
-    return [value - 0x1000000 if value & 0x800000 else value for value in values]
+    # TI2 snapshot dimensions are local; storage/payload decoding is generic.
+    return decode_words(data, WordFormat(4, 24, 'little', signed=True), expected_words=1048576)
 
 
 def extend(base, x, y, version):

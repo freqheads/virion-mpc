@@ -40,3 +40,28 @@ decode Virus cutoff/resonance settings or reproduce DSP accumulator/scaling mode
 project's disassembler sources and headers at the revision in `sources.json`.
 It is not needed by the main verification command. Linear disassembly can decode
 data as instructions; readable instruction text is not proof of executable code.
+
+## Shared firmware-analysis API
+
+Install this checkout's `requirements-dsp-lab.txt` before running the Python
+research tools. [DSP Lab 1.1](https://github.com/freqheads/dsp-lab) supplies word
+formats/readers, record/chunk iteration, sparse-memory mechanics and processor
+backend contracts. The [API guide](https://github.com/freqheads/dsp-lab/blob/main/docs/API.md),
+[firmware guide](https://github.com/freqheads/dsp-lab/blob/main/docs/FIRMWARE.md),
+and [C++ guide](https://github.com/freqheads/dsp-lab/blob/main/docs/CPP.md) include
+runnable examples, complete signatures and integration details.
+
+Virus FORM/counter rules, loader opcodes, P/X/Y/external routing, firmware
+versions, table addresses, extraction recipes and TI2 validation remain here.
+`tests/firmware_tools_test.py` checks these device-specific rules; DSP Lab's
+firmware tests use generic synthetic data.
+
+The historical `disassemble.cpp` entry point forwards to the processor-only
+source packaged by DSP Lab. Add this directory to its compiler include paths:
+
+```sh
+python -c 'from dsp_lab.firmware.backends import driver_source; print(driver_source().parent)'
+```
+
+Alternatively, compile `driver_source()` directly in your existing upstream
+`dsp56kEmu` build. No device-specific decoder implementation needs to be copied.

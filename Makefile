@@ -25,8 +25,8 @@ build/benchmark: tools/benchmark.cpp tools/patch_files.hpp $(HEADERS) | build
 build/wave-tool: tools/wave_tool.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-build/wavetable-test: tests/wavetable_test.cpp $(HEADERS) | build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+build/wavetable-test: tests/wavetable_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/arpeggiator-test: tests/arpeggiator_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@

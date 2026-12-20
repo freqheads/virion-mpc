@@ -1,0 +1,2 @@
+# Shared experiment tooling; update only with compatibility validation.
+freqheads-dsp-lab[analysis,midi] @ git+https://github.com/freqheads/dsp-lab.git@69c7bc282a66d4b912612fa9d1f7cc004d540882

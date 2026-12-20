@@ -9,6 +9,7 @@ from collections import Counter
 import json
 from pathlib import Path
 from zipfile import ZipFile
+from dsp_lab.firmware import ChunkSpec, iter_chunks, iter_record_payloads, WordFormat, decode_words
 
 
 def require(ok, message):
@@ -17,18 +18,12 @@ def require(ok, message):
 
 
 def chunks(data):
+    # Virus uses a tightly packed FORM dialect: these header rules stay local.
     require(data[:4] == b'FORM', 'Expected FORM container')
     require(int.from_bytes(data[4:8], 'big') == len(data)-8, 'FORM length mismatch')
-    p = 8
-    out = []
-    while p < len(data):
-        require(p+8 <= len(data), 'Truncated chunk header')
-        n = int.from_bytes(data[p+4:p+8], 'big')
-        require(p+8+n <= len(data), 'Truncated chunk payload')
-        out.append((data[p:p+4].decode('ascii'), p+8, data[p+8:p+8+n]))
-        p += 8+n
-    require(p == len(data), 'Container end mismatch')
-    return out
+    spec = ChunkSpec(tag_bytes=4, length_bytes=4, byteorder='big', alignment=1)
+    return [(chunk.tag.decode('ascii'), chunk.payload_offset, chunk.payload)
+            for chunk in iter_chunks(data, spec=spec, start=8)]
 
 
 def unpack(parts, prefix):
@@ -36,19 +31,17 @@ def unpack(parts, prefix):
     for tag, _, data in parts:
         if not tag.startswith(prefix):
             continue
-        if len(data) % 35 == 2:
-            count = (len(data)-2)//35
-            for j in range(count):
-                pos = j*35
-                require(int.from_bytes(data[pos+1:pos+3], 'big') == j*32,
-                        f'{tag}: record offset mismatch at {j}')
-                out.extend(data[pos+3:pos+35])
-        else:
-            require(len(data) % 35 == 0, f'{tag}: unsupported record length')
-            for j in range(len(data)//35):
-                pos = j*35
-                require(data[pos+1] == j % 256, f'{tag}: counter mismatch')
-                out.extend(data[pos+3:pos+35])
+        # Virus's counter variants and payload layout are device-format policy.
+        trailer = 2 if len(data) % 35 == 2 else 0
+        records = iter_record_payloads(data, record_size=35, payload_offset=3,
+                                       payload_size=32, trailer_bytes=trailer)
+        for index, position, payload in records:
+            if trailer:
+                require(int.from_bytes(data[position+1:position+3], 'big') == index*32,
+                        f'{tag}: record offset mismatch at {index}')
+            else:
+                require(data[position+1] == index % 256, f'{tag}: counter mismatch')
+            out.extend(payload)
     return bytes(out)
 
 
@@ -64,7 +57,7 @@ def dsp_stream(data):
         count = ((hi-1)<<8) | lo
         require(3+count*3 <= 0x8000, 'DSP words exceed slot')
         packed = data[offset+3:offset+3+count*3]
-        values = [int.from_bytes(packed[k:k+3], 'big') for k in range(0,len(packed),3)]
+        values = decode_words(packed, WordFormat(3, 24, 'big'))
         parsed.append({'id': ident, 'offset': offset, 'words': count})
         words.extend(values)
     size, address = words[:2]

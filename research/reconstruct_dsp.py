@@ -7,10 +7,11 @@ files. The 0x20000 shared-memory boundary follows Gearmulator's Virus model.
 import argparse
 import json
 from pathlib import Path
+from dsp_lab.firmware import SparseMemory, read_hex_words
 
 
 def reconstruct(words):
-    memory={area:{} for area in ('P','X','Y','EXTERNAL')}
+    memory=SparseMemory(word_bits=24, spaces=('P','X','Y','EXTERNAL'))
     records=[]
     position=0
     while position<len(words):
@@ -22,7 +23,7 @@ def reconstruct(words):
             if not count:raise ValueError('Zero-count jump requires different loop handling')
             if position!=len(words):raise ValueError('Unexpected stream after jump')
             records.append({'stream_word':offset,'command':4,'entry_address':address,'count':count})
-            return records,memory
+            return records,memory.to_dict()
         if command not in (0,1,2,3):raise ValueError('Unsupported command')
         if position+count>len(words):raise ValueError('Truncated command data')
         area='PXY'[command] if command<3 else 'Y'
@@ -30,9 +31,12 @@ def reconstruct(words):
         position+=count
         if command==3:
             values=[half for word in values for half in (word&0xfff000,(word<<12)&0xfff000)]
-        for i,value in enumerate(values):
-            target=address+i
-            memory['EXTERNAL' if target>=0x20000 else area][target]=value
+        # The shared-memory boundary and command meanings belong to Virus.
+        internal = max(0, min(len(values), 0x20000-address))
+        if internal:
+            memory.write(area, address, values[:internal], overlap='replace')
+        if internal < len(values):
+            memory.write('EXTERNAL', address+internal, values[internal:], overlap='replace')
         records.append({'stream_word':offset,'command':command,'area':area,
                         'address':address,'input_words':count,'output_words':len(values)})
     raise ValueError('No entry jump')
@@ -43,8 +47,7 @@ def main():
     ap.add_argument('command_words',type=Path)
     ap.add_argument('--output',required=True,type=Path)
     args=ap.parse_args()
-    words=[int(word,16) for word in args.command_words.read_text().split()]
-    if any(word<0 or word>0xffffff for word in words):raise ValueError('Invalid 24-bit word')
+    words=read_hex_words(args.command_words.read_text(), word_bits=24)
     records,memory=reconstruct(words)
     args.output.mkdir(parents=True,exist_ok=True)
     for area,contents in memory.items():

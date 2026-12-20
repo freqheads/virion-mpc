@@ -10,7 +10,7 @@ import subprocess
 import time
 
 import numpy as np
-from pedalboard import load_plugin
+from dsp_lab.hosts import load_plugin
 from host import pump_messages
 
 ROOT = Path(__file__).resolve().parents[1]
