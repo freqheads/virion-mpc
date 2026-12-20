@@ -1,0 +1,4727 @@
+{
+  "format": 1,
+  "scope": "Original256 EDM SysEx patches, unchanged6-second chord/release fixture,48kHz,256-frame blocks; no normalization or time/pitch fitting",
+  "status": "mixed improvement, not sound equivalence",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+  "events_sha256": "aedfb1ecef70010785f999007c313df22a7a75215ed94844bce1ba6e670f0a06",
+  "baseline_commit": "d311c2349a3456a1f9c1b59930093470706ef54b",
+  "baseline_renderer_sha256": "892b9c14ef65c1b7626b1262725a324e0ecd956cb79f4e2148f15f02a2b2fe16",
+  "candidate_renderer_sha256": "a51d007381dff1ad63c9e9dd4b0c04d6d448709e46a1370b5651c3e42ae2970f",
+  "resources": {
+    "arp": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "wavetable": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "classic": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "envelope": "88c17a23bcf768caf81d794bc9db5031a1d01c9058af38bedff0fa2e1b4f44fa",
+    "filter": "013f67fb6cb0681264ec3e1a57301edac271b9ae9268305ccfa50c781cae34da"
+  },
+  "summary": {
+    "all": {
+      "count": 256,
+      "baseline": {
+        "median_spectral_db": 25.06659272093234,
+        "median_envelope_rmse": 0.07221209829539224,
+        "native_clipped_presets": 15,
+        "native_silent_presets": 8
+      },
+      "candidate": {
+        "median_spectral_db": 23.329394185168454,
+        "median_envelope_rmse": 0.07221209829539224,
+        "native_clipped_presets": 15,
+        "native_silent_presets": 2
+      },
+      "spectral_improved": 30,
+      "spectral_regressed": 39,
+      "spectral_unchanged": 187,
+      "restored_from_silence": [
+        "bank01-patch126",
+        "bank01-patch127",
+        "bank02-patch121",
+        "bank02-patch122",
+        "bank02-patch126",
+        "bank02-patch127"
+      ]
+    },
+    "development": {
+      "count": 206,
+      "baseline": {
+        "median_spectral_db": 24.229089943016994,
+        "median_envelope_rmse": 0.07204051956345472,
+        "native_clipped_presets": 12,
+        "native_silent_presets": 6
+      },
+      "candidate": {
+        "median_spectral_db": 22.041215007586267,
+        "median_envelope_rmse": 0.07204051956345472,
+        "native_clipped_presets": 12,
+        "native_silent_presets": 0
+      },
+      "spectral_improved": 26,
+      "spectral_regressed": 35,
+      "spectral_unchanged": 145,
+      "restored_from_silence": [
+        "bank01-patch126",
+        "bank01-patch127",
+        "bank02-patch121",
+        "bank02-patch122",
+        "bank02-patch126",
+        "bank02-patch127"
+      ]
+    },
+    "holdout": {
+      "count": 50,
+      "baseline": {
+        "median_spectral_db": 25.9867330354836,
+        "median_envelope_rmse": 0.07870314601427209,
+        "native_clipped_presets": 3,
+        "native_silent_presets": 2
+      },
+      "candidate": {
+        "median_spectral_db": 25.9867330354836,
+        "median_envelope_rmse": 0.07870311499985717,
+        "native_clipped_presets": 3,
+        "native_silent_presets": 2
+      },
+      "spectral_improved": 4,
+      "spectral_regressed": 4,
+      "spectral_unchanged": 42,
+      "restored_from_silence": []
+    },
+    "common_unclipped": {
+      "count": 215,
+      "baseline": {
+        "median_spectral_db": 25.158326371377314,
+        "median_envelope_rmse": 0.06604460895193993,
+        "native_clipped_presets": 0,
+        "native_silent_presets": 8
+      },
+      "candidate": {
+        "median_spectral_db": 24.01287403632366,
+        "median_envelope_rmse": 0.06604460895193993,
+        "native_clipped_presets": 0,
+        "native_silent_presets": 2
+      },
+      "spectral_improved": 28,
+      "spectral_regressed": 35,
+      "spectral_unchanged": 152,
+      "restored_from_silence": [
+        "bank01-patch126",
+        "bank01-patch127",
+        "bank02-patch121",
+        "bank02-patch122",
+        "bank02-patch126",
+        "bank02-patch127"
+      ]
+    }
+  },
+  "patches": [
+    {
+      "id": "bank01-patch000",
+      "name": "Cut KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 11.596568201242071,
+        "envelope_rmse": 0.07592582828366629,
+        "level_delta_db": -9.403270936328905,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 11.647580495807334,
+        "envelope_rmse": 0.075976179599719,
+        "level_delta_db": -9.420085475647713,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch000",
+      "name": "ES Clasynt",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 5.413329578947676,
+        "envelope_rmse": 0.03670351271237445,
+        "level_delta_db": 2.474821498054684,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 5.393822433077374,
+        "envelope_rmse": 0.03642515544007695,
+        "level_delta_db": 2.39505858989666,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch013",
+      "name": "BsDo3Notes",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 39.01961177544837,
+        "envelope_rmse": 0.16679556826062672,
+        "level_delta_db": -22.755770228422048,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 43.55055691667443,
+        "envelope_rmse": 0.1668284495576466,
+        "level_delta_db": -22.787429532932403,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch016",
+      "name": "PlukSwl1BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 21.502094268522296,
+        "envelope_rmse": 0.014826056272808278,
+        "level_delta_db": -5.199795259259496,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 21.502094268522296,
+        "envelope_rmse": 0.014826056272808278,
+        "level_delta_db": -5.199795259259496,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch073",
+      "name": "FibocadeBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 15.286577895871615,
+        "envelope_rmse": 0.0978073388496171,
+        "level_delta_db": 12.032201405752723,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.286577895871615,
+        "envelope_rmse": 0.0978073388496171,
+        "level_delta_db": 12.032201405752723,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch113",
+      "name": "Aiyn",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 34.454749295492405,
+        "envelope_rmse": 0.017694735056588935,
+        "level_delta_db": -12.64026172820607,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 34.454749295492405,
+        "envelope_rmse": 0.017694735056588935,
+        "level_delta_db": -12.64026172820607,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch027",
+      "name": "Wedding",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.619190140977445,
+        "envelope_rmse": 0.06947904049722936,
+        "level_delta_db": -11.7325763842593,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.619190140977445,
+        "envelope_rmse": 0.06947904049722936,
+        "level_delta_db": -11.7325763842593,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch032",
+      "name": "Offline KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 67.8333623580426,
+        "envelope_rmse": 0.04696762480282431,
+        "level_delta_db": 4.071835270410272,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 67.8333623580426,
+        "envelope_rmse": 0.04696762480282431,
+        "level_delta_db": 4.071835270410272,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch074",
+      "name": "SpaceLift",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 12.51543698412965,
+        "envelope_rmse": 0.027514741750302888,
+        "level_delta_db": -5.859330896646824,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 12.51543698412965,
+        "envelope_rmse": 0.027514741750302888,
+        "level_delta_db": -5.859330896646824,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch088",
+      "name": "Thelepathy",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 41.547724518282436,
+        "envelope_rmse": 0.037036561557700944,
+        "level_delta_db": -14.153504396156514,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 41.547724518282436,
+        "envelope_rmse": 0.037036561557700944,
+        "level_delta_db": -14.153504396156514,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch001",
+      "name": "DirtyBitKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 33.209412499155576,
+        "envelope_rmse": 0.061604763175141436,
+        "level_delta_db": -9.07838806098679,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 33.209412499155576,
+        "envelope_rmse": 0.061604763175141436,
+        "level_delta_db": -9.07838806098679,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch002",
+      "name": "Plugged KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 26.709554548524643,
+        "envelope_rmse": 0.03413374483049364,
+        "level_delta_db": 0.6250445963115396,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 26.709554548524643,
+        "envelope_rmse": 0.03413374483049364,
+        "level_delta_db": 0.6250445963115396,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch003",
+      "name": "ES Groovy",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 22.3102187725033,
+        "envelope_rmse": 0.1273974204932508,
+        "level_delta_db": -11.420411304311381,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 22.3102187725033,
+        "envelope_rmse": 0.1273974204932508,
+        "level_delta_db": -11.420411304311381,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch004",
+      "name": "Modern UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 110.18225553740737,
+        "envelope_rmse": 0.08287874649283793,
+        "level_delta_db": -40.398032398984526,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 110.18407166812669,
+        "envelope_rmse": 0.08287868446400809,
+        "level_delta_db": -40.40106009116053,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch005",
+      "name": "Squashy",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 35.84280974689406,
+        "envelope_rmse": 0.10311814751381873,
+        "level_delta_db": -4.024609034736244,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 35.84280974689406,
+        "envelope_rmse": 0.10311814751381873,
+        "level_delta_db": -4.024609034736244,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch006",
+      "name": "BaliaRp BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 25.491925808478662,
+        "envelope_rmse": 0.06153399431496229,
+        "level_delta_db": -20.58318627247477,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 25.491925808478662,
+        "envelope_rmse": 0.06153399431496229,
+        "level_delta_db": -20.58318627247477,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch007",
+      "name": "Disco KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 5.912579639514204,
+        "envelope_rmse": 0.15082651809263206,
+        "level_delta_db": -5.8467161132778,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 5.912579639514204,
+        "envelope_rmse": 0.15082651809263206,
+        "level_delta_db": -5.8467161132778,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch008",
+      "name": "Elevate",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 37.59619342729641,
+        "envelope_rmse": 0.09014328211613085,
+        "level_delta_db": -22.529119313134352,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 38.90162787634879,
+        "envelope_rmse": 0.09033770428641404,
+        "level_delta_db": -22.703985883963,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch009",
+      "name": "Milano KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 20.933873284089458,
+        "envelope_rmse": 0.10955849308593725,
+        "level_delta_db": -15.479564884536074,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 20.933873284089458,
+        "envelope_rmse": 0.10955849308593725,
+        "level_delta_db": -15.479564884536074,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch010",
+      "name": "Membrane",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 20.908125039269756,
+        "envelope_rmse": 0.06867643065757546,
+        "level_delta_db": -5.203820003069385,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 20.908125039269756,
+        "envelope_rmse": 0.06867643065757546,
+        "level_delta_db": -5.203820003069385,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch011",
+      "name": "MwaveLd BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 15.06805704783892,
+        "envelope_rmse": 0.021961979510874422,
+        "level_delta_db": -15.638157575166193,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.06805704783892,
+        "envelope_rmse": 0.021961979510874422,
+        "level_delta_db": -15.638157575166193,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch012",
+      "name": "Console KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 14.68761023170916,
+        "envelope_rmse": 0.08005820163659313,
+        "level_delta_db": -4.201573965912958,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 14.68761023170916,
+        "envelope_rmse": 0.08005820163659313,
+        "level_delta_db": -4.201573965912958,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch013",
+      "name": "ELEFO KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 33.95826654133227,
+        "envelope_rmse": 0.11784443586121642,
+        "level_delta_db": -8.979767291572744,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 33.95826654133227,
+        "envelope_rmse": 0.11784443586121642,
+        "level_delta_db": -8.979767291572744,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch014",
+      "name": "ES Polar",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 32.464505496517695,
+        "envelope_rmse": 0.10462108870664885,
+        "level_delta_db": -17.73394095135437,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 32.464505496517695,
+        "envelope_rmse": 0.10462108870664885,
+        "level_delta_db": -17.73394095135437,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch015",
+      "name": "HappyLd BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 8.990292572531763,
+        "envelope_rmse": 0.044951798110453835,
+        "level_delta_db": -8.496425439635804,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 8.990292572531763,
+        "envelope_rmse": 0.044951798110453835,
+        "level_delta_db": -8.496425439635804,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch017",
+      "name": "PlukSwl2BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.927265177748836,
+        "envelope_rmse": 0.03023208066625527,
+        "level_delta_db": -7.170469901490723,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.927265177748836,
+        "envelope_rmse": 0.03023208066625527,
+        "level_delta_db": -7.170469901490723,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch018",
+      "name": "Pacific KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 27.55193814093559,
+        "envelope_rmse": 0.13672709992133217,
+        "level_delta_db": -20.99709931829372,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 27.55193814093559,
+        "envelope_rmse": 0.13672709992133217,
+        "level_delta_db": -20.99709931829372,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch019",
+      "name": "StcatoBsBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.935674178438632,
+        "envelope_rmse": 0.05509848380586884,
+        "level_delta_db": 0.8900713458865361,
+        "clipped_samples": 426,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.935674178438632,
+        "envelope_rmse": 0.05509848380586884,
+        "level_delta_db": 0.8900713458865361,
+        "clipped_samples": 426,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch020",
+      "name": "DirtyLd BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 27.821561572065185,
+        "envelope_rmse": 0.47776285092483806,
+        "level_delta_db": 14.539481364083915,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 27.821561572065185,
+        "envelope_rmse": 0.47776285092483806,
+        "level_delta_db": 14.539481364083915,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch021",
+      "name": "ES Perc Ar",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.48607150032118,
+        "envelope_rmse": 0.02543365842164397,
+        "level_delta_db": -18.105648298151554,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.317135563833176,
+        "envelope_rmse": 0.02568140087382859,
+        "level_delta_db": -18.740359903731434,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch022",
+      "name": "ElectricKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 30.35762894818279,
+        "envelope_rmse": 0.1515238166787187,
+        "level_delta_db": -3.954431909176307,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 30.75370808422438,
+        "envelope_rmse": 0.1515284569057338,
+        "level_delta_db": -3.9544806116680267,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch023",
+      "name": "DarksideKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.61852020982266,
+        "envelope_rmse": 0.09062494598841604,
+        "level_delta_db": 0.8843473128325332,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 28.61852020982266,
+        "envelope_rmse": 0.09062494598841604,
+        "level_delta_db": 0.8843473128325332,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch024",
+      "name": "Kill KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 8.974196554042006,
+        "envelope_rmse": 0.5615848099265086,
+        "level_delta_db": 15.809514549828474,
+        "clipped_samples": 110751,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 8.974196554042006,
+        "envelope_rmse": 0.5615848099265086,
+        "level_delta_db": 15.809514549828474,
+        "clipped_samples": 110751,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch025",
+      "name": "Time KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.66854202394716,
+        "envelope_rmse": 0.07203355001224843,
+        "level_delta_db": -8.149597765192603,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.66854202394716,
+        "envelope_rmse": 0.07203355001224843,
+        "level_delta_db": -8.149597765192603,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch026",
+      "name": "Legacy KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 31.83348354623319,
+        "envelope_rmse": 0.12180894362641309,
+        "level_delta_db": -10.19613013225942,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 31.83121581626871,
+        "envelope_rmse": 0.12180916996270323,
+        "level_delta_db": -10.196089374687372,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch027",
+      "name": "ES LoVerb",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 5.413329578947676,
+        "envelope_rmse": 0.03670351271237445,
+        "level_delta_db": 2.474821498054684,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 5.393822433077374,
+        "envelope_rmse": 0.03642515544007695,
+        "level_delta_db": 2.39505858989666,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch028",
+      "name": "Dogwood HS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 74.95311503901753,
+        "envelope_rmse": 0.05906303738248128,
+        "level_delta_db": -13.00561370906933,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 74.95311503901753,
+        "envelope_rmse": 0.05906303738248128,
+        "level_delta_db": -13.00561370906933,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch029",
+      "name": "FatAnn  BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 7.400446062318705,
+        "envelope_rmse": 0.10443757991310337,
+        "level_delta_db": 14.912461857426702,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 7.400446062318705,
+        "envelope_rmse": 0.10443757991310337,
+        "level_delta_db": 14.912461857426702,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch030",
+      "name": "Cherie KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 4.388716578473228,
+        "envelope_rmse": 0.12629589800989757,
+        "level_delta_db": 1.5234754322686523,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 4.618555085943221,
+        "envelope_rmse": 0.12623215179701627,
+        "level_delta_db": 1.517611998534493,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch031",
+      "name": "WhinePadBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 9.804393471589,
+        "envelope_rmse": 0.3441082440744126,
+        "level_delta_db": 17.35099089178177,
+        "clipped_samples": 12012,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 9.804393471589,
+        "envelope_rmse": 0.3441082440744126,
+        "level_delta_db": 17.35099089178177,
+        "clipped_samples": 12012,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch033",
+      "name": "Padza   BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 24.91054002974555,
+        "envelope_rmse": 0.14075608746652382,
+        "level_delta_db": -15.61372590107468,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 24.91054002974555,
+        "envelope_rmse": 0.14075608746652382,
+        "level_delta_db": -15.61372590107468,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch034",
+      "name": "Wobble KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 27.661903449306728,
+        "envelope_rmse": 0.08788884998895997,
+        "level_delta_db": 0.18511859625553484,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 27.661903449306728,
+        "envelope_rmse": 0.08788884998895997,
+        "level_delta_db": 0.18511859625553484,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch035",
+      "name": "E-Bass11BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.303291147622552,
+        "envelope_rmse": 0.01860508377508395,
+        "level_delta_db": -1.2740594378482513,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.508317453650942,
+        "envelope_rmse": 0.018457811316494932,
+        "level_delta_db": -1.2668595857049496,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch036",
+      "name": "Uno2SoftBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 66.25013828750251,
+        "envelope_rmse": 0.059112066041997806,
+        "level_delta_db": -13.880250291986684,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 67.49384656426521,
+        "envelope_rmse": 0.05912692531283482,
+        "level_delta_db": -13.88883418608684,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch037",
+      "name": "BassLeadBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 31.76220473982937,
+        "envelope_rmse": 0.031024213394196285,
+        "level_delta_db": -11.171280060034611,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 31.733925632477202,
+        "envelope_rmse": 0.031002052059384513,
+        "level_delta_db": -11.144511771362112,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch038",
+      "name": "HousemenKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.311426583618005,
+        "envelope_rmse": 0.10071396392018385,
+        "level_delta_db": 2.6086834360456255,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.311426583618005,
+        "envelope_rmse": 0.10071396392018385,
+        "level_delta_db": 2.6086834360456255,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch039",
+      "name": "DarksideKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.61852020982266,
+        "envelope_rmse": 0.09062494598841604,
+        "level_delta_db": 0.8843473128325332,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 28.61852020982266,
+        "envelope_rmse": 0.09062494598841604,
+        "level_delta_db": 0.8843473128325332,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch040",
+      "name": "Terminated",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 24.34807899482102,
+        "envelope_rmse": 0.1742831442923666,
+        "level_delta_db": 3.6713663278347077,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 24.34807899482102,
+        "envelope_rmse": 0.1742831442923666,
+        "level_delta_db": 3.6713663278347077,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch041",
+      "name": "Beam KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 63.984935450709585,
+        "envelope_rmse": 0.12238690591137859,
+        "level_delta_db": -2.5485531921200213,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 63.984935450709585,
+        "envelope_rmse": 0.12238690591137859,
+        "level_delta_db": -2.5485531921200213,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch042",
+      "name": "MiniLeadBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.68476882209808,
+        "envelope_rmse": 0.12902365982035496,
+        "level_delta_db": 8.433453518594652,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.68476882209808,
+        "envelope_rmse": 0.12902365982035496,
+        "level_delta_db": 8.433453518594652,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch043",
+      "name": "PD Bass BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.509556363534696,
+        "envelope_rmse": 0.07204748911466102,
+        "level_delta_db": 13.28023065067698,
+        "clipped_samples": 62,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.509556363534696,
+        "envelope_rmse": 0.07204748911466102,
+        "level_delta_db": 13.28023065067698,
+        "clipped_samples": 62,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch044",
+      "name": "Pensive KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 25.158326371377314,
+        "envelope_rmse": 0.039266422703623786,
+        "level_delta_db": -4.939954907670803,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 25.158326371377314,
+        "envelope_rmse": 0.039266422703623786,
+        "level_delta_db": -4.939954907670803,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch045",
+      "name": "DanceFloor",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 20.328537751533386,
+        "envelope_rmse": 0.21942121236072704,
+        "level_delta_db": -16.063781041738935,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 20.99736173395169,
+        "envelope_rmse": 0.21957086178340943,
+        "level_delta_db": -16.094822017411886,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch046",
+      "name": "Chippy7 BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 39.22486823617582,
+        "envelope_rmse": 0.09012258732338577,
+        "level_delta_db": 9.03544722326859,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 39.22486823617582,
+        "envelope_rmse": 0.09012258732338577,
+        "level_delta_db": 9.03544722326859,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch047",
+      "name": "Opener1 BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.17827009820393,
+        "envelope_rmse": 0.08230196726510547,
+        "level_delta_db": 3.581175430527132,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.17827009820393,
+        "envelope_rmse": 0.08230196726510547,
+        "level_delta_db": 3.581175430527132,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch048",
+      "name": "Killer KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 38.04993905293167,
+        "envelope_rmse": 0.18136985856069598,
+        "level_delta_db": -20.219460297911677,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 38.04993905293167,
+        "envelope_rmse": 0.18136985856069598,
+        "level_delta_db": -20.219460297911677,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch049",
+      "name": "DreamnPdBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 21.150294497646126,
+        "envelope_rmse": 0.030304620480076615,
+        "level_delta_db": -18.543177480024628,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 21.150294497646126,
+        "envelope_rmse": 0.030304620480076615,
+        "level_delta_db": -18.543177480024628,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch050",
+      "name": "ES MoogWar",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.227449998601593,
+        "envelope_rmse": 0.11979286166175131,
+        "level_delta_db": -7.108222727533102,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.227449998601593,
+        "envelope_rmse": 0.11979286166175131,
+        "level_delta_db": -7.108222727533102,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch051",
+      "name": "GaceBs  BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.00412954494081,
+        "envelope_rmse": 0.09064378873635164,
+        "level_delta_db": -10.41463571855233,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.00412954494081,
+        "envelope_rmse": 0.09064378873635164,
+        "level_delta_db": -10.41463571855233,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch052",
+      "name": "Beam KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 63.984935450709585,
+        "envelope_rmse": 0.12238690591137859,
+        "level_delta_db": -2.5485531921200213,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 63.984935450709585,
+        "envelope_rmse": 0.12238690591137859,
+        "level_delta_db": -2.5485531921200213,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch053",
+      "name": "UltimateKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 24.791054270371465,
+        "envelope_rmse": 0.23205178321334893,
+        "level_delta_db": -21.238951758261862,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 24.791054270371465,
+        "envelope_rmse": 0.23205178321334893,
+        "level_delta_db": -21.238951758261862,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch054",
+      "name": "Landing BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.556929645923255,
+        "envelope_rmse": 0.018492315796932716,
+        "level_delta_db": -13.610249529915954,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 14.079356006238193,
+        "envelope_rmse": 0.01854520927948401,
+        "level_delta_db": -13.71143476906554,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch055",
+      "name": "AerosyncBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 29.329774031910482,
+        "envelope_rmse": 0.030352089945835138,
+        "level_delta_db": 5.554942544015848,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 29.329774031910482,
+        "envelope_rmse": 0.030352089945835138,
+        "level_delta_db": 5.554942544015848,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch056",
+      "name": "PressureKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 38.74964326465946,
+        "envelope_rmse": 0.3365837301411743,
+        "level_delta_db": -16.769973217354156,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 38.74964326465946,
+        "envelope_rmse": 0.3365837301411743,
+        "level_delta_db": -16.769973217354156,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch057",
+      "name": "Polytix HS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.807295922031733,
+        "envelope_rmse": 0.07776473720111562,
+        "level_delta_db": -16.989428562363482,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.807295922031733,
+        "envelope_rmse": 0.07776473720111562,
+        "level_delta_db": -16.989428562363482,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch058",
+      "name": "Chief KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 4.664975108372483,
+        "envelope_rmse": 0.09465797925324117,
+        "level_delta_db": -1.4298529527248593,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 4.664975108372483,
+        "envelope_rmse": 0.09465797925324117,
+        "level_delta_db": -1.4298529527248593,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch059",
+      "name": "AhJo KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 12.068284323294654,
+        "envelope_rmse": 0.12068728358098725,
+        "level_delta_db": 6.390106414727368,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.751374555728328,
+        "envelope_rmse": 0.1198205419893173,
+        "level_delta_db": 6.351387325753489,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch060",
+      "name": "EleasticKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 63.099086817492115,
+        "envelope_rmse": 0.16794967034175445,
+        "level_delta_db": 7.470184824840068,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 63.099086817492115,
+        "envelope_rmse": 0.16794967034175445,
+        "level_delta_db": 7.470184824840068,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch061",
+      "name": "Dee Pad BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 21.189058615774567,
+        "envelope_rmse": 0.07722899432664664,
+        "level_delta_db": 1.065822669411153,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 21.189058615774567,
+        "envelope_rmse": 0.07722899432664664,
+        "level_delta_db": 1.065822669411153,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch062",
+      "name": "Kiss Me KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 25.799108416029622,
+        "envelope_rmse": 0.10333234441004109,
+        "level_delta_db": 0.8231303455992993,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 25.799108416029622,
+        "envelope_rmse": 0.10333234441004109,
+        "level_delta_db": 0.8231303455992993,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch063",
+      "name": "VeloRingBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 40.777141530303986,
+        "envelope_rmse": 0.029311758058214486,
+        "level_delta_db": 3.9245313476316213,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 40.814117214125666,
+        "envelope_rmse": 0.029294558142006263,
+        "level_delta_db": 3.9221623800972267,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch064",
+      "name": "FrmCmp1 BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 25.077338836256647,
+        "envelope_rmse": 0.0535873900914904,
+        "level_delta_db": -6.294616733689608,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 25.077338836256647,
+        "envelope_rmse": 0.0535873900914904,
+        "level_delta_db": -6.294616733689608,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch065",
+      "name": "AlarmingBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.45527356161717,
+        "envelope_rmse": 0.06404481354689619,
+        "level_delta_db": 12.18411628078547,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.45527356161717,
+        "envelope_rmse": 0.06404481354689619,
+        "level_delta_db": 12.18411628078547,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch066",
+      "name": "FMLikeBsBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 21.34686638215897,
+        "envelope_rmse": 0.29528122982814253,
+        "level_delta_db": 14.784375041367865,
+        "clipped_samples": 3266,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 21.34686638215897,
+        "envelope_rmse": 0.29528122982814253,
+        "level_delta_db": 14.784375041367865,
+        "clipped_samples": 3266,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch067",
+      "name": "Tron KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 42.34312080895692,
+        "envelope_rmse": 0.38295611755654624,
+        "level_delta_db": 13.581387164723072,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 42.34312080895692,
+        "envelope_rmse": 0.38295611755654624,
+        "level_delta_db": 13.581387164723072,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch068",
+      "name": "RotationKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 59.76493173464257,
+        "envelope_rmse": 0.09168691802481857,
+        "level_delta_db": -6.648816987676852,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 59.76493173464257,
+        "envelope_rmse": 0.09168691802481857,
+        "level_delta_db": -6.648816987676852,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch069",
+      "name": "E-Bass  BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 26.435252597537517,
+        "envelope_rmse": 0.11533770598189168,
+        "level_delta_db": -9.947983326310979,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 26.435252597537517,
+        "envelope_rmse": 0.11533770598189168,
+        "level_delta_db": -9.947983326310979,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch070",
+      "name": "Phloid  HS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 14.47168483805552,
+        "envelope_rmse": 0.08459120719135592,
+        "level_delta_db": 10.230751468422223,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 14.47168483805552,
+        "envelope_rmse": 0.08459120719135592,
+        "level_delta_db": 10.230751468422223,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch071",
+      "name": "Freaks KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 24.01287403632366,
+        "envelope_rmse": 0.0393061759033701,
+        "level_delta_db": -4.785999422320305,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 24.01287403632366,
+        "envelope_rmse": 0.0393061759033701,
+        "level_delta_db": -4.785999422320305,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch072",
+      "name": "Rollin' BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.91686734823149,
+        "envelope_rmse": 0.39329551816803976,
+        "level_delta_db": 12.203399243522275,
+        "clipped_samples": 716,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.91686734823149,
+        "envelope_rmse": 0.39329551816803976,
+        "level_delta_db": 12.203399243522275,
+        "clipped_samples": 716,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch074",
+      "name": "Beatbox KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 37.119801635781016,
+        "envelope_rmse": 0.07025214940304557,
+        "level_delta_db": 2.65347230356252,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 37.855044477348706,
+        "envelope_rmse": 0.07024535131000093,
+        "level_delta_db": 2.6523196845025936,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch075",
+      "name": "Yesman",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 41.199431128856844,
+        "envelope_rmse": 0.11915288354437718,
+        "level_delta_db": -18.507385631889125,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 41.199431128856844,
+        "envelope_rmse": 0.11915288354437718,
+        "level_delta_db": -18.507385631889125,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch076",
+      "name": "AquarionKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 48.333065212573636,
+        "envelope_rmse": 0.07634238688012746,
+        "level_delta_db": -7.162822889401248,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 48.333065212573636,
+        "envelope_rmse": 0.07634238688012746,
+        "level_delta_db": -7.162822889401248,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch077",
+      "name": "TekSlap BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.06564873730592,
+        "envelope_rmse": 0.05378277576351336,
+        "level_delta_db": 3.582168463739375,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.06564873730592,
+        "envelope_rmse": 0.05378277576351336,
+        "level_delta_db": 3.582168463739375,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch078",
+      "name": "Skull KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.581823658439344,
+        "envelope_rmse": 0.060425664731688616,
+        "level_delta_db": -0.4313684960759332,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.921200889310732,
+        "envelope_rmse": 0.06042247022022408,
+        "level_delta_db": -0.4319576500716167,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch079",
+      "name": "FmPrcKt2BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 169.47941858291054,
+        "envelope_rmse": 0.024327157334259997,
+        "level_delta_db": -207.7218272783519,
+        "clipped_samples": 0,
+        "silent": true
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 169.47941858291054,
+        "envelope_rmse": 0.024327157334259997,
+        "level_delta_db": -207.7218272783519,
+        "clipped_samples": 0,
+        "silent": true
+      }
+    },
+    {
+      "id": "bank01-patch080",
+      "name": "SurPad  BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 7.779727776227262,
+        "envelope_rmse": 0.01026086745398345,
+        "level_delta_db": 1.8119930900702954,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 9.951628168010947,
+        "envelope_rmse": 0.010372556315370133,
+        "level_delta_db": 1.8352306656080977,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch081",
+      "name": "Quarry",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 26.027775472680258,
+        "envelope_rmse": 0.043978527849520284,
+        "level_delta_db": -2.9694369562683214,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 29.85318128500877,
+        "envelope_rmse": 0.04204776348439484,
+        "level_delta_db": -2.713373728366278,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch082",
+      "name": "HypnoDrnBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 18.97955456824451,
+        "envelope_rmse": 0.4074041489937536,
+        "level_delta_db": 19.954897119129548,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 18.9673873793474,
+        "envelope_rmse": 0.4074022127491728,
+        "level_delta_db": 19.954856733852594,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch083",
+      "name": "Pine",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 20.354799912844754,
+        "envelope_rmse": 0.15861669890922836,
+        "level_delta_db": -10.958590813043475,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 21.57855199568754,
+        "envelope_rmse": 0.15877152360676036,
+        "level_delta_db": -10.991221175842682,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch084",
+      "name": "Clubing KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.66829853078829,
+        "envelope_rmse": 0.17596675342563559,
+        "level_delta_db": -9.375666318819587,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 28.66829853078829,
+        "envelope_rmse": 0.17596675342563559,
+        "level_delta_db": -9.375666318819587,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch085",
+      "name": "PhatBassBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.090531607570025,
+        "envelope_rmse": 0.014084653221595233,
+        "level_delta_db": -3.934967488665599,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 12.501831818063048,
+        "envelope_rmse": 0.01407395974704528,
+        "level_delta_db": -3.915980723717162,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch086",
+      "name": "FutrHeliBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.280810431156045,
+        "envelope_rmse": 0.0241766550490279,
+        "level_delta_db": -8.965632124158503,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.280810431156045,
+        "envelope_rmse": 0.0241766550490279,
+        "level_delta_db": -8.965632124158503,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch087",
+      "name": "ES Bass Up",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 12.778840272524379,
+        "envelope_rmse": 0.055602639680108236,
+        "level_delta_db": -7.578276259725303,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 12.778840272524379,
+        "envelope_rmse": 0.055602639680108236,
+        "level_delta_db": -7.578276259725303,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch088",
+      "name": "Werkish2",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 27.419367974158863,
+        "envelope_rmse": 0.13887164446912695,
+        "level_delta_db": -11.29856973638547,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 24.387528576915674,
+        "envelope_rmse": 0.14230183542339161,
+        "level_delta_db": -12.431541922719049,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch089",
+      "name": "Opener3 BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 59.58089223488194,
+        "envelope_rmse": 0.25871232691590196,
+        "level_delta_db": -30.14385496183697,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 59.58089223488194,
+        "envelope_rmse": 0.25871232691590196,
+        "level_delta_db": -30.14385496183697,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch090",
+      "name": "NghtTme JL",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 65.84710041043823,
+        "envelope_rmse": 0.03428272390595432,
+        "level_delta_db": -13.730371919068872,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 65.84710041043823,
+        "envelope_rmse": 0.03428272390595432,
+        "level_delta_db": -13.730371919068872,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch091",
+      "name": "Modern KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 22.413913765608644,
+        "envelope_rmse": 0.13156445315410295,
+        "level_delta_db": -7.31949291011556,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 22.413913765608644,
+        "envelope_rmse": 0.13156445315410295,
+        "level_delta_db": -7.31949291011556,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch092",
+      "name": "FutzLd  BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 6.4166773619847985,
+        "envelope_rmse": 0.011693400265204407,
+        "level_delta_db": -1.6870051621670612,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 6.113139233928433,
+        "envelope_rmse": 0.011663533407554523,
+        "level_delta_db": -1.6729734959143308,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch093",
+      "name": "BadWasp  b",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.40398595581338,
+        "envelope_rmse": 0.6209153156645593,
+        "level_delta_db": 20.715011554843045,
+        "clipped_samples": 219185,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.303773760008548,
+        "envelope_rmse": 0.6216279839536295,
+        "level_delta_db": 20.72410083416353,
+        "clipped_samples": 220605,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch094",
+      "name": "MutasticBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 44.453480854268015,
+        "envelope_rmse": 0.04297766841554582,
+        "level_delta_db": -13.082549033327211,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 44.453480854268015,
+        "envelope_rmse": 0.04297766841554582,
+        "level_delta_db": -13.082549033327211,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch095",
+      "name": "Padder  BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 14.787647266037677,
+        "envelope_rmse": 0.033414718507127496,
+        "level_delta_db": -6.944945417212121,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.249626259366131,
+        "envelope_rmse": 0.03334888701489188,
+        "level_delta_db": -6.925350719237564,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch096",
+      "name": "FM-SEQ",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 24.11010089121297,
+        "envelope_rmse": 0.08556116642908354,
+        "level_delta_db": -8.54069397622284,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 24.11010089121297,
+        "envelope_rmse": 0.08556116642908354,
+        "level_delta_db": -8.54069397622284,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch097",
+      "name": "Voxid   BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 26.426159872137198,
+        "envelope_rmse": 0.169866126527382,
+        "level_delta_db": 12.720542781660843,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 26.426159872137198,
+        "envelope_rmse": 0.169866126527382,
+        "level_delta_db": 12.720542781660843,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch098",
+      "name": "Flood",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 11.266169438553877,
+        "envelope_rmse": 0.26507972018420234,
+        "level_delta_db": 9.537157314801014,
+        "clipped_samples": 8516,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 11.266169438553877,
+        "envelope_rmse": 0.26507972018420234,
+        "level_delta_db": 9.537157314801014,
+        "clipped_samples": 8516,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch099",
+      "name": "Smasher",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 18.794814579454833,
+        "envelope_rmse": 0.11924559857276301,
+        "level_delta_db": 0.25577320487042954,
+        "clipped_samples": 8,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 18.794814579454833,
+        "envelope_rmse": 0.11924559857276301,
+        "level_delta_db": 0.25577320487042954,
+        "clipped_samples": 8,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch100",
+      "name": "SomeCordKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 7.032019664005843,
+        "envelope_rmse": 0.0698698253001952,
+        "level_delta_db": 1.2599023739560806,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 7.032019664005843,
+        "envelope_rmse": 0.0698698253001952,
+        "level_delta_db": 1.2599023739560806,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch101",
+      "name": "Werkish1",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 53.94286292988156,
+        "envelope_rmse": 0.09579931520220289,
+        "level_delta_db": -35.00463595056782,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 53.94286292988156,
+        "envelope_rmse": 0.09579931520220289,
+        "level_delta_db": -35.00463595056782,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch102",
+      "name": "Uhm     BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 29.91524676811695,
+        "envelope_rmse": 0.08772262657071676,
+        "level_delta_db": -19.791245149665823,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 34.07467513394029,
+        "envelope_rmse": 0.08857298440632681,
+        "level_delta_db": -20.534356186628596,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch103",
+      "name": "Callip",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 21.259574121690488,
+        "envelope_rmse": 0.07306997842350188,
+        "level_delta_db": 0.7074195758805821,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 21.259574121690488,
+        "envelope_rmse": 0.07306997842350188,
+        "level_delta_db": 0.7074195758805821,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch104",
+      "name": "DgtlPlk BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.31051958359057,
+        "envelope_rmse": 0.0201674735819814,
+        "level_delta_db": 10.48478364419191,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.31051958359057,
+        "envelope_rmse": 0.0201674735819814,
+        "level_delta_db": 10.48478364419191,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch105",
+      "name": "Oddity KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 14.309375731346687,
+        "envelope_rmse": 0.1077881161906601,
+        "level_delta_db": -5.699629346011228,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.92625586541021,
+        "envelope_rmse": 0.10782739054702872,
+        "level_delta_db": -5.704004494285261,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch106",
+      "name": "Cream",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 15.067210762044063,
+        "envelope_rmse": 0.16246022318362693,
+        "level_delta_db": 12.58997004749136,
+        "clipped_samples": 1977,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.067210762044063,
+        "envelope_rmse": 0.16246022318362693,
+        "level_delta_db": 12.58997004749136,
+        "clipped_samples": 1977,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch107",
+      "name": "SinSquarBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 14.01191936399728,
+        "envelope_rmse": 0.045947155062796605,
+        "level_delta_db": 11.31216603899611,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 14.01191936399728,
+        "envelope_rmse": 0.045947155062796605,
+        "level_delta_db": 11.31216603899611,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch108",
+      "name": "Hemmend JS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 18.927994494421007,
+        "envelope_rmse": 0.09493950455419765,
+        "level_delta_db": 5.461367592973721,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 18.927994494421007,
+        "envelope_rmse": 0.09493950455419765,
+        "level_delta_db": 5.461367592973721,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch109",
+      "name": "Basssss",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 23.20891832491612,
+        "envelope_rmse": 0.057114811363670664,
+        "level_delta_db": -3.7399874366774597,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 23.20891832491612,
+        "envelope_rmse": 0.057114811363670664,
+        "level_delta_db": -3.7399874366774597,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch110",
+      "name": "SizeMtrsBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.307649579090924,
+        "envelope_rmse": 0.05067642077880695,
+        "level_delta_db": -9.181928121930426,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.307649579090924,
+        "envelope_rmse": 0.05067642077880695,
+        "level_delta_db": -9.181928121930426,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch111",
+      "name": "Bassic",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 34.298680026130796,
+        "envelope_rmse": 0.050338500033897296,
+        "level_delta_db": -0.6420139590872225,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 34.298680026130796,
+        "envelope_rmse": 0.050338500033897296,
+        "level_delta_db": -0.6420139590872225,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch112",
+      "name": "Arabia",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 15.070170117895929,
+        "envelope_rmse": 0.03091551233041583,
+        "level_delta_db": -3.4568916146651816,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.070170117895929,
+        "envelope_rmse": 0.03091551233041583,
+        "level_delta_db": -3.4568916146651816,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch114",
+      "name": "Windown BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 11.299360213730749,
+        "envelope_rmse": 0.039678134613050954,
+        "level_delta_db": -2.7438906221500936,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 11.299360213730749,
+        "envelope_rmse": 0.039678134613050954,
+        "level_delta_db": -2.7438906221500936,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch115",
+      "name": "Pheonix",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.65264866122279,
+        "envelope_rmse": 0.09681532918626524,
+        "level_delta_db": -18.799006712292723,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 28.65264866122279,
+        "envelope_rmse": 0.09681532918626524,
+        "level_delta_db": -18.799006712292723,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch116",
+      "name": "Theory",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 30.24426800275265,
+        "envelope_rmse": 0.02872495933882579,
+        "level_delta_db": 1.5620558514908538,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 30.24426800275265,
+        "envelope_rmse": 0.02872495933882579,
+        "level_delta_db": 1.5620558514908538,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch117",
+      "name": "ES Very Lo",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 14.164722122362935,
+        "envelope_rmse": 0.02845272082898729,
+        "level_delta_db": -3.3335830869860317,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 14.164722122362935,
+        "envelope_rmse": 0.02845272082898729,
+        "level_delta_db": -3.3335830869860317,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch118",
+      "name": "UnoSixtyBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 32.55979060201727,
+        "envelope_rmse": 0.020342398869105674,
+        "level_delta_db": -4.804253507254078,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 32.55979060201727,
+        "envelope_rmse": 0.020342398869105674,
+        "level_delta_db": -4.804253507254078,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch119",
+      "name": "DystanceBE",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 9.744368209784275,
+        "envelope_rmse": 0.2119755925084331,
+        "level_delta_db": 14.825545237893408,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 9.744368209784275,
+        "envelope_rmse": 0.2119755925084331,
+        "level_delta_db": 14.825545237893408,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch120",
+      "name": "PressureKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 38.74964326465946,
+        "envelope_rmse": 0.3365837301411743,
+        "level_delta_db": -16.769973217354156,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 38.74964326465946,
+        "envelope_rmse": 0.3365837301411743,
+        "level_delta_db": -16.769973217354156,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch121",
+      "name": "BassdrumBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.808879595084631,
+        "envelope_rmse": 0.014885435178850786,
+        "level_delta_db": -5.493759973848334,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.808879595084631,
+        "envelope_rmse": 0.014885435178850786,
+        "level_delta_db": -5.493759973848334,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch122",
+      "name": "Crash   BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 73.72379814277383,
+        "envelope_rmse": 0.009665398139921228,
+        "level_delta_db": -63.88027941611865,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.407420609262294,
+        "envelope_rmse": 0.006734929284156535,
+        "level_delta_db": -10.024911604651585,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch123",
+      "name": "WoodblckBB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 15.14843532432277,
+        "envelope_rmse": 0.0015620541612861977,
+        "level_delta_db": 6.03037269449284,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.057507071583471,
+        "envelope_rmse": 0.0016467577577957482,
+        "level_delta_db": 6.119589238050899,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch124",
+      "name": "KiKk    BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 7.394506093593082,
+        "envelope_rmse": 0.10721670640265275,
+        "level_delta_db": -15.224793145077964,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 7.394506093593082,
+        "envelope_rmse": 0.10721670640265275,
+        "level_delta_db": -15.224793145077964,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch125",
+      "name": "Clap    BB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 23.449870045420788,
+        "envelope_rmse": 0.0071522889944425445,
+        "level_delta_db": -30.158474441813723,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 23.449870045420788,
+        "envelope_rmse": 0.0071522889944425445,
+        "level_delta_db": -30.158474441813723,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch126",
+      "name": "Clap$(- BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 182.95335935046506,
+        "envelope_rmse": 0.036791290250933986,
+        "level_delta_db": -211.31490037148268,
+        "clipped_samples": 0,
+        "silent": true
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 6.623746900167203,
+        "envelope_rmse": 0.030272987545867106,
+        "level_delta_db": 1.4923895573302168,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank01-patch127",
+      "name": "FunkyhatBC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 187.5336620547654,
+        "envelope_rmse": 0.010659954919519687,
+        "level_delta_db": -200.55510736164365,
+        "clipped_samples": 0,
+        "silent": true
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 9.773185739529364,
+        "envelope_rmse": 0.015348571444589315,
+        "level_delta_db": 6.040976306580269,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch001",
+      "name": "ChampionKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 41.032150023284366,
+        "envelope_rmse": 0.16385782274950497,
+        "level_delta_db": -21.780435432422813,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 41.032150023284366,
+        "envelope_rmse": 0.16385782274950497,
+        "level_delta_db": -21.780435432422813,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch002",
+      "name": "Chip KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 18.435503758314443,
+        "envelope_rmse": 0.12199602117078284,
+        "level_delta_db": 2.5120622214538244,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 18.435503758314443,
+        "envelope_rmse": 0.12199602117078284,
+        "level_delta_db": 2.5120622214538244,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch003",
+      "name": "ES Highpas",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 26.057975290443007,
+        "envelope_rmse": 0.01719803327762642,
+        "level_delta_db": 3.308707559344281,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 26.057975290443007,
+        "envelope_rmse": 0.01719803327762642,
+        "level_delta_db": 3.308707559344281,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch004",
+      "name": "303Friends",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 34.147713553050195,
+        "envelope_rmse": 0.036402593857184765,
+        "level_delta_db": 1.4476600020278632,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 34.147713553050195,
+        "envelope_rmse": 0.036402593857184765,
+        "level_delta_db": 1.4476600020278632,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch005",
+      "name": "Airwave",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 6.727862867046,
+        "envelope_rmse": 0.07527542326688486,
+        "level_delta_db": -7.325978812794396,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 6.727862867046,
+        "envelope_rmse": 0.07527542326688486,
+        "level_delta_db": -7.325978812794396,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch006",
+      "name": "Clubing KS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.66829853078829,
+        "envelope_rmse": 0.17596675342563559,
+        "level_delta_db": -9.375666318819587,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 28.66829853078829,
+        "envelope_rmse": 0.17596675342563559,
+        "level_delta_db": -9.375666318819587,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch007",
+      "name": "Overtones",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 26.910821392730977,
+        "envelope_rmse": 0.039467157331888256,
+        "level_delta_db": -2.2513269677149026,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 26.910821392730977,
+        "envelope_rmse": 0.039467157331888256,
+        "level_delta_db": -2.2513269677149026,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch008",
+      "name": "Android",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.86579547857835,
+        "envelope_rmse": 0.22761577169090685,
+        "level_delta_db": 15.454208851406605,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.86579547857835,
+        "envelope_rmse": 0.22761577169090685,
+        "level_delta_db": 15.454208851406605,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch009",
+      "name": "Sadness",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 69.50862609901266,
+        "envelope_rmse": 0.10313487131069027,
+        "level_delta_db": -24.34127879839336,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 69.50862609901266,
+        "envelope_rmse": 0.10313487131069027,
+        "level_delta_db": -24.34127879839336,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch010",
+      "name": "Heave   HS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 20.085266764236657,
+        "envelope_rmse": 0.07911578044093405,
+        "level_delta_db": -3.7930323351636694,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.848551667406817,
+        "envelope_rmse": 0.08033536059880467,
+        "level_delta_db": -4.2837316131905006,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch011",
+      "name": "RETRO XM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.021156624700804,
+        "envelope_rmse": 0.031970677564362074,
+        "level_delta_db": 5.190406802055399,
+        "clipped_samples": 13,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.021156624700804,
+        "envelope_rmse": 0.031970677564362074,
+        "level_delta_db": 5.190406802055399,
+        "clipped_samples": 13,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch012",
+      "name": "BASE 06 XM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 21.290701154842246,
+        "envelope_rmse": 0.08592675903098565,
+        "level_delta_db": -5.914922406138437,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 21.290701154842246,
+        "envelope_rmse": 0.08592675903098565,
+        "level_delta_db": -5.914922406138437,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch014",
+      "name": "IcefieldMH",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.012026473179164,
+        "envelope_rmse": 0.08695050008150884,
+        "level_delta_db": -7.666994106493622,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.012026473179164,
+        "envelope_rmse": 0.08695050008150884,
+        "level_delta_db": -7.666994106493622,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch015",
+      "name": "T-X BassMH",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 18.784599103714232,
+        "envelope_rmse": 0.08604264250366682,
+        "level_delta_db": -4.0086003628378855,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 18.784599103714232,
+        "envelope_rmse": 0.08604264250366682,
+        "level_delta_db": -4.0086003628378855,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch016",
+      "name": "ES DTheate",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.231357168289161,
+        "envelope_rmse": 0.058141578127438774,
+        "level_delta_db": -8.77079209214649,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.231357168289161,
+        "envelope_rmse": 0.058141578127438774,
+        "level_delta_db": -8.77079209214649,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch017",
+      "name": "Zen     QR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 65.10712276962029,
+        "envelope_rmse": 0.011756513529292372,
+        "level_delta_db": -5.058300618510138,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.988993204695998,
+        "envelope_rmse": 0.011698479173780125,
+        "level_delta_db": -4.692016918338759,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch018",
+      "name": "Thalium",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 9.842279877574843,
+        "envelope_rmse": 0.05848901266666433,
+        "level_delta_db": -10.401845933110142,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 12.22085252294177,
+        "envelope_rmse": 0.0589119749083243,
+        "level_delta_db": -10.616916826014215,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch019",
+      "name": "SEBTRANCXM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.753054272102897,
+        "envelope_rmse": 0.238194649301278,
+        "level_delta_db": -17.94639349785118,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.753054272102897,
+        "envelope_rmse": 0.238194649301278,
+        "level_delta_db": -17.94639349785118,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch020",
+      "name": "HyperLd QR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.253293165722779,
+        "envelope_rmse": 0.0388998444630622,
+        "level_delta_db": -2.292789686880919,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.253293165722779,
+        "envelope_rmse": 0.0388998444630622,
+        "level_delta_db": -2.292789686880919,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch021",
+      "name": "Nik'Robots",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 32.12110138741224,
+        "envelope_rmse": 0.04427131472657272,
+        "level_delta_db": -3.714681640979549,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 32.12110138741224,
+        "envelope_rmse": 0.04427131472657272,
+        "level_delta_db": -3.714681640979549,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch022",
+      "name": "VerbPad BC",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 15.802537489244909,
+        "envelope_rmse": 0.019436033705762107,
+        "level_delta_db": -19.426432797480302,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.802537489244909,
+        "envelope_rmse": 0.019436033705762107,
+        "level_delta_db": -19.426432797480302,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch023",
+      "name": "PVDChordQR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 86.86842548484103,
+        "envelope_rmse": 0.13550993711526604,
+        "level_delta_db": -24.658325784498018,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 86.9472771706112,
+        "envelope_rmse": 0.1355161886278236,
+        "level_delta_db": -24.67684314396103,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch024",
+      "name": "LA BASS4FZ",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 8.584013255062564,
+        "envelope_rmse": 0.3626269407157168,
+        "level_delta_db": -21.78703218831748,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 8.584013255062564,
+        "envelope_rmse": 0.3626269407157168,
+        "level_delta_db": -21.78703218831748,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch025",
+      "name": "DisasterMH",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.924567460240187,
+        "envelope_rmse": 0.02463455182630436,
+        "level_delta_db": -2.6874243968081686,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.924567460240187,
+        "envelope_rmse": 0.02463455182630436,
+        "level_delta_db": -2.6874243968081686,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch026",
+      "name": "Frippz  MH",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.722740307171122,
+        "envelope_rmse": 0.044455922377236015,
+        "level_delta_db": 11.331663019801702,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.722740307171122,
+        "envelope_rmse": 0.044455922377236015,
+        "level_delta_db": 11.331663019801702,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch028",
+      "name": "PVDLead QR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 79.96484621807556,
+        "envelope_rmse": 0.030605196669774824,
+        "level_delta_db": -15.684940202657764,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 80.01232323881413,
+        "envelope_rmse": 0.030612217072770623,
+        "level_delta_db": -15.723345127905738,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch029",
+      "name": "ESQbass MH",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 63.51221121244325,
+        "envelope_rmse": 0.015043652077216016,
+        "level_delta_db": -6.793226397351141,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 62.23247202433788,
+        "envelope_rmse": 0.015015112826175129,
+        "level_delta_db": -6.766760065281495,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch030",
+      "name": "TriChordQR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 52.57060080008766,
+        "envelope_rmse": 0.05992001640824752,
+        "level_delta_db": -37.617776581518406,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 52.75251519206564,
+        "envelope_rmse": 0.05992082175855288,
+        "level_delta_db": -37.62166842948528,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch031",
+      "name": "bsDamnHot@",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 45.800373843698,
+        "envelope_rmse": 0.25692382618304765,
+        "level_delta_db": -27.48281341399538,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 45.800373843698,
+        "envelope_rmse": 0.25692382618304765,
+        "level_delta_db": -27.48281341399538,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch032",
+      "name": "Shaven",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 11.785338062575152,
+        "envelope_rmse": 0.022071409371086106,
+        "level_delta_db": -7.260127070411109,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 11.785338062575152,
+        "envelope_rmse": 0.022071409371086106,
+        "level_delta_db": -7.260127070411109,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch033",
+      "name": "BASE 15 XM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.8722952534571,
+        "envelope_rmse": 0.1050055732326465,
+        "level_delta_db": -14.0406961632338,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.8722952534571,
+        "envelope_rmse": 0.1050055732326465,
+        "level_delta_db": -14.0406961632338,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch034",
+      "name": "Scream Att",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.01279257802187,
+        "envelope_rmse": 0.3348216786102457,
+        "level_delta_db": 17.718313997622424,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.01279257802187,
+        "envelope_rmse": 0.3348216786102457,
+        "level_delta_db": 17.718313997622424,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch035",
+      "name": "ES Emotion",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.612296236682205,
+        "envelope_rmse": 0.01340398413830181,
+        "level_delta_db": -17.530842816041933,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.612296236682205,
+        "envelope_rmse": 0.01340398413830181,
+        "level_delta_db": -17.530842816041933,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch036",
+      "name": "DigiForm",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 44.58646532749851,
+        "envelope_rmse": 0.06734840150384701,
+        "level_delta_db": 7.598184174664347,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 44.58646532749851,
+        "envelope_rmse": 0.06734840150384701,
+        "level_delta_db": 7.598184174664347,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch037",
+      "name": "Leader",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 11.647823540781927,
+        "envelope_rmse": 0.07237670747612344,
+        "level_delta_db": 7.3182408143307,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 11.647823540781927,
+        "envelope_rmse": 0.07237670747612344,
+        "level_delta_db": 7.3182408143307,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch038",
+      "name": "Plastio",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 49.307540261371045,
+        "envelope_rmse": 0.06604460895193993,
+        "level_delta_db": 2.7842704402219915,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 49.307540261371045,
+        "envelope_rmse": 0.06604460895193993,
+        "level_delta_db": 2.7842704402219915,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch039",
+      "name": "StarWind",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 51.425330877254,
+        "envelope_rmse": 0.05781950081957631,
+        "level_delta_db": 5.240079333605319,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 51.425330877254,
+        "envelope_rmse": 0.05781950081957631,
+        "level_delta_db": 5.240079333605319,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch040",
+      "name": "BloopChat",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 56.5005802876024,
+        "envelope_rmse": 0.05981446617525294,
+        "level_delta_db": -1.0600509800957916,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 56.5005802876024,
+        "envelope_rmse": 0.05981446617525294,
+        "level_delta_db": -1.0600509800957916,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch041",
+      "name": "KM Bass2",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 34.43914860804853,
+        "envelope_rmse": 0.17682389210584568,
+        "level_delta_db": -15.613100894321787,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 37.079034661881856,
+        "envelope_rmse": 0.1768609709845174,
+        "level_delta_db": -15.621981098610386,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch042",
+      "name": "Droplet",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 26.556961835046305,
+        "envelope_rmse": 0.045109217174278425,
+        "level_delta_db": 2.5837649812387546,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 27.014990063854082,
+        "envelope_rmse": 0.04497148139069996,
+        "level_delta_db": 2.5540133579766113,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch043",
+      "name": "Heligo",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 30.084261772748167,
+        "envelope_rmse": 0.06887861276742062,
+        "level_delta_db": -7.070016103345029,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 30.084261772748167,
+        "envelope_rmse": 0.06887861276742062,
+        "level_delta_db": -7.070016103345029,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch044",
+      "name": "DayZero TU",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 33.23278651160738,
+        "envelope_rmse": 0.03792610863930286,
+        "level_delta_db": -16.50923324118762,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 33.23278651160738,
+        "envelope_rmse": 0.03792610863930286,
+        "level_delta_db": -16.50923324118762,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch045",
+      "name": "Paradigm",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.875183241994105,
+        "envelope_rmse": 0.05943070895327944,
+        "level_delta_db": -15.22595986565863,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.890377286906215,
+        "envelope_rmse": 0.05943465216430012,
+        "level_delta_db": -15.228644057531007,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch046",
+      "name": "KM Plk2",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 14.118226012116297,
+        "envelope_rmse": 0.038625518759336744,
+        "level_delta_db": -16.030714176707654,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 14.118226012116297,
+        "envelope_rmse": 0.038625518759336744,
+        "level_delta_db": -16.030714176707654,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch047",
+      "name": "BUILD UP 2",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 9.859053860188203,
+        "envelope_rmse": 0.11399085910967487,
+        "level_delta_db": 11.165127838682334,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 9.859053860188203,
+        "envelope_rmse": 0.11399085910967487,
+        "level_delta_db": 11.165127838682334,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch048",
+      "name": "7th Sin QR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 41.43060303095299,
+        "envelope_rmse": 0.08636671347078657,
+        "level_delta_db": -17.279029632493135,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 41.43060303095299,
+        "envelope_rmse": 0.08636671347078657,
+        "level_delta_db": -17.279029632493135,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch049",
+      "name": "Blub",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.56930838042699,
+        "envelope_rmse": 0.16678932064153212,
+        "level_delta_db": 12.386816160655194,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 28.56930838042699,
+        "envelope_rmse": 0.16678932064153212,
+        "level_delta_db": 12.386816160655194,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch050",
+      "name": "SkyObserve",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 18.013075350151606,
+        "envelope_rmse": 0.04470414210875002,
+        "level_delta_db": -6.8153297652444955,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 18.013075350151606,
+        "envelope_rmse": 0.04470414210875002,
+        "level_delta_db": -6.8153297652444955,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch051",
+      "name": "BASSLINE9",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 36.51051919521484,
+        "envelope_rmse": 0.10514543936294296,
+        "level_delta_db": -21.289761085381436,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 36.51051919521484,
+        "envelope_rmse": 0.10514543936294296,
+        "level_delta_db": -21.289761085381436,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch052",
+      "name": "SimmFill @",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 100.57565195557324,
+        "envelope_rmse": 0.19771637871737124,
+        "level_delta_db": -11.946491903849804,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 100.57565195557324,
+        "envelope_rmse": 0.19771637871737124,
+        "level_delta_db": -11.946491903849804,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch053",
+      "name": "BodyROX",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 44.456481313526496,
+        "envelope_rmse": 0.09418924470844109,
+        "level_delta_db": -24.103028732305983,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 44.456481313526496,
+        "envelope_rmse": 0.09418924470844109,
+        "level_delta_db": -24.103028732305983,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch054",
+      "name": "SEAPAD3 FZ",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 9.268005710994919,
+        "envelope_rmse": 0.21001328280349052,
+        "level_delta_db": -13.01505618005148,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 9.268005710994919,
+        "envelope_rmse": 0.21001328280349052,
+        "level_delta_db": -13.01505618005148,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch055",
+      "name": "EZPluck dt",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 18.755567311767326,
+        "envelope_rmse": 0.07378264373694977,
+        "level_delta_db": -10.638104378416116,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 18.755567311767326,
+        "envelope_rmse": 0.07378264373694977,
+        "level_delta_db": -10.638104378416116,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch056",
+      "name": "StrNewW@ve",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.133429964744058,
+        "envelope_rmse": 0.06520226019961564,
+        "level_delta_db": -8.763602769404613,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.670061045314098,
+        "envelope_rmse": 0.06521849833540519,
+        "level_delta_db": -8.767574915654208,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch057",
+      "name": "ChillEP dt",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 20.40056065629347,
+        "envelope_rmse": 0.050687195947505356,
+        "level_delta_db": -10.460839074615826,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 22.15368594383393,
+        "envelope_rmse": 0.05070156338562321,
+        "level_delta_db": -10.46708181338849,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch058",
+      "name": "Hymn",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.891139579737704,
+        "envelope_rmse": 0.10322644294407644,
+        "level_delta_db": 8.85104053036568,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.891139579737704,
+        "envelope_rmse": 0.10322644294407644,
+        "level_delta_db": 8.85104053036568,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch059",
+      "name": "JB TriLead",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 44.352082373811896,
+        "envelope_rmse": 0.019810090563928795,
+        "level_delta_db": -1.0159039460277164,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 44.352082373811896,
+        "envelope_rmse": 0.019810090563928795,
+        "level_delta_db": -1.0159039460277164,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch060",
+      "name": "SW_HseChrd",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 40.90001403261434,
+        "envelope_rmse": 0.07326477357031533,
+        "level_delta_db": -17.695550602655608,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 40.90001403261434,
+        "envelope_rmse": 0.07326477357031533,
+        "level_delta_db": -17.695550602655608,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch061",
+      "name": "Gr@ceWheel",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 35.67115708435533,
+        "envelope_rmse": 0.04117782197630769,
+        "level_delta_db": -7.252489320711739,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 35.67115708435533,
+        "envelope_rmse": 0.04117782197630769,
+        "level_delta_db": -7.252489320711739,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch062",
+      "name": "E-GUIT. FZ",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 49.788204232464174,
+        "envelope_rmse": 0.17357302007705722,
+        "level_delta_db": 9.367770257532365,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 49.788204232464174,
+        "envelope_rmse": 0.17357302007705722,
+        "level_delta_db": 9.367770257532365,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch063",
+      "name": "Arkhis UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 93.8484240796502,
+        "envelope_rmse": 0.029014250726885033,
+        "level_delta_db": -13.240716186562928,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 93.83979151664101,
+        "envelope_rmse": 0.028960044912322264,
+        "level_delta_db": -13.184758762212255,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch064",
+      "name": "MachineUXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 64.35671252510674,
+        "envelope_rmse": 0.06812015393183891,
+        "level_delta_db": -17.006278610490185,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 64.33510619185917,
+        "envelope_rmse": 0.06812106003595639,
+        "level_delta_db": -17.006985175170406,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch065",
+      "name": "ExoDecay",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.083343131856484,
+        "envelope_rmse": 0.06143112488432768,
+        "level_delta_db": -6.687886967044744,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.083343131856484,
+        "envelope_rmse": 0.06143112488432768,
+        "level_delta_db": -6.687886967044744,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch066",
+      "name": "NoiseArpQR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 21.709436494788786,
+        "envelope_rmse": 0.02739301052400774,
+        "level_delta_db": 1.2301461908268578,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 21.709436494788786,
+        "envelope_rmse": 0.02739301052400774,
+        "level_delta_db": 1.2301461908268578,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch067",
+      "name": "Time   UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 22.55407565255656,
+        "envelope_rmse": 0.030089958597507314,
+        "level_delta_db": -14.496147804619572,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 22.874635267193398,
+        "envelope_rmse": 0.0301038231456102,
+        "level_delta_db": -14.53443839740395,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch068",
+      "name": "ED209",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 59.60657810071987,
+        "envelope_rmse": 0.3234640242413675,
+        "level_delta_db": -28.638177307552482,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 59.60657810071987,
+        "envelope_rmse": 0.3234640242413675,
+        "level_delta_db": -28.638177307552482,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch069",
+      "name": "E.D.M  UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 25.538213473429682,
+        "envelope_rmse": 0.04735477801723477,
+        "level_delta_db": -20.979588846124855,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 25.538213473429682,
+        "envelope_rmse": 0.04735477801723477,
+        "level_delta_db": -20.979588846124855,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch070",
+      "name": "The Matrix",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.872566005563044,
+        "envelope_rmse": 0.05902005887918622,
+        "level_delta_db": 0.7339728448874503,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.872566005563044,
+        "envelope_rmse": 0.05902005887918622,
+        "level_delta_db": 0.7339728448874503,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch071",
+      "name": "Brutal UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 85.87967274693418,
+        "envelope_rmse": 0.03194159643676292,
+        "level_delta_db": -16.9837189732739,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 85.9533070437771,
+        "envelope_rmse": 0.03194312747728423,
+        "level_delta_db": -16.98627702362344,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch072",
+      "name": "Atom",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.13880432038587,
+        "envelope_rmse": 0.18105616719010603,
+        "level_delta_db": 9.10938647832873,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.13880432038587,
+        "envelope_rmse": 0.18105616719010603,
+        "level_delta_db": 9.10938647832873,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch073",
+      "name": "OblivioUXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 31.11647816630023,
+        "envelope_rmse": 0.025654379677878737,
+        "level_delta_db": -6.88657171638615,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 31.96446428626227,
+        "envelope_rmse": 0.025707638873089012,
+        "level_delta_db": -6.879461732540442,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch075",
+      "name": "A-Bass UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 45.89002631701328,
+        "envelope_rmse": 0.020156718383071384,
+        "level_delta_db": -4.384936736740915,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 49.39815564787719,
+        "envelope_rmse": 0.020180855081206466,
+        "level_delta_db": -4.410398385124001,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch076",
+      "name": "Energy UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 15.443911444147993,
+        "envelope_rmse": 0.013054034629311055,
+        "level_delta_db": 0.7806533621369702,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.443911444147993,
+        "envelope_rmse": 0.013054034629311055,
+        "level_delta_db": 0.7806533621369702,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch077",
+      "name": "OverdrveQR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.567277790777178,
+        "envelope_rmse": 0.32918164900859304,
+        "level_delta_db": 10.757062196204735,
+        "clipped_samples": 15726,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.567277790777178,
+        "envelope_rmse": 0.32918164900859304,
+        "level_delta_db": 10.757062196204735,
+        "clipped_samples": 15726,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch078",
+      "name": "Arnold UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 33.069929244115436,
+        "envelope_rmse": 0.06082443013525193,
+        "level_delta_db": -30.82794980302064,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 33.069929244115436,
+        "envelope_rmse": 0.06082443013525193,
+        "level_delta_db": -30.82794980302064,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch079",
+      "name": "NuMoog UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.344456708262072,
+        "envelope_rmse": 0.09008998286736496,
+        "level_delta_db": -9.103943948708121,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.344456708262072,
+        "envelope_rmse": 0.09008998286736496,
+        "level_delta_db": -9.103943948708121,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch080",
+      "name": "Zeno Space",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.35536202436532,
+        "envelope_rmse": 0.04352639355574006,
+        "level_delta_db": -0.03042958262851414,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 28.35536202436532,
+        "envelope_rmse": 0.04352639355574006,
+        "level_delta_db": -0.03042958262851414,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch081",
+      "name": "DLAY SAW",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.84504179310297,
+        "envelope_rmse": 0.4039466952920799,
+        "level_delta_db": 14.92694873694185,
+        "clipped_samples": 33728,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.84504179310297,
+        "envelope_rmse": 0.4039466952920799,
+        "level_delta_db": 14.92694873694185,
+        "clipped_samples": 33728,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch082",
+      "name": "HERE I AM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.35692356487484,
+        "envelope_rmse": 0.28296072258994975,
+        "level_delta_db": 10.925171687439015,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 28.35692356487484,
+        "envelope_rmse": 0.28296072258994975,
+        "level_delta_db": 10.925171687439015,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch083",
+      "name": "Paradigm",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 19.875183241994105,
+        "envelope_rmse": 0.05943070895327944,
+        "level_delta_db": -15.22595986565863,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 19.890377286906215,
+        "envelope_rmse": 0.05943465216430012,
+        "level_delta_db": -15.228644057531007,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch084",
+      "name": "CHUNK O'",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 72.85718925783564,
+        "envelope_rmse": 0.1777983133496821,
+        "level_delta_db": 5.549286790489138,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 72.85718925783564,
+        "envelope_rmse": 0.1777983133496821,
+        "level_delta_db": 5.549286790489138,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch085",
+      "name": "CYCLE",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 39.671451090960964,
+        "envelope_rmse": 0.030250007348854465,
+        "level_delta_db": -1.6658196084221188,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 39.671451090960964,
+        "envelope_rmse": 0.030250007348854465,
+        "level_delta_db": -1.6658196084221188,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch086",
+      "name": "Tech   UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 40.86298910495906,
+        "envelope_rmse": 0.031209137937217832,
+        "level_delta_db": -13.771669988455383,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 40.86298910495906,
+        "envelope_rmse": 0.031209137937217832,
+        "level_delta_db": -13.771669988455383,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch087",
+      "name": "SPOON  UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 30.779669067863974,
+        "envelope_rmse": 0.035626806398168544,
+        "level_delta_db": -19.348043779168826,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 32.84278747331749,
+        "envelope_rmse": 0.035634158685692856,
+        "level_delta_db": -19.341756502010668,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch089",
+      "name": "BoomBA UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 30.371608521953586,
+        "envelope_rmse": 0.03541631680453888,
+        "level_delta_db": 3.7691891637003465,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 34.14507181842721,
+        "envelope_rmse": 0.035329046146496956,
+        "level_delta_db": 3.7519590895956547,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch090",
+      "name": "Trance UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 51.16606132076936,
+        "envelope_rmse": 0.03242330705239001,
+        "level_delta_db": -14.292555134392135,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 51.36177795524088,
+        "envelope_rmse": 0.03243089951068616,
+        "level_delta_db": -14.303961752409467,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch091",
+      "name": "3RD RUMBLE",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 83.35336616961749,
+        "envelope_rmse": 0.1845883292584597,
+        "level_delta_db": -57.25344239088909,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 83.32570420386435,
+        "envelope_rmse": 0.18458749908738054,
+        "level_delta_db": -57.23353228676629,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch092",
+      "name": "Indonesia",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 14.245252327899735,
+        "envelope_rmse": 0.057625971075628675,
+        "level_delta_db": -4.011136699428729,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 14.245252327899735,
+        "envelope_rmse": 0.057625971075628675,
+        "level_delta_db": -4.011136699428729,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch093",
+      "name": "Mini   UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 50.4458643557296,
+        "envelope_rmse": 0.03698565134675636,
+        "level_delta_db": -35.74513377766864,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 49.95192213956434,
+        "envelope_rmse": 0.036972666400671705,
+        "level_delta_db": -35.543004041774196,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch094",
+      "name": "Hard 1 UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.861662752895263,
+        "envelope_rmse": 0.052607222985964305,
+        "level_delta_db": -19.419932960036732,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.861662752895263,
+        "envelope_rmse": 0.052607222985964305,
+        "level_delta_db": -19.419932960036732,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch095",
+      "name": "Mafia  UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 39.38483455832246,
+        "envelope_rmse": 0.08565848540456805,
+        "level_delta_db": -26.71083590568903,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 39.38483455832246,
+        "envelope_rmse": 0.08565848540456805,
+        "level_delta_db": -26.71083590568903,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch096",
+      "name": "ME LOW",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 12.397201153564108,
+        "envelope_rmse": 0.1873008834438865,
+        "level_delta_db": 5.469158855879563,
+        "clipped_samples": 1,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 12.397201153564108,
+        "envelope_rmse": 0.1873008834438865,
+        "level_delta_db": 5.469158855879563,
+        "clipped_samples": 1,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch097",
+      "name": "Spacious 1",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 70.95250791978413,
+        "envelope_rmse": 0.15300309246377453,
+        "level_delta_db": -11.056750932374042,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 70.95250791978413,
+        "envelope_rmse": 0.15300309246377453,
+        "level_delta_db": -11.056750932374042,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch098",
+      "name": "Lift   UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 37.923369371638096,
+        "envelope_rmse": 0.05576821803273345,
+        "level_delta_db": -18.124852929962053,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 40.72942374709823,
+        "envelope_rmse": 0.055788193961002826,
+        "level_delta_db": -18.88191116643184,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch099",
+      "name": "Minoris LD",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 25.055846605608032,
+        "envelope_rmse": 0.024829515708780205,
+        "level_delta_db": -24.167366213211086,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 25.055846605608032,
+        "envelope_rmse": 0.024829515708780205,
+        "level_delta_db": -24.167366213211086,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch100",
+      "name": "EUROlead",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 34.07417959794791,
+        "envelope_rmse": 0.06876233851112205,
+        "level_delta_db": -14.573446602332044,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 34.07417959794791,
+        "envelope_rmse": 0.06876233851112205,
+        "level_delta_db": -14.573446602332044,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch101",
+      "name": "Vortex",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.02480931636933,
+        "envelope_rmse": 0.07283393257241008,
+        "level_delta_db": 9.92606364858165,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.02480931636933,
+        "envelope_rmse": 0.07283393257241008,
+        "level_delta_db": 9.92606364858165,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch102",
+      "name": "CXS JP900",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 45.78065097718172,
+        "envelope_rmse": 0.2768337190017841,
+        "level_delta_db": -38.931251630705674,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 45.78065097718172,
+        "envelope_rmse": 0.2768337190017841,
+        "level_delta_db": -38.931251630705674,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch103",
+      "name": "Kraft  UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 40.46872678474122,
+        "envelope_rmse": 0.06612068351636635,
+        "level_delta_db": -27.12897787680093,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 39.85286107312719,
+        "envelope_rmse": 0.0661198005585092,
+        "level_delta_db": -27.09134192064404,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch104",
+      "name": "CXS Blure",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 30.990214056996106,
+        "envelope_rmse": 0.06181080695266329,
+        "level_delta_db": -32.682579964273835,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 30.990214056996106,
+        "envelope_rmse": 0.06181080695266329,
+        "level_delta_db": -32.682579964273835,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch105",
+      "name": "CXS Vintag",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 50.785788217627434,
+        "envelope_rmse": 0.07583410094276588,
+        "level_delta_db": -27.531340288731077,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 50.785788217627434,
+        "envelope_rmse": 0.07583410094276588,
+        "level_delta_db": -27.531340288731077,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch106",
+      "name": "Beuford",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.727727470361494,
+        "envelope_rmse": 0.13310184802441852,
+        "level_delta_db": 7.36644649818972,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.727727470361494,
+        "envelope_rmse": 0.13310184802441852,
+        "level_delta_db": 7.36644649818972,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch107",
+      "name": "Titan  UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 26.91690730272778,
+        "envelope_rmse": 0.11515860768310468,
+        "level_delta_db": -17.17620638246985,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 30.14230102959295,
+        "envelope_rmse": 0.11540236388798454,
+        "level_delta_db": -17.364467171833546,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch108",
+      "name": "CLASSICARP",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 29.61932482124005,
+        "envelope_rmse": 0.06876919305930748,
+        "level_delta_db": -8.488939034064884,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 29.61932482124005,
+        "envelope_rmse": 0.06876919305930748,
+        "level_delta_db": -8.488939034064884,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch109",
+      "name": "<(\" \")>UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 58.65450024150445,
+        "envelope_rmse": 0.07452754553570626,
+        "level_delta_db": -37.5143795541496,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 58.65450024150445,
+        "envelope_rmse": 0.07452754553570626,
+        "level_delta_db": -37.5143795541496,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch110",
+      "name": "FullonTB",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 13.534607543946004,
+        "envelope_rmse": 0.09426323240156217,
+        "level_delta_db": 9.91414618694413,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 13.534607543946004,
+        "envelope_rmse": 0.09426323240156217,
+        "level_delta_db": 9.91414618694413,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch111",
+      "name": "Osyth   MI",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 16.341296635922866,
+        "envelope_rmse": 0.1442780691080926,
+        "level_delta_db": -15.158597296760492,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.341296635922866,
+        "envelope_rmse": 0.1442780691080926,
+        "level_delta_db": -15.158597296760492,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch112",
+      "name": "CXS BASS11",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 10.006463578037192,
+        "envelope_rmse": 0.04257962810550746,
+        "level_delta_db": -3.021874652056681,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 10.747444116643491,
+        "envelope_rmse": 0.04257607784762694,
+        "level_delta_db": -2.9995225573753785,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch113",
+      "name": "Diva   UXS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.133212705458067,
+        "envelope_rmse": 0.013167553758660437,
+        "level_delta_db": -5.189099765982153,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.73941638858804,
+        "envelope_rmse": 0.013288070773676504,
+        "level_delta_db": -5.269397109848537,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch114",
+      "name": "CXS Narrow",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.11400890179337,
+        "envelope_rmse": 0.10431937869303562,
+        "level_delta_db": -12.592934231229702,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 27.829767264929973,
+        "envelope_rmse": 0.10430875097779194,
+        "level_delta_db": -12.590213471900295,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch115",
+      "name": "HousemenKS",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.311426583618005,
+        "envelope_rmse": 0.10071396392018385,
+        "level_delta_db": 2.6086834360456255,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 17.311426583618005,
+        "envelope_rmse": 0.10071396392018385,
+        "level_delta_db": 2.6086834360456255,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch116",
+      "name": "CXS SQ2",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 39.721890307054316,
+        "envelope_rmse": 0.23027384658528727,
+        "level_delta_db": -27.774199883991585,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 39.721890307054316,
+        "envelope_rmse": 0.23027384658528727,
+        "level_delta_db": -27.774199883991585,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch117",
+      "name": "Pheonix",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 28.65264866122279,
+        "envelope_rmse": 0.09681532918626524,
+        "level_delta_db": -18.799006712292723,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 28.65264866122279,
+        "envelope_rmse": 0.09681532918626524,
+        "level_delta_db": -18.799006712292723,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch118",
+      "name": "DRY DRUM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 33.02621772473169,
+        "envelope_rmse": 0.22904739669562263,
+        "level_delta_db": 10.011024994264789,
+        "clipped_samples": 534,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 33.02621772473169,
+        "envelope_rmse": 0.22904739669562263,
+        "level_delta_db": 10.011024994264789,
+        "clipped_samples": 534,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch119",
+      "name": "HARD DRUM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 31.531925987771498,
+        "envelope_rmse": 0.031890691207524254,
+        "level_delta_db": -1.045304179179908,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 31.531925987771498,
+        "envelope_rmse": 0.031890691207524254,
+        "level_delta_db": -1.045304179179908,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch120",
+      "name": "HAT1",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 17.448910381965597,
+        "envelope_rmse": 0.014412345423577139,
+        "level_delta_db": -16.883326415693027,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 16.429440571302212,
+        "envelope_rmse": 0.014083591339151234,
+        "level_delta_db": -15.724608772362345,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch121",
+      "name": "HAT2",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 187.92075748275863,
+        "envelope_rmse": 0.01099649638000465,
+        "level_delta_db": -200.82508671188145,
+        "clipped_samples": 0,
+        "silent": true
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 15.071080659365439,
+        "envelope_rmse": 0.009013351453104005,
+        "level_delta_db": -14.550280527930973,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch122",
+      "name": "TrncHat QR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 176.11009322791085,
+        "envelope_rmse": 0.0031577879584257116,
+        "level_delta_db": -189.9876592862296,
+        "clipped_samples": 0,
+        "silent": true
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 7.599089754104499,
+        "envelope_rmse": 0.0020286012865127607,
+        "level_delta_db": 3.8263019354178454,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch123",
+      "name": "TrncKickQR",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 40.29633551214764,
+        "envelope_rmse": 0.1158043224831313,
+        "level_delta_db": -6.735269346104436,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 40.29633551214764,
+        "envelope_rmse": 0.1158043224831313,
+        "level_delta_db": -6.735269346104436,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch124",
+      "name": "KICK 01 XM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 189.87491744667236,
+        "envelope_rmse": 0.20237330290390768,
+        "level_delta_db": -226.1230643959393,
+        "clipped_samples": 0,
+        "silent": true
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 189.87491744667236,
+        "envelope_rmse": 0.20237330290390768,
+        "level_delta_db": -226.1230643959393,
+        "clipped_samples": 0,
+        "silent": true
+      }
+    },
+    {
+      "id": "bank02-patch125",
+      "name": "KICK 02 XM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 31.60217245513509,
+        "envelope_rmse": 0.06638207084837837,
+        "level_delta_db": -18.99530314710687,
+        "clipped_samples": 0,
+        "silent": false
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 31.60217245513509,
+        "envelope_rmse": 0.06638207084837837,
+        "level_delta_db": -18.99530314710687,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch126",
+      "name": "KICK 03 XM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 189.14076240994518,
+        "envelope_rmse": 0.22300836628540777,
+        "level_delta_db": -226.9664231231543,
+        "clipped_samples": 0,
+        "silent": true
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 21.9287440713386,
+        "envelope_rmse": 0.22004732135626026,
+        "level_delta_db": 4.899217699750643,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    },
+    {
+      "id": "bank02-patch127",
+      "name": "ELHIHAT XM",
+      "baseline": {
+        "spectral_magnitude_rmse_db": 200.09317530648167,
+        "envelope_rmse": 0.03977256441010999,
+        "level_delta_db": -211.99167187667464,
+        "clipped_samples": 0,
+        "silent": true
+      },
+      "candidate": {
+        "spectral_magnitude_rmse_db": 32.9399661474033,
+        "envelope_rmse": 0.036805936718283944,
+        "level_delta_db": -15.976479305140597,
+        "clipped_samples": 0,
+        "silent": false
+      }
+    }
+  ]
+}

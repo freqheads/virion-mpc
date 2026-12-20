@@ -240,8 +240,10 @@ public:
                             patch_.subWaveform == SubWaveform::triangle ? Waveform::triangle : Waveform::sine;
                         const double sub = lane.sub.process(subWave, lane.dtSub, 0.5);
                         const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, patch_.oscillator3, lane.dt3, width, 2, c, &mod) : 0.0;
-                        const double input = c[sectionLevel] * (c[mainLevel] * (a + mix * (b - a)) + c[subLevel] * sub + c[noiseLevel] * lane.noise.next() +
-                            c[osc3Level] * third + c[ringLevel] * a * b) /
+                        // TI2 raw36 scales oscillator/sub paths; noise has its own
+                        // gain and is added independently at the filter ingress.
+                        const double input = (c[sectionLevel] * (c[mainLevel] * (a + mix * (b - a)) + c[subLevel] * sub +
+                            c[osc3Level] * third + c[ringLevel] * a * b) + c[noiseLevel] * lane.noise.next()) /
                             std::max(1.0, c[mainLevel] + c[subLevel] + c[noiseLevel] + c[osc3Level] + c[ringLevel]);
                         const double first = lane.filter1.process(input, patch_.filter1Mode);
                         double filtered = 0.0;

@@ -86,7 +86,7 @@ int main() {
     std::vector<float> left(1024),right(1024);engine.render(left.data(),right.data(),1024);
     engine.allNotesOff();engine.render(left.data(),right.data(),1024);
     check(engine.activeVoices()==0,"All unison lanes share note lifecycle");
-    // Section volume must affect every contribution, not just oscillators 1/2.
+    // Noise is independently mixed after the section gain, as in TI2 firmware.
     for(int source=0;source<6;++source) {
         auto bus=base();bus.oscillator12Level=0;
         if(source==0)bus.oscillator12Level=1;
@@ -98,8 +98,8 @@ int main() {
         const auto reference=render(bus,4096);bus.oscillatorSectionGain=.5;const auto half=render(bus,4096);
         bus.oscillatorSectionGain=0;const auto mute=render(bus,4096);
         double energy=0,halfEnergy=0;
-        for(size_t n=0;n<reference.left.size();++n){energy+=reference.left[n]*reference.left[n];halfEnergy+=half.left[n]*half.left[n];check(mute.left[n]==0 && mute.right[n]==0,"Section volume zero mutes every oscillator-bus source");}
-        check(energy>0 && std::abs(halfEnergy/energy-.25)<1e-5,"Section volume scales all six mixer contributions equally");
+        for(size_t n=0;n<reference.left.size();++n){energy+=reference.left[n]*reference.left[n];halfEnergy+=half.left[n]*half.left[n];check(source==4?(mute.left[n]==reference.left[n] && mute.right[n]==reference.right[n]):(mute.left[n]==0 && mute.right[n]==0),"Section volume leaves independent noise audible and scales the other retained source paths");}
+        check(energy>0 && std::abs(halfEnergy/energy-(source==4?1.:.25))<1e-5,"Section volume does not scale the independent noise contribution");
     }
     auto previous=base();std::ostringstream oldVersion2;virion::savePreset(oldVersion2,previous);
     auto oldText=oldVersion2.str();const auto start=oldText.find("oscillatorSectionGain ");oldText.erase(start,oldText.find('\n',start)-start+1);
