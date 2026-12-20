@@ -1,0 +1,50 @@
+# Comparison objectives and evidence
+
+Read the DSP Lab skill and its usage/development guides before extending probes, hosts, metrics, artifacts or replay. Use shared mechanisms for all reusable infrastructure; keep TI parameter maps, firmware boot, SysEx readback, calibration and source recipes in Virion. Follow `comparison/README.md` for existing adapter entrypoints, but reconcile historical limitations with current source and the report's frozen revision.
+
+## Freeze meaning before rendering
+
+Declare the question, cohort, source/model, notes/velocity/gate, rate/block/frame count, resets/warmup, setter schedule, expected null/positive controls and acceptance criteria. Freeze source commits plus reference/native binary, firmware, resource, preset, event and script hashes. Use fresh output directories and record diagnostics/faults; reject invalid references rather than optimizing against them. Existing direct reference calibration includes sample-rate notification after boot; stale uncalibrated exports are not valid comparison data.
+
+Primary comparisons use offset0, raw audio and no normalization or fitted gain, pitch, phase or delay. A separately declared API-latency diagnostic may be supplementary; never promote aligned scores to primary results. Do not transfer a hardcoded API delay into a new host path. MPC rate-conversion latency is a separate layer. Preserve nulls, silence, clipping and undefined metrics in reports, including regressions and very low-level cells.
+
+Keep these cohorts separate:
+
+| Cohort | Meaning and limits |
+| --- | --- |
+| Full patch | Actual imported program through the complete current native/reference paths |
+| Isolated source | Modified practical endpoint with all declared controls verified; not full-patch parity |
+| Fixed monitor | Separate intervention with the same explicit pan/source gain/master controls in both engines; not post-render normalization |
+| CPU | Frozen implementation/workload timing; unequal audio cannot establish matched-sound efficiency or MPC performance |
+
+A byte-identical default bank is a compatibility result, not parity with the reference. Retain all default-OFF profile and candidate metrics separately; do not make per-preset switches based on reference scores. Publish scalar reports/provenance only; keep firmware, tables, snapshots and audio private.
+
+## Current actual-EDM source endpoint
+
+Use `comparison/edm_source_isolation.py`, `source_isolation.py` and `osc_filter_ablation.py` as the current recipe authority; preserve their historical entrypoints during migration. Select actual upgraded/readback-verified EDM source settings, not an invented generic oscillator or blank padded program. Retain selected model/wave/shape/width/coarse/keyfollow and grain/formant/local controls; retain source2 fine and declared shared controls unless explicitly intervened.
+
+The endpoint is **singleton**: raw504–507 are zero. Prior prose claiming preset unison was retained conflicts with this implemented recipe; do not repeat it. It mutes the other primary source by mix endpoint, disables sub/noise/OSC3/ring/FM/sync, sets LPF1 type0/cutoff127/resonance0 with serial balance0, and uses the flat amplitude gate and neutral filter keytracking/depth controls. Filter1, VCA, source mixer, pan/master and output stages remain. Call it a practical near-bypass, never a physical bypass. Output differences alone cannot isolate a source error from residual filter/VCA coloration.
+
+Require all **111** neutralized FX/LFO/matrix/envelope destination controls, explicitly including Character raw282=0, plus all **54** source/shared values to match newly executed original post-load current-program readback for every condition. Correct extended SysEx payload indexing is index+10 for index>=256 (checksums create the gap). A locally encoded stage is not a live readback. The reserved129 byte is cleared in storage but not dispatched as a parameter event. Pair conditions keep setter times/addresses identical and complete edits before note-on; current helper dispatches164 setters. Preserve retained source keyfollow values and explicitly pass `--ti2-classic-keyfollow 1` in every native baseline/candidate command. This enables the consumer; it does not force every raw keyfollow to96.
+
+For new rounds predeclare notes and interventions; do not reuse earlier60/72/84 or69 scores as measurements at57/81. Advanced wave-ID interventions must respect actual table ranges, avoiding native clamping as an apparent control response. Muted-source causal independence, adaptive renderer quality/load, fine-pitch prepared/generic guards and live coefficients require their own evidence. A private delayed-PC observer is not automatically an exact-instruction or pre-filter audio tap: require separate untouched golden renders, fault diagnostics and qualified scope. Do not guess seeds, normalize away errors or broaden guards from an output-only correlation.
+
+## Existing verified command interfaces
+
+The native renderer consumes a preset/SysEx, event TSV and explicit audio geometry:
+
+```sh
+build/render-sequence /path/to/output.wav /path/to/patch.virion /path/to/events.tsv 48000 240000 256
+```
+
+See `tools/render_sequence.cpp` for optional resource/tempo/profile flags. Native `.virion` overrides can lose host tempo: preserve original tempo explicitly. Reference rendering must use calibrated assets and matched readback. Given an already prepared frozen source-campaign base, existing entrypoints include:
+
+```sh
+python comparison/run_edm_source_bank.py --base /path/to/frozen-base
+python comparison/run_edm_source_bank.py --base /path/to/frozen-base --neutral-monitor
+python comparison/edm_source_probe.py --base /path/to/frozen-base --preset bank01-patch000 --source 1 --output /path/to/fresh-case --note 57
+```
+
+Inspect the current harness before running it: the bank runner's note69 recipe is not a new57/81 bank, and flags alone do not prepare/freeze its required inventory/resources. For new generic mechanics extend DSP Lab first, retaining plugin-specific recipes here. Install dependencies into the interpreter actually invoking the harness, not an unrelated global Python.
+
+For a user-authorized multi-agent campaign, audit actual unique investigator identities, task/result receipts and hashes; plans, repeated runs and same-identity amendments do not add investigators. Coordinate shared resources and avoid concurrent production edits. Before paired CPU timings obtain explicit quiet coordination across active chats/builds/workers, freeze the final intended code, alternate trial order and report ranges and workload audio limitations. Never generalize standalone timing to MPC SRC/GUI/device behavior.

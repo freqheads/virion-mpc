@@ -1,0 +1,4 @@
+interface:
+  display_name: "Virion"
+  short_description: "Use, build and compare the Virion synthesizer"
+  default_prompt: "Use $virion to work on Virion with its build, comparison and shared DSP Lab workflows."
