@@ -1,0 +1,181 @@
+{
+  "objective": "Functional same-generator behavior; exact samples diagnostic only",
+  "source_commit": "6f4ed16",
+  "presets": 256,
+  "isolated_source_conditions": 512,
+  "note": 69,
+  "phase_population": {
+    "random": 388,
+    "fixed": 124
+  },
+  "protocol": {
+    "neutralized_live_controls": 111,
+    "source_shared_live_controls": 54,
+    "lp_filter": {
+      "type": 0,
+      "cutoff": 127,
+      "resonance": 0,
+      "serial_balance": 0
+    },
+    "oscillator_selection": "balance0/127; OSC3/sub/noise/ring/FM/sync off; singleton",
+    "amplitude": "flat gate; residual filter/VCA/mixer/master remain",
+    "native_profile": [
+      "--ti2-classic-keyfollow",
+      "1",
+      "--ti2-high-fine-pitch",
+      "1",
+      "--ti2-resident-wave",
+      "0"
+    ],
+    "raw_policy": "offset0 no normalization/fitted gain,pitch,phase,delay",
+    "steady_frames": [
+      90112,
+      122880
+    ]
+  },
+  "native_binary_sha256": "34b421709e72c79e75bb48a6a1e7f07cf9c421f4d0a4b2346592739443f8d189",
+  "reference_binary_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+  "reference_policy": "Revalidated immutable canonical originals; no new512 originalrenders claimed",
+  "shared_measurements": {
+    "commit": "d5254a7",
+    "wheel_sha256": "bf3a7d49ed94754a530f0d1d6cecedaf904ae6ec06ce90b87581941c7e7b8dc3",
+    "source_packet_dependency_pin_unchanged": true,
+    "development_only": true
+  },
+  "groups": {
+    "all": {
+      "cells": 512,
+      "native_equal_previous_guard": 512,
+      "raw_sample_equal": 0,
+      "native_silent": 24,
+      "reference_silent": 13,
+      "native_abs_level_delta_db_median": 0.6514161772862881,
+      "dominant_component_abs_delta_cents_median": 2.713145034908589,
+      "dominant_component_defined": 488,
+      "raw_full_spectral_rmse_db_median": 13.673186150643982
+    },
+    "fixed_phase": {
+      "cells": 124,
+      "native_equal_previous_guard": 124,
+      "raw_sample_equal": 0,
+      "native_silent": 6,
+      "reference_silent": 4,
+      "native_abs_level_delta_db_median": 0.7366626129254197,
+      "dominant_component_abs_delta_cents_median": 2.474289832956776,
+      "dominant_component_defined": 118,
+      "raw_full_spectral_rmse_db_median": 13.18278089229365
+    },
+    "mode_0": {
+      "cells": 361,
+      "native_equal_previous_guard": 361,
+      "raw_sample_equal": 0,
+      "native_silent": 22,
+      "reference_silent": 11,
+      "native_abs_level_delta_db_median": 0.641509876539704,
+      "dominant_component_abs_delta_cents_median": 2.667174442284265,
+      "dominant_component_defined": 339,
+      "raw_full_spectral_rmse_db_median": 14.759245421055567
+    },
+    "random_phase": {
+      "cells": 388,
+      "native_equal_previous_guard": 388,
+      "raw_sample_equal": 0,
+      "native_silent": 18,
+      "reference_silent": 9,
+      "native_abs_level_delta_db_median": 0.6487660077582156,
+      "dominant_component_abs_delta_cents_median": 3.236424797649401,
+      "dominant_component_defined": 370,
+      "raw_full_spectral_rmse_db_median": 13.937763027574597
+    },
+    "mode_2": {
+      "cells": 42,
+      "native_equal_previous_guard": 42,
+      "raw_sample_equal": 0,
+      "native_silent": 2,
+      "reference_silent": 2,
+      "native_abs_level_delta_db_median": 0.7549063452549927,
+      "dominant_component_abs_delta_cents_median": 0.060953259796330664,
+      "dominant_component_defined": 40,
+      "raw_full_spectral_rmse_db_median": 12.246702859208519
+    },
+    "mode_7": {
+      "cells": 20,
+      "native_equal_previous_guard": 20,
+      "raw_sample_equal": 0,
+      "native_silent": 0,
+      "reference_silent": 0,
+      "native_abs_level_delta_db_median": 1.7088885567316154,
+      "dominant_component_abs_delta_cents_median": 16.58958067186301,
+      "dominant_component_defined": 20,
+      "raw_full_spectral_rmse_db_median": 8.44927264308847
+    },
+    "mode_5": {
+      "cells": 20,
+      "native_equal_previous_guard": 20,
+      "raw_sample_equal": 0,
+      "native_silent": 0,
+      "reference_silent": 0,
+      "native_abs_level_delta_db_median": 0.241339861468159,
+      "dominant_component_abs_delta_cents_median": 0.011687822772539769,
+      "dominant_component_defined": 20,
+      "raw_full_spectral_rmse_db_median": 12.263340158697204
+    },
+    "mode_1": {
+      "cells": 53,
+      "native_equal_previous_guard": 53,
+      "raw_sample_equal": 0,
+      "native_silent": 0,
+      "reference_silent": 0,
+      "native_abs_level_delta_db_median": 1.250787977208489,
+      "dominant_component_abs_delta_cents_median": 6.361296751533265,
+      "dominant_component_defined": 53,
+      "raw_full_spectral_rmse_db_median": 7.749197310192925
+    },
+    "mode_3": {
+      "cells": 7,
+      "native_equal_previous_guard": 7,
+      "raw_sample_equal": 0,
+      "native_silent": 0,
+      "reference_silent": 0,
+      "native_abs_level_delta_db_median": 0.34565829350462707,
+      "dominant_component_abs_delta_cents_median": 0.2763069578424866,
+      "dominant_component_defined": 7,
+      "raw_full_spectral_rmse_db_median": 13.450553298954295
+    },
+    "mode_6": {
+      "cells": 7,
+      "native_equal_previous_guard": 7,
+      "raw_sample_equal": 0,
+      "native_silent": 0,
+      "reference_silent": 0,
+      "native_abs_level_delta_db_median": 0.2191346827436078,
+      "dominant_component_abs_delta_cents_median": 0.004637857730937177,
+      "dominant_component_defined": 7,
+      "raw_full_spectral_rmse_db_median": 13.819937631539648
+    },
+    "mode_4": {
+      "cells": 2,
+      "native_equal_previous_guard": 2,
+      "raw_sample_equal": 0,
+      "native_silent": 0,
+      "reference_silent": 0,
+      "native_abs_level_delta_db_median": 1.5915991544937196,
+      "dominant_component_abs_delta_cents_median": 0.057619460234067936,
+      "dominant_component_defined": 2,
+      "raw_full_spectral_rmse_db_median": 16.093091251473375
+    }
+  },
+  "provenance": {
+    "result_sha256": "34e19409c0c033253082e17fac8cb2d2df553be0c0fb3b60c4ac5566682058c8",
+    "policy_sha256": "7b2603e3cd39370c7f9cfb40710fe00d55e0f07c2ead037d1642586ec5b54ace",
+    "phase_inventory_sha256": "4d81e11f2d4c2f3f7f42ecde3fce1620a11c5d9b3bfbbfeaa1c5d40a17a155aa"
+  },
+  "interpretation": [
+    "No functional-matching pass/fail inferred from these aggregate measurements",
+    "Dominant component can be a harmonic/formant, not fundamental; cents differences must not be read as generic pitch errors",
+    "Silent counts here refer to declared steadyregion; fullreference silentcount remains0",
+    "Rawfinalaudio includes residualfilter/VCA and output staging",
+    "All512 freshnative WAVs byte-identical to previousguardHF1cohort; this is a baseline, no audioimprovement claimed",
+    "New100actualinvestigator campaign remains separate from completedprior100; finalledger will report actualidentities/outcomes"
+  ]
+}

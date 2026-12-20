@@ -447,3 +447,25 @@ were developed in DSP Lab, not duplicated here. Their local development branch
 ends at `4142b0e` (including `381c90a`, `a7ed3f7` and `e5e8051`); it has not been published
 or made a new production dependency. Installed DSP Lab1.1 supplies the Python
 trace APIs used by this device recipe. Device captures and firmware stay private.
+
+### Functional generator comparisons
+
+The random-phase campaign treats matching generator behavior as the objective,
+with exact words/samples retained as diagnostics. Inspect
+[the main-based functional baseline](../docs/research/ti2-random-phase-functional-baseline.md)
+for the 512-condition protocol and limitations. Different random starts alone
+do not establish a timbre error; pitch/drift, waveform shape, harmonic balance,
+level, phase relationships, grain windows and retrigger behavior still matter.
+
+`edm_source_probe.run` honors an optional frozen `native_profile` list containing
+the declared keyfollow/high-fine/resident flags. The list is validated, rejects
+duplicates, and must keep keytracking enabled. A freeze without this field
+preserves the historical keytracking-only native command.
+
+`ti2_source_functional.compare_sources` composes shared DSP Lab measurements
+over an explicitly selected steady region. It preserves absolute levels and
+labels its spectral peak as a dominant component, not necessarily a fundamental.
+This optional research adapter requires the separately recorded DSP Lab
+functional-metrics development wheel; the normal published dependency pin is
+unchanged. Its installation and full hash are recorded in each local experiment.
+It does not fit alignment, change audio, or invent pass/fail thresholds.
