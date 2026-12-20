@@ -16,7 +16,10 @@ std::vector<float> render(int profile,unsigned source,unsigned block=256){
     Patch p;p.oscillator1=p.oscillator2=Waveform::sine;p.amplitude={0,0,1,0};p.gain=.01;
     p.filter1Mode=p.filter2Mode=FilterMode::bypass;p.oscillatorSectionGain=.5;
     if(source){p.oscillator12Level=0;if(source==1)p.noiseLevel=.5;
-        if(source==2)p.oscillator3Level=.5;if(source==3)p.ringModLevel=.5;if(source==4)p.subLevel=.25;}
+        if(source==2) { p.oscillator3Level=.5; }
+        if(source==3) { p.ringModLevel=.5; }
+        if(source==4) { p.subLevel=.25; }
+    }
     check(e.setPatch(p),"source patch accepted");
     if(profile)check(e.setTI2SectionGain(profile>0),"experimental profile accepts explicit selection");
     e.prepare(48000);e.noteOn(69,100);

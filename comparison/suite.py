@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build shared sample-timed native/MIDI stimuli; generated files stay local."""
 
-from dsp_lab.midi import midi_message
+from dsp_lab.midi import encode_event
 import argparse
 import hashlib
 import json
@@ -11,6 +11,11 @@ import subprocess
 import mido
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def midi_message(kind, note, value):
+    """Virion fixtures use +/-2 semitones in both engines."""
+    return encode_event(kind, note, value, bend_range_semitones=2)
 
 
 def cases():
