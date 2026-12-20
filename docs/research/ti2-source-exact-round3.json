@@ -1,0 +1,274 @@
+{
+  "round": 3,
+  "objective": "Isolated actual EDM source fidelity, bounded source/component proof separate full output comparison",
+  "investigators": 100,
+  "complete_generator_parity": false,
+  "base_commit": "04a1faf",
+  "production_commits": [
+    "31bed45",
+    "7ef6fd3",
+    "09143bf",
+    "107c04a"
+  ],
+  "protocol": {
+    "presets": 256,
+    "source_conditions": 512,
+    "note": 69,
+    "sample_rate": 48000,
+    "neutralized_live_controls": 111,
+    "source_shared_live_controls": 54,
+    "source_selection": "balance0/127; OSC3/sub/noise/ring/FM/sync off; canonical layout12 singleton",
+    "filter": "LPF1type0/cutoff127/resonance0/serialbalance0; filter,VCA and output remain",
+    "keyfollow": true,
+    "metrics": "Raw offset0, no normalization or fitted gain/pitch/phase/delay",
+    "reference": "Revalidated immutable original captures; no new bank reference renders claimed"
+  },
+  "defaults": {
+    "resident_wave": false,
+    "high_fine_pitch": false,
+    "classic_engine_route": "unchanged legacy default"
+  },
+  "bank": {
+    "completed": 512,
+    "expected": 512,
+    "policy": "Raw full/steady offset0; no normalization or fitted gain/pitch/phase/delay. Undefined metrics, silence and clipping retained. Filter/VCA remain. Canonical layout12 native inputs all singleton.",
+    "profiles": {
+      "main_hf_on": {
+        "full": {
+          "spectral_magnitude_rmse_db_median": 13.673186150643982,
+          "defined": 512,
+          "undefined": 0,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        },
+        "steady": {
+          "spectral_magnitude_rmse_db_median": 31.270521968718572,
+          "defined": 499,
+          "undefined": 13,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        }
+      },
+      "guard_hf_on": {
+        "full": {
+          "spectral_magnitude_rmse_db_median": 13.673186150643982,
+          "defined": 512,
+          "undefined": 0,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        },
+        "steady": {
+          "spectral_magnitude_rmse_db_median": 31.270521968718572,
+          "defined": 499,
+          "undefined": 13,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        }
+      },
+      "combined_hf_on": {
+        "full": {
+          "spectral_magnitude_rmse_db_median": 13.799921575901454,
+          "defined": 512,
+          "undefined": 0,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        },
+        "steady": {
+          "spectral_magnitude_rmse_db_median": 31.270521968718572,
+          "defined": 499,
+          "undefined": 13,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        }
+      },
+      "main_default_off": {
+        "full": {
+          "spectral_magnitude_rmse_db_median": 13.707555036831984,
+          "defined": 512,
+          "undefined": 0,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        },
+        "steady": {
+          "spectral_magnitude_rmse_db_median": 31.270521968718572,
+          "defined": 499,
+          "undefined": 13,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        }
+      },
+      "combined_default_off": {
+        "full": {
+          "spectral_magnitude_rmse_db_median": 13.83439190082573,
+          "defined": 512,
+          "undefined": 0,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        },
+        "steady": {
+          "spectral_magnitude_rmse_db_median": 31.270521968718572,
+          "defined": 499,
+          "undefined": 13,
+          "silent_cells": 24,
+          "clipped_cells": 0
+        }
+      }
+    },
+    "pairs": {
+      "main_hf_on__guard_hf_on": {
+        "a": "main_hf_on",
+        "b": "guard_hf_on",
+        "wav_changed": [],
+        "new_clipped_cells": [],
+        "metrics": {
+          "full": {
+            "improved": 0,
+            "regressed": 0,
+            "unchanged_defined": 512,
+            "incomparable": 0,
+            "max_absolute_change_db": 0.0
+          },
+          "steady": {
+            "improved": 0,
+            "regressed": 0,
+            "unchanged_defined": 499,
+            "incomparable": 13,
+            "max_absolute_change_db": 0.0
+          }
+        }
+      },
+      "guard_hf_on__combined_hf_on": {
+        "a": "guard_hf_on",
+        "b": "combined_hf_on",
+        "wav_changed": [
+          "bank01-patch046-osc2",
+          "bank01-patch063-osc1",
+          "bank01-patch063-osc2",
+          "bank01-patch124-osc1",
+          "bank01-patch124-osc2",
+          "bank02-patch007-osc1",
+          "bank02-patch036-osc1",
+          "bank02-patch052-osc1",
+          "bank02-patch052-osc2",
+          "bank02-patch057-osc1",
+          "bank02-patch057-osc2",
+          "bank02-patch070-osc2"
+        ],
+        "new_clipped_cells": [],
+        "metrics": {
+          "full": {
+            "improved": 4,
+            "regressed": 8,
+            "unchanged_defined": 500,
+            "incomparable": 0,
+            "max_absolute_change_db": 19.436824623492342
+          },
+          "steady": {
+            "improved": 0,
+            "regressed": 0,
+            "unchanged_defined": 499,
+            "incomparable": 13,
+            "max_absolute_change_db": 0.0
+          }
+        }
+      },
+      "main_default_off__combined_default_off": {
+        "a": "main_default_off",
+        "b": "combined_default_off",
+        "wav_changed": [
+          "bank01-patch046-osc2",
+          "bank01-patch063-osc1",
+          "bank01-patch063-osc2",
+          "bank01-patch124-osc1",
+          "bank01-patch124-osc2",
+          "bank02-patch007-osc1",
+          "bank02-patch036-osc1",
+          "bank02-patch052-osc1",
+          "bank02-patch052-osc2",
+          "bank02-patch057-osc1",
+          "bank02-patch057-osc2",
+          "bank02-patch070-osc2"
+        ],
+        "new_clipped_cells": [],
+        "metrics": {
+          "full": {
+            "improved": 4,
+            "regressed": 8,
+            "unchanged_defined": 500,
+            "incomparable": 0,
+            "max_absolute_change_db": 19.436824623492342
+          },
+          "steady": {
+            "improved": 0,
+            "regressed": 0,
+            "unchanged_defined": 499,
+            "incomparable": 13,
+            "max_absolute_change_db": 0.0
+          }
+        }
+      }
+    },
+    "reference": {
+      "full_silent_cells": 0,
+      "full_clipped_cells": 0
+    },
+    "comparison_sha256": "4305f5ffe501f39da552c40c5d5196568703b1abf3469abac6bb2f7841eaa5ad"
+  },
+  "final_compatibility": {
+    "completed": 512,
+    "profiles": {
+      "default": {
+        "byte_identical": 512,
+        "expected": 512
+      },
+      "resident_on_hf_on": {
+        "byte_identical": 512,
+        "expected": 512
+      }
+    },
+    "binary_sha256": "34b421709e72c79e75bb48a6a1e7f07cf9c421f4d0a4b2346592739443f8d189",
+    "receipt_sha256": "3286bd84112dddf3be7079b7d776e6fd39fb47e6430627d24341dac3a8e8b124"
+  },
+  "resources": {
+    "envelope": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "oscillator": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2_waves": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "filter": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "wavetable": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "classic": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "arp": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d"
+  },
+  "evidence": {
+    "campaign_manifest_sha256": "5e0feff455da740a7a3418f3664f8421fdcc28019953a671e7f76dd6bad19b6c",
+    "combined_audit_sha256": "077d80e0f081f719fb7c49c97e7570927f77f59ee2d7b7fd1e5d29fecb73bb96",
+    "resident_optin_sha256": "72532ca4a04676b775576eb3303b985f00bf5dd45e141b868d4a50aa21724075",
+    "classic_spectral_sha256": "78c2a2aac6800a1a006a66c9fbe612cb9395b7cef4e6f6bd325c318b5551ef25",
+    "input_unison_audit_sha256": "eb7f25ce50acf3c148c6a069703a5ee223b9fb8e42be533efc20e2777bfd65ad"
+  },
+  "validation": {
+    "final_make": "PASS native/CLI/comparison/optionalpacket suite after interpreter quoting fix",
+    "final_make_sha256": "f4b866e0e77e91e2f08e09f5496d89716813e40ac7310aaa35d6d96101137a80",
+    "initial_failed_make_sha256": "fab42342f807cd0c48db2ca875a74498dac3ea62e705eb9ca0f3cd88842bafb6",
+    "resident_real_resource_ASan_UBSan": "PASS;65520KBstack;macOSleakdetectiondisabled",
+    "classic_captured_replays_ASan_UBSan": "PASS512source+464state",
+    "fresh_pinned_DSP_Lab_packet_tests": {
+      "source_commit": "69c7bc282a66d4b912612fa9d1f7cc004d540882",
+      "source_archive_sha256": "f3a2fca71c830a5da0c4edfa4bc2e7c618adfd70d4c522315f5469518a8b9505",
+      "wheel_sha256": "23b799f620303fc92894f0445d70911bd116f960091d8fcf369dc876cbc8aaa4",
+      "fresh_environment": true,
+      "network_used": false,
+      "tests": 6,
+      "passed": true,
+      "failed_initial_make_path_quoting_preserved": "build.log",
+      "successful_retry": "retry.log"
+    }
+  },
+  "limitations": [
+    "Resident-enabled fullbank regresses; remains optin/defaultOFF",
+    "Exact component/input-state replays are not cold Engine/fullvoice parity",
+    "Random/global consumer lifecycle, lower nonzero fine, streamed readiness unresolved",
+    "CPU1 archived grain vectors are component-only, selected audible voice disqualified",
+    "Canonical bank singleton; directlegacy multi-lane exposure separate",
+    "No MPC build/install/hardware or CPU claim"
+  ]
+}

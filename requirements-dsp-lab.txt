@@ -1,0 +1,2 @@
+# Shared infrastructure for the optional source-packet research checks.
+freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@69c7bc282a66d4b912612fa9d1f7cc004d540882

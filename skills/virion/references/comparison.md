@@ -29,6 +29,16 @@ Require all **111** neutralized FX/LFO/matrix/envelope destination controls, exp
 
 For new rounds predeclare notes and interventions; do not reuse earlier60/72/84 or69 scores as measurements at57/81. Advanced wave-ID interventions must respect actual table ranges, avoiding native clamping as an apparent control response. Muted-source causal independence, adaptive renderer quality/load, fine-pitch prepared/generic guards and live coefficients require their own evidence. A private delayed-PC observer is not automatically an exact-instruction or pre-filter audio tap: require separate untouched golden renders, fault diagnostics and qualified scope. Do not guess seeds, normalize away errors or broaden guards from an output-only correlation.
 
+Use canonical, executed/readback-verified templates for native source trials.
+The campaign's `presets/` and `original-presets/` are different contracts:
+original layouts9/10 import unison from97..100, while canonical layout12 uses
+504..507. Clearing504 alone in a direct legacy native input can leave multiple
+native lanes even when the original's working modern selector is off. Verify
+the actual imported lane count before claiming singleton isolation; do not
+transfer an original-presets exposure audit onto a canonical matched-input bank.
+A declared97=0 intervention in both engines is a distinct diagnostic unless
+input/control equivalence with the canonical cohort is proved.
+
 ## Existing verified command interfaces
 
 The native renderer consumes a preset/SysEx, event TSV and explicit audio geometry:

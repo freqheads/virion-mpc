@@ -406,3 +406,44 @@ readiness and classic source/pulse controls. Controlled advanced-FM probes are
 close, but full-bank median spectral error regresses and PCM parity still fails.
 Private envelope/oscillator formats 3/7 enable the new stages. The native MPC
 resource loader and packaging remain outside this validation.
+
+### Qualified live source packets
+
+`ti2_source_packets.py` composes DSP Lab's JSONL reader with TI2-specific
+graph layouts. `read_source_capture(path, cpu)` validates the device observer's
+ordinal/call/frame sidecar instead of silently truncating mismatched files.
+`cpu0_grain_component_packets(records)` validates the same-execution pair of
+samplers and their continuation, including stream advances, buffer identities
+and full64-word geometry. It reports excluded512-word invocations separately.
+`grain_kernel_corpus(packets)` emits the existing grain checker's `M` dialect.
+The archived `cpu1_grain_component_packets` recipe validates only a stateless
+component; its CPU1 captures were disqualified as selected-note source evidence.
+
+These functions do not replace golden audio,111+54 original post-load control
+readbacks, fault checks, resource hashes or independent selected-note causality.
+Delayed JIT PCs need their own instruction/alias qualification. Same-run graph
+chronology differs from fitting callback ordinals between separate renders.
+Captured-input kernel equality and actual Engine cold-source equality are
+separate results. Keep cache readiness, random phase, and output gain stages
+explicit; max-cutoff LPF/resonance0 retains filter/VCA coloration.
+
+The renderer's `--ti2-resident-wave 0|1` is a separate, default-OFF
+comparison profile. Enabling it requires a loaded TI2 wave library containing
+identity zero; the Engine rejects changes while voices are active. It reads
+resident wave zero immediately while retaining streamed-wave warmup. Selected
+source replays are exact, but the full-bank transient metric regresses, so this
+is not a recommended default or a complete onset correction. See
+[the third source round](../docs/research/ti2-source-exact-round3.md).
+
+Install the pinned shared base for these optional research checks:
+
+```sh
+python -m pip install -r requirements-dsp-lab.txt
+make source-packet-test PYTHON=python
+```
+
+The optional bounded native record and multisite DSP56300 capture mechanisms
+were developed in DSP Lab, not duplicated here. Their local development branch
+ends at `4142b0e` (including `381c90a`, `a7ed3f7` and `e5e8051`); it has not been published
+or made a new production dependency. Installed DSP Lab1.1 supplies the Python
+trace APIs used by this device recipe. Device captures and firmware stay private.

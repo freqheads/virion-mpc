@@ -3,7 +3,7 @@ CXXFLAGS ?= -O2 -std=c++17 -Wall -Wextra -Werror -pedantic
 CPPFLAGS += -Iinclude
 PYTHON ?= python3
 
-.PHONY: all test demo clean comparison-test comparison-suite
+.PHONY: all test demo clean comparison-test comparison-suite source-packet-test
 HEADERS := $(wildcard include/virion/*.hpp)
 all: build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/virus-import-test build/sysex-test build/wave-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/benchmark build/triangle-test build/engine-test build/features-test build/preset-test build/render-demo build/preset-tool build/render-sequence
 
@@ -82,8 +82,8 @@ test: build/classic-keyfollow-test build/legacy-unison-import-test build/native-
 	./build/preset-test
 	./build/sysex-test
 	./build/virus-import-test
-	$(PYTHON) tests/cli_test.py
-	$(PYTHON) tests/effect_extraction_test.py
+	"$(PYTHON)" tests/cli_test.py
+	"$(PYTHON)" tests/effect_extraction_test.py
 
 demo: build/render-demo
 	./build/render-demo build/virion-engine-pad.wav pad
@@ -94,19 +94,23 @@ clean:
 	rm -rf build
 
 comparison-test: all
-	$(PYTHON) tests/comparison_test.py
-	$(PYTHON) tests/bank_test.py
-	$(PYTHON) tests/wave_import_test.py
-	$(PYTHON) tests/reference_pipeline_test.py
-	$(PYTHON) tests/experiment_campaign_test.py
-	$(PYTHON) tests/campaign_candidate_test.py
-	$(PYTHON) tests/osc_filter_ablation_test.py
-	$(PYTHON) tests/source_isolation_test.py
-	$(PYTHON) tests/edm_source_isolation_test.py
-	$(PYTHON) tests/source_cli_test.py
+	"$(PYTHON)" tests/comparison_test.py
+	"$(PYTHON)" tests/bank_test.py
+	"$(PYTHON)" tests/wave_import_test.py
+	"$(PYTHON)" tests/reference_pipeline_test.py
+	"$(PYTHON)" tests/experiment_campaign_test.py
+	"$(PYTHON)" tests/campaign_candidate_test.py
+	"$(PYTHON)" tests/osc_filter_ablation_test.py
+	"$(PYTHON)" tests/source_isolation_test.py
+	"$(PYTHON)" tests/edm_source_isolation_test.py
+	"$(PYTHON)" tests/source_cli_test.py
 
 comparison-suite: all
-	$(PYTHON) comparison/suite.py build/comparison
+	"$(PYTHON)" comparison/suite.py build/comparison
+
+# Optional research tooling: install requirements-dsp-lab.txt first.
+source-packet-test:
+	"$(PYTHON)" tests/ti2_source_packets_test.py
 
 build/virus-import-test: tests/virus_import_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
