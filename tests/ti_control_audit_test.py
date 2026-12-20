@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-spec = importlib.util.spec_from_file_location('audit_ti_controls', Path(__file__).resolve().parents[1] / 'tools/audit_ti_controls.py')
+spec = importlib.util.spec_from_file_location('audit_ti_controls', Path(__file__).resolve().parents[1] / 'scripts/audit_ti_controls.py')
 audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit)
 

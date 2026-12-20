@@ -86,7 +86,7 @@ python3 research/extract_effect_presets.py \
   --output private/ti2-effect-presets/extracted --verification-image
 ```
 
-`tools/build_mpc.py` copies the optional private table resource into Content.
+`scripts/build_mpc.py` copies the optional private table resource into Content.
 Without it, the new processors use native defaults. `render-sequence` accepts
 `--ti2-effects resource.tables`; activating the new chain remains a saved patch
 setting (`effects.expanded`). The resource loader rejects malformed or partial

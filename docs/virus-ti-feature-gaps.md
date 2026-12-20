@@ -79,7 +79,7 @@ completion gate remains blocked; a working native plugin is a separate milestone
 Regenerate the factual inventory from a separately obtained reference:
 
 ```sh
-python3 tools/audit_ti_controls.py \
+python3 scripts/audit_ti_controls.py \
   --source /path/to/parameterDescriptions_TI.json \
   --output docs/virus-ti-control-inventory.json
 python3 tests/ti_control_audit_test.py
@@ -91,7 +91,7 @@ inventory IDs. Each entry must have separate `engine` and `skin` objects with
 reviewable tests and bindings; the tool does not itself prove those claims.
 
 ```sh
-python3 tools/audit_ti_controls.py \
+python3 scripts/audit_ti_controls.py \
   --source /path/to/parameterDescriptions_TI.json \
   --coverage /path/to/reviewed-coverage.json \
   --output build/ti-control-coverage.json \

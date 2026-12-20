@@ -4,6 +4,9 @@
 Run after compiling dump_mpc_fields.cpp. Existing IDs and indices are kept.
 The generated C++ uses direct field access, never visitPatch() on the audio thread.
 """
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'mpc-skin/scripts'))
 import mpc_graphics as graphics
 import mpc_effects
 import argparse

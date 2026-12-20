@@ -8,7 +8,7 @@ A valid optional `Content/ti2-oscillators.tables` and `Content/ti2-waves.t2w` pa
 
 The SDK host contract specifies 44,100 Hz for MPC. The recovered oscillator backend remains at its validated 48,000 Hz. A causal, streaming, Blackman-windowed sinc output converter bridges these rates; no firmware emulator runs in the audio callback. At 44.1 kHz it declares 120 host samples (about 2.72 ms) of latency through the SDK. At 48 kHz the output is direct and reports zero added latency. MIDI segments use a persistent absolute clock: an event at host frame h is applied before native frame ceil(h*48000/hostRate). Conversion never renders across the next event. Buffers are fixed and host blocks are chunked independently of their announced maximum.
 
-`tools/build_mpc.py --ti2-oscillators /private/path/oscillators.tables --ti2-waves /private/path/waves.t2w` installs the private pair locally. Both arguments must be supplied together. Optional `--ti2-envelopes`, `--ti2-filters` and `--ti2-arp` select the matching private resource versions explicitly; otherwise the local legacy resource behavior is retained. The resources remain ignored; they are not included in source control. This adds no firmware or recovered numeric tables to the repository.
+`scripts/build_mpc.py --ti2-oscillators /private/path/oscillators.tables --ti2-waves /private/path/waves.t2w` installs the private pair locally. Both arguments must be supplied together. Optional `--ti2-envelopes`, `--ti2-filters` and `--ti2-arp` select the matching private resource versions explicitly; otherwise the local legacy resource behavior is retained. The resources remain ignored; they are not included in source control. This adds no firmware or recovered numeric tables to the repository.
 
 Validation includes:
 

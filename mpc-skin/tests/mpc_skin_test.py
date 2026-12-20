@@ -7,7 +7,7 @@ import unittest
 
 from PIL import Image
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
 
 
@@ -63,7 +63,7 @@ class MpcSkinTests(unittest.TestCase):
             if page['section'] not in ('MAIN','FX','ARP') and page['kind']!='sources' and not page.get('table3d'):self.assertEqual(mapped,touch)
 
     def test_fx_has_two_stages_with_every_effect_control_reachable(self):
-        sys.path.insert(0,str(ROOT/'tools'))
+        sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
         from mpc_extra_panels import FX_STAGES
         pages=[p for p in self.layout if p['section']=='FX' and not p.get('is_more')]
         self.assertEqual([p['title'] for p in pages],['STEP 1 / 2','STEP 2 / 2'])
@@ -84,7 +84,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertTrue(any(n['componentData']['name']=='More settings' for n in native[1]['componentDefinition']['componentsData']))
 
     def test_fx_type_headers_and_adaptive_native_visibility(self):
-        sys.path.insert(0,str(ROOT/'tools'))
+        sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
         from mpc_effects import visible
         byid={p['id']:i for i,p in enumerate(self.params)}
         pages=[p for p in self.layout if p['section']=='FX']
@@ -162,7 +162,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(actual,expected)
 
     def test_fx_selectors_cover_native_ranges_and_recovered_presets(self):
-        sys.path.insert(0,str(ROOT/'tools'))
+        sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
         from mpc_effects import CHOICES, specifications
         params={p['id']:p for p in self.params}
         for name,choices in CHOICES.items():
@@ -367,7 +367,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertIn(f'source{osc}.waveform',saw)
 
     def test_perspective_overview_reads_every_resource_frame(self):
-        sys.path.insert(0,str(ROOT/'tools'))
+        sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
         import mpc_table_surface
         tables=mpc_table_surface.read_tables(PROJECT/'Content/ti-wavetables.vwt')
         if not tables:self.skipTest('Personal wavetable resource not present')

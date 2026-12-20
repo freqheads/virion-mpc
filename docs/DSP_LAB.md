@@ -72,3 +72,15 @@ selection, slot layouts, memory routing, parameter descriptors and tests. See
 [API reference](https://github.com/freqheads/dsp-lab/blob/main/docs/API.md),
 [backend contract](https://github.com/freqheads/dsp-lab/blob/main/docs/FIRMWARE.md),
 and [C++ API](https://github.com/freqheads/dsp-lab/blob/main/docs/CPP.md).
+
+## Repository script paths
+
+Developer commands and helper sources live in `scripts/` (formerly `tools/`).
+Use the updated paths in the current build, tests and guides. Historical
+experiment reports and frozen source snapshots retain their acquisition-time
+paths; reproduce those snapshots at their recorded revision. External SDK
+checkouts keep their own directory layout.
+
+Skin generators, preview support, editable artwork and bundled fonts are grouped
+under [`mpc-skin/`](../mpc-skin/README.md). SDK-required project inputs and
+generated package skin folders retain their native layout.

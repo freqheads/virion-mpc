@@ -26,7 +26,7 @@ CHOICES={
 }
 
 def specifications():
-    text=(Path(__file__).resolve().parents[1]/'include/virion/extended_effect_fields.hpp').read_text()
+    text=(Path(__file__).resolve().parents[2]/'include/virion/extended_effect_fields.hpp').read_text()
     return {name:dict(kind=kind,default=default,low=float(low),high=float(high))
             for kind,name,default,low,high in re.findall(r'X\(([^,]+),\s*(\w+),\s*([^,]+),\s*([^,]+),\s*([^\)]+)\)',text) if name!='name'}
 

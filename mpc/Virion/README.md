@@ -195,7 +195,7 @@ fallback. Optional TI2 amplitude tables require 44.1 or 48 kHz operation.
 From the repository root, install Pillow into a local virtual environment, then:
 
 ```sh
-.venv/bin/python tools/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --package
+.venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --package
 ```
 
 This regenerates direct parameter bindings and skins, cross-compiles both ARM
@@ -212,7 +212,7 @@ Outputs relative to this folder:
 - Repository `build/mpc-validation.txt` — build and test results.
 
 UID `FhVr`, parameter IDs and order are permanent. `parameters.json` is the stable
-binding schema; `tools/configure_mpc.py` appends new engine fields instead of
+binding schema; `scripts/configure_mpc.py` appends new engine fields instead of
 reordering existing ones. Generated bindings never call the allocating preset
 visitor inside the audio callback.
 
