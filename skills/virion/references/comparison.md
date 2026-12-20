@@ -19,6 +19,25 @@ Keep these cohorts separate:
 
 A byte-identical default bank is a compatibility result, not parity with the reference. Retain all default-OFF profile and candidate metrics separately; do not make per-preset switches based on reference scores. Publish scalar reports/provenance only; keep firmware, tables, snapshots and audio private.
 
+When the user selects functional generator matching, bitwise equality is a
+separate diagnostic rather than the acceptance requirement. Establish correct
+pitch/control tracking, waveform shape and harmonic balance, absolute level,
+band-limiting, phase relationships and evolution, and grain/formant timing,
+windows, overlap and drift. Do not demand numerical tolerances when the user
+has explicitly chosen qualitative same-generator behavior. Support conclusions
+with causal and mathematical evidence plus measurements; do not infer a match
+from a single aggregate score. Different random starts alone are acceptable;
+fixed-phase predictability and free-running state continuity remain meaningful
+contracts. A growing phase difference can indicate a pitch/drift error.
+
+Magnitude spectra miss harmonic-phase and polarity errors. Shared DSP Lab
+harmonic profiles can measure `phi_h - h*phi_1` for independently established
+stationary fundamentals without fitting audio alignment. Dominant grain or
+formant peaks are not necessarily fundamentals. Treat comparisons through the
+near-bypass filter/VCA as endpoint evidence until qualified source observations
+localize the cause. Preserve the published dependency pin and record optional
+development-wheel hashes separately during shared-infrastructure development.
+
 ## Current actual-EDM source endpoint
 
 Use `comparison/edm_source_isolation.py`, `source_isolation.py` and `osc_filter_ablation.py` as the current recipe authority; preserve their historical entrypoints during migration. Select actual upgraded/readback-verified EDM source settings, not an invented generic oscillator or blank padded program. Retain selected model/wave/shape/width/coarse/keyfollow and grain/formant/local controls; retain source2 fine and declared shared controls unless explicitly intervened.
