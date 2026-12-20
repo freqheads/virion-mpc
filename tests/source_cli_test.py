@@ -9,6 +9,27 @@ from osc_filter_ablation import encode,ablate
 from compare import read_wav
 
 class SourceCliTest(unittest.TestCase):
+    def test_resident_wave_profile_validation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base=Path(directory);events=base/'events.tsv';events.write_text('0 note_on 57 100\n')
+            command=[str(ROOT/'build/render-sequence'),'', 'init',str(events),'48000','512','37']
+            # Authored wave fixtures contain no extracted/private data.
+            resources={}
+            for identity in [0,1]:
+                resource=base/f'wave-{identity}.t2w'
+                resource.write_text('VirionTI2Waves 2 1\nindexSharpness '+' '.join(['32768']*33)+f'\nwave {identity} 1 0 0 1 5\n8388607 2 2 0\n-4194304 0 4194304 0 -4194304\n')
+                resources[identity]=resource
+            output=base/'default.wav';command[1]=str(output)
+            subprocess.run(command,capture_output=True,check=True);default=output.read_bytes()
+            for mode in [0,1]:
+                output=base/f'valid-{mode}.wav';command[1]=str(output)
+                subprocess.run(command+['--ti2-waves',str(resources[0]),'--ti2-resident-wave',str(mode)],capture_output=True,check=True)
+                self.assertEqual(output.read_bytes(),default)
+            for flags in [['--ti2-resident-wave','1'],['--ti2-waves',str(resources[1]),'--ti2-resident-wave','1'],['--ti2-resident-wave'],['--ti2-resident-wave','0','--ti2-resident-wave','1']]+[['--ti2-resident-wave',value] for value in ['-1','2','nan','','1x']]:
+                output=base/'rejected.wav';command[1]=str(output)
+                result=subprocess.run(command+flags,capture_output=True)
+                self.assertNotEqual(result.returncode,0);self.assertFalse(output.exists())
+
     def test_explicit_classic_keyfollow_and_default_pcm(self):
         with tempfile.TemporaryDirectory() as directory:
             base=Path(directory);template=sine_patch();_,raw=decode_single(template);raw=bytearray(raw);raw[21]=64

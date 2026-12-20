@@ -93,6 +93,13 @@ public:
             !ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
         ti2HighFinePitch_=enabled;return true;
     }
+    // Instance-only, default-OFF resident-wave comparison profile. Exact cold
+    // source words do not yet establish full onset/gain integration.
+    bool setTI2ResidentWave(bool enabled) noexcept {
+        if(enabled==ti2ResidentWave_)return true;
+        if(activeVoices()||(enabled&&(!ti2WavesLoaded_||!ti2Waves_.has(0))))return false;
+        ti2ResidentWave_=enabled;return true;
+    }
     bool setTI2FilterTables(const ti2::FilterTables& tables) {
         if(activeVoices() || (sampleRate_!=44100 && sampleRate_!=48000))return false;
         const auto valid=[](const auto& values) {
@@ -132,7 +139,7 @@ public:
         outputHighpass_={};if(tables.hasOutputHighpass)outputHighpassCoefficients_=ti2::outputHighpassCoefficients(tables);return true;
     }
     bool setTI2Waves(const ti2::WaveLibrary& library) {
-        if(activeVoices() || !library.valid() || !waveResourcesReady(patch_,wavetables_,classicWaves_,&library,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic))return false;
+        if(activeVoices() || !library.valid() || (ti2ResidentWave_&&!library.has(0)) || !waveResourcesReady(patch_,wavetables_,classicWaves_,&library,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic))return false;
         ti2Waves_=library;ti2WavesLoaded_=true;waveWarmupFrames_={};waveReadThisFrame_={};wavePendingCount_=0;return true;
     }
     bool setWavetables(const WavetableLibrary* library) {
@@ -620,9 +627,9 @@ private:
         if(cold&&!waveReadThisFrame_[identity]) {
             waveReadThisFrame_[identity]=true;wavePending_[wavePendingCount_++]=identity;
         }
-        // Five note-ons and held identity changes establish shared per-ID warm
-        // state. Resource reload resets our cache; firmware eviction is unproved.
-        return cold&&patch_.ti2WaveBootstrap?0:ti2::waveSample(ti2Waves_.waves[identity],phase,control);
+        // The opt-in profile reads firmware-resident identity zero immediately.
+        // Streamed identities retain shared warm state; eviction is unproved.
+        return cold&&patch_.ti2WaveBootstrap&&!(ti2ResidentWave_&&identity==0)?0:ti2::waveSample(ti2Waves_.waves[identity],phase,control);
     }
     double grainSample(Oscillator& oscillator,ti2::WavetablePhase& phaseState,ti2::GrainVoice& grain,
                        double increment,std::size_t index,const std::array<double,controlCount>& controls,
@@ -896,6 +903,7 @@ private:
     bool ti2SectionGain_=false;
     bool ti2ClassicKeyfollow_=false;
     bool ti2HighFinePitch_=false;
+    bool ti2ResidentWave_=false;
     bool ti2OscillatorsLoaded_=false;
     ti2::WaveLibrary ti2Waves_;
     bool ti2WavesLoaded_=false;

@@ -29,6 +29,44 @@ virion::ti2::OscillatorTables oscillators(){
  for(unsigned i=0;i<128;++i)t.impulse[i]=0x7fffff;
  return t;
 }
+void residentBootstrap(const virion::ti2::WaveLibrary& library,const virion::ti2::OscillatorTables& tables,unsigned streamed){
+ using namespace virion;
+ for(unsigned identity:{0u,streamed})for(unsigned partition:{1u,37u,256u}) {
+  auto enabled=std::make_unique<Engine>(),disabled=std::make_unique<Engine>(),split=std::make_unique<Engine>();
+  auto defaultProfile=std::make_unique<Engine>(),off=std::make_unique<Engine>();
+  Patch patch;patch.oscillator1=patch.oscillator2=Waveform::wavetable;patch.wavetableIds={uint8_t(identity),uint8_t(identity),0};
+  patch.ti2WavePhase=true;patch.ti2OscInitPhase=1;patch.amplitude={0,0,1,0};patch.gain=.01;
+  patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+  for(auto* engine:{enabled.get(),disabled.get(),split.get()}) {
+   check(engine->setTI2Waves(library)&&engine->setTI2OscillatorTables(tables),"resident/streamed bootstrap resources bind");
+   check(engine->setTI2ResidentWave(true),"resident-wave profile explicitly enables");
+   patch.ti2WaveBootstrap=engine!=disabled.get();check(engine->setPatch(patch),"resident/streamed bootstrap patch binds");
+   engine->prepare(48000);engine->noteOn(57,100);
+  }
+  patch.ti2WaveBootstrap=true;
+  for(auto* engine:{defaultProfile.get(),off.get()}) {
+   check(engine->setTI2Waves(library)&&engine->setTI2OscillatorTables(tables)&&engine->setPatch(patch),"default resident-wave profile binds");
+   if(engine==off.get())check(engine->setTI2ResidentWave(true)&&engine->setTI2ResidentWave(false),"resident-wave profile disables before voices start");
+   engine->prepare(48000);engine->noteOn(57,100);
+  }
+  std::vector<float> left(16384),right(left.size()),dryLeft(left.size()),dryRight(left.size()),splitLeft(left.size()),splitRight(left.size());
+  std::vector<float> defaultLeft(left.size()),defaultRight(left.size()),offLeft(left.size()),offRight(left.size());
+  allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+  enabled->render(left.data(),right.data(),left.size());disabled->render(dryLeft.data(),dryRight.data(),left.size());
+  defaultProfile->render(defaultLeft.data(),defaultRight.data(),left.size());off->render(offLeft.data(),offRight.data(),left.size());
+  for(std::size_t offset=0;offset<left.size();) {const auto count=std::min<std::size_t>(partition,left.size()-offset);split->render(splitLeft.data()+offset,splitRight.data()+offset,count);offset+=count;}
+  allocation_probe::trackAllocations=false;
+  check(!allocation_probe::allocations&&left==splitLeft&&right==splitRight,"resident/streamed bootstrap is allocation-free and callback independent");
+  check(defaultLeft==offLeft&&defaultRight==offRight,"default and explicit OFF resident-wave profiles are byte-identical");
+  bool coldAudible=false;
+  for(std::size_t i=0;i<left.size();++i) {
+   if(i<64) {coldAudible|=dryLeft[i]!=0||dryRight[i]!=0;check(defaultLeft[i]==0&&defaultRight[i]==0,"default profile preserves legacy cold vector");if(identity)check(left[i]==0&&right[i]==0,"streamed wave retains its cold vector");}
+   if(identity==0||i>=64)check(left[i]==dryLeft[i]&&right[i]==dryRight[i],"resident wave is immediately ready; bootstrap never shifts source phase");
+   if(i>=64||identity)check(left[i]==defaultLeft[i]&&right[i]==defaultRight[i],"resident opt-in changes only the resident cold vector");
+  }
+  check(coldAudible,"bootstrap null/negative control has audible cold source");
+ }
+}
 }
 int main(int argc,char** argv){
  using namespace virion;
@@ -129,6 +167,19 @@ int main(int argc,char** argv){
 
  // Readiness is shared by identity, not by voice or number of table reads.
  auto bootLibrary=waves();bootLibrary.waves[2]=bootLibrary.waves[1];Engine boot,immediate;
+ bootLibrary.waves[0]=bootLibrary.waves[1];residentBootstrap(bootLibrary,oscillators(),2);
+ {
+  auto lifecycle=std::make_unique<Engine>();
+  check(lifecycle->setTI2ResidentWave(false)&&!lifecycle->setTI2ResidentWave(true),"resident profile rejects missing resources atomically");
+  auto noResident=bootLibrary;noResident.waves[0]={};
+  check(lifecycle->setTI2Waves(noResident)&&!lifecycle->setTI2ResidentWave(true),"resident profile requires identity zero");
+  check(lifecycle->setTI2Waves(bootLibrary)&&lifecycle->setTI2ResidentWave(true),"resident profile enables with valid resident resource");
+  check(!lifecycle->setTI2Waves(noResident)&&lifecycle->setTI2ResidentWave(true),"resident profile rejects removal of required identity");
+  lifecycle->noteOn(57,100);
+  check(lifecycle->setTI2ResidentWave(true)&&!lifecycle->setTI2ResidentWave(false),"resident profile allows active idempotence but rejects active changes");
+  lifecycle->panic();check(lifecycle->setTI2ResidentWave(false)&&lifecycle->setTI2Waves(noResident),"resident resource requirement ends when profile disables");
+  lifecycle->noteOn(57,100);check(lifecycle->setTI2ResidentWave(false)&&!lifecycle->setTI2ResidentWave(true),"disabled active profile remains unchanged after rejected enable");
+ }
  check(boot.setTI2Waves(bootLibrary)&&immediate.setTI2Waves(bootLibrary)&&boot.setTI2OscillatorTables(oscillators())&&immediate.setTI2OscillatorTables(oscillators()),"bootstrap fixtures bind");
  Patch bp;bp.oscillator1=bp.oscillator2=Waveform::wavetable;bp.wavetableIds={1,1,0};bp.ti2WavePhase=true;bp.ti2OscInitPhase=1;
  bp.amplitude={0,0,1,0};bp.gain=.01;bp.filter1Mode=bp.filter2Mode=FilterMode::bypass;
@@ -176,6 +227,8 @@ int main(int argc,char** argv){
   ti2::WaveLibrary original;ti2::OscillatorTables originalOscillators;
   std::ifstream waveInput(argv[1]),oscInput(argv[2]);
   check(ti2::loadWaveLibrary(waveInput,original)&&ti2::loadOscillatorTables(oscInput,originalOscillators),"optional private original resources load");
+  check(original.has(0)&&original.has(52),"real resident and streamed bootstrap controls are present");
+  residentBootstrap(original,originalOscillators,52);
   if(originalOscillators.hasClassicPitch) {
    auto kernelA=std::make_unique<Engine>(),kernelB=std::make_unique<Engine>();
    for(auto* engine:{kernelA.get(),kernelB.get()})check(engine->setTI2Waves(original)&&engine->setTI2OscillatorTables(originalOscillators),"coupled native resources install");
