@@ -19,6 +19,7 @@ jobs:
       - run: python tests/bank_test.py
       - run: python tests/wave_import_test.py
       - run: python tests/reference_pipeline_test.py
+      - run: python tests/firmware_tools_test.py
       - run: python tests/experiment_campaign_test.py
       - run: python tests/campaign_candidate_test.py
       - name: Sanitizers

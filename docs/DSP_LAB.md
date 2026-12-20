@@ -62,3 +62,13 @@ belong in DSP Lab. Plugin DSP, parameter semantics, and acceptance criteria
 belong here. Validate a shared change, publish its commit, then update
 `requirements-dsp-lab.txt` and run the affected tests. The DSP Lab developer
 guide describes this process.
+
+## Firmware and C++ reuse
+
+The research tools use DSP Lab 1.1's generic chunk/record readers, stored-word
+formats, sign extension and sparse-memory writes. Virion keeps its model
+selection, slot layouts, memory routing, parameter descriptors and tests. See
+[the research setup](../research/README.md) and DSP Lab's
+[API reference](https://github.com/freqheads/dsp-lab/blob/main/docs/API.md),
+[backend contract](https://github.com/freqheads/dsp-lab/blob/main/docs/FIRMWARE.md),
+and [C++ API](https://github.com/freqheads/dsp-lab/blob/main/docs/CPP.md).

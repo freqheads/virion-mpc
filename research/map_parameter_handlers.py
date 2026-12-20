@@ -8,6 +8,7 @@ The returned pointers are leads, not proof of a musical algorithm or reachabilit
 import argparse
 import json
 from pathlib import Path
+from dsp_lab.firmware import WordFormat, WordReader
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'comparison'))
@@ -17,7 +18,8 @@ from bank import decode_single
 def describe(snapshot,source,base=0x47b51):
     if len(snapshot)%4 or len(snapshot)//4<base+1024:raise ValueError('Snapshot is too small or not LEu32 words')
     _,parameters=decode_single(source)
-    def word(address):return int.from_bytes(snapshot[address*4:address*4+4],'little')
+    words=WordReader(snapshot, WordFormat(4,24,'little'))
+    def word(address):return words.word_at(address)
     entries=[]
     for offset,value in enumerate(parameters):
         address=base+2*offset;stored=word(address);handler=word(address+1)

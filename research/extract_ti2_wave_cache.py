@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+from dsp_lab.firmware import WordFormat, WordReader, sign_extend
 
 
 def digest(path):
@@ -17,7 +18,7 @@ def digest(path):
 
 
 def signed(value):
-    return value - 0x1000000 if value & 0x800000 else value
+    return sign_extend(value, 24)
 
 
 def extract(prefix, identity):
@@ -27,7 +28,7 @@ def extract(prefix, identity):
     data = x_path.read_bytes()
     if len(data) != 0x400000:
         raise ValueError('Expected a 1M-word LEu32 snapshot')
-    words = struct.unpack('<1048576I', data)
+    words = WordReader(data, WordFormat(4,24,'little'))
     definition = Path(str(prefix)+'-wave-definition.words')
     base = int(definition.read_text().split()[0],16)
     if (words[0x566b5] >> 16) != identity:
