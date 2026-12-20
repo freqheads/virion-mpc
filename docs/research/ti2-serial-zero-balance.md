@@ -1,5 +1,10 @@
 # Serial balance-zero endpoint correction
 
+The historical 110-control bank numbers below are superseded for oscillator/filter
+isolation: Character amount zero did not bypass every Character algorithm.
+The causal endpoint tests remain evidence for the routing correction. See
+[the final comparison](ti2-osc-filter-parity.md) for the corrected 111-control bank.
+
 Virion previously applied Filter2 after Filter1 for every serial balance value.
 The TI2's zero endpoint selects Filter1's output. The native engine now selects
 that output when serial balance is exactly zero, while continuing to run Filter2

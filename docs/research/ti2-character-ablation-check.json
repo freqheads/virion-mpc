@@ -1,0 +1,433 @@
+{
+  "scope": "Original Character type versus Off with raw225=0; same setter timing, all110 isolation controls read back",
+  "cases": [
+    {
+      "type": 1,
+      "preset": "bank01-patch020",
+      "amount_raw": 0,
+      "exact_pcm": false,
+      "steady_exact_pcm": false,
+      "maximum_pcm_error": 0.007525920867919922,
+      "metrics": {
+        "original_frames": 61440,
+        "compared_frames": 61440,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.706187384075207,
+          "peak_dbfs": -20.847040850737663,
+          "dc_per_channel": [
+            -2.7219640711943307e-05,
+            -2.7219640711943307e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -27.46512319934901,
+          "peak_dbfs": -21.545793802173353,
+          "dc_per_channel": [
+            2.2333386975030105e-05,
+            2.2333386975030105e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -47.92070802912705,
+        "snr_db": 21.214520645051845,
+        "correlation": 0.9996942996258423,
+        "level_delta_db": -0.7589358152738015,
+        "envelope_rmse": 0.0038687279898542617,
+        "spectral_magnitude_rmse_db": 1.2058026265302384,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "logs": [
+        {
+          "sha256": "80e3b27ae09830cb8dbce2a8a044bd8ac53156cdeefaed1d0ce1833ad7296469",
+          "emulator_faults": 0
+        },
+        {
+          "sha256": "385f006bd9dc6f6e0b6bdd0760083a3633054710c59aff6b5d11ac372c4001ba",
+          "emulator_faults": 0
+        }
+      ]
+    },
+    {
+      "type": 2,
+      "preset": "bank01-patch065",
+      "amount_raw": 0,
+      "exact_pcm": false,
+      "steady_exact_pcm": false,
+      "maximum_pcm_error": 0.05471539497375488,
+      "metrics": {
+        "original_frames": 61440,
+        "compared_frames": 61440,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -21.802493077101765,
+          "peak_dbfs": -13.476726278167334,
+          "dc_per_channel": [
+            -0.00021806204846749704,
+            -0.00021806204846749704
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -21.58028135154133,
+          "peak_dbfs": -13.641563615883648,
+          "dc_per_channel": [
+            -0.00022868442271525662,
+            -0.00022868442271525662
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -34.72865239327368,
+        "snr_db": 12.926159316171915,
+        "correlation": 0.975482007994228,
+        "level_delta_db": 0.22221172556043456,
+        "envelope_rmse": 0.0030961312271784586,
+        "spectral_magnitude_rmse_db": 3.752139494844077,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "logs": [
+        {
+          "sha256": "51c83634a92ff627711598e5f163d7f1d8140c2d2148d82a896842bc6136644f",
+          "emulator_faults": 0
+        },
+        {
+          "sha256": "571cf11187ae7ba888e592b3f653b926383b18eaf821f1fce1607e902b1216df",
+          "emulator_faults": 0
+        }
+      ]
+    },
+    {
+      "type": 3,
+      "preset": "bank01-patch019",
+      "amount_raw": 0,
+      "exact_pcm": false,
+      "steady_exact_pcm": true,
+      "maximum_pcm_error": 7.319450378417969e-05,
+      "metrics": {
+        "original_frames": 61440,
+        "compared_frames": 61440,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -27.97467370236644,
+          "peak_dbfs": -23.457800331177875,
+          "dc_per_channel": [
+            -0.00014181456062942744,
+            -0.00014181456062942744
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -27.97467370236644,
+          "peak_dbfs": -23.457800331177875,
+          "dc_per_channel": [
+            -0.00014181456062942744,
+            -0.00014181456062942744
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 212.02532629763354,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "logs": [
+        {
+          "sha256": "b986ede1e90053d351d9998cdebc067af4891f7acd2d099d4de5df8071182f59",
+          "emulator_faults": 0
+        },
+        {
+          "sha256": "e229548b3036aa2ecd7238a329d4a6b5fd3e025c6a43537919f6d67bee6e25c1",
+          "emulator_faults": 0
+        }
+      ]
+    },
+    {
+      "type": 4,
+      "preset": "bank01-patch110",
+      "amount_raw": 0,
+      "exact_pcm": false,
+      "steady_exact_pcm": false,
+      "maximum_pcm_error": 0.06235194206237793,
+      "metrics": {
+        "original_frames": 61440,
+        "compared_frames": 61440,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -29.24838326375642,
+          "peak_dbfs": -12.79631742470772,
+          "dc_per_channel": [
+            -0.0006166210126442214,
+            -0.0006802496849559247
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -28.01596708760631,
+          "peak_dbfs": -14.7571096231008,
+          "dc_per_channel": [
+            7.3891598731279375e-06,
+            -8.69321598050495e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -39.58977585916705,
+        "snr_db": 10.341392595410625,
+        "correlation": 0.9699768269951495,
+        "level_delta_db": 1.2324161761501102,
+        "envelope_rmse": 0.005362649283505642,
+        "spectral_magnitude_rmse_db": 2.853356010917215,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "logs": [
+        {
+          "sha256": "3f0fd96e3c8cfad090e5f2da95320992d4b4417f76996f14ba252dfb9cb2b179",
+          "emulator_faults": 0
+        },
+        {
+          "sha256": "17ff635b7af271756802f9cee45be36bceac1c5bae40069407c5960dc20ae323",
+          "emulator_faults": 0
+        }
+      ]
+    },
+    {
+      "type": 5,
+      "preset": "bank02-patch035",
+      "amount_raw": 0,
+      "exact_pcm": false,
+      "steady_exact_pcm": false,
+      "maximum_pcm_error": 0.0047876834869384766,
+      "metrics": {
+        "original_frames": 61440,
+        "compared_frames": 61440,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -50.06519590732941,
+          "peak_dbfs": -42.61700276031172,
+          "dc_per_channel": [
+            -0.000865380458223323,
+            -0.0008601764411044617
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -48.99499218922394,
+          "peak_dbfs": -41.82004394465945,
+          "dc_per_channel": [
+            1.4772677483657996e-06,
+            -2.238670519242684e-06
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -58.943936947554576,
+        "snr_db": 8.878741040225174,
+        "correlation": 0.950375187560618,
+        "level_delta_db": 1.0702037181054678,
+        "envelope_rmse": 0.00042480247090703543,
+        "spectral_magnitude_rmse_db": 3.6940171259031285,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "logs": [
+        {
+          "sha256": "54e8ce04aaff828508af7e71ba9ca5bb6fbfe8fde5951db586e5b7c1aea82b4e",
+          "emulator_faults": 0
+        },
+        {
+          "sha256": "7fc2406a614894700ecb6de425f35b11c7be57a3e5213adbb6a0f659be889af7",
+          "emulator_faults": 0
+        }
+      ]
+    },
+    {
+      "type": 6,
+      "preset": "bank02-patch092",
+      "amount_raw": 0,
+      "exact_pcm": false,
+      "steady_exact_pcm": false,
+      "maximum_pcm_error": 0.042587995529174805,
+      "metrics": {
+        "original_frames": 61440,
+        "compared_frames": 61440,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -27.6190132030063,
+          "peak_dbfs": -19.899635101900003,
+          "dc_per_channel": [
+            -0.0006062526411066453,
+            -0.0006021641039599975
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -29.80696997344396,
+          "peak_dbfs": -20.823398317737922,
+          "dc_per_channel": [
+            -2.561244182288647e-05,
+            -1.958860472465555e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -37.4093680843054,
+        "snr_db": 9.790354881299097,
+        "correlation": 0.9643899309351918,
+        "level_delta_db": -2.1879567704376583,
+        "envelope_rmse": 0.00951248548407616,
+        "spectral_magnitude_rmse_db": 3.3353644304852885,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "logs": [
+        {
+          "sha256": "b0d587d9cc5992356ff805e8a5ff4a3f127664968a46306dad0a2dfa94edc6f8",
+          "emulator_faults": 0
+        },
+        {
+          "sha256": "4915ecaf6070ebb1a97ee0aeb4d0f89f4c41aca9bd1d894f2ce436ccdf1032e3",
+          "emulator_faults": 0
+        }
+      ]
+    },
+    {
+      "type": 7,
+      "preset": "bank02-patch007",
+      "amount_raw": 0,
+      "exact_pcm": true,
+      "steady_exact_pcm": true,
+      "maximum_pcm_error": 0.0,
+      "metrics": {
+        "original_frames": 61440,
+        "compared_frames": 61440,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -24.574048036494098,
+          "peak_dbfs": -20.32860278055037,
+          "dc_per_channel": [
+            0.0001528361540598174,
+            0.0001528361540598174
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -24.574048036494098,
+          "peak_dbfs": -20.32860278055037,
+          "dc_per_channel": [
+            0.0001528361540598174,
+            0.0001528361540598174
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -240.0,
+        "snr_db": 215.4259519635059,
+        "correlation": 1.0,
+        "level_delta_db": 0.0,
+        "envelope_rmse": 0.0,
+        "spectral_magnitude_rmse_db": 0.0,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "logs": [
+        {
+          "sha256": "48fca9b3a38e9c93b570a207f4df27c18f69b8b09f0b0c4bf410a06120087caa",
+          "emulator_faults": 0
+        },
+        {
+          "sha256": "a0dbcb288d1fdf906ee9858e7b34ef0fec722f5a23ba3b09a6475687c0a33864",
+          "emulator_faults": 0
+        }
+      ]
+    },
+    {
+      "type": 8,
+      "preset": "bank01-patch043",
+      "amount_raw": 0,
+      "exact_pcm": false,
+      "steady_exact_pcm": false,
+      "maximum_pcm_error": 0.1533358097076416,
+      "metrics": {
+        "original_frames": 61440,
+        "compared_frames": 61440,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -19.03391455368628,
+          "peak_dbfs": -13.323778371368745,
+          "dc_per_channel": [
+            -0.00023870496079325676,
+            -0.00023870496079325676
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -27.325093507437717,
+          "peak_dbfs": -23.354472476094745,
+          "dc_per_channel": [
+            -0.00015785909490659833,
+            -0.00015785909490659833
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -22.19801448135422,
+        "snr_db": 3.1640999276679405,
+        "correlation": 0.8644658940896939,
+        "level_delta_db": -8.291178953751437,
+        "envelope_rmse": 0.06907813273720095,
+        "spectral_magnitude_rmse_db": 5.437870900981161,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "logs": [
+        {
+          "sha256": "96516ebbe3b7034a8e0c72709a9831cfb4a2ad5c1fb49e756d18740d6b7c7c3d",
+          "emulator_faults": 0
+        },
+        {
+          "sha256": "c40c8db407df5885062b59f87b70a1ff48f292cfd23b377bf90d1f2b3da8b3d5",
+          "emulator_faults": 0
+        }
+      ]
+    }
+  ],
+  "conclusion": "Amount225=0 alone is insufficient. Final contract forces Character type282=0 and verifies it via post-load readback. Historical110-control bank and experimental profiles are superseded.",
+  "tested_nonzero_types": 8,
+  "non_null_steady_types": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    8
+  ],
+  "independent_replay_identical": false,
+  "replay_result_sha256": "c918e8a2696a66f7e04e70ae6d0c283cc3c8b1eaf2079c2c7f41cae9958e2826"
+}

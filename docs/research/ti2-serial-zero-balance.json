@@ -56,5 +56,6 @@
     "native_log_sha256": "d63948ffda1704428279f48add81c583a82f8f8e3c25adc7f19555a0f31158b1",
     "sanitizer_log_sha256": "f92736810a91f8402f05f6f8a441d53e5a49bc97c553b3104b8338ce3e285e67",
     "bank_report_sha256": "1279b64f2baae0dcddd752f64476c7e2bf9060032f28636e85f236fd1a6e13d0"
-  }
+  },
+  "isolation_protocol_status": "Historical 110-control protocol: Character amount225=0 was not a universal bypass. Preserved as provenance; not strict oscillator/filter-only evidence. See ti2-osc-filter-parity.md for explicit282=0 rerun."
 }
