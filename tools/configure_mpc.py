@@ -18,9 +18,23 @@ def expression(key):
     patterns=[
         (r'ti2FilterEnvelope(\d+)',r'ti2FilterEnvelopeControls[\1]'),
         (r'ti2Amplitude(\d+)',r'ti2AmplitudeControls[\1]'),
+        (r'ti2CoarseRaw(\d+)',r'ti2CoarseRaw[\1]'),
+        (r'ti2KeyfollowRaw(\d+)',r'ti2KeyfollowRaw[\1]'),
         (r'wavetable(\d+)\.id',r'wavetableIds[\1]'),
         (r'wavetable(\d+)\.position',r'wavetablePositions[\1]'),
         (r'wavetable(\d+)\.interpolate',r'wavetableInterpolation[\1]'),
+        (r'wavetable(\d+)\.sharpness',r'wavetableSharpness[\1]'),
+        (r'grain(\d+)\.mode',r'ti2GrainMode[\1]'),
+        (r'grain(\d+)\.spread',r'ti2GrainSpread[\1]'),
+        (r'grain(\d+)\.shift',r'ti2GrainShift[\1]'),
+        (r'grain(\d+)\.detune',r'ti2GrainDetune[\1]'),
+        (r'wavePWM(\d+)\.enabled',r'ti2WavePWM[\1]'),
+        (r'wavePWM(\d+)\.width',r'ti2WavePWMWidth[\1]'),
+        (r'wavePWM(\d+)\.detune',r'ti2WavePWMDetune[\1]'),
+        (r'hyper(\d+)\.enabled',r'ti2HyperSaw[\1]'),
+        (r'hyper(\d+)\.density',r'hyperDensity[\1]'),
+        (r'hyper(\d+)\.spread',r'hyperSpread[\1]'),
+        (r'hyper(\d+)\.sync',r'hyperSync[\1]'),
         (r'classic(\d+)\.id',r'classicWaveIds[\1]'),
         (r'classic(\d+)\.shape',r'classicShapes[\1]'),
         (r'arpStep(\d+)\.(\w+)',r'arpeggiator.steps[\1].\2'),
@@ -52,9 +66,19 @@ def human(key):
     return key[:1].upper()+key[1:]
 
 
+def internal_dsp_metadata(key):
+    # Preserve source semantics through program/chunk roundtrips without adding
+    # raw implementation flags to the touch UI or changing existing control IDs.
+    return bool(re.fullmatch(
+        r'ti2(?:ParallelMix|UnisonMix|PanRaw|UnisonSpreadRaw|ClassicCoupled|PitchControls|TransposeRaw|FineRaw|UnisonDetuneRaw|CoarseRaw[01]|KeyfollowRaw[01]|ClassicPulseWidth|WaveBootstrap|OutputHighpass|LevelCalibration|OscillatorMix|ClassicSourceGain|WavePhase|WaveFmAmount|WaveFmMode|OscInitPhase|AmplitudeVelocity|AmplitudeVelocityDepth)'
+        r'|wavetable[0-2]\.sharpness|grain[0-2]\.(?:mode|spread|shift|detune)'
+        r'|wavePWM[0-2]\.(?:enabled|width|detune)|hyper[0-2]\.(?:enabled|density|spread|sync)', key))
+
+
 def descriptor(field):
     key=field['field'];kind=field['kind'];default=field['default']
     d=dict(id=key,name=human(key),field=key,expression=expression(key),kind=kind,default=default,min=0,max=1,scale=1,unit='')
+    if internal_dsp_metadata(key):d['readonly']=True
     if kind=='choice':
         d['choices']=field['choices'].split('|');d['max']=len(d['choices'])-1
         if key=='unison':d.update(kind='int',min=1,max=8);d.pop('choices')
@@ -62,6 +86,7 @@ def descriptor(field):
     elif kind=='int':
         d['max']=127
         if key.endswith('.id'):d['max']=99 if key.startswith('wavetable') else 63
+        if re.fullmatch(r'grain\d+\.mode',key):d['max']=7
         if key=='arpeggiator.pattern':d['max']=63
         if key=='arpeggiator.octaves':d.update(min=1,max=4)
         if key=='arpeggiator.clock':d.update(max=17)

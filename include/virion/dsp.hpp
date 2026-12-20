@@ -85,7 +85,15 @@ public:
         if (phase_ >= 1.0) phase_ -= 1.0;
         if (phase_ < 0.0) phase_ += 1.0;
     }
-    double process(Waveform waveform, double increment, double pulseWidth) {
+    // Quantized phase adapter for recovered TI2 table sampling. Pitch/control
+    // conversion upstream remains the portable engine's adapter.
+    void advance24(double increment) {
+        constexpr double unit=16777216.0;
+        const auto phase=static_cast<uint32_t>(phase_*unit);
+        const auto step=static_cast<int32_t>(std::llround(bounded(increment,-0.45,0.45,0.0)*unit));
+        phase_=double((phase+static_cast<uint32_t>(step))&0xffffffu)/unit;
+    }
+    double process(Waveform waveform, double increment, double pulseWidth, bool narrowPulse = false) {
         // Two-sample polynomial discontinuity correction, not a perfect bandlimit.
         const double step = bounded(increment, -0.45, 0.45, 0.0);
         const double dt = std::abs(step);
@@ -93,7 +101,9 @@ public:
         if (waveform == Waveform::saw) {
             value = 2.0 * phase_ - 1.0 - blep(phase_, dt);
         } else if (waveform == Waveform::pulse) {
-            const double width = std::clamp(pulseWidth, dt, 1.0 - dt);
+            // Linear BLEP corrections can overlap: narrow TI duties must not be
+            // widened to one phase step. The default preserves older presets.
+            const double width = narrowPulse?bounded(pulseWidth,0.0,1.0,0.5):std::clamp(pulseWidth, dt, 1.0 - dt);
             double shifted = phase_ - width;
             if (shifted < 0.0) shifted += 1.0;
             value = (phase_ < width ? 1.0 : -1.0) + blep(phase_, dt) - blep(shifted, dt);

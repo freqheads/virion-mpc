@@ -1,5 +1,6 @@
 """Exercise the actual patch and rendering tools with an original synthetic dump."""
 import pathlib
+import json
 import struct
 import subprocess
 import tempfile
@@ -9,6 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PRESET = ROOT / "build/preset-tool"
 RENDER = ROOT / "build/render-demo"
 SEQUENCE = ROOT / "build/render-sequence"
+BENCHMARK = ROOT / "build/benchmark"
 
 
 def run(*args, success=True):
@@ -70,6 +72,25 @@ def main():
         run(SEQUENCE,sequence_direct,midi,events,48000,24000,256,'-','-','-',0)
         run(SEQUENCE,sequence_native,native,events,48000,24000,256)
         assert sequence_direct.read_bytes()==sequence_native.read_bytes()
+        # A converted preset has no implicit host tempo. Preserve original source
+        # tempo explicitly when comparing clocked modulation through native overrides.
+        tempo_parameters=bytearray(parameters)
+        for key,value in {144:30,146:5,74:80,75:80}.items():tempo_parameters[key]=value
+        tempo_message=bytearray([0xf0,0,0x20,0x33,1,0x10,0x10,1,2])+tempo_parameters[:256]
+        tempo_message.append(sum(tempo_message[5:])&127);tempo_message+=tempo_parameters[256:]
+        tempo_message.append(sum(tempo_message[5:])&127);tempo_message.append(0xf7)
+        tempo_source=work/'tempo.syx';tempo_source.write_bytes(tempo_message)
+        tempo_preset=work/'tempo.virion';run(PRESET,'convert-virus',tempo_source,0,tempo_preset)
+        tempo_direct=work/'tempo-direct.wav';tempo_override=work/'tempo-override.wav';tempo_default=work/'tempo-default.wav'
+        run(SEQUENCE,tempo_direct,tempo_source,events,48000,24000,256)
+        run(SEQUENCE,tempo_override,tempo_preset,events,48000,24000,37,'--tempo',93)
+        run(SEQUENCE,tempo_default,tempo_preset,events,48000,24000,256)
+        assert tempo_direct.read_bytes()==tempo_override.read_bytes()
+        assert tempo_direct.read_bytes()!=tempo_default.read_bytes()
+        for invalid_tempo in ('nan','inf','93junk','19','301'):
+            rejected=work/'rejected-tempo.wav'
+            run(SEQUENCE,rejected,tempo_preset,events,48000,24000,256,'--tempo',invalid_tempo,success=False)
+            assert not rejected.exists()
         run(SEQUENCE,events,native,events,48000,24000,256,success=False)
         assert events.read_text().startswith('0 note_on')
         run(SEQUENCE,syx,syx,events,48000,24000,256,success=False)
@@ -128,6 +149,20 @@ def main():
         run(SEQUENCE,analog_direct,analog_source,events,48000,24000,256,'--ti2-filters',analog_resource)
         run(SEQUENCE,analog_converted,analog_native,events,48000,24000,37,'--ti2-filters',analog_resource)
         assert analog_direct.read_bytes()==analog_converted.read_bytes()
+        parallel_resource=work/'parallel.tables'
+        parallel_resource.write_text(analog_resource.read_text().replace('VirionFilterTables 2','VirionFilterTables 3')+
+            '\nbalanceCurve\n'+' '.join(str(min(8388607,-8388608+2097152*i)) for i in range(9))+
+            '\nparallelProfile\n1048576 2097152 0 2097152 -1048576 0\n')
+        run(SEQUENCE,combined,midi,events,48000,24000,256,'--ti2-filters',parallel_resource,'--ti2-envelopes',resource)
+        run(SEQUENCE,combined_native,native,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-filters',parallel_resource)
+        assert combined.read_bytes()==combined_native.read_bytes()
+        timed=run(BENCHMARK,'init',48000,256,1,1,1,'--ti2-envelopes',resource,'--ti2-filters',parallel_resource,'--first-note',69)
+        cpu=json.loads(timed.stdout)
+        assert cpu['ti2_envelope_resource'] and cpu['ti2_filter_resource_version']==3 and cpu['first_note']==69
+        assert len(cpu['trials'])==1 and cpu['trials'][0]['active_voices']==1 and cpu['trials'][0]['peak_final_block']>0
+        run(BENCHMARK,'init',48000,256,2,1,1,'--first-note',127,success=False)
+        run(BENCHMARK,'init',96000,256,1,1,1,'--ti2-envelopes',resource,success=False)
+        run(BENCHMARK,'init',48000,256,1,1,1,'--ti2-filters',work/'missing.tables',success=False)
         damaged = bytearray(message)
         damaged[265] ^= 1
         syx.write_bytes(damaged)

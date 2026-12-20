@@ -1,5 +1,10 @@
 # FreqHeads Virion
 
+The latest [native DSP checkpoint](docs/research/ti2-dsp-campaign-integration.md)
+adds recovered filter envelopes and a scoped nonlinear parallel-filter balance
+adapter. All 256 EDM patches render; complete Ostirus sound matching remains
+unfinished. Firmware and sampled resources stay local.
+
 Virion aims to recreate the Virus TI DSP for native CPU platforms on x86 and ARM architectures, targeting standalone Akai MPC hardware and desktop VST3. Its goal is to provide the same level of sonic closeness as DSP emulators like OSTirus at a fraction of the CPU cost. Virion can also read and write Virus TI patches.
 
 **An experimental standalone MPC plugin and native skin are now available in [mpc/Virion](mpc/Virion/README.md).** The adapter exposes all 322 serializable native engine fields plus eight performance macros across 26 pages. It builds for ARM32 and ARM64; MPC XL hardware validation remains pending. There is no VST3 wrapper yet. The portable native engine renders a complete subtractive signal path: 16 voices, dual oscillators plus sub/noise, two routable multimode filters, four ADSR envelopes per voice, two LFOs, 32 modulation slots, and stereo distortion/chorus/delay/reverb. It also has sustain, pitch bend, sample-accurate events, control smoothing, native preset save/load and Virus TI SysEx/MIDI bank import. Native SysEx playback maps a subset with approximations; full Virus sound compatibility and reduced MPC CPU usage have not been demonstrated.

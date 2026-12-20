@@ -5,7 +5,7 @@ from pathlib import Path
 from reconstruct_dsp import reconstruct
 
 
-def extract(words):
+def extract(words, version=2):
     _, memory = reconstruct(words)
     program = {**memory['EXTERNAL'], **memory['P']}
     for address, expected in {0xa05: 0x44f400, 0xa06: 0x800,
@@ -20,8 +20,13 @@ def extract(words):
                 ('gain2', 0x46b06, 9), ('gain3', 0x46b0f, 9),
                 ('analogResonance', 0x5a7e2, 17), ('analogWarp', 0x5a7fa, 18),
                 ('exponential', 0x5ba8a, 65)]
-    return {name: [signed(memory['EXTERNAL'][start+i]) for i in range(count)]
-            for name, start, count in sections}, program
+    result = {name: [signed(memory['EXTERNAL'][start+i]) for i in range(count)]
+              for name, start, count in sections}
+    if version == 3:
+        result['balanceCurve'] = [signed(memory['EXTERNAL'][0x48486+i]) for i in range(9)]
+        result['parallelProfile'] = [signed(memory[area][address])
+                                     for address in range(0xb3d, 0xb40) for area in ('X', 'Y')]
+    return result, program
 
 
 def main():
@@ -29,14 +34,16 @@ def main():
     parser.add_argument('command_words', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--verification-image', type=Path)
+    parser.add_argument('--version', type=int, choices=[2, 3], default=2)
     args = parser.parse_args()
-    tables, program = extract([int(w, 16) for w in args.command_words.read_text().split()])
-    lines = ['VirionFilterTables 2']
+    tables, program = extract([int(w, 16) for w in args.command_words.read_text().split()], args.version)
+    lines = [f'VirionFilterTables {args.version}']
     for name, values in tables.items(): lines += [name, ' '.join(map(str, values))]
     args.output.write_text('\n'.join(lines)+'\n')
     if args.verification_image:
         addresses = [*range(0xa05, 0xa91), *range(0x50238, 0x50249),
                      *range(0x143, 0x15a), *range(0x1a8, 0x1b4), *range(0x50001, 0x5007f), *range(0x5018c, 0x5019b)]
+        if args.version == 3:addresses += [*range(0x1a8, 0x1cc), *range(0x9c3, 0x9cf)]
         args.verification_image.write_text(''.join(f'{a:x} {program[a]:06x}\n' for a in addresses))
     print('Prepared private filter resources; no firmware executes in native audio')
 

@@ -104,5 +104,9 @@ int main() {
     auto previous=base();std::ostringstream oldVersion2;virion::savePreset(oldVersion2,previous);
     auto oldText=oldVersion2.str();const auto start=oldText.find("oscillatorSectionGain ");oldText.erase(start,oldText.find('\n',start)-start+1);
     std::istringstream oldBus(oldText);check(virion::loadPreset(oldBus,loaded)&&loaded.oscillatorSectionGain==1,"Earlier version 2 presets keep neutral section volume");
+    for(double phase:{0.0,.125,.5,.999999})for(double step:{-0.45,0.0,.000001,.01,.45})for(double width:{0.0,1.0}) {
+        virion::Oscillator edge;edge.reset(phase);const auto sample=edge.process(virion::Waveform::pulse,step,width,true);
+        check(std::isfinite(sample)&&std::abs(sample)<1e-12,"overlapping narrow-pulse corrections preserve silent zero/full duties");
+    }
     std::cout<<"PASS: section mixer volume, oscillator 3, transpose, ring/FM sidebands, sync, stereo unison, full polyphony and legacy presets\n";
 }

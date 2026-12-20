@@ -23,6 +23,11 @@ int main() {
     using namespace virion;
     auto volume=source();volume.parameters[36]=0;check(importVirusSingle(volume).patch.oscillatorSectionGain==0,"osc volume zero mutes the complete section");
     volume.parameters[36]=64;check(importVirusSingle(volume).patch.oscillatorSectionGain==1,"osc volume 64 is neutral");
+    auto parallelProfile=source();parallelProfile.parameters[53]=2;
+    check(importVirusSingle(parallelProfile).patch.ti2ParallelMix,"unsaturated classic parallel profile retained");
+    parallelProfile.parameters[51]=4;check(!importVirusSingle(parallelProfile).patch.ti2ParallelMix,"analog mixer excluded from classic gain adapter");
+    parallelProfile.parameters[51]=0;parallelProfile.parameters[49]=1;
+    check(!importVirusSingle(parallelProfile).patch.ti2ParallelMix,"saturation mixer excluded from classic gain adapter");
     auto profile=source();profile.parameters[53]=1;
     check(importVirusSingle(profile).patch.ti2ClassicFilters && importVirusSingle(profile).patch.ti2Serial6,"classic Serial 6 profile retained");
     profile.parameters[51]=4;check(importVirusSingle(profile).patch.filter1Mode==FilterMode::analog1,"Analog 1 Pole preserved without lowpass aliasing");
@@ -31,12 +36,32 @@ int main() {
     profile.parameters[51]=0;profile.parameters[53]=3;check(!importVirusSingle(profile).patch.ti2ClassicFilters,"split routing excluded from classic profile");
     profile.parameters[53]=1;profile.parameters[49]=1;check(!importVirusSingle(profile).patch.ti2ClassicFilters,"unrecovered saturation excluded from classic profile");
     auto raw=source();raw.parameters[286]=2;raw.parameters[19]=99;raw.parameters[17]=100;
+    raw.parameters[27]=77;raw.parameters[162]=1;raw.parameters[163]=65;
     raw.parameters[300]=127;raw.parameters[291]=2;raw.parameters[24]=58;raw.parameters[320]=0;
     auto imported=importVirusSingle(raw);
     check(imported.patch.oscillator1==Waveform::wavetable && imported.patch.oscillator2==Waveform::wavetable,"both TI wavetable modes mapped");
     check(imported.patch.wavetableIds[0]==99 && imported.patch.wavetableIds[1]==58 && imported.patch.wavetablePositions[0]==100.0/127,
         "independent table identity and position preserved");
-    check(imported.patch.wavetableInterpolation[0] && !imported.patch.wavetableInterpolation[1],"independent interpolation choices mapped");
+    check(!imported.patch.wavetableInterpolation[0] && imported.patch.wavetableInterpolation[1],"TI sharpness endpoints map to stepped and linear playback");
+    check(imported.patch.ti2ClassicPulseWidth&&imported.patch.ti2WaveBootstrap&&imported.patch.ti2OutputHighpass&&imported.patch.ti2OscillatorMix&&imported.patch.ti2ClassicSourceGain&&imported.patch.ti2AmplitudeVelocity&&imported.patch.ti2AmplitudeVelocityDepth==raw.parameters[188]&&imported.patch.ti2LevelCalibration&&imported.patch.ti2WavePhase&&imported.patch.ti2WaveFmAmount==77&&imported.patch.ti2WaveFmMode==1&&imported.patch.ti2OscInitPhase==65,"TI2 wavetable FM mode, amount and initial phase retained");
+    auto narrowSource=source();narrowSource.parameters[18]=127;narrowSource.parameters[23]=0;
+    const auto narrowImported=importVirusSingle(narrowSource).patch;
+    check(narrowImported.ti2ClassicPulseWidth&&narrowImported.pulseWidth==1.0/4194304&&narrowImported.pulseWidth2==.5,"TI2 pulse duty preserves near-zero endpoint and half-cycle default");
+    auto oldWidth=Patch{};oldWidth.pulseWidth=.001;check(sanitized(oldWidth,48000).pulseWidth==.05,"older native pulse-width limits are retained");
+    auto pwm=source();pwm.parameters[286]=pwm.parameters[291]=3;pwm.parameters[18]=32;pwm.parameters[23]=96;pwm.parameters[299]=17;pwm.parameters[319]=99;pwm.parameters[169]=1;
+    const auto pwmImported=importVirusSingle(pwm);
+    check(pwmImported.patch.oscillator1==Waveform::wavetable&&pwmImported.patch.oscillator2==Waveform::wavetable&&pwmImported.patch.ti2WavePhase&&pwmImported.patch.ti2WavePWM[0]&&pwmImported.patch.ti2WavePWM[1],"Wave PWM imports both oscillators without saw fallback");
+    check(pwmImported.patch.ti2WavePWMWidth[0]==32&&pwmImported.patch.ti2WavePWMWidth[1]==96&&pwmImported.patch.ti2WavePWMDetune[0]==17&&pwmImported.patch.ti2WavePWMDetune[1]==99,"Wave PWM width and internal detune offsets retained independently");
+    check(pwmImported.patch.ti2WavePWM[2]&&pwmImported.patch.ti2WavePWMWidth[2]==96&&pwmImported.patch.ti2WavePWMDetune[2]==99,"oscillator 3 slave retains Wave PWM controls");
+    for(unsigned mode=4;mode<=7;++mode) {
+        auto grain=source();grain.parameters[286]=grain.parameters[291]=uint8_t(mode);grain.parameters[293]=12;grain.parameters[313]=97;grain.parameters[298]=21;grain.parameters[318]=111;grain.parameters[299]=31;grain.parameters[319]=101;grain.parameters[169]=1;
+        const auto native=importVirusSingle(grain);
+        check(native.patch.oscillator1==Waveform::wavetable&&native.patch.oscillator2==Waveform::wavetable&&native.patch.ti2WavePhase&&native.patch.ti2GrainMode[0]==mode&&native.patch.ti2GrainMode[1]==mode,"all grain/formant modes retain their native mode instead of saw fallback");
+        check(native.patch.ti2GrainSpread[0]==12&&native.patch.ti2GrainSpread[1]==97&&native.patch.ti2GrainShift[0]==21&&native.patch.ti2GrainShift[1]==111&&native.patch.ti2GrainDetune[0]==31&&native.patch.ti2GrainDetune[1]==101,"grain spread/shift/detune offsets map independently");
+        check(native.patch.ti2GrainMode[2]==mode&&native.patch.ti2GrainShift[2]==111,"grain oscillator-3 slave metadata survives import");
+    }
+    auto hs=source();hs.parameters[291]=1;hs.parameters[27]=91;const auto hsImported=importVirusSingle(hs);
+    check(hsImported.patch.ti2HyperSaw[1]&&hsImported.patch.hyperSync[1]==91&&hsImported.patch.hyperSync[0]==0,"HyperSaw CrossSyncFreq maps independently to oscillator 2");
     raw=source();raw.parameters[17]=20;raw.parameters[19]=63;
     imported=importVirusSingle(raw);
     check(imported.patch.oscillator1==Waveform::classic && imported.patch.classicWaveIds[0]==63 &&

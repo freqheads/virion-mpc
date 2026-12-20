@@ -1,7 +1,7 @@
 // Generated from parameters.json; IDs/order are permanent.
 #pragma once
 #include <array>
-constexpr int kParamCount=4165;
+constexpr int kParamCount=4226;
 inline constexpr std::array<int,330> kEditableParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162};
 inline constexpr std::array<int,4> kAmpParameters{186,187,188,189};
 inline constexpr std::array<int,4> kFilterEnvParameters{190,191,192,193};
@@ -19,7 +19,7 @@ inline constexpr std::array<int,2> kFilterAvailableParameters{4126,4129};
 inline constexpr std::array<int,2> kFilterCutoffParameters{4127,4130};
 inline constexpr std::array<int,2> kFilterQParameters{4128,4131};
 inline constexpr std::array<int,3> kScopeWindowParameters{3312,3314,3316};
-constexpr int kNativeFieldCount=322;
+constexpr int kNativeFieldCount=383;
 constexpr int kResourceStatusIndex=306;
 constexpr int kTI2AmplitudeIndex=9;
 constexpr int kMacroStart=1;
@@ -4189,6 +4189,67 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::intParam("ti2FilterEnvelope4","TI2 Filter Release",0,127,0,""));
     {auto p=mpc::boolParam("ui.choice.ti2FilterEnvelope.open","UI choice.ti2FilterEnvelope.open",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.choice.ti2FilterEnvelope.page","UI choice.ti2FilterEnvelope.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2ParallelMix","Ti2Parallel Mix",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2UnisonMix","Ti2Unison Mix",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2PanRaw","Ti2Pan Raw",0,127,64,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2UnisonSpreadRaw","Ti2Unison Spread Raw",0,127,127,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2ClassicCoupled","Ti2Classic Coupled",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2PitchControls","Ti2Pitch Controls",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2TransposeRaw","Ti2Transpose Raw",0,127,64,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2FineRaw","Ti2Fine Raw",0,127,32,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2UnisonDetuneRaw","Ti2Unison Detune Raw",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2CoarseRaw0","Ti2Coarse Raw0",0,127,64,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2KeyfollowRaw0","Ti2Keyfollow Raw0",0,127,96,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2CoarseRaw1","Ti2Coarse Raw1",0,127,64,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2KeyfollowRaw1","Ti2Keyfollow Raw1",0,127,96,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2ClassicPulseWidth","Ti2Classic Pulse Width",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2WaveBootstrap","Ti2Wave Bootstrap",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2OutputHighpass","Ti2Output Highpass",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2LevelCalibration","Ti2Level Calibration",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2OscillatorMix","Ti2Oscillator Mix",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2ClassicSourceGain","Ti2Classic Source Gain",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2WavePhase","Ti2Wave Phase",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2WaveFmAmount","Ti2Wave Fm Amount",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2WaveFmMode","Ti2Wave Fm Mode",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2OscInitPhase","Ti2Osc Init Phase",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ti2AmplitudeVelocity","Ti2Amplitude Velocity",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ti2AmplitudeVelocityDepth","Ti2Amplitude Velocity Depth",0,127,64,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("wavetable0.sharpness","Wavetable 1 sharpness",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain0.mode","Grain0.mode",0,7,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain0.spread","Grain0.spread",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain0.shift","Grain0.shift",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain0.detune","Grain0.detune",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("wavePWM0.enabled","Wave PWM0.enabled",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("wavePWM0.width","Wave PWM0.width",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("wavePWM0.detune","Wave PWM0.detune",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("hyper0.enabled","Hyper0.enabled",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("hyper0.density","Hyper0.density",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("hyper0.spread","Hyper0.spread",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("hyper0.sync","Hyper0.sync",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("wavetable1.sharpness","Wavetable 2 sharpness",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain1.mode","Grain1.mode",0,7,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain1.spread","Grain1.spread",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain1.shift","Grain1.shift",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain1.detune","Grain1.detune",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("wavePWM1.enabled","Wave PWM1.enabled",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("wavePWM1.width","Wave PWM1.width",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("wavePWM1.detune","Wave PWM1.detune",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("hyper1.enabled","Hyper1.enabled",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("hyper1.density","Hyper1.density",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("hyper1.spread","Hyper1.spread",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("hyper1.sync","Hyper1.sync",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("wavetable2.sharpness","Wavetable 3 sharpness",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain2.mode","Grain2.mode",0,7,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain2.spread","Grain2.spread",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain2.shift","Grain2.shift",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("grain2.detune","Grain2.detune",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("wavePWM2.enabled","Wave PWM2.enabled",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("wavePWM2.width","Wave PWM2.width",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("wavePWM2.detune","Wave PWM2.detune",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("hyper2.enabled","Hyper2.enabled",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("hyper2.density","Hyper2.density",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("hyper2.spread","Hyper2.spread",0,127,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("hyper2.sync","Hyper2.sync",0,127,0,"");p.automatable=false;plugin.addParam(p);}
 }
 template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.gain=static_cast<std::decay_t<decltype(patch.gain)>>(read(0)*0.01);
@@ -4513,6 +4574,67 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.ti2FilterEnvelopeControls[1]=static_cast<std::decay_t<decltype(patch.ti2FilterEnvelopeControls[1])>>(read(4160)*1);
     patch.ti2FilterEnvelopeControls[2]=static_cast<std::decay_t<decltype(patch.ti2FilterEnvelopeControls[2])>>(read(4161)*1);
     patch.ti2FilterEnvelopeControls[4]=static_cast<std::decay_t<decltype(patch.ti2FilterEnvelopeControls[4])>>(read(4162)*1);
+    patch.ti2ParallelMix=static_cast<std::decay_t<decltype(patch.ti2ParallelMix)>>(read(4165)*1);
+    patch.ti2UnisonMix=static_cast<std::decay_t<decltype(patch.ti2UnisonMix)>>(read(4166)*1);
+    patch.ti2PanRaw=static_cast<std::decay_t<decltype(patch.ti2PanRaw)>>(read(4167)*1);
+    patch.ti2UnisonSpreadRaw=static_cast<std::decay_t<decltype(patch.ti2UnisonSpreadRaw)>>(read(4168)*1);
+    patch.ti2ClassicCoupled=static_cast<std::decay_t<decltype(patch.ti2ClassicCoupled)>>(read(4169)*1);
+    patch.ti2PitchControls=static_cast<std::decay_t<decltype(patch.ti2PitchControls)>>(read(4170)*1);
+    patch.ti2TransposeRaw=static_cast<std::decay_t<decltype(patch.ti2TransposeRaw)>>(read(4171)*1);
+    patch.ti2FineRaw=static_cast<std::decay_t<decltype(patch.ti2FineRaw)>>(read(4172)*1);
+    patch.ti2UnisonDetuneRaw=static_cast<std::decay_t<decltype(patch.ti2UnisonDetuneRaw)>>(read(4173)*1);
+    patch.ti2CoarseRaw[0]=static_cast<std::decay_t<decltype(patch.ti2CoarseRaw[0])>>(read(4174)*1);
+    patch.ti2KeyfollowRaw[0]=static_cast<std::decay_t<decltype(patch.ti2KeyfollowRaw[0])>>(read(4175)*1);
+    patch.ti2CoarseRaw[1]=static_cast<std::decay_t<decltype(patch.ti2CoarseRaw[1])>>(read(4176)*1);
+    patch.ti2KeyfollowRaw[1]=static_cast<std::decay_t<decltype(patch.ti2KeyfollowRaw[1])>>(read(4177)*1);
+    patch.ti2ClassicPulseWidth=static_cast<std::decay_t<decltype(patch.ti2ClassicPulseWidth)>>(read(4178)*1);
+    patch.ti2WaveBootstrap=static_cast<std::decay_t<decltype(patch.ti2WaveBootstrap)>>(read(4179)*1);
+    patch.ti2OutputHighpass=static_cast<std::decay_t<decltype(patch.ti2OutputHighpass)>>(read(4180)*1);
+    patch.ti2LevelCalibration=static_cast<std::decay_t<decltype(patch.ti2LevelCalibration)>>(read(4181)*1);
+    patch.ti2OscillatorMix=static_cast<std::decay_t<decltype(patch.ti2OscillatorMix)>>(read(4182)*1);
+    patch.ti2ClassicSourceGain=static_cast<std::decay_t<decltype(patch.ti2ClassicSourceGain)>>(read(4183)*1);
+    patch.ti2WavePhase=static_cast<std::decay_t<decltype(patch.ti2WavePhase)>>(read(4184)*1);
+    patch.ti2WaveFmAmount=static_cast<std::decay_t<decltype(patch.ti2WaveFmAmount)>>(read(4185)*1);
+    patch.ti2WaveFmMode=static_cast<std::decay_t<decltype(patch.ti2WaveFmMode)>>(read(4186)*1);
+    patch.ti2OscInitPhase=static_cast<std::decay_t<decltype(patch.ti2OscInitPhase)>>(read(4187)*1);
+    patch.ti2AmplitudeVelocity=static_cast<std::decay_t<decltype(patch.ti2AmplitudeVelocity)>>(read(4188)*1);
+    patch.ti2AmplitudeVelocityDepth=static_cast<std::decay_t<decltype(patch.ti2AmplitudeVelocityDepth)>>(read(4189)*1);
+    patch.wavetableSharpness[0]=static_cast<std::decay_t<decltype(patch.wavetableSharpness[0])>>(read(4190)*1);
+    patch.ti2GrainMode[0]=static_cast<std::decay_t<decltype(patch.ti2GrainMode[0])>>(read(4191)*1);
+    patch.ti2GrainSpread[0]=static_cast<std::decay_t<decltype(patch.ti2GrainSpread[0])>>(read(4192)*1);
+    patch.ti2GrainShift[0]=static_cast<std::decay_t<decltype(patch.ti2GrainShift[0])>>(read(4193)*1);
+    patch.ti2GrainDetune[0]=static_cast<std::decay_t<decltype(patch.ti2GrainDetune[0])>>(read(4194)*1);
+    patch.ti2WavePWM[0]=static_cast<std::decay_t<decltype(patch.ti2WavePWM[0])>>(read(4195)*1);
+    patch.ti2WavePWMWidth[0]=static_cast<std::decay_t<decltype(patch.ti2WavePWMWidth[0])>>(read(4196)*1);
+    patch.ti2WavePWMDetune[0]=static_cast<std::decay_t<decltype(patch.ti2WavePWMDetune[0])>>(read(4197)*1);
+    patch.ti2HyperSaw[0]=static_cast<std::decay_t<decltype(patch.ti2HyperSaw[0])>>(read(4198)*1);
+    patch.hyperDensity[0]=static_cast<std::decay_t<decltype(patch.hyperDensity[0])>>(read(4199)*1);
+    patch.hyperSpread[0]=static_cast<std::decay_t<decltype(patch.hyperSpread[0])>>(read(4200)*1);
+    patch.hyperSync[0]=static_cast<std::decay_t<decltype(patch.hyperSync[0])>>(read(4201)*1);
+    patch.wavetableSharpness[1]=static_cast<std::decay_t<decltype(patch.wavetableSharpness[1])>>(read(4202)*1);
+    patch.ti2GrainMode[1]=static_cast<std::decay_t<decltype(patch.ti2GrainMode[1])>>(read(4203)*1);
+    patch.ti2GrainSpread[1]=static_cast<std::decay_t<decltype(patch.ti2GrainSpread[1])>>(read(4204)*1);
+    patch.ti2GrainShift[1]=static_cast<std::decay_t<decltype(patch.ti2GrainShift[1])>>(read(4205)*1);
+    patch.ti2GrainDetune[1]=static_cast<std::decay_t<decltype(patch.ti2GrainDetune[1])>>(read(4206)*1);
+    patch.ti2WavePWM[1]=static_cast<std::decay_t<decltype(patch.ti2WavePWM[1])>>(read(4207)*1);
+    patch.ti2WavePWMWidth[1]=static_cast<std::decay_t<decltype(patch.ti2WavePWMWidth[1])>>(read(4208)*1);
+    patch.ti2WavePWMDetune[1]=static_cast<std::decay_t<decltype(patch.ti2WavePWMDetune[1])>>(read(4209)*1);
+    patch.ti2HyperSaw[1]=static_cast<std::decay_t<decltype(patch.ti2HyperSaw[1])>>(read(4210)*1);
+    patch.hyperDensity[1]=static_cast<std::decay_t<decltype(patch.hyperDensity[1])>>(read(4211)*1);
+    patch.hyperSpread[1]=static_cast<std::decay_t<decltype(patch.hyperSpread[1])>>(read(4212)*1);
+    patch.hyperSync[1]=static_cast<std::decay_t<decltype(patch.hyperSync[1])>>(read(4213)*1);
+    patch.wavetableSharpness[2]=static_cast<std::decay_t<decltype(patch.wavetableSharpness[2])>>(read(4214)*1);
+    patch.ti2GrainMode[2]=static_cast<std::decay_t<decltype(patch.ti2GrainMode[2])>>(read(4215)*1);
+    patch.ti2GrainSpread[2]=static_cast<std::decay_t<decltype(patch.ti2GrainSpread[2])>>(read(4216)*1);
+    patch.ti2GrainShift[2]=static_cast<std::decay_t<decltype(patch.ti2GrainShift[2])>>(read(4217)*1);
+    patch.ti2GrainDetune[2]=static_cast<std::decay_t<decltype(patch.ti2GrainDetune[2])>>(read(4218)*1);
+    patch.ti2WavePWM[2]=static_cast<std::decay_t<decltype(patch.ti2WavePWM[2])>>(read(4219)*1);
+    patch.ti2WavePWMWidth[2]=static_cast<std::decay_t<decltype(patch.ti2WavePWMWidth[2])>>(read(4220)*1);
+    patch.ti2WavePWMDetune[2]=static_cast<std::decay_t<decltype(patch.ti2WavePWMDetune[2])>>(read(4221)*1);
+    patch.ti2HyperSaw[2]=static_cast<std::decay_t<decltype(patch.ti2HyperSaw[2])>>(read(4222)*1);
+    patch.hyperDensity[2]=static_cast<std::decay_t<decltype(patch.hyperDensity[2])>>(read(4223)*1);
+    patch.hyperSpread[2]=static_cast<std::decay_t<decltype(patch.hyperSpread[2])>>(read(4224)*1);
+    patch.hyperSync[2]=static_cast<std::decay_t<decltype(patch.hyperSync[2])>>(read(4225)*1);
 }
 inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     std::vector<float> values(kParamCount);
@@ -8681,6 +8803,67 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[4162]=float(double(patch.ti2FilterEnvelopeControls[4])/1);
     values[4163]=0;
     values[4164]=0;
+    values[4165]=float(double(patch.ti2ParallelMix)/1);
+    values[4166]=float(double(patch.ti2UnisonMix)/1);
+    values[4167]=float(double(patch.ti2PanRaw)/1);
+    values[4168]=float(double(patch.ti2UnisonSpreadRaw)/1);
+    values[4169]=float(double(patch.ti2ClassicCoupled)/1);
+    values[4170]=float(double(patch.ti2PitchControls)/1);
+    values[4171]=float(double(patch.ti2TransposeRaw)/1);
+    values[4172]=float(double(patch.ti2FineRaw)/1);
+    values[4173]=float(double(patch.ti2UnisonDetuneRaw)/1);
+    values[4174]=float(double(patch.ti2CoarseRaw[0])/1);
+    values[4175]=float(double(patch.ti2KeyfollowRaw[0])/1);
+    values[4176]=float(double(patch.ti2CoarseRaw[1])/1);
+    values[4177]=float(double(patch.ti2KeyfollowRaw[1])/1);
+    values[4178]=float(double(patch.ti2ClassicPulseWidth)/1);
+    values[4179]=float(double(patch.ti2WaveBootstrap)/1);
+    values[4180]=float(double(patch.ti2OutputHighpass)/1);
+    values[4181]=float(double(patch.ti2LevelCalibration)/1);
+    values[4182]=float(double(patch.ti2OscillatorMix)/1);
+    values[4183]=float(double(patch.ti2ClassicSourceGain)/1);
+    values[4184]=float(double(patch.ti2WavePhase)/1);
+    values[4185]=float(double(patch.ti2WaveFmAmount)/1);
+    values[4186]=float(double(patch.ti2WaveFmMode)/1);
+    values[4187]=float(double(patch.ti2OscInitPhase)/1);
+    values[4188]=float(double(patch.ti2AmplitudeVelocity)/1);
+    values[4189]=float(double(patch.ti2AmplitudeVelocityDepth)/1);
+    values[4190]=float(double(patch.wavetableSharpness[0])/1);
+    values[4191]=float(double(patch.ti2GrainMode[0])/1);
+    values[4192]=float(double(patch.ti2GrainSpread[0])/1);
+    values[4193]=float(double(patch.ti2GrainShift[0])/1);
+    values[4194]=float(double(patch.ti2GrainDetune[0])/1);
+    values[4195]=float(double(patch.ti2WavePWM[0])/1);
+    values[4196]=float(double(patch.ti2WavePWMWidth[0])/1);
+    values[4197]=float(double(patch.ti2WavePWMDetune[0])/1);
+    values[4198]=float(double(patch.ti2HyperSaw[0])/1);
+    values[4199]=float(double(patch.hyperDensity[0])/1);
+    values[4200]=float(double(patch.hyperSpread[0])/1);
+    values[4201]=float(double(patch.hyperSync[0])/1);
+    values[4202]=float(double(patch.wavetableSharpness[1])/1);
+    values[4203]=float(double(patch.ti2GrainMode[1])/1);
+    values[4204]=float(double(patch.ti2GrainSpread[1])/1);
+    values[4205]=float(double(patch.ti2GrainShift[1])/1);
+    values[4206]=float(double(patch.ti2GrainDetune[1])/1);
+    values[4207]=float(double(patch.ti2WavePWM[1])/1);
+    values[4208]=float(double(patch.ti2WavePWMWidth[1])/1);
+    values[4209]=float(double(patch.ti2WavePWMDetune[1])/1);
+    values[4210]=float(double(patch.ti2HyperSaw[1])/1);
+    values[4211]=float(double(patch.hyperDensity[1])/1);
+    values[4212]=float(double(patch.hyperSpread[1])/1);
+    values[4213]=float(double(patch.hyperSync[1])/1);
+    values[4214]=float(double(patch.wavetableSharpness[2])/1);
+    values[4215]=float(double(patch.ti2GrainMode[2])/1);
+    values[4216]=float(double(patch.ti2GrainSpread[2])/1);
+    values[4217]=float(double(patch.ti2GrainShift[2])/1);
+    values[4218]=float(double(patch.ti2GrainDetune[2])/1);
+    values[4219]=float(double(patch.ti2WavePWM[2])/1);
+    values[4220]=float(double(patch.ti2WavePWMWidth[2])/1);
+    values[4221]=float(double(patch.ti2WavePWMDetune[2])/1);
+    values[4222]=float(double(patch.ti2HyperSaw[2])/1);
+    values[4223]=float(double(patch.hyperDensity[2])/1);
+    values[4224]=float(double(patch.hyperSpread[2])/1);
+    values[4225]=float(double(patch.hyperSync[2])/1);
     return values;
 }
 constexpr int kVisualFrameIndex=3282;

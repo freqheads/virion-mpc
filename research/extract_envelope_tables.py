@@ -30,10 +30,13 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command_words',type=Path);parser.add_argument('output',type=Path)
     args=parser.parse_args();tables=extract([int(word,16) for word in args.command_words.read_text().split()])
-    lines=['VirionEnvelopeTables 2 37']
+    lines=['VirionEnvelopeTables 3 37']
     for name,data in tables.items():lines += [name,' '.join(map(str,data))]
+    _,memory=reconstruct([int(word,16) for word in args.command_words.read_text().split()])
+    guard=memory['EXTERNAL'][0x46d04];guard=guard-0x1000000 if guard&0x800000 else guard
+    lines += ['velocityGuard '+str(guard)]
     args.output.write_text('\n'.join(lines)+'\n')
-    print('Prepared private envelope-control tables including the sustain-slope extension; native algorithms remain original')
+    print('Prepared private envelope and amplitude-velocity lookup data')
 
 
 if __name__=='__main__':main()

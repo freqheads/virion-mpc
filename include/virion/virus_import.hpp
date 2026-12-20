@@ -2,6 +2,7 @@
 #include "patch.hpp"
 #include "virus_sysex.hpp"
 #include "virus_calibration.hpp"
+#include "ti2_classic_controls.hpp"
 
 namespace virion {
 struct VirusImport {
@@ -24,6 +25,20 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     const auto warn = [&](const std::string& message) { result.warnings.push_back(message); };
     warn("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
     warn("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
+    if(source.parameterCount==512) {
+        patch.ti2PanRaw=static_cast<uint8_t>(get(10));patch.ti2UnisonSpreadRaw=static_cast<uint8_t>(get(506));
+        patch.ti2PitchControls=true;patch.ti2TransposeRaw=static_cast<uint8_t>(get(93));patch.ti2FineRaw=static_cast<uint8_t>(get(26));patch.ti2UnisonDetuneRaw=static_cast<uint8_t>(get(505));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
+        patch.ti2CoarseRaw={static_cast<uint8_t>(get(20)),static_cast<uint8_t>(get(25))};
+        patch.ti2KeyfollowRaw={static_cast<uint8_t>(get(21)),static_cast<uint8_t>(get(31))};
+        patch.ti2ClassicPulseWidth=true;patch.ti2WaveBootstrap=true;patch.ti2OutputHighpass=true;patch.ti2OscillatorMix=true;patch.ti2ClassicSourceGain=true;
+        patch.ti2AmplitudeVelocity=true;patch.ti2AmplitudeVelocityDepth=static_cast<std::uint8_t>(get(188));
+        patch.ti2LevelCalibration=(source.parameters[286]>=1&&source.parameters[286]<=7)||(source.parameters[291]>=1&&source.parameters[291]<=7);
+        if(patch.ti2LevelCalibration)warn("Original-resource oscillator playback uses a shared level calibration relative to the classic volume scale; the full firmware gain chain is not reconstructed.");
+    }
+    if(source.parameterCount==512&&((source.parameters[286]>=2&&source.parameters[286]<=7)||(source.parameters[291]>=2&&source.parameters[291]<=7))) {
+        patch.ti2WavePhase=true;patch.ti2WaveFmAmount=static_cast<uint8_t>(get(27));
+        patch.ti2WaveFmMode=static_cast<uint8_t>(std::min(get(162),1u));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
+    }
     const auto normal = [](unsigned value) { return value / 127.0; };
     const auto bipolar = [](unsigned value) { return (static_cast<double>(value) - 64.0) / 64.0; };
     const auto seconds = [&](unsigned value) { return (std::exp2(14.0 * normal(value)) - 1.0) * 0.001; };
@@ -35,12 +50,33 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         const auto mode = source.parameterCount == 512 ? get(modeOffset) : 0;
         const auto shape = get(shapeOffset);
         const auto wave = get(waveOffset);
-        if (mode == 2) {
+        if (mode>=2&&mode<=7) {
+            if(mode>=4) {
+                patch.ti2GrainMode[index]=static_cast<std::uint8_t>(mode);
+                patch.ti2GrainSpread[index]=static_cast<std::uint8_t>(get(index==0?293:313));
+                patch.ti2GrainShift[index]=static_cast<std::uint8_t>(get(index==0?298:318));
+                patch.ti2GrainDetune[index]=static_cast<std::uint8_t>(get(index==0?299:319));
+                warn("Grain/formant playback uses native TI2 ratio, phase and window kernels with version-5 oscillator resources; modulation, tuning, initialization and full-patch parity remain under validation. Portable resources use an approximate wavetable fallback.");
+            }
+            if(mode==3) {
+                patch.ti2WavePWM[index]=true;
+                patch.ti2WavePWMWidth[index]=static_cast<std::uint8_t>(get(index==0?18:23));
+                patch.ti2WavePWMDetune[index]=static_cast<std::uint8_t>(get(index==0?299:319));
+                warn("Wave PWM uses native TI2 phase-offset/drift and wavetable kernels with original resources; modulation and voice timing remain uncalibrated. Portable resources retain an approximate two-read fallback.");
+            }
             patch.wavetableIds[index] = static_cast<std::uint8_t>(std::min(wave,99u));
             patch.wavetablePositions[index] = normal(shape);
-            patch.wavetableInterpolation[index] = get(index == 0 ? 300 : 320) != 0;
-            warn("Sampled wavetable playback requires local wave resources; TI index/interpolation transfer functions remain uncalibrated.");
+            patch.wavetableSharpness[index] = static_cast<std::uint8_t>(get(index == 0 ? 300 : 320));
+            patch.wavetableInterpolation[index] = patch.wavetableSharpness[index] < 127;
+            warn("Wavetable playback requires local wave resources; native TI2 lookup kernels require the decoded TI2 resource.");
             return Waveform::wavetable;
+        }
+        if(mode==1) {
+            patch.ti2HyperSaw[index]=true;patch.hyperDensity[index]=static_cast<std::uint8_t>(shape);
+            patch.hyperSpread[index]=static_cast<std::uint8_t>(get(index==0?18:23));
+            patch.hyperSync[index]=index==1?static_cast<uint8_t>(get(27)):0;
+            warn("HyperSaw requires native TI2 oscillator resources; without them the earlier saw approximation remains. Sync, sub and transitions remain unverified.");
+            return Waveform::saw;
         }
         if (mode != 0) {
             warn("Unsupported oscillator mode " + std::to_string(mode) + " (HyperSaw/Wave PWM/grain/formant); using saw fallback.");
@@ -57,8 +93,9 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         return Waveform::classic;
     };
     patch.oscillator1 = oscillator(0,17,19,286); patch.oscillator2 = oscillator(1,22,24,291);
-    patch.oscillatorMix = normal(get(33)); patch.pulseWidth = 0.5 + 0.45 * normal(get(18));
-    patch.pulseWidth2 = 0.5 + 0.45 * normal(get(23));
+    patch.oscillatorMix = normal(get(33));
+    patch.pulseWidth = patch.ti2ClassicPulseWidth?ti2::classicPulseDuty(get(18)):0.5+0.45*normal(get(18));
+    patch.pulseWidth2 = patch.ti2ClassicPulseWidth?ti2::classicPulseDuty(get(23)):0.5+0.45*normal(get(23));
     const double transpose = static_cast<double>(get(93)) - 64.0;
     patch.oscillator1Semitones = static_cast<double>(get(20)) - 64.0 + transpose;
     patch.oscillator2Semitones = static_cast<double>(get(25)) - 64.0 + transpose;
@@ -83,6 +120,12 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
             patch.classicWaveIds[2] = patch.classicWaveIds[1];patch.classicShapes[2] = patch.classicShapes[1];
             patch.wavetableIds[2] = patch.wavetableIds[1];patch.wavetablePositions[2] = patch.wavetablePositions[1];
             patch.wavetableInterpolation[2] = patch.wavetableInterpolation[1];
+            patch.wavetableSharpness[2] = patch.wavetableSharpness[1];
+            patch.ti2HyperSaw[2] = patch.ti2HyperSaw[1];
+            patch.hyperSync[2] = patch.hyperSync[1];
+            patch.ti2GrainMode[2]=patch.ti2GrainMode[1];patch.ti2GrainSpread[2]=patch.ti2GrainSpread[1];patch.ti2GrainShift[2]=patch.ti2GrainShift[1];patch.ti2GrainDetune[2]=patch.ti2GrainDetune[1];
+            patch.ti2WavePWM[2]=patch.ti2WavePWM[1];patch.ti2WavePWMWidth[2]=patch.ti2WavePWMWidth[1];patch.ti2WavePWMDetune[2]=patch.ti2WavePWMDetune[1];
+            patch.hyperDensity[2] = patch.hyperDensity[1];patch.hyperSpread[2] = patch.hyperSpread[1];
             warn("Oscillator 3 Slave copies oscillator 2's waveform; TI slave tuning/phase coupling remains uncalibrated.");
             break;
         case 2: patch.oscillator3 = Waveform::saw;break;
@@ -96,7 +139,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     }
     patch.pan = bipolar(get(10)); patch.gain = virusPatchVolume(get(91));
     patch.amplitudeVelocityAmount = bipolar(get(188));
-    if(patch.amplitudeVelocityAmount!=0) warn("Nonzero Virus amp-velocity depth uses a native linear sensitivity curve; TI depth law remains uncalibrated.");
+    if(patch.amplitudeVelocityAmount!=0) warn("TI2 amplitude-velocity controls use the recovered native lookup law when version-3 envelope tables are installed; portable playback retains the linear approximation.");
     patch.ti2Amplitude=true;
     for(std::size_t i=0;i<5;++i)patch.ti2AmplitudeControls[i]=static_cast<std::uint8_t>(get(59+i));
     warn("TI2 amplitude controls retained; installing the private envelope resource enables recovered native amplitude stages (full voice matching remains unverified).");
@@ -112,6 +155,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
     const unsigned routing = get(53);
     patch.ti2Serial6=routing==1;
     patch.ti2ClassicFilters=source.parameters[51]<8 && source.parameters[52]<4 && routing<3 && source.parameters[49]==0;
+    patch.ti2ParallelMix=routing==2 && source.parameters[51]<4 && source.parameters[52]<4 && source.parameters[49]==0;
     patch.filterRouting = routing==3?FilterRouting::split:routing==2?FilterRouting::parallel:routing==1?FilterRouting::serial6:FilterRouting::serial;
     patch.filterBalance = normal(get(48));
     if (routing == 3) warn("Split routing is approximated by parallel filters without oscillator/channel separation.");
@@ -178,7 +222,7 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         else if (clock) warn("Unknown LFO clock divider; using free rate.");
         if (source.parameters[offset + 2] || source.parameters[offset + 6]) warn("LFO envelope/key-trigger mode is not reproduced.");
     }
-    route(ModSource::lfo1, ModDestination::pulseWidth, 0.45 * bipolar(get(76)));
+    route(ModSource::lfo1, ModDestination::pulseWidth, patch.ti2ClassicPulseWidth?ti2::classicPulseDepth(get(76)):0.45*bipolar(get(76)));
     route(ModSource::lfo2, ModDestination::cutoff1, 8.0 * bipolar(get(88)));
     route(ModSource::lfo2, ModDestination::cutoff2, 8.0 * bipolar(get(89)));
     route(ModSource::lfo2, ModDestination::pan, bipolar(get(90)));
@@ -259,7 +303,9 @@ inline VirusImport importVirusSingle(const VirusSingle& source) {
         if(unison) warn("Unison uses native detune/pan distributions; TI tuning, free oscillator phase and LFO-phase offsets remain uncalibrated.");
         if (source.parameters[508] || source.parameters[510]) warn("External input/Atomizer modes are not synthesized.");
     }
-    if (source.parameters[27]) warn("Virus FM source/amount transfer functions are not synthesized by this importer.");
+    if(source.parameters[27])warn(patch.ti2WavePhase?
+        "Native wavetable FM requires original TI2 wave/oscillator resources; source mixing and upstream modulation remain under validation.":
+        "Virus FM/CrossSync source and amount routing remain unimplemented for this oscillator mode.");
     if (source.parameters[5] || source.parameters[94]) warn("Portamento/mono/hold key modes are retained but not synthesized.");
     if (source.parameters[49]) warn("Per-filter saturation is retained but not synthesized.");
     for (std::size_t i = 240; i < 250; ++i) mapped[i] = true;

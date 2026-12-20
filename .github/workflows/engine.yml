@@ -17,13 +17,16 @@ jobs:
       - run: python tests/wave_import_test.py
       - run: python tests/reference_pipeline_test.py
       - run: python tests/experiment_campaign_test.py
+      - run: python tests/campaign_candidate_test.py
       - name: Sanitizers
         run: |
+          # Multiple large Engine fixtures share main's stack under ASan.
+          ulimit -s 65536
           for source in tests/*_test.cpp; do
             if [ "$source" = "tests/mpc_adapter_test.cpp" ]; then continue; fi
             binary="build/$(basename "$source" .cpp)-sanitized"
             extra=()
-            if [ "$source" = "tests/features_test.cpp" ] || [ "$source" = "tests/ti2_envelope_engine_test.cpp" ] || [ "$source" = "tests/ti2_filter_test.cpp" ]; then extra+=(tests/allocation_probe.cpp); fi
+            if [ "$source" = "tests/features_test.cpp" ] || [ "$source" = "tests/ti2_envelope_engine_test.cpp" ] || [ "$source" = "tests/ti2_filter_test.cpp" ] || [ "$source" = "tests/ti2_oscillator_engine_test.cpp" ]; then extra+=(tests/allocation_probe.cpp); fi
             g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude "$source" "${extra[@]}" -o "$binary"
             "$binary"
           done

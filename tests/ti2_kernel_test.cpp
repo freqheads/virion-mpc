@@ -1,4 +1,5 @@
 #include "virion/ti2_kernels.hpp"
+#include "virion/ti2_oscillator_controls.hpp"
 #include <cstdlib>
 #include <iostream>
 
@@ -29,5 +30,15 @@ int main() {
     check(state.level48==held && state.stage==7,"zero coefficient holds complete state");
     state={unit,0};stepEnvelope(state,-8388608,0,7);
     check(state.level48==0 && state.stage==1,"negative path clamps at target");
+    check(expandOscillatorControl(0)==0 && expandOscillatorControl(1)==0x10204 &&
+        expandOscillatorControl(127)==0x7ffffc && expandOscillatorControl(128)==0x7ffffc,
+        "advanced oscillator raw expansion preserves observed endpoints");
+    check(oscillatorDensityControl(0,-1,0,1,0)==0 &&
+        oscillatorDensityControl(1,-1,0,1,0)==0,"density clamps negative accumulators and preserves fractional products");
+    check(oscillatorSpreadControl(0,-1,0,0,1,0,0)==-1,
+        "spread preserves a negative fractional accumulator through floor transfer");
+    check(oscillatorDensityControl(0x7fffff,0x7fffff,0x7fffff,0x7fffff,0x7fffff)==0x7fffff &&
+        oscillatorSpreadControl(-8388608,-8388608,-8388608,-8388608,0x7fffff,0x7fffff,0x7fffff)==-8388608,
+        "advanced oscillator controls saturate at signed word boundaries");
     std::cout<<"PASS: recovered kernel ties, saturation, histories, fractional state and target advancement; controlled DSP modes only\n";
 }
