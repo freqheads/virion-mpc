@@ -8,7 +8,10 @@ int main(int argc,char** argv){
     try{
         if(argc==3&&std::string(argv[1])=="inspect"){
             std::ifstream input(argv[2],std::ios::binary);char magic[8]{};
-            if(!input.read(magic,8))throw std::runtime_error("Cannot read wave resource");input.seekg(0);
+            if(!input.read(magic,8)) {
+                throw std::runtime_error("Cannot read wave resource");
+            }
+            input.seekg(0);
             std::string error;std::size_t frames=0;
             if(std::memcmp(magic,"VirionWT",8)==0){
                 virion::WavetableLibrary library;if(!virion::loadWavetables(input,library,&error))throw std::runtime_error(error);

@@ -11,7 +11,10 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install -r comparison/requirements.txt
-      - run: make all test demo
+      - name: Compile native tools and tests
+        run: make --keep-going --jobs=2 all
+      - name: Run native tests and demos
+        run: make test demo
       - run: python tests/comparison_test.py
       - run: python tests/bank_test.py
       - run: python tests/wave_import_test.py
