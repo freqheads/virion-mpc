@@ -29,3 +29,42 @@ def specifications():
     text=(Path(__file__).resolve().parents[1]/'include/virion/extended_effect_fields.hpp').read_text()
     return {name:dict(kind=kind,default=default,low=float(low),high=float(high))
             for kind,name,default,low,high in re.findall(r'X\(([^,]+),\s*(\w+),\s*([^,]+),\s*([^,]+),\s*([^\)]+)\)',text) if name!='name'}
+
+# Each case is a visible panel, selected by the existing native type parameter.
+# A tuple occupies one position: tempo sync swaps its two controls in place.
+def panel_cases(title):
+    phaser=['phaserStages','phaserMix','phaserRateHz','phaserDepth','phaserFrequencyHz','phaserFeedback','phaserSpread']
+    if title=='REVERB':
+        keys=['reverbMode','reverbMix','reverbSize','reverbDamping','reverbSync',('reverbPredelayMs','reverbBeats'),'reverbColor','reverbFeedback']
+        return 'reverbType',{n:keys for n in range(4)}
+    if title=='DELAY':
+        common=['delayMix','delayFeedback','delayModRateHz','delayModDepthMs','delayWaveform','delayBandwidthHz','delayColor']
+        timing=['delaySync',('delaySeconds','delayBeats')]
+        return 'delayType',{0:['delayMode']+timing+common,1:['tapeLeftClock','tapeRightClock']+common,2:['tapeRatio']+timing+common,3:['tapeRatio']+timing+common}
+    if title=='CHORUS':
+        common=['chorusRateHz','chorusDepthMs','chorusMix','chorusWaveform','chorusDelayMs','chorusFeedback','chorusSecondaryMix']
+        return 'chorusType',{n:([] if n==0 else common+(['chorusBalance','chorusCrossoverHz'] if n==4 else []))+phaser for n in range(7)}
+    if title=='DISTORTION & ANALOG COLORATION':
+        color=['characterType','characterAmount','characterTuneHz']
+        drive=['drive','distortionMix','distortionHighCutHz','distortionTreble','distortionTone','distortionQuality']
+        return 'distortionType',{n:(drive if n else [])+color for n in range(26)}
+    if title=='ATOMIZER':
+        return 'atomizerMode',{n:[] if n==0 else ['atomizerMix','atomizerBeats','atomizerReverse','atomizerFreeze','atomizerTranspose','atomizerGate'] for n in range(17)}
+    if title=='FILTER BANK':
+        cases={0:[],1:['filterBankMix','filterBankFrequencyHz','filterBankStereoPhase'],2:['filterBankMix','frequencyShiftHz','filterBankStereoPhase'],3:['filterBankMix','vowelMorph','filterBankStereoPhase','filterBankResonanceQ'],4:['filterBankMix','combNote','filterBankResonanceQ']}
+        for n in range(5,12):cases[n]=['filterBankMix','filterBankFrequencyHz','filterBankResonanceQ']+(['filterBankShapeL','filterBankShapeR'] if n<=8 else ['filterBankSlope'])
+        return 'filterBankType',cases
+    return None,{0:['eqLowGainDb','eqLowFrequencyHz','eqMidGainDb','eqMidFrequencyHz','eqMidQ','eqHighGainDb','eqHighFrequencyHz']}
+
+
+def field_gates(key):
+    if key in ('delaySeconds','delayBeats'):return [('delaySync',[int(key=='delayBeats')],2)]
+    if key in ('reverbPredelayMs','reverbBeats'):return [('reverbSync',[int(key=='reverbBeats')],2),('reverbMode',[1,2,3],4)]
+    if key=='reverbFeedback':return [('reverbMode',[2,3],4)]
+    if key.startswith('reverb') and key not in ('reverbMode','reverbType'):return [('reverbMode',[1,2,3],4)]
+    if key=='characterTuneHz':return [('characterType',[0,1,3,4,5,6,8],9)]
+    return []
+
+
+def visible(slot,params,byid):
+    return all(round(params[byid['effects.'+key]]['default']) in values for key,values,_ in slot.get('fx_conditions',[]))

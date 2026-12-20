@@ -93,8 +93,16 @@ Both pages expose the **Expanded FX** switch. It defaults off so existing patche
 retain their legacy effect path. Turn it on to hear the additional algorithms.
 Step 1 includes phaser controls in the Chorus panel. Step 2's **More / Back**
 view exposes the filter bank, ring modulator, frequency shifter, vowel and comb
-controls. Continuous parameters have knobs with native ranges and units; named
-selectors open the existing paginated touch option panels.
+controls. Effect-type dropdowns sit beside the panel headings and open the existing
+paginated touch option panels. Changing a type immediately replaces the panel's
+controls, preserving stored values for the other types. Clocked tape delay shows
+left/right clocks; free/Doppler tape shows its ratio; classic delay shows its
+mode/pattern. Air Chorus adds balance/crossover. Reverb feedback appears in the
+two feedback modes, and sync swaps time/predelay for beat divisions. Off hides
+the bypassed effect's controls. Coloration and phaser remain independently
+editable when distortion or chorus is off. The filter bank's More view also
+adapts to its selected type. EQ has one fixed three-band algorithm.
+Continuous parameters have knobs with native ranges and units.
 
 All 65 appended effect controls are exposed, including seven chorus algorithms,
 26 distortion choices, nine coloration types, four delay families with 23

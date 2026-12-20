@@ -78,7 +78,7 @@ def build_pages(parameters):
     for stage,groups in enumerate(mpc_extra_panels.FX_STAGES):
         page('FX',f'STEP {stage+1} / 2', ['effects.expanded']+['effects.'+key for _,keys in groups for key in keys],'effectpanels')
         pages[-1]['fx_stage']=stage
-    page('FX','FX FILTER BANK',['effects.'+key for key in ['filterBankType','filterBankMix','filterBankFrequencyHz','frequencyShiftHz','combNote','vowelMorph','filterBankStereoPhase','filterBankShapeL','filterBankShapeR','filterBankResonanceQ','filterBankSlope']])
+    page('FX','FX FILTER BANK',['effects.'+key for key in ['filterBankType','filterBankMix','filterBankFrequencyHz','frequencyShiftHz','combNote','vowelMorph','filterBankStereoPhase','filterBankShapeL','filterBankShapeR','filterBankResonanceQ','filterBankSlope']],'effectbank')
     page('ARP','ARPEGGIATOR',[
         'arpeggiator.mode','arpeggiator.clock','arpeggiator.octaves','arpeggiator.hold',
         'arpeggiator.noteLength','arpeggiator.swing','arpeggiator.userLength','arpeggiator.pattern',
@@ -508,7 +508,7 @@ def render_previews(skins,out,pages,params,sections):
             if slot.get('family') is not None and round(params[byid[f"source{slot['source']}.type"]]['default'])!=slot['family']:continue
             if slot.get('mode') is not None and round(params[byid[f"oscillator{slot['source']+1}"]]['default'])!=slot['mode']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
-            if style in ('mode','fxmini','fxenable','chip','dropdown','amount','browser','source.mode','source.smooth') or style.startswith('step.'):continue
+            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','browser','source.mode','source.smooth') or style.startswith('step.'):continue
             if style=='macro':
                 d.text((x+144,y+12),(slot.get('caption') or theme.title(p)),font=font(20,True),fill=WHITE,anchor='mm')
                 paste(im,'knob-80-uni.png',x+28,y+22,norm(p))
