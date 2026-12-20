@@ -1,0 +1,311 @@
+{
+  "identity": "/root/edm002_pitch",
+  "baseline": "2571847",
+  "scope": "actual EDM-derived source2 keyfollow counterfactual; all111 isolation controls read back, LPF1 max/res0; no source-model overrides; no gain/pitch/delay fits",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "binary_sha256": {
+    "baseline": "e603496093557e032c44ba0f4b3ab5d1b9ce611f4e85632f0ab85259e01418cd",
+    "candidate": "d56a60d7534d91387aee479aba6168167b2cc605c6081a23fdfdb5cd9c752786",
+    "reference": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d"
+  },
+  "response": [
+    {
+      "preset": "bank01-patch012",
+      "source2_model": 2,
+      "source2_original_fine": 50,
+      "reference_n60_key_edit_changed_samples": 0,
+      "baseline_n60_key_edit_changed_samples": 0,
+      "candidate_n60_key_edit_changed_samples": 0,
+      "reference_n84_key_edit_changed_samples": 106082,
+      "baseline_n84_key_edit_changed_samples": 0,
+      "candidate_n84_key_edit_changed_samples": 130944,
+      "n84_k64_spectral_before_db": 57.738258078461676,
+      "n84_k64_spectral_after_db": 32.49337789851831
+    },
+    {
+      "preset": "bank01-patch018",
+      "source2_model": 1,
+      "source2_original_fine": 77,
+      "reference_n60_key_edit_changed_samples": 0,
+      "baseline_n60_key_edit_changed_samples": 0,
+      "candidate_n60_key_edit_changed_samples": 0,
+      "reference_n84_key_edit_changed_samples": 104016,
+      "baseline_n84_key_edit_changed_samples": 0,
+      "candidate_n84_key_edit_changed_samples": 116281,
+      "n84_k64_spectral_before_db": 38.535569581519695,
+      "n84_k64_spectral_after_db": 19.86555853954777
+    },
+    {
+      "preset": "bank02-patch037",
+      "source2_model": 7,
+      "source2_original_fine": 32,
+      "reference_n60_key_edit_changed_samples": 0,
+      "baseline_n60_key_edit_changed_samples": 0,
+      "candidate_n60_key_edit_changed_samples": 0,
+      "reference_n84_key_edit_changed_samples": 104954,
+      "baseline_n84_key_edit_changed_samples": 0,
+      "candidate_n84_key_edit_changed_samples": 102489,
+      "n84_k64_spectral_before_db": 26.890879579349267,
+      "n84_k64_spectral_after_db": 18.46555812333672
+    }
+  ],
+  "limitations": [
+    "Key64 derivatives establish restored control response, not complete sound parity.",
+    "Static EDM source waveform, width, coarse, fine, grain and HyperSaw controls retained; named mixer/FM/sync/filter counterfactuals isolate source2.",
+    "Existing keyfollow instance flag stays opt-in and ON in all native audio renders.",
+    "All main12 cases are original readback-verified. Six native-only prepared overwrite/partition guards do not claim additional original parity.",
+    "Remaining 18\u201332 dB source2 spectral differences are substantial. No fullbank/default promotion or MPC claim."
+  ],
+  "production_change": "Existing default-OFF keyfollow profile now applies relative raw source keyfollow to all imported primary-source generic fallthroughs. Prepared raw frontend and sourceOffset unchanged; no schema changes.",
+  "original_cases": [
+    {
+      "preset": "bank01-patch012",
+      "name": "Console KS",
+      "note": 60,
+      "key": 96,
+      "fine": 50,
+      "model": 2,
+      "source_sha256": "e61f3247d4a3eb903505885aa6d49a1bd41677bb5f88676798fc8f79ebdffa70",
+      "matched_sha256": "b1b74c3d9272eb5898ef8cf1559542075ad721c8077ced0a357c72305fccd07d",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 0,
+      "baseline_spectral_rmse_db": 32.32347282140084,
+      "candidate_spectral_rmse_db": 32.32347282140084
+    },
+    {
+      "preset": "bank01-patch012",
+      "name": "Console KS",
+      "note": 60,
+      "key": 64,
+      "fine": 50,
+      "model": 2,
+      "source_sha256": "e61f3247d4a3eb903505885aa6d49a1bd41677bb5f88676798fc8f79ebdffa70",
+      "matched_sha256": "7d73909bd4b257af0363ec374d117fdf3136f5cf8cd2796c2a3f82baae132ab3",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 0,
+      "baseline_spectral_rmse_db": 32.32347282140084,
+      "candidate_spectral_rmse_db": 32.32347282140084
+    },
+    {
+      "preset": "bank01-patch012",
+      "name": "Console KS",
+      "note": 84,
+      "key": 96,
+      "fine": 50,
+      "model": 2,
+      "source_sha256": "e61f3247d4a3eb903505885aa6d49a1bd41677bb5f88676798fc8f79ebdffa70",
+      "matched_sha256": "b1b74c3d9272eb5898ef8cf1559542075ad721c8077ced0a357c72305fccd07d",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 0,
+      "baseline_spectral_rmse_db": 54.41926619097355,
+      "candidate_spectral_rmse_db": 54.41926619097355
+    },
+    {
+      "preset": "bank01-patch012",
+      "name": "Console KS",
+      "note": 84,
+      "key": 64,
+      "fine": 50,
+      "model": 2,
+      "source_sha256": "e61f3247d4a3eb903505885aa6d49a1bd41677bb5f88676798fc8f79ebdffa70",
+      "matched_sha256": "7d73909bd4b257af0363ec374d117fdf3136f5cf8cd2796c2a3f82baae132ab3",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 130944,
+      "baseline_spectral_rmse_db": 57.738258078461676,
+      "candidate_spectral_rmse_db": 32.49337789851831
+    },
+    {
+      "preset": "bank01-patch018",
+      "name": "Pacific KS",
+      "note": 60,
+      "key": 96,
+      "fine": 77,
+      "model": 1,
+      "source_sha256": "83c84dc9c8b039de6b40b40351813ce5c944adb94b2ff2fcfa6e499e5039fa14",
+      "matched_sha256": "590e2f1bff79fa5e0be9ce66007c23aee5d27975b9203a0c370ae1f05c614183",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 0,
+      "baseline_spectral_rmse_db": 19.769533294577208,
+      "candidate_spectral_rmse_db": 19.769533294577208
+    },
+    {
+      "preset": "bank01-patch018",
+      "name": "Pacific KS",
+      "note": 60,
+      "key": 64,
+      "fine": 77,
+      "model": 1,
+      "source_sha256": "83c84dc9c8b039de6b40b40351813ce5c944adb94b2ff2fcfa6e499e5039fa14",
+      "matched_sha256": "104e02d169aeae1fc08e797f5d70d931f244b0779693b06b03ca7b2a14261450",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 0,
+      "baseline_spectral_rmse_db": 19.769533294577208,
+      "candidate_spectral_rmse_db": 19.769533294577208
+    },
+    {
+      "preset": "bank01-patch018",
+      "name": "Pacific KS",
+      "note": 84,
+      "key": 96,
+      "fine": 77,
+      "model": 1,
+      "source_sha256": "83c84dc9c8b039de6b40b40351813ce5c944adb94b2ff2fcfa6e499e5039fa14",
+      "matched_sha256": "590e2f1bff79fa5e0be9ce66007c23aee5d27975b9203a0c370ae1f05c614183",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 0,
+      "baseline_spectral_rmse_db": 36.99073126683428,
+      "candidate_spectral_rmse_db": 36.99073126683428
+    },
+    {
+      "preset": "bank01-patch018",
+      "name": "Pacific KS",
+      "note": 84,
+      "key": 64,
+      "fine": 77,
+      "model": 1,
+      "source_sha256": "83c84dc9c8b039de6b40b40351813ce5c944adb94b2ff2fcfa6e499e5039fa14",
+      "matched_sha256": "104e02d169aeae1fc08e797f5d70d931f244b0779693b06b03ca7b2a14261450",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 116281,
+      "baseline_spectral_rmse_db": 38.535569581519695,
+      "candidate_spectral_rmse_db": 19.86555853954777
+    },
+    {
+      "preset": "bank02-patch037",
+      "name": "Leader",
+      "note": 60,
+      "key": 96,
+      "fine": 32,
+      "model": 7,
+      "source_sha256": "7b42265adcc1b1ea3de22d57b5e076bb7156bcebd13a3375d96ab584c6988d6a",
+      "matched_sha256": "5e236fa9c3c952ecb766955c86f904e3650b5c79de07cf611ca3ae5760256d4e",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 0,
+      "baseline_spectral_rmse_db": 18.524671900439046,
+      "candidate_spectral_rmse_db": 18.524671900439046
+    },
+    {
+      "preset": "bank02-patch037",
+      "name": "Leader",
+      "note": 60,
+      "key": 64,
+      "fine": 32,
+      "model": 7,
+      "source_sha256": "7b42265adcc1b1ea3de22d57b5e076bb7156bcebd13a3375d96ab584c6988d6a",
+      "matched_sha256": "3d670ba3336ea746fcd3d406940a2caa3992702a25f8a3f883b601ab93ff0868",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 0,
+      "baseline_spectral_rmse_db": 18.524671900439046,
+      "candidate_spectral_rmse_db": 18.524671900439046
+    },
+    {
+      "preset": "bank02-patch037",
+      "name": "Leader",
+      "note": 84,
+      "key": 96,
+      "fine": 32,
+      "model": 7,
+      "source_sha256": "7b42265adcc1b1ea3de22d57b5e076bb7156bcebd13a3375d96ab584c6988d6a",
+      "matched_sha256": "5e236fa9c3c952ecb766955c86f904e3650b5c79de07cf611ca3ae5760256d4e",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 0,
+      "baseline_spectral_rmse_db": 24.90586571412769,
+      "candidate_spectral_rmse_db": 24.90586571412769
+    },
+    {
+      "preset": "bank02-patch037",
+      "name": "Leader",
+      "note": 84,
+      "key": 64,
+      "fine": 32,
+      "model": 7,
+      "source_sha256": "7b42265adcc1b1ea3de22d57b5e076bb7156bcebd13a3375d96ab584c6988d6a",
+      "matched_sha256": "3d670ba3336ea746fcd3d406940a2caa3992702a25f8a3f883b601ab93ff0868",
+      "controls_verified": 111,
+      "baseline_candidate_changed_samples": 102489,
+      "baseline_spectral_rmse_db": 26.890879579349267,
+      "candidate_spectral_rmse_db": 18.46555812333672
+    }
+  ],
+  "prepared_guards": [
+    {
+      "preset": "bank01-patch012",
+      "source": 2,
+      "model": 2,
+      "fine": 0,
+      "baseline_candidate_wav_equal": true,
+      "candidate_partition37_wav_equal": true,
+      "hashes": {
+        "baseline.wav": "8a9120ead801af6863e81da1836518365b0c9854f18efcc7bc7f94e3c9f605a5",
+        "candidate.wav": "8a9120ead801af6863e81da1836518365b0c9854f18efcc7bc7f94e3c9f605a5",
+        "candidate37.wav": "8a9120ead801af6863e81da1836518365b0c9854f18efcc7bc7f94e3c9f605a5"
+      }
+    },
+    {
+      "preset": "bank01-patch012",
+      "source": 1,
+      "model": 0,
+      "fine": 50,
+      "baseline_candidate_wav_equal": true,
+      "candidate_partition37_wav_equal": true,
+      "hashes": {
+        "baseline.wav": "b731df759fa940c21fd94941dcf838ffc7ae139bd756ea3376a326f8141b2231",
+        "candidate.wav": "b731df759fa940c21fd94941dcf838ffc7ae139bd756ea3376a326f8141b2231",
+        "candidate37.wav": "b731df759fa940c21fd94941dcf838ffc7ae139bd756ea3376a326f8141b2231"
+      }
+    },
+    {
+      "preset": "bank01-patch018",
+      "source": 2,
+      "model": 1,
+      "fine": 0,
+      "baseline_candidate_wav_equal": true,
+      "candidate_partition37_wav_equal": true,
+      "hashes": {
+        "baseline.wav": "c1673f760ec9ae9170cfe964d50c5f2ed8bdb260f58ddc18cfb1626684e1ff60",
+        "candidate.wav": "c1673f760ec9ae9170cfe964d50c5f2ed8bdb260f58ddc18cfb1626684e1ff60",
+        "candidate37.wav": "c1673f760ec9ae9170cfe964d50c5f2ed8bdb260f58ddc18cfb1626684e1ff60"
+      }
+    },
+    {
+      "preset": "bank01-patch018",
+      "source": 1,
+      "model": 1,
+      "fine": 77,
+      "baseline_candidate_wav_equal": true,
+      "candidate_partition37_wav_equal": true,
+      "hashes": {
+        "baseline.wav": "da1183bfa42dc39295ab05f5e7f09af5dee20718fff22eacc80f219047c3fd36",
+        "candidate.wav": "da1183bfa42dc39295ab05f5e7f09af5dee20718fff22eacc80f219047c3fd36",
+        "candidate37.wav": "da1183bfa42dc39295ab05f5e7f09af5dee20718fff22eacc80f219047c3fd36"
+      }
+    },
+    {
+      "preset": "bank02-patch037",
+      "source": 2,
+      "model": 7,
+      "fine": 0,
+      "baseline_candidate_wav_equal": true,
+      "candidate_partition37_wav_equal": true,
+      "hashes": {
+        "baseline.wav": "1e3c5f96afe5f833c91beb2621ec98a096262b6209e4570fedf8afcdae0271d3",
+        "candidate.wav": "1e3c5f96afe5f833c91beb2621ec98a096262b6209e4570fedf8afcdae0271d3",
+        "candidate37.wav": "1e3c5f96afe5f833c91beb2621ec98a096262b6209e4570fedf8afcdae0271d3"
+      }
+    },
+    {
+      "preset": "bank02-patch037",
+      "source": 1,
+      "model": 7,
+      "fine": 32,
+      "baseline_candidate_wav_equal": true,
+      "candidate_partition37_wav_equal": true,
+      "hashes": {
+        "baseline.wav": "9a52381eff49e90a7d0eb04c9c62d708c58416b20dba6694a933b3660d75d488",
+        "candidate.wav": "9a52381eff49e90a7d0eb04c9c62d708c58416b20dba6694a933b3660d75d488",
+        "candidate37.wav": "9a52381eff49e90a7d0eb04c9c62d708c58416b20dba6694a933b3660d75d488"
+      }
+    }
+  ],
+  "tests": "Expanded primary-source test covers advanced nonzero-fine fallback, default-off/nonTI, center pitch, allocation-free blocks37/256, serialization, lifecycle; optional original resources exercise all7 advanced modes on both sources and separate fine/detune guards."
+}

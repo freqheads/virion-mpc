@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdlib>
 #include <iostream>
+#include <fstream>
 #include <memory>
 #include <sstream>
 #include <vector>
@@ -26,10 +27,13 @@ virion::ti2::OscillatorTables hyperTables(){
     for(unsigned i=0;i<128;++i)t.impulse[i]=0x7fffff;
     return t;
 }
-Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resources=false,int profile=1){
+struct OriginalResources { virion::ti2::OscillatorTables oscillators;virion::ti2::WaveLibrary waves; };
+Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resources=false,int profile=1,const OriginalResources* original=nullptr){
     virion::Engine e;
     if(profile>=0)check(e.setTI2ClassicKeyfollow(profile!=0),"explicit instance profile configures before notes");
-    if(resources){
+    if(original){
+        check(e.setTI2Waves(original->waves)&&e.setTI2OscillatorTables(original->oscillators),"original pitch resources bind");
+    } else if(resources){
         virion::ti2::WaveLibrary w;w.indexSharpness.fill(32768);
         auto& table=w.waves[1];table.frames=1;table.bands.push_back({0x7fffff,2,2,false});
         table.samples={-4194304,0,4194304,0,-4194304,0};
@@ -49,7 +53,7 @@ double frequency(const Audio& audio){
     check(count>4,"frequency fixture remains audible");return 48000*(count-1)/(last-first);
 }
 }
-int main(){
+int main(int argc,char** argv){
     using namespace virion;
     // Original fixed-F1 sine probes independently establish these physical
     // note slopes: raw0=-2, raw64=0, raw96=1, raw127=2, centered on MIDI60.
@@ -84,15 +88,49 @@ int main(){
         for(bool hyper:{false,true}){
             p=patch(source);(source?p.oscillator2:p.oscillator1)=hyper?Waveform::saw:Waveform::wavetable;
             p.ti2HyperSaw[source]=hyper;p.hyperDensity[source]=96;p.hyperSpread[source]=64;p.wavetableIds[source]=1;
-            const auto before=render(p,84,256,true);p.ti2KeyfollowRaw[source]=0;
-            check(before==render(p,84,256,true),"advanced sources bypass generic classic keyfollow adapter");
+            p.ti2FineRaw=50;p.detuneCents=12;
+            const auto before=render(p,84,256,true);p.ti2KeyfollowRaw[source]=64;
+            const auto changed=render(p,84,256,true);
+            check(before!=changed,"advanced source fallback with nonzero fine consumes keyfollow");
+            check(changed==render(p,60,256,true),"advanced zero keytracking holds center pitch");
+            check(changed==render(p,84,37,true),"advanced fallback ignores host callback partitions");
+            check(render(p,84,256,true,-1)==render(p,84,256,true,0),"advanced fallback remains default off");
+            p.ti2PitchControls=false;const auto nonTI=render(p,84,256,true);p.ti2KeyfollowRaw[source]=127;
+            check(nonTI==render(p,84,256,true),"nonTI advanced sources ignore retained keyfollow");
         }
         p=patch(source);p.ti2KeyfollowRaw[source]=127;std::ostringstream saved;
         check(savePreset(saved,p),"retained source keyfollow serializes");Patch loaded;std::istringstream input(saved.str());
         check(loadPreset(input,loaded)&&render(loaded,84)==render(p,84),"existing preset metadata restores keyfollow behavior");
     }
+    // Optional local resources exercise the real prepared-pitch overwrite,
+    // including fine/detune fallthrough, without embedding original payloads.
+    check(argc==1||argc==3,"optional arguments are oscillator tables and decoded waves");
+    if(argc==3){
+        auto original=std::make_unique<OriginalResources>();std::ifstream oscillators(argv[1],std::ios::binary),waves(argv[2],std::ios::binary);std::string error;
+        check(ti2::loadOscillatorTables(oscillators,original->oscillators,&error)&&original->oscillators.hasRawPitch,"original raw pitch tables load");
+        check(ti2::loadWaveLibrary(waves,original->waves,&error),"original decoded waves load");
+        for(unsigned source=0;source<2;++source)for(unsigned mode=1;mode<=7;++mode){
+            auto p=patch(source);(source?p.oscillator2:p.oscillator1)=mode==1?Waveform::saw:Waveform::wavetable;
+            p.ti2HyperSaw[source]=mode==1;p.ti2WavePhase=mode!=1;p.wavetableIds[source]=1;
+            p.hyperDensity[source]=96;p.hyperSpread[source]=64;p.ti2KeyfollowRaw[source]=64;
+            p.ti2WavePWM[source]=mode==3;p.ti2WavePWMWidth[source]=64;
+            if(mode>=4){p.ti2GrainMode[source]=uint8_t(mode);p.ti2GrainShift[source]=64;}
+            const auto exact=render(p,84,256,false,0,original.get());
+            check(exact==render(p,84,256,false,1,original.get()),"eligible prepared pitch overwrites generic correction exactly once");
+            check(exact==render(p,84,37,false,1,original.get()),"prepared pitch ignores callback partitions");
+            p.ti2FineRaw=50;p.detuneCents=12;
+            const auto enabled=render(p,84,256,false,1,original.get());
+            const auto disabled=render(p,84,256,false,0,original.get());
+            check(source?enabled!=disabled:enabled==disabled,"fine source2 falls through while source1 keeps exact pitch");
+            check(enabled==render(p,84,37,false,1,original.get()),"nonzero fine advanced rendering ignores callback partitions");
+            if(source){
+                p.ti2FineRaw=0;
+                check(render(p,84,256,false,1,original.get())!=render(p,84,256,false,0,original.get()),"native detune alone selects corrected generic fallthrough");
+            }
+        }
+    }
     auto active=std::make_unique<Engine>();check(active->setPatch(patch(0)),"active profile fixture binds");active->prepare(48000);active->noteOn(69,100);
     check(!active->setTI2ClassicKeyfollow(true),"profile cannot change during active voices");active->panic();
     check(active->setTI2ClassicKeyfollow(true),"profile can change after panic");
-    std::cout<<"PASS: classic keyfollow source isolation, physical pitch, guards, serialization and allocation-free partitions\n";
+    std::cout<<"PASS: primary source keyfollow isolation, physical pitch, guards, serialization and allocation-free partitions\n";
 }

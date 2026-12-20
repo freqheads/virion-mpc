@@ -1,0 +1,90 @@
+"""Protect the actual-EDM source protocol against accidental fixture changes."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'comparison'))
+import edm_source_isolation as source
+from bank import decode_single
+
+
+class EDMSourceIsolationTest(unittest.TestCase):
+    def template(self):
+        raw = bytearray((i * 31) % 128 for i in range(512))
+        raw[240:250] = b'EDM SOURCE'
+        header = bytes([0xf0, 0, 0x20, 0x33, 1, 0x10, 0x10, 0, 0x40])
+        # encode validates its template, so construct one valid extended single.
+        out = bytearray(header)
+        out.extend(raw[:256])
+        out.append(sum(out[5:]) & 127)
+        out.extend(raw[256:])
+        out.append(sum(out[5:]) & 127)
+        out.append(0xf7)
+        return bytes(out)
+
+    def test_preserve_selected_source_and_shared_edm_values(self):
+        template = self.template()
+        _, original = decode_single(template)
+        for slot in (1, 2):
+            controls = source.controls(template, slot)
+            actual = source.validate(source.stage(template, slot), template, slot)
+            preserved = set(source.SOURCE[slot-1].values()) | set(source.SHARED)
+            if slot == 2:
+                preserved.add(26)
+            for key in preserved:
+                self.assertEqual(actual[key], original[key], (slot, key))
+            self.assertEqual(actual[33], 127 if slot == 2 else 0)
+            self.assertEqual(len(controls), 54)
+            touched = set(controls) | set(source.prior.isolation.OVERRIDES)
+            self.assertTrue(all(actual[i] == original[i] for i in range(512)
+                                if i not in touched))
+
+    def test_open_lpf_and_all_processor_destinations_are_mandatory(self):
+        self.assertEqual(len(source.prior.isolation.OVERRIDES), 111)
+        for slot in (1, 2):
+            template = self.template()
+            actual = source.validate(source.stage(template, slot), template, slot)
+            for key, value in source.prior.isolation.OVERRIDES.items():
+                self.assertEqual(actual[key], value)
+            for key, value in {40:127, 42:0, 48:0, 51:0, 282:0,
+                               59:0, 61:127, 63:0}.items():
+                self.assertEqual(actual[key], value)
+            # A blank/native edit buffer cannot stand in for original readback.
+            raw = bytearray(actual)
+            raw[282] = 1
+            corrupted = source.prior.isolation.encode(raw, template)
+            with self.assertRaises(ValueError):
+                source.validate(corrupted, template, slot)
+
+    def test_only_declared_source_or_monitor_interventions(self):
+        template = self.template()
+        for slot in (1, 2):
+            for key in (40, 42, 282, 193, source.SOURCE[slot-1]['type']):
+                with self.subTest(slot=slot, key=key), self.assertRaises(ValueError):
+                    source.controls(template, slot, {key:1})
+            edits = {10:64, 36:64, 91:64}
+            result = source.stage(template, slot, edits)
+            source.validate(result, template, slot, edits)
+            _, before = decode_single(source.stage(template, slot))
+            _, after = decode_single(result)
+            self.assertTrue(all(before[i] == after[i] for i in range(512)
+                                if i not in edits))
+
+    def test_constant_setter_times_and_addresses_between_pair_conditions(self):
+        template = self.template()
+        for slot in (1, 2):
+            key = source.SOURCE[slot-1]['keyfollow']
+            rows = [source.events(template, slot, 84, edit).splitlines()
+                    for edit in ({key:96}, {key:64})]
+            signature = lambda lines: [line.split()[:3] for line in lines]
+            self.assertEqual(signature(rows[0]), signature(rows[1]))
+            for lines in rows:
+                self.assertTrue(all(int(line.split()[0]) < source.NOTE_ON
+                                    for line in lines if ' parameter ' in line))
+                self.assertEqual([int(line.split()[0]) for line in lines],
+                                 sorted(int(line.split()[0]) for line in lines))
+                self.assertFalse(any(' parameter 129 ' in line for line in lines))
+
+
+if __name__ == '__main__':
+    unittest.main()

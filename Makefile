@@ -102,6 +102,7 @@ comparison-test: all
 	$(PYTHON) tests/campaign_candidate_test.py
 	$(PYTHON) tests/osc_filter_ablation_test.py
 	$(PYTHON) tests/source_isolation_test.py
+	$(PYTHON) tests/edm_source_isolation_test.py
 	$(PYTHON) tests/source_cli_test.py
 
 comparison-suite: all

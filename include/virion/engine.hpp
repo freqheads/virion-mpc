@@ -797,17 +797,18 @@ private:
         const double hz1 = std::clamp(c[cutoff1] * std::exp2(std::clamp(common + env1*filterEnv+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, cutoffMaximum(0));
         const double hz2 = std::clamp(c[cutoff2] * std::exp2(std::clamp(common + env2*filterEnv+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, cutoffMaximum(1));
         const auto count = static_cast<std::size_t>(patch_.unison);
-        const auto classicKeyfollow=[&](unsigned source,Waveform wave) {
-            if(!ti2ClassicKeyfollow_||!patch_.ti2PitchControls||patch_.ti2HyperSaw[source]||
-               (wave!=Waveform::sine&&wave!=Waveform::classic&&wave!=Waveform::saw&&wave!=Waveform::pulse))return 0.0;
+        // Prepared sources overwrite these generic increments below. Keep the
+        // relative correction here for fine/detune and resource fallthroughs.
+        const auto sourceKeyfollow=[&](unsigned source) {
+            if(!ti2ClassicKeyfollow_||!patch_.ti2PitchControls)return 0.0;
             return ti2::classicKeyfollowSemitones(patch_.ti2KeyfollowRaw[source],unsigned(voice.note));
         };
         for (std::size_t index = 0; index < count; ++index) {
             auto& lane = voice.lanes[index];
             const double position = count > 1 ? 2.0 * index / static_cast<double>(count - 1) - 1.0 : 0.0;
             const double frequency = base * std::exp2(position * c[unisonDetune] / 1200.0);
-            lane.dt1 = frequency * std::exp2((c[osc1Transpose]+classicKeyfollow(0,patch_.oscillator1)) / 12.0);
-            lane.dt2 = frequency * std::exp2((c[osc2Transpose]+classicKeyfollow(1,patch_.oscillator2)) / 12.0 + c[detune] / 1200.0);
+            lane.dt1 = frequency * std::exp2((c[osc1Transpose]+sourceKeyfollow(0)) / 12.0);
+            lane.dt2 = frequency * std::exp2((c[osc2Transpose]+sourceKeyfollow(1)) / 12.0 + c[detune] / 1200.0);
             lane.dt3 = frequency * std::exp2(c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
             lane.preparedPitch.fill(ti2::unpreparedOscillatorPitch);lane.rawPitchReady=false;
             const std::array<bool,2> preparedSources{{nativeWavePhase(0,patch_.oscillator1)||(patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw),(nativeWavePhase(1,patch_.oscillator2)||(patch_.ti2HyperSaw[1]&&patch_.oscillator2==Waveform::saw))&&patch_.ti2FineRaw==0&&std::abs(c[detune])<1e-12}};
