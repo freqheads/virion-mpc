@@ -25,22 +25,26 @@ jobs:
         run: |
           # Multiple large Engine fixtures share main's stack under ASan.
           ulimit -s 65536
-          for source in tests/*_test.cpp; do
-            # These adapters need the separately installed MPC SDK; portable
-            # display/DSP tests continue through the native sanitizer loop.
+          run_sanitizer() {
+            local source="$1"
+            # SDK adapters are exercised in the SDK environment; portable
+            # display/DSP tests run here with the native sanitizer checks.
             case "$source" in
-              tests/mpc_adapter_test.cpp|tests/mpc_native_resources_test.cpp) continue ;;
+              tests/mpc_adapter_test.cpp|tests/mpc_native_resources_test.cpp) return 0 ;;
             esac
-            binary="build/$(basename "$source" .cpp)-sanitized"
-            extra=()
-            # New allocation-checking tests opt in through the same header;
-            # do not let a hand-maintained filename list omit their definitions.
-            if rg -q '^#include "allocation_probe.hpp"' "$source"; then
+            local binary="build/$(basename "$source" .cpp)-sanitized"
+            local extra=()
+            # Each test declares its allocation-probe dependency in its header.
+            if grep -q '^#include "allocation_probe.hpp"' "$source"; then
               extra+=(tests/allocation_probe.cpp)
             fi
+            echo "Sanitizer: $source"
             g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude "$source" "${extra[@]}" -o "$binary"
             "$binary"
-          done
+          }
+          export -f run_sanitizer
+          # Bound concurrent compiler/test memory use while collecting all failures.
+          printf '%s\0' tests/*_test.cpp | xargs -0 -n1 -P2 bash -e -c 'run_sanitizer "$1"' _
       - uses: actions/upload-artifact@v4
         with:
           name: virion-engine-audio
