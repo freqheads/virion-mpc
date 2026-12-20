@@ -5,6 +5,14 @@
 #include "ti2_classic_controls.hpp"
 
 namespace virion {
+// Partial parameter view for TI2 playback, not a complete firmware preset upgrade.
+// Preset layout versions9/10 store unison at97..100; the TI layout uses504..507.
+// Keep the source version and caller payload intact for lossless SysEx export.
+inline VirusSingle unisonParameterView(VirusSingle source) {
+    if(source.parameterCount==512 && (source.parameters[0]==9 || source.parameters[0]==10))
+        for(unsigned i=0;i<4;++i)source.parameters[504+i]=source.parameters[97+i];
+    return source;
+}
 struct VirusImport {
     VirusSingle source; // Retain every original parameter for lossless SysEx export.
     Patch patch;
@@ -14,15 +22,20 @@ struct VirusImport {
 };
 
 // Musical approximations, not recovered Virus DSP transfer functions.
-inline VirusImport importVirusSingle(const VirusSingle& source) {
-    VirusImport result; result.source = source;
+inline VirusImport importVirusSingle(const VirusSingle& original) {
+    VirusImport result; result.source = original;
+    const auto source = unisonParameterView(original);
     auto& patch = result.patch;
     std::array<bool, 512> mapped{};
+    const bool legacyUnison=original.parameterCount==512 && (original.parameters[0]==9 || original.parameters[0]==10);
+    if(legacyUnison)for(unsigned i:{97u,98u,99u})mapped[i]=true;
+    // Legacy field100 is retained but remains unmapped: LFO-phase behavior is not ported.
     const auto get = [&](std::size_t offset) -> unsigned {
         if (offset >= source.parameterCount || offset >= source.parameters.size()) return 0;
         mapped[offset] = true; return source.parameters[offset];
     };
     const auto warn = [&](const std::string& message) { result.warnings.push_back(message); };
+    if(legacyUnison)warn("Legacy v9/v10 unison parameter locations normalized; full firmware preset migration and LFO phase remain unimplemented.");
     warn("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
     warn("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
     if(source.parameterCount==512) {
