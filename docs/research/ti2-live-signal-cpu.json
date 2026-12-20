@@ -1,0 +1,656 @@
+{
+  "format": 1,
+  "status": "complete",
+  "source_commit": "1b95cb89bea6bb45c650cab1e89babe5fda091fe",
+  "current_feature_commit": "485578169ed9c12d770c9a09cf4db2b4a17e4f40",
+  "freeze_sha256": "9adc18cbd1c9118ec7979bd40a0aa3331b7b230084b672ec7c98b7d5fa163a67",
+  "quiet_ack": {
+    "our_100_workers_terminal": true,
+    "root_heavy_jobs_stopped": true,
+    "other_chats_quiet": true,
+    "basis": "Explicit cross-chat quiet acknowledgment; all campaigns and heavy jobs complete before timing."
+  },
+  "timing": "Process CPU divided by rendered audio duration, one-core percent, all process threads; setup/I/O and one sounding second warmup excluded",
+  "rate": 48000,
+  "block": 256,
+  "trial_audio_seconds": 3,
+  "trial_pairs": 5,
+  "benchmark_workers_in_parallel": false,
+  "trial_order": "Alternate native/reference and reference/native for each paired trial",
+  "experimental_section_gain_enabled": false,
+  "native_sound_equivalent": false,
+  "matched_pcm_cpu_advantage_established": false,
+  "cpu": "Apple M2 Pro",
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "architecture": "arm64",
+  "benchmark_sha256": "1b678ca912ba3d3fb789d3acef6a1a559ac265a05f7b4965cade941f39fe7323",
+  "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "resources_sha256": {
+    "arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "envelopes.tables": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "filters.tables": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796"
+  },
+  "workloads": [
+    {
+      "id": "bank01-patch072",
+      "source_sysex_sha256": "2be79ac4deeef9f57a24c1eec22e89bcd187ce55575b1be48163c9ffcd6d80a4",
+      "held_notes": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "velocity": 100,
+      "native": [
+        {
+          "wall_seconds": 0.251238,
+          "cpu_seconds": 0.251146,
+          "core_percent": 8.37153,
+          "realtime_load_percent": 8.37459,
+          "active_voices": 8,
+          "peak_final_block": 0.77741,
+          "checksum": 27.5447
+        },
+        {
+          "wall_seconds": 0.252868,
+          "cpu_seconds": 0.252773,
+          "core_percent": 8.42577,
+          "realtime_load_percent": 8.42893,
+          "active_voices": 8,
+          "peak_final_block": 0.77741,
+          "checksum": 27.5447
+        },
+        {
+          "wall_seconds": 0.255503,
+          "cpu_seconds": 0.255437,
+          "core_percent": 8.51457,
+          "realtime_load_percent": 8.51678,
+          "active_voices": 8,
+          "peak_final_block": 0.77741,
+          "checksum": 27.5447
+        },
+        {
+          "wall_seconds": 0.253042,
+          "cpu_seconds": 0.252894,
+          "core_percent": 8.4298,
+          "realtime_load_percent": 8.43475,
+          "active_voices": 8,
+          "peak_final_block": 0.77741,
+          "checksum": 27.5447
+        },
+        {
+          "wall_seconds": 0.254072,
+          "cpu_seconds": 0.254049,
+          "core_percent": 8.4683,
+          "realtime_load_percent": 8.46905,
+          "active_voices": 8,
+          "peak_final_block": 0.77741,
+          "checksum": 27.5447
+        }
+      ],
+      "reference": [
+        {
+          "cpu_seconds": 0.966198,
+          "wall_seconds": 0.584143,
+          "core_percent": 32.2066,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        },
+        {
+          "cpu_seconds": 0.968497,
+          "wall_seconds": 0.586337,
+          "core_percent": 32.2832,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        },
+        {
+          "cpu_seconds": 0.971661,
+          "wall_seconds": 0.588365,
+          "core_percent": 32.3887,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        },
+        {
+          "cpu_seconds": 0.970333,
+          "wall_seconds": 0.587399,
+          "core_percent": 32.3444,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        },
+        {
+          "cpu_seconds": 0.966752,
+          "wall_seconds": 0.584751,
+          "core_percent": 32.2251,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        }
+      ],
+      "receipts": [
+        {
+          "trial": 0,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "f716d5e31baf1a51a2ff052a250f9325ada8bc32965515fad60230f99798da91",
+            "emulator_faults": 0
+          },
+          "command_sha256": "ff8f83084a53d5bc81318a137be4adebb66cb4eab05c60ecaf20602d1174dd04"
+        },
+        {
+          "trial": 0,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "9b5d76d162854e528b26164c640f7ab300006a05d9d60ba5c0d7c02f9334147f",
+            "emulator_faults": 0
+          },
+          "command_sha256": "c741bc030bd24056ffb9f8e1e495ec786c2c099d77f77019c4a4078b6150829b"
+        },
+        {
+          "trial": 1,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "e423a2a1e97afdb345d358d56a5025d82f2ede664c8df9ae47f3599e94811268",
+            "emulator_faults": 0
+          },
+          "command_sha256": "510754b87213287acc544ef8dd1a4d3128ec42dc6b2635620ac4e9f1ead12de2"
+        },
+        {
+          "trial": 1,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "36354e3285b6be7eddaee44881d3d57508753e78c6c3e3cbd77bf96e92533321",
+            "emulator_faults": 0
+          },
+          "command_sha256": "ff8f83084a53d5bc81318a137be4adebb66cb4eab05c60ecaf20602d1174dd04"
+        },
+        {
+          "trial": 2,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "98289cd0cabd404ad900b70ecd216da26a7311cdc79b442f1664fcd6575563f4",
+            "emulator_faults": 0
+          },
+          "command_sha256": "ff8f83084a53d5bc81318a137be4adebb66cb4eab05c60ecaf20602d1174dd04"
+        },
+        {
+          "trial": 2,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "023335025bcff47f596808ae7c14bcb5380b2729f46e422fb8ff66ad2010b3f5",
+            "emulator_faults": 0
+          },
+          "command_sha256": "3e41aa8b88fbc64936d6e524f12d31ca9ef4d0f446e919ee622d2d7e2a5e5d97"
+        },
+        {
+          "trial": 3,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "5ad0829ef168a2891ac0f4556df61e6ba454d51c9a909c415c1ea1da0527ec90",
+            "emulator_faults": 0
+          },
+          "command_sha256": "c527a085c8679c013d3fb470109eb96bc6a64fe6bbee1ad5f9c79693fa8eb16e"
+        },
+        {
+          "trial": 3,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "26d9cadf45756f9c9e2acf2b5179b62b96431d07fa7b970db1eb4a8e8a09b5c2",
+            "emulator_faults": 0
+          },
+          "command_sha256": "ff8f83084a53d5bc81318a137be4adebb66cb4eab05c60ecaf20602d1174dd04"
+        },
+        {
+          "trial": 4,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "09f401052520334019cfb330279cbd813ac37b8894a30e29b3c6a30d19893f84",
+            "emulator_faults": 0
+          },
+          "command_sha256": "ff8f83084a53d5bc81318a137be4adebb66cb4eab05c60ecaf20602d1174dd04"
+        },
+        {
+          "trial": 4,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "28be111d1a16a8f874d1415fb0ed8d9db3680c9f92928f4f37447c6b7f095c5a",
+            "emulator_faults": 0
+          },
+          "command_sha256": "844fe8b61dd183807c60f729955e46bc434c405e14bc908e731a802f55c4a286"
+        }
+      ],
+      "native_median_core_percent": 8.4298,
+      "native_range_core_percent": [
+        8.37153,
+        8.51457
+      ],
+      "reference_median_core_percent": 32.2832,
+      "reference_range_core_percent": [
+        32.2066,
+        32.3887
+      ],
+      "native_cpu_reduction_percent": 73.88796649650592,
+      "all_native_trials_below_all_reference_trials": true
+    },
+    {
+      "id": "bank02-patch043",
+      "source_sysex_sha256": "fa56bdb5df705d2d236b9dc5438c65d18d91101d297fed3250012d356d6aa23e",
+      "held_notes": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "velocity": 100,
+      "native": [
+        {
+          "wall_seconds": 0.306788,
+          "cpu_seconds": 0.306771,
+          "core_percent": 10.2257,
+          "realtime_load_percent": 10.2263,
+          "active_voices": 8,
+          "peak_final_block": 0.401594,
+          "checksum": 7.05509
+        },
+        {
+          "wall_seconds": 0.309084,
+          "cpu_seconds": 0.308982,
+          "core_percent": 10.2994,
+          "realtime_load_percent": 10.3028,
+          "active_voices": 8,
+          "peak_final_block": 0.401594,
+          "checksum": 7.05509
+        },
+        {
+          "wall_seconds": 0.309875,
+          "cpu_seconds": 0.309828,
+          "core_percent": 10.3276,
+          "realtime_load_percent": 10.3292,
+          "active_voices": 8,
+          "peak_final_block": 0.401594,
+          "checksum": 7.05509
+        },
+        {
+          "wall_seconds": 0.308245,
+          "cpu_seconds": 0.30818,
+          "core_percent": 10.2727,
+          "realtime_load_percent": 10.2748,
+          "active_voices": 8,
+          "peak_final_block": 0.401594,
+          "checksum": 7.05509
+        },
+        {
+          "wall_seconds": 0.307724,
+          "cpu_seconds": 0.307658,
+          "core_percent": 10.2553,
+          "realtime_load_percent": 10.2575,
+          "active_voices": 8,
+          "peak_final_block": 0.401594,
+          "checksum": 7.05509
+        }
+      ],
+      "reference": [
+        {
+          "cpu_seconds": 1.07111,
+          "wall_seconds": 0.681601,
+          "core_percent": 35.7036,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        },
+        {
+          "cpu_seconds": 1.0556,
+          "wall_seconds": 0.667877,
+          "core_percent": 35.1868,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        },
+        {
+          "cpu_seconds": 1.06531,
+          "wall_seconds": 0.676085,
+          "core_percent": 35.5103,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        },
+        {
+          "cpu_seconds": 1.06453,
+          "wall_seconds": 0.676883,
+          "core_percent": 35.4843,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        },
+        {
+          "cpu_seconds": 1.05623,
+          "wall_seconds": 0.669877,
+          "core_percent": 35.2077,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        }
+      ],
+      "receipts": [
+        {
+          "trial": 0,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "84d0d10214b54fa112c1c15346b6398d2af6014e5c3bfed1c55daf655991ff78",
+            "emulator_faults": 0
+          },
+          "command_sha256": "66630df1901ddd1f2281bd0024549e68abce25a10c87e7438bf0683bbfff3c7a"
+        },
+        {
+          "trial": 0,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "59bcd1ead98c1f819e618c10d0b23619835b4c028b1f5c2f6cac9d24538ceff8",
+            "emulator_faults": 0
+          },
+          "command_sha256": "937d9d5982fb0f85786cb3cc0ade6350ca72b445c76d5210cd323ebec5465bb9"
+        },
+        {
+          "trial": 1,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "ed4b760adae98ca008da9eefcf08dc39d6343857b15ecbb4f6baa4ca429f4afa",
+            "emulator_faults": 0
+          },
+          "command_sha256": "7df078b1b0a0dc76522862ef6d2f62530b0d5889f8280c5d9509a50c6efffef4"
+        },
+        {
+          "trial": 1,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "5ae6f1fa1fd00234557c4daad10664e4dc4a2f463d7ffc4d1e4b392c49142e10",
+            "emulator_faults": 0
+          },
+          "command_sha256": "66630df1901ddd1f2281bd0024549e68abce25a10c87e7438bf0683bbfff3c7a"
+        },
+        {
+          "trial": 2,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "67bc960ef13d4c977c118ce6442eee2bc30766fb263e373983a64d1191f6dc18",
+            "emulator_faults": 0
+          },
+          "command_sha256": "66630df1901ddd1f2281bd0024549e68abce25a10c87e7438bf0683bbfff3c7a"
+        },
+        {
+          "trial": 2,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "9a2545305750223c7495937f812735b2235e004d5547b0f6a36729fb2cf39ed6",
+            "emulator_faults": 0
+          },
+          "command_sha256": "c97e43c30566f5e0954dda1c634a9b1b79aaf51efffa895d27e77c7122f247bb"
+        },
+        {
+          "trial": 3,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "5bad39dde26ac865cdec3be7006e14e9641e6f6b64b53e25bda66e350fdaf567",
+            "emulator_faults": 0
+          },
+          "command_sha256": "0460def9f255b486a4d6b379831f5cae30d2212d6ac085ace138e58c26cae59e"
+        },
+        {
+          "trial": 3,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "2b14343800a4c83e70e03de1f3cc19c49a8830bb58aaa4b1136a66c0b50462b6",
+            "emulator_faults": 0
+          },
+          "command_sha256": "66630df1901ddd1f2281bd0024549e68abce25a10c87e7438bf0683bbfff3c7a"
+        },
+        {
+          "trial": 4,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "b99f18231b940df17211f6b0c041848a58cd564e753eb60410c40901ec84a1d1",
+            "emulator_faults": 0
+          },
+          "command_sha256": "66630df1901ddd1f2281bd0024549e68abce25a10c87e7438bf0683bbfff3c7a"
+        },
+        {
+          "trial": 4,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "87c46588e7ebfbbb9806c3d6b5d9661ef0ce7f973a7672f089cf4533986dc29b",
+            "emulator_faults": 0
+          },
+          "command_sha256": "2d50f3cdd6f00dfcfb917d58add1752b00ccfb65c2a31d87e797aeeaa16f01bc"
+        }
+      ],
+      "native_median_core_percent": 10.2727,
+      "native_range_core_percent": [
+        10.2257,
+        10.3276
+      ],
+      "reference_median_core_percent": 35.4843,
+      "reference_range_core_percent": [
+        35.1868,
+        35.7036
+      ],
+      "native_cpu_reduction_percent": 71.05001366801656,
+      "all_native_trials_below_all_reference_trials": true
+    },
+    {
+      "id": "bank01-patch010",
+      "source_sysex_sha256": "f116b5b0f7b59507775be9271405d288dc14996b8a62ddeccb1e52a967bebf38",
+      "held_notes": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "velocity": 100,
+      "native": [
+        {
+          "wall_seconds": 0.154693,
+          "cpu_seconds": 0.154659,
+          "core_percent": 5.1553,
+          "realtime_load_percent": 5.15643,
+          "active_voices": 8,
+          "peak_final_block": 0.135809,
+          "checksum": 0.101554
+        },
+        {
+          "wall_seconds": 0.155891,
+          "cpu_seconds": 0.155862,
+          "core_percent": 5.1954,
+          "realtime_load_percent": 5.19638,
+          "active_voices": 8,
+          "peak_final_block": 0.135809,
+          "checksum": 0.101554
+        },
+        {
+          "wall_seconds": 0.155434,
+          "cpu_seconds": 0.155426,
+          "core_percent": 5.18087,
+          "realtime_load_percent": 5.18114,
+          "active_voices": 8,
+          "peak_final_block": 0.135809,
+          "checksum": 0.101554
+        },
+        {
+          "wall_seconds": 0.15917,
+          "cpu_seconds": 0.158872,
+          "core_percent": 5.29573,
+          "realtime_load_percent": 5.30568,
+          "active_voices": 8,
+          "peak_final_block": 0.135809,
+          "checksum": 0.101554
+        },
+        {
+          "wall_seconds": 0.155716,
+          "cpu_seconds": 0.155657,
+          "core_percent": 5.18857,
+          "realtime_load_percent": 5.19054,
+          "active_voices": 8,
+          "peak_final_block": 0.135809,
+          "checksum": 0.101554
+        }
+      ],
+      "reference": [
+        {
+          "cpu_seconds": 0.972597,
+          "wall_seconds": 0.580929,
+          "core_percent": 32.4199,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        },
+        {
+          "cpu_seconds": 0.955345,
+          "wall_seconds": 0.567756,
+          "core_percent": 31.8448,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        },
+        {
+          "cpu_seconds": 0.987689,
+          "wall_seconds": 0.586825,
+          "core_percent": 32.923,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        },
+        {
+          "cpu_seconds": 0.960567,
+          "wall_seconds": 0.571984,
+          "core_percent": 32.0189,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        },
+        {
+          "cpu_seconds": 0.968746,
+          "wall_seconds": 0.577014,
+          "core_percent": 32.2915,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        }
+      ],
+      "receipts": [
+        {
+          "trial": 0,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "ba4bce11c0f0e6443b3ca0f07ab17013260eb00083836ec44a9df4e46137cd6c",
+            "emulator_faults": 0
+          },
+          "command_sha256": "1f3e9f42bb5c97b1fbca9b8a61669f1b850ae973d55104f9a9d20b5f8e1978ac"
+        },
+        {
+          "trial": 0,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "a6c2bbc879d3fcd84de4af4b5e9ddc9d14c73a5005246a8bf034e6186badb4bf",
+            "emulator_faults": 0
+          },
+          "command_sha256": "89d93789eecebf2b74068fbc3ab58227d233affd9bb95d1952940b9e158c0ff7"
+        },
+        {
+          "trial": 1,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "9830658dea84ba3ebc5acb02cce6e62f6baa77f91543624e8f59a91f84ef1d62",
+            "emulator_faults": 0
+          },
+          "command_sha256": "6fe24b9e9268f9186a47e37fc0e8246cd6b6f545a70146be1c80ae08033d6582"
+        },
+        {
+          "trial": 1,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "0a72e3e97a21de92f64320ae319b227f846de9181492a21b61caeb290499138e",
+            "emulator_faults": 0
+          },
+          "command_sha256": "1f3e9f42bb5c97b1fbca9b8a61669f1b850ae973d55104f9a9d20b5f8e1978ac"
+        },
+        {
+          "trial": 2,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "1988f7d46b6b34cec2732873572ecbe26133dc48de446fbc6d5a1d71d71893c5",
+            "emulator_faults": 0
+          },
+          "command_sha256": "1f3e9f42bb5c97b1fbca9b8a61669f1b850ae973d55104f9a9d20b5f8e1978ac"
+        },
+        {
+          "trial": 2,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "11da6e77d51c3d677071c6653cc736b352d1ff9c6d05774c6e6ed1b7880cbb79",
+            "emulator_faults": 0
+          },
+          "command_sha256": "a894a1ed384993ee0bbb404fa11400b9ccba31a502b43a2cdad2554ec62acfc9"
+        },
+        {
+          "trial": 3,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "f4494d8ce165092091ba72059c08afed1aa7baa47f9d6054d50ba5fe0b4458ef",
+            "emulator_faults": 0
+          },
+          "command_sha256": "1421d98e8a29bdefca506a0928e4d3e42a0377f4454f5687d122651dbd20de3f"
+        },
+        {
+          "trial": 3,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "3d9fc90610a3738eec6fdae86a2f8bb834ef17bd24b08c0f83992bb8c93bfb11",
+            "emulator_faults": 0
+          },
+          "command_sha256": "1f3e9f42bb5c97b1fbca9b8a61669f1b850ae973d55104f9a9d20b5f8e1978ac"
+        },
+        {
+          "trial": 4,
+          "engine": "native",
+          "log_audit": {
+            "sha256": "7491f20439ef6d42730a3111b61964404ca383a4702b3486003febdfab64cece",
+            "emulator_faults": 0
+          },
+          "command_sha256": "1f3e9f42bb5c97b1fbca9b8a61669f1b850ae973d55104f9a9d20b5f8e1978ac"
+        },
+        {
+          "trial": 4,
+          "engine": "reference",
+          "log_audit": {
+            "sha256": "a6c2bbc879d3fcd84de4af4b5e9ddc9d14c73a5005246a8bf034e6186badb4bf",
+            "emulator_faults": 0
+          },
+          "command_sha256": "8bd1b023448c6aeb60ddffba6e874172d4e9cd5fe9d2793b0854d92e282ffe0f"
+        }
+      ],
+      "native_median_core_percent": 5.18857,
+      "native_range_core_percent": [
+        5.1553,
+        5.29573
+      ],
+      "reference_median_core_percent": 32.2915,
+      "reference_range_core_percent": [
+        31.8448,
+        32.923
+      ],
+      "native_cpu_reduction_percent": 83.9320873914188,
+      "all_native_trials_below_all_reference_trials": true
+    }
+  ],
+  "limitations": [
+    "Three preselected EDM presets repeat the earlier published workload choices; this is not a full256-bank CPU census.",
+    "Same original patches and eight held MIDI notes48..55 at velocity100; the native audio remains unequal in the separately measured bank and full sound equivalence is unfinished.",
+    "A lower cost for these current implementations does not establish a lower cost for matched PCM, equivalent renderer quality, peak callback latency, plugin GUI overhead or standalone MPC hardware.",
+    "Paired trial ranges describe this local quiet window; unrelated operating-system background load is not controlled and no formal statistical significance test is claimed."
+  ],
+  "private_full_report_sha256": "c068392e680129bdbd710026a4956cdc9cfe1f6f3d0313d2f9d1f95c6544ca16",
+  "legacy_unison_normalization_enabled": true,
+  "mpc_src_and_gui_included": false
+}
