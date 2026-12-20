@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Build shared sample-timed native/MIDI stimuli; generated files stay local."""
+
+from dsp_lab.midi import midi_message
 import argparse
 import hashlib
 import json
@@ -9,20 +11,6 @@ import subprocess
 import mido
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def midi_message(kind, note, value):
-    if kind in ('note_on', 'note_off'):
-        return mido.Message(kind, note=note, velocity=int(value))
-    if kind in ('wheel', 'sustain'):
-        return mido.Message('control_change', control=1 if kind == 'wheel' else 64,
-                            value=round(value * 127))
-    if kind == 'pressure':
-        return mido.Message('aftertouch', value=round(value * 127))
-    if kind == 'bend':
-        # Every fixture assumes a +/-2 semitone bend range in both engines.
-        return mido.Message('pitchwheel', pitch=max(-8192, min(8191, round(value * 8192 / 2))))
-    raise ValueError(kind)
 
 
 def cases():

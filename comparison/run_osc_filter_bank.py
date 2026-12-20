@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Matched oscillator/filter-only bank comparison, with actual program readback."""
+
+from dsp_lab.provenance import sha256 as digest, write_json
+from dsp_lab.campaign import completed_cases
 import argparse
-from concurrent.futures import ThreadPoolExecutor,as_completed
 import hashlib,json,subprocess,traceback
 from pathlib import Path
 import numpy as np
@@ -10,9 +12,6 @@ from compare import compare,read_wav
 from reference_diagnostics import check_reference_log
 import osc_filter_ablation as contract
 
-def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
-def write_json(path,value):
-    temporary=path.with_suffix(path.suffix+'.tmp');temporary.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n');temporary.replace(path)
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for flag in ('bank','firmware','reference','native','resources','output'):ap.add_argument('--'+flag,type=Path,required=True)
@@ -66,14 +65,12 @@ def main():
         except Exception as error:
             row.update(status='failed',error=str(error));(case/'failure.txt').write_text(traceback.format_exc())
         write_json(case/'result.json',row);return row
-    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futures=[pool.submit(run,entry) for entry in bank['patches'][:args.limit]]
-        for future in as_completed(futures):
-            row=future.result();report['patches'].append(row);report['patches'].sort(key=lambda p:p['id'])
-            measured=[p for p in report['patches'] if p['status']=='measured'];valid=[p for p in measured if p['unclipped_audible_comparison']]
-            report['summary']={'attempted':len(report['patches']),'measured':len(measured),'failed':len(report['patches'])-len(measured),'unclipped_audible':len(valid),'significant_differences':sum(p['significant_difference'] for p in measured),'exact_pcm':sum(p['exact_pcm'] for p in measured),'inconclusive_silence_or_clipping':sum(p['inconclusive_silence_or_clipping'] for p in measured)}
-            if valid:
-                report['summary'].update(steady_spectral_rmse_db_median=float(np.median([p['steady_metrics']['spectral_magnitude_rmse_db'] for p in valid])),absolute_level_delta_db_median=float(np.median([abs(p['steady_metrics']['level_delta_db']) for p in valid])))
-            write_json(out/'comparison.json',report);print(row['id'],row['status'],report['summary'],flush=True)
+    for row in completed_cases(run, bank['patches'][:args.limit], args.jobs):
+        report['patches'].append(row);report['patches'].sort(key=lambda p:p['id'])
+        measured=[p for p in report['patches'] if p['status']=='measured'];valid=[p for p in measured if p['unclipped_audible_comparison']]
+        report['summary']={'attempted':len(report['patches']),'measured':len(measured),'failed':len(report['patches'])-len(measured),'unclipped_audible':len(valid),'significant_differences':sum(p['significant_difference'] for p in measured),'exact_pcm':sum(p['exact_pcm'] for p in measured),'inconclusive_silence_or_clipping':sum(p['inconclusive_silence_or_clipping'] for p in measured)}
+        if valid:
+            report['summary'].update(steady_spectral_rmse_db_median=float(np.median([p['steady_metrics']['spectral_magnitude_rmse_db'] for p in valid])),absolute_level_delta_db_median=float(np.median([abs(p['steady_metrics']['level_delta_db']) for p in valid])))
+        write_json(out/'comparison.json',report);print(row['id'],row['status'],report['summary'],flush=True)
     if report['summary']['failed']:raise SystemExit('Some cases failed; report includes every attempted case')
 if __name__=='__main__':main()

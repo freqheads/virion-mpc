@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Independently audit actual worker identities, handoffs and paired probe files."""
+
+from dsp_lab.provenance import sha256 as digest
 import argparse,hashlib,json
 import numpy as np
 from pathlib import Path
@@ -8,7 +10,6 @@ from compare import read_wav
 from reference_diagnostics import check_recorded_reference_log
 import osc_filter_ablation as contract
 
-def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def canonical(data):
  values=[v for v in data.values() if isinstance(v,str) and v.startswith('/root/')]
  if len(values)!=1:raise ValueError('Expected one actual canonical identity')

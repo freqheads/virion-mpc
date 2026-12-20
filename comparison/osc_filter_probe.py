@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Bounded ablated source/filter intervention for independent campaign workers."""
+
+from dsp_lab.provenance import sha256 as digest
 import argparse,hashlib,json,subprocess
 from pathlib import Path
 from bank import decode_single
@@ -7,7 +9,6 @@ from compare import compare,read_wav
 from reference_diagnostics import check_reference_log
 import osc_filter_ablation as contract
 
-def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def probe(base,source,out,changes):
     base=base.resolve();source=source.resolve();out=out.resolve();out.mkdir(parents=True,exist_ok=True)
     if len(changes)>32:raise ValueError('Too many probe edits')

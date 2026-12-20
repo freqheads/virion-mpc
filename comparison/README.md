@@ -1,5 +1,10 @@
 # TI2 reference comparison
 
+Shared host, capture, and comparison helpers come from
+[FreqHeads DSP Lab](https://github.com/freqheads/dsp-lab).
+See [setup and ownership](../docs/DSP_LAB.md) and install this checkout's pinned
+`requirements-dsp-lab.txt` before running the commands below.
+
 These tools render the current native engine and measure differences against
 local Ostirus audio. They do not establish Virus preset compatibility, sound
 identity or lower CPU at feature parity. Keep firmware and reference presets in

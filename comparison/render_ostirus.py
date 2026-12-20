@@ -4,28 +4,19 @@
 Raw parameter access is pinned to Pedalboard 0.9.26: the public convenience
 wrapper probes every possible value of thousands of multipart parameters.
 """
+
+from dsp_lab.pcm import write_pcm24
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import wave
 
+from dsp_lab.provenance import toolchain
 import numpy as np
-from pedalboard import load_plugin
+from dsp_lab.hosts import load_plugin
 from host import pump_messages
 from suite import midi_message
-
-
-def write_pcm24(path, audio, rate):
-    if audio.shape[0] != 2 or not np.isfinite(audio).all():
-        raise ValueError('Expected finite stereo audio')
-    if np.max(np.abs(audio)) > 1:
-        raise ValueError('Reference exceeds PCM range; lower reference output gain explicitly')
-    pcm = np.rint(audio.T.reshape(-1) * 8388607).astype(np.int32)
-    octets = np.column_stack([pcm & 255, (pcm >> 8) & 255, (pcm >> 16) & 255]).astype(np.uint8)
-    with wave.open(str(path), 'wb') as output:
-        output.setparams((2, 3, rate, 0, 'NONE', 'not compressed'))
-        output.writeframes(octets.tobytes())
 
 
 def render(plugin_path, directory, mapping_path, preroll=1.0):
@@ -41,7 +32,7 @@ def render(plugin_path, directory, mapping_path, preroll=1.0):
     pump_messages(1)
     if mapping.get('device_model') != 'TI2':
         raise ValueError('Mapping must explicitly identify device_model TI2')
-    report = {'plugin': str(plugin_path), 'host': 'pedalboard 0.9.26', 'model': 'TI2',
+    report = {'plugin': str(plugin_path), 'dsp_lab': toolchain(), 'host': 'pedalboard 0.9.26', 'model': 'TI2',
               'mapping_sha256': hashlib.sha256(mapping_path.read_bytes()).hexdigest(),
               'preroll_seconds': preroll, 'cases': []}
     names = {case['name'] for case in manifest['cases']}
