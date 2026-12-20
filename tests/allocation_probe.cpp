@@ -5,9 +5,10 @@
 // Keep replacement allocation functions in their own translation unit. Inlining
 // delete's free() body into callers triggers GCC's mismatched-new-delete warning
 // even though these replacement new/delete functions consistently use malloc/free.
+// Count only the caller thread; UI/worker allocations are not audio callbacks.
 namespace allocation_probe {
-bool trackAllocations = false;
-std::size_t allocations = 0;
+thread_local bool trackAllocations = false;
+thread_local std::size_t allocations = 0;
 }
 void* operator new(std::size_t size) {
     if (allocation_probe::trackAllocations) ++allocation_probe::allocations;

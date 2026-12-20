@@ -52,6 +52,7 @@ public:
         if(param(index).automatable)visualDirty_.store(true,std::memory_order_release);
     }
     void prepare(double rate,int) override {
+        hostRate_=rate;
         const double engineRate=oscillatorsReady_?48000:rate;
         engine_.prepare(engineRate);
         outputRate_.prepare(rate,oscillatorsReady_);setLatency(outputRate_.latency());
@@ -63,7 +64,7 @@ public:
     void reset() override {
         engine_.panic();outputRate_.reset();
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
-        visualSettleSamples_=int(visualRate_.load()*.05);
+        visualSettleSamples_=int(hostRate_*.05);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         for(size_t osc=0;osc<3;++osc) {
             const int mode=getInt(kOscillatorModeParameters[osc]);
@@ -425,7 +426,7 @@ private:
     virion::NativeOutputRate outputRate_;
     bool oscillatorsReady_=false;
     std::array<float,kParamCount> last_{},snapshot_{},normalized_{};
-    double lastTempo_=-1,width_=1,widthDecay_=0;
+    double lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
     bool ready_=false,wasPlaying_=false;
     bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
     std::array<std::atomic<bool>,kParamCount> pendingHostUpdates_{};

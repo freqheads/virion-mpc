@@ -1,6 +1,6 @@
 #pragma once
 #include <cstddef>
 namespace allocation_probe {
-extern bool trackAllocations;
-extern std::size_t allocations;
+extern thread_local bool trackAllocations;
+extern thread_local std::size_t allocations;
 }
