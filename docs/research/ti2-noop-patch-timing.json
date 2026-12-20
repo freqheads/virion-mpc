@@ -56,6 +56,13 @@
   "limitations": [
     "The ordinary bank fixture does not contain the off-grid parameter update; its byte identity is a regression check, not a sound parity improvement.",
     "The fix removes an erroneous response to an unchanged patch. It does not establish exact timing for real edits, MIDI bridge ingress, control latching or original source graph changes.",
-    "Full TI2 audio equivalence remains unfinished. No CPU measurement was made in this campaign."
-  ]
+    "Full TI2 audio equivalence remains unfinished. No CPU measurement was made in this campaign.",
+    "Real filter edits can still reset the shared native voice control tick; preserving source cadence independently requires further validation."
+  ],
+  "later_scope_evidence": {
+    "experiment": 345,
+    "result_sha256": "6fd18d5b71b41ed40a6315bb2b822a739d8c137761eddf0c060d3e157b0aab87",
+    "finding": "A same-value original ring raw50 setter can alter original audio even when the native whole-Patch update is unchanged.",
+    "interpretation": "The guard enforces native Patch-value identity. Experiment320 proves the corresponding specific raw25 case; original setter no-op invariance is not universal."
+  }
 }

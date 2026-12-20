@@ -9,3 +9,5 @@ The regression test fails on the previous engine and passes with the fix. It ind
 All256 ordinary EDM WAVs remain byte-identical to frozen main511d3c5 using identical resources, original SysEx and tempo, offset0, and no normalization. The native/CLI and comparison suites and the new test under ASan/UBSan pass. See the [numeric report](ti2-noop-patch-timing.json) for hashes and resource provenance.
 
 The unchanged bank is a regression check: its fixture contains no off-grid patch update. Real-edit timing, MCU/MIDI ingress and complete TI2 sound parity remain unverified.
+
+Later experiment345 supplies a counterexample to universal original-setter invariance: a same-value raw50 ring edit changes original audio. The guard establishes native whole-Patch value identity; it does not emulate all TI2 setter side effects. Experiment320 remains specific to raw25. Actual filter edits can still perturb the shared native source control cadence, which remains separate unfinished work.

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "baseline": "511d3c5",
+  "harness_commit": "c9cb8e3",
+  "counted_as_campaign_worker": false,
+  "purpose": "Resolve prior exp290 incomplete blended interpolation fixture; do not infer whole-engine parity",
+  "result": {
+    "cases": 16,
+    "samples": 256,
+    "mismatches": 0,
+    "DSP_memory_faults": 0
+  },
+  "case_controls": {
+    "blend": [
+      0,
+      1,
+      4194304,
+      8388607
+    ],
+    "ratio": [
+      32768,
+      256,
+      4194304,
+      8388352
+    ],
+    "phases": "16 signed endpoints and interpolation-cell boundaries; alternating ascending/descending synthetic first frame"
+  },
+  "fixture_correction": "Initialize the frame stride and full-scale blend complement control before dispatcher entry; prior fixture omitted both. No production arithmetic was changed.",
+  "provenance": {
+    "captured_program_sha256": "2100cade4da99da43981333a7dc934b00de70c0327f71954abef01eaa091bc94",
+    "native_header_sha256": "e205d99f0718abb449b96ee041bdc885eac02781cf0ff57af2d93597bb892468",
+    "source_sha256": "7e4b4399ea3fbdaecd9a94e5cc3b7f582a914a18139270327bb34df636064ced",
+    "binary_sha256": "b499d60613710248c532df47e485284bca7a3bb5b6a6cfbc5718d8fb8c4a7781",
+    "output_sha256": "dba2e85b9510bcb47b97333b8618a6eb3e9126fd7d9c8739b70e4c96e327fdf4",
+    "log_sha256": "7bdd1dc818a914d1ea5f1a370978b7f76bbcfc0fd2b40fffc68d4fb069a9ab83",
+    "previous_result_sha256": "70e5728a3bb1f9085a0c15186b40f5300cd89bb28a65f73ee868255389399cd8"
+  },
+  "limitations": [
+    "Offline captured-instruction interpreter replay with synthetic sample data and directed controls. Not live JIT, hardware, firmware setter or whole-engine audio equivalence.",
+    "Only scale1, center3, stride8 and two synthetic frames tested. Live frame/band selection, initialization, cache and source lifecycle remain separate questions.",
+    "Original experiment290 remains immutable and inconclusive for its incomplete blended fixture. This follow-up does not count as a new independent agent."
+  ]
+}
