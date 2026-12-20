@@ -131,8 +131,9 @@ public:
                 const int normal=kAmpParameters[stage],raw=kRawAmpParameters[stage];
                 const bool n=std::isfinite(last_[size_t(normal)]) && normalized_[size_t(normal)]!=last_[size_t(normal)];
                 const bool r=std::isfinite(last_[size_t(raw)]) && normalized_[size_t(raw)]!=last_[size_t(raw)];
-                if(n!=r) {
-                    const double v=n?(stage==2?snapshot_[size_t(normal)]*1.27:std::log2(std::max(0.0,double(snapshot_[size_t(normal)]))+1)*127/14):snapshot_[size_t(raw)];
+                // The active DSP already uses raw bytes when both views change.
+                if(n||r) {
+                    const double v=(n&&!r)?(stage==2?snapshot_[size_t(normal)]*1.27:std::log2(std::max(0.0,double(snapshot_[size_t(normal)]))+1)*127/14):snapshot_[size_t(raw)];
                     const double byte=std::clamp(std::round(v),0.0,127.0);
                     const double displayed=stage==2?byte/1.27:std::exp2(14*byte/127)-1;
                     publishParameter(raw,float(byte));publishParameter(normal,float(displayed));
@@ -144,8 +145,8 @@ public:
                 const int normal=kFilterEnvParameters[stage],raw=kRawFilterEnvParameters[stage];
                 const bool n=std::isfinite(last_[size_t(normal)])&&normalized_[size_t(normal)]!=last_[size_t(normal)];
                 const bool r=std::isfinite(last_[size_t(raw)])&&normalized_[size_t(raw)]!=last_[size_t(raw)];
-                if(n!=r) {
-                    const double value=n?(stage==2?snapshot_[size_t(normal)]*1.27:std::log2(std::max(0.,double(snapshot_[size_t(normal)]))+1)*127/14):snapshot_[size_t(raw)];
+                if(n||r) {
+                    const double value=(n&&!r)?(stage==2?snapshot_[size_t(normal)]*1.27:std::log2(std::max(0.,double(snapshot_[size_t(normal)]))+1)*127/14):snapshot_[size_t(raw)];
                     const double byte=std::clamp(std::round(value),0.,127.);
                     const double displayed=stage==2?byte/1.27:std::exp2(14*byte/127)-1;
                     publishParameter(raw,float(byte));publishParameter(normal,float(displayed));

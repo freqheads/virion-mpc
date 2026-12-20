@@ -1,0 +1,891 @@
+{
+  "format": 1,
+  "baseline_commit": "1e9bd65ece2a57496fd23a962dc6d1eca0708d97",
+  "scope": "recovered raw cutoff coordinate carrier at44100; full voice and modulation transfer remain approximate",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+  "instrumented_probe_sha256": "ac4e24ec2d060805a94901bf0cf7e272eee67e1f19f16ae220f3a2ed6cc2aaf1",
+  "candidate_renderer_sha256": "5a03c1f01db20cfbf6440e17b241017ae5622e10fabc594fe299bd07bf9c1a1c",
+  "source_sha256": {
+    "include/virion/patch.hpp": "179d0d8bedb29abed9b3277b33b0e908c042b3ba4c0b023b698630c4c0db7b4a",
+    "include/virion/engine.hpp": "70ee31bebd54d6469e1d195a1d058cd4e4850f118243e397235e69db8b35c52a",
+    "tests/ti2_filter_test.cpp": "e258d96ad957f7ad969ed33dcf6757c030e49a4b26bf5662d6ba795ea5c3f548"
+  },
+  "clean_jit_sweep": {
+    "rate_raw_cases": 256,
+    "filter_coordinates_checked": 512,
+    "exact_native_raw_projection": 256,
+    "exact_stored_base": 256,
+    "emulator_faults": 0,
+    "event_exact": false,
+    "private_manifest_sha256": "b81ed2e5b86ada9b8f14e0cf79d07021ccca12877e6fc95df45fc9eab7bce6e0"
+  },
+  "native_target_comparison": {
+    "baseline": {
+      "cases": 256,
+      "exact": 255,
+      "mismatches": [
+        {
+          "rate": 44100,
+          "raw": 127,
+          "native": 7909,
+          "original": 7935
+        }
+      ]
+    },
+    "candidate": {
+      "cases": 256,
+      "exact": 256,
+      "mismatches": []
+    }
+  },
+  "reproducibility_48000": {
+    "presets": 256,
+    "byte_identical": 256,
+    "normalization": "none",
+    "offset_frames": 0,
+    "baseline": "1e9bd65",
+    "candidate_renderer_sha256": "5a03c1f01db20cfbf6440e17b241017ae5622e10fabc594fe299bd07bf9c1a1c"
+  },
+  "trial_44100": {
+    "scope": "all stored raw127 filter1 or unlinked filter2 endpoint presets; targeted44100subset, NOT wholebank metric",
+    "selected": 32,
+    "measured": 32,
+    "summary": {
+      "all": {
+        "count": 32,
+        "baseline": {
+          "median_spectral_db": 25.62643939498791,
+          "median_envelope_rmse": 0.08578331681131071,
+          "clipped_presets": 1
+        },
+        "candidate": {
+          "median_spectral_db": 25.819121224331447,
+          "median_envelope_rmse": 0.08578327569903779,
+          "clipped_presets": 1
+        },
+        "changed_wavs": 20
+      },
+      "development": {
+        "count": 25,
+        "baseline": {
+          "median_spectral_db": 21.015425197732938,
+          "median_envelope_rmse": 0.10438906761494088,
+          "clipped_presets": 1
+        },
+        "candidate": {
+          "median_spectral_db": 21.015425197732938,
+          "median_envelope_rmse": 0.10450645479416874,
+          "clipped_presets": 1
+        },
+        "changed_wavs": 17
+      },
+      "holdout": {
+        "count": 7,
+        "baseline": {
+          "median_spectral_db": 26.057175760195115,
+          "median_envelope_rmse": 0.027023763565151647,
+          "clipped_presets": 0
+        },
+        "candidate": {
+          "median_spectral_db": 26.46448010322404,
+          "median_envelope_rmse": 0.027023763565151647,
+          "clipped_presets": 0
+        },
+        "changed_wavs": 3
+      }
+    },
+    "new_clipped": [],
+    "spectral_improved": 18,
+    "spectral_regressed": 2,
+    "spectral_unchanged": 12,
+    "normalization": "none",
+    "offset_frames": 0,
+    "events_sha256": "59e78e08f2d78dc7b9428fc5833ceb30dea38117ceabec6f9798e525b820ca68",
+    "private_manifest_sha256": "152be054b3938c07150e536b44e4438208382be6930adb218c4c02d4bcc4edd6",
+    "patches": [
+      {
+        "id": "bank01-patch004",
+        "fold": "holdout",
+        "source_sha256": "49975f2bf2ff760f9e06c66bf1ace83ccba625736d33cfed0253f2722e3c0716",
+        "wav_sha256": {
+          "reference": "a46d5c7b4bc22c9fd66f0963f697eea8b35327f8df2a5c5fc3d9b763673edc45",
+          "baseline": "8631e7e10fb57a15df56ea55a036e91021f2d6daa0ffe4d39b3381d8d2b96f6b",
+          "candidate": "6896084beac70199078979d23ffa78f934e57c3f6af19abe15feee20e7375815"
+        },
+        "reference_log": {
+          "sha256": "d11bc9022aabc0ccd1503d3e6f5b0268c74f116356bc40477d50a66ff2c59aab",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 108.78088794801452,
+          "envelope_rmse": 0.08633240917485314,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 108.79814760306647,
+          "envelope_rmse": 0.08633232695030729,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch007",
+        "fold": "development",
+        "source_sha256": "e607d189b6ee8f1bbe0e8d79939759a1e7de8da813faf84f3ecf9ea0d871d76b",
+        "wav_sha256": {
+          "reference": "d1d62e24f3488a40178067ac3efced3170a66f2cdf5b57d8776a076bac7d0e84",
+          "baseline": "c5ef760ef5f1854e9785f8c9694b39323dbab56b454c572594ec06d3ae6b8e30",
+          "candidate": "79ea6b43f55fbc0bed1854bc3c3bf6d53ac37e21c9c92712090455f2cbcb2694"
+        },
+        "reference_log": {
+          "sha256": "e236fba9285c8535672100c327416f83a07e417010d6e59385c6216f06e23ca9",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 6.192774670299633,
+          "envelope_rmse": 0.1564003698189035,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 5.930838260507465,
+          "envelope_rmse": 0.15644584122492028,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch018",
+        "fold": "development",
+        "source_sha256": "6008fc767971fcb4b510aed224d087a5ea84aba8c6c3b0739bf98774b6676a98",
+        "wav_sha256": {
+          "reference": "b254b81e7fe1b5be1ed052e874dabd85f0f81ad08ece4414fc6d1ebe379f7b71",
+          "baseline": "1a45ea0d91cd4b964615623d095685b9ea581c5ab86db9288ad981e63c39118a",
+          "candidate": "50fdd7a796505eab674cf71c6bf609fd4f0f3b84168b6357d1e22cfb79e4d6e2"
+        },
+        "reference_log": {
+          "sha256": "2e574487fdef774b74b0c1ba85ddf5536a24fb0b20cc7fd4b81736c93fae9d12",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 27.753486045815762,
+          "envelope_rmse": 0.141837173791447,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 27.730895941565084,
+          "envelope_rmse": 0.14184649010020692,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch020",
+        "fold": "development",
+        "source_sha256": "66e0fcef61bba05678ddccc5adbf606e2477fc9c2a8f013c644f49b5f00945ad",
+        "wav_sha256": {
+          "reference": "dec52bb68a6d6b81bf10790501cd3b77bcac821591c74099f4049b47d6f630f8",
+          "baseline": "92d359799777878789b0d58913d52d2d4c224dc9d5585c6e6e87c0b859b3b0d1",
+          "candidate": "10927441fa7b8847ce9b4546e34235500c4301f9868c91efc7027f39090a70e8"
+        },
+        "reference_log": {
+          "sha256": "b1622131f8a1c3ef1b61106a0ef4b888632965ee3c16b081bbde0b5fc803b14c",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 27.830840178905074,
+          "envelope_rmse": 0.47749460020942086,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 27.82844975525936,
+          "envelope_rmse": 0.4774935704258397,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch030",
+        "fold": "development",
+        "source_sha256": "9e68d3b61124e5c7ccdff85902ac70f0a911b098bfa81df52d9caacda3f73c8b",
+        "wav_sha256": {
+          "reference": "4166f965554bae9341d60be5257ad8a536cd97f686150c43c7d56d8a75aec237",
+          "baseline": "214d0aa05d2348233898dab50de93d6ce473097bfa31385ce7b8d67477e586f3",
+          "candidate": "4213cc2ab18e8cb8411f93b6fe213757224c733321472fa13243037899c01a2d"
+        },
+        "reference_log": {
+          "sha256": "9ab044f2b20389071531386eb85c359c7f6e4273c7ccb23cede93473e1a5fc8e",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 4.666008246845641,
+          "envelope_rmse": 0.1284687073650926,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 4.651900381558638,
+          "envelope_rmse": 0.1284674078784081,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch045",
+        "fold": "development",
+        "source_sha256": "50e30fc2824d5b7ff3365d58f34a8b7f7fb09142eac7edd81169c4507e97cc16",
+        "wav_sha256": {
+          "reference": "53b783564b893364c59e00ba5d87187abd4e65ee852e2bf26626c3f27156d48c",
+          "baseline": "9a2f0da56451f4933f0e0d4a359f245099937a11e8db70b3601dfc492042c070",
+          "candidate": "9a2f0da56451f4933f0e0d4a359f245099937a11e8db70b3601dfc492042c070"
+        },
+        "reference_log": {
+          "sha256": "55bdee1a0764610e3356294b1ea0eb2937f2c745e1881194febd8509eebf4792",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 21.015425197732938,
+          "envelope_rmse": 0.2358978362413837,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 21.015425197732938,
+          "envelope_rmse": 0.2358978362413837,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch046",
+        "fold": "development",
+        "source_sha256": "ce71b41c261d158cd88bc82a9bbc780b23eed8f630931a26adf1062b80486d34",
+        "wav_sha256": {
+          "reference": "f5aa48b736094a65c8f69ac7749b398e3fda3514e1181513d401927f40e919fc",
+          "baseline": "1d0f80a3d48d1d5fcc69177a48bfedc05878da3a65fc0d70808c2d7622e60284",
+          "candidate": "1d0f80a3d48d1d5fcc69177a48bfedc05878da3a65fc0d70808c2d7622e60284"
+        },
+        "reference_log": {
+          "sha256": "569be17f21842558e06cc250d25449afc19f04771e4ee3e81d89b703b9a5155a",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 38.93056603406476,
+          "envelope_rmse": 0.08996124754858653,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 38.93056603406476,
+          "envelope_rmse": 0.08996124754858653,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch049",
+        "fold": "holdout",
+        "source_sha256": "5ee8707327e66651ebe32b4e1d34c89026b9e3a22cf6448825b7e0208cfd2bf2",
+        "wav_sha256": {
+          "reference": "5d94dc76d769cd94d80b901d8fc4d7d078c083d6e8f707c0286cb5c93472a4dc",
+          "baseline": "5e21526912e4c09082b84f6655846e39a2767f4240b4e858ef7a8011b0cef83b",
+          "candidate": "5e21526912e4c09082b84f6655846e39a2767f4240b4e858ef7a8011b0cef83b"
+        },
+        "reference_log": {
+          "sha256": "bbee392664819232a3ddee452791258b2d61e6e3c6a6a24d03aef34f263bd35a",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 20.552347844212704,
+          "envelope_rmse": 0.027023763565151647,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 20.552347844212704,
+          "envelope_rmse": 0.027023763565151647,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch079",
+        "fold": "holdout",
+        "source_sha256": "e9a19652edabc381663919ff1a977c1204f60a461479c656f4e83c32b9e7ea59",
+        "wav_sha256": {
+          "reference": "ae43f04eee99235df81b8fd41b14c675d263fe89d72fd73ffcc67bf72c208bcf",
+          "baseline": "40a1b63d3f8df753e87ddfc9b38cd4828d02475c3ee15b9f76d7d79cb1b16cf2",
+          "candidate": "40a1b63d3f8df753e87ddfc9b38cd4828d02475c3ee15b9f76d7d79cb1b16cf2"
+        },
+        "reference_log": {
+          "sha256": "7272425fd31452c229e8dc84a3acd3f5e0526c1c0a2882d00cbe86770599263f",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 168.79273427616883,
+          "envelope_rmse": 0.02394407617335421,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 168.79273427616883,
+          "envelope_rmse": 0.02394407617335421,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch095",
+        "fold": "development",
+        "source_sha256": "d65e8d256e3bf2cdf114900d223e2adfdbe074c088714739f7f216c68eb8c607",
+        "wav_sha256": {
+          "reference": "861db26106646a389d57c08dcecfe692230e2a298741c4e24a3bd13cab1c1e0a",
+          "baseline": "669d6adcfc3dcaf94bd36602df98935f917f5461b0a9ff64a2ed95979ac87df6",
+          "candidate": "60f256ff9c0b6fedc54d04be38cc4273ea9ac33d85bcb70db6e52aae13932c45"
+        },
+        "reference_log": {
+          "sha256": "8b1c661c60f3e375b249baaa5956e2720d8fec2d491a77b99443daab163ad46a",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 11.675416323061185,
+          "envelope_rmse": 0.032479083352864764,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 10.632240927582517,
+          "envelope_rmse": 0.032488176553413746,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank01-patch104",
+        "fold": "holdout",
+        "source_sha256": "a33524f2f250857693afd1c602faff276b8e41e30ce358dce23727728b67def7",
+        "wav_sha256": {
+          "reference": "fd74dded62aa3b2d687b5afd7722d2704bef66b03b7e554c7acab713d374bd35",
+          "baseline": "d3268694c2dae2289fbadbd5d5c862c67c51347b1948f93e6c5d55c81d61e56a",
+          "candidate": "d3268694c2dae2289fbadbd5d5c862c67c51347b1948f93e6c5d55c81d61e56a"
+        },
+        "reference_log": {
+          "sha256": "98d9eae30ed63f1605a81281d2d6ccbc97de1c6e084e32cd1bf566ee032e4600",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 14.828440799452338,
+          "envelope_rmse": 0.020106836610993602,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 14.828440799452338,
+          "envelope_rmse": 0.020106836610993602,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch005",
+        "fold": "development",
+        "source_sha256": "ba369402a39b0cddccea208fd5e4685bb1981161a4484e500c695f15c132efc0",
+        "wav_sha256": {
+          "reference": "b846b8c489473d5ad1ca1e4dc9df68c84cc54c3b758882610b1c8f089cab2f4a",
+          "baseline": "bb58157f5c0a1899bb989cb15e6715efa5ccb1e41c83746796c97ddf4063a3f7",
+          "candidate": "9cdf46a9c9c988626e52140a4bdcc6ad990a9d1811498eac1bff00ffbd59f18d"
+        },
+        "reference_log": {
+          "sha256": "47d9e465f5ef16ee7fd782ae23058f3d85182fbc147fabf2933aa635625cc987",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 7.091809063987249,
+          "envelope_rmse": 0.10438906761494088,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 6.797037277227914,
+          "envelope_rmse": 0.10450645479416874,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch020",
+        "fold": "development",
+        "source_sha256": "7a3e96c36aadf39432d40662921104edebe43ba259be3ad8c804c88b68c30c74",
+        "wav_sha256": {
+          "reference": "0890a4ed6a650642cec0092f12dcc0b1b91814522ec80bdaaa7a8f32eed382fa",
+          "baseline": "1074c55a2175d5739d3462e5ecc98e04fbc5f40bb650a05932e92cace5723065",
+          "candidate": "3992c47bc98bbc0264380e17c0bf6a919d062c95e3efb10e350a6773e6b80021"
+        },
+        "reference_log": {
+          "sha256": "2539b2d21b5ca9b88a3273b888287930a075d956d3a530cecea40ca410f62845",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 13.322178451244909,
+          "envelope_rmse": 0.04129380258518588,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 13.088314871862949,
+          "envelope_rmse": 0.04129270456198337,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch032",
+        "fold": "development",
+        "source_sha256": "01a60d125c492217c16935595671d54b85d4322a7503b0c4ecea3848b6098477",
+        "wav_sha256": {
+          "reference": "984df0c244db721d43f0ab3d4a0d3427c727f642ced4a9c5b5bef2102be3ee09",
+          "baseline": "2e1054a7b25b6a119997fab0cc46e11bcd985a19511e0b975f24eb1a7e95d4d0",
+          "candidate": "2e1054a7b25b6a119997fab0cc46e11bcd985a19511e0b975f24eb1a7e95d4d0"
+        },
+        "reference_log": {
+          "sha256": "85c892a8cb16e524d13f8426ca8569f10a04bd55372343f3eb6e923f03b026b0",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 11.679369889163922,
+          "envelope_rmse": 0.02097243313637552,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 11.679369889163922,
+          "envelope_rmse": 0.02097243313637552,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch047",
+        "fold": "development",
+        "source_sha256": "fa9f6fbfaa0187fa6db0f07529d0f166adaaa6aec59f36db28d2c06060fb1981",
+        "wav_sha256": {
+          "reference": "66b5b758816f4d936a37d47888b3fa10780d8ea3e90defe9f96ea8629040523c",
+          "baseline": "ce9dd2ee359c1e4901a39c6ee51256895dd4332dfe7235e47eacad598fdf4c17",
+          "candidate": "cc3c4f513d327dca950ff913419b553be15d196482b92911dcbb19d04fd6511d"
+        },
+        "reference_log": {
+          "sha256": "2a89b5f09a8756cb36ff7f2d0ba0434ed6efd0696307acf1bd08b307a02aeddb",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 9.809822303799,
+          "envelope_rmse": 0.1146043322728075,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 9.758230999619242,
+          "envelope_rmse": 0.1144958906012908,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch058",
+        "fold": "development",
+        "source_sha256": "824ec4b623a440c6f91ebdce85bc06562689e42cd08529c1e1991b94c1fa786a",
+        "wav_sha256": {
+          "reference": "7c8b38d803f7f7effe0daed7ccba13e3c8eba6d484d0020057022b94e9d4dbf7",
+          "baseline": "21daf6908e0ab12e60a3f2f3a8f160a0edc30c36ee6bf0c194c148d21c2c7c55",
+          "candidate": "5cb062b8a975aace53c025725bd0ec2bb68513e1a1f770ce3116bc1fd7450081"
+        },
+        "reference_log": {
+          "sha256": "612ed02894c1adb07c18e365830eb6f315643c77922ef931c5312029b58c8274",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 14.375196439366645,
+          "envelope_rmse": 0.10192230170347169,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 14.097875400551159,
+          "envelope_rmse": 0.10190824084604175,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch065",
+        "fold": "development",
+        "source_sha256": "406b63bdb5b879b7afc6cb9f13225db38c7a87931866415e8c00ab5a983c42e1",
+        "wav_sha256": {
+          "reference": "7e491625cf806be5031f892c2e80c5f6b9fc36067bbfc3bf521dd4f27f4113f2",
+          "baseline": "7369afb003ba2747b686c7938eaa19e1d38fee222b083aad82171c216e0a19a9",
+          "candidate": "1f5a52f05cea7e8a418b0bca8b72d03d94a37fa5c8219e3d9884646e28251c35"
+        },
+        "reference_log": {
+          "sha256": "730424da217bda59b37b0729505212604cd57b227ceb18aa5f56c596662613d4",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 15.411109922489462,
+          "envelope_rmse": 0.061028392383186865,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 15.218930482354258,
+          "envelope_rmse": 0.06104963170866992,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch069",
+        "fold": "holdout",
+        "source_sha256": "f3aea42eecff788225217e0e64130915b19b8ca2cb4d75e051ca1d364eb5e83d",
+        "wav_sha256": {
+          "reference": "81227a4bf43a3fcbd20e23c6d523ee7119ad26165f9b5d77b217c5b3ef70cb6b",
+          "baseline": "3a48bf75fab9dfe1848227bc99d789d8d6a7fa24935a10a38c98e49c9a65670a",
+          "candidate": "2a104b0943192c64c91c0535438eff0a74cd8903442d0a3727cce4790e96d08b"
+        },
+        "reference_log": {
+          "sha256": "42ebab9c370db9c96862919450446c70913d3ff305e897c3a716f5adb7298d63",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 25.195703029780702,
+          "envelope_rmse": 0.049162196799609564,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 25.173762345438856,
+          "envelope_rmse": 0.049164373962830785,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch095",
+        "fold": "development",
+        "source_sha256": "7e213f5490ed6e92c4d84b42d274dac5088b93f085b253b67b16bd5fd2ba928c",
+        "wav_sha256": {
+          "reference": "ad0c69ab691354abb0883d8f38565bf5340eebc4ce8c6c70aa5325041147b25d",
+          "baseline": "e358779dc5fa4b872259379b4f114d26720d0adaefae09179c436f2b8bfc4c32",
+          "candidate": "e358779dc5fa4b872259379b4f114d26720d0adaefae09179c436f2b8bfc4c32"
+        },
+        "reference_log": {
+          "sha256": "df8abb17313354ea804ebc82199b9a852c73ae8dc36d9134102a0fb30e98f71a",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 40.19796885532903,
+          "envelope_rmse": 0.08523422444776829,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 40.19796885532903,
+          "envelope_rmse": 0.08523422444776829,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch098",
+        "fold": "development",
+        "source_sha256": "c39ef22d6ed873d8d64dfbc3ff5037d1a5cc109c232aec74a3514aaaf350ac7a",
+        "wav_sha256": {
+          "reference": "b4aed083e350e7a898f84cfca6128782a05ee16022ce92cf1bb287c217bc8589",
+          "baseline": "28cdf9ccaaa6420eb85e69290684ee400c7cfee3cf7f1139023c5700a61e5504",
+          "candidate": "7d9f4a961a100c5720a7e9140344e380df8158f48413283d37941b5ecde2de4d"
+        },
+        "reference_log": {
+          "sha256": "00c26a2d27f8fbe6a832cf0f5ad92f1b5eee07db66a326d366cb91f7b4c7119c",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 37.702561969749,
+          "envelope_rmse": 0.053089719420019284,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 37.47919644127653,
+          "envelope_rmse": 0.05308972361749396,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch099",
+        "fold": "holdout",
+        "source_sha256": "eda3debdd3b0f17ce742f98931473db8aa993b106f28d9467b0b6809c8515837",
+        "wav_sha256": {
+          "reference": "f4d7c9c629a91557462e9e6a27a06e41ce9c4ef13c96b0329062416cd0851165",
+          "baseline": "d1121a6287642f907f0fc52678b152f7792f50b4671f263ccd3b0deb0de355e7",
+          "candidate": "bf3260b78362702f2c98b8240223a33db723b7fbd0287245516b97e9c796eccb"
+        },
+        "reference_log": {
+          "sha256": "088cb235c1d4de1e056ab522aef8bc27593475cd306551d8f6f22c9c3777236c",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 26.057175760195115,
+          "envelope_rmse": 0.020586786660359485,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 26.46448010322404,
+          "envelope_rmse": 0.020587008149189647,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch101",
+        "fold": "development",
+        "source_sha256": "c25e6522c4ca70a3a95e90d5e5f7433de703bf26324638911add281e68231eac",
+        "wav_sha256": {
+          "reference": "1770cc16c313b2a753f9f341ccbf253ed6fc4402702d1396f9a072a8d96f3e0c",
+          "baseline": "b52a0f9dff613caedb1a9a090ebea5f0ac6acdf4f1e06b011f2aa4807e64c421",
+          "candidate": "b52a0f9dff613caedb1a9a090ebea5f0ac6acdf4f1e06b011f2aa4807e64c421"
+        },
+        "reference_log": {
+          "sha256": "9cdf6ec5ae4f068ac9525be200ee5c77a3bdbe0dc083ebc3f2f3acda4714dd86",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 16.212622729692033,
+          "envelope_rmse": 0.07168524133422481,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 16.212622729692033,
+          "envelope_rmse": 0.07168524133422481,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch102",
+        "fold": "development",
+        "source_sha256": "2612399fdcb60a3fd6c4c7f63a806813c66324d0309690fbefa60d5f70941104",
+        "wav_sha256": {
+          "reference": "13fb9913a233d0589574c28cde0857b19e0d709e412f9e612a44e59f73367c1a",
+          "baseline": "fbebcf4e021bc28b3b4db9702d1c12bc64c887684c10e22c797d25cd530ea121",
+          "candidate": "cd86022b9b5a74b6837c02f9b26d8a8672f4cb6d55df7bf92bdcc5432fec8f79"
+        },
+        "reference_log": {
+          "sha256": "24d51d31099287147fd14051d8277bd03e30e7fc660d2317461d0b77f891b146",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 44.14433484532959,
+          "envelope_rmse": 0.28181102134794667,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 43.38522106031226,
+          "envelope_rmse": 0.2818106097302712,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch103",
+        "fold": "development",
+        "source_sha256": "182b07c72d4de933f6c44c3b694140131daf0999cc927246f09a005fed36521d",
+        "wav_sha256": {
+          "reference": "6c129bfd006ce15ba7fc24e97c3f9fa892704e70a4e6235724c1f487e1aba50b",
+          "baseline": "f0ddbaf8986b34e2c0ef0f8808e51b4d0667a425dfd03f022d6498ebc17370a7",
+          "candidate": "f0ddbaf8986b34e2c0ef0f8808e51b4d0667a425dfd03f022d6498ebc17370a7"
+        },
+        "reference_log": {
+          "sha256": "4dbfe694fa04e709472bb33e695ed4067a8ca10781274cdfb62a690b9faef7f5",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 40.762734482618065,
+          "envelope_rmse": 0.06368042364096986,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 40.762734482618065,
+          "envelope_rmse": 0.06368042364096986,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch107",
+        "fold": "development",
+        "source_sha256": "082df28a2ef0d4c865c2d952f6ec62bca52c21e3589589e16da3c9c4b83aa213",
+        "wav_sha256": {
+          "reference": "e5af086bff219368bf8a8e16b96a925c1bfb12bb590696673511657edf3852f2",
+          "baseline": "1e1dadd8ac1b6fc405a129e2c5a1d41baa66aac76498df4985da4c36dfdcd8e4",
+          "candidate": "1e1dadd8ac1b6fc405a129e2c5a1d41baa66aac76498df4985da4c36dfdcd8e4"
+        },
+        "reference_log": {
+          "sha256": "b6f0f0da0c7db675597d47876878d853f3ab08ef6b6749d9f02c407043c0c57b",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 32.65434316489168,
+          "envelope_rmse": 0.12264663754293761,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 32.65434316489168,
+          "envelope_rmse": 0.12264663754293761,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch108",
+        "fold": "development",
+        "source_sha256": "48c37fc22ebb9d3d2a3230e138fa6f456f1b874a2e4dd7139490c29a7a1b1b9c",
+        "wav_sha256": {
+          "reference": "d0b7ffc8077ee9700d4c1623f0f87eea74d2b548b39d38a89c5aeb15bbf41b21",
+          "baseline": "65e332a08b0a638c9ba80314528bd3dd3eb62180d0bf366329efaa9ffd26e03e",
+          "candidate": "7dde99624ebbae78d15ccfa6f6cca2aeeb8a9afd39a29648d9e66533fca4fdcc"
+        },
+        "reference_log": {
+          "sha256": "2f82f7f9487b381e6ec10f927354ac3f1c020be3c2560e0e142e48758850fdb4",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 28.631110276074892,
+          "envelope_rmse": 0.0737744605692883,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 28.549377833185016,
+          "envelope_rmse": 0.07377443185666711,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch111",
+        "fold": "development",
+        "source_sha256": "206194b3f41e1da3ff48354039e561cc27f322e99aa7137951ff71b77e50a724",
+        "wav_sha256": {
+          "reference": "ec5042a0f80fd68ba01168f595cc1dd120ebeed8f5e40c749ac95192b2db242e",
+          "baseline": "74741e5bd4e48cd60b75b5f31443252057107a1b05a937a8bfdf93b6943f8215",
+          "candidate": "be1bf19b2fce0351ad478501ef32f0eea25f645d2520d6dd9c47e402783bdd55"
+        },
+        "reference_log": {
+          "sha256": "4baf50492b279604ec060c2585e3f2b4da0138c00e3e687fa9f2d253a00f4f7a",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 16.40940071465835,
+          "envelope_rmse": 0.15148621438321686,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 15.78570927815913,
+          "envelope_rmse": 0.15149334906276568,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch113",
+        "fold": "development",
+        "source_sha256": "0323b11a85427d5886b60ad06e343da2b0d420b1b061ce7a676e7834201dcd08",
+        "wav_sha256": {
+          "reference": "47b5d0bea796e4a597eef8c2c7530390e5922b7b6104b9725a5abbc16c5f44d8",
+          "baseline": "d0972c9aa86372cbd092a9691b16a1c73b380f48e6048c687093f8b1eaf0bb53",
+          "candidate": "c9e8a84ea357e4608072643e2d5977819f7a3ef1ea811008ac73a2b26e32083f"
+        },
+        "reference_log": {
+          "sha256": "28015881cc8e2319ae323f721b4d0c7a1b37908aae0df5272512c386ed50f510",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 16.689046619510407,
+          "envelope_rmse": 0.014303863833186293,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 16.59115593855745,
+          "envelope_rmse": 0.014304646477052336,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch116",
+        "fold": "development",
+        "source_sha256": "facfca9d6146e881585cb93c4dc949ad40f4fb8ad0b2f66d8184ebe89a1daf40",
+        "wav_sha256": {
+          "reference": "958d6fd4c9ec767722925c90fa05c216981eeffa8d59d2e668a98fe1e490543a",
+          "baseline": "4c3dc6dde577406bec236aca03fe42a95ef9789daeeface91b87c618b8c8b03a",
+          "candidate": "4c3dc6dde577406bec236aca03fe42a95ef9789daeeface91b87c618b8c8b03a"
+        },
+        "reference_log": {
+          "sha256": "efdb5ee98c64d413ba9cf23e63f106964f22ce422f8f8bed235841785420fddc",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 40.45596144438632,
+          "envelope_rmse": 0.22543913408906072,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 40.45596144438632,
+          "envelope_rmse": 0.22543913408906072,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch118",
+        "fold": "development",
+        "source_sha256": "a98ccd2d172692e51d4d3077ad0305348fcbf01a1dd5dedc974be472528b1088",
+        "wav_sha256": {
+          "reference": "7626b1fd74cfad9999b6288fd0242c74c896d85105f31980bef379e2517cff7d",
+          "baseline": "9a90a3852f5fb82967c40ea1ea2d074c2b0c11abc500d3b6f53dbd9edeb49706",
+          "candidate": "2a590848017db82b893f83ff74bff5efab3bd0b73f346acb9a536ead6a0cf701"
+        },
+        "reference_log": {
+          "sha256": "b52e4e8f7038255de3e793c5a19c04771c169c340f8450c0d8ff8a71b9d45b9d",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 31.62047903837557,
+          "envelope_rmse": 0.22845035727539845,
+          "clipped_samples": 492
+        },
+        "candidate": {
+          "spectral_db": 31.355144184046804,
+          "envelope_rmse": 0.22845037951185862,
+          "clipped_samples": 492
+        }
+      },
+      {
+        "id": "bank02-patch119",
+        "fold": "holdout",
+        "source_sha256": "67f507800f93aab7764e4b177b940a2ce72ae026bcc256209987ba11aaa2145f",
+        "wav_sha256": {
+          "reference": "525dfd61952f5c21d199add1b0de1310f1b28ee55264b81b5a9a3671132487ba",
+          "baseline": "1213143dafa94e5b3dc4ea2c962ed26132d13c25f4bb3bc847f5bb0a12da6f62",
+          "candidate": "1213143dafa94e5b3dc4ea2c962ed26132d13c25f4bb3bc847f5bb0a12da6f62"
+        },
+        "reference_log": {
+          "sha256": "37d0933a2b2e87a2907d5730f40fa1f7f14973a6112041eac7fb03b52516beaa",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 29.144614167860713,
+          "envelope_rmse": 0.03128204959104298,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 29.144614167860713,
+          "envelope_rmse": 0.03128204959104298,
+          "clipped_samples": 0
+        }
+      },
+      {
+        "id": "bank02-patch123",
+        "fold": "development",
+        "source_sha256": "1b35b2fbc14efaaf940dae1d88c02f0aaf534eeddecbe4e8c9a1d66379b99fb1",
+        "wav_sha256": {
+          "reference": "cbb07648de8a96ec634152aa47a97a42e783e36d152b027c2aea08087c527e55",
+          "baseline": "aa684b945f121fb04d1356bd5bc12daac760f2ec87f12e4c246d6816e52fd1e4",
+          "candidate": "65293ed2d7ff015c3eee10fe00f39e6073a8ac6555c88a4d85e7f0e06812bdd4"
+        },
+        "reference_log": {
+          "sha256": "01d10cf942c94fddf87b7039676a5782be8288df54cf281e721e74aa703076fb",
+          "emulator_faults": 0
+        },
+        "baseline": {
+          "spectral_db": 39.76869812592837,
+          "envelope_rmse": 0.11508834047969528,
+          "clipped_samples": 0
+        },
+        "candidate": {
+          "spectral_db": 39.76563286698469,
+          "envelope_rmse": 0.11508835747570463,
+          "clipped_samples": 0
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "No aggregate EDM improvement established; targeted median worsens.",
+    "Only original unmodulated control coordinates are verified against clean JIT.",
+    "Existing native envelope/keytracking/linking units remain approximate.",
+    "MPC cutoff parameter maximum remains18000; no normalized host-state migration in this correction.",
+    "No CPU or MPC hardware parity claim."
+  ],
+  "checks": [
+    "full native engine/CLI suite",
+    "reference pipeline regressions",
+    "17 MPC skin tests",
+    "19 native MPC host checks",
+    "focused filter ASan/UBSan"
+  ]
+}

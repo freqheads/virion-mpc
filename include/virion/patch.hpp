@@ -124,6 +124,12 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
     fx.reverbMix = bounded(fx.reverbMix, 0.0, 1.0, 0.0);
     return fx;
 }
+// Recovered filters interpret this value as a reversible raw-control carrier.
+// Raw127 maps to20480 here; it is not a measured physical cutoff in Hz.
+inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned which) {
+    const bool recovered=patch.ti2ClassicFilters || analogFilterMode(which?patch.filter2Mode:patch.filter1Mode);
+    return recovered?std::max(20480.0,sampleRate*.45):sampleRate*.45;
+}
 inline Patch sanitized(Patch patch, double sampleRate) {
     for (auto& identity : patch.classicWaveIds) identity = std::min<std::uint8_t>(identity, 63);
     for (auto& shape : patch.classicShapes) shape = bounded(shape, 0, 1, 0);
@@ -162,8 +168,8 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     patch.unisonDetuneCents = bounded(patch.unisonDetuneCents, 0.0, 100.0, 12.0);
     patch.unisonStereoSpread = bounded(patch.unisonStereoSpread, 0.0, 1.0, 0.7);
     patch.unisonPhaseSpread = bounded(patch.unisonPhaseSpread, 0.0, 1.0, 0.75);
-    patch.cutoffHz = bounded(patch.cutoffHz, 20.0, sampleRate * 0.45, 1000.0);
-    patch.cutoff2Hz = bounded(patch.cutoff2Hz, 20.0, sampleRate * 0.45, 1200.0);
+    patch.cutoffHz = bounded(patch.cutoffHz, 20.0, filterCutoffMaximum(patch,sampleRate,0), 1000.0);
+    patch.cutoff2Hz = bounded(patch.cutoff2Hz, 20.0, filterCutoffMaximum(patch,sampleRate,1), 1200.0);
     patch.resonanceQ = bounded(patch.resonanceQ, 0.5, 10.0, 0.707);
     patch.resonance2Q = bounded(patch.resonance2Q, 0.5, 10.0, 0.707);
     patch.gain = bounded(patch.gain, 0.0, 1.0, 0.18);

@@ -12,6 +12,7 @@ import re
 import subprocess
 
 from compare import compare, read_wav
+from reference_diagnostics import check_recorded_reference_log
 from bank import decode_single
 from reference_diagnostics import check_recorded_reference_log
 

@@ -51,6 +51,24 @@ int main(){
  a.panic();a.prepare(44100);bool failed=false;try{a.prepare(96000);}catch(const std::invalid_argument&){failed=true;}
  check(failed&&a.sampleRate()==44100,"unsupported rate fails atomically");
  auto bad=tables;bad.frequency[0]=8388608;check(!a.setTI2FilterTables(bad),"API rejects invalid words");
+ // Original clean JIT controls: at44.1k raw126=>7883, raw127=>7935.
+ // Preserve the raw127 carrier before downward modulation, not just at lookup.
+ Patch endpoint;endpoint.ti2ClassicFilters=true;endpoint.cutoffHz=endpoint.cutoff2Hz=20480;
+ check(sanitized(endpoint,44100).cutoffHz==20480 && sanitized(endpoint,44100).cutoff2Hz==20480,"recovered cutoff endpoint survives sanitation");
+ auto generic=endpoint;generic.ti2ClassicFilters=false;
+ check(sanitized(generic,44100).cutoffHz==19845,"approximate filter retains its Nyquist guard");
+ Engine early(44100),late(44100);auto varying=tables;
+ for(unsigned i=0;i<varying.frequency.size();++i)varying.frequency[i]=int32_t(i*10000);
+ endpoint.filter2Mode=FilterMode::bypass;endpoint.oscillatorMix=0;endpoint.filterEnvelope={0,0,1,.1};endpoint.filter1EnvelopeOctaves=1;endpoint.filter1EnvelopePositive=false;
+ check(early.setTI2FilterTables(varying)&&early.setPatch(endpoint),"resource-first endpoint configures");
+ check(late.setPatch(endpoint)&&late.patch().cutoffHz==20480&&late.setTI2FilterTables(varying),"patch-first install preserves and refreshes recovered cutoff");
+ early.render(al.data(),ar.data(),al.size());late.render(bl.data(),br.data(),bl.size());
+ early.noteOn(69,100);late.noteOn(69,100);early.render(al.data(),ar.data(),al.size());late.render(bl.data(),br.data(),bl.size());
+ check(al==bl && ar==br,"endpoint and downward modulation do not depend on resource-install order");
+ Engine fallback(44100),legacy(44100);generic=endpoint;generic.ti2ClassicFilters=false;generic.cutoffHz=generic.cutoff2Hz=19845;
+ check(fallback.setPatch(endpoint)&&legacy.setPatch(generic),"missing resource keeps generic fallback");
+ fallback.noteOn(69,100);legacy.noteOn(69,100);fallback.render(al.data(),ar.data(),al.size());legacy.render(bl.data(),br.data(),bl.size());
+ check(al==bl && ar==br,"resource-free fallback retains legacy clamp before modulation");
  // Every analog tap is a distinct native response, not a lowpass alias.
  const auto analog=ti2::analogCoefficients(tables,6000,0,64);
  std::array<double,4> attack{};
