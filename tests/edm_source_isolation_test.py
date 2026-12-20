@@ -9,6 +9,19 @@ from bank import decode_single
 
 
 class EDMSourceIsolationTest(unittest.TestCase):
+    def test_frozen_native_profiles_preserve_legacy_and_require_keytracking(self):
+        from edm_source_probe import native_profile_arguments
+        legacy=['--ti2-classic-keyfollow','1']
+        self.assertEqual(native_profile_arguments({}),legacy)
+        selected=legacy+['--ti2-high-fine-pitch','1','--ti2-resident-wave','0']
+        self.assertEqual(native_profile_arguments({'native_profile':selected}),selected)
+        for invalid in ([],legacy[:-1],['--ti2-classic-keyfollow','0'],
+                        legacy+legacy,legacy+['--ti2-high-fine-pitch','2'],
+                        legacy+['--tempo','120'],legacy+['--ti2-resident-wave',True],
+                        legacy+['--ti2-resident-wave',1],{'bad':'1'}):
+            with self.subTest(invalid=invalid),self.assertRaises(ValueError):
+                native_profile_arguments({'native_profile':invalid})
+
     def template(self):
         raw = bytearray((i * 31) % 128 for i in range(512))
         raw[240:250] = b'EDM SOURCE'

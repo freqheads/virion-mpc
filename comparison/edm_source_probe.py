@@ -8,10 +8,26 @@ from reference_diagnostics import check_reference_log
 import edm_source_isolation as c
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def native_profile_arguments(freeze):
+    """Use declared TI2 instance profiles without changing archived defaults."""
+    arguments=freeze.get('native_profile',['--ti2-classic-keyfollow','1'])
+    allowed={'--ti2-classic-keyfollow','--ti2-high-fine-pitch','--ti2-resident-wave'}
+    if not isinstance(arguments,list) or not arguments or len(arguments)%2:
+        raise ValueError('Invalid frozen native source profile')
+    selected={}
+    for flag,value in zip(arguments[::2],arguments[1::2]):
+        if not isinstance(flag,str) or flag not in allowed or flag in selected or type(value) is not str or value not in ('0','1'):
+            raise ValueError('Invalid or duplicate frozen native source profile argument')
+        selected[flag]=value
+    if selected.get('--ti2-classic-keyfollow')!='1':
+        raise ValueError('EDM source comparisons require native keytracking enabled')
+    return list(arguments)
+
 def run(base,identity,source,out,note=69,edits=None):
     base=Path(base).resolve();out=Path(out).resolve();out.mkdir(parents=True,exist_ok=True);edits=edits or {}
     if not re.fullmatch(r'bank\d{2}-patch\d{3}',identity):raise ValueError('Invalid EDM identity')
     freeze=json.loads((base/'freeze.json').read_text());inventory=json.loads((base/'inventory.json').read_text())
+    native_profile=native_profile_arguments(freeze)
     row=next(p for p in inventory['sources'] if p['preset_id']==identity and p['source']==source)
     for name,key in [('reference','reference_sha256'),('native-baseline','native_sha256')]:
         if sha(base/name)!=freeze[key]:raise ValueError('Frozen binary changed')
@@ -32,12 +48,12 @@ def run(base,identity,source,out,note=69,edits=None):
         if sha(Path(item['path']))!=item['sha256']:raise ValueError('Frozen resource changed')
     native=out/'native.wav';cmd=[str(base/'native-baseline'),str(native),str(matched),str(native_events),str(c.RATE),str(c.FRAMES),str(c.BLOCK),*[resources[k]['path'] for k in ['arp','wavetable','classic']]]
     for key,flag in [('envelope','--ti2-envelopes'),('filter','--ti2-filters'),('ti2_waves','--ti2-waves'),('oscillator','--ti2-oscillators')]:cmd += [flag,resources[key]['path']]
-    cmd+=['--ti2-classic-keyfollow','1']
+    cmd+=native_profile
     with (out/'native.log').open('w') as stream:subprocess.run(cmd,stdout=stream,stderr=stream,timeout=180,check=True)
     rate,x=read_wav(target);other,y=read_wav(native)
     if rate!=other or rate!=c.RATE or x.shape!=y.shape or len(x)!=c.FRAMES:raise ValueError('Audio format differs')
     start,end=c.STEADY
-    report=dict(scope=c.SCOPE,id=identity,name=name,source=source,source_mode=actual[c.SOURCE[source-1]['type']],note=note,edits=edits,keytracking_enabled=True,native_command=cmd,reference_command=command,
+    report=dict(scope=c.SCOPE,id=identity,name=name,source=source,source_mode=actual[c.SOURCE[source-1]['type']],note=note,edits=edits,keytracking_enabled=True,native_profile=native_profile,native_command=cmd,reference_command=command,
         original_edm_sha256=row['original_editbuffer_sha256'],upgraded_edm_sha256=row['matched_sha256'],staged_sha256=sha(staged),matched_sha256=sha(matched),reference_events_sha256=sha(events),native_events_sha256=sha(native_events),reference_audio_sha256=sha(target),native_audio_sha256=sha(native),reference_log=diagnostics,
         verified_isolation_controls=111,verified_source_controls=len(c.controls(message,source,edits)),preserved_source_values={key:actual[int(key)] for key in row['selected_source_values'] if int(key) in c.controls(message,source,edits)},full_metrics=compare(x,y,rate),steady_metrics=compare(x[start:end],y[start:end],rate))
     (out/'result.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');return report
