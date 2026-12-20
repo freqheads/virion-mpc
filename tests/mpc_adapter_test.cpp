@@ -219,6 +219,16 @@ int main() {
     check(plugin->getInt(kRawFilterEnvParameters[0])==expectedAttack,"filter envelope time knob updates recovered raw attack control");
     plugin->set(kRawFilterEnvParameters[2],77);plugin->process(ctx);
     check(std::abs(plugin->get(kFilterEnvParameters[2])-77/1.27)<.01,"recovered filter sustain control updates the ordinary envelope editor");
+    plugin->set(kTI2AmplitudeIndex,1);plugin->process(ctx);
+    for(const bool filter:{false,true})for(size_t stage=0;stage<4;++stage) {
+        const int normal=filter?kFilterEnvParameters[stage]:kAmpParameters[stage];
+        const int raw=filter?kRawFilterEnvParameters[stage]:kRawAmpParameters[stage];
+        plugin->set(normal,stage==2?25.f:float(1091+91*stage));plugin->set(raw,100);plugin->process(ctx);
+        const double displayed=stage==2?100/1.27:std::exp2(1400./127)-1;
+        check(plugin->getInt(raw)==100 && std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR edits display the raw program already used by DSP");
+        plugin->process(ctx);
+        check(std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR reconciliation remains stable on the next callback");
+    }
     testCachedHostRefresh();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }
