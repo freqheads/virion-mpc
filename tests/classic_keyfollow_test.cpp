@@ -28,7 +28,7 @@ virion::ti2::OscillatorTables hyperTables(){
     return t;
 }
 struct OriginalResources { virion::ti2::OscillatorTables oscillators;virion::ti2::WaveLibrary waves; };
-Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resources=false,int profile=1,const OriginalResources* original=nullptr){
+Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resources=false,int profile=1,const OriginalResources* original=nullptr,int highFine=-1){
     virion::Engine e;
     if(profile>=0)check(e.setTI2ClassicKeyfollow(profile!=0),"explicit instance profile configures before notes");
     if(original){
@@ -39,6 +39,7 @@ Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resour
         table.samples={-4194304,0,4194304,0,-4194304,0};
         check(e.setTI2Waves(w)&&e.setTI2OscillatorTables(hyperTables()),"authored advanced resources bind");
     }
+    if(highFine>=0)check(e.setTI2HighFinePitch(highFine!=0),"high-fine instance profile configures before notes");
     check(e.setPatch(p),"keyfollow patch accepted");e.prepare(48000);e.noteOn(int(note),100);
     Audio result{{std::vector<float>(32768),std::vector<float>(32768)}};
     allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
@@ -128,7 +129,34 @@ int main(int argc,char** argv){
                 check(render(p,84,256,false,1,original.get())!=render(p,84,256,false,0,original.get()),"native detune alone selects corrected generic fallthrough");
             }
         }
+        for(unsigned mode=1;mode<=3;++mode)for(unsigned fine:{0u,63u,99u,107u,127u}){
+            auto p=patch(1);p.oscillator2=mode==1?Waveform::saw:Waveform::wavetable;
+            p.ti2HyperSaw[1]=mode==1;p.ti2WavePhase=mode!=1;p.ti2WavePWM[1]=mode==3;
+            p.wavetableIds[1]=1;p.hyperDensity[1]=96;p.hyperSpread[1]=64;
+            p.ti2FineRaw=uint8_t(fine);p.detuneCents=100.0*fine/127.0;
+            const auto off=render(p,81,256,false,1,original.get(),0);
+            check(off==render(p,81,256,false,1,original.get()),"high-fine profile remains default off");
+            const auto on=render(p,81,256,false,1,original.get(),1);
+            check((fine>=99&&mode<=2)?on!=off:on==off,"only bounded high-fine modes change their source pitch");
+            check(on==render(p,81,37,false,1,original.get(),1),"high-fine profile ignores host callback partitions");
+            p.detuneCents-=.1;
+            check(render(p,81,256,false,1,original.get(),1)==render(p,81,256,false,1,original.get(),0),"extra native detune rejects high-fine adaptation");
+            p=patch(0);p.oscillator1=Waveform::wavetable;p.ti2WavePhase=true;p.wavetableIds[0]=1;
+            p.ti2FineRaw=uint8_t(fine);p.detuneCents=100.0*fine/127.0;
+            check(render(p,81,256,false,1,original.get(),1)==render(p,81,256,false,1,original.get(),0),"source1 stays unchanged by high-fine profile");
+        }
+        auto lifecycle=std::make_unique<Engine>();
+        { auto stale=patch(1);stale.ti2HyperSaw[1]=true;stale.oscillator2=Waveform::sine;
+          stale.ti2FineRaw=127;stale.detuneCents=100;
+          check(render(stale,81,256,false,1,original.get(),1)==render(stale,81,256,false,1,original.get(),0),"stale HyperSaw metadata does not adapt a classic oscillator"); }
+        check(lifecycle->setTI2Waves(original->waves)&&lifecycle->setTI2OscillatorTables(original->oscillators),"high-fine lifecycle resources bind");
+        check(!lifecycle->setTI2HighFinePitch(true),"high-fine enable requires keyfollow profile");
+        check(lifecycle->setTI2ClassicKeyfollow(true)&&lifecycle->setTI2HighFinePitch(true),"high-fine enable accepts ready context");
+        check(lifecycle->setPatch(patch(0)),"high-fine lifecycle patch binds");lifecycle->noteOn(81,100);
+        check(lifecycle->setTI2HighFinePitch(true)&&!lifecycle->setTI2HighFinePitch(false),"active high-fine setting is idempotent but cannot change");
+        lifecycle->panic();check(lifecycle->setTI2HighFinePitch(false),"high-fine disables after panic");
     }
+    { Engine missing;check(!missing.setTI2HighFinePitch(true),"high-fine profile rejects missing original resources"); }
     auto active=std::make_unique<Engine>();check(active->setPatch(patch(0)),"active profile fixture binds");active->prepare(48000);active->noteOn(69,100);
     check(!active->setTI2ClassicKeyfollow(true),"profile cannot change during active voices");active->panic();
     check(active->setTI2ClassicKeyfollow(true),"profile can change after panic");

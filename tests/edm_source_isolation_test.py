@@ -47,7 +47,7 @@ class EDMSourceIsolationTest(unittest.TestCase):
             for key, value in source.prior.isolation.OVERRIDES.items():
                 self.assertEqual(actual[key], value)
             for key, value in {40:127, 42:0, 48:0, 51:0, 282:0,
-                               59:0, 61:127, 63:0}.items():
+                               59:0, 61:127, 63:0, 504:0, 505:0, 506:0, 507:0}.items():
                 self.assertEqual(actual[key], value)
             # A blank/native edit buffer cannot stand in for original readback.
             raw = bytearray(actual)
@@ -55,6 +55,19 @@ class EDMSourceIsolationTest(unittest.TestCase):
             corrupted = source.prior.isolation.encode(raw, template)
             with self.assertRaises(ValueError):
                 source.validate(corrupted, template, slot)
+
+    def test_every_declared_processor_or_source_readback_mutation_is_rejected(self):
+        template = self.template()
+        for slot in (1, 2):
+            actual = source.validate(source.stage(template, slot), template, slot)
+            required = set(source.prior.isolation.OVERRIDES) | set(source.controls(template, slot))
+            for key in required:
+                with self.subTest(slot=slot, control=key):
+                    raw = bytearray(actual)
+                    raw[key] = (raw[key] + 1) % 128
+                    corrupted = source.prior.isolation.encode(raw, template)
+                    with self.assertRaises(ValueError):
+                        source.validate(corrupted, template, slot)
 
     def test_only_declared_source_or_monitor_interventions(self):
         template = self.template()

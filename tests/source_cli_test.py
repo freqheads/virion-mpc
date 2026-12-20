@@ -24,8 +24,16 @@ class SourceCliTest(unittest.TestCase):
                     crossings=indices-samples[indices]/(samples[indices+1]-samples[indices]);hz=rate*(len(crossings)-1)/(crossings[-1]-crossings[0]);expected=261.6255653 if mode else 1046.5022612
                     self.assertLess(abs(1200*math.log2(hz/expected)),.05)
             self.assertEqual(outputs[None],outputs[0]);self.assertNotEqual(outputs[0],outputs[1])
+            explicit_off=base/'high-fine-off.wav'
+            subprocess.run([str(ROOT/'build/render-sequence'),str(explicit_off),str(source),str(events),'48000','40000','256','--ti2-high-fine-pitch','0'],capture_output=True,check=True)
+            self.assertEqual(explicit_off.read_bytes(),outputs[None])
+            missing=base/'high-fine-missing.wav'
+            rejected=subprocess.run([str(ROOT/'build/render-sequence'),str(missing),str(source),str(events),'48000','40000','256','--ti2-classic-keyfollow','1','--ti2-high-fine-pitch','1'],capture_output=True)
+            self.assertNotEqual(rejected.returncode,0);self.assertFalse(missing.exists())
             for invalid in ['-1','2','nan']:
                 output=base/'invalid.wav';result=subprocess.run([str(ROOT/'build/render-sequence'),str(output),str(source),str(events),'48000','40000','--ti2-classic-keyfollow',invalid],capture_output=True)
+                self.assertNotEqual(result.returncode,0);self.assertFalse(output.exists())
+                result=subprocess.run([str(ROOT/'build/render-sequence'),str(output),str(source),str(events),'48000','40000','--ti2-high-fine-pitch',invalid],capture_output=True)
                 self.assertNotEqual(result.returncode,0);self.assertFalse(output.exists())
 
 if __name__=='__main__':unittest.main()
