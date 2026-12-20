@@ -1,4 +1,5 @@
 #include "virion/engine.hpp"
+#include "allocation_probe.hpp"
 #include "virion/preset_io.hpp"
 #include <cstdlib>
 #include <iostream>
@@ -6,11 +7,6 @@
 #include <sstream>
 #include <vector>
 
-namespace { bool tracking=false;std::size_t allocations=0; }
-void* operator new(std::size_t size){if(tracking)++allocations;if(auto* result=std::malloc(size?size:1))return result;throw std::bad_alloc{};}
-void* operator new[](std::size_t size){return ::operator new(size);}
-void operator delete(void* value)noexcept{std::free(value);}void operator delete[](void* value)noexcept{std::free(value);}
-void operator delete(void* value,std::size_t)noexcept{std::free(value);}void operator delete[](void* value,std::size_t)noexcept{std::free(value);}
 namespace {
 void check(bool ok,const char* message){if(!ok){std::cerr<<message<<'\n';std::exit(1);}}
 void little(std::ostream& out,std::uint32_t value,unsigned bytes){for(unsigned i=0;i<bytes;++i)out.put(static_cast<char>((value>>(8*i))&255));}
@@ -40,9 +36,9 @@ int main(){
     virion::Engine engine;virion::Patch patch;patch.oscillator1=virion::Waveform::wavetable;patch.oscillatorMix=0;patch.wavetableIds[0]=99;
     check(!engine.setPatch(patch)&&engine.patch().oscillator1==virion::Waveform::saw,"Missing table never substitutes sine");
     check(engine.setWavetables(&library)&&engine.setPatch(patch),"Native engine binds table resources");engine.prepare(48000);
-    std::vector<float> left(8192),right(8192);allocations=0;tracking=true;
-    engine.noteOn(60,100);engine.render(left.data(),right.data(),left.size());engine.panic();tracking=false;
-    check(allocations==0,"Wavetable note/render/panic allocate no memory");
+    std::vector<float> left(8192),right(8192);allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+    engine.noteOn(60,100);engine.render(left.data(),right.data(),left.size());engine.panic();allocation_probe::trackAllocations=false;
+    check(allocation_probe::allocations==0,"Wavetable note/render/panic allocate no memory");
     double energy=0;for(auto value:left)energy+=value*value;check(energy>1,"Native wavetable is audible");
     std::ostringstream saved;check(virion::savePreset(saved,patch),"Wavetable preset persists");
     std::istringstream savedInput(saved.str());virion::Patch loaded;check(virion::loadPreset(savedInput,loaded)&&loaded.wavetableIds[0]==99&&loaded.oscillator1==virion::Waveform::wavetable,"Wavetable selection round trip");
