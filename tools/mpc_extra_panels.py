@@ -1,6 +1,8 @@
 """Native LFO/FX cards, one-page arp and modulation dropdown list widgets."""
 from PIL import Image,ImageDraw
 import mpc_skin_theme as theme
+import mpc_effects
+from itertools import product
 
 WHITE='#f4f3ef';MUTED='#aeb0b7';RED='#ed2443';PANEL='#212225';EDGE='#393b40'
 
@@ -118,38 +120,60 @@ def build(c):
             d.text((x+572,316),'1 SECOND',font=c.font(12),fill=MUTED,anchor='ra')
             c.rects.append(f'{x-4} 84 612 496')
         return True
-    if kind=='effectpanels':
-        groups=FX_STAGES[page['fx_stage']]
-        enable=byid['effects.expanded']
-        custom(enable,'Expanded FX',[c.label('caption','EXPANDED FX','0 0 148 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred'),ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),'24 16 100 48','Yes','Show','Always')],'906 4 148 64',ui.control_actions('knob overlay'))
-        add(enable,906,4,148,64,'fxenable')
-        q=1
-        for group,(title,keys) in enumerate(groups):
-            x=24+416*group
-            d.rounded_rectangle((x,88,x+400,584),radius=8,fill=PANEL,outline=EDGE)
-            d.text((x+12,102),title,font=c.font(15 if len(title)>20 else 22,True),fill=WHITE)
-            d.line((x+12,134,x+388,134),fill='#5b5d5f')
-            columns=3 if len(keys)>12 else 2
-            cell=384//columns
-            for i,key in enumerate(keys):
-                index=byid['effects.'+key];p=c.params[index];xx=x+8+(i%columns)*cell;yy=142+(i//columns)*73
-                caption=fx_caption(key)
-                kids=[c.label('name',caption,f'0 0 {cell} 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
-                choice=p['kind']=='choice' or p.get('menuChoices')
-                options=p.get('menuChoices',p.get('choices',[]))
-                size=min(16,max(10,int((cell-12)/max(1,max(map(len,options),default=1))/.6)))
-                if p['kind']=='bool':
-                    kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(cell-100)//2} 20 100 48','Yes','Show','Always'))
-                elif choice:
-                    d.rounded_rectangle((xx+3,yy+20,xx+cell-3,yy+68),radius=4,fill='#18191d',outline=EDGE)
-                    kids.append(c.label('value',None,f'4 20 {cell-8} 48',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'))
-                else:
-                    kids.extend([ui.entry('knob','Knob',ui.knob_filmstrip_data('knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',127),f'{(cell-48)//2} 13 48 48','No','Show','Always'),c.label('value',None,f'0 59 {cell} 14',12,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])])
-                actions=[ui.action('Mouse Down','Show Overlay','Data','menu overlay')] if choice else ui.control_actions('knob bipolar' if p['min']<0 else 'knob overlay')
-                custom(index,'Effect control',kids,f'{xx} {yy} {cell} 73',actions)
-                add(index,xx,yy,cell,73,'fxmini');c.slots[-1]['caption']=caption;c.slots[-1]['value_size']=size
-                if i<5 and q<=16:mapq(q,index);q+=1
-            c.rects.append(f'{x} 88 400 496')
+    if kind in ('effectpanels','effectbank'):
+        groups=FX_STAGES[page['fx_stage']] if kind=='effectpanels' else [('FILTER BANK',[])]
+        if kind=='effectpanels':
+            enable=byid['effects.expanded']
+            custom(enable,'Expanded FX',[c.label('caption','EXPANDED FX','0 0 148 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred'),ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),'24 16 100 48','Yes','Show','Always')],'906 4 148 64',ui.control_actions('knob overlay'))
+            add(enable,906,4,148,64,'fxenable');mapq(16,enable);c.rects.append('906 4 148 64')
+        serial=0;effect_definitions=set()
+        for group,(title,_) in enumerate(groups):
+            x=24+416*group;panel_width=400 if kind=='effectpanels' else 1232
+            d.rounded_rectangle((x,88,x+panel_width,584),radius=8,fill=PANEL,outline=EDGE)
+            selector,cases=mpc_effects.panel_cases(title)
+            if title=='DISTORTION & ANALOG COLORATION':
+                d.text((x+12,98),'DISTORTION &',font=c.font(12,True),fill=WHITE)
+                d.text((x+12,115),'ANALOG COLORATION',font=c.font(12,True),fill=WHITE)
+            else:d.text((x+12,104),title,font=c.font(19,True),fill=WHITE)
+            d.line((x+12,142,x+panel_width-12,142),fill='#5b5d5f')
+            if selector:
+                index=byid['effects.'+selector];xx=x+160;width=panel_width-172
+                d.rounded_rectangle((xx,94,xx+width,136),radius=5,fill='#18191d',outline=EDGE)
+                options=c.params[index].get('menuChoices',c.params[index].get('choices',[]))
+                size=min(17,max(12,int((width-30)/max(map(len,options))/.6)))
+                kids=[c.label('value',None,f'8 0 {width-34} 48',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'),c.label('arrow','v',f'{width-25} 0 20 48',16,'fff4f3ef')]
+                custom(index,'Effect type',kids,f'{xx} 91 {width} 48',[ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
+                add(index,xx,91,width,48,'fxheader');c.slots[-1]['value_size']=size;mapq(13+group,index);c.rects.append(f'{xx} 91 {width} 48')
+            else:d.text((x+panel_width-18,112),'3-BAND',font=c.font(16),fill=MUTED,anchor='rm')
+            columns=3 if title in ('CHORUS','FILTER BANK') else 2
+            cell=(panel_width-16)//columns
+            for state,items in cases.items():
+                for i,item in enumerate(items):
+                    for key in item if isinstance(item,tuple) else [item]:
+                        index=byid['effects.'+key];p=c.params[index];xx=x+8+(i%columns)*cell;yy=150+(i//columns)*72
+                        caption=fx_caption(key);options=p.get('menuChoices',p.get('choices',[]))
+                        size=min(16,max(10,int((cell-16)/max(1,max(map(len,options),default=1))/.6)))
+                        kids=[c.label('name',caption,f'0 0 {cell} 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
+                        choice=p['kind']=='choice' or p.get('menuChoices')
+                        if p['kind']=='bool':kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(cell-100)//2} 20 100 48','Yes','Show','Always'))
+                        elif choice:
+                            kids.extend([c.label('value',None,f'4 20 {cell-25} 48',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'),c.label('arrow','v',f'{cell-20} 20 16 48',12,'fff4f3ef')])
+                        else:kids.extend([ui.entry('knob','Knob',ui.knob_filmstrip_data('knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',127),f'{(cell-48)//2} 13 48 48','No','Show','Always'),c.label('value',None,f'0 58 {cell} 14',12,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])])
+                        conditions=([(selector,[state],len(cases))] if selector else [])+mpc_effects.field_gates(key)
+                        # Additional handles are ANDed by the native host. Expand
+                        # allowed alternatives into disjoint native controls.
+                        choices=[[(k,[v],count) for v in values] for k,values,count in conditions]
+                        for gates in product(*choices):
+                            actions=[ui.action('Mouse Down','Show Overlay','Data','menu overlay')] if choice else ui.control_actions('knob bipolar' if p['min']<0 else 'knob overlay')
+                            definition=f'EffectControl-{index}-{cell}'
+                            if definition not in effect_definitions:
+                                c.define(definition,kids,actions);effect_definitions.add(definition)
+                            c.children.append(ui.entry(f'Effect control {serial}',definition,ui.obj(('version',1),('handleName','Data')),f'{xx} {yy} {cell} 72','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')]))
+                            serial+=1
+                            for gate,values,count in gates:when(c.children[-1],f'IndexedEnabling/{values[0]}/{count}/Parameter {byid["effects."+gate]}',ui)
+                            add(index,xx,yy,cell,72,'fxmini');c.slots[-1].update(caption=caption,value_size=size,fx_conditions=list(gates))
+                        if not selector and i<3:
+                            mapq(1+i,index);c.rects.append(f'{xx} {yy} {cell} 72')
         return True
     if kind=='arpgrid':
         for n,index in enumerate(page['params'][:10]):
@@ -206,13 +230,18 @@ def render(c):
             for point in range(96):c.line_preview(im,'lfo-line.png',x+14+point*6,142,192,'lfo',channel,point)
     for slot in page['slots']:
         p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
-        if style=='fxenable':
+        if style=='fxheader':
+            d.text((x+(w-26)/2,y+24),c.value(p),font=c.font(slot['value_size']),fill=WHITE,anchor='mm')
+            d.text((x+w-15,y+24),'v',font=c.font(16),fill=WHITE,anchor='mm')
+        elif style=='fxenable':
             d.text((x+74,y+7),'EXPANDED FX',font=c.font(11),fill=MUTED,anchor='mm')
             paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+24,y+16)
         elif style=='fxmini':
+            if not mpc_effects.visible(slot,params,byid):continue
             d.text((x+w/2,y+7),slot['caption'],font=c.font(11),fill=MUTED,anchor='mm')
             if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+20)
-            elif p['kind']=='choice' or p.get('menuChoices'):d.text((x+w/2,y+44),c.value(p),font=c.font(slot['value_size']),fill=WHITE,anchor='mm')
+            elif p['kind']=='choice' or p.get('menuChoices'):
+                d.text((x+(w-20)/2,y+44),c.value(p),font=c.font(slot['value_size']),fill=WHITE,anchor='mm');d.text((x+w-12,y+44),'v',font=c.font(12),fill=WHITE,anchor='mm')
             else:
                 paste(im,'knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',x+(w-48)//2,y+13,c.norm(p))
                 d.text((x+w/2,y+66),c.value(p),font=c.font(12),fill=WHITE,anchor='mm')

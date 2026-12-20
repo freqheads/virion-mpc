@@ -74,7 +74,7 @@ class MpcSkinTests(unittest.TestCase):
             ids={self.params[s['index']]['id'] for s in page['slots']}
             self.assertEqual(ids,{'effects.expanded'}|{'effects.'+key for _,keys in groups for key in keys})
             self.assertEqual(sum(s['style']=='fxenable' for s in page['slots']),1)
-            self.assertEqual(len([s for s in page['slots'] if s['style']=='fxmini']),len(ids)-1)
+            self.assertEqual(len([s for s in page['slots'] if s['style']=='fxheader']),3 if page['fx_stage']==0 else 2)
         fx_ids={self.params[s['index']]['id'] for p in self.layout if p['section']=='FX' for s in p['slots']}
         self.assertEqual(fx_ids,{p['id'] for p in self.params if p['id'].startswith('effects.')})
         detail=next(p for p in self.layout if p['title']=='FX FILTER BANK')
@@ -82,6 +82,84 @@ class MpcSkinTests(unittest.TestCase):
         native=[t for t in self.tui['tabs'] if t['fnKeyIndex']==4]
         self.assertEqual([t['fnKeySubIndex'] for t in native],[0,1])
         self.assertTrue(any(n['componentData']['name']=='More settings' for n in native[1]['componentDefinition']['componentsData']))
+
+    def test_fx_type_headers_and_adaptive_native_visibility(self):
+        sys.path.insert(0,str(ROOT/'tools'))
+        from mpc_effects import visible
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        pages=[p for p in self.layout if p['section']=='FX']
+        headers={self.params[s['index']]['id']:s for p in pages for s in p['slots'] if s['style']=='fxheader'}
+        self.assertEqual(set(headers),{'effects.'+name for name in ['reverbType','delayType','chorusType','distortionType','atomizerMode','filterBankType']})
+        self.assertTrue(all(s['y']==91 and s['h']==48 for s in headers.values()))
+        def active(title,**settings):
+            params=[dict(p) for p in self.params]
+            for name,value in settings.items():params[byid['effects.'+name]]['default']=value
+            page=next(p for p in pages if p['title']==title)
+            slots=[s for s in page['slots'] if s['style']=='fxmini' and visible(s,params,byid)]
+            # Every visible control is unique and has its own touch rectangle.
+            ids=[self.params[s['index']]['id'].removeprefix('effects.') for s in slots]
+            self.assertEqual(len(ids),len(set(ids)))
+            for i,a in enumerate(slots):
+                for b in slots[i+1:]:
+                    self.assertFalse(a['x']<b['x']+b['w'] and b['x']<a['x']+a['w'] and a['y']<b['y']+b['h'] and b['y']<a['y']+a['h'])
+            return set(ids)
+        for kind in range(4):
+            for sync in (0,1):
+                ids=active('STEP 1 / 2',delayType=kind,delaySync=sync,chorusType=4,reverbMode=2,reverbSync=sync)
+                self.assertEqual('tapeLeftClock' in ids,kind==1)
+                self.assertEqual('tapeRightClock' in ids,kind==1)
+                self.assertEqual('tapeRatio' in ids,kind>=2)
+                self.assertEqual('delayMode' in ids,kind==0)
+                self.assertEqual('delaySeconds' in ids,kind!=1 and sync==0)
+                self.assertEqual('delayBeats' in ids,kind!=1 and sync==1)
+                self.assertEqual('reverbPredelayMs' in ids,sync==0)
+                self.assertEqual('reverbBeats' in ids,sync==1)
+        for kind in range(7):
+            ids=active('STEP 1 / 2',chorusType=kind)
+            self.assertEqual('chorusRateHz' in ids,kind!=0)
+            self.assertEqual('chorusBalance' in ids,kind==4)
+            self.assertEqual('chorusCrossoverHz' in ids,kind==4)
+        for mode in range(4):
+            ids=active('STEP 1 / 2',reverbMode=mode)
+            self.assertEqual('reverbMix' in ids,mode!=0)
+            self.assertEqual('reverbFeedback' in ids,mode>=2)
+        for kind in range(26):
+            ids=active('STEP 2 / 2',distortionType=kind,atomizerMode=0)
+            self.assertEqual('drive' in ids,kind!=0)
+            self.assertNotIn('atomizerMix',ids)
+        for kind in range(1,17):self.assertIn('atomizerMix',active('STEP 2 / 2',atomizerMode=kind))
+        for kind in range(12):
+            ids=active('FX FILTER BANK',filterBankType=kind)
+            self.assertEqual('frequencyShiftHz' in ids,kind==2)
+            self.assertEqual('vowelMorph' in ids,kind==3)
+            self.assertEqual('combNote' in ids,kind==4)
+            self.assertEqual('filterBankShapeL' in ids,5<=kind<=8)
+            self.assertEqual('filterBankSlope' in ids,kind>=9)
+        # Native visibility handles match the same predicates used in previews.
+        nodes=[]
+        def walk(v):
+            if isinstance(v,dict):
+                if v.get('componentData',{}).get('name','').startswith('Effect control '):nodes.append(v)
+                for child in v.values():walk(child)
+            elif isinstance(v,list):
+                for child in v:walk(child)
+        walk(self.tui)
+        from collections import Counter
+        effect_handles={f'Parameter {i}' for key,i in byid.items() if key.startswith('effects.')}
+        actual=Counter()
+        for node in nodes:
+            handle=node['handle remapping']['map'][0]['value']
+            handles=node['bounds'].get('additionalInvalidatingHandles',[])
+            predicates=tuple(sorted(h for h in handles if h.startswith('IndexedEnabling/') and '/'.join(h.split('/')[3:]) in effect_handles))
+            actual[handle,node['bounds']['bounds'],predicates]+=1
+        expected=Counter()
+        for page in pages:
+            for slot in page['slots']:
+                if slot['style']!='fxmini':continue
+                predicates=tuple(sorted(f'IndexedEnabling/{values[0]}/{count}/Parameter {byid["effects."+name]}' for name,values,count in slot.get('fx_conditions',[])))
+                bounds=' '.join(str(slot[k]) for k in ('x','y','w','h'))
+                expected[f'Parameter {slot["index"]}',bounds,predicates]+=1
+        self.assertEqual(actual,expected)
 
     def test_fx_selectors_cover_native_ranges_and_recovered_presets(self):
         sys.path.insert(0,str(ROOT/'tools'))
