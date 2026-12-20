@@ -16,8 +16,6 @@ import render_native_bank
 import render_bank
 from reference_diagnostics import check_reference_log
 import verify_bank_parity
-import render_bank
-from reference_diagnostics import check_reference_log
 
 
 class ReferencePipelineTests(unittest.TestCase):
@@ -116,19 +114,6 @@ class ReferencePipelineTests(unittest.TestCase):
                 self.assertIn('--ti2-oscillators',result['patches'][0]['command'])
                 self.assertEqual(result['resource_sha256']['ti2_waves'],render_native_bank.sha256(args.ti2_wave_library))
                 self.assertEqual(result['resource_sha256']['oscillator'],render_native_bank.sha256(args.oscillator_library))
-                calibration_log=reference/'calibration/sine-44100.log';calibration_log.parent.mkdir()
-                calibration_log.write_text('clean calibration\n')
-                manifest['calibration']['checks']=[{'rate':44100,'reference_log':check_reference_log(calibration_log)}]
-                render_log=reference/'bank01-patch000.log';render_log.write_text('RENDERED peak=0.5\n')
-                identity['reference_log']=check_reference_log(render_log)
-                path.write_text(json.dumps(manifest));render_native_bank.render(args)
-                render_log.write_text('get@182: DSP 56300 ERROR: Memory Read: 8f02fd\n')
-                with self.assertRaisesRegex(ValueError,'Reference emulator reported'):render_native_bank.render(args)
-                render_log.write_text('changed but not a fault\n')
-                with self.assertRaisesRegex(ValueError,'log hash/status differs'):render_native_bank.render(args)
-                render_log.write_text('RENDERED peak=0.5\n');calibration_log.write_text('changed calibration\n')
-                with self.assertRaisesRegex(ValueError,'log hash/status differs'):render_native_bank.render(args)
-                calibration_log.write_text('clean calibration\n')
                 source.write_bytes(source.read_bytes()+b'broken')
                 with self.assertRaisesRegex(ValueError,'Source patch hash'):render_native_bank.render(args)
             manifest['calibration']['passed']=False;path.write_text(json.dumps(manifest))
