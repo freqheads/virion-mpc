@@ -51,3 +51,13 @@ This fixes a proven static endpoint dependency. Intermediate serial crossfades,
 original state scheduling, gain staging and complete TI2 processing remain
 unfinished. The remaining two small spectral regressions reflect the full chain;
 no patch-specific coefficients or exceptions are introduced.
+
+## Live endpoint transition
+
+The internal output-tap selector uses the existing5ms smoothing behavior when
+the balance control enters or leaves zero. This prevents a held-note click
+without changing any saved parameter or its IDs. The live-transition regression
+fails on the initial endpoint correction and passes with smoothing; updating
+and rendering remain allocation-free, and ASan/UBSan pass. All256 static bank
+WAVs are byte-identical to the initial correction. Original transition timing
+is not claimed recovered.

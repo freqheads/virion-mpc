@@ -45,5 +45,16 @@
     "allocation_free": true,
     "native_log_sha256": "869182568a4be4ca3e0ac92dd50dc1b6db63d2031754f5c6a1f2cecde0db0e83",
     "sanitizer_log_sha256": "f92736810a91f8402f05f6f8a441d53e5a49bc97c553b3104b8338ce3e285e67"
+  },
+  "smoothing_followup": {
+    "new_parameter_fields": 0,
+    "old_transition_test": "FAIL as expected",
+    "smoothed_transition_test": "PASS",
+    "static_wavs_identical": 256,
+    "milliseconds": 5,
+    "original_transition_timing_verified": false,
+    "native_log_sha256": "d63948ffda1704428279f48add81c583a82f8f8e3c25adc7f19555a0f31158b1",
+    "sanitizer_log_sha256": "f92736810a91f8402f05f6f8a441d53e5a49bc97c553b3104b8338ce3e285e67",
+    "bank_report_sha256": "1279b64f2baae0dcddd752f64476c7e2bf9060032f28636e85f236fd1a6e13d0"
   }
 }
