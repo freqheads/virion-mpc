@@ -1,0 +1,891 @@
+{
+  "format": 1,
+  "status": "complete",
+  "scope": "serial local process-CPU measurements, setup/resource I/O/warmup excluded; default bank sound unequal; controlled source probes have remaining level/latency differences",
+  "native_sound_equivalent": false,
+  "matched_pcm_cpu_advantage_established": false,
+  "timing": "processCPU/audio duration, one-core percent, all process threads",
+  "trial_order": "five paired trials, alternating native/reference and reference/native order",
+  "benchmark_workers_in_parallel": false,
+  "quiet_window_confirmed": true,
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "architecture": "arm64",
+  "cpu": "Apple M2 Pro",
+  "rate": 48000,
+  "block": 256,
+  "sounding_warmup_seconds": 1,
+  "trial_seconds": 3,
+  "trial_pairs": 5,
+  "freeze_sha256": "2c49c9cbf00642627d20bc9fc469862aab5bf67fdaf143ba9645d0b719e67e0b",
+  "native_benchmark_sha256": "bfbc3f5dbb5c1b7caf026e13e1195ed924bc0b93ddfdbcd8e2868d08fd2cf17e",
+  "golden_reference_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+  "extended_reference_sha256": "0eba6217e0e5f46bf2aef1d4d1b5b3ae4c100a3ecb164d4a070f67552f799320",
+  "extended_reference_build": {
+    "source_sha256": "5a8cda51350e2b188431526ca01db883911623fe2374956e85fb38e98ea05d31",
+    "binary_sha256": "0eba6217e0e5f46bf2aef1d4d1b5b3ae4c100a3ecb164d4a070f67552f799320",
+    "linked_libraries_sha256": {
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/virus/libvirusLib.a": "afe0cddf05fa81af6fa9fab35556a17a4652ece6f62755ced7209f72a4a644b6",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/synth/libsynthLib.a": "9ebd7bc646669eec7f71f952b04950e5c7b57f7f0a35449d5cc64ef3dab92aa1",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/resample/libresample.a": "30b5c5df81692a89df3367893008e95ce9b0ed4f9dc5cb21370d0e68127e5d62",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/base/libbaseLib.a": "b1de740652fd70d1a052fc32eaf386d6a3de493211612f42fc4ec1a575a37349",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/dsp/dsp56kEmu/libdsp56kEmu.a": "6703be56beff2039b096642a4f06a94cd77b493e155ebbdbe862cb78efed7efd",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/dsp/dsp56kBase/libdsp56kBase.a": "e98fbb5de1adba181305c4102b187e1349332d03350ddbb0f860639c820b98d3",
+      "/Users/cnolet/Documents/New project 2/virion-mpc/build/reference/dsp/asmjit/libasmjit.a": "40d50ea1c53da9a619d9f0d0dbfba06464350db67638ba4708831b9f1a931fe4"
+    },
+    "golden_reference_unchanged_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b"
+  },
+  "extended_reference_render_validation": [
+    {
+      "case": "shape64-pw32",
+      "byte_identical": true,
+      "golden_wav_sha256": "da2cb319b610584f2a09c32403832747d4f285203a4d613869f0ea6e786717ec",
+      "new_wav_sha256": "da2cb319b610584f2a09c32403832747d4f285203a4d613869f0ea6e786717ec",
+      "frames": 144000
+    },
+    {
+      "case": "phase127-wave63-pw127-note108",
+      "byte_identical": true,
+      "golden_wav_sha256": "18bcc192d892598c5cafbf4204af98c139007f676dac77f9c7a479f9b9304a5c",
+      "new_wav_sha256": "18bcc192d892598c5cafbf4204af98c139007f676dac77f9c7a479f9b9304a5c",
+      "frames": 144000
+    }
+  ],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "reference_calibration": {
+    "format": 1,
+    "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+    "probe_patch_sha256": "37a2311218e2f1a9ac648eb1caca37299a4b484458e0233730166d19acf6d6e4",
+    "checks": [
+      {
+        "rate": 44100,
+        "expected_hz": 440,
+        "measured_hz": 440.075043268984,
+        "error_cents": 0.2952417835885281,
+        "tolerance_cents": 1,
+        "passed": true
+      },
+      {
+        "rate": 48000,
+        "expected_hz": 440,
+        "measured_hz": 440.07407753188266,
+        "error_cents": 0.29144261612288896,
+        "tolerance_cents": 1,
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "limitations": [
+    "Same source presets and held notes, but default native sound is unequal.",
+    "Controlled audible diagnostics are restricted close matches with remaining~0.05dB level error, not PCM/hardware equivalence.",
+    "Direct Ostirus core is measured, not plugin GUI/host overhead or MPC hardware.",
+    "Average offline throughput does not establish peak callback latency or a formal statistical significance test."
+  ],
+  "workloads": [
+    {
+      "id": "bank01-patch072",
+      "voices_requested": 8,
+      "held_notes": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "velocity": 100,
+      "native_preset_sha256": "2be79ac4deeef9f57a24c1eec22e89bcd187ce55575b1be48163c9ffcd6d80a4",
+      "source_sysex_sha256": "2be79ac4deeef9f57a24c1eec22e89bcd187ce55575b1be48163c9ffcd6d80a4",
+      "restricted_near_match_probe": false,
+      "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+      "native": [
+        {
+          "wall_seconds": 0.320717,
+          "cpu_seconds": 0.320478,
+          "core_percent": 10.6826,
+          "realtime_load_percent": 10.6906,
+          "active_voices": 8,
+          "peak_final_block": 0.879534,
+          "checksum": -8.87984
+        },
+        {
+          "wall_seconds": 0.320503,
+          "cpu_seconds": 0.320376,
+          "core_percent": 10.6792,
+          "realtime_load_percent": 10.6834,
+          "active_voices": 8,
+          "peak_final_block": 0.879534,
+          "checksum": -8.87984
+        },
+        {
+          "wall_seconds": 0.321154,
+          "cpu_seconds": 0.321006,
+          "core_percent": 10.7002,
+          "realtime_load_percent": 10.7051,
+          "active_voices": 8,
+          "peak_final_block": 0.879534,
+          "checksum": -8.87984
+        },
+        {
+          "wall_seconds": 0.321428,
+          "cpu_seconds": 0.321259,
+          "core_percent": 10.7086,
+          "realtime_load_percent": 10.7143,
+          "active_voices": 8,
+          "peak_final_block": 0.879534,
+          "checksum": -8.87984
+        },
+        {
+          "wall_seconds": 0.321786,
+          "cpu_seconds": 0.321342,
+          "core_percent": 10.7114,
+          "realtime_load_percent": 10.7262,
+          "active_voices": 8,
+          "peak_final_block": 0.879534,
+          "checksum": -8.87984
+        }
+      ],
+      "reference": [
+        {
+          "cpu_seconds": 1.15438,
+          "wall_seconds": 0.700234,
+          "core_percent": 38.4795,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        },
+        {
+          "cpu_seconds": 1.158,
+          "wall_seconds": 0.703705,
+          "core_percent": 38.5998,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        },
+        {
+          "cpu_seconds": 1.15825,
+          "wall_seconds": 0.702403,
+          "core_percent": 38.6083,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        },
+        {
+          "cpu_seconds": 1.15681,
+          "wall_seconds": 0.706438,
+          "core_percent": 38.5604,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        },
+        {
+          "cpu_seconds": 1.14558,
+          "wall_seconds": 0.694694,
+          "core_percent": 38.1861,
+          "peak_final_block": 0.298309,
+          "checksum": 0.0347328
+        }
+      ],
+      "separate_audio_metrics": {
+        "original_frames": 288000,
+        "compared_frames": 288000,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -17.962776537158323,
+          "peak_dbfs": -7.296886892646766,
+          "dc_per_channel": [
+            -8.968171063396665e-05,
+            -8.968171063396665e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -8.80169196930835,
+          "peak_dbfs": -0.04255915459219813,
+          "dc_per_channel": [
+            -0.0050345689497060244,
+            -0.0050345689497060244
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -8.426683111466858,
+        "snr_db": -9.536093425691462,
+        "correlation": 0.044677609572448054,
+        "level_delta_db": 9.161084567849972,
+        "envelope_rmse": 0.24410706784382763,
+        "spectral_magnitude_rmse_db": 18.478997442266397,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "secondary_documented_latency_audio_metrics": null,
+      "native_median_core_percent": 10.7002,
+      "native_range_core_percent": [
+        10.6792,
+        10.7114
+      ],
+      "reference_median_core_percent": 38.5604,
+      "reference_range_core_percent": [
+        38.1861,
+        38.6083
+      ],
+      "native_cpu_reduction_percent": 72.25080652690326,
+      "all_native_trials_below_all_reference_trials": true
+    },
+    {
+      "id": "bank02-patch043",
+      "voices_requested": 8,
+      "held_notes": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "velocity": 100,
+      "native_preset_sha256": "fa56bdb5df705d2d236b9dc5438c65d18d91101d297fed3250012d356d6aa23e",
+      "source_sysex_sha256": "fa56bdb5df705d2d236b9dc5438c65d18d91101d297fed3250012d356d6aa23e",
+      "restricted_near_match_probe": false,
+      "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+      "native": [
+        {
+          "wall_seconds": 0.38666,
+          "cpu_seconds": 0.385746,
+          "core_percent": 12.8582,
+          "realtime_load_percent": 12.8887,
+          "active_voices": 8,
+          "peak_final_block": 0.211856,
+          "checksum": 2.96967
+        },
+        {
+          "wall_seconds": 0.386134,
+          "cpu_seconds": 0.384781,
+          "core_percent": 12.826,
+          "realtime_load_percent": 12.8711,
+          "active_voices": 8,
+          "peak_final_block": 0.211856,
+          "checksum": 2.96967
+        },
+        {
+          "wall_seconds": 0.385857,
+          "cpu_seconds": 0.385646,
+          "core_percent": 12.8549,
+          "realtime_load_percent": 12.8619,
+          "active_voices": 8,
+          "peak_final_block": 0.211856,
+          "checksum": 2.96967
+        },
+        {
+          "wall_seconds": 0.386115,
+          "cpu_seconds": 0.385557,
+          "core_percent": 12.8519,
+          "realtime_load_percent": 12.8705,
+          "active_voices": 8,
+          "peak_final_block": 0.211856,
+          "checksum": 2.96967
+        },
+        {
+          "wall_seconds": 0.385382,
+          "cpu_seconds": 0.385003,
+          "core_percent": 12.8334,
+          "realtime_load_percent": 12.8461,
+          "active_voices": 8,
+          "peak_final_block": 0.211856,
+          "checksum": 2.96967
+        }
+      ],
+      "reference": [
+        {
+          "cpu_seconds": 1.28518,
+          "wall_seconds": 0.82233,
+          "core_percent": 42.8394,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        },
+        {
+          "cpu_seconds": 1.26628,
+          "wall_seconds": 0.805853,
+          "core_percent": 42.2093,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        },
+        {
+          "cpu_seconds": 1.26618,
+          "wall_seconds": 0.806447,
+          "core_percent": 42.2059,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        },
+        {
+          "cpu_seconds": 1.26898,
+          "wall_seconds": 0.808437,
+          "core_percent": 42.2993,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        },
+        {
+          "cpu_seconds": 1.2676,
+          "wall_seconds": 0.807494,
+          "core_percent": 42.2534,
+          "peak_final_block": 0.843465,
+          "checksum": 3.40392
+        }
+      ],
+      "separate_audio_metrics": {
+        "original_frames": 288000,
+        "compared_frames": 288000,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -19.729211243386477,
+          "peak_dbfs": -5.427803408888284,
+          "dc_per_channel": [
+            1.0654103424814013e-05,
+            6.895640658007728e-06
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -34.13968822288209,
+          "peak_dbfs": -15.603103905701449,
+          "dc_per_channel": [
+            -9.925998747348786e-07,
+            -9.851815799872081e-07
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -19.502448736159536,
+        "snr_db": -0.22676250722694008,
+        "correlation": -0.045663081799079006,
+        "level_delta_db": -14.410476979495616,
+        "envelope_rmse": 0.08749998963669993,
+        "spectral_magnitude_rmse_db": 33.52831860669309,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "secondary_documented_latency_audio_metrics": null,
+      "native_median_core_percent": 12.8519,
+      "native_range_core_percent": [
+        12.826,
+        12.8582
+      ],
+      "reference_median_core_percent": 42.2534,
+      "reference_range_core_percent": [
+        42.2059,
+        42.8394
+      ],
+      "native_cpu_reduction_percent": 69.58374947341515,
+      "all_native_trials_below_all_reference_trials": true
+    },
+    {
+      "id": "bank01-patch010",
+      "voices_requested": 8,
+      "held_notes": [
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "velocity": 100,
+      "native_preset_sha256": "f116b5b0f7b59507775be9271405d288dc14996b8a62ddeccb1e52a967bebf38",
+      "source_sysex_sha256": "f116b5b0f7b59507775be9271405d288dc14996b8a62ddeccb1e52a967bebf38",
+      "restricted_near_match_probe": false,
+      "reference_binary_sha256": "d94c5bf11d8df44e873d26944b98f4e3c78bfe8783c257bcc228414113d17b9b",
+      "native": [
+        {
+          "wall_seconds": 0.194007,
+          "cpu_seconds": 0.193939,
+          "core_percent": 6.46463,
+          "realtime_load_percent": 6.46691,
+          "active_voices": 8,
+          "peak_final_block": 0.089097,
+          "checksum": -0.0260644
+        },
+        {
+          "wall_seconds": 0.194334,
+          "cpu_seconds": 0.194261,
+          "core_percent": 6.47537,
+          "realtime_load_percent": 6.47779,
+          "active_voices": 8,
+          "peak_final_block": 0.089097,
+          "checksum": -0.0260644
+        },
+        {
+          "wall_seconds": 0.195553,
+          "cpu_seconds": 0.195479,
+          "core_percent": 6.51597,
+          "realtime_load_percent": 6.51844,
+          "active_voices": 8,
+          "peak_final_block": 0.089097,
+          "checksum": -0.0260644
+        },
+        {
+          "wall_seconds": 0.194441,
+          "cpu_seconds": 0.194249,
+          "core_percent": 6.47497,
+          "realtime_load_percent": 6.48138,
+          "active_voices": 8,
+          "peak_final_block": 0.089097,
+          "checksum": -0.0260644
+        },
+        {
+          "wall_seconds": 0.195001,
+          "cpu_seconds": 0.194915,
+          "core_percent": 6.49717,
+          "realtime_load_percent": 6.50003,
+          "active_voices": 8,
+          "peak_final_block": 0.089097,
+          "checksum": -0.0260644
+        }
+      ],
+      "reference": [
+        {
+          "cpu_seconds": 1.1767,
+          "wall_seconds": 0.700157,
+          "core_percent": 39.2232,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        },
+        {
+          "cpu_seconds": 1.12357,
+          "wall_seconds": 0.669195,
+          "core_percent": 37.4524,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        },
+        {
+          "cpu_seconds": 1.12963,
+          "wall_seconds": 0.671822,
+          "core_percent": 37.6544,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        },
+        {
+          "cpu_seconds": 1.1271,
+          "wall_seconds": 0.67064,
+          "core_percent": 37.5701,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        },
+        {
+          "cpu_seconds": 1.19925,
+          "wall_seconds": 0.723607,
+          "core_percent": 39.9749,
+          "peak_final_block": 0.0984323,
+          "checksum": 9.08268
+        }
+      ],
+      "separate_audio_metrics": {
+        "original_frames": 288000,
+        "compared_frames": 288000,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -19.435709896893123,
+          "peak_dbfs": -5.998444953057175,
+          "dc_per_channel": [
+            -1.5549883246421813e-06,
+            -1.5737257070011562e-06
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -32.018484005472516,
+          "peak_dbfs": -11.728699103948584,
+          "dc_per_channel": [
+            9.01692443423801e-06,
+            9.01692443423801e-06
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -19.168088926569276,
+        "snr_db": -0.2676209703238472,
+        "correlation": -0.017854784968583403,
+        "level_delta_db": -12.582774108579393,
+        "envelope_rmse": 0.08928155204624173,
+        "spectral_magnitude_rmse_db": 38.44017141030072,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "secondary_documented_latency_audio_metrics": null,
+      "native_median_core_percent": 6.47537,
+      "native_range_core_percent": [
+        6.46463,
+        6.51597
+      ],
+      "reference_median_core_percent": 37.6544,
+      "reference_range_core_percent": [
+        37.4524,
+        39.9749
+      ],
+      "native_cpu_reduction_percent": 82.80315182289453,
+      "all_native_trials_below_all_reference_trials": true
+    },
+    {
+      "id": "shape64-pw32",
+      "voices_requested": 1,
+      "held_notes": [
+        69
+      ],
+      "velocity": 100,
+      "native_preset_sha256": "53c89e0d070652a103ff3d55930123b824dca3b1e20e52b0a84a396b2c6b4689",
+      "source_sysex_sha256": "5bf6b23f446bd02a0c8989a760ecc3b031498425d9eb782aa21e6e8042e48b1c",
+      "restricted_near_match_probe": true,
+      "reference_binary_sha256": "0eba6217e0e5f46bf2aef1d4d1b5b3ae4c100a3ecb164d4a070f67552f799320",
+      "native": [
+        {
+          "wall_seconds": 0.0768382,
+          "cpu_seconds": 0.074189,
+          "core_percent": 2.47297,
+          "realtime_load_percent": 2.56127,
+          "active_voices": 1,
+          "peak_final_block": 0.0765545,
+          "checksum": -0.168969
+        },
+        {
+          "wall_seconds": 0.0721814,
+          "cpu_seconds": 0.071935,
+          "core_percent": 2.39783,
+          "realtime_load_percent": 2.40605,
+          "active_voices": 1,
+          "peak_final_block": 0.0765545,
+          "checksum": -0.168969
+        },
+        {
+          "wall_seconds": 0.072725,
+          "cpu_seconds": 0.072525,
+          "core_percent": 2.4175,
+          "realtime_load_percent": 2.42417,
+          "active_voices": 1,
+          "peak_final_block": 0.0765545,
+          "checksum": -0.168969
+        },
+        {
+          "wall_seconds": 0.0712346,
+          "cpu_seconds": 0.071226,
+          "core_percent": 2.3742,
+          "realtime_load_percent": 2.37449,
+          "active_voices": 1,
+          "peak_final_block": 0.0765545,
+          "checksum": -0.168969
+        },
+        {
+          "wall_seconds": 0.0708552,
+          "cpu_seconds": 0.070849,
+          "core_percent": 2.36163,
+          "realtime_load_percent": 2.36184,
+          "active_voices": 1,
+          "peak_final_block": 0.0765545,
+          "checksum": -0.168969
+        }
+      ],
+      "reference": [
+        {
+          "cpu_seconds": 1.19961,
+          "wall_seconds": 0.744053,
+          "core_percent": 39.9869,
+          "peak_final_block": 0.0774753,
+          "checksum": -0.0897164
+        },
+        {
+          "cpu_seconds": 1.2111,
+          "wall_seconds": 0.749848,
+          "core_percent": 40.37,
+          "peak_final_block": 0.0774753,
+          "checksum": -0.0897164
+        },
+        {
+          "cpu_seconds": 1.20076,
+          "wall_seconds": 0.746121,
+          "core_percent": 40.0254,
+          "peak_final_block": 0.0774753,
+          "checksum": -0.0897164
+        },
+        {
+          "cpu_seconds": 1.19285,
+          "wall_seconds": 0.738973,
+          "core_percent": 39.7618,
+          "peak_final_block": 0.0774753,
+          "checksum": -0.0897164
+        },
+        {
+          "cpu_seconds": 1.19435,
+          "wall_seconds": 0.740864,
+          "core_percent": 39.8116,
+          "peak_final_block": 0.0774753,
+          "checksum": -0.0897164
+        }
+      ],
+      "separate_audio_metrics": {
+        "original_frames": 48000,
+        "compared_frames": 48000,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.431205627156324,
+          "peak_dbfs": -20.984324006036704,
+          "dc_per_channel": [
+            8.160899082819621e-06,
+            8.160899082819621e-06
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.481032223032447,
+          "peak_dbfs": -21.03445085969127,
+          "dc_per_channel": [
+            1.3291880488395692e-05,
+            1.3291880488395692e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -22.477953706603447,
+        "snr_db": -3.9532519205528773,
+        "correlation": -0.24962817312386446,
+        "level_delta_db": -0.04982659587612304,
+        "envelope_rmse": 0.0009069004426502501,
+        "spectral_magnitude_rmse_db": 0.28063058902524396,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "secondary_documented_latency_audio_metrics": {
+        "original_frames": 48000,
+        "compared_frames": 47745,
+        "candidate_offset_frames": -255,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.43226667085734,
+          "peak_dbfs": -20.984324006036704,
+          "dc_per_channel": [
+            3.339696746931636e-05,
+            3.339696746931636e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.48243790093066,
+          "peak_dbfs": -21.03445085969127,
+          "dc_per_channel": [
+            3.315326318352344e-05,
+            3.315326318352344e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -71.22446550546525,
+        "snr_db": 44.7921988346079,
+        "correlation": 0.9999999997469957,
+        "level_delta_db": -0.050171230073317474,
+        "envelope_rmse": 0.00027463154557490796,
+        "spectral_magnitude_rmse_db": 0.05019517353835819,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "native_median_core_percent": 2.39783,
+      "native_range_core_percent": [
+        2.36163,
+        2.47297
+      ],
+      "reference_median_core_percent": 39.9869,
+      "reference_range_core_percent": [
+        39.7618,
+        40.37
+      ],
+      "native_cpu_reduction_percent": 94.00346113352123,
+      "all_native_trials_below_all_reference_trials": true
+    },
+    {
+      "id": "shape127-pw64",
+      "voices_requested": 1,
+      "held_notes": [
+        69
+      ],
+      "velocity": 100,
+      "native_preset_sha256": "fde9af5be4109d7980c1e28a3e4e246d9550254450f954cc55b110563f43ba7c",
+      "source_sysex_sha256": "371fb80b8533310c8b3df49b162ff7231232c848dd89193132511d6ab9422e2c",
+      "restricted_near_match_probe": true,
+      "reference_binary_sha256": "0eba6217e0e5f46bf2aef1d4d1b5b3ae4c100a3ecb164d4a070f67552f799320",
+      "native": [
+        {
+          "wall_seconds": 0.0707272,
+          "cpu_seconds": 0.070712,
+          "core_percent": 2.35707,
+          "realtime_load_percent": 2.35757,
+          "active_voices": 1,
+          "peak_final_block": 0.0825168,
+          "checksum": -0.174004
+        },
+        {
+          "wall_seconds": 0.0714253,
+          "cpu_seconds": 0.071409,
+          "core_percent": 2.3803,
+          "realtime_load_percent": 2.38084,
+          "active_voices": 1,
+          "peak_final_block": 0.0825168,
+          "checksum": -0.174004
+        },
+        {
+          "wall_seconds": 0.07095,
+          "cpu_seconds": 0.070941,
+          "core_percent": 2.3647,
+          "realtime_load_percent": 2.365,
+          "active_voices": 1,
+          "peak_final_block": 0.0825168,
+          "checksum": -0.174004
+        },
+        {
+          "wall_seconds": 0.0712759,
+          "cpu_seconds": 0.071246,
+          "core_percent": 2.37487,
+          "realtime_load_percent": 2.37586,
+          "active_voices": 1,
+          "peak_final_block": 0.0825168,
+          "checksum": -0.174004
+        },
+        {
+          "wall_seconds": 0.071487,
+          "cpu_seconds": 0.07146,
+          "core_percent": 2.382,
+          "realtime_load_percent": 2.3829,
+          "active_voices": 1,
+          "peak_final_block": 0.0825168,
+          "checksum": -0.174004
+        }
+      ],
+      "reference": [
+        {
+          "cpu_seconds": 1.18916,
+          "wall_seconds": 0.735829,
+          "core_percent": 39.6387,
+          "peak_final_block": 0.0801735,
+          "checksum": 0.155181
+        },
+        {
+          "cpu_seconds": 1.18266,
+          "wall_seconds": 0.7327,
+          "core_percent": 39.4218,
+          "peak_final_block": 0.0801735,
+          "checksum": 0.155181
+        },
+        {
+          "cpu_seconds": 1.19903,
+          "wall_seconds": 0.739382,
+          "core_percent": 39.9675,
+          "peak_final_block": 0.0801735,
+          "checksum": 0.155181
+        },
+        {
+          "cpu_seconds": 1.19257,
+          "wall_seconds": 0.738499,
+          "core_percent": 39.7523,
+          "peak_final_block": 0.0801735,
+          "checksum": 0.155181
+        },
+        {
+          "cpu_seconds": 1.20108,
+          "wall_seconds": 0.747442,
+          "core_percent": 40.036,
+          "peak_final_block": 0.0801735,
+          "checksum": 0.155181
+        }
+      ],
+      "separate_audio_metrics": {
+        "original_frames": 48000,
+        "compared_frames": 48000,
+        "candidate_offset_frames": 0,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.610066145400296,
+          "peak_dbfs": -20.370276072749878,
+          "dc_per_channel": [
+            -3.0389825503031413e-06,
+            -3.0389825503031413e-06
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.662188816532705,
+          "peak_dbfs": -20.4205689513625,
+          "dc_per_channel": [
+            1.2839995324611664e-05,
+            1.2839995324611664e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -23.375212775413196,
+        "snr_db": -3.2348533699871025,
+        "correlation": -0.05938566927217484,
+        "level_delta_db": -0.05212267113240898,
+        "envelope_rmse": 0.0009763733145569128,
+        "spectral_magnitude_rmse_db": 0.2236190348849888,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "secondary_documented_latency_audio_metrics": {
+        "original_frames": 48000,
+        "compared_frames": 47745,
+        "candidate_offset_frames": -255,
+        "sample_rate": 48000,
+        "reference": {
+          "rms_dbfs": -26.613340834992265,
+          "peak_dbfs": -20.370276072749878,
+          "dc_per_channel": [
+            2.1114982551449268e-05,
+            2.1114982551449268e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "candidate": {
+          "rms_dbfs": -26.663514861262097,
+          "peak_dbfs": -20.4205689513625,
+          "dc_per_channel": [
+            2.09731897866867e-05,
+            2.09731897866867e-05
+          ],
+          "clipped_samples": 0,
+          "silent": false
+        },
+        "residual_rms_dbfs": -71.40503385312478,
+        "snr_db": 44.79169301813251,
+        "correlation": 0.999999999658088,
+        "level_delta_db": -0.050174026269832694,
+        "envelope_rmse": 0.0002689848365914302,
+        "spectral_magnitude_rmse_db": 0.05021249576082072,
+        "normalization": "none",
+        "status": "measurement_only_not_a_compatibility_verdict"
+      },
+      "native_median_core_percent": 2.37487,
+      "native_range_core_percent": [
+        2.35707,
+        2.382
+      ],
+      "reference_median_core_percent": 39.7523,
+      "reference_range_core_percent": [
+        39.4218,
+        40.036
+      ],
+      "native_cpu_reduction_percent": 94.02582995197763,
+      "all_native_trials_below_all_reference_trials": true
+    }
+  ],
+  "separate_audio_fixture_scope": "Separate bank/chord/release or controlled source fixtures; not an audio export of the timed CPU segment.",
+  "native_build": "Optimized C++17, -O2 -Wall -Wextra -Werror -pedantic, Apple libc++ SDK headers; no sanitizers in timed binaries."
+}

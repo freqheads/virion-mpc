@@ -1,8 +1,14 @@
 # Native TI2 oscillator counterfactual campaign
 
-Work in progress on `codex/ti2-native-oscillators`, based on `0249e1d`.
-The 100-agent campaign (experiments 201–300) is still running. This document
-records integration evidence; its completion does not imply sound equivalence.
+Completed on `codex/ti2-native-oscillators`, based on `0249e1d`.
+All 100 actual independent experiment agents (201–300) are terminal. Their
+identities and result hashes were verified; the retained agent states are
+completed. Workers ran in batches of two. Reused captures and root replays are
+not additional agents. See the [campaign record](ti2-native-oscillators-v9-campaign.md)
+and [machine-readable ledger](ti2-native-oscillators-v9-campaign.json).
+Complete EDM-bank, PCM and hardware equivalence remain unfinished.
+The tested native implementation is committed as `fbda3be`. The
+[numeric report](ti2-native-oscillators-v9.json) contains frozen hashes and results.
 
 The different approach in this campaign is to intervene on registers and persistent
 state at actual running DSP instructions, replay the original source block, and
@@ -101,8 +107,10 @@ callback partitions and zero render allocations.
 Native control tests pass address/undefined-behavior sanitizers. The many-engine
 resource test passes with a 64-MB stack under instrumentation; the default
 sanitizer stack overflows in the existing multi-instance harness. Normal optimized
-resource tests pass with the default stack. Final campaign report, full checks,
-frozen final audio and CPU measurements are pending.
+resource tests pass with the default stack. Full native and CLI checks, current-resource engine sanitizers, legacy-v7/v8
+compatibility checks, 27 frozen audible replays and 40 fresh compact-block
+sanitizer checks pass. The final default bank is byte-identical to the scoped
+baseline for all 256 presets. All 100 experiment results and the serial CPU comparison are complete.
 
 ## Reproducing optional resources
 
@@ -146,14 +154,14 @@ For fixed-phase, zero-detune, zero-FM controlled probes, native/reference level
 error becomes −0.05038 dB for N2/N3/N4, from −3.57220/−8.00918/−10.28805 dB.
 The original taper and absence of N division establish this response; no
 measured gain ratios are used in code. N1 is unchanged. N6 still has correlation
-about0.9086 and becomes +3.84382 dB too loud, so source scheduling must be resolved
+about 0.9086 and becomes +3.84382 dB too loud, so source scheduling must be resolved
 before generalizing this adapter.
 
 A full-bank experimental trial enables the adapter only for N2–N4. Compared with
 the scoped-pitch baseline, 64 presets improve, 11 regress and 181 are unchanged;
-median raw spectral RMSE falls from21.510536 to19.430487 dB and median envelope
-RMSE from0.06840939 to0.06780596. All181 disabled presets are byte-identical.
-Clipped presets increase from7 to10; the three new clips (bank01-patch099,
+median raw spectral RMSE falls from 21.510536 to 19.430487 dB and median envelope
+RMSE from 0.06840939 to 0.06780596. All 181 disabled presets are byte-identical.
+Clipped presets increase from 7 to 10; the three new clips (bank01-patch099,
 bank02-patch037, bank02-patch049) are unclipped in the reference. Consequently
 this remains opt-in, without changing automatic default preset playback.
 
@@ -161,10 +169,61 @@ The bank tool now accepts separately hashed experimental native preset overrides
 It retains original source/reference integrity checks and explicitly preserves
 source host tempo (`63+raw144`) using `render-sequence --tempo`. This matters:
 `.virion` presets do not implicitly restore host tempo. A preserved earlier
-trial omitted that override, changing33 disabled presets through clocked LFOs
-and effects. Its19.168883-dB median is confounded and must not be attributed to
+trial omitted that override, changing 33 disabled presets through clocked LFOs
+and effects. Its 19.168883-dB median is confounded and must not be attributed to
 unison. The corrected trial is in
 `build/edm-native-unison-v9-source-tempo/native-comparison.json`.
-An authored93-BPM clocked-modulation regression verifies byte-identical direct
+An authored 93-BPM clocked-modulation regression verifies byte-identical direct
 and converted-preset renders with explicit tempo; malformed tempo values fail
 before creating output.
+
+## Backend and quality diagnostics
+
+Passive callbacks preserve every PCM word of the default JIT N1/N4/N6 reference
+fixtures. Identical-lifecycle interpreter output differs under N4/N6 unison
+load, and passive captures show different quality-mode choices. This invalidates
+using interpreter source cursor origins alone as evidence of golden JIT timing.
+The original golden JIT remains the primary audible oracle.
+
+A separately copied JIT quality override is a counterfactual diagnostic only.
+Fresh final-native N6 comparison over frames 48000–90000 gives secondary
+documented-latency correlation 0.90860 against default JIT and 0.94343 against
+forced high quality; level errors remain +3.8444 and+3.4137 dB. Quality alone does
+not solve the mismatch. No quality threshold, measured voice delay, or gain ratio
+is fitted into native playback.
+
+## Final CPU comparison
+
+The [CPU report](ti2-native-oscillators-v9-cpu.json) records five paired trials
+per workload, alternating native/reference order, after both campaigns finished
+and the other chat explicitly confirmed a quiet window. Each trial renders
+three seconds after one second of sounding warmup. Resource loading, setup and
+file I/O are excluded. Values are process CPU time divided by audio duration,
+expressed as a percentage of one core on this Apple M2 Pro, at 48 kHz/256 frames.
+
+| Workload | Held notes | Virion median | Ostirus median | CPU reduction |
+| --- | ---: | ---: | ---: | ---: |
+| EDM bank01-patch072 | 8 | 10.7002% | 38.5604% | 72.25% |
+| EDM bank02-patch043 | 8 | 12.8519% | 42.2534% | 69.58% |
+| EDM bank01-patch010 | 8 | 6.4754% | 37.6544% | 82.80% |
+| Guarded saw FM source | 1, MIDI 69 | 2.3978% | 39.9869% | 94.00% |
+| Guarded pulse FM source | 1, MIDI 69 | 2.3749% | 39.7523% | 94.03% |
+
+Every native trial is below every corresponding reference trial. The three EDM
+workloads have unequal sound. The two source probes are restricted close matches
+with the remaining approximately 0.05-dB level error and documented reference
+latency; they do not establish PCM equality. These measurements therefore do
+not prove lower CPU at equal sound across the bank, a formal statistical
+significance result, peak callback timing, plugin GUI/host cost, or MPC performance.
+
+The controlled CPU adapter selects MIDI 69 explicitly so the bounded native
+source is exercised. Its separately built JIT reference links the unchanged
+original libraries and reproduces two golden reference WAVs byte-for-byte. The
+golden reference binary remains unchanged. Raw trial values, hardware details,
+source/resource/binary/library hashes and scope limits are retained in the report.
+
+The default bank still has median spectral error 21.510536 dB versus v7's
+21.438674 dB. The experimental unison result 19.430487 dB remains opt-in because
+of its new clipping failures. Completing modulation, gain staging, renderer
+selection, stochastic initialization and full voice scheduling remains necessary
+before claiming complete EDM-patch matching.

@@ -1,5 +1,23 @@
 # TI2 comparison checkpoint
 
+## Latest native oscillator campaign
+
+The [native oscillator report](research/ti2-native-oscillators-v9.md) records
+100 actual completed experiment agents and native coupled spectral/saw/pulse
+source kernels, exact prepared pitch, and experimental unison controls. All
+27 guarded source/coarse-pitch probes were replayed from frozen binaries.
+Full EDM matching remains unfinished: default-bank median spectral error is
+21.5105 dB versus the v7 baseline's 21.4387 dB. Experimental unison improves it
+to 19.4305 dB but introduces three newly clipped presets, so it remains opt-in.
+
+Five paired serial CPU trials per workload show 69.6–82.8% lower native cost
+on three EDM workloads and about 94% lower on two restricted near-match source
+probes. The EDM sound differs; these measurements do not establish a full-bank
+CPU advantage at equal sound or MPC performance. See the
+[CPU evidence](research/ti2-native-oscillators-v9-cpu.json) and
+[100-agent ledger](research/ti2-native-oscillators-v9-campaign.json).
+The checkpoints below are historical or subsystem-specific.
+
 ## Current recovered DSP checkpoint
 
 All 256 EDM presets have full native/reference fixture measurements. The latest
