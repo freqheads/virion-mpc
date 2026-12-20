@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "engine_commit": "1b95cb89bea6bb45c650cab1e89babe5fda091fe",
+  "native_fields": 448,
+  "snapshot_controls": 456,
+  "editable_controls": 395,
+  "restored_total_parameters": 4332,
+  "previously_dropped_native_metadata_fields": 61,
+  "mpc_host_rate_hz": 44100,
+  "native_backend_rate_hz": 48000,
+  "output_latency_host_frames": 120,
+  "latency_48k_host_frames": 0,
+  "platform_builds": [
+    "native",
+    "ARM32",
+    "ARM64"
+  ],
+  "skin_tests_passed": 20,
+  "host_tests_passed": 18,
+  "host_warnings": 1,
+  "host_failures": 0,
+  "host_warning": "Re-saved chunk bytes differ; all4332parameters and text restore correctly. Derived nonparameter state remains.",
+  "audio_allocation_probe": "Thread-local, excludes background visual-worker allocations without weakening audio callback checks.",
+  "private_resource_cohort": "Exact five resources of the CLI comparisons, hashes verified in localContent/testContent/packagedContent.",
+  "resource_pair_fallback_cases": [
+    "absent",
+    "waves only",
+    "malformed oscillator tables",
+    "malformed waves"
+  ],
+  "logs_sha256": {
+    "native_cli_comparison": "bb4658e964b3d0be2caeef2094b390b497973d054524257963e4466cb8618915",
+    "all_mpc_targets": "695f6e996e3186d5f247a5443c15ba41e9a3f6383a64630dab6ce951e15f7c5b",
+    "native_mpc_sanitizer": "b58100766bdd1bfa2bf51336b51eddf95521f2fc02310e0f4c621e47c02fdc9c",
+    "matched_resource_patch_audio_test": "b58100766bdd1bfa2bf51336b51eddf95521f2fc02310e0f4c621e47c02fdc9c",
+    "matched_resource_host": "1717ebc91a2cb9f61bf00d6ad4e0128a20e4951487a11400feb1c89df0603fc8",
+    "resource_pair_rejection": "10bfda279b6bbe9edf72a65a8174c708f424e887834867620d62895ab26e7e45"
+  },
+  "functional_audio_equivalence_verified": "256 complete imported Patch snapshots reach audible engine; 37/256hostblock stereooutputidentity for offset147note. NOT equivalence to original firmware.",
+  "native_sound_equivalent": false,
+  "hardware_mpc_tested": false,
+  "limitations": [
+    "Desktop host simulation and cross-compilation; no device deployment or hardware CPU/latency measurement.",
+    "Standalone48k CLI bank/CPU results exclude output SRC and display thread.",
+    "Legacy unison normalization is partial; other preset migrations and all control semantics are not established.",
+    "Grain type UI editing retains prior limitations; imported settings now survive snapshots."
+  ]
+}

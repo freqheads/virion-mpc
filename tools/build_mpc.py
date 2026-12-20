@@ -24,6 +24,9 @@ def main():
     parser.add_argument('--package',action='store_true')
     parser.add_argument('--ti2-oscillators',type=Path,help='private extracted 48 kHz oscillator tables')
     parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
+    parser.add_argument('--ti2-envelopes',type=Path,help='private extracted envelope tables')
+    parser.add_argument('--ti2-filters',type=Path,help='private extracted filter tables')
+    parser.add_argument('--ti2-arp',type=Path,help='private extracted arpeggiator patterns')
     args=parser.parse_args();sdk=args.sdk.resolve()
     if args.package and args.target!='all':parser.error('--package requires --target all')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
@@ -34,9 +37,12 @@ def main():
     effect_resource=ROOT/'private/ti2-effect-presets/extracted/ti2-effect-presets.tables'
     if effect_resource.exists():shutil.copy2(effect_resource,PROJECT/'Content/ti2-effect-presets.tables')
     if bool(args.ti2_oscillators)!=bool(args.ti2_waves):parser.error('--ti2-oscillators and --ti2-waves must be supplied together')
-    for source,name in [(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w')]:
+    resources=[(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w'),
+               (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns')]
+    for source,_ in resources:
+        if source and not source.is_file():parser.error(f'resource not found: {source}')
+    for source,name in resources:
         if source:
-            if not source.is_file():parser.error(f'resource not found: {source}')
             destination=PROJECT/'Content'/name
             if source.resolve()!=destination.resolve():shutil.copy2(source,destination)
     log=ROOT/'build/mpc-validation.txt'
