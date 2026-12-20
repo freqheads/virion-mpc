@@ -30,5 +30,18 @@ int main(){
         base.filterBalance=.5;changed=base;changed.filter2Mode=FilterMode::highpass24;
         check(error(render(base),render(changed))>1,"nonzero serial balance retains filter2 path");
     }
+    // Moving a live control to the newly implemented endpoint must not pop.
+    {
+        Engine engine;Patch p;p.oscillator1=Waveform::sine;p.oscillatorMix=0;p.oscillator1Semitones=-48;
+        p.filter1Mode=FilterMode::bypass;p.filter2Mode=FilterMode::highpass24;p.cutoff2Hz=1000;
+        p.filterBalance=.5;p.gain=.2;p.amplitude={0,0,1,0};engine.prepare(48000);check(engine.setPatch(p),"transition patch accepted");engine.prepare(48000);engine.noteOn(69,100);
+        std::vector<float> left(20000),right(20000);engine.render(left.data(),right.data(),12000);const float previous=left[11999];
+        p.filterBalance=0;allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        const bool applied=engine.setPatch(p);engine.render(left.data(),right.data(),left.size());allocation_probe::trackAllocations=false;
+        check(applied&&!allocation_probe::allocations,"endpoint update and transition allocation-free");
+        double largest=std::abs(left[0]-previous),power=0;
+        for(unsigned i=1;i<left.size();++i){largest=std::max(largest,std::abs(double(left[i])-left[i-1]));if(i>10000)power+=left[i]*left[i];}
+        check(power>1,"endpoint transition reaches audible F1 signal");check(largest<.005,"endpoint output selection is smoothed");
+    }
     std::cout<<"PASS: serial balance0 F2-invariance, audible F1, center positive control, allocation-free rendering\n";
 }
