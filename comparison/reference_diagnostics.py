@@ -11,7 +11,13 @@ def check_reference_log(path):
     with path.open('rb') as stream:
         for line in stream:
             digest.update(line)
-            if b'DSP 56300 ERROR:' in line:
+            # The emulator also reports undefined instructions through its
+            # opcode handler without the usual DSP error prefix. A successful
+            # renderer exit does not make those captures valid.
+            illegal_opcode = (b'op_Illegal@' in line and
+                              b'Undefined opcode' in line and
+                              b'runs as ILLEGAL' in line)
+            if b'DSP 56300 ERROR:' in line or illegal_opcode:
                 errors += 1
                 if first is None:
                     first = line.decode('utf-8', errors='replace').strip()[:240]

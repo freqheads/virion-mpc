@@ -19,6 +19,18 @@ import verify_bank_parity
 
 
 class ReferencePipelineTests(unittest.TestCase):
+    def test_reference_log_rejects_undefined_opcode_without_error_prefix(self):
+        with tempfile.TemporaryDirectory() as temp:
+            log = Path(temp) / 'reference.log'
+            log.write_bytes(
+                b'op_Illegal@687: Undefined opcode 000ac6 at 0bcffe runs as ILLEGAL\n'
+                b'RENDERED peak=0.5\n')
+            with self.assertRaisesRegex(ValueError, 'Reference emulator reported 1 faults'):
+                check_reference_log(log)
+            # Do not mistake an unrelated descriptive notice for an opcode fault.
+            log.write_bytes(b'Undefined opcode labels disabled; ILLEGAL checks enabled\n')
+            self.assertEqual(check_reference_log(log)['emulator_faults'], 0)
+
     def test_reference_log_rejects_faults_even_on_successful_process(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp);log=root/'reference.log'
