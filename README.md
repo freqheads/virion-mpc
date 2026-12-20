@@ -138,3 +138,7 @@ experimental full-bank comparisons exposed clipping regressions. See the
 
 The separate [100-agent filter/LFO/envelope campaign](docs/research/ti2-filter-lfo-envelope-campaign.md)
 records completed audits, tested corrections and remaining runtime proof gaps.
+
+The [new 100-agent five-domain campaign](docs/research/ti2-five-domain-campaign.md)
+adds clean JIT cutoff validation, reference-fault checks and MPC ADSR editor
+reconciliation, with separate modulation/effects audits and explicit parity limits.

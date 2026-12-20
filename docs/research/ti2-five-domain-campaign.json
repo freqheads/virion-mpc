@@ -1,0 +1,928 @@
+{
+  "format": 1,
+  "campaign": "ti2-five-domain-parity-20261219",
+  "baseline_commit": "1e9bd65ece2a57496fd23a962dc6d1eca0708d97",
+  "actual_distinct_agents": 100,
+  "completed_reports": 100,
+  "root_counted": false,
+  "previous_campaign_counted": false,
+  "actual_root_success_receipts": 17,
+  "descendant_success_receipts": 83,
+  "domains": {
+    "filter": 20,
+    "lfo": 20,
+    "envelope": 20,
+    "modulation": 20,
+    "effects": 20
+  },
+  "scheduling": "Two successor chains with one transient handoff slot; maximum4active includingroot. Failed attempts excluded. Each agent performs its own audit before handing off.",
+  "implementation_commits": [
+    "f9ea57c",
+    "907b4f9",
+    "5b27ebf"
+  ],
+  "joint_merge": "31b9099",
+  "joint_validation_commit": "dc6c042",
+  "ledger": [
+    {
+      "id": 1,
+      "identity": "/root/b001_filter_endpoint",
+      "domain": "filter",
+      "topic": "44.1k cutoff endpoint roundtrip correction",
+      "status": "completed",
+      "private_report_sha256": "6cf8c17d4573a2113b39bd797cb35a1226ccc7054c26f5dc3816a4affc82f1ce",
+      "private_markdown_sha256": "d3a9369b4bf2b4a8075b5b0a986e6ed0d8764496da7735a7a216570d9f0ac9de"
+    },
+    {
+      "id": 2,
+      "identity": "/root/b002_filter_serial4",
+      "domain": "filter",
+      "topic": "Serial4 balance live proof plan and executable probe",
+      "status": "completed",
+      "private_report_sha256": "437435da510553b4c2b5c4f2e5282316f6f1745ed3cc23579d372e6a5881c882",
+      "private_markdown_sha256": "063d0ffc3c89ef13de883ec58cf3ef4419d8a19383fdac849edb378dcb1a973f"
+    },
+    {
+      "id": 3,
+      "identity": "/root/b003_filter_serial6",
+      "domain": "filter",
+      "topic": "Serial6 balance live proof plan and executable probe",
+      "status": "completed",
+      "private_report_sha256": "701bdbff3693e3a367915e162fde23f4caa636db53b8b47520efa08d24e94bc0",
+      "private_markdown_sha256": "c8f6133af990223ca39be59f5490c94c826b64e8999cd4eab1989a3f7b3677c8"
+    },
+    {
+      "id": 4,
+      "identity": "/root/b043_chaina/b004_chaina",
+      "domain": "filter",
+      "topic": "Parallel balance profile signed-coefficient invariant",
+      "status": "completed",
+      "private_report_sha256": "a691ccc2b30116072b86a01ccf92472fcbce31ce7c36c67b5a11ab7446935122",
+      "private_markdown_sha256": "de1740b31ebc34f9ddb371569b0932fbda0e0bb0d8a882fb6ab2005a3c02dbda"
+    },
+    {
+      "id": 5,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina",
+      "domain": "filter",
+      "topic": "Split dispatch original-entry reachability",
+      "status": "completed",
+      "private_report_sha256": "2b14f5c55bbb744eee0bea0b9e687471220a2b3a87f47d7df258ce3e840e177c",
+      "private_markdown_sha256": "1811f08f06e1738552996237fe6733c7eba604b61f09c05d9bc1f88c134a2bfa"
+    },
+    {
+      "id": 6,
+      "identity": "/root/b063_chainb/b024_chainb/b064_chainb/b025_chainb/b065_chainb/b006_chainb",
+      "domain": "filter",
+      "topic": "Linked cutoff clamp ordering numeric counterexample",
+      "status": "completed",
+      "private_report_sha256": "4b88138f2d27117ef4a33d6508e7533a532326ed9ca5af3836c01d86a0abd919",
+      "private_markdown_sha256": "32272cb3844bcb6291fb8264f25b5f9ff9912ecb4dd23029b1c6e087f67d9661"
+    },
+    {
+      "id": 7,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina",
+      "domain": "filter",
+      "topic": "Linked cutoff offset raw-coordinate inverse",
+      "status": "completed",
+      "private_report_sha256": "3ecf9104c8a92379e52a6bf0f082ce226b906c1a49da67d24c82cceab2a87040",
+      "private_markdown_sha256": "58e9b7ff75870159540604b784fb671641e2286d31196b67ae8f318c42e1b237"
+    },
+    {
+      "id": 8,
+      "identity": "/root/b063_chainb/b024_chainb/b064_chainb/b025_chainb/b065_chainb/b006_chainb/b046_chainb/b086_chainb/b027_chainb/b067_chainb/b008_chainb",
+      "domain": "filter",
+      "topic": "Filter velocity envelope negative-depth sign",
+      "status": "completed",
+      "private_report_sha256": "0e285ba81f9c1c55f353a45194aeffe34407ce093102a21288194ebded006fac",
+      "private_markdown_sha256": "a3be9345dd44fd01bf0546bb82d5b7be70ead5022295b95d09bfe5959ec2d64c"
+    },
+    {
+      "id": 9,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina",
+      "domain": "filter",
+      "topic": "Filter keyfollow endpoint128 and units",
+      "status": "completed",
+      "private_report_sha256": "e095cce51269717fd8169b34fe8b5ed5ad026e7056ba76e03e0f36ce1289f294",
+      "private_markdown_sha256": "270fc1a0257c708badd7f1d0ea98967381d93c91cb8263fc668be25d2b8a19d2"
+    },
+    {
+      "id": 10,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb",
+      "domain": "filter",
+      "topic": "Classic resonance lookup coordinate transition",
+      "status": "completed",
+      "private_report_sha256": "8d2c05297354256b526323ce58248bd4d4cc633807765a24a28dbcf8f28a71fc",
+      "private_markdown_sha256": "2df0785d551ecbe1146d0de5938558e0b399950e6664359a6b006c39728474fb"
+    },
+    {
+      "id": 11,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina",
+      "domain": "filter",
+      "topic": "Analog cutoff resonance shared gain coupling",
+      "status": "completed",
+      "private_report_sha256": "62344b236232713806b1016dc828a10b7bceb3887db8482d9309e916df7b3e59",
+      "private_markdown_sha256": "6ed6c01537ba5e6b4f61cedb99d9362ba0b14839625f2feca17a6f8460f4f7ac"
+    },
+    {
+      "id": 12,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb",
+      "domain": "filter",
+      "topic": "Saturation Light centered resource boundaries",
+      "status": "completed",
+      "private_report_sha256": "bde3e4fe377a6ce6b49ba000e1ecd3b8f224e534adaef2b1c8f1bb3fe358f69e",
+      "private_markdown_sha256": "93e589ddf1792a9d01c5c5a419517245d82c3e31eca9a5da28121d4bd755aac8"
+    },
+    {
+      "id": 13,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina",
+      "domain": "filter",
+      "topic": "Saturation Digital callback sample arithmetic",
+      "status": "completed",
+      "private_report_sha256": "7c2b92348c818d4aaf2a1f66f204856ef867b952ddb3f057c598b8569e12b294",
+      "private_markdown_sha256": "1643c0bc629f24e5f438e179e9dd95e1d1f1191514b5dda8376bcce805419419"
+    },
+    {
+      "id": 14,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb",
+      "domain": "filter",
+      "topic": "Saturation rate reducer state reset",
+      "status": "completed",
+      "private_report_sha256": "8868648e291d7cf052a0539ac7bb0addfb1f91a49cd378f98bc0ba880043dd4d",
+      "private_markdown_sha256": "1a50db55ddb3fd24114fbf84c76dde2839fc0ebc9451f56331d46b6ad75f0832"
+    },
+    {
+      "id": 15,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina",
+      "domain": "filter",
+      "topic": "Filter2 independent resonance modulation target",
+      "status": "completed",
+      "private_report_sha256": "5faf7a592a8449934ea5f1543bd9e5468e0947928b2464b95f35b9e87bc95579",
+      "private_markdown_sha256": "e60d7bde1b1f9e49399567b7b3181cafd21b91d164a5edd162e857015e95137d"
+    },
+    {
+      "id": 16,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb",
+      "domain": "filter",
+      "topic": "Filter2 mode importer bypass coverage",
+      "status": "completed",
+      "private_report_sha256": "6c9b14d886ff77f3ecef457f8111abed74a65cfe445d019bffe31689e31c2983",
+      "private_markdown_sha256": "97b7ea1feda31e45d3ea66f81ebb30909a5a54f0ad9d1541ca7db3f0e766e776"
+    },
+    {
+      "id": 17,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina",
+      "domain": "filter",
+      "topic": "Filter resource load failure preserving voice state",
+      "status": "completed",
+      "private_report_sha256": "c40741f5d9bf0adaf70ad9fef0c9c9ee0cea5ed41def35ddb1a607753ee61efc",
+      "private_markdown_sha256": "c9898d489797ded4d4104c2214f93e0fc1f4c4aed34a9d1461f0f72207b63e83"
+    },
+    {
+      "id": 18,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb/b077_chainb/b018_chainb",
+      "domain": "filter",
+      "topic": "Filter setter live edit panic versus resource reload",
+      "status": "completed",
+      "private_report_sha256": "4c00a6df83c619973572d894660c44cbeff79f14d31a442938b96bec1e615aa1",
+      "private_markdown_sha256": "7b54ba9c9955d6daecab04ded898a4a492ca054a37fcd36257efbc759dc56f5d"
+    },
+    {
+      "id": 19,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina/b057_chaina/b097_chaina/b038_chaina/b078_chaina/b019_chaina",
+      "domain": "filter",
+      "topic": "Filter1/2 routing source bus dependency",
+      "status": "completed",
+      "private_report_sha256": "92285db501446d4eaf72c87c66c7d18843fc9f1ea9e7664c94cbd57822dcb98b",
+      "private_markdown_sha256": "aa4923c10b527beaf18ee37f81ea16822af1d88e057aaaa8b05fcdf46277d46c"
+    },
+    {
+      "id": 20,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb/b077_chainb/b018_chainb/b058_chainb/b098_chainb/b039_chainb/b079_chainb/b020_chainb",
+      "domain": "filter",
+      "topic": "Filter input/output fixed-point overflow bounds",
+      "status": "completed",
+      "private_report_sha256": "314a87bddb351b06ace554c669fa79f971889f85452e1834df850f279621e235",
+      "private_markdown_sha256": "8396fdd4a7f8b8615f43b665326f1f27c97bd7f049115517b6ab2ee1e21ef101"
+    },
+    {
+      "id": 21,
+      "identity": "/root/b021_lfo1_osc1",
+      "domain": "lfo",
+      "topic": "LFO1 independent OSC1 depth import path",
+      "status": "completed",
+      "private_report_sha256": "e00be11f40463780f3c58a0048ff8307ac1615dfc69b881ff0950ea933a1e4d4",
+      "private_markdown_sha256": "e1aa02e4d791bcdd224cd134ffd04af88346ba6f1d6623dc94df3638a3deffaf"
+    },
+    {
+      "id": 22,
+      "identity": "/root/b022_lfo1_osc2",
+      "domain": "lfo",
+      "topic": "LFO1 independent OSC2 depth import path",
+      "status": "completed",
+      "private_report_sha256": "ce61eddce08e5cb56888031327fda70cba4906cdcd1bfc726f5c73dc4b6882f7",
+      "private_markdown_sha256": "a483c3c1d4a2baff903eaea34e0b666c350b06aaa35c6dbc99c3598ea2f45daa"
+    },
+    {
+      "id": 23,
+      "identity": "/root/b023_lfo2_osc2",
+      "domain": "lfo",
+      "topic": "LFO2 dedicated OSC2 pitch route",
+      "status": "completed",
+      "private_report_sha256": "6f481b5a1b08971b5fa9ea4acbea83a5df1bc719790cbf1ed1c3f82e7ece4641",
+      "private_markdown_sha256": "cbef8bbf1aa2e6960b61eaa9c3214be71ddc862097916348357359fe374f83c8"
+    },
+    {
+      "id": 24,
+      "identity": "/root/b063_chainb/b024_chainb",
+      "domain": "lfo",
+      "topic": "LFO1 to wavetable1 matrix index destination",
+      "status": "completed",
+      "private_report_sha256": "1a785517908f490645944de8eb8ba709b3e9f26ca0db76a9422863b2c9826dc1",
+      "private_markdown_sha256": "61e224ccc5323e51ff18b9336de31d4cd6510e51ca69cca017806e7b2fb65e61"
+    },
+    {
+      "id": 25,
+      "identity": "/root/b063_chainb/b024_chainb/b064_chainb/b025_chainb",
+      "domain": "lfo",
+      "topic": "LFO2 to wavetable2 matrix index destination",
+      "status": "completed",
+      "private_report_sha256": "17d0f4c07ed606b0ba9ae4b5f87a9a859c1d017bdb14711236b6b6953203f9b3",
+      "private_markdown_sha256": "8f06392ddc5b161bcc3bb41791dfaee5517ef440632acf5f509b4f04f167fb8d"
+    },
+    {
+      "id": 26,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina",
+      "domain": "lfo",
+      "topic": "LFO rate destination engine lane required ordering",
+      "status": "completed",
+      "private_report_sha256": "0c6c20e99f0b8173ba33024de0c7edc8e1966d8829e798d7673a7286cbc0c6b2",
+      "private_markdown_sha256": "d6680eb21b8f71d6f7a2bb3f9d124f0e7f94ae86224bb5723edb80bfc9264a2e"
+    },
+    {
+      "id": 27,
+      "identity": "/root/b063_chainb/b024_chainb/b064_chainb/b025_chainb/b065_chainb/b006_chainb/b046_chainb/b086_chainb/b027_chainb",
+      "domain": "lfo",
+      "topic": "LFO envelope-mode termination boundary",
+      "status": "completed",
+      "private_report_sha256": "a4bc535448cdada0c87cd6a1583919132230c48b3cf0d4a301101a1fe31ca028",
+      "private_markdown_sha256": "4e9d7631bc1b4c0c7e415e4b62830a499313c5e09ffec6c472854f75835ced09"
+    },
+    {
+      "id": 28,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina",
+      "domain": "lfo",
+      "topic": "LFO1 symmetry saw numeric transfer",
+      "status": "completed",
+      "private_report_sha256": "17b93e858e8323844cfa63d606ea0c111db00422714e3a404c18ba5a92bde802",
+      "private_markdown_sha256": "63dea6f26afc5c3f9e7c0c506c81cd900467afc0a4c35e9059eba0b53dd33941"
+    },
+    {
+      "id": 29,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb",
+      "domain": "lfo",
+      "topic": "LFO2 symmetry triangle numeric transfer",
+      "status": "completed",
+      "private_report_sha256": "fa629d0927389dc89df0ec065d208f303d657862862ca091fde72febf6786017",
+      "private_markdown_sha256": "48c8babecfc99c3781ad418a4f3198200a5c2e33bba983bca556f910a209b73b"
+    },
+    {
+      "id": 30,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina",
+      "domain": "lfo",
+      "topic": "LFO random smoothing deterministic state",
+      "status": "completed",
+      "private_report_sha256": "fd335b4bc4d7891554d82a8aae9c08e9140461babe0b6ccb67cabc899adc4f11",
+      "private_markdown_sha256": "09b41ae9a9ca869597a121414a975391f9b7e76d6811f4ccf17586fea62a6d90"
+    },
+    {
+      "id": 31,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb",
+      "domain": "lfo",
+      "topic": "LFO1 retrigger phase raw control projection",
+      "status": "completed",
+      "private_report_sha256": "099841db397a599b5e25b407a9467e87b1ebd13dcaae27ec98a013e5235dfa76",
+      "private_markdown_sha256": "8a6cc6798193c712ca99a684a8635bb37fa9c20e2127e144bfa4e210dca99643"
+    },
+    {
+      "id": 32,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina",
+      "domain": "lfo",
+      "topic": "LFO2 retrigger phase raw control projection",
+      "status": "completed",
+      "private_report_sha256": "fcec6aef6e962f59e39e85a0d8f34aab986aee3a6a3fc5bddc9ba4bd9c02f585",
+      "private_markdown_sha256": "bacf305a1ec2b041de43ffee7c9fdea379fb24a1909547a90bf61ad9fe5e716c"
+    },
+    {
+      "id": 33,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb",
+      "domain": "lfo",
+      "topic": "LFO3 rate source dependencies and bank exposure",
+      "status": "completed",
+      "private_report_sha256": "436a8bf3b980df9b43ab70d4e5fedf76c5d40457e18d46b94de1fb5eddc1a8bc",
+      "private_markdown_sha256": "b76fbd79d2656f1c963cb5e251aae6d7ab486c7a63d0fa57ae7367657c762da8"
+    },
+    {
+      "id": 34,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina",
+      "domain": "lfo",
+      "topic": "LFO3 dedicated oscillator pitch omission",
+      "status": "completed",
+      "private_report_sha256": "7b2fafe0ed7e713fd827af6d263680d7a4aa2e4abfd8664e90e3677f486c2e8e",
+      "private_markdown_sha256": "4bd7e44897f3a99cddd7057cf8df2847a29571e1ea8435fbd3adcc4a13b1844e"
+    },
+    {
+      "id": 35,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb",
+      "domain": "lfo",
+      "topic": "LFO sync divider tempo roundtrip regression",
+      "status": "completed",
+      "private_report_sha256": "23c982645ec4289667c93e9ac7b0ee627c3fd24bdd3a71a2cbe8c4d1bde3782b",
+      "private_markdown_sha256": "8a66bfac289ffd59e3e9dad7848a6cf49f985901a17decad4dffe68c823c2a56"
+    },
+    {
+      "id": 36,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina",
+      "domain": "lfo",
+      "topic": "LFO shape selector import discrete mapping",
+      "status": "completed",
+      "private_report_sha256": "14145a084f666f7b07614470e02072d5a2765f9e247fd55b0d5a2e1862b9b18c",
+      "private_markdown_sha256": "85c81e2854de74235d2f116e729e49e482fa7d0a87c588edd71eacd977d97911"
+    },
+    {
+      "id": 37,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb",
+      "domain": "lfo",
+      "topic": "LFO waveform phase endpoint continuity",
+      "status": "completed",
+      "private_report_sha256": "19eed9522f4635262fc664e032ea4cd26a2501b45f69600c2fd79f1322fbd397",
+      "private_markdown_sha256": "49adcaa891ebe76cab4da52441626e434ee443dc4307482f07da6bea4ab27e14"
+    },
+    {
+      "id": 38,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina/b057_chaina/b097_chaina/b038_chaina",
+      "domain": "lfo",
+      "topic": "LFO direct cutoff depth signed expansion",
+      "status": "completed",
+      "private_report_sha256": "791338f54c2870009819f403906255ce3baac84a4111213dc7d9673cede4f0f5",
+      "private_markdown_sha256": "f22788f602d9cc52535595c3a6f7c995f5b87d7fe6e8d5abfffc6c1aa6ff4aa5"
+    },
+    {
+      "id": 39,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb/b077_chainb/b018_chainb/b058_chainb/b098_chainb/b039_chainb",
+      "domain": "lfo",
+      "topic": "LFO pulsewidth destination clamp units",
+      "status": "completed",
+      "private_report_sha256": "6a4c6bdfb62d33e4cc139df1c792277bdf053ddb0ef1cae27515ca3ff1b3b24d",
+      "private_markdown_sha256": "07a0128168fbe61c85490d982ac23c60c87e557a0229220b80212d99f70bd1ec"
+    },
+    {
+      "id": 40,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina/b057_chaina/b097_chaina/b038_chaina/b078_chaina/b019_chaina/b059_chaina/b099_chaina/b040_chaina",
+      "domain": "lfo",
+      "topic": "LFO contour matrix route raw binding",
+      "status": "completed",
+      "private_report_sha256": "4046c7cb0a0e4867224e677f6bbcb4ddb44ede9a2960c3189d66147957f0ca0c",
+      "private_markdown_sha256": "32282d4c44bbeef5d4f71c7ab849a33fcf3017d4365d55d43804ffd26197d5b3"
+    },
+    {
+      "id": 41,
+      "identity": "/root/b041_env_positiveguard",
+      "domain": "envelope",
+      "topic": "Filter positive guard high-word-only reset",
+      "status": "completed",
+      "private_report_sha256": "2ba8ed06ffcdb02d213c8c4641eb5d2f687ebdc3c9954896a3a8fb6bb974553a",
+      "private_markdown_sha256": "537b6c198c7b510476ef12cf53f29fe40e7e0b04a202dec0b97e8a77f9cd9467"
+    },
+    {
+      "id": 42,
+      "identity": "/root/b042_env_zeroguard",
+      "domain": "envelope",
+      "topic": "Filter zero guard reuse low-word preservation",
+      "status": "completed",
+      "private_report_sha256": "d4bbc32c20b8c198cf2879648d6db3dd8a0576608b2685a6e8dcf2e7e5ca86ca",
+      "private_markdown_sha256": "6a097caae3bff2ecab90571bc8f652266ef026f6025630636357a6ea8675905f"
+    },
+    {
+      "id": 43,
+      "identity": "/root/b043_chaina",
+      "domain": "envelope",
+      "topic": "Filter negative guard skip semantics",
+      "status": "completed",
+      "private_report_sha256": "949188095255d4509c7abb485aa6ed6f96404a53c2cd9a76a5f9673e169fd7cb",
+      "private_markdown_sha256": "0db44a6cdaa0418100a03f82ba2a1655ff659bee221e337342f006c77fb9bd6b"
+    },
+    {
+      "id": 44,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina",
+      "domain": "envelope",
+      "topic": "Filter note-off special marker branch",
+      "status": "completed",
+      "private_report_sha256": "1989424f0cb06874a2035ae8a983965e57b20539e8df3dd1d8548e32ddbe3df3",
+      "private_markdown_sha256": "619864dbaeaddbfc0c64cfd97955d60c9f88d454353590b8b61c866148a58eb8"
+    },
+    {
+      "id": 45,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina",
+      "domain": "envelope",
+      "topic": "Filter control batch onset event offsets",
+      "status": "completed",
+      "private_report_sha256": "41f5e1d783198ef272f7fd2404440061d065ebd11b9f4adfddd5fc365bb8cc6c",
+      "private_markdown_sha256": "833cf1c305b73c0edf3c8d9469544aec0f46c544fcacc9302fb9503cd2627b66"
+    },
+    {
+      "id": 46,
+      "identity": "/root/b063_chainb/b024_chainb/b064_chainb/b025_chainb/b065_chainb/b006_chainb/b046_chainb",
+      "domain": "envelope",
+      "topic": "Amplitude floor VCA suppression evidence",
+      "status": "completed",
+      "private_report_sha256": "e181154b6aadee8e8b373ab6cbe2103b17d76af410a1a4240b25363c7fca9de7",
+      "private_markdown_sha256": "edd7df701d82f2683fdf6245b4f4a855b0c57244ef5501ebcb491ce8b3066628"
+    },
+    {
+      "id": 47,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina",
+      "domain": "envelope",
+      "topic": "Amplitude velocity depth gain control projection",
+      "status": "completed",
+      "private_report_sha256": "d4833e01f1c02d8a224640a6a25c23dcde7afef4025b55f7b6be1f9fb3f749a3",
+      "private_markdown_sha256": "289235e4d211bda9863bbb942fd209007863d757d977b9783ad44926ddf1a36a"
+    },
+    {
+      "id": 48,
+      "identity": "/root/b048_chainb",
+      "domain": "envelope",
+      "topic": "Filter attack raw0 transition exact rounding",
+      "status": "completed",
+      "private_report_sha256": "911012f65bdf847284965edc4735afdac40ea09dc8d5868fb8d0fb3d1c35c95b",
+      "private_markdown_sha256": "a70a9e706b6a4fb0a83a643551ed7d27be164fa06824906abbefd66fe451a87f"
+    },
+    {
+      "id": 49,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina",
+      "domain": "envelope",
+      "topic": "Filter decay target crossing stage advance",
+      "status": "completed",
+      "private_report_sha256": "d8019a72995a3224ba320fb3bb97c3ddea2b0a84bc20f059753f3547cb6f7ad5",
+      "private_markdown_sha256": "77ff4834cb2e4a47f754394a1ea43bd40b5d701fec8534c73845a0cd784a3a8b"
+    },
+    {
+      "id": 50,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb",
+      "domain": "envelope",
+      "topic": "Filter release retirement high-word boundary",
+      "status": "completed",
+      "private_report_sha256": "e4b792bedc79f8076ab4173b8db97ace8531714c9435785da94db61284ba27f3",
+      "private_markdown_sha256": "5b490d453bef8e06c5799198feaa83724bb5d630e67d49c44b7d560adad191ac"
+    },
+    {
+      "id": 51,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina",
+      "domain": "envelope",
+      "topic": "Filter rising slope target overshoot",
+      "status": "completed",
+      "private_report_sha256": "aacbdcfd81b39b0207e0cb45e4a3f306e0b75043b315699641e5bc4fda5d630a",
+      "private_markdown_sha256": "bce637effff5bfed4e0ae33ca80a465f9ce856c08b6e97f764e59dd70539ee7e"
+    },
+    {
+      "id": 52,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb",
+      "domain": "envelope",
+      "topic": "Filter falling slope target floor",
+      "status": "completed",
+      "private_report_sha256": "41b1d71a25448bf9024a858f51076ca86d55eacf600fde6a802c31f1020f806e",
+      "private_markdown_sha256": "8b432c6a2ac341b2f0da9d098dbb7f77d0d342b49b49bb4d8310bd4b4186c06e"
+    },
+    {
+      "id": 53,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina",
+      "domain": "envelope",
+      "topic": "Filter envelope interpolation cutoff sampler phase",
+      "status": "completed",
+      "private_report_sha256": "539b3ab263613aad49175066f6a053403f2507fc96dac44f085445bfdb742bbb",
+      "private_markdown_sha256": "57433cdfdf24e42a2ee7c16b0b69dc670042c2509c4fe974445a1feec517d3ae"
+    },
+    {
+      "id": 54,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb",
+      "domain": "envelope",
+      "topic": "Filter sustain127 saturation boundary",
+      "status": "completed",
+      "private_report_sha256": "8520824884701f8747d5a862db176310c389ab0ac1677eb86fb93594ca18ddf3",
+      "private_markdown_sha256": "5ef0a5103eaacd3fd0004e71ea5f5920020487ec928e41cf60bb6e123261b3f2"
+    },
+    {
+      "id": 55,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina",
+      "domain": "envelope",
+      "topic": "Envelope resource v2 versus v3 compatibility",
+      "status": "completed",
+      "private_report_sha256": "2ef5b1d18ae3f4567d2acc9f64f1cf8463e750c5a337d24768ba746f69c05a6b",
+      "private_markdown_sha256": "bc49a2aef540477028db2d1f6bfc218c50208fa609949ded19b4ba38b24c92aa"
+    },
+    {
+      "id": 56,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb",
+      "domain": "envelope",
+      "topic": "Envelope partial metadata atomic rejection",
+      "status": "completed",
+      "private_report_sha256": "389e2d52df4689ba6f75606f17458590c2b19b8acc419d9ca193897bab94b7df",
+      "private_markdown_sha256": "a1e12715152dd76c314dd774c76d1bd2c1fa0efcadb9ae525fd8509c1e39216a"
+    },
+    {
+      "id": 57,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina/b057_chaina",
+      "domain": "envelope",
+      "topic": "Raw ADSR MPC bridge simultaneous edit semantics",
+      "status": "completed",
+      "private_report_sha256": "91de84cdb13065db50149a6328336657e24e77f956a8324a567004f61f4c584f",
+      "private_markdown_sha256": "bfdf2de964705519a95281901ff3c49cea1a4617d0685178bc3efedf8e1fd2cd"
+    },
+    {
+      "id": 58,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb/b077_chainb/b018_chainb/b058_chainb",
+      "domain": "envelope",
+      "topic": "Mod envelope1 source ID mapping",
+      "status": "completed",
+      "private_report_sha256": "bb9969cbdd64fc52756ec5de5c5355a2ea54a6ab3c46c4287306733d95bd9579",
+      "private_markdown_sha256": "fffc3d069b39bcb022c2ccc68abffa80dcdfd32ddb20ce7baed7e0d4176b2f40"
+    },
+    {
+      "id": 59,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina/b057_chaina/b097_chaina/b038_chaina/b078_chaina/b019_chaina/b059_chaina",
+      "domain": "envelope",
+      "topic": "Mod envelope2 source ID mapping",
+      "status": "completed",
+      "private_report_sha256": "f5e0c6468e249c6e792cd0751bf35cb7c9622815917b0e941895a684b84d4720",
+      "private_markdown_sha256": "307ea98cc3e47d5881554ece0eb4109cb224d6244e5f57555048688b8f26a54d"
+    },
+    {
+      "id": 60,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb/b077_chainb/b018_chainb/b058_chainb/b098_chainb/b039_chainb/b079_chainb/b020_chainb/b060_chainb",
+      "domain": "envelope",
+      "topic": "Envelope sample rate supported-mode guards",
+      "status": "completed",
+      "private_report_sha256": "6002c07f54fd93847fb8d28181d52d4b2f02e686c39349738579b9334c5bc5d7",
+      "private_markdown_sha256": "c749a9b6a3bd386e47619e9e2414b5c3cc2dfe4894c92635e2feb3415d3257a2"
+    },
+    {
+      "id": 61,
+      "identity": "/root/b061_mod_envsource",
+      "domain": "modulation",
+      "topic": "Matrix source1 envelope decoding coverage",
+      "status": "completed",
+      "private_report_sha256": "2625d32ab660730518ec03c84d2f13c6cf3698d817f04619995c1a4ba72884d1",
+      "private_markdown_sha256": "90914656ba20824c83378e704e2ee2ca313b8f5fc3082efb5b15210450c6fd82"
+    },
+    {
+      "id": 62,
+      "identity": "/root/b062_mod_lfo1quant",
+      "domain": "modulation",
+      "topic": "Matrix source LFO1 bipolar quantization",
+      "status": "completed",
+      "private_report_sha256": "f5db7619e13f85ec962556a7b9f0a4f44736f18cf23758c32d681f80c192b2e8",
+      "private_markdown_sha256": "de5c438d734333b187100834cd8a71c6b662b86806eb8d8e1d43f8d35dcbc364"
+    },
+    {
+      "id": 63,
+      "identity": "/root/b063_chainb",
+      "domain": "modulation",
+      "topic": "Matrix source LFO2 bipolar quantization",
+      "status": "completed",
+      "private_report_sha256": "e212eca6e4bdb204db324932692ee24ba210f5c6883694f96281615a9b5171f4",
+      "private_markdown_sha256": "9fef5ea772fb38cd66eec2d4ca62126f1c73745b2ed3180e1848eb12d9993c47"
+    },
+    {
+      "id": 64,
+      "identity": "/root/b063_chainb/b024_chainb/b064_chainb",
+      "domain": "modulation",
+      "topic": "Matrix source velocity nonlinear mapping",
+      "status": "completed",
+      "private_report_sha256": "8abc460ad0a28a58ed8736b864c0d7cce82bc5b361265d30e6a700f8b73bf1c3",
+      "private_markdown_sha256": "10f40788fe8748ba9bae1f4b702116456ded6f417db324399f3aaaab2fd71dc4"
+    },
+    {
+      "id": 65,
+      "identity": "/root/b063_chainb/b024_chainb/b064_chainb/b025_chainb/b065_chainb",
+      "domain": "modulation",
+      "topic": "Matrix source keyfollow units and offset",
+      "status": "completed",
+      "private_report_sha256": "9a11a7e927e80f0b6068e2db632b7c1e1ab325a0dd5142b07a399ff81d6e42ad",
+      "private_markdown_sha256": "f52e8cc72b689ac73768699ad8be860cbe3903d05f486d18a50a5208371f958a"
+    },
+    {
+      "id": 66,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina",
+      "domain": "modulation",
+      "topic": "Matrix source pitchwheel range and MIDI14bit",
+      "status": "completed",
+      "private_report_sha256": "4e02de897f87716b1d07f7b8fed4da9e31f7ad53c812b94f5834a0e79f57afc9",
+      "private_markdown_sha256": "e8cf6a786e306f5e195e9de654a889697ca90cdbb14899b2544b4c1a1b3c9281"
+    },
+    {
+      "id": 67,
+      "identity": "/root/b063_chainb/b024_chainb/b064_chainb/b025_chainb/b065_chainb/b006_chainb/b046_chainb/b086_chainb/b027_chainb/b067_chainb",
+      "domain": "modulation",
+      "topic": "Matrix source modwheel smoothing order",
+      "status": "completed",
+      "private_report_sha256": "c26e3e5781fb58b7fe40cb0d1508b2272876e5a232f8e5bae151ca01d4e419c2",
+      "private_markdown_sha256": "86f43e804e5560f1200bd0137dac8907667d024d4127ecdfafc704f8d573ce98"
+    },
+    {
+      "id": 68,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina",
+      "domain": "modulation",
+      "topic": "Matrix source channel aftertouch supported hook",
+      "status": "completed",
+      "private_report_sha256": "67228c21a5a05eda01a55a45aa8e3c8b3231fb4e201234864b5d41d8145753d8",
+      "private_markdown_sha256": "3374f65d3989e5e2cb955818ffcc20474d39317b1417296f268fd4b738216653"
+    },
+    {
+      "id": 69,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb",
+      "domain": "modulation",
+      "topic": "Matrix source poly pressure absent channel distinction",
+      "status": "completed",
+      "private_report_sha256": "cf70a6efef4ef16e75c1bbb52a259e356335c1e244d6700b8137107666080e7c",
+      "private_markdown_sha256": "79cb18884f6763d449a6b11af6814173fe03bffcb3ef8ccbdbfafd14eda58fbc"
+    },
+    {
+      "id": 70,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina",
+      "domain": "modulation",
+      "topic": "Matrix source random per-note allocation",
+      "status": "completed",
+      "private_report_sha256": "a70aaccbf642ba5f33b91a9866ebecd1d2cb26be842a12cb411dfce3a21257ff",
+      "private_markdown_sha256": "0a04fbab413837e51cddde2a943eec5e5b59d160bca9fa90a85865afa28a9387"
+    },
+    {
+      "id": 71,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb",
+      "domain": "modulation",
+      "topic": "Matrix destination cutoff1 signed native units",
+      "status": "completed",
+      "private_report_sha256": "ddc687092b22dd064b675f559637416c2e4e56f4f56c002cac1abfb023cbc17f",
+      "private_markdown_sha256": "54f9ffba0601cc5b856f047d736a93708ad0879c8b21c648224fb9e61233c5f9"
+    },
+    {
+      "id": 72,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina",
+      "domain": "modulation",
+      "topic": "Matrix destination cutoff2 independent lane",
+      "status": "completed",
+      "private_report_sha256": "00777d690ac25f56040c846cef34880a93e408af3e3d2bc993eec7e3bee1ce27",
+      "private_markdown_sha256": "b060fa739b56232ef1dc651599defba354fe28445d42c7172e0bbdb37aee6c30"
+    },
+    {
+      "id": 73,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb",
+      "domain": "modulation",
+      "topic": "Matrix destination resonance1 range",
+      "status": "completed",
+      "private_report_sha256": "fcc3e92a5c2b802370bba1016c283dbe8e7f1abd7a13c605d58eaf294526ca7d",
+      "private_markdown_sha256": "6574a35298b669b5964205ddf4859a2081329cf39d38df5a83cfaffbbda76ed2"
+    },
+    {
+      "id": 74,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina",
+      "domain": "modulation",
+      "topic": "Matrix destination resonance2 missing lane",
+      "status": "completed",
+      "private_report_sha256": "229b768a95278547caeae291a2f86844c766fc7232c5b106e3b7dee11d02f68c",
+      "private_markdown_sha256": "1199ce42f53b6b11a5c4f8386f2ea51c32a36cbae7e7ec9e738a9d41ed3abf90"
+    },
+    {
+      "id": 75,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb",
+      "domain": "modulation",
+      "topic": "Matrix destination envelope attack unit projection",
+      "status": "completed",
+      "private_report_sha256": "7d0bf2aa7655f2425179c6cc33b6999a8a03635aabbb6ff6d5ca7feb56936312",
+      "private_markdown_sha256": "084559ce9370728da2c88a15dc03108048faebacc17e7cf56ca169603a3ba190"
+    },
+    {
+      "id": 76,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina",
+      "domain": "modulation",
+      "topic": "Matrix destination envelope decay unit projection",
+      "status": "completed",
+      "private_report_sha256": "4c86b9390bd91d12b38f4ec52f7c84ccb3098e7572b5f486bfb90fd3a21b4979",
+      "private_markdown_sha256": "d5df9d856a437b73afd40d10cd75c4f02380ad8513e98babc8bbf40db86463a5"
+    },
+    {
+      "id": 77,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb/b077_chainb",
+      "domain": "modulation",
+      "topic": "Matrix destination pan center and clamps",
+      "status": "completed",
+      "private_report_sha256": "9ba08521d065039863445e37692a1fcc17df5367e78ae292a328b58abd7bf946",
+      "private_markdown_sha256": "30af5e53edfc48fbdb36ad8ba2228e673c482a8fdc5b99527b5e7e53586f4a32"
+    },
+    {
+      "id": 78,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina/b057_chaina/b097_chaina/b038_chaina/b078_chaina",
+      "domain": "modulation",
+      "topic": "Matrix slot multi-destination fanout import coverage",
+      "status": "completed",
+      "private_report_sha256": "2b150dc0f50c81a59b8cd46b355518d182d55cfbebcd618a740dfcdf9b6e2572",
+      "private_markdown_sha256": "13bd4034965a12fbda1d90b43949194c5390035977082850ece0ec538059f534"
+    },
+    {
+      "id": 79,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb/b077_chainb/b018_chainb/b058_chainb/b098_chainb/b039_chainb/b079_chainb",
+      "domain": "modulation",
+      "topic": "Matrix depth negative endpoint expansion",
+      "status": "completed",
+      "private_report_sha256": "629c8b0a616e373e60be4159f6013b1afd155ccc90691874c848d867ca10d1d1",
+      "private_markdown_sha256": "bea6c3e22880bd7b2bf7d315f99af8aabc7587ff9e40bec61e19294956763277"
+    },
+    {
+      "id": 80,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina/b057_chaina/b097_chaina/b038_chaina/b078_chaina/b019_chaina/b059_chaina/b099_chaina/b040_chaina/b080_chaina",
+      "domain": "modulation",
+      "topic": "Matrix source-destination alias collision audit",
+      "status": "completed",
+      "private_report_sha256": "8ca5b0013e0292a811a60ea8c8491e90e78ca128b3e5721ed76bc23d90d82a6f",
+      "private_markdown_sha256": "755bd69160ff068bc84022b4e71d7bebb8d5cf46a2adb67dd67af4a26edbf84d"
+    },
+    {
+      "id": 81,
+      "identity": "/root/b081_fx_distortion",
+      "domain": "effects",
+      "topic": "Distortion type raw-to-native table coverage",
+      "status": "completed",
+      "private_report_sha256": "f88bda78c240ec9ab28745388fab41099c533833ef4273adad432e0587d7fff1",
+      "private_markdown_sha256": "1f0009f768577dc37fcea912c1cab35c1760bfd1418f7dc342df9ded78c180b4"
+    },
+    {
+      "id": 82,
+      "identity": "/root/b082_fx_drive",
+      "domain": "effects",
+      "topic": "Distortion drive gain control law",
+      "status": "completed",
+      "private_report_sha256": "5201b90f5467f7fa76e7ac7bd85ed84f8138a594f178025b3af5c4d85a088e7d",
+      "private_markdown_sha256": "87f9edd8501409115cdede534fd0060b509ebe13645858dbcb069dcaf32af4a1"
+    },
+    {
+      "id": 83,
+      "identity": "/root/b083_fx_bypass",
+      "domain": "effects",
+      "topic": "Distortion wet dry bypass at zero",
+      "status": "completed",
+      "private_report_sha256": "7d0262558bcda0e8109b1e0c334dfbe4377115a953f32c5d491e1ad8b30f7bdd",
+      "private_markdown_sha256": "abd4789b5edfd55f0113c7c976dcbf7d2d5264dc6f1991b4862d4ea393a08260"
+    },
+    {
+      "id": 84,
+      "identity": "/root/b084_fx_chorusrate",
+      "domain": "effects",
+      "topic": "Chorus rate free sync conversion",
+      "status": "completed",
+      "private_report_sha256": "aaaf8ea76b750b5526a6aff6f7352eae5cdf7d07ab05579272e470baeaddb474",
+      "private_markdown_sha256": "ff11fbb8ed596b5a3b6693c0d1de66540340781b577e06f071f5530c4f75d7f2"
+    },
+    {
+      "id": 85,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina",
+      "domain": "effects",
+      "topic": "Chorus depth delay range and clamps",
+      "status": "completed",
+      "private_report_sha256": "5d82977b517ed5789f74caeae03eb0b507b809eb672510b2582c67c941c9da63",
+      "private_markdown_sha256": "f2f6b1236a459c99c83eda6816360f8fbf7c7452841f5e4384bc684fab9c65d9"
+    },
+    {
+      "id": 86,
+      "identity": "/root/b063_chainb/b024_chainb/b064_chainb/b025_chainb/b065_chainb/b006_chainb/b046_chainb/b086_chainb",
+      "domain": "effects",
+      "topic": "Chorus feedback sign and stability",
+      "status": "completed",
+      "private_report_sha256": "85cacef5baadcf9d187aea4eb36be1d4ea15ecd9be5ab00b0c32059602adc2d4",
+      "private_markdown_sha256": "9d17390d801793495bcfe940043eb6b9d9c9240dbc79f2431b2977d8a28e7a55"
+    },
+    {
+      "id": 87,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina",
+      "domain": "effects",
+      "topic": "Phaser stage count and raw control omissions",
+      "status": "completed",
+      "private_report_sha256": "fb52c1b6e88b262dcfb87a1ca833997bf400ea58a0cb8ee59a62f9dcded441e0",
+      "private_markdown_sha256": "0823e3187b9883b72594a23ada0a84900a0c9229af6a8dddf8ea92c36b21be74"
+    },
+    {
+      "id": 88,
+      "identity": "/root/b048_chainb/b088_chainb",
+      "domain": "effects",
+      "topic": "Phaser cutoff feedback mapping",
+      "status": "completed",
+      "private_report_sha256": "aa22994da580743c9025bd73d1eff78e602486a4e70ed1ed11ab9f978ebff018",
+      "private_markdown_sha256": "d44ce5906f9334d9a1af0773820ec54cc846c24b8a33fd91e8bbd1a13a98d572"
+    },
+    {
+      "id": 89,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina",
+      "domain": "effects",
+      "topic": "Delay sync tempo raw144 preservation",
+      "status": "completed",
+      "private_report_sha256": "0cc0ff7bd55c2fd374e6d5b4b332f6118decd6b61e162c3709c33e815f7245a8",
+      "private_markdown_sha256": "418e82a0d6fba0b459b42045a769b409bf86e7533b310f0a772a80c9620edee3"
+    },
+    {
+      "id": 90,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb",
+      "domain": "effects",
+      "topic": "Delay left right ratio and pattern coverage",
+      "status": "completed",
+      "private_report_sha256": "76119e2b683ddc1ab277306beb217ccc056751ccd8c24368c78c78099d865415",
+      "private_markdown_sha256": "1a844e2dd7302592457fb9d113b57b058d188142c89fa700ea7357f38398f3ed"
+    },
+    {
+      "id": 91,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina",
+      "domain": "effects",
+      "topic": "Delay feedback sign and saturation",
+      "status": "completed",
+      "private_report_sha256": "2d6fb22af22cf52335f299e571ed26cc9d8b0c533ec34bec8ddc532eafa23722",
+      "private_markdown_sha256": "6f034c44b1e07f4593ebfb289cfb2e3b19f88118bca5945b2a01200b33dadd6a"
+    },
+    {
+      "id": 92,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb",
+      "domain": "effects",
+      "topic": "Delay damping filter ordering",
+      "status": "completed",
+      "private_report_sha256": "341c2fbf948d5cb6fd875a5edbf0d0afa4fca2311f60cbc9e31dbec27300fd28",
+      "private_markdown_sha256": "b05d0e04a10e890db8a28af7430ab512088e990732bad8bd6f2fde94b801f309"
+    },
+    {
+      "id": 93,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina",
+      "domain": "effects",
+      "topic": "Delay clocked rate live tempo change",
+      "status": "completed",
+      "private_report_sha256": "06c95b8c334fecae5c10aae9ac025de9542d2c385875196277df77f77a0fc6a0",
+      "private_markdown_sha256": "c75aee0c482adfcbd98294271b9188c60ec2eafd2b4b7151ca023292a30bff36"
+    },
+    {
+      "id": 94,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb",
+      "domain": "effects",
+      "topic": "Delay wet dry gain at center",
+      "status": "completed",
+      "private_report_sha256": "075c77bc33d91de7b30e9110b232b74ba0f9c2fa9e59ce809202464237c60795",
+      "private_markdown_sha256": "1e885f0a0c941eb6f8841c34a05cf15a6746146ad31c839a4527ac889ebff49f"
+    },
+    {
+      "id": 95,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina",
+      "domain": "effects",
+      "topic": "Reverb algorithm selector omitted modes",
+      "status": "completed",
+      "private_report_sha256": "a6375de1691349a6fcec1593842ee41aa959ba929e643a36890805b7c5971f8e",
+      "private_markdown_sha256": "d1958d7c38d24f7215c51c1821fbda467b5d4bda2f766446717cddef8336d37f"
+    },
+    {
+      "id": 96,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb",
+      "domain": "effects",
+      "topic": "Reverb predelay conversion endpoint",
+      "status": "completed",
+      "private_report_sha256": "beddbe6bc84c09aa62f6035d0a9966bbec244796a82676a7224f96aa3ed66753",
+      "private_markdown_sha256": "b76c9fea809977ab7de0bcf7d9337a23aaa27d776d3efc24a0a26c89c69ab9d0"
+    },
+    {
+      "id": 97,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina/b057_chaina/b097_chaina",
+      "domain": "effects",
+      "topic": "Reverb decay damping native transfer",
+      "status": "completed",
+      "private_report_sha256": "b06d1f9d5f36425d55d636bd034685475e2c68cce37ea4b26b9d9f7bcd2407a5",
+      "private_markdown_sha256": "9067fc8da7a0dac45ca287110367d76434a7bc1461f17cbb70cfea5b141bce1b"
+    },
+    {
+      "id": 98,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb/b077_chainb/b018_chainb/b058_chainb/b098_chainb",
+      "domain": "effects",
+      "topic": "Reverb room size control mapping",
+      "status": "completed",
+      "private_report_sha256": "841d6e1141653fc7c80fb4a7c3d33e9db7470f8aca60a3ad9a28c58c5667f088",
+      "private_markdown_sha256": "217fad002e690ee7a4e231658acd10bac023b851fbda2aecd1c6eafaa28d8da7"
+    },
+    {
+      "id": 99,
+      "identity": "/root/b043_chaina/b004_chaina/b044_chaina/b005_chaina/b045_chaina/b085_chaina/b026_chaina/b066_chaina/b007_chaina/b047_chaina/b087_chaina/b028_chaina/b068_chaina/b009_chaina/b049_chaina/b089_chaina/b030_chaina/b070_chaina/b011_chaina/b051_chaina/b091_chaina/b032_chaina/b072_chaina/b013_chaina/b053_chaina/b093_chaina/b034_chaina/b074_chaina/b015_chaina/b055_chaina/b095_chaina/b036_chaina/b076_chaina/b017_chaina/b057_chaina/b097_chaina/b038_chaina/b078_chaina/b019_chaina/b059_chaina/b099_chaina",
+      "domain": "effects",
+      "topic": "Effects serial order versus original callback chain",
+      "status": "completed",
+      "private_report_sha256": "314ae6254bfd3a9d63f1c9bf993bce802388a6cc143d5852163270865c669a45",
+      "private_markdown_sha256": "54dc5c71fad9a047ca3e532c7bf72ed905b444c55af0c35ad2a7da38808e9321"
+    },
+    {
+      "id": 100,
+      "identity": "/root/b048_chainb/b088_chainb/b029_chainb/b069_chainb/b010_chainb/b050_chainb/b090_chainb/b031_chainb/b071_chainb/b012_chainb/b052_chainb/b092_chainb/b033_chainb/b073_chainb/b014_chainb/b054_chainb/b094_chainb/b035_chainb/b075_chainb/b016_chainb/b056_chainb/b096_chainb/b037_chainb/b077_chainb/b018_chainb/b058_chainb/b098_chainb/b039_chainb/b079_chainb/b020_chainb/b060_chainb/b100_chainb",
+      "domain": "effects",
+      "topic": "Effects source preset census and priority ranking",
+      "status": "completed",
+      "private_report_sha256": "4c8278b28112d477b75bda2bb5fef909c464af588f92591c6ec9b5e0b9039798",
+      "private_markdown_sha256": "7190ab5dd1ecf396285463d6e7b2c044ede394e669987f3406379f44b8582638"
+    }
+  ]
+}
