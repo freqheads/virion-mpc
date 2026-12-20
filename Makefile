@@ -5,10 +5,13 @@ PYTHON ?= python3
 
 .PHONY: all test demo clean comparison-test comparison-suite
 HEADERS := $(wildcard include/virion/*.hpp)
-all: build/ti2-classic-test build/ti2-oscillator-engine-test build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/virus-import-test build/sysex-test build/wave-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/benchmark build/triangle-test build/engine-test build/features-test build/preset-test build/render-demo build/preset-tool build/render-sequence
+all: build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/virus-import-test build/sysex-test build/wave-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/benchmark build/triangle-test build/engine-test build/features-test build/preset-test build/render-demo build/preset-tool build/render-sequence
 
 build:
 	mkdir -p $@
+
+build/patch-update-test: tests/patch_update_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/engine-test: tests/engine_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
@@ -52,7 +55,8 @@ build/preset-tool: tools/preset_tool.cpp tools/patch_files.hpp $(HEADERS) | buil
 build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-test: build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test
+test: build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test
+	./build/patch-update-test
 	./build/ti2-classic-test
 	./build/ti2-oscillator-engine-test
 	./build/ti2-filter-test

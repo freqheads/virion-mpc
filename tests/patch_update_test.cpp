@@ -1,0 +1,45 @@
+#include "virion/engine.hpp"
+#include "virion/patch_equal.hpp"
+#include "virion/preset_io.hpp"
+#include "allocation_probe.hpp"
+#include <cstdlib>
+#include <iostream>
+#include <type_traits>
+#include <vector>
+namespace {
+void check(bool ok,const char* message) { if(!ok){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);} }
+std::vector<float> render(int note,unsigned frame,int edit) {
+    virion::Patch p;p.oscillator1=p.oscillator2=virion::Waveform::sine;
+    p.amplitude={0,0,1,0};p.gain=.02;
+    p.filter1Mode=p.filter2Mode=virion::FilterMode::bypass;
+    p.lfos[0].rateHz=7;p.modulation[0]={virion::ModSource::lfo1,virion::ModDestination::pitch,3};
+    virion::Engine e;check(e.setPatch(p),"initial patch accepted");e.prepare(48000);e.noteOn(note,100);
+    std::vector<float> left(12288),right(12288);e.render(left.data(),right.data(),frame);
+    if(edit>=0){if(edit)p.oscillator2Semitones=12;
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        const bool accepted=e.setPatch(p);allocation_probe::trackAllocations=false;
+        check(accepted,"live patch update accepted");if(!edit)check(!allocation_probe::allocations,"unchanged patch comparison allocates nothing");}
+    e.render(left.data()+frame,right.data()+frame,left.size()-frame);
+    left.insert(left.end(),right.begin(),right.end());return left;
+}
+}
+int main(){
+    using namespace virion;Patch a,b;
+    check(samePatch(a,b),"default patches compare by value");unsigned fields=0;
+    detail::visitPatch(b,[&](const auto&,auto& value){
+        using T=std::decay_t<decltype(value)>;const auto saved=value;
+        if constexpr(std::is_same_v<T,bool>)value=!value;
+        else if constexpr(std::is_enum_v<T>)value=static_cast<T>(static_cast<int>(value)^1);
+        else value=T(value+1);
+        check(!samePatch(a,b),"comparison covers each serialized scalar independently");
+        value=saved;check(samePatch(a,b),"restoring one field restores equality");++fields;
+    });
+    b.ti2FilterEnvelopeControls[3]^=1;
+    check(!samePatch(a,b),"comparison also covers nonserialized raw array slot");
+    for(const auto pair:{std::pair<int,unsigned>{69,8193},{76,8291}}){
+        const auto baseline=render(pair.first,pair.second,-1);
+        check(render(pair.first,pair.second,0)==baseline,"same patch preserves LFO control phase and PCM at off-grid offsets");
+        check(render(pair.first,pair.second,1)!=baseline,"real oscillator pitch edit remains audible");
+    }
+    std::cout<<"PASS: "<<fields<<" serialized field comparisons, allocation-free no-op updates and live edit controls\n";
+}

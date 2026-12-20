@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "baseline_DSP_commit": "511d3c5",
+  "baseline_harness_commit": "c9cb8e3",
+  "experiment": 320,
+  "worker_result_sha256": "4cca32305bf2264b421777849f49c351c823d849345f0afa63be96e52e849c9c",
+  "problem": "An unchanged patch reset every active voice control tick, altering pitch modulation and sustained audio.",
+  "change": "Compare all patch values after sanitization and resource validation; return before reconfiguring arpeggiation or resetting voices when unchanged.",
+  "validation": {
+    "serialized_fields_mutated_independently": 383,
+    "nonserialized_control_array_slot_tested": true,
+    "allocation_free_noop": true,
+    "regression_fails_baseline": true,
+    "root_live_replays": [
+      {
+        "note": 69,
+        "candidate_null_exact": true,
+        "candidate_baseline_unchanged": true,
+        "positive_control_changed_samples": 8064
+      },
+      {
+        "note": 76,
+        "candidate_null_exact": true,
+        "candidate_baseline_unchanged": true,
+        "positive_control_changed_samples": 7936
+      }
+    ],
+    "default_bank_identical_wavs": 256,
+    "total_bank_presets": 256,
+    "native_and_CLI_regression_suite": "PASS",
+    "comparison_suite": "PASS using project Python environment",
+    "address_and_undefined_sanitizers": "PASS"
+  },
+  "bank_conditions": {
+    "normalization": "none",
+    "offset_frames": 0,
+    "frames_per_preset": 288000,
+    "rate": 48000,
+    "resources_sha256": {
+      "arp": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+      "envelope": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+      "filter": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+      "ti2_waves": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+      "oscillator": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36"
+    },
+    "baseline_report_sha256": "a1e9eadda173696b1ffa84fa8d6d29e3d4e421a1ff468384b07dce099931dd18",
+    "candidate_report_sha256": "7e14d72d341841ea4b220a5850761866fa26e94966bd3d9dde98d073f648af67"
+  },
+  "artifacts": {
+    "render-sequence": "215e7c3fea263a32149f0eb259fec9a70e6f724d3297f07ac1221190daad056c",
+    "full-tests.log": "5b4ae0dae3f90fa1b0e9b6e473192ff18a02e25b6df9206581732a256e17666e",
+    "comparison-tests.log": "a2b68eaa8cdada1223e3d21d391dacf69bdd2bea05aa82e567d11e5939537d86",
+    "sanitizer.log": "0c6e8d12c8c768b6c47b30703663b1561d1ef9f6507339799c9a2dd42842fbff",
+    "baseline-test.log": "c2e2d3a9bf5d1bc990ae3fc914f24882405696c12fca0d2a32529be2fd7846d9"
+  },
+  "limitations": [
+    "The ordinary bank fixture does not contain the off-grid parameter update; its byte identity is a regression check, not a sound parity improvement.",
+    "The fix removes an erroneous response to an unchanged patch. It does not establish exact timing for real edits, MIDI bridge ingress, control latching or original source graph changes.",
+    "Full TI2 audio equivalence remains unfinished. No CPU measurement was made in this campaign."
+  ]
+}

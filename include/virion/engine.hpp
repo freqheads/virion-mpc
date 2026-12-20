@@ -1,5 +1,6 @@
 #pragma once
 #include "effects.hpp"
+#include "patch_equal.hpp"
 #include "arpeggiator.hpp"
 #include "wavetable.hpp"
 #include "ti2_waves.hpp"
@@ -138,6 +139,7 @@ public:
             std::abs(patch.classicShapes[0]-coupledShape/127.0)>1e-12))return false;
         if(ti2OscillatorsLoaded_&&!oscillatorResourcesReady(patch,ti2Oscillators_))return false;
         if (!waveResourcesReady(patch, wavetables_, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
+        if(samePatch(patch,patch_))return true;
         if (!arpeggiator_.configure(patch.arpeggiator, arpPatterns_)) return false;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool modesChanged = patch.filter1Mode != patch_.filter1Mode ||
