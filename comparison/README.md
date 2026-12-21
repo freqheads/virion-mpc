@@ -469,7 +469,7 @@ do not establish a timbre error; pitch/drift, waveform shape, harmonic balance,
 level, phase relationships, grain windows and retrigger behavior still matter.
 
 `edm_source_probe.run` honors an optional frozen `native_profile` list containing
-the declared keyfollow/classic-pitch/high-fine/resident flags. The list is validated, rejects
+the declared keyfollow/classic-pitch/fine-base/high-fine/resident flags. The list is validated, rejects
 duplicates, and must keep keytracking enabled. A freeze without this field
 preserves the historical keytracking-only native command.
 
@@ -488,3 +488,14 @@ instance-only and rejects active changes. Its [report](../docs/research/ti2-clas
 includes the full 512-condition trial, pure-sine frequency tier, regressions and
 default compatibility. It is a functional base-clock model with remaining
 calibration error, not the original fine-control or phase-lifecycle model.
+
+The separate default-OFF `--ti2-fine-base 0|1` profile applies the recovered
+static OSC2 fine component to eligible classic, wavetable, HyperSaw and grain
+paths. It requires classic-pitch and keytracking enabled, raw 48-kHz resources,
+singleton unison, unchanged native detune and no dynamic pitch offsets, FM,
+sync or coupled source. It deliberately sets the evolving lower-fine operand
+to zero; it does not initialize, clock or reset the original evolving state.
+The existing high-fine profile retains its narrower coefficient gate when
+fine-base is off. When both are on, fine-base supplies the fine interval.
+See [the component report](../docs/research/ti2-fine-state-components.md) for
+the complete 512-condition trial, regressions and remaining lifecycle limits.

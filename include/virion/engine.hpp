@@ -92,9 +92,18 @@ public:
     // The separate high-fine profile can replace a guarded source2 interval.
     bool setTI2ClassicPitch(bool enabled) noexcept {
         if(enabled==ti2ClassicPitch_)return true;
-        if(activeVoices()||(enabled&&(!ti2ClassicKeyfollow_||!ti2OscillatorsLoaded_||
+        if(activeVoices()||(!enabled&&ti2FineBase_)||(enabled&&(!ti2ClassicKeyfollow_||!ti2OscillatorsLoaded_||
             !ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
         ti2ClassicPitch_=enabled;return true;
+    }
+    // Static fine BASE for ordinary and advanced OSC2, default OFF. The evolving
+    // lower-fine term is deliberately zero here; no original state initializer,
+    // random-phase lifecycle or drift clock is supplied by this profile.
+    bool setTI2FineBase(bool enabled) noexcept {
+        if(enabled==ti2FineBase_)return true;
+        if(activeVoices()||(enabled&&(!ti2ClassicPitch_||!ti2ClassicKeyfollow_||
+            !ti2OscillatorsLoaded_||!ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
+        ti2FineBase_=enabled;return true;
     }
     // Instance-only, default-OFF high-fine comparison profile. The executed
     // D-bypass branch is verified; lower fine values retain their old guard.
@@ -839,9 +848,10 @@ private:
             lane.dt3 = frequency * std::exp2(c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
             lane.preparedPitch.fill(ti2::unpreparedOscillatorPitch);lane.rawPitchReady=false;
             const std::array<bool,2> preparedSources{{nativeWavePhase(0,patch_.oscillator1)||(patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw),(nativeWavePhase(1,patch_.oscillator2)||(patch_.ti2HyperSaw[1]&&patch_.oscillator2==Waveform::saw))&&patch_.ti2FineRaw==0&&std::abs(c[detune])<1e-12}};
+            const bool fineMode=nativeWavePhase(1,patch_.oscillator2)||(patch_.ti2HyperSaw[1]&&patch_.oscillator2==Waveform::saw);
             const bool highFineMode=(patch_.ti2HyperSaw[1]&&patch_.oscillator2==Waveform::saw)||(nativeWavePhase(1,patch_.oscillator2)&&!patch_.ti2WavePWM[1]&&!patch_.ti2GrainMode[1]);
-            const bool highFineCandidate=ti2HighFinePitch_&&ti2ClassicKeyfollow_&&highFineMode&&sampleRate_==48000&&count==1&&!patch_.ti2ClassicCoupled&&!patch_.oscillatorSync&&patch_.fmMode==FmMode::off&&c[fmDepth]==0;
-            if(patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch&&(preparedSources[0]||preparedSources[1]||highFineCandidate)) {
+            const bool fineCandidate=((ti2HighFinePitch_&&highFineMode)||(ti2FineBase_&&fineMode))&&ti2ClassicKeyfollow_&&sampleRate_==48000&&count==1&&!patch_.ti2ClassicCoupled&&!patch_.oscillatorSync&&patch_.fmMode==FmMode::off&&c[fmDepth]==0;
+            if(patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch&&(preparedSources[0]||preparedSources[1]||fineCandidate)) {
                 ti2::RawPitchInputs input;input.note=unsigned(voice.note);input.allocationWord=lane.allocationPhase;input.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);input.unisonIndex=ti2::rawUnisonIndex(unsigned(count),unsigned(index));input.unisonDetune=patch_.ti2UnisonDetuneRaw;
                 for(unsigned i=0;i<2;++i){input.coarse[i]=patch_.ti2CoarseRaw[i];input.keyfollow[i]=patch_.ti2KeyfollowRaw[i];}
                 input.commonOffset=c[bend]+std::clamp(mod.pitch,-48.0,48.0)+position*(c[unisonDetune]-100.0*patch_.ti2UnisonDetuneRaw/127.0)/100.0;
@@ -849,14 +859,16 @@ private:
                 input.sourceOffset[1]=c[osc2Transpose]-(int(patch_.ti2CoarseRaw[1])-64)-(int(patch_.ti2TransposeRaw)-64);
                 ti2::RawPitchFrame frame;
                 if(ti2::prepareRawPitch(ti2Oscillators_,input,frame)) {
-                    bool highPrepared=false;
-                    if(highFineCandidate) {
+                    bool finePrepared=false;
+                    if(fineCandidate) {
                         ti2::HighFineGuards guards;guards.fineRaw=patch_.ti2FineRaw;guards.nativeDetune=c[detune];
                         guards.rate=unsigned(sampleRate_);guards.lanes=unsigned(count);guards.fmRaw=patch_.ti2WaveFmAmount;guards.syncRaw=patch_.oscillatorSync;
-                        ti2::RawPitchFrame high;
-                        if(ti2::prepareHighFine(ti2Oscillators_,input,guards,high)){frame=high;highPrepared=true;}
+                        ti2::RawPitchFrame next;
+                        const bool prepared=ti2FineBase_?ti2::prepareRawFinePitchWithD(ti2Oscillators_,input,guards,0,next):
+                            ti2::prepareHighFine(ti2Oscillators_,input,guards,next);
+                        if(prepared){frame=next;finePrepared=true;}
                     }
-                    const std::array<bool,2> effective{{preparedSources[0],preparedSources[1]||highPrepared}};
+                    const std::array<bool,2> effective{{preparedSources[0],preparedSources[1]||finePrepared}};
                     for(unsigned i=0;i<2;++i)if(effective[i])lane.preparedPitch[i]=frame.advanced[i];
                     if(effective[0])lane.dt1=ti2::oscillatorPitch(ti2Oscillators_,frame.advanced[0],ti2Oscillators_.rateOffset)/16777216.0;
                     if(effective[1])lane.dt2=ti2::oscillatorPitch(ti2Oscillators_,frame.advanced[1],ti2Oscillators_.rateOffset)/16777216.0;
@@ -875,7 +887,7 @@ private:
                     double ratio=1;
                     if(!ti2::classicBasePitchRatio(ti2Oscillators_,input,source,ratio))return;
                     increment*=ratio;
-                    if(source==1&&ti2HighFinePitch_&&!patch_.oscillatorSync&&patch_.fmMode==FmMode::off&&c[fmDepth]==0) {
+                    if(source==1&&(ti2HighFinePitch_||ti2FineBase_)&&!patch_.oscillatorSync&&patch_.fmMode==FmMode::off&&c[fmDepth]==0) {
                         ti2::RawPitchInputs fine;fine.note=unsigned(voice.note);fine.allocationWord=lane.allocationPhase;fine.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);fine.unisonDetune=patch_.ti2UnisonDetuneRaw;
                         for(unsigned i=0;i<2;++i){fine.coarse[i]=patch_.ti2CoarseRaw[i];fine.keyfollow[i]=patch_.ti2KeyfollowRaw[i];}
                         fine.commonOffset=c[bend]+std::clamp(mod.pitch,-48.0,48.0);
@@ -883,7 +895,9 @@ private:
                         fine.sourceOffset[1]=c[osc2Transpose]-(int(patch_.ti2CoarseRaw[1])-64)-(int(patch_.ti2TransposeRaw)-64);
                         ti2::HighFineGuards guards;guards.fineRaw=patch_.ti2FineRaw;guards.nativeDetune=c[detune];guards.rate=unsigned(sampleRate_);guards.lanes=unsigned(count);guards.fmRaw=patch_.ti2WaveFmAmount;guards.syncRaw=patch_.oscillatorSync;
                         double fineRatio=1;
-                        if(ti2::classicHighFinePitchRatio(ti2Oscillators_,fine,guards,fineRatio))increment*=fineRatio;
+                        const bool ready=ti2FineBase_?ti2::classicFineBasePitchRatio(ti2Oscillators_,fine,guards,fineRatio):
+                            ti2::classicHighFinePitchRatio(ti2Oscillators_,fine,guards,fineRatio);
+                        if(ready)increment*=fineRatio;
                     }
                 };
                 corrected(0,patch_.oscillator1,lane.dt1);corrected(1,patch_.oscillator2,lane.dt2);
@@ -939,6 +953,7 @@ private:
     bool ti2SectionGain_=false;
     bool ti2ClassicKeyfollow_=false;
     bool ti2ClassicPitch_=false;
+    bool ti2FineBase_=false;
     bool ti2HighFinePitch_=false;
     bool ti2ResidentWave_=false;
     bool ti2OscillatorsLoaded_=false;
