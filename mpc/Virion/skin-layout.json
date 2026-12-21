@@ -4957,16 +4957,26 @@
     "section": "SHAPE",
     "title": "DUAL FILTERS",
     "params": [
+      163,
       161,
       162,
-      163,
       4132,
+      4134,
       4136,
+      4141,
+      4143,
+      164,
       165,
       166,
-      164,
       4133,
-      4137
+      4135,
+      4137,
+      4142,
+      4144,
+      1002,
+      4139,
+      4369,
+      4140
     ],
     "kind": "filterpanels",
     "slots": [
@@ -4981,38 +4991,103 @@
       {
         "index": 161,
         "x": 38,
-        "y": 426,
+        "y": 380,
         "w": 136,
-        "h": 116,
+        "h": 110,
         "style": "filtermini",
-        "caption": "CUTOFF"
+        "caption": "CUTOFF",
+        "filter": 0,
+        "link_state": null,
+        "filter_modes": null
       },
       {
         "index": 162,
         "x": 182,
-        "y": 426,
+        "y": 380,
         "w": 136,
-        "h": 116,
+        "h": 110,
         "style": "filtermini",
-        "caption": "RESONANCE"
+        "caption": "RESONANCE",
+        "filter": 0,
+        "link_state": null,
+        "filter_modes": null
       },
       {
         "index": 4132,
         "x": 326,
-        "y": 426,
+        "y": 380,
         "w": 136,
-        "h": 116,
+        "h": 110,
         "style": "filtermini",
-        "caption": "ENV AMOUNT"
+        "caption": "ENV AMOUNT",
+        "filter": 0,
+        "link_state": null,
+        "filter_modes": null
+      },
+      {
+        "index": 4134,
+        "x": 470,
+        "y": 380,
+        "w": 136,
+        "h": 110,
+        "style": "filterSelect",
+        "caption": "ENV POLARITY",
+        "filter": 0,
+        "link_state": null,
+        "filter_modes": null
       },
       {
         "index": 4136,
-        "x": 470,
-        "y": 426,
+        "x": 38,
+        "y": 496,
         "w": 136,
-        "h": 116,
+        "h": 110,
         "style": "filtermini",
-        "caption": "KEYFOLLOW"
+        "caption": "KEYFOLLOW",
+        "filter": 0,
+        "link_state": null,
+        "filter_modes": null
+      },
+      {
+        "index": 4141,
+        "x": 182,
+        "y": 496,
+        "w": 136,
+        "h": 110,
+        "style": "filtermini",
+        "caption": "VEL > ENV",
+        "filter": 0,
+        "link_state": null,
+        "filter_modes": null
+      },
+      {
+        "index": 4143,
+        "x": 326,
+        "y": 496,
+        "w": 136,
+        "h": 110,
+        "style": "filtermini",
+        "caption": "VEL > RES",
+        "filter": 0,
+        "link_state": null,
+        "filter_modes": null
+      },
+      {
+        "index": 1002,
+        "x": 470,
+        "y": 496,
+        "w": 136,
+        "h": 110,
+        "style": "filtermini",
+        "caption": "ANALOG DRIVE",
+        "filter": 0,
+        "link_state": null,
+        "filter_modes": [
+          7,
+          8,
+          9,
+          10
+        ]
       },
       {
         "index": 164,
@@ -5025,38 +5100,113 @@
       {
         "index": 165,
         "x": 666,
-        "y": 426,
+        "y": 380,
         "w": 136,
-        "h": 116,
+        "h": 110,
         "style": "filtermini",
-        "caption": "CUTOFF"
+        "caption": "CUTOFF",
+        "filter": 1,
+        "link_state": 0,
+        "filter_modes": null
+      },
+      {
+        "index": 4369,
+        "x": 666,
+        "y": 380,
+        "w": 136,
+        "h": 110,
+        "style": "filtermini",
+        "caption": "OFFSET",
+        "filter": 1,
+        "link_state": 1,
+        "filter_modes": null,
+        "targets": [
+          4140
+        ]
       },
       {
         "index": 166,
         "x": 810,
-        "y": 426,
+        "y": 380,
         "w": 136,
-        "h": 116,
+        "h": 110,
         "style": "filtermini",
-        "caption": "RESONANCE"
+        "caption": "RESONANCE",
+        "filter": 1,
+        "link_state": null,
+        "filter_modes": null
       },
       {
         "index": 4133,
         "x": 954,
-        "y": 426,
+        "y": 380,
         "w": 136,
-        "h": 116,
+        "h": 110,
         "style": "filtermini",
-        "caption": "ENV AMOUNT"
+        "caption": "ENV AMOUNT",
+        "filter": 1,
+        "link_state": null,
+        "filter_modes": null
+      },
+      {
+        "index": 4135,
+        "x": 1098,
+        "y": 380,
+        "w": 136,
+        "h": 110,
+        "style": "filterSelect",
+        "caption": "ENV POLARITY",
+        "filter": 1,
+        "link_state": null,
+        "filter_modes": null
       },
       {
         "index": 4137,
-        "x": 1098,
-        "y": 426,
+        "x": 666,
+        "y": 496,
         "w": 136,
-        "h": 116,
+        "h": 110,
         "style": "filtermini",
-        "caption": "KEYFOLLOW"
+        "caption": "KEYFOLLOW",
+        "filter": 1,
+        "link_state": null,
+        "filter_modes": null
+      },
+      {
+        "index": 4142,
+        "x": 810,
+        "y": 496,
+        "w": 136,
+        "h": 110,
+        "style": "filtermini",
+        "caption": "VEL > ENV",
+        "filter": 1,
+        "link_state": null,
+        "filter_modes": null
+      },
+      {
+        "index": 4144,
+        "x": 954,
+        "y": 496,
+        "w": 136,
+        "h": 110,
+        "style": "filtermini",
+        "caption": "VEL > RES",
+        "filter": 1,
+        "link_state": null,
+        "filter_modes": null
+      },
+      {
+        "index": 4139,
+        "x": 1098,
+        "y": 496,
+        "w": 136,
+        "h": 110,
+        "style": "sourceRow",
+        "caption": "CUTOFF LINK",
+        "filter": 1,
+        "link_state": null,
+        "filter_modes": null
       }
     ],
     "background": "page-06.png",
@@ -5132,6 +5282,56 @@
         ]
       },
       {
+        "component": "p4134-filterSelectBody",
+        "parameter": 4134,
+        "x": 470,
+        "y": 410,
+        "w": 136,
+        "h": 48,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          136,
+          48
+        ],
+        "image": "dropdown-dcf2e1432aa830ba.png",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              12,
+              0,
+              84,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              108,
+              0,
+              20,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
         "component": "FilterMode1",
         "parameter": 164,
         "x": 658,
@@ -5196,6 +5396,56 @@
             "handle": "Data"
           }
         ]
+      },
+      {
+        "component": "p4135-filterSelectBody",
+        "parameter": 4135,
+        "x": 1098,
+        "y": 410,
+        "w": 136,
+        "h": 48,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          136,
+          48
+        ],
+        "image": "dropdown-dcf2e1432aa830ba.png",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              12,
+              0,
+              84,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              108,
+              0,
+              20,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
       }
     ],
     "state_name": "FILTER"
@@ -5213,7 +5463,7 @@
       167,
       168,
       4139,
-      4140,
+      4369,
       4138,
       4146,
       1002,
@@ -5227,7 +5477,8 @@
       171,
       1000,
       1001,
-      172
+      172,
+      4140
     ],
     "kind": "filterdetails",
     "slots": [
@@ -5322,14 +5573,17 @@
         "detail_state": 1
       },
       {
-        "index": 4140,
+        "index": 4369,
         "x": 962,
         "y": 180,
         "w": 288,
         "h": 110,
         "style": "compact",
         "caption": "FILTER 2 OFFSET",
-        "detail_state": 1
+        "detail_state": 1,
+        "targets": [
+          4140
+        ]
       },
       {
         "index": 4138,

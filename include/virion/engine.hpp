@@ -381,7 +381,11 @@ public:
     }
     void panic() {
         std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
-        outputHighpass_={};analogDither_={};oscillatorRandom_={};voices_ = {}; lfos_ = {}; effects_.reset(); arpeggiator_.reset(); sustain_ = false; serial_ = 0;
+        outputHighpass_={};analogDither_={};oscillatorRandom_={};
+        // Reset one voice at a time: a temporary for the full array exceeds
+        // the available stack on the MPC's audio worker threads.
+        for(auto& voice:voices_)voice=Voice{};
+        lfos_ = {}; effects_.reset(); arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0);
         resetFineDriftLifetime();
     }

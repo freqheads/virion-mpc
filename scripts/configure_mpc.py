@@ -193,6 +193,11 @@ def generate_header(parameters):
            'inline constexpr std::array<int,2> kFilterAvailableParameters{'+','.join(str(byid[f'visual.filter{i}.available']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kFilterCutoffParameters{'+','.join(str(byid[f'visual.filter{i}.cutoff']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kFilterQParameters{'+','.join(str(byid[f'visual.filter{i}.q']) for i in range(2))+'};',
+           'inline constexpr std::array<int,2> kFilterBaseCutoffParameters{'+','.join(str(byid[key]) for key in ('cutoffHz','cutoff2Hz'))+'};',
+           'inline constexpr std::array<int,2> kFilterBaseQParameters{'+','.join(str(byid[key]) for key in ('resonanceQ','resonance2Q'))+'};',
+           f'constexpr int kFilterGraphOffsetIndex={byid["filter1.graph.offset"]};',
+           f'constexpr int kFilterOffsetIndex={byid["filter2OffsetSemitones"]};',
+           f'constexpr int kFilterCutoffLinkIndex={byid["filterCutoffLink"]};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
            'inline constexpr std::array<int,2> kClassicKeyFollowParameters{'+','.join(str(byid[f'classic{i}.keyFollow']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kClassicKeyFollowOverrideParameters{'+','.join(str(byid[f'classic{i}.keyFollowOverride']) for i in range(2))+'};',
@@ -398,6 +403,10 @@ def main():
         identity=f'source{osc}.wavetable.nativeOptIn'
         if identity not in existing:
             parameters.append(dict(id=identity,name=f'Osc {osc+1} Wavetable Native Controls Edited',kind='bool',min=0,max=1,default=0,scale=1,unit='',readonly=True))
+    # Preserve the older offset carrier's saved host range while exposing only
+    # the range actually consumed by the DSP in the filter's Offset knob.
+    if 'filter1.graph.offset' not in {p['id'] for p in parameters}:
+        parameters.append(dict(id='filter1.graph.offset',name='Filter 2 Linked Offset',kind='float',min=-64,max=63,default=0,scale=1,unit='st',readonly=True,ui_control=True,decimals=1))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

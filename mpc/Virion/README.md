@@ -7,7 +7,7 @@ coverage inventory remains incomplete.
 
 ## Install
 
-Unzip `virion-0.1.6-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.8-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -19,6 +19,15 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.8 startup fix
+
+Reset now clears one voice at a time. The ARM64 reset stack frame drops from
+467,984 to 29,600 bytes, addressing a stack-overflow risk on the MPC's 512 KiB
+audio workers. The 0.1.7 device journal recorded a crash on AudioWorker2 at
+initialization; no crash backtrace was retained. Full-polyphony reset/replay and
+allocation checks pass, and the desktop host's audio render is byte-identical to
+0.1.7. Parameters, presets, resources, skin and audio algorithms are unchanged.
 
 ## Touchscreen pages
 
@@ -90,14 +99,20 @@ Filter response plots use 288 connected segments per filter, a labelled -60 to
 +42 dB range and a highlighted unity-gain line. Their static magnitude response
 matches the native state-variable filter DSP (including 24 dB cascades), and
 includes macro cutoff/resonance offsets before envelopes, key tracking and
-modulation. Effective cutoff/Q readouts show those macro offsets. Dragging the
-plot still changes cutoff/resonance; the old puck was removed because its height
-represented Q rather than response gain. When the local filter resource is
-installed, classic and analog plots use a 32768-sample impulse measured through
-the same coefficient configuration and DSP as the audio path (input level 1/64,
-without voice dither). Without that resource, generic modes use their verified
-transfer function and unavailable analog models are identified. Full TI2 sound
-parity is not implied.
+modulation. Effective cutoff/Q readouts include the settled clamp and link rules.
+For the recovered models, cutoff remains the native control carrier rather
+than a measurement of the response's corner frequency; the frequency axis is Hz.
+The graphs are read-only; use the knobs and switches to tune the filters.
+Linked Filter 2 switches its knob from Cutoff to the legal -64 to +63 semitone
+Offset range, so the visible control always affects its settled cutoff.
+Existing saved parameter identities and ranges are preserved.
+With the local filter resource installed, classic curves evaluate the configured
+Q22 cascade coefficients directly. Analog curves show the configured ladder's
+nominal small-signal response, including its two substeps and drive coefficients;
+they exclude nonlinear distortion, rounding and voice dither. This avoids the
+old FFT interpolation and finite-impulse errors around narrow resonance peaks.
+Without that resource, generic modes use their verified transfer function and
+unavailable analog models are identified. Full TI2 sound parity is not implied.
 
 Filter and LFO displays are larger; all four envelopes retain their ADSR knobs.
 Graph changes are published to the host through coalesced parameter notifications,
@@ -244,7 +259,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.5-mpc.zip` — installable package.
+- `dist/virion-0.1.8-mpc.zip` — installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
@@ -274,8 +289,10 @@ in `Content/SDK-LICENSE.txt`. No third-party DSP emulator or firmware is linked.
 
 ## TI2 filter control coverage
 
-The main filter page exposes cutoff, resonance, envelope amount and keyfollow
-for each filter. Filter type uses the native MPC MenuOverlay selector, by request;
+The main filter page exposes cutoff, resonance, envelope amount, polarity,
+keyfollow, velocity-to-envelope and velocity-to-resonance for each filter.
+Analog Drive appears for Filter 1's analog modes; Cutoff Link appears on Filter 2.
+Filter type uses the native MPC MenuOverlay selector, by request;
 this native selector still needs verification on hardware. More has three local
 views: Per-filter (independent polarity and velocity depths), Routing / Voice
 (routing, balance, cutoff link, filter-2 offset, keyfollow base and saturation),

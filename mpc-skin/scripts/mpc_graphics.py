@@ -12,7 +12,7 @@ FILTER_POINTS=288
 FILTER_LEVELS=128
 FILTER_FRAMES=FILTER_LEVELS*FILTER_LEVELS
 FILTER_BANDS=4
-FILTER_BAND_HEIGHT=59
+FILTER_BAND_HEIGHT=48
 OVERVIEW_BANDS=2
 OVERVIEW_BAND_HEIGHT=158
 SOURCE_BANDS=2
@@ -74,11 +74,12 @@ def make_assets(out):
         strips=[Image.new('RGBA',(4,FILTER_BAND_HEIGHT*FILTER_FRAMES)) for _ in range(FILTER_BANDS)]
         for start in range(FILTER_LEVELS):
             for end in range(FILTER_LEVELS):
-                tile=Image.new('RGBA',(16,236*4));d=ImageDraw.Draw(tile)
-                y0=(2+(1-start/(FILTER_LEVELS-1))*231)*4
-                y1=(2+(1-end/(FILTER_LEVELS-1))*231)*4
+                height=FILTER_BANDS*FILTER_BAND_HEIGHT
+                tile=Image.new('RGBA',(16,height*4));d=ImageDraw.Draw(tile)
+                y0=(2+(1-start/(FILTER_LEVELS-1))*(height-5))*4
+                y1=(2+(1-end/(FILTER_LEVELS-1))*(height-5))*4
                 d.line([(4,y0),(12,y1)],fill=colour,width=13)
-                tile=tile.resize((4,236),Image.Resampling.LANCZOS)
+                tile=tile.resize((4,height),Image.Resampling.LANCZOS)
                 frame=start*FILTER_LEVELS+end
-                for band,strip in enumerate(strips):strip.paste(tile.crop((0,band*59,4,(band+1)*59)),(0,frame*59))
+                for band,strip in enumerate(strips):strip.paste(tile.crop((0,band*FILTER_BAND_HEIGHT,4,(band+1)*FILTER_BAND_HEIGHT)),(0,frame*FILTER_BAND_HEIGHT))
         for band,strip in enumerate(strips):strip.save(out/f'filter-detail-{tone}-{band}.png')
