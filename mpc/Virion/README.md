@@ -22,6 +22,16 @@ required. To remove it, remove its plugin folder while it is not loaded.
 
 ### 0.1.12 native drawing and page refresh candidate
 
+**Hardware acceptance failed.** This candidate locked an MPC XL during loading,
+before any controls were touched, and required a hard reboot. Do not load
+0.1.12 on an MPC while the recovery is being investigated. The desktop and
+cross-build checks below do not qualify it for hardware use.
+
+The unified native root eagerly constructs every page. Native MPC tabs
+construct their selected page on demand. Isolated, small frontend probes are
+being used to investigate page buttons that defer construction; the lockup's
+failing thread and definitive cause have not been captured.
+
 Use **PAGES** to select an editing view. Each page keeps its existing control
 layout and hardware Q-Link assignments. Presets apply their complete sound
 state immediately; graph calculation and publication follow the visible view.

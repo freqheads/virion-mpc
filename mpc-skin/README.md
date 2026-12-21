@@ -1,3 +1,8 @@
+> Hardware status: the 0.1.12 single-root navigator locked an MPC XL during
+> loading and is not hardware-qualified. The eager page tree is being replaced
+> through isolated on-demand frontend research. Do not reuse that navigator as
+> a validated MPC design. No backtrace has established the lockup's cause.
+
 # MPC skin development
 
 Editable skin support lives here.
