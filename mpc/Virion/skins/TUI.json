@@ -11601,7 +11601,7 @@
                   "data": {
                     "version": 2,
                     "knobType": "FilmStrip",
-                    "filmStrip": "knob-80-uni.png",
+                    "filmStrip": "knob-64-uni.png",
                     "numFrames": 127,
                     "invert": false,
                     "handleName": "Data"
@@ -11617,7 +11617,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "48 36 80 80"
+                  "bounds": "56 34 64 64"
                 }
               },
               {
@@ -11634,7 +11634,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 16.0
+                        "height": 18.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -11654,7 +11654,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 116 176 18"
+                  "bounds": "0 94 176 18"
                 }
               }
             ]
@@ -18302,7 +18302,7 @@
                   "data": {
                     "version": 2,
                     "knobType": "FilmStrip",
-                    "filmStrip": "knob-80-uni.png",
+                    "filmStrip": "knob-64-uni.png",
                     "numFrames": 127,
                     "invert": false,
                     "handleName": "Data"
@@ -18318,7 +18318,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "48 36 80 80"
+                  "bounds": "56 34 64 64"
                 }
               },
               {
@@ -18335,7 +18335,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 16.0
+                        "height": 18.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -18355,7 +18355,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 116 176 18"
+                  "bounds": "0 94 176 18"
                 }
               }
             ]
@@ -25152,7 +25152,7 @@
                   "data": {
                     "version": 2,
                     "knobType": "FilmStrip",
-                    "filmStrip": "knob-80-uni.png",
+                    "filmStrip": "knob-64-uni.png",
                     "numFrames": 127,
                     "invert": false,
                     "handleName": "Data"
@@ -25168,7 +25168,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "48 36 80 80"
+                  "bounds": "56 34 64 64"
                 }
               },
               {
@@ -25185,7 +25185,7 @@
                         "version": 1,
                         "name": "Titillium Web",
                         "style": "Regular",
-                        "height": 16.0
+                        "height": 18.0
                       },
                       "colour": "fff4f3ef",
                       "justification": "horizontallyCentred verticallyCentred",
@@ -25205,7 +25205,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 116 176 18"
+                  "bounds": "0 94 176 18"
                 }
               }
             ]
@@ -310464,7 +310464,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "122 570 24 16",
+                "bounds": "122 558 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 151",
                   "IndexedEnabling/0/4/Parameter 3331",
@@ -310524,7 +310524,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "206 570 24 16",
+                "bounds": "206 558 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 151",
                   "IndexedEnabling/0/4/Parameter 3331",
@@ -318319,7 +318319,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "754 570 24 16",
+                "bounds": "754 558 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 152",
                   "IndexedEnabling/0/4/Parameter 3336",
@@ -318379,7 +318379,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "838 570 24 16",
+                "bounds": "838 558 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 152",
                   "IndexedEnabling/0/4/Parameter 3336",
@@ -326454,7 +326454,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "122 570 24 16",
+                "bounds": "122 558 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 32",
                   "IndexedEnabling/0/4/Parameter 3341"
@@ -326512,7 +326512,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "206 570 24 16",
+                "bounds": "206 558 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 32",
                   "IndexedEnabling/0/4/Parameter 3341"

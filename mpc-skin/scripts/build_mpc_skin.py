@@ -240,7 +240,7 @@ def build(sdk):
             elif style=='sourceTune':
                 children=[label('name',title,'76 2 100 24',15,'ffaeb0b7'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'0 6 64 64','No','Show','Always'),label('value',None,'76 28 100 40',22,'fff4f3ef','Value',unit=p['unit'])]
             elif style=='classicShape':
-                children=[ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-80-uni.png',127),f'{(w-80)//2} 36 80 80','No','Show','Always'),label('value',None,f'0 116 {w} 18',16,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
+                children=[ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-64-uni.png',127),f'{(w-64)//2} 34 64 64','No','Show','Always'),label('value',None,f'0 94 {w} 18',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
             elif style in ('source','sourceWide','classicDual'):
                 children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
                 if p['kind']=='bool':children.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
@@ -558,8 +558,8 @@ def render_previews(skins,out,pages,params,sections):
             elif style=='filtermini':
                 d.text((x+68,y+10),slot.get('caption') or (slot.get('caption') or theme.title(p)),font=font(14),fill=WHITE,anchor='mm');paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+36,y+22,norm(p));d.text((x+68,y+99),value(p),font=font(16),fill=WHITE,anchor='mm')
             elif style=='classicShape':
-                paste(im,'knob-80-uni.png',x+(w-80)//2,y+36,norm(p))
-                d.text((x+w/2,y+125),value(p),font=font(16),fill=WHITE,anchor='mm')
+                paste(im,'knob-64-uni.png',x+(w-64)//2,y+34,norm(p))
+                d.text((x+w/2,y+103),value(p),font=font(18),fill=WHITE,anchor='mm')
             elif style in ('source','sourceWide','classicDual'):
                 d.text((x+w/2,y+11),slot['caption'],font=font(14),fill=WHITE,anchor='mm')
                 if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
