@@ -10,10 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-dsp-lab.txt
       - name: Compile native reference checks
         run: |
           mkdir -p build
-          g++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic research/verify_native.cpp -o build/verify-native
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -pedantic -I"$(python -c 'from dsp_lab.cpp import get_include; print(get_include())')" research/verify_native.cpp -o build/verify-native
       - name: Check analytic signal behavior
         run: ./build/verify-native > build/generated-tables.txt
       - name: Check Python source syntax

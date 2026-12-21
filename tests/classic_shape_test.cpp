@@ -17,7 +17,7 @@ void checkDisplayRange() {
         std::array<float,segments> trace{};
         virion_visual::curve(trace.data(),segments,sample,true,levels,fit);return trace;
     };
-    const auto extent=[](const auto& trace,int count=levels) {
+    const auto extent=[](const auto& trace,int count=virion_visual::lineLevels) {
         int minimum=count,maximum=-1;
         for(const float value:trace) {
             check(std::isfinite(value) && value>=0 && value<=1,"display curve encodes finite atlas frame coordinates");

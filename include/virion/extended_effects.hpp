@@ -1,4 +1,5 @@
 #pragma once
+#include <dsp_lab/runtime_filters.hpp>
 #include "effects_common.hpp"
 #include "patch.hpp"
 #include "ti2_effect_presets.hpp"
@@ -11,10 +12,10 @@ class ExtendedEffects {
     struct Biquad {
         double b0=1,b1=0,b2=0,a1=0,a2=0,z1=0,z2=0;
         void reset(){z1=z2=0;}
-        double process(double x){const double y=b0*x+z1;z1=b1*x-a1*y+z2;z2=b2*x-a2*y;
-            if(std::abs(z1)<1e-20)z1=0;
-            if(std::abs(z2)<1e-20)z2=0;
-            return y;}
+        double process(double x){
+            // Preserve DF2-transposed state, double precision and denormal floor.
+            return dsp_lab::runtime::biquadTransposed(x,b0,b1,b2,a1,a2,z1,z2,1e-20);
+        }
         void set(double frequency,double q,double db,double rate,int kind){
             const double w=2*pi*std::clamp(frequency,10.,rate*.45)/rate,c=std::cos(w),s=std::sin(w);
             const double A=std::pow(10.,db/40),alpha=s/(2*std::max(.1,q));double n=1;
