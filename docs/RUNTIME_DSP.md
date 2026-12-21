@@ -1,6 +1,6 @@
 # Virion and shared runtime DSP
 
-Virion composes the header-only [DSP Lab runtime API](https://github.com/freqheads/dsp-lab/blob/95b79a7993f613fc8de7bf5129b38e9eeb21dcbd/docs/RUNTIME_DSP.md).
+Virion composes the header-only [DSP Lab runtime API](https://github.com/freqheads/dsp-lab/blob/e7ed8b6bdfff04e5ea280a23a2f020f4bece1d47/docs/RUNTIME_DSP.md).
 This extraction shares processing mechanisms while retaining this plugin's sound-specific design, parameter/state contracts and signal-chain timing.
 
 | Usage | Shared configuration | Local behavior retained |

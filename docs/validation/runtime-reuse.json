@@ -2,7 +2,7 @@
   "schema": 1,
   "objective": "Exact unfitted same-platform output against the immutable pre-extraction source; no gain/latency/polarity fitting.",
   "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
-  "shared_runtime_commit": "95b79a7993f613fc8de7bf5129b38e9eeb21dcbd",
+  "shared_runtime_commit": "e7ed8b6bdfff04e5ea280a23a2f020f4bece1d47",
   "reference_commit": "b497c618f3e2b26937074e81d3efc5cfb5d578a9",
   "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
   "probe_sha256": "7e85ab3f80c3fe71e09d6b01391e692b9600611d79f43cc0738b3272ec41b133",
@@ -10,7 +10,7 @@
     "runtime.hpp": "9d054e53a91e65c103f33d16b4d51533dac43d192ee991e5437588d7069929d8",
     "runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
     "runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
-    "runtime_fft.hpp": "06a4bcf5fad1c013d0f884504b33635d832bdf175ba21d457b9438898593a7d7",
+    "runtime_fft.hpp": "12dad5f26d2e8895f9b8a496305ea4f0719b8efed520326ca68bb89b5d709e9a",
     "runtime_filters.hpp": "8b4cf3475cfc4d3ae8c75e83544634b512351cc62f4ee7fb6042dfbfe0a32e62",
     "runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
     "runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13"
@@ -56,5 +56,6 @@
   ],
   "hardware_execution": false,
   "listening_acceptance": false,
-  "limitations": "These deterministic source/adapter cohorts do not establish universal cross-platform, commercial-reference, hardware, CPU or perceptual equivalence."
+  "limitations": "These deterministic source/adapter cohorts do not establish universal cross-platform, commercial-reference, hardware, CPU or perceptual equivalence.",
+  "published_git_install_verified": true
 }
