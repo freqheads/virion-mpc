@@ -160,6 +160,77 @@ void testClassicControls() {
     check(std::abs(restored->get(kClassicUIShapeParameters[0])-50)<1e-4,"centered Classic controls survive state restoration");
 }
 
+void testLegacyClassicControls() {
+    using namespace virion;
+    auto plugin=std::make_unique<Virion>();
+    std::array<float,128> left{},right{};float* output[]{left.data(),right.data()};
+    mpc::ProcessContext ctx;ctx.outputs=output;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=48000;
+    const auto load=[&](int mode) {
+        Patch p;p.oscillator1=p.oscillator2=p.oscillator3=static_cast<Waveform>(mode);
+        p.classicShapes={{.17,.23,.39}};p.classicWaveIds={{1,0,1}};
+        p.filter1Mode=p.filter2Mode=FilterMode::bypass;
+        const auto values=valuesForPatch(p);
+        for(int index=0;index<kParamCount;++index)plugin->set(index,values[size_t(index)]);
+        plugin->prepare(48000,128);plugin->process(ctx);
+    };
+    const auto modeOf=[](const Patch& p,size_t osc){return osc==0?p.oscillator1:osc==1?p.oscillator2:p.oscillator3;};
+    for(size_t osc=0;osc<3;++osc)for(int mode=0;mode<4;++mode) {
+        load(mode);
+        const auto before=plugin->audiblePatch();
+        const double shape=mode==1?50:mode==2?100:0;
+        check(std::abs(plugin->get(kClassicUIShapeParameters[osc])-shape)<1e-4,"legacy endpoint displays its audible Classic Shape");
+        check(plugin->getBool(kClassicPulseRegionParameters[osc])==(mode==1 || mode==2),"legacy saw and pulse display Pulse Width mode");
+        if(mode==0 || mode==3)check(std::abs(plugin->get(kClassicDualParameters[osc])-(mode==3?1.f/63:0.f))<1e-6,"legacy spectral endpoint displays Sine or Triangle");
+        check(std::abs(before.classicShapes[osc]-(osc==0?.17:osc==1?.23:.39))<1e-6,"displaying a legacy endpoint preserves retained native Shape metadata");
+        plugin->process(ctx);plugin->process(ctx);
+        check(samePatch(before,plugin->audiblePatch()),"derived Classic labels do not mutate untouched legacy patches");
+        const auto state=plugin->internalSaveState();
+        check(plugin->internalLoadState(state.data(),state.size()),"legacy endpoint state reloads");plugin->reset();plugin->process(ctx);
+        check(samePatch(before,plugin->audiblePatch()),"legacy state restoration does not activate Classic");
+        const float edit=mode==2?75.f:25.f;
+        plugin->set(kClassicUIShapeParameters[osc],edit);plugin->process(ctx);
+        const double raw=edit<=50?edit*64/50:64+(edit-50)*63/50;
+        check(modeOf(plugin->audiblePatch(),osc)==Waveform::classic && std::abs(plugin->audiblePatch().classicShapes[osc]-raw/127)<1e-6,"first Shape edit activates Classic and preserves the actual requested value");
+        if(mode==0 || mode==3)check(plugin->audiblePatch().classicWaveIds[osc]==(mode==3?1:0),"promotion seeds the previously audible spectral endpoint");
+        load(mode);
+        plugin->set(kSourceTypeParameters[osc],0);plugin->process(ctx);
+        check(modeOf(plugin->audiblePatch(),osc)==Waveform::classic,"reselecting the current Classic type activates its actual engine");
+        check(std::abs(plugin->get(kClassicUIShapeParameters[osc])-shape)<1e-4,"explicit Classic selection preserves the old audible Shape endpoint");
+    }
+    for(size_t osc=0;osc<3;++osc) {
+        load(3);plugin->set(kClassicDualParameters[osc],.5f/63);plugin->process(ctx);
+        check(modeOf(plugin->audiblePatch(),osc)==Waveform::classic && plugin->audiblePatch().classicWaveIds[osc]==0 && std::abs(plugin->audiblePatch().classicWaveBlends[osc]-.5)<1e-5,"first Wave Type edit keeps its requested continuous selection when promoting legacy Triangle");
+        load(2);plugin->set(kClassicDualParameters[osc],.5);plugin->process(ctx);
+        check(modeOf(plugin->audiblePatch(),osc)==Waveform::classic && std::abs((osc==1?plugin->audiblePatch().pulseWidth2:plugin->audiblePatch().pulseWidth)-.25)<1e-6,"first Pulse Width edit promotes the audible legacy pulse");
+        load(1);
+        const std::array<const char*,3> hyperIds{{"hyper0.enabled","hyper1.enabled","hyper2.enabled"}};
+        plugin->set(indexOf(*plugin,hyperIds[osc]),1);plugin->process(ctx);
+        check(plugin->audiblePatch().ti2HyperSaw[osc],"retained HyperSaw remains enabled before Classic selection");
+        plugin->set(kSourceTypeParameters[osc],0);plugin->process(ctx);
+        check(modeOf(plugin->audiblePatch(),osc)==Waveform::classic && !plugin->audiblePatch().ti2HyperSaw[osc],"explicit Classic selection disables only the selected HyperSaw source");
+    }
+    for(auto wave:{Waveform::saw,Waveform::pulse}) {
+        Patch p;p.oscillator1=p.oscillator2=wave;p.oscillatorMix=0;p.detuneCents=0;
+        p.classicWaveIds[0]=1;p.classicShapes[0]=0;p.amplitude={0,0,1,0};p.gain=.02;
+        p.filter1Mode=p.filter2Mode=FilterMode::bypass;
+        auto held=std::make_unique<Engine>(),baseline=std::make_unique<Engine>();
+        std::array<float,512> actual{},expected{},unused{};
+        for(auto* engine:{held.get(),baseline.get()}) {
+            check(engine->setPatch(p),"held legacy endpoint binds");engine->prepare(48000);engine->noteOn(69,100);engine->render(actual.data(),unused.data(),173);
+        }
+        p.oscillator1=Waveform::classic;p.classicShapes[0]=wave==Waveform::saw?64.0/127:1;
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        const bool accepted=held->setPatch(p);allocation_probe::trackAllocations=false;
+        check(accepted && held->activeVoices()==1 && !allocation_probe::allocations,"held basic-to-Classic edit retains its voice without allocation");
+        held->render(actual.data(),unused.data(),actual.size());baseline->render(expected.data(),unused.data(),expected.size());
+        check(actual==expected,"held portable saw/pulse conversion starts at the audible endpoint without a spectral burst or phase reset");
+    }
+    load(3);const auto note=mpc::MidiEvent::noteOn(0,69,100,0);ctx.midi=&note;ctx.numMidiEvents=1;plugin->process(ctx);
+    ctx.midi=nullptr;ctx.numMidiEvents=0;plugin->set(kClassicUIShapeParameters[0],10);plugin->process(ctx);
+    check(plugin->activeVoices()==1,"intentional legacy Triangle-to-Classic conversion retains the held voice");
+    for(float value:left)check(std::isfinite(value),"intentional Triangle conversion renders finite audio despite its different phase convention");
+}
+
 int main() {
     auto plugin=std::make_unique<Virion>();
     check(plugin->numParams()==kParamCount && plugin->numPrograms()==256,"stable parameters and all 256 EDM programs");
@@ -276,6 +347,7 @@ int main() {
         check(std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR reconciliation remains stable on the next callback");
     }
     testClassicControls();
+    testLegacyClassicControls();
     testCachedHostRefresh();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

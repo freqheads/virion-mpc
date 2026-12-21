@@ -70,10 +70,11 @@ def build_pages(parameters):
         pages.append(dict(section=section,title=title,params=indices,kind=kind))
     page('MAIN','PERFORMANCE MACROS',[f'macro.{k}' for k in ['brightness','resonance','movement','character','attack','release','space','width']]+['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q'],'macros')
     used.add(table['gain']) # real master control is repeated in each page header
-    page('OSC','OSCILLATORS',[key for osc in (0,1) for key in mpc_source_panels.source_keys(osc)]+['unison'],'sources')
-    pages[-1].update(source_ids=[0,1],mixer=False)
-    page('OSC','OSC 3 / MIXER',mpc_source_panels.source_keys(2)+['oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','subWaveform','noiseLevel','ringModLevel'],'sources')
-    pages[-1].update(source_ids=[2],mixer=True)
+    for osc in range(3):
+        page('OSC',f'OSC {osc+1}',mpc_source_panels.source_keys(osc)+['unison'],'sources')
+        pages[-1].update(source_ids=[osc],mixer=False)
+    page('OSC','OSC MIX',['oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','subWaveform','noiseLevel','ringModLevel','unison'],'sources')
+    pages[-1].update(source_ids=[],mixer=True)
     other=[p['id'] for i,p in enumerate(parameters) if i not in used and p['id'] not in ('ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
            not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
     other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2']))
@@ -109,7 +110,7 @@ def group_shape_tabs(ui,tabs,qlinks,layout,define,label,params):
             if k==key:node[i]=(k,value);return
         node.append((key,value))
     sections=['MAIN','OSC','SHAPE','MOD','FX','ARP']
-    details={'OSC COMMON':'OSCILLATORS','FILTER COMMON':'DUAL FILTERS','AMPLITUDE DETAIL':'FOUR ENVELOPES','FX FILTER BANK':'STEP 2 / 2'}
+    details={'OSC COMMON':'OSC MIX','FILTER COMMON':'DUAL FILTERS','AMPLITUDE DETAIL':'FOUR ENVELOPES','FX FILTER BANK':'STEP 2 / 2'}
     bytitle={page['title']:i for i,page in enumerate(layout)}
     for detail,title in details.items():
         parent=bytitle[title];extra=bytitle[detail]
@@ -149,6 +150,7 @@ def group_shape_tabs(ui,tabs,qlinks,layout,define,label,params):
             continue
         sub=counts.get(section,0);counts[section]=sub+1;page['subtab']=sub
         put(tab,'fnKeyIndex',sections.index(section));put(tab,'fnKeySubIndex',sub)
+        if section=='OSC':put(tab,'tabName',page['title'])
         if section=='SHAPE':
             put(tab,'tabName',['FLT/ENV/LFO','ENVELOPE','LFO'][sub])
             page['state_name']=['FILTER','ENVELOPE','LFO'][sub]
@@ -221,6 +223,15 @@ def build(sdk):
             children=[]
             if style=='mixerSelect':
                 children=[label('name',title,'12 0 112 48',16,'fff4f3ef'),label('value',None,'132 0 108 48',20,'fff4f3ef','Value'),label('arrow','v','248 0 24 48',18,'fff4f3ef')]
+            elif style=='sourceRow':
+                children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
+                if p['kind']=='bool':children.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
+                else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),f'{(w-64)//2} 22 64 64','No','Show','Always'))
+                readout=label('value',None,f'0 0 {w} 18',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])
+                # Rotary table selectors retain the same menu actions without
+                # adopting the chrome of the separate type dropdown.
+                define(key+'Readout',[readout],[])
+                children.append(ui.entry('readout',key+'Readout',ui.obj(('version',1),('handleName','Data')),f'0 82 {w} 18','No','Show','Always'))
             elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
                 body=h-24
                 children=[label('name',title,f'10 0 {w-20} 22',15,'fff4f3ef'),
@@ -240,7 +251,7 @@ def build(sdk):
             elif style=='sourceTune':
                 children=[label('name',title,'76 2 100 24',15,'ffaeb0b7'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'0 6 64 64','No','Show','Always'),label('value',None,'76 28 100 40',22,'fff4f3ef','Value',unit=p['unit'])]
             elif style=='classicShape':
-                children=[ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-64-uni.png',127),f'{(w-64)//2} 34 64 64','No','Show','Always'),label('value',None,f'0 94 {w} 18',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
+                children=[ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-64-uni.png',127),f'{(w-64)//2} 22 64 64','No','Show','Always'),label('value',None,f'0 82 {w} 18',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
             elif style in ('source','sourceWide','classicDual'):
                 children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
                 if style=='classicDual':
@@ -523,7 +534,7 @@ def render_previews(skins,out,pages,params,sections):
             for band in range(graphics.FILTER_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*59,norm(p),59,graphics.FILTER_FRAMES)
         else:paste(im,file,x-1,y,norm(p),height,graphics.FRAMES)
     pages=list(pages)
-    sources=[p for p in pages if p['kind']=='sources']
+    sources=[p for p in pages if p['kind']=='sources' and p['source_ids']]
     if actual.get('table_values'):
         for source in sources:pages.append(dict(source,preview_state='table',title=source['title']+' — WAVETABLE'))
     for source in sources:pages.append(dict(source,preview_state='grain',title=source['title']+' — GRAIN SKIN DESIGN'))
@@ -549,6 +560,11 @@ def render_previews(skins,out,pages,params,sections):
             if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','browser','source.mode','source.smooth') or style.startswith('step.'):continue
             if style=='mixerSelect':
                 d.text((x+12,y+24),slot['caption'],font=font(16),fill=WHITE,anchor='lm');d.text((x+132,y+24),value(p),font=font(20),fill=WHITE,anchor='lm');d.text((x+248,y+24),'v',font=font(18),fill=WHITE,anchor='lm')
+            elif style=='sourceRow':
+                d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
+                if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
+                else:paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+(w-64)//2,y+22,norm(p))
+                d.text((x+w/2,y+91),value(p),font=font(18),fill=WHITE,anchor='mm')
             elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
                 paste(im,f'source-menu-{w}.png',x,y+24)
                 d.text((x+10,y+4),slot['caption'],font=font(15),fill=WHITE)
@@ -566,8 +582,8 @@ def render_previews(skins,out,pages,params,sections):
             elif style=='filtermini':
                 d.text((x+68,y+10),slot.get('caption') or (slot.get('caption') or theme.title(p)),font=font(14),fill=WHITE,anchor='mm');paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+36,y+22,norm(p));d.text((x+68,y+99),value(p),font=font(16),fill=WHITE,anchor='mm')
             elif style=='classicShape':
-                paste(im,'knob-64-uni.png',x+(w-64)//2,y+34,norm(p))
-                d.text((x+w/2,y+103),value(p),font=font(18),fill=WHITE,anchor='mm')
+                paste(im,'knob-64-uni.png',x+(w-64)//2,y+22,norm(p))
+                d.text((x+w/2,y+91),value(p),font=font(18),fill=WHITE,anchor='mm')
             elif style in ('source','sourceWide','classicDual'):
                 caption=slot['caption']
                 if style=='classicDual':caption='PULSE WIDTH' if params[byid[f"source{slot['source']}.classic.pulseRegion"]]['default']>=.5 else 'WAVE TYPE'
@@ -673,9 +689,9 @@ def render_previews(skins,out,pages,params,sections):
         d.text((1188,34),value(params[0]),font=font(20),fill=WHITE,anchor='ra')
         d.text((640,609),'READY',font=font(14),fill=MUTED,anchor='mm')
         content=im.convert('RGB')
-        if (page['section']=='FX' and (page.get('is_more') or page.get('fx_stage')==1)) or page['section']=='SHAPE' or (page['section']=='OSC' and page['title'] in ('OSCILLATORS','OSC COMMON')):
+        if (page['section']=='FX' and (page.get('is_more') or page.get('fx_stage')==1)) or page['section']=='SHAPE' or (page['section']=='OSC' and page['title'] in ('OSC MIX','OSC COMMON')):
             content_draw=ImageDraw.Draw(content)
-            if page.get('is_more') or page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSCILLATORS','STEP 2 / 2'):
+            if page.get('is_more') or page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSC MIX','STEP 2 / 2'):
                 content_draw.text((819,36),'<  BACK' if page.get('is_more') else 'MORE  >',font=font(21),fill=WHITE,anchor='mm')
         content.save(out/f'{n:02d}-{page["section"].lower()}-content.png')
         screen=Image.new('RGB',(1280,800),'#111214');screen.paste(content,(0,110));hd=ImageDraw.Draw(screen)

@@ -31,6 +31,9 @@ public:
         for(auto& pending:pendingHostUpdates_)pending.store(false);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         declareParameters(*this);
+        const std::array<const char*,3> hyperIds{{"hyper0.enabled","hyper1.enabled","hyper2.enabled"}};
+        for(size_t osc=0;osc<hyperIds.size();++osc)for(int index=0;index<numParams();++index)
+            if(param(index).id==hyperIds[osc])hyperParameters_[osc]=index;
         // File I/O and wavetable preparation happen only at construction.
         loadResources();
         presetLibrary_.load();
@@ -44,8 +47,9 @@ public:
     }
     ~Virion() override {stopVisuals_.store(true);if(visualThread_.joinable())visualThread_.join();}
     void parameterChanged(int index,float) override {
-        if(!loadingBrowser_) {
+        if(!loadingBrowser_ && index!=publishingParameter_.load()) {
             for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
+            for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc])pendingSourceType_[osc].store(true);
             for(size_t osc=0;osc<3 && !syncingClassic_.load();++osc) {
                 if(index==kClassicUIShapeParameters[osc])pendingClassicShape_[osc].store(true);
                 if(index==kClassicUIWidthParameters[osc])pendingClassicWidth_[osc].store(true);
@@ -79,7 +83,7 @@ public:
             if(mode!=4)publishParameter(kSourceShapeParameters[osc],float(mode==5?4:mode));
             sourceTypes_[osc]=getInt(kSourceTypeParameters[osc]);sourceShapes_[osc]=getInt(kSourceShapeParameters[osc]);sourceModes_[osc]=mode;
         }
-        for(size_t osc=0;osc<3;++osc){pendingClassicShape_[osc].store(false);pendingClassicWidth_[osc].store(false);pendingClassicDual_[osc].store(false);}
+        for(size_t osc=0;osc<3;++osc){pendingSourceType_[osc].store(false);pendingClassicShape_[osc].store(false);pendingClassicWidth_[osc].store(false);pendingClassicDual_[osc].store(false);}
         for(auto& pending:pendingClassicFollow_)pending.store(false);
         syncClassicControls(false);
         last_.fill(std::numeric_limits<float>::quiet_NaN());
@@ -92,6 +96,7 @@ public:
     void process(mpc::ProcessContext& ctx) override {
         if(ctx.numOutputs<2)return;
         processBrowser();
+        const bool sourceChanged=syncSourceModes();
         syncClassicControls(true);
         for(size_t osc=0;osc<2;++osc)if(pendingClassicFollow_[osc].exchange(false)) {
             if(std::abs(get(kClassicKeyFollowParameters[osc])-32)<=1.00005f)publishParameter(kClassicKeyFollowParameters[osc],32);
@@ -113,20 +118,6 @@ public:
             publishParameter(kVisualFrameIndex,float(visualTransferBank_.load()));
             pendingHostUpdates_[kVisualFrameIndex].store(true,std::memory_order_release);
             visualTransferState_.store(4,std::memory_order_release);
-        }
-        // Type/shape are mapped skin controls. Grain controls retain UI state;
-        // their DSP is intentionally not emulated by a different sound model.
-        bool sourceChanged=false;
-        for(size_t osc=0;osc<3;++osc) {
-            const int type=getInt(kSourceTypeParameters[osc]),shape=getInt(kSourceShapeParameters[osc]);
-            int mode=getInt(kOscillatorModeParameters[osc]);
-            if(type!=sourceTypes_[osc] || shape!=sourceShapes_[osc]) {
-                if(type<2) {mode=type==1?4:(shape==4?5:shape);publishParameter(kOscillatorModeParameters[osc],float(mode));sourceChanged=true;}
-            } else if(mode!=sourceModes_[osc]) {
-                publishParameter(kSourceTypeParameters[osc],mode==4?1.f:0.f);
-                if(mode!=4)publishParameter(kSourceShapeParameters[osc],float(mode==5?4:mode));
-            }
-            sourceTypes_[osc]=getInt(kSourceTypeParameters[osc]);sourceShapes_[osc]=getInt(kSourceShapeParameters[osc]);sourceModes_[osc]=mode;
         }
         std::array<bool,3> selectedTables{};bool changed=sourceChanged;
         for(size_t osc=0;osc<3;++osc){selectedTables[osc]=pendingWavetableSelection_[osc].exchange(false);changed=changed || selectedTables[osc];}
@@ -221,6 +212,7 @@ public:
     bool nativeOscillatorsReady() const {return oscillatorsReady_;}
 #ifdef VIRION_ADAPTER_TEST
     const virion::Patch& audiblePatch() const {return engine_.patch();}
+    size_t activeVoices() const {return engine_.activeVoices();}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
         const auto& id=param(index).id;
@@ -290,18 +282,64 @@ private:
     // Aliases preserve stored raw 0..127 shape values while putting pure saw
     // exactly at the middle of the visible control. Width aliases share the
     // existing OSC1/3 duty parameter and retain the inactive spectral choice.
+    void activateClassic(size_t osc) {
+        const int mode=getInt(kOscillatorModeParameters[osc]);
+        if(mode>=0 && mode<4) {
+            // Preserve the audible legacy endpoint before its first Classic
+            // edit. Merely loading a legacy preset never rewrites its fields.
+            const float raw=mode==1?64.f:mode==2?127.f:0.f;
+            publishParameter(kClassicShapeParameters[osc],raw*100/127);
+            if(mode==0 || mode==3) {
+                publishParameter(kClassicWaveParameters[osc],mode==3?1.f:0.f);
+                publishParameter(kClassicBlendParameters[osc],0);
+            }
+        }
+        // An explicit Classic selection leaves HyperSaw. Keep its retained
+        // density/spread controls, but do not leave the source enabled as both.
+        if(hyperParameters_[osc]>=0)publishParameter(hyperParameters_[osc],0);
+        publishParameter(kOscillatorModeParameters[osc],5);
+        publishParameter(kSourceShapeParameters[osc],4);
+        sourceTypes_[osc]=getInt(kSourceTypeParameters[osc]);sourceShapes_[osc]=4;sourceModes_[osc]=5;
+    }
+    bool syncSourceModes() {
+        bool changed=false;
+        for(size_t osc=0;osc<3;++osc) {
+            const bool selected=pendingSourceType_[osc].exchange(false);
+            const int type=getInt(kSourceTypeParameters[osc]),shape=getInt(kSourceShapeParameters[osc]);
+            int mode=getInt(kOscillatorModeParameters[osc]);
+            if((selected || type!=sourceTypes_[osc]) && type==0) {
+                activateClassic(osc);mode=5;changed=true;
+            } else if((selected && type==1) || type!=sourceTypes_[osc] || shape!=sourceShapes_[osc]) {
+                // Retain the hidden waveform mapping for older projects and
+                // direct parameter clients. Grain keeps its existing state.
+                if(type<2) {mode=type==1?4:(shape==4?5:shape);publishParameter(kOscillatorModeParameters[osc],float(mode));changed=true;}
+            } else if(mode!=sourceModes_[osc]) {
+                publishParameter(kSourceTypeParameters[osc],mode==4?1.f:0.f);
+                if(mode!=4)publishParameter(kSourceShapeParameters[osc],float(mode==5?4:mode));
+            }
+            sourceTypes_[osc]=getInt(kSourceTypeParameters[osc]);sourceShapes_[osc]=getInt(kSourceShapeParameters[osc]);sourceModes_[osc]=mode;
+        }
+        return changed;
+    }
     void syncClassicControls(bool applyEdits) {
         syncingClassic_.store(true);
         for(size_t osc=0;osc<3;++osc) {
-            if(applyEdits && pendingClassicShape_[osc].exchange(false)) {
-                const double value=get(kClassicUIShapeParameters[osc]);
-                const double raw=value<=50?value*64/50:64+(value-50)*63/50;
+            const bool shapeEdit=applyEdits && pendingClassicShape_[osc].exchange(false);
+            const bool dualEdit=applyEdits && pendingClassicDual_[osc].exchange(false);
+            const bool widthEdit=applyEdits && pendingClassicWidth_[osc].exchange(false);
+            // Capture the actual first edit before seeding the old endpoint.
+            const int mode=getInt(kOscillatorModeParameters[osc]);
+            const double raw=mode==0 || mode==3?0:mode==1?64:mode==2?127:get(kClassicShapeParameters[osc])*127/100;
+            const double shape=shapeEdit?get(kClassicUIShapeParameters[osc]):raw<=64?raw*50/64:50+(raw-64)*50/63;
+            const float dual=get(kClassicDualParameters[osc]),width=get(kClassicUIWidthParameters[osc]);
+            if((shapeEdit || dualEdit || widthEdit) && getInt(kSourceTypeParameters[osc])==0)activateClassic(osc);
+            if(shapeEdit) {
+                const double raw=shape<=50?shape*64/50:64+(shape-50)*63/50;
                 publishParameter(kClassicShapeParameters[osc],float(raw*100/127));
             }
-            if(applyEdits && pendingClassicDual_[osc].exchange(false)) {
-                const float value=get(kClassicDualParameters[osc]);
-                if(get(kClassicUIShapeParameters[osc])<50) {
-                    double position=std::clamp(double(value)*63,0.0,63.0);
+            if(dualEdit) {
+                if(shapeEdit?shape<50:raw<64-1e-5) {
+                    double position=std::clamp(double(dual)*63,0.0,63.0);
                     // Recover exact integer selections after the host's float
                     // normalization, avoiding a phantom blend into a third wave.
                     if(std::abs(position-std::round(position))<1e-6)position=std::round(position);
@@ -309,30 +347,34 @@ private:
                     publishParameter(kClassicWaveParameters[osc],float(wave));
                     publishParameter(kClassicBlendParameters[osc],float((position-wave)*100));
                 } else {
-                    publishParameter(kClassicWidthParameters[osc],50*(1-value));
+                    publishParameter(kClassicWidthParameters[osc],50*(1-dual));
                     publishParameter(kClassicNarrowWidthIndex,1);
                 }
             }
-            if(applyEdits && pendingClassicWidth_[osc].exchange(false)) {
-                publishParameter(kClassicWidthParameters[osc],100-get(kClassicUIWidthParameters[osc]));
+            if(widthEdit) {
+                publishParameter(kClassicWidthParameters[osc],100-width);
                 publishParameter(kClassicNarrowWidthIndex,1);
             }
         }
         for(size_t osc=0;osc<3;++osc) {
-            const double raw=get(kClassicShapeParameters[osc])*127/100;
+            const int mode=getInt(kOscillatorModeParameters[osc]);
+            const double raw=mode==0 || mode==3?0:mode==1?64:mode==2?127:get(kClassicShapeParameters[osc])*127/100;
+            const double position=mode==0?0:mode==3?1:get(kClassicWaveParameters[osc])+get(kClassicBlendParameters[osc])*.01;
             publishParameter(kClassicUIShapeParameters[osc],float(raw<=64?raw*50/64:50+(raw-64)*50/63));
             publishParameter(kClassicPulseRegionParameters[osc],raw>=64-1e-5?1.f:0.f);
             const double duty=get(kClassicWidthParameters[osc]);
             const double width=100-std::min(duty,100-duty);
             publishParameter(kClassicUIWidthParameters[osc],float(width));
-            publishParameter(kClassicDualParameters[osc],raw<64-1e-5?(get(kClassicWaveParameters[osc])+get(kClassicBlendParameters[osc])*.01f)/63:float((width-50)/50));
+            publishParameter(kClassicDualParameters[osc],raw<64-1e-5?float(position/63):float((width-50)/50));
         }
         syncingClassic_.store(false);
     }
     void publishParameter(int index,float plain) {
         const float normal=param(index).toNormalised(plain);
         if(getNormalised(index)==normal)return;
+        const int previous=publishingParameter_.exchange(index);
         setNormalised(index,normal);
+        publishingParameter_.store(previous);
         pendingHostUpdates_[size_t(index)].store(true,std::memory_order_release);
     }
     bool flushHostUpdates() {
@@ -493,10 +535,11 @@ private:
     }
     // Resource libraries outlive the engine pointers installed above.
     VirionPresetLibrary presetLibrary_;
-    std::array<int,3> sourceTypes_{},sourceShapes_{},sourceModes_{};
-    std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
+    std::array<int,3> sourceTypes_{},sourceShapes_{},sourceModes_{},hyperParameters_{{-1,-1,-1}};
+    std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingSourceType_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
     std::array<std::atomic<bool>,2> pendingClassicFollow_{};
     std::atomic<bool> syncingClassic_{false};
+    std::atomic<int> publishingParameter_{-1};
     std::atomic<int> pendingBrowserRow_{-1},pendingBrowserDelta_{0};
     std::atomic<bool> loadingBrowser_{false},browserDisplayDirty_{false};
     int browserCategory_=0,browserPage_=0;

@@ -26,15 +26,19 @@ def read_tables(path):
     return tables
 
 
-def surface(table,font,source_height=None):
+def surface(table,font,source_height=None,source_width=None):
     height=source_height or HEIGHT
-    scale=3;im=Image.new('RGB',(WIDTH*scale,height*scale),'#101317');d=ImageDraw.Draw(im)
-    def line(points,fill,width=1):d.line([(round(x*scale),round(y*scale)) for x,y in points],fill=fill,width=max(1,round(width*scale)))
+    width=source_width if source_height and source_width else WIDTH
+    horizontal_scale=width/WIDTH
+    # Preserve the 224 px composition and give additional source height to the overview.
+    source_extra=height-224 if source_height else 0
+    scale=3;im=Image.new('RGB',(width*scale,height*scale),'#101317');d=ImageDraw.Draw(im)
+    def line(points,fill,width=1):d.line([(round(x*horizontal_scale*scale),round(y*scale)) for x,y in points],fill=fill,width=max(1,round(width*scale)))
     def project(phase,depth,value=0):
         if source_height:
             # The source card reserves its own 48 px reference-wave band and
             # 24 px native drag hint. Every frame stays in the overview band.
-            return (40+94*(1-depth)+phase*(416+96*depth),26+70*depth+10*phase-value*12)
+            return (40+94*(1-depth)+phase*(416+96*depth),26+(70+source_extra)*depth+10*phase-value*12)
         return (40+94*(1-depth)+phase*(416+96*depth),30+150*depth+18*phase-value*16)
     # A floor and receding phase guides provide an unambiguous vanishing direction.
     for phase in (0,.25,.5,.75,1):line([project(phase,0),project(phase,1)],'#25313b',.6)
@@ -50,26 +54,26 @@ def surface(table,font,source_height=None):
         # Thin, depth-shaded contours retain every actual frame, including short tables.
         intensity=round(120+88*depth);line(points,(intensity-14,intensity,intensity+10),.9)
     if source_height:
-        line([(12,120),(572,120)],'#33404b',.6)
-        line([(36,166),(552,166)],'#3c2930',.7)
-        line([(12,194),(572,194)],'#362029',.6)
+        line([(12,120+source_extra),(572,120+source_extra)],'#33404b',.6)
+        line([(36,166+source_extra),(552,166+source_extra)],'#3c2930',.7)
+        line([(12,194+source_extra),(572,194+source_extra)],'#362029',.6)
     else:
         line([(36,207),(552,207)],'#3c2930',.7)
         line([(36,232),(552,232)],'#362029',.6)
-    small=im.resize((WIDTH,height),Image.Resampling.LANCZOS);d=ImageDraw.Draw(small)
-    d.text((12,8 if source_height else 10),f'ALL {len(table)} FRAMES' if table else 'LOAD WAVETABLE LIBRARY',font=font(11),fill='#9caebc')
-    d.text((12,124 if source_height else 256),'REFERENCE WAVE  /  2 CYCLES' if source_height else 'SELECTED WAVE  /  2 CYCLES',font=font(11),fill='#dc7888')
+    small=im.resize((width,height),Image.Resampling.LANCZOS);d=ImageDraw.Draw(small)
+    d.text((round(12*horizontal_scale),8 if source_height else 10),f'ALL {len(table)} FRAMES' if table else 'LOAD WAVETABLE LIBRARY',font=font(11),fill='#9caebc')
+    d.text((round(12*horizontal_scale),124+source_extra if source_height else 256),'REFERENCE WAVE  /  2 CYCLES' if source_height else 'SELECTED WAVE  /  2 CYCLES',font=font(11),fill='#dc7888')
     return small
 
 
-def assets(out,resource,font,source_height=None):
+def assets(out,resource,font,source_height=None,source_width=None):
     tables=read_tables(resource)
     atlas=Image.new('RGB',(WIDTH,HEIGHT*100),'#101317')
     for identity in range(100):atlas.paste(surface(tables[identity] if tables else [],font),(0,identity*HEIGHT))
     atlas.save(out/'table-perspective.png')
     if source_height:
-        source=Image.new('RGB',(WIDTH,source_height*100),'#101317')
+        source=Image.new('RGB',(source_width or WIDTH,source_height*100),'#101317')
         for identity in range(100):
-            source.paste(surface(tables[identity] if tables else [],font,source_height),
+            source.paste(surface(tables[identity] if tables else [],font,source_height,source_width),
                          (0,identity*source_height))
         source.save(out/'table-source.png')

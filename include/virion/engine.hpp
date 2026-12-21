@@ -219,6 +219,22 @@ public:
             patch.ti2FilterEnvelope!=patch_.ti2FilterEnvelope ||
             (patch.ti2FilterEnvelope && (patch.ti2FilterEnvelopeControls!=patch_.ti2FilterEnvelopeControls ||
                 patch.filterEnvelopeSlope!=patch_.filterEnvelopeSlope));
+        const std::array<Waveform,3> previousWaves{{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3}};
+        const std::array<Waveform,3> nextWaves{{patch.oscillator1,patch.oscillator2,patch.oscillator3}};
+        for(size_t source=0;activeVoices()>0 && source<previousWaves.size();++source) {
+            const auto previous=previousWaves[source];
+            if(nextWaves[source]!=Waveform::classic || (previous!=Waveform::sine && previous!=Waveform::saw && previous!=Waveform::pulse && previous!=Waveform::triangle))continue;
+            // These controls were inaudible in the basic mode. Start their
+            // first Classic ramp at that source's old audible endpoint, rather
+            // than an unrelated retained spectral choice. Keep live phases,
+            // random state, filters and envelopes intact. Legacy triangle and
+            // spectral Triangle have different phase conventions; choosing
+            // Classic intentionally changes the source in that case.
+            const double shape=previous==Waveform::saw?64.0/127:previous==Waveform::pulse?1.0:0.0;
+            const double position=previous==Waveform::sine?0.0:previous==Waveform::triangle?1.0:patch_.classicWaveIds[source]+patch_.classicWaveBlends[source];
+            controls_[classicShape1+source].reset(shape);
+            controls_[classicPosition1+source].reset(position);
+        }
         patch_ = sanitized(patch, sampleRate_);
         refreshTI2Envelope();
         if(ti2TablesLoaded_ && envelopeChanged)panic();
@@ -965,7 +981,8 @@ private:
                 corrected(0,patch_.oscillator1,lane.dt1);corrected(1,patch_.oscillator2,lane.dt2);
             }
             const auto follow=[&](unsigned source,Waveform wave,double& increment) {
-                if(wave!=Waveform::classic||!patch_.classicKeyFollowOverride[source])return;
+                const bool classic=wave==Waveform::sine || wave==Waveform::saw || wave==Waveform::pulse || wave==Waveform::triangle || wave==Waveform::classic;
+                if(!classic || (wave==Waveform::saw && patch_.ti2HyperSaw[source]) || !patch_.classicKeyFollowOverride[source])return;
                 const double correction=(c[classicFollow1+source]-1)*(voice.note-60)-sourceKeyfollow(source);
                 increment*=std::exp2(correction/12);
             };

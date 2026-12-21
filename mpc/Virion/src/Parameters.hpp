@@ -71,7 +71,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::choiceParam("oscillator3","Osc 3 Wave",{"Sine","Saw","Pulse","Triangle","Wavetable","Classic"},1));
     plugin.addParam(mpc::floatParam("oscillator3Level","Osc 3Level",0,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("oscillator3Semitones","Osc 3Semitones",-96,96,0,"st",0,1));
-    plugin.addParam(mpc::floatParam("oscillator3DetuneCents","Osc 3 Fine",-100,100,0,"ct",0,1));
+    plugin.addParam(mpc::floatParam("oscillator3DetuneCents","Osc 3 Detune",-100,100,0,"ct",0,1));
     plugin.addParam(mpc::floatParam("ringModLevel","Ring Mod Level",0,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("oscillator12Level","Legacy Osc 1/2 Trim",0,100,100,"%",0,1));
     plugin.addParam(mpc::choiceParam("fmMode","Fm Mode",{"Off","Linear","Exponential"},0));
@@ -190,7 +190,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::choiceParam("oscillator1","Osc 1 Wave",{"Sine","Saw","Pulse","Triangle","Wavetable","Classic"},1));
     plugin.addParam(mpc::choiceParam("oscillator2","Osc 2 Wave",{"Sine","Saw","Pulse","Triangle","Wavetable","Classic"},1));
     plugin.addParam(mpc::floatParam("oscillatorMix","Osc 1/2 Balance",0,100,50.0,"%",0,1));
-    plugin.addParam(mpc::floatParam("detuneCents","Osc 2 Fine",-100,100,7,"ct",0,1));
+    plugin.addParam(mpc::floatParam("detuneCents","Osc 2 Detune",-100,100,7,"ct",0,1));
     plugin.addParam(mpc::floatParam("pulseWidth","Pulse Width 1",0,100,50.0,"%",0,1));
     plugin.addParam(mpc::floatParam("subLevel","Sub Level",0,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("noiseLevel","Noise Level",0,100,0,"%",0,1));
@@ -3367,17 +3367,17 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::intParam("ui.choice.noiseLevel.page","UI choice.noiseLevel.page",0,12,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("ui.choice.oscillatorSectionGain.open","UI choice.oscillatorSectionGain.open",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.choice.oscillatorSectionGain.page","UI choice.oscillatorSectionGain.page",0,12,0,"");p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("source0.type","Osc 1 Type",{"Oscillator","Wavetable","Grain Simple","Grain Complex"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source0.type","Osc 1 Type",{"Classic Oscillator","Wavetable","Grain Simple","Grain Complex"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::choiceParam("source0.waveform","Osc 1 Waveform",{"Sine","Saw","Pulse","Triangle","Classic"},1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source0.grain.index","Osc 1 Grain Index",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source0.grain.shift","Osc 1 Formant Shift",-64,63,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source0.grain.spread","Osc 1 Formant Spread",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("source1.type","Osc 2 Type",{"Oscillator","Wavetable","Grain Simple","Grain Complex"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source1.type","Osc 2 Type",{"Classic Oscillator","Wavetable","Grain Simple","Grain Complex"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::choiceParam("source1.waveform","Osc 2 Waveform",{"Sine","Saw","Pulse","Triangle","Classic"},1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source1.grain.index","Osc 2 Grain Index",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source1.grain.shift","Osc 2 Formant Shift",-64,63,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source1.grain.spread","Osc 2 Formant Spread",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("source2.type","Osc 3 Type",{"Oscillator","Wavetable","Grain Simple","Grain Complex"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source2.type","Osc 3 Type",{"Classic Oscillator","Wavetable","Grain Simple","Grain Complex"},0);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::choiceParam("source2.waveform","Osc 3 Waveform",{"Sine","Saw","Pulse","Triangle","Classic"},1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source2.grain.index","Osc 3 Grain Index",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source2.grain.shift","Osc 3 Formant Shift",-64,63,0,"",0,1);p.automatable=false;plugin.addParam(p);}

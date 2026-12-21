@@ -78,6 +78,31 @@ int main(int argc,char** argv){
         const double expected=440*std::exp2((60+(int(note)-60)*follow-69)/12);
         check(std::abs(1200*std::log2(frequency(render(p,note))/expected))<.02,"UI override replaces raw keyfollow slope after the existing profile");
     }
+    for(unsigned source=0;source<2;++source)for(auto wave:{Waveform::sine,Waveform::saw,Waveform::pulse,Waveform::triangle})for(unsigned note:{57u,81u})for(double follow:{-1.,0.,1.}) {
+        auto p=patch(source);p.oscillator1=p.oscillator2=wave;
+        p.ti2KeyfollowRaw[source]=127;p.classicKeyFollow[source]=follow;p.classicKeyFollowOverride[source]=true;
+        const double expected=440*std::exp2((60+(int(note)-60)*follow-69)/12);
+        const auto audio=render(p,note);
+        check(std::abs(1200*std::log2(frequency(audio)/expected))<.02,"Classic UI Key Follow reaches legacy basic endpoints without changing waveform mode");
+        p.classicKeyFollowOverride[1-source]=true;p.classicKeyFollow[1-source]=-2;
+        const auto other=render(p,note);
+        double delta=0;
+        for(size_t channel=0;channel<audio.size();++channel)for(size_t frame=0;frame<audio[channel].size();++frame)
+            delta=std::max(delta,std::abs(double(audio[channel][frame])-other[channel][frame]));
+        // The unchanged legacy mixer uses a + mix*(b-a). At mix=1 its
+        // cancellation can retain double rounding noise from the muted a.
+        check(delta<1e-12,"legacy endpoint Key Follow remains independent per source within mixer rounding");
+    }
+    for(unsigned source=0;source<2;++source) {
+        auto p=patch(source);(source?p.oscillator2:p.oscillator1)=Waveform::saw;
+        p.ti2HyperSaw[source]=true;p.hyperDensity[source]=96;p.hyperSpread[source]=64;
+        const auto audio=render(p,81,256,true);
+        p.classicKeyFollowOverride[source]=true;p.classicKeyFollow[source]=0;
+        check(audio==render(p,81,256,true),"Classic override does not change active HyperSaw pitch or audio");
+        (source?p.oscillator2:p.oscillator1)=Waveform::sine;
+        const double expected=440*std::exp2((60-69.0)/12);
+        check(std::abs(1200*std::log2(frequency(render(p,81))/expected))<.02,"stale HyperSaw metadata does not disable the active Classic endpoint override");
+    }
     for(unsigned source=0;source<2;++source){
         auto p=patch(source);p.ti2KeyfollowRaw[source]=64;
         const auto audio=render(p,84);check(audio==render(p,84,37),"classic keyfollow ignores host callback partitions");
