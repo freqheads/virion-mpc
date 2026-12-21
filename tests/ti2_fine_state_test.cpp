@@ -12,6 +12,9 @@ namespace {
 void check(bool value,const char* message){if(!value){std::cerr<<message<<'\n';std::exit(1);}}
 void arithmetic(){
  using namespace virion::ti2;
+ const auto initial = classicFineTemplate();
+ check(initial.position == 0x7fffff && initial.derivative == 0x7fffff,
+       "loader context0x50 fine template has both positive endpoints");
  SignalWordStep service;
  check(advanceSignalWords(SignalWords{0,0,0,0},service)&&service.next==SignalWords{0,-513,0,0}&&service.output==-513,"authored zero-input service sequence");
  SignalWords draw{0x7fffff,1,123,456};int32_t value=7;

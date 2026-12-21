@@ -2,8 +2,16 @@
 #include "virion/ti2_filter.hpp"
 
 namespace virion::ti2 {
-// Warm-state arithmetic only. No initializer, random service, or sample clock
-// is supplied here. The caller must recover those before audible integration.
+// Explicit-state arithmetic. No random-service scheduling or sample clock is
+// supplied here. The caller must recover those before audible integration.
+struct ClassicFineState { int32_t position = 0, derivative = 0; };
+// Initial fine pair in the firmware loader's context0x50 record. Existing
+// qualified boot captures bracket both payload writes. This is a DATA template,
+// not a universal voice allocator or a per-note reset: the observed physical
+// context retains its warm pair through idle gaps and subsequent note starts.
+inline constexpr ClassicFineState classicFineTemplate() noexcept {
+    return {0x7fffff, 0x7fffff};
+}
 struct ClassicFineAdvance {
     int32_t position = 0, quarter = 0;
     bool refreshDerivative = false;

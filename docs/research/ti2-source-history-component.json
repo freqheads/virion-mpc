@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "status": "Bounded explicit-state components approved; runtime clock integration remains unresolved",
+  "base_revision": "f9ac5324febac00a82b1c75ef8a8a734145ff8a3",
+  "reference": {
+    "model": "TI2/vti_2.bin",
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a"
+  },
+  "source_history": {
+    "entries": 16,
+    "entry_words": 5,
+    "total_words": 81,
+    "actual_device_conditions": 3,
+    "actual_complete_transitions": 18,
+    "live_scope": "One program key/entry0, physical context0x50",
+    "original_opcode_cases": {
+      "bound": 1,
+      "saturating_counter": 16
+    },
+    "resolved_review_findings": [
+      "MOVE short immediate bound expands to0x7f0000, not127",
+      "Counter memory stores saturate signed24, not modulo wrap"
+    ],
+    "authored_boundary_and_atomicity_tests": "pass",
+    "asan_ubsan": "pass",
+    "allocation_test": "pass"
+  },
+  "fine_template": {
+    "loader_context": "0x50",
+    "position": 8388607,
+    "derivative": 8388607,
+    "loader_payloads": "Explicit X/Y records, independently reconstructed",
+    "qualified_boot_record_brackets": [
+      29,
+      30,
+      31
+    ],
+    "scope": "Initial template only; physical context retains warm fine state at later note starts"
+  },
+  "raw_fine_operand": {
+    "matches": 4674,
+    "conditions": 2,
+    "source": "Classic OSC2 bank01-patch002, fine47/note69",
+    "allocation_input": "4*signed X(base+28), derived by actual register postincrements",
+    "old_rejected_operand": "Y(base+30)",
+    "new_original_captures": 0,
+    "full_allocation_initializer_proven": false
+  },
+  "compatibility": {
+    "native_renderer_sha256": "f66ccfb7980be81d0a33f5ab53759e9481d5e6af32bd56e75fb5db778fa81e78",
+    "byte_identical_to_e4": true,
+    "e4_released_source_cases512_unchanged": true,
+    "engine_audio_changed": false,
+    "shipping_defaults_changed": false,
+    "patch_schema_changed": false,
+    "mpc_parameters_changed": false
+  },
+  "checks": {
+    "native_and_cli": "pass",
+    "comparison": "pass",
+    "gap_recipe_tests": 8,
+    "independent_audit": "pass after two defects corrected",
+    "auditor_result_sha256": "874237e536616aea43501d132935c843c90c0af13c5f306ba321b3607728aaa1",
+    "private_validation_manifest_sha256": "e368e5fe5b56cf9e3803efb1b27d26b151a406eb7d6de6769d0dc5a7ed83033c"
+  },
+  "source_hashes": {
+    "include/virion/ti2_source_history.hpp": "1ae821704c0cfe4cc4782b990569756260cd0ee89b2cbfec0db673264147dcfe",
+    "include/virion/ti2_classic_fine_state.hpp": "bf09cfba6062b87bec98dcb5786fab91565a539cf878a666f72037c3c69f0546",
+    "tests/ti2_source_history_test.cpp": "fccd02bc50c7ce286b0865227e18b56f37ff11393ceb26310589c5b3f23f95a1",
+    "tests/ti2_fine_state_test.cpp": "39337bcba95ab7aa2ec7c84d06303e5f15059dd5d5553e0adef9078be076474c",
+    "Makefile": "c74a542269ec03ff92d0d48b879fd33dd9eeacc196aba3f12e8c945606f043bc"
+  },
+  "dsp_lab": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.1.0",
+    "source_commit": "69c7bc282a66d4b912612fa9d1f7cc004d540882"
+  },
+  "limitations": [
+    "No autonomous source/service clock, output-writer ownership or general voice allocator is supplied",
+    "No source-history payload or captured warm state is injected into audio",
+    "Component correctness and byte-identical compatibility do not establish all-preset sonic parity"
+  ]
+}
