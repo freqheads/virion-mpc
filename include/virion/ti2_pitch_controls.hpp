@@ -64,7 +64,7 @@ inline int32_t rawUnisonCoefficient(const OscillatorTables &t, unsigned raw) {
     raw = std::min(raw, 127u);
     const unsigned i = raw >> 4, f = raw & 15;
     return int32_t(
-        (16 * int64_t(t.fineDetuneCurve[i]) + int64_t(t.fineDetuneCurve[i + 1] - t.fineDetuneCurve[i]) * f) >>
+        (16 * int64_t(t.fineDetuneCurve[i]) + (int64_t(t.fineDetuneCurve[i + 1]) - t.fineDetuneCurve[i]) * f) >>
         5);
 }
 inline bool rawPitchProfileSupports(const OscillatorTables &tables, unsigned note,

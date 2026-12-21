@@ -15,6 +15,10 @@ class EDMSourceIsolationTest(unittest.TestCase):
         self.assertEqual(native_profile_arguments({}),legacy)
         selected=legacy+['--ti2-high-fine-pitch','1','--ti2-resident-wave','0','--ti2-classic-pitch','1']
         self.assertEqual(native_profile_arguments({'native_profile':selected}),selected)
+        static=selected+['--ti2-fine-base','1']
+        self.assertEqual(native_profile_arguments({'native_profile':static}),static)
+        with self.assertRaises(ValueError):
+            native_profile_arguments({'native_profile':legacy+['--ti2-fine-base','1']})
         for invalid in ([],legacy[:-1],['--ti2-classic-keyfollow','0'],
                         legacy+legacy,legacy+['--ti2-high-fine-pitch','2'],
                         legacy+['--tempo','120'],legacy+['--ti2-resident-wave',True],

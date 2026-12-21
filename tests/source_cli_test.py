@@ -9,6 +9,20 @@ from osc_filter_ablation import encode,ablate
 from compare import read_wav
 
 class SourceCliTest(unittest.TestCase):
+    def test_static_fine_base_validation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base=Path(directory);events=base/'events.tsv';events.write_text('0 note_on 57 100\n')
+            command=[str(ROOT/'build/render-sequence'),str(base/'default.wav'),'init',str(events),'48000','512','37']
+            subprocess.run(command,capture_output=True,check=True)
+            expected=(base/'default.wav').read_bytes();command[1]=str(base/'off.wav')
+            subprocess.run(command+['--ti2-fine-base','0'],capture_output=True,check=True)
+            self.assertEqual((base/'off.wav').read_bytes(),expected)
+            for value in ['1','-1','2','nan']:
+                command[1]=str(base/(value+'.wav'))
+                result=subprocess.run(command+['--ti2-fine-base',value],capture_output=True)
+                self.assertNotEqual(result.returncode,0)
+                self.assertFalse(Path(command[1]).exists())
+
     def test_classic_pitch_profile_validation(self):
         with tempfile.TemporaryDirectory() as directory:
             base=Path(directory);events=base/'events.tsv';events.write_text('0 note_on 57 100\n')

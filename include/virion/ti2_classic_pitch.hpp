@@ -6,7 +6,7 @@ namespace virion::ti2 {
 // SOURCE-local raw BASE controls only. Offsets in the caller's existing DDS
 // increment (fine, bend, modulation, user transpose) are intentionally absent.
 // Multiply that increment by the returned ratio; do not replace it. Fine tuning
-// remains the caller's approximation, not a recovered fine-control law.
+// remains the caller's approximation unless a separate fine profile is enabled.
 struct ClassicBasePitchInputs {
     unsigned note = 69, coarse = 64, keyfollow = 96, transpose = 64;
     int32_t allocationWord = 0;
@@ -72,10 +72,9 @@ inline bool classicBasePitchRatio(const OscillatorTables& tables,
 // conversion is involved. The caller owns ordinary mode/FM/coupled guards.
 // Unsaturated attenuation and the lower-fine D-operand lifecycle are unproved
 // for this classic adapter and deliberately fall through unchanged.
-inline bool classicHighFinePitchRatio(const OscillatorTables& tables,
-                                     const RawPitchInputs& input,
-                                     const HighFineGuards& guards,
-                                     double& ratio) {
+namespace classic_fine_detail {
+inline bool intervalRatio(const OscillatorTables& tables, const RawPitchInputs& input,
+                          const HighFineGuards& guards, bool staticBase, double& ratio) {
     if (!classicBasePitchTablesSupported(tables) || input.unisonDetune > 127 ||
         input.allocationWord < -0x800000 || input.allocationWord > 0x7fffff)
         return false;
@@ -85,7 +84,8 @@ inline bool classicHighFinePitchRatio(const OscillatorTables& tables,
         if (word < 0 || word > 0x7fffff) return false;
     RawPitchFrame base, high;
     if (!prepareRawPitch(tables, input, base) ||
-        !prepareHighFine(tables, input, guards, high) ||
+        !(staticBase ? prepareRawFinePitchWithD(tables, input, guards, 0, high) :
+            prepareHighFine(tables, input, guards, high)) ||
         base.attenuation[1] != 0x7fffff || high.attenuation[1] != 0x7fffff)
         return false;
     const double semitones = double(int64_t(high.source[1]) - base.source[1]) / 4096.0;
@@ -93,5 +93,20 @@ inline bool classicHighFinePitchRatio(const OscillatorTables& tables,
     if (!std::isfinite(result) || result <= 0) return false;
     ratio = result;
     return true;
+}
+} // namespace classic_fine_detail
+inline bool classicHighFinePitchRatio(const OscillatorTables& tables,
+                                     const RawPitchInputs& input,
+                                     const HighFineGuards& guards,
+                                     double& ratio) {
+    return classic_fine_detail::intervalRatio(tables, input, guards, false, ratio);
+}
+// Static BASE diagnostic, deliberately omitting the evolving lower-fine D
+// term. This is not an initializer or a substitute for its state/clock model.
+inline bool classicFineBasePitchRatio(const OscillatorTables& tables,
+                                     const RawPitchInputs& input,
+                                     const HighFineGuards& guards,
+                                     double& ratio) {
+    return classic_fine_detail::intervalRatio(tables, input, guards, true, ratio);
 }
 } // namespace virion::ti2
