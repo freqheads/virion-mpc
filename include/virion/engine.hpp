@@ -930,7 +930,7 @@ private:
                        zero(c[fmDepth])&&zero(c[oscMix])&&zero(mod.oscillatorMix)&&
                        zero(c[subLevel])&&zero(c[noiseLevel])&&zero(c[osc3Level])&&zero(c[ringLevel])&&
                        zero(c[bend])&&zero(mod.pitch)&&zero(c[classicShape1])&&zero(mod.classic[0])&&
-                       zero(c[classicWave1]-patch_.classicWaveIds[0])&&
+                       zero(c[classicPosition1]-patch_.classicWaveIds[0])&&
                        zero(c[pulse]-patch_.pulseWidth)&&zero(c[pulse2]-patch_.pulseWidth2)&&zero(mod.pulseWidth)&&
                        zero(c[osc1Transpose]-(int(input.coarse)-64)-(int(input.transpose)-64))) {
                         ti2::RawPitchInputs raw;
