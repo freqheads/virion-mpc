@@ -251,6 +251,23 @@ def generate_header(parameters):
         for bank in (0,1):
             keys=graphics.bank_keys(bank)
             lines.append(f'inline constexpr std::array<int,{len(keys)}> kVisualBank{bank}{{'+','.join(str(byid[k]) for k in keys)+'};')
+    if all(f'source{osc}.ui.layout' in byid for osc in range(3)):
+        lines.append('inline constexpr std::array<int,3> kSourceLayoutParameters{'+','.join(str(byid[f'source{osc}.ui.layout']) for osc in range(3))+'};')
+    choice_opens=[byid.get('ui.choice.'+p['id']+'.open',-1) for p in parameters]
+    lines.append('inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{'+','.join(map(str,choice_opens))+'};')
+    choice_panels=[]
+    choice_controls=[-1]*len(parameters)
+    for index,parameter in enumerate(parameters):
+        prefix='ui.choice.'+parameter['id']
+        if prefix+'.cursor' not in byid:continue
+        options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
+        binding=[index,*[byid[prefix+'.'+suffix] for suffix in ('open','page','cursor','confirm')],len(options)]
+        for control in binding[1:5]:choice_controls[control]=len(choice_panels)
+        choice_panels.append('{'+','.join(map(str,binding))+'}')
+    lines.append('constexpr int kChoicePanelPageSize=10;')
+    lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count; };')
+    lines.append(f'inline constexpr std::array<ChoicePanelBinding,{len(choice_panels)}> kChoicePanelBindings{{{{'+','.join(choice_panels)+'}};')
+    lines.append('inline constexpr std::array<int,kParamCount> kChoicePanelForControl{'+','.join(map(str,choice_controls))+'};')
     if 'browser.category' in byid:
         for key,cpp in [('category','Category'),('page','Page'),('previous','Previous'),('next','Next'),('current','Current'),('count','Count'),('status','Status')]:
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
@@ -407,6 +424,28 @@ def main():
     # the range actually consumed by the DSP in the filter's Offset knob.
     if 'filter1.graph.offset' not in {p['id'] for p in parameters}:
         parameters.append(dict(id='filter1.graph.offset',name='Filter 2 Linked Offset',kind='float',min=-64,max=63,default=0,scale=1,unit='st',readonly=True,ui_control=True,decimals=1))
+    for osc in range(3):
+        identity=f'source{osc}.ui.layout'
+        if identity not in {p['id'] for p in parameters}:
+            parameters.append(dict(id=identity,name=f'Osc {osc+1} Display Layout',kind='choice',min=0,max=2,default=0,
+                                   choices=['One column','Two columns','Three columns'],scale=1,unit='',readonly=True))
+    # Stage wheel browsing separately from the actual sound parameter. Append
+    # metadata only; never move an older target, popup flag or display ID.
+    existing={p['id'] for p in parameters}
+    wheel_specs=[]
+    for parameter in parameters:
+        prefix='ui.choice.'+parameter['id']
+        if prefix+'.open' not in existing:continue
+        options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
+        if len(options)<2:raise ValueError('A choice panel needs at least two options: '+parameter['id'])
+        for suffix,kind,maximum in [('cursor','choice',len(options)-1),('confirm','bool',1)]:
+            identity=prefix+'.'+suffix
+            if identity in existing:continue
+            spec=dict(id=identity,name='UI '+identity[3:],kind=kind,min=0,max=maximum,default=0,
+                      scale=1,unit='',readonly=True)
+            if suffix=='cursor':spec['choices']=options.copy()
+            wheel_specs.append(spec)
+    parameters.extend(wheel_specs)
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

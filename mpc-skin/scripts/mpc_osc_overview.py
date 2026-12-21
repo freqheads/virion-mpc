@@ -41,10 +41,10 @@ def build(c):
     d.rounded_rectangle((24,488,1256,616),radius=6,fill='#212225')
     controls=[(0,'oscillatorMix','OSC 1/2 BAL'),(1,'oscillator12Level','OSC 1+2 VOL'),(2,'oscillator3Level','OSC 3'),(3,'subLevel','SUB'),(5,'noiseLevel','NOISE'),(6,'ringModLevel','RING MOD')]
     for col,key,title in controls:
-        c.children.append(c.control(b[key],28+176*col,500,168,110,'sourceRow',title))
-        c.slots.append(dict(index=b[key],x=28+176*col,y=500,w=168,h=110,style='sourceRow',caption=title,source=None,family=None))
+        c.children.append(c.control(b[key],28+176*col,490,168,124,'sourceRow',title))
+        c.slots.append(dict(index=b[key],x=28+176*col,y=490,w=168,h=124,style='sourceRow',caption=title,source=None,family=None))
         c.mapping[f'Q-Link {9+col}']=b[key]
-    d.text((816,511),'SUB Shape',font=c.font(14),fill='#f4f3ef',anchor='mm')
+    d.text((816,501),'SUB Shape',font=c.font(16),fill='#f4f3ef',anchor='mm')
     buttons=[]
     for option,name,xx in [(1,'square',16),(2,'triangle',88)]:
         buttons.append(ui.entry('Sub '+name,'Button',ui.button_data('sub-'+name+'-on.png','sub-'+name+'-off.png',option,3),f'{xx} 30 64 48','Yes','Show','Always'))

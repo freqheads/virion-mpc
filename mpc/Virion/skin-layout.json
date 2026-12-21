@@ -312,6 +312,237 @@
       }
     ],
     "background": "page-00.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "PERFORMANCE",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          380,
+          44
+        ]
+      },
+      {
+        "text": "PERFORMANCE MACROS",
+        "xy": [
+          42,
+          166
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          42,
+          170,
+          251,
+          182
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          304,
+          144
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 7
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          328,
+          88,
+          1256,
+          144
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 7
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          156,
+          1256,
+          454
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            42,
+            190
+          ],
+          [
+            1238,
+            190
+          ]
+        ],
+        "colour": "ff626365",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            42,
+            320
+          ],
+          [
+            1238,
+            320
+          ]
+        ],
+        "colour": "ff626365",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            326,
+            196
+          ],
+          [
+            326,
+            312
+          ]
+        ],
+        "colour": "ff626365",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            326,
+            326
+          ],
+          [
+            326,
+            446
+          ]
+        ],
+        "colour": "ff626365",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            636,
+            196
+          ],
+          [
+            636,
+            312
+          ]
+        ],
+        "colour": "ff626365",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            636,
+            326
+          ],
+          [
+            636,
+            446
+          ]
+        ],
+        "colour": "ff626365",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            946,
+            196
+          ],
+          [
+            946,
+            312
+          ]
+        ],
+        "colour": "ff626365",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            946,
+            326
+          ],
+          [
+            946,
+            446
+          ]
+        ],
+        "colour": "ff626365",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          466,
+          1256,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      }
+    ],
     "function_key": 0,
     "subtab": 0,
     "qlink_rects": [
@@ -335,7 +566,9 @@
           280,
           36
         ],
-        "image": "dropdown-414a6d6901d52d99.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "title",
@@ -401,7 +634,9 @@
           928,
           36
         ],
-        "image": "dropdown-bd083fb853f92673.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "title",
@@ -475,9 +710,9 @@
       {
         "index": 153,
         "x": 28,
-        "y": 500,
+        "y": 490,
         "w": 168,
-        "h": 110,
+        "h": 124,
         "style": "sourceRow",
         "caption": "OSC 1/2 BAL",
         "source": null,
@@ -486,9 +721,9 @@
       {
         "index": 37,
         "x": 204,
-        "y": 500,
+        "y": 490,
         "w": 168,
-        "h": 110,
+        "h": 124,
         "style": "sourceRow",
         "caption": "OSC 1+2 VOL",
         "source": null,
@@ -497,9 +732,9 @@
       {
         "index": 33,
         "x": 380,
-        "y": 500,
+        "y": 490,
         "w": 168,
-        "h": 110,
+        "h": 124,
         "style": "sourceRow",
         "caption": "OSC 3",
         "source": null,
@@ -508,9 +743,9 @@
       {
         "index": 156,
         "x": 556,
-        "y": 500,
+        "y": 490,
         "w": 168,
-        "h": 110,
+        "h": 124,
         "style": "sourceRow",
         "caption": "SUB",
         "source": null,
@@ -519,9 +754,9 @@
       {
         "index": 157,
         "x": 908,
-        "y": 500,
+        "y": 490,
         "w": 168,
-        "h": 110,
+        "h": 124,
         "style": "sourceRow",
         "caption": "NOISE",
         "source": null,
@@ -530,9 +765,9 @@
       {
         "index": 36,
         "x": 1084,
-        "y": 500,
+        "y": 490,
         "w": 168,
-        "h": 110,
+        "h": 124,
         "style": "sourceRow",
         "caption": "RING MOD",
         "source": null,
@@ -564,6 +799,345 @@
       }
     ],
     "background": "page-01.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "OSC MIX",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          312,
+          44
+        ]
+      },
+      {
+        "text": "OSC 1",
+        "xy": [
+          36,
+          102
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          36,
+          106,
+          96,
+          121
+        ]
+      },
+      {
+        "text": "OSC 2",
+        "xy": [
+          452,
+          102
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          452,
+          106,
+          512,
+          121
+        ]
+      },
+      {
+        "text": "OSC 3",
+        "xy": [
+          868,
+          102
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          868,
+          106,
+          928,
+          121
+        ]
+      },
+      {
+        "text": "SUB Shape",
+        "xy": [
+          816,
+          501
+        ],
+        "anchor": "mm",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 16,
+        "bold": false,
+        "ink_bbox": [
+          773,
+          495,
+          858,
+          510
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          424,
+          476
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          28,
+          150,
+          420,
+          474
+        ],
+        "fill": "ff111317",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            32,
+            154
+          ],
+          [
+            416,
+            154
+          ]
+        ],
+        "colour": "ff2f3337",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            32,
+            312
+          ],
+          [
+            416,
+            312
+          ]
+        ],
+        "colour": "ff2f3337",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            32,
+            470
+          ],
+          [
+            416,
+            470
+          ]
+        ],
+        "colour": "ff2f3337",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          440,
+          88,
+          840,
+          476
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          444,
+          150,
+          836,
+          474
+        ],
+        "fill": "ff111317",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            448,
+            154
+          ],
+          [
+            832,
+            154
+          ]
+        ],
+        "colour": "ff2f3337",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            448,
+            312
+          ],
+          [
+            832,
+            312
+          ]
+        ],
+        "colour": "ff2f3337",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            448,
+            470
+          ],
+          [
+            832,
+            470
+          ]
+        ],
+        "colour": "ff2f3337",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          88,
+          1256,
+          476
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          860,
+          150,
+          1252,
+          474
+        ],
+        "fill": "ff111317",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            864,
+            154
+          ],
+          [
+            1248,
+            154
+          ]
+        ],
+        "colour": "ff2f3337",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            864,
+            312
+          ],
+          [
+            1248,
+            312
+          ]
+        ],
+        "colour": "ff2f3337",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            864,
+            470
+          ],
+          [
+            1248,
+            470
+          ]
+        ],
+        "colour": "ff2f3337",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          488,
+          1256,
+          616
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 1,
     "subtab": 0,
     "qlink_rects": [],
@@ -1209,6 +1783,73 @@
       }
     ],
     "background": "page-02.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "OSC 1",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          286,
+          44
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          1256,
+          616
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 7
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          28,
+          92,
+          620,
+          128
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      }
+    ],
     "function_key": 1,
     "subtab": 1,
     "qlink_rects": [],
@@ -1228,7 +1869,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "osc",
@@ -1312,7 +1955,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -1380,7 +2025,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -1448,7 +2095,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -1516,7 +2165,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -1584,7 +2235,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -1652,7 +2305,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -2626,6 +3281,73 @@
       }
     ],
     "background": "page-03.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "OSC 2",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          286,
+          44
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          1256,
+          616
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 7
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          28,
+          92,
+          620,
+          128
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      }
+    ],
     "function_key": 1,
     "subtab": 2,
     "qlink_rects": [],
@@ -2645,7 +3367,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "osc",
@@ -2729,7 +3453,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -2797,7 +3523,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -2865,7 +3593,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -2933,7 +3663,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -3001,7 +3733,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -3069,7 +3803,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -3137,7 +3873,9 @@
           128,
           48
         ],
-        "image": "dropdown-a3a2af3e17d3b726.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -3189,7 +3927,9 @@
           128,
           48
         ],
-        "image": "dropdown-a3a2af3e17d3b726.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -3241,7 +3981,9 @@
           128,
           48
         ],
-        "image": "dropdown-a3a2af3e17d3b726.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -3293,7 +4035,9 @@
           128,
           48
         ],
-        "image": "dropdown-a3a2af3e17d3b726.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -3345,7 +4089,9 @@
           128,
           48
         ],
-        "image": "dropdown-a3a2af3e17d3b726.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -3397,7 +4143,9 @@
           128,
           48
         ],
-        "image": "dropdown-a3a2af3e17d3b726.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -3449,7 +4197,9 @@
           288,
           86
         ],
-        "image": "dropdown-65293f2c7724cb80.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -4233,6 +4983,73 @@
       }
     ],
     "background": "page-04.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "OSC 3",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          286,
+          44
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          1256,
+          616
+        ],
+        "fill": "ff212225",
+        "outline": null,
+        "width": 1,
+        "radius": 7
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          28,
+          92,
+          620,
+          128
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      }
+    ],
     "function_key": 1,
     "subtab": 3,
     "qlink_rects": [],
@@ -4252,7 +5069,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "osc",
@@ -4336,7 +5155,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -4404,7 +5225,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -4472,7 +5295,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -4540,7 +5365,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -4608,7 +5435,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -4676,7 +5505,9 @@
           592,
           36
         ],
-        "image": "dropdown-c1e5d6cd8621add5.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "caption",
@@ -4874,6 +5705,242 @@
       }
     ],
     "background": "page-05.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "OSC COMMON",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          369,
+          44
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          21,
+          91,
+          315,
+          207
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          331,
+          91,
+          625,
+          207
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          641,
+          91,
+          935,
+          207
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          951,
+          91,
+          1245,
+          207
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          21,
+          213,
+          315,
+          329
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          331,
+          213,
+          625,
+          329
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          641,
+          213,
+          935,
+          329
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          951,
+          213,
+          1245,
+          329
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          21,
+          335,
+          315,
+          451
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          331,
+          335,
+          625,
+          451
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          641,
+          335,
+          935,
+          451
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          951,
+          335,
+          1245,
+          451
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          21,
+          457,
+          315,
+          573
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          331,
+          457,
+          625,
+          573
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          641,
+          457,
+          935,
+          573
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      }
+    ],
     "function_key": 1,
     "subtab": 0,
     "qlink_rects": [
@@ -4898,7 +5965,9 @@
           288,
           86
         ],
-        "image": "dropdown-65293f2c7724cb80.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -5210,6 +6279,923 @@
       }
     ],
     "background": "page-06.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "DUAL FILTERS",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          368,
+          44
+        ]
+      },
+      {
+        "text": "-60 dB",
+        "xy": [
+          42,
+          321
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          42,
+          324,
+          73,
+          331
+        ]
+      },
+      {
+        "text": "-36 dB",
+        "xy": [
+          42,
+          291
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          42,
+          294,
+          73,
+          301
+        ]
+      },
+      {
+        "text": "-12 dB",
+        "xy": [
+          42,
+          247
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          42,
+          250,
+          73,
+          257
+        ]
+      },
+      {
+        "text": "+0 dB",
+        "xy": [
+          42,
+          225
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          42,
+          228,
+          70,
+          235
+        ]
+      },
+      {
+        "text": "+18 dB",
+        "xy": [
+          42,
+          192
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          42,
+          195,
+          76,
+          202
+        ]
+      },
+      {
+        "text": "+42 dB",
+        "xy": [
+          42,
+          148
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          42,
+          151,
+          76,
+          158
+        ]
+      },
+      {
+        "text": "20",
+        "xy": [
+          38,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          31,
+          342,
+          45,
+          351
+        ]
+      },
+      {
+        "text": "100",
+        "xy": [
+          174,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          163,
+          342,
+          184,
+          351
+        ]
+      },
+      {
+        "text": "1k",
+        "xy": [
+          369,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          362,
+          342,
+          375,
+          351
+        ]
+      },
+      {
+        "text": "10k",
+        "xy": [
+          564,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          554,
+          342,
+          574,
+          351
+        ]
+      },
+      {
+        "text": "18k",
+        "xy": [
+          614,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          604,
+          342,
+          624,
+          351
+        ]
+      },
+      {
+        "text": "STATIC SMALL-SIGNAL",
+        "xy": [
+          168,
+          150
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 11,
+        "bold": false,
+        "ink_bbox": [
+          168,
+          152,
+          289,
+          160
+        ]
+      },
+      {
+        "text": "CONTROL",
+        "xy": [
+          40,
+          360
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          40,
+          362,
+          99,
+          371
+        ]
+      },
+      {
+        "text": "-60 dB",
+        "xy": [
+          670,
+          321
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          670,
+          324,
+          701,
+          331
+        ]
+      },
+      {
+        "text": "-36 dB",
+        "xy": [
+          670,
+          291
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          670,
+          294,
+          701,
+          301
+        ]
+      },
+      {
+        "text": "-12 dB",
+        "xy": [
+          670,
+          247
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          670,
+          250,
+          701,
+          257
+        ]
+      },
+      {
+        "text": "+0 dB",
+        "xy": [
+          670,
+          225
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          670,
+          228,
+          698,
+          235
+        ]
+      },
+      {
+        "text": "+18 dB",
+        "xy": [
+          670,
+          192
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          670,
+          195,
+          704,
+          202
+        ]
+      },
+      {
+        "text": "+42 dB",
+        "xy": [
+          670,
+          148
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 10,
+        "bold": false,
+        "ink_bbox": [
+          670,
+          151,
+          704,
+          158
+        ]
+      },
+      {
+        "text": "20",
+        "xy": [
+          666,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          659,
+          342,
+          673,
+          351
+        ]
+      },
+      {
+        "text": "100",
+        "xy": [
+          802,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          791,
+          342,
+          812,
+          351
+        ]
+      },
+      {
+        "text": "1k",
+        "xy": [
+          997,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          990,
+          342,
+          1003,
+          351
+        ]
+      },
+      {
+        "text": "10k",
+        "xy": [
+          1192,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          1182,
+          342,
+          1202,
+          351
+        ]
+      },
+      {
+        "text": "18k",
+        "xy": [
+          1242,
+          340
+        ],
+        "anchor": "ma",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          1232,
+          342,
+          1252,
+          351
+        ]
+      },
+      {
+        "text": "STATIC SMALL-SIGNAL",
+        "xy": [
+          796,
+          150
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 11,
+        "bold": false,
+        "ink_bbox": [
+          796,
+          152,
+          917,
+          160
+        ]
+      },
+      {
+        "text": "CONTROL",
+        "xy": [
+          668,
+          360
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          668,
+          362,
+          727,
+          371
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          628,
+          616
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          36,
+          142,
+          616,
+          338
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          30,
+          92,
+          622,
+          140
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            38,
+            333
+          ],
+          [
+            614,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            38,
+            289
+          ],
+          [
+            614,
+            289
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            38,
+            245
+          ],
+          [
+            614,
+            245
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            38,
+            223
+          ],
+          [
+            614,
+            223
+          ]
+        ],
+        "colour": "ff62666e",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            38,
+            190
+          ],
+          [
+            614,
+            190
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            38,
+            146
+          ],
+          [
+            614,
+            146
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            38,
+            146
+          ],
+          [
+            38,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            174,
+            146
+          ],
+          [
+            174,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            369,
+            146
+          ],
+          [
+            369,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            564,
+            146
+          ],
+          [
+            564,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            614,
+            146
+          ],
+          [
+            614,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          652,
+          88,
+          1256,
+          616
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          664,
+          142,
+          1244,
+          338
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          658,
+          92,
+          1250,
+          140
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            666,
+            333
+          ],
+          [
+            1242,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            666,
+            289
+          ],
+          [
+            1242,
+            289
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            666,
+            245
+          ],
+          [
+            1242,
+            245
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            666,
+            223
+          ],
+          [
+            1242,
+            223
+          ]
+        ],
+        "colour": "ff62666e",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            666,
+            190
+          ],
+          [
+            1242,
+            190
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            666,
+            146
+          ],
+          [
+            1242,
+            146
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            666,
+            146
+          ],
+          [
+            666,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            802,
+            146
+          ],
+          [
+            802,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            997,
+            146
+          ],
+          [
+            997,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            1192,
+            146
+          ],
+          [
+            1192,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            1242,
+            146
+          ],
+          [
+            1242,
+            333
+          ]
+        ],
+        "colour": "ff393b40",
+        "width": 1
+      }
+    ],
     "function_key": 2,
     "subtab": 0,
     "qlink_rects": [],
@@ -5229,7 +7215,9 @@
           592,
           48
         ],
-        "image": "dropdown-111d63d81f101708.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "filter",
@@ -5295,7 +7283,9 @@
           136,
           48
         ],
-        "image": "dropdown-dcf2e1432aa830ba.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -5345,7 +7335,9 @@
           592,
           48
         ],
-        "image": "dropdown-111d63d81f101708.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "filter",
@@ -5411,7 +7403,9 @@
           136,
           48
         ],
-        "image": "dropdown-dcf2e1432aa830ba.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -5727,6 +7721,60 @@
       }
     ],
     "background": "page-07.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "FILTER COMMON",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          395,
+          44
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          150,
+          1256,
+          580
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 7
+      }
+    ],
     "function_key": 2,
     "subtab": 0,
     "qlink_rects": [],
@@ -5748,7 +7796,9 @@
           288,
           86
         ],
-        "image": "dropdown-65293f2c7724cb80.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -5816,7 +7866,9 @@
           288,
           86
         ],
-        "image": "dropdown-65293f2c7724cb80.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -5884,7 +7936,9 @@
           288,
           86
         ],
-        "image": "dropdown-65293f2c7724cb80.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -5952,7 +8006,9 @@
           288,
           86
         ],
-        "image": "dropdown-65293f2c7724cb80.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -6020,7 +8076,9 @@
           288,
           86
         ],
-        "image": "dropdown-65293f2c7724cb80.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -6228,6 +8286,223 @@
       }
     ],
     "background": "page-08.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "FOUR ENVELOPES",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          408,
+          44
+        ]
+      },
+      {
+        "text": "AMP ENVELOPE",
+        "xy": [
+          38,
+          98
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 21,
+        "bold": true,
+        "ink_bbox": [
+          38,
+          103,
+          205,
+          118
+        ]
+      },
+      {
+        "text": "FILTER ENVELOPE",
+        "xy": [
+          666,
+          98
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 21,
+        "bold": true,
+        "ink_bbox": [
+          666,
+          103,
+          860,
+          118
+        ]
+      },
+      {
+        "text": "MOD 1 ENVELOPE",
+        "xy": [
+          38,
+          346
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 21,
+        "bold": true,
+        "ink_bbox": [
+          38,
+          351,
+          225,
+          366
+        ]
+      },
+      {
+        "text": "MOD 2 ENVELOPE",
+        "xy": [
+          666,
+          346
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 21,
+        "bold": true,
+        "ink_bbox": [
+          666,
+          351,
+          853,
+          366
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          628,
+          328
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          36,
+          122,
+          616,
+          218
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          652,
+          88,
+          1256,
+          328
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          664,
+          122,
+          1244,
+          218
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          336,
+          628,
+          576
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          36,
+          370,
+          616,
+          466
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          652,
+          336,
+          1256,
+          576
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          664,
+          370,
+          1244,
+          466
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      }
+    ],
     "function_key": 2,
     "subtab": 1,
     "qlink_rects": [],
@@ -6354,6 +8629,203 @@
       }
     ],
     "background": "page-09.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "AMPLITUDE DETAIL",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          418,
+          44
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          21,
+          91,
+          315,
+          207
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          331,
+          91,
+          625,
+          207
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          21,
+          213,
+          315,
+          329
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          331,
+          213,
+          625,
+          329
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          641,
+          213,
+          935,
+          329
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          951,
+          213,
+          1245,
+          329
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          21,
+          335,
+          315,
+          451
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          331,
+          335,
+          625,
+          451
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          641,
+          335,
+          935,
+          451
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          951,
+          335,
+          1245,
+          451
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          21,
+          457,
+          315,
+          573
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          331,
+          457,
+          625,
+          573
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      }
+    ],
     "function_key": 2,
     "subtab": 1,
     "qlink_rects": [
@@ -6447,6 +8919,191 @@
       }
     ],
     "background": "page-10.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "LOW FREQUENCY OSCILLATORS",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          550,
+          45
+        ]
+      },
+      {
+        "text": "1 SECOND",
+        "xy": [
+          596,
+          316
+        ],
+        "anchor": "ra",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          534,
+          318,
+          596,
+          327
+        ]
+      },
+      {
+        "text": "1 SECOND",
+        "xy": [
+          1224,
+          316
+        ],
+        "anchor": "ra",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 12,
+        "bold": false,
+        "ink_bbox": [
+          1162,
+          318,
+          1224,
+          327
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          628,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          36,
+          140,
+          616,
+          336
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          30,
+          92,
+          622,
+          140
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            38,
+            238
+          ],
+          [
+            614,
+            238
+          ]
+        ],
+        "colour": "ff383a3b",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          652,
+          88,
+          1256,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          664,
+          140,
+          1244,
+          336
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          658,
+          92,
+          1250,
+          140
+        ],
+        "fill": "ff18191d",
+        "outline": null,
+        "width": 1,
+        "radius": 4
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            666,
+            238
+          ],
+          [
+            1242,
+            238
+          ]
+        ],
+        "colour": "ff383a3b",
+        "width": 1
+      }
+    ],
     "function_key": 2,
     "subtab": 2,
     "qlink_rects": [
@@ -6469,7 +9126,9 @@
           592,
           48
         ],
-        "image": "dropdown-111d63d81f101708.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -6535,7 +9194,9 @@
           592,
           48
         ],
-        "image": "dropdown-111d63d81f101708.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -6711,6 +9372,365 @@
       }
     ],
     "background": "page-11.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "MODULATION 01 - 04",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          430,
+          44
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          100,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          100,
+          98,
+          171,
+          110
+        ]
+      },
+      {
+        "text": "DESTINATION",
+        "xy": [
+          438,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          438,
+          98,
+          551,
+          110
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          860,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          860,
+          98,
+          934,
+          110
+        ]
+      },
+      {
+        "text": "PAGE 1 / 8",
+        "xy": [
+          1250,
+          94
+        ],
+        "anchor": "ra",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1165,
+          98,
+          1250,
+          110
+        ]
+      },
+      {
+        "text": "01",
+        "xy": [
+          28,
+          158
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          163,
+          54,
+          180
+        ]
+      },
+      {
+        "text": "02",
+        "xy": [
+          28,
+          266
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          271,
+          54,
+          288
+        ]
+      },
+      {
+        "text": "03",
+        "xy": [
+          28,
+          374
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          379,
+          54,
+          396
+        ]
+      },
+      {
+        "text": "04",
+        "xy": [
+          28,
+          482
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          487,
+          54,
+          504
+        ]
+      },
+      {
+        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
+        "xy": [
+          28,
+          570
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 14,
+        "bold": false,
+        "ink_bbox": [
+          28,
+          573,
+          543,
+          583
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          130,
+          418,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          130,
+          836,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          130,
+          1226,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          238,
+          418,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          238,
+          836,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          238,
+          1226,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          346,
+          418,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          346,
+          836,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          346,
+          1226,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          454,
+          418,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          454,
+          836,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          454,
+          1226,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 3,
     "subtab": 0,
     "qlink_rects": [
@@ -6735,7 +9755,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -6785,7 +9807,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -6835,7 +9859,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -6885,7 +9911,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -6935,7 +9963,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -6985,7 +10015,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7035,7 +10067,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7085,7 +10119,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7244,6 +10280,365 @@
       }
     ],
     "background": "page-12.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "MODULATION 05 - 08",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          430,
+          44
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          100,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          100,
+          98,
+          171,
+          110
+        ]
+      },
+      {
+        "text": "DESTINATION",
+        "xy": [
+          438,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          438,
+          98,
+          551,
+          110
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          860,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          860,
+          98,
+          934,
+          110
+        ]
+      },
+      {
+        "text": "PAGE 2 / 8",
+        "xy": [
+          1250,
+          94
+        ],
+        "anchor": "ra",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1165,
+          98,
+          1250,
+          110
+        ]
+      },
+      {
+        "text": "05",
+        "xy": [
+          28,
+          158
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          163,
+          54,
+          180
+        ]
+      },
+      {
+        "text": "06",
+        "xy": [
+          28,
+          266
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          271,
+          54,
+          288
+        ]
+      },
+      {
+        "text": "07",
+        "xy": [
+          28,
+          374
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          379,
+          54,
+          396
+        ]
+      },
+      {
+        "text": "08",
+        "xy": [
+          28,
+          482
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          487,
+          54,
+          504
+        ]
+      },
+      {
+        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
+        "xy": [
+          28,
+          570
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 14,
+        "bold": false,
+        "ink_bbox": [
+          28,
+          573,
+          543,
+          583
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          130,
+          418,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          130,
+          836,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          130,
+          1226,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          238,
+          418,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          238,
+          836,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          238,
+          1226,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          346,
+          418,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          346,
+          836,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          346,
+          1226,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          454,
+          418,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          454,
+          836,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          454,
+          1226,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 3,
     "subtab": 1,
     "qlink_rects": [
@@ -7268,7 +10663,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7318,7 +10715,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7368,7 +10767,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7418,7 +10819,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7468,7 +10871,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7518,7 +10923,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7568,7 +10975,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7618,7 +11027,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7777,6 +11188,365 @@
       }
     ],
     "background": "page-13.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "MODULATION 09 - 12",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          430,
+          44
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          100,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          100,
+          98,
+          171,
+          110
+        ]
+      },
+      {
+        "text": "DESTINATION",
+        "xy": [
+          438,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          438,
+          98,
+          551,
+          110
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          860,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          860,
+          98,
+          934,
+          110
+        ]
+      },
+      {
+        "text": "PAGE 3 / 8",
+        "xy": [
+          1250,
+          94
+        ],
+        "anchor": "ra",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1165,
+          98,
+          1250,
+          110
+        ]
+      },
+      {
+        "text": "09",
+        "xy": [
+          28,
+          158
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          163,
+          54,
+          180
+        ]
+      },
+      {
+        "text": "10",
+        "xy": [
+          28,
+          266
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          271,
+          54,
+          288
+        ]
+      },
+      {
+        "text": "11",
+        "xy": [
+          28,
+          374
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          379,
+          54,
+          396
+        ]
+      },
+      {
+        "text": "12",
+        "xy": [
+          28,
+          482
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          487,
+          54,
+          504
+        ]
+      },
+      {
+        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
+        "xy": [
+          28,
+          570
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 14,
+        "bold": false,
+        "ink_bbox": [
+          28,
+          573,
+          543,
+          583
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          130,
+          418,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          130,
+          836,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          130,
+          1226,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          238,
+          418,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          238,
+          836,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          238,
+          1226,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          346,
+          418,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          346,
+          836,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          346,
+          1226,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          454,
+          418,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          454,
+          836,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          454,
+          1226,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 3,
     "subtab": 2,
     "qlink_rects": [
@@ -7801,7 +11571,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7851,7 +11623,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7901,7 +11675,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -7951,7 +11727,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8001,7 +11779,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8051,7 +11831,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8101,7 +11883,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8151,7 +11935,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8310,6 +12096,365 @@
       }
     ],
     "background": "page-14.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "MODULATION 13 - 16",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          430,
+          44
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          100,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          100,
+          98,
+          171,
+          110
+        ]
+      },
+      {
+        "text": "DESTINATION",
+        "xy": [
+          438,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          438,
+          98,
+          551,
+          110
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          860,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          860,
+          98,
+          934,
+          110
+        ]
+      },
+      {
+        "text": "PAGE 4 / 8",
+        "xy": [
+          1250,
+          94
+        ],
+        "anchor": "ra",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1165,
+          98,
+          1250,
+          110
+        ]
+      },
+      {
+        "text": "13",
+        "xy": [
+          28,
+          158
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          163,
+          54,
+          180
+        ]
+      },
+      {
+        "text": "14",
+        "xy": [
+          28,
+          266
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          271,
+          54,
+          288
+        ]
+      },
+      {
+        "text": "15",
+        "xy": [
+          28,
+          374
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          379,
+          54,
+          396
+        ]
+      },
+      {
+        "text": "16",
+        "xy": [
+          28,
+          482
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          487,
+          54,
+          504
+        ]
+      },
+      {
+        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
+        "xy": [
+          28,
+          570
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 14,
+        "bold": false,
+        "ink_bbox": [
+          28,
+          573,
+          543,
+          583
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          130,
+          418,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          130,
+          836,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          130,
+          1226,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          238,
+          418,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          238,
+          836,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          238,
+          1226,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          346,
+          418,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          346,
+          836,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          346,
+          1226,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          454,
+          418,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          454,
+          836,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          454,
+          1226,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 3,
     "subtab": 3,
     "qlink_rects": [
@@ -8334,7 +12479,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8384,7 +12531,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8434,7 +12583,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8484,7 +12635,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8534,7 +12687,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8584,7 +12739,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8634,7 +12791,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8684,7 +12843,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8843,6 +13004,365 @@
       }
     ],
     "background": "page-15.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "MODULATION 17 - 20",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          430,
+          44
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          100,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          100,
+          98,
+          171,
+          110
+        ]
+      },
+      {
+        "text": "DESTINATION",
+        "xy": [
+          438,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          438,
+          98,
+          551,
+          110
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          860,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          860,
+          98,
+          934,
+          110
+        ]
+      },
+      {
+        "text": "PAGE 5 / 8",
+        "xy": [
+          1250,
+          94
+        ],
+        "anchor": "ra",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1165,
+          98,
+          1250,
+          110
+        ]
+      },
+      {
+        "text": "17",
+        "xy": [
+          28,
+          158
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          163,
+          54,
+          180
+        ]
+      },
+      {
+        "text": "18",
+        "xy": [
+          28,
+          266
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          271,
+          54,
+          288
+        ]
+      },
+      {
+        "text": "19",
+        "xy": [
+          28,
+          374
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          379,
+          54,
+          396
+        ]
+      },
+      {
+        "text": "20",
+        "xy": [
+          28,
+          482
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          487,
+          54,
+          504
+        ]
+      },
+      {
+        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
+        "xy": [
+          28,
+          570
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 14,
+        "bold": false,
+        "ink_bbox": [
+          28,
+          573,
+          543,
+          583
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          130,
+          418,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          130,
+          836,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          130,
+          1226,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          238,
+          418,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          238,
+          836,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          238,
+          1226,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          346,
+          418,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          346,
+          836,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          346,
+          1226,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          454,
+          418,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          454,
+          836,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          454,
+          1226,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 3,
     "subtab": 4,
     "qlink_rects": [
@@ -8867,7 +13387,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8917,7 +13439,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -8967,7 +13491,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9017,7 +13543,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9067,7 +13595,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9117,7 +13647,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9167,7 +13699,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9217,7 +13751,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9376,6 +13912,365 @@
       }
     ],
     "background": "page-16.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "MODULATION 21 - 24",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          430,
+          44
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          100,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          100,
+          98,
+          171,
+          110
+        ]
+      },
+      {
+        "text": "DESTINATION",
+        "xy": [
+          438,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          438,
+          98,
+          551,
+          110
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          860,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          860,
+          98,
+          934,
+          110
+        ]
+      },
+      {
+        "text": "PAGE 6 / 8",
+        "xy": [
+          1250,
+          94
+        ],
+        "anchor": "ra",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1165,
+          98,
+          1250,
+          110
+        ]
+      },
+      {
+        "text": "21",
+        "xy": [
+          28,
+          158
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          163,
+          54,
+          180
+        ]
+      },
+      {
+        "text": "22",
+        "xy": [
+          28,
+          266
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          271,
+          54,
+          288
+        ]
+      },
+      {
+        "text": "23",
+        "xy": [
+          28,
+          374
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          379,
+          54,
+          396
+        ]
+      },
+      {
+        "text": "24",
+        "xy": [
+          28,
+          482
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          487,
+          54,
+          504
+        ]
+      },
+      {
+        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
+        "xy": [
+          28,
+          570
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 14,
+        "bold": false,
+        "ink_bbox": [
+          28,
+          573,
+          543,
+          583
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          130,
+          418,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          130,
+          836,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          130,
+          1226,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          238,
+          418,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          238,
+          836,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          238,
+          1226,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          346,
+          418,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          346,
+          836,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          346,
+          1226,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          454,
+          418,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          454,
+          836,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          454,
+          1226,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 3,
     "subtab": 5,
     "qlink_rects": [
@@ -9400,7 +14295,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9450,7 +14347,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9500,7 +14399,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9550,7 +14451,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9600,7 +14503,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9650,7 +14555,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9700,7 +14607,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9750,7 +14659,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9909,6 +14820,365 @@
       }
     ],
     "background": "page-17.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "MODULATION 25 - 28",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          430,
+          44
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          100,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          100,
+          98,
+          171,
+          110
+        ]
+      },
+      {
+        "text": "DESTINATION",
+        "xy": [
+          438,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          438,
+          98,
+          551,
+          110
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          860,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          860,
+          98,
+          934,
+          110
+        ]
+      },
+      {
+        "text": "PAGE 7 / 8",
+        "xy": [
+          1250,
+          94
+        ],
+        "anchor": "ra",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1165,
+          98,
+          1250,
+          110
+        ]
+      },
+      {
+        "text": "25",
+        "xy": [
+          28,
+          158
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          163,
+          54,
+          180
+        ]
+      },
+      {
+        "text": "26",
+        "xy": [
+          28,
+          266
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          271,
+          54,
+          288
+        ]
+      },
+      {
+        "text": "27",
+        "xy": [
+          28,
+          374
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          379,
+          54,
+          396
+        ]
+      },
+      {
+        "text": "28",
+        "xy": [
+          28,
+          482
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          487,
+          54,
+          504
+        ]
+      },
+      {
+        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
+        "xy": [
+          28,
+          570
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 14,
+        "bold": false,
+        "ink_bbox": [
+          28,
+          573,
+          543,
+          583
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          130,
+          418,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          130,
+          836,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          130,
+          1226,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          238,
+          418,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          238,
+          836,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          238,
+          1226,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          346,
+          418,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          346,
+          836,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          346,
+          1226,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          454,
+          418,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          454,
+          836,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          454,
+          1226,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 3,
     "subtab": 6,
     "qlink_rects": [
@@ -9933,7 +15203,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -9983,7 +15255,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10033,7 +15307,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10083,7 +15359,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10133,7 +15411,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10183,7 +15463,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10233,7 +15515,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10283,7 +15567,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10442,6 +15728,365 @@
       }
     ],
     "background": "page-18.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "MODULATION 29 - 32",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          430,
+          44
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          100,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          100,
+          98,
+          171,
+          110
+        ]
+      },
+      {
+        "text": "DESTINATION",
+        "xy": [
+          438,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          438,
+          98,
+          551,
+          110
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          860,
+          94
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          860,
+          98,
+          934,
+          110
+        ]
+      },
+      {
+        "text": "PAGE 8 / 8",
+        "xy": [
+          1250,
+          94
+        ],
+        "anchor": "ra",
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1165,
+          98,
+          1250,
+          110
+        ]
+      },
+      {
+        "text": "29",
+        "xy": [
+          28,
+          158
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          163,
+          54,
+          180
+        ]
+      },
+      {
+        "text": "30",
+        "xy": [
+          28,
+          266
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          271,
+          54,
+          288
+        ]
+      },
+      {
+        "text": "31",
+        "xy": [
+          28,
+          374
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          379,
+          54,
+          396
+        ]
+      },
+      {
+        "text": "32",
+        "xy": [
+          28,
+          482
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 24,
+        "bold": true,
+        "ink_bbox": [
+          28,
+          487,
+          54,
+          504
+        ]
+      },
+      {
+        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
+        "xy": [
+          28,
+          570
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 14,
+        "bold": false,
+        "ink_bbox": [
+          28,
+          573,
+          543,
+          583
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          130,
+          418,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          130,
+          836,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          130,
+          1226,
+          202
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          238,
+          418,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          238,
+          836,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          238,
+          1226,
+          310
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          346,
+          418,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          346,
+          836,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          346,
+          1226,
+          418
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          100,
+          454,
+          418,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          438,
+          454,
+          836,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          454,
+          1226,
+          526
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 3,
     "subtab": 7,
     "qlink_rects": [
@@ -10466,7 +16111,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10516,7 +16163,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10566,7 +16215,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10616,7 +16267,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10666,7 +16319,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10716,7 +16371,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10766,7 +16423,9 @@
           318,
           72
         ],
-        "image": "dropdown-596f8aac000ad90f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -10816,7 +16475,9 @@
           398,
           72
         ],
-        "image": "dropdown-5e047f468fdcef4f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -16185,6 +21846,224 @@
       }
     ],
     "background": "page-19.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "STEP 1 / 2",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          323,
+          44
+        ]
+      },
+      {
+        "text": "REVERB",
+        "xy": [
+          36,
+          104
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 19,
+        "bold": true,
+        "ink_bbox": [
+          36,
+          108,
+          117,
+          122
+        ]
+      },
+      {
+        "text": "DELAY",
+        "xy": [
+          452,
+          104
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 19,
+        "bold": true,
+        "ink_bbox": [
+          452,
+          108,
+          518,
+          122
+        ]
+      },
+      {
+        "text": "CHORUS",
+        "xy": [
+          868,
+          104
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 19,
+        "bold": true,
+        "ink_bbox": [
+          868,
+          108,
+          952,
+          122
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          424,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            36,
+            142
+          ],
+          [
+            412,
+            142
+          ]
+        ],
+        "colour": "ff5b5d5f",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          184,
+          94,
+          412,
+          136
+        ],
+        "fill": "ff18191d",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          440,
+          88,
+          840,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            452,
+            142
+          ],
+          [
+            828,
+            142
+          ]
+        ],
+        "colour": "ff5b5d5f",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          600,
+          94,
+          828,
+          136
+        ],
+        "fill": "ff18191d",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          88,
+          1256,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            868,
+            142
+          ],
+          [
+            1244,
+            142
+          ]
+        ],
+        "colour": "ff5b5d5f",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1016,
+          94,
+          1244,
+          136
+        ],
+        "fill": "ff18191d",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      }
+    ],
     "function_key": 4,
     "subtab": 0,
     "qlink_rects": [
@@ -16209,7 +22088,9 @@
           228,
           48
         ],
-        "image": "dropdown-a94ed05b13fde83f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -16261,7 +22142,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16329,7 +22212,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16397,7 +22282,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16465,7 +22352,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16531,7 +22420,9 @@
           228,
           48
         ],
-        "image": "dropdown-a94ed05b13fde83f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -16583,7 +22474,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16651,7 +22544,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16719,7 +22614,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16787,7 +22684,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16855,7 +22754,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16923,7 +22824,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -16991,7 +22894,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17059,7 +22964,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17127,7 +23034,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17193,7 +23102,9 @@
           228,
           48
         ],
-        "image": "dropdown-a94ed05b13fde83f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -17245,7 +23156,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17313,7 +23226,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17381,7 +23296,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17449,7 +23366,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17517,7 +23436,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17585,7 +23506,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17653,7 +23576,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17721,7 +23646,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17789,7 +23716,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17857,7 +23786,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17925,7 +23856,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -17993,7 +23926,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -18061,7 +23996,9 @@
           128,
           54
         ],
-        "image": "dropdown-78620424c69f1991.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -28647,6 +34584,247 @@
       }
     ],
     "background": "page-20.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "STEP 2 / 2",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          323,
+          44
+        ]
+      },
+      {
+        "text": "DISTORTION &",
+        "xy": [
+          36,
+          98
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 12,
+        "bold": true,
+        "ink_bbox": [
+          36,
+          100,
+          121,
+          109
+        ]
+      },
+      {
+        "text": "ANALOG COLORATION",
+        "xy": [
+          36,
+          115
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 12,
+        "bold": true,
+        "ink_bbox": [
+          36,
+          117,
+          171,
+          126
+        ]
+      },
+      {
+        "text": "ATOMIZER",
+        "xy": [
+          452,
+          104
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 19,
+        "bold": true,
+        "ink_bbox": [
+          452,
+          108,
+          553,
+          122
+        ]
+      },
+      {
+        "text": "EQ",
+        "xy": [
+          868,
+          104
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 19,
+        "bold": true,
+        "ink_bbox": [
+          868,
+          108,
+          896,
+          123
+        ]
+      },
+      {
+        "text": "3-BAND",
+        "xy": [
+          1238,
+          112
+        ],
+        "anchor": "rm",
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 16,
+        "bold": false,
+        "ink_bbox": [
+          1178,
+          106,
+          1238,
+          118
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          424,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            36,
+            142
+          ],
+          [
+            412,
+            142
+          ]
+        ],
+        "colour": "ff5b5d5f",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          184,
+          94,
+          412,
+          136
+        ],
+        "fill": "ff18191d",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          440,
+          88,
+          840,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            452,
+            142
+          ],
+          [
+            828,
+            142
+          ]
+        ],
+        "colour": "ff5b5d5f",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          600,
+          94,
+          828,
+          136
+        ],
+        "fill": "ff18191d",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          856,
+          88,
+          1256,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            868,
+            142
+          ],
+          [
+            1244,
+            142
+          ]
+        ],
+        "colour": "ff5b5d5f",
+        "width": 1
+      }
+    ],
     "function_key": 4,
     "subtab": 1,
     "qlink_rects": [],
@@ -28666,7 +34844,9 @@
           228,
           48
         ],
-        "image": "dropdown-a94ed05b13fde83f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -28718,7 +34898,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -28786,7 +34968,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -28854,7 +35038,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -28922,7 +35108,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -28990,7 +35178,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29058,7 +35248,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29126,7 +35318,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29194,7 +35388,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29262,7 +35458,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29330,7 +35528,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29398,7 +35598,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29466,7 +35668,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29534,7 +35738,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29602,7 +35808,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29670,7 +35878,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29738,7 +35948,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29806,7 +36018,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29874,7 +36088,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -29942,7 +36158,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30010,7 +36228,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30078,7 +36298,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30146,7 +36368,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30214,7 +36438,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30282,7 +36508,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30350,7 +36578,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30418,7 +36648,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30486,7 +36718,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30554,7 +36788,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30622,7 +36858,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30690,7 +36928,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30758,7 +36998,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30826,7 +37068,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30894,7 +37138,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -30962,7 +37208,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31030,7 +37278,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31098,7 +37348,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31166,7 +37418,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31234,7 +37488,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31302,7 +37558,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31370,7 +37628,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31438,7 +37698,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31506,7 +37768,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31574,7 +37838,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31642,7 +37908,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31710,7 +37978,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31778,7 +38048,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31846,7 +38118,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31914,7 +38188,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -31982,7 +38258,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -32050,7 +38328,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -32118,7 +38398,9 @@
           192,
           54
         ],
-        "image": "dropdown-cfa60750a069bc9b.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -32184,7 +38466,9 @@
           228,
           48
         ],
-        "image": "dropdown-a94ed05b13fde83f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -33106,6 +39390,106 @@
       }
     ],
     "background": "page-21.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "FX FILTER BANK",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          389,
+          44
+        ]
+      },
+      {
+        "text": "FILTER BANK",
+        "xy": [
+          36,
+          104
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 19,
+        "bold": true,
+        "ink_bbox": [
+          36,
+          108,
+          165,
+          122
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          88,
+          1256,
+          584
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            36,
+            142
+          ],
+          [
+            1244,
+            142
+          ]
+        ],
+        "colour": "ff5b5d5f",
+        "width": 1
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          184,
+          94,
+          1244,
+          136
+        ],
+        "fill": "ff18191d",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      }
+    ],
     "function_key": 4,
     "subtab": 1,
     "qlink_rects": [
@@ -33127,7 +39511,9 @@
           1060,
           48
         ],
-        "image": "dropdown-16114a62b0a50330.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "value",
@@ -34129,6 +40515,195 @@
       }
     ],
     "background": "page-22.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "ARPEGGIATOR",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          375,
+          44
+        ]
+      },
+      {
+        "text": "32 USER STEPS   /   TAP NUMBER: ON/OFF   /   DRAG RIGHT: LONGER   /   DRAG UP: LOUDER",
+        "xy": [
+          28,
+          180
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 14,
+        "bold": false,
+        "ink_bbox": [
+          28,
+          183,
+          656,
+          193
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          26,
+          88,
+          142,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          148,
+          88,
+          264,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          270,
+          88,
+          386,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          392,
+          88,
+          508,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          514,
+          88,
+          630,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          636,
+          88,
+          752,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          758,
+          88,
+          874,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          880,
+          88,
+          996,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1002,
+          88,
+          1118,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1124,
+          88,
+          1240,
+          164
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 5
+      }
+    ],
     "function_key": 5,
     "subtab": 0,
     "qlink_rects": [
@@ -34152,7 +40727,9 @@
           112,
           50
         ],
-        "image": "dropdown-da7077e75ece1a5f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -34218,7 +40795,9 @@
           112,
           50
         ],
-        "image": "dropdown-da7077e75ece1a5f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -34284,7 +40863,9 @@
           112,
           50
         ],
-        "image": "dropdown-da7077e75ece1a5f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",
@@ -34350,7 +40931,9 @@
           112,
           50
         ],
-        "image": "dropdown-da7077e75ece1a5f.png",
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
         "labels": [
           {
             "name": "name",

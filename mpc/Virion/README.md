@@ -7,7 +7,7 @@ coverage inventory remains incomplete.
 
 ## Install
 
-Unzip `virion-0.1.9-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.10-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -19,6 +19,28 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.10 native controls and runtime curves
+
+Knobs, bars, panel backgrounds and captions now use native MPC components.
+Oscillator, filter and LFO curves use runtime vector paths; envelopes retain
+their native ADSR drawing control. Traces are thicker, and the OSC Mix knobs
+and captions are larger. All selectors use explicit labeled option panels,
+including the filter modes, to avoid the host's blank native popup rows.
+Tap an option to apply it and close the panel. Turn the data wheel to move the
+browse highlight across options and pages, then press it to apply the highlighted
+choice. The larger × button cancels browsing without changing the selection.
+
+The generated skin references about 2 MB of decoded PNG artwork, below
+the build's 10,000,000-byte limit. Only referenced images enter the release.
+This PNG figure excludes the host's own native drawing buffers and total RAM.
+Graphics publish while audio is idle, with bounded host notifications and
+fresh frames after project loads. Read-only layout and wheel-browsing metadata
+are appended; all older parameter identities/ranges and all 455 native fields
+are preserved.
+Audio processing and personal sound resources are unchanged.
+Desktop and cross-build checks pass; this UI still needs MPC acceptance for
+curve rendering, touch, wheel focus and responsiveness.
 
 ### 0.1.9 skin fix
 
@@ -86,23 +108,14 @@ is enabled only when OSC1 is Classic and OSC2 is not Hypersaw. Existing Sine
 sub-wave states remain stored until edited. Osc 1+2 Vol controls the existing
 OSC1/2 gain field; the broader oscillator section gain is available in More.
 Mixer levels and tuning have Q-Link assignments. Unison remains in every step's header.
-All knob filmstrips use brushed aluminium faces, machined bevels and inset red
-indicators. Faders use matching brushed caps over recessed, graduated rails. The
-artwork retains the existing native frame counts and touch geometry. Closed
-dropdowns share the OSC selector material throughout Main, OSC, Filter/Envelope/LFO,
-Modulation, FX, ARP and the More scenes. Preset and option rows use the same
-material. The compact ARP sliders also use the shared brushed-metal fader caps.
-Source visualizations are 776, 872 or 1064 × 464 pixels according to the
-active control count, with separate areas
-for the full wavetable overview, a 48-pixel reference wave, and drag hints.
-Wavetable and granular/formant knobs sit to the right of the display.
-The zoomed-out wavetable overview draws every actual frame from the bundled
-resource in perspective, with depth shading and a floor grid. A larger red
-foreground trace shows the current scan waveform with two periods. The overview
-artwork is regenerated at build time; replacing wavetable resources requires
-regenerating the skin to keep the overview accurate. The generated perspective
-atlas stays local with the personal sample resources; builds without a wavetable
-resource generate a load-library placeholder instead.
+Rotaries and bars use the MPC's native rendering, with native full-resolution
+labels and simple panel fills. Buttons share small backgrounds and native
+captions; the frontmost button remains the touch target. Source visualizations
+are 776, 872 or 1064 × 464 pixels according to the active control count.
+All eight source types have a tall, read-only runtime waveform with their
+active knobs to its right. Table modes show the selected reference waveform
+instead of a large raster overview; grain/formant history is not represented.
+Use the knobs and selectors to edit the sound.
 Filter response plots use 288 connected segments per filter, a labelled -60 to
 +42 dB range and a highlighted unity-gain line. Their static magnitude response
 matches the native state-variable filter DSP (including 24 dB cascades), and
@@ -123,16 +136,16 @@ Without that resource, generic modes use their verified transfer function and
 unavailable analog models are identified. Full TI2 sound parity is not implied.
 
 Filter and LFO displays are larger; all four envelopes retain their ADSR knobs.
-Graph changes are published to the host through coalesced parameter notifications,
-without rebuilding the active page. Connected anti-aliased segments share endpoints,
-and complete graphic banks are swapped only after the host has every value.
-Stale frames are rejected after preset/project loads; display publication waits
-50 ms of audio after reset so a pending old frame cannot overwrite restored state.
+Graph changes are published through coalesced, bounded host notifications,
+without rebuilding the active page. Connected native paths share endpoints,
+and complete graphic banks swap after the host has their values. Frame visibility
+switches whole curve groups. Stale frames are rejected after preset/project loads;
+display settling uses wall time and does not require audio callbacks.
 Envelope graphs retain native draggable handles with a stronger line stroke. LFO displays show a one-second window so rate,
 sync and transport-tempo edits affect the trace. Oscillator displays use a 20 ms reference window with repeated waveform
 periods; tuning changes the visible cycle count. Arp XY editors use right for longer steps and up
 for higher velocity. Popup open/page state uses shared plugin parameter handles
-so triggers, option panels and Done buttons resolve the same state.
+so triggers, option panels and close buttons resolve the same state.
 The host still draws navigation outside the 1280 × 628 plugin area.
 
 There are **19 native pages in six sections**. Press the section's native page/function key again to cycle its substates.
@@ -179,8 +192,8 @@ These views do not add host tab steps. Their controls use touch
 and the data wheel; Q-Links keep their primary-state assignments.
 
 All 455 native patch fields and eight macros remain available. Predefined choice
-lists open explicit option panels with radio buttons with captions baked into their images, page buttons for
-long lists, and a Done button. These replace the stock MenuOverlay editor, which
+lists open explicit option panels with radio buttons and native captions, page buttons for
+long lists, and a × close button. These replace the stock MenuOverlay editor, which
 showed blank pages on the MPC XL. Touch behavior still needs hardware verification. MAIN's preset grid shows 21 names in three columns, sorted by category/name, with
 Previous / Next controls. The original program indices remain stable. Browser controls, arp steps and the extra delay control
 use touch; Q-Links cover the principal controls on those pages.
@@ -267,7 +280,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.9-mpc.zip` — installable package.
+- `dist/virion-0.1.10-mpc.zip` — installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
@@ -300,8 +313,8 @@ in `Content/SDK-LICENSE.txt`. No third-party DSP emulator or firmware is linked.
 The main filter page exposes cutoff, resonance, envelope amount, polarity,
 keyfollow, velocity-to-envelope and velocity-to-resonance for each filter.
 Analog Drive appears for Filter 1's analog modes; Cutoff Link appears on Filter 2.
-Filter type uses the native MPC MenuOverlay selector, by request;
-this native selector still needs verification on hardware. More has three local
+Filter type uses the same explicit labeled selection panel as the other menus.
+The revised native-control skin still needs hardware acceptance. More has three local
 views: Per-filter (independent polarity and velocity depths), Routing / Voice
 (routing, balance, cutoff link, filter-2 offset, keyfollow base and saturation),
 and Envelope / Legacy (filter ADSR, experimental raw TI2 envelope controls,

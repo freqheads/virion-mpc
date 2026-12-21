@@ -1,10 +1,21 @@
 """Explicit, paged native option panels for MPC hosts with empty MenuOverlay lists."""
 import math
 import hashlib
-from PIL import ImageDraw
+import copy
+from PIL import Image,ImageDraw
 import mpc_skin_theme as theme
 
 PAGE_SIZE=10
+
+
+def button_art(size,selected):
+    """A shared flat button whose center reveals the native caption below it."""
+    width,height=size
+    image=Image.new('RGBA',size,(20,21,23,1));draw=ImageDraw.Draw(image)
+    draw.rectangle((1,1,width-2,height-2),
+        fill=(255,48,74,10) if selected else (98,102,110,2),
+        outline=(255,48,74,255) if selected else (98,102,110,230),width=2)
+    return image
 
 
 def install(ui,definitions,tabs,params,label,out,font):
@@ -14,29 +25,35 @@ def install(ui,definitions,tabs,params,label,out,font):
             if k==key:node[pos]=(k,value);return
         node.append((key,value))
     defs={get(d,'key'):get(d,'value') for d in definitions}
-    def define(key,children,actions=(),background='00000000'):
-        value=ui.component_definition(list(actions),children,background)
+    initial_keys=set(defs)
+    def define(key,children,actions=(),background='00000000',ignore_mouse=False):
+        value=ui.component_definition(list(actions),children,background,ignore_mouse=ignore_mouse)
         definitions.append(ui.obj(('key',key),('value',value)));defs[key]=value
-    made=set()
-    def caption_art(text,size):
-        token=hashlib.sha256((str(size)+text).encode()).hexdigest()[:16]
-        names=[]
-        for on in (True,False):
-            name=f'choice-caption-{token}-'+('on' if on else 'off')+'.png'
-            if name not in made:
-                image=theme.switch_art(size,True) if on else theme.dropdown_art(size);d=ImageDraw.Draw(image)
-                d.text((18,size[1]/2),text,font=font(23 if size[0]>200 else 21),fill='#f4f3ef',anchor='lm')
-                image.save(out/name);made.add(name)
-            names.append(name)
-        return names
-    for on in (False,True):
-        (theme.switch_art((592,72),True) if on else theme.dropdown_art((592,72))).save(out/f'choice-row-{"on" if on else "off"}.png')
-        (theme.switch_art((100,48),True) if on else theme.dropdown_art((100,48))).save(out/f'choice-page-{"on" if on else "off"}.png')
-    background=theme.surface();d=theme.PanelDraw(background)
-    d.rounded_rectangle((24,88,1256,584),radius=8,fill='#212225')
-    background.save(out/'choice-panel.png')
+    captions={}
+    def caption(name,text,x,y,w,h,invalidating=None,centered=False,font_size=None):
+        size=font_size if font_size is not None else 23 if w>200 else 21
+        signature=(text,w,h,centered,size)
+        if signature not in captions:
+            token=hashlib.sha256(repr(signature).encode()).hexdigest()[:16]
+            key='ChoiceCaption'+token;captions[signature]=key
+            padding=0 if centered else 18
+            align=('horizontallyCentred' if centered else 'left')+' verticallyCentred'
+            child=label('caption',text,f'{padding} 0 {w-2*padding} {h}',
+                        size,'fff4f3ef',align=align)
+            put(get(get(child,'componentData'),'data'),'handleName','Invalid')
+            put(get(child,'bounds'),'acceptsHWFocus','No')
+            put(get(child,'bounds'),'showWhenDataModelInvalid','Show')
+            # Captions are painted first. The translucent native Button above
+            # them owns the full hit rectangle, including the text area.
+            define(key,[child],ignore_mouse=True)
+        return ui.entry(name,captions[signature],ui.obj(('version',1),('handleName','Data')),
+                        f'{x} {y} {w} {h}','No','Show','Always',invalidating=invalidating)
+    for style,size in [('row',(592,72)),('page',(100,48)),('close',(64,64))]:
+        for on in (False,True):button_art(size,on).save(out/f'choice-{style}-{"on" if on else "off"}.png')
     byid={p['id']:i for i,p in enumerate(params)}
     def open_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.open']}"
+    def cursor_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.cursor']}"
+    def confirm_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.confirm']}"
     triggers={};tab_choices=[]
     # Resolve the same handle remappings used by the MPC, including More scenes.
     def visit(children,inherited,found,stack):
@@ -51,7 +68,6 @@ def install(ui,definitions,tabs,params,label,out,font):
             if any(get(a,'handler')=='Show Overlay' and get(a,'additionalData')=='menu overlay' for a in actions):
                 if not handle or not handle.startswith('Parameter '):raise ValueError('Unresolved selection handle: '+key)
                 index=int(handle.split()[-1])
-                if params[index]['id'] in ('filter1Mode','filter2Mode'):continue
                 found.add(index)
                 if key in triggers and triggers[key]!=index:raise ValueError('Ambiguous selection component: '+key)
                 triggers[key]=index
@@ -59,6 +75,14 @@ def install(ui,definitions,tabs,params,label,out,font):
     for tab in tabs:
         found=set();visit(get(get(tab,'componentDefinition'),'componentsData',[]),None,found,set())
         tab_choices.append(found)
+    page_widths={100}
+    for index in set().union(*tab_choices):
+        choices=params[index].get('menuChoices',params[index].get('choices',['Off','On']))
+        count=math.ceil(len(choices)/PAGE_SIZE)
+        if count>1:page_widths.add(min(100,(1200-12*(count-1))//count))
+    for width in sorted(page_widths-{100}):
+        if width<1:raise ValueError('Too many choice pages to fit the native page row')
+        for on in (False,True):button_art((width,48),on).save(out/f'choice-page-{width}-{"on" if on else "off"}.png')
     for key,index in triggers.items():
         actions=get(defs[key],'actions');new=[]
         for action in actions:
@@ -67,30 +91,118 @@ def install(ui,definitions,tabs,params,label,out,font):
                 new.append(ui.action(get(action,'onAction'),'Toggle Switch',open_handle(index)))
             else:new.append(action)
         put(defs[key],'actions',new)
+    # Keep the real selector's readouts and touch actions bound to the actual
+    # parameter. Its focusable parent edits only the UI cursor. Clone subtrees
+    # before removing hardware focus so shared definitions elsewhere are safe.
+    sources=copy.deepcopy(defs)
+    clones={};wrappers={};serial=0
+    def unfocused(key,index,stack):
+        nonlocal serial
+        signature=(key,index)
+        if signature in clones:return clones[signature]
+        if key in stack:raise ValueError('Recursive selector component: '+key)
+        value=copy.deepcopy(sources[key])
+        for node in get(value,'componentsData',[]):
+            put(get(node,'bounds'),'acceptsHWFocus','No')
+            component=get(node,'componentData');kind=get(component,'type')
+            if kind in sources:put(component,'type',unfocused(kind,index,stack|{key}))
+        clone=f'WheelOriginal{serial}--{key}';serial+=1;clones[signature]=clone
+        definitions.append(ui.obj(('key',clone),('value',value)));defs[clone]=value
+        return clone
+    def wheel_selector(node,index):
+        nonlocal serial
+        component=get(node,'componentData');key=get(component,'type')
+        bounds=get(node,'bounds');_,_,width,height=get(bounds,'bounds').split()
+        signature=(key,index,width,height,get(component,'name'))
+        if signature not in wrappers:
+            original=copy.deepcopy(node)
+            put(get(original,'componentData'),'type',unfocused(key,index,set()))
+            original_bounds=get(original,'bounds')
+            put(original_bounds,'bounds',f'0 0 {width} {height}')
+            put(original_bounds,'acceptsHWFocus','No')
+            if any(k=='additionalInvalidatingHandles' for k,v in original_bounds):
+                put(original_bounds,'additionalInvalidatingHandles',[])
+            remap=get(original,'handle remapping');mapping=get(remap,'map')
+            mapping[:]=[pair for pair in mapping if get(pair,'key')!='Data']
+            mapping.append(ui.obj(('key','Data'),('value',f'Parameter {index}')))
+            focus=ui.entry('wheel focus','Focus',ui.focus_data('ffed2443'),
+                           f'0 0 {width} {height}','No','Show','WhenFocussed')
+            wrapper=f'WheelSelector{serial}';serial+=1;wrappers[signature]=wrapper
+            define(wrapper,[original,focus],[ui.action('Enter Pressed','Toggle Switch',confirm_handle(index))])
+        result=copy.deepcopy(node);data=get(result,'componentData')
+        put(data,'name','Wheel selector: '+get(component,'name'))
+        put(data,'type',wrappers[signature])
+        put(data,'data',ui.obj(('version',1),('handleName','Data')))
+        put(result,'handle remapping',ui.obj(('version',1),('map',[
+            ui.obj(('key','Data'),('value',cursor_handle(index)))])))
+        put(get(result,'bounds'),'acceptsHWFocus','Yes')
+        return result
+    transformed=set()
+    def wrap(children,stack):
+        for position,node in enumerate(children):
+            key=get(get(node,'componentData'),'type')
+            if key in triggers:
+                children[position]=wheel_selector(node,triggers[key])
+            elif key in sources and key not in transformed:
+                if key in stack:raise ValueError('Recursive selector parent: '+key)
+                transformed.add(key)
+                wrap(get(defs[key],'componentsData',[]),stack|{key})
+    for tab in tabs:wrap(get(get(tab,'componentDefinition'),'componentsData',[]),set())
+    highlight='ChoiceBrowseHighlight'
+    define(highlight,[],background='ff34373d',ignore_mouse=True)
     for index in sorted(set().union(*tab_choices)):
         p=params[index];choices=p.get('menuChoices',p.get('choices',['Off','On']))
         if len(choices)<2:raise ValueError('Selection requires at least two labels')
         count=math.ceil(len(choices)/PAGE_SIZE);opened=open_handle(index)
         page_handle=f"Parameter {byid['ui.choice.'+p['id']+'.page']}"
-        children=[label('title',theme.title(p),'38 16 920 48',25,'fff4f3ef'),
-            label('instruction','TAP AN OPTION, THEN DONE','40 94 1192 30',16)]
-        done_on,done_off=caption_art('DONE',(168,48))
-        children.append(ui.entry('Done','Button',ui.button_data(done_on,done_off,1,1),'1068 16 168 48','Yes','Show','Always',remap=[('Data',opened)]))
+        title={'filter1Mode':'FILTER 1 MODE','filter2Mode':'FILTER 2 MODE'}.get(p['id'],theme.title(p))
+        children=[label('title',title,'38 16 920 48',25,'fff4f3ef'),
+            label('instruction','TURN WHEEL TO BROWSE · PRESS TO APPLY · TAP AN OPTION TO APPLY','40 94 1192 30',16)]
+        children.append(caption('Close caption','×',1176,12,64,64,centered=True,font_size=32))
+        children.append(ui.entry('Close','Button',ui.button_data('choice-close-on.png','choice-close-off.png',1,1),'1176 12 64 64','No','Show','Always',remap=[('Data',opened)]))
         for option,text in enumerate(choices):
             page,slot=divmod(option,PAGE_SIZE);col,row=divmod(slot,5);x=32+624*col;y=136+82*row
             invalidating=[f'IndexedEnabling/{page}/{max(2,count)}/{page_handle}'] if count>1 else None
-            on,off=caption_art(text,(592,72));data=ui.button_data(on,off,option,len(choices))
-            children.append(ui.entry(f'Option {option} | {text}','Button',data,f'{x} {y} 592 72','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')],invalidating=invalidating))
+            data=ui.button_data('choice-row-on.png','choice-row-off.png',option,len(choices))
+            name=f'Option {option} | {text}'
+            browsing=list(invalidating or [])+[f'IndexedEnabling/{option}/{len(choices)}/{cursor_handle(index)}']
+            children.append(ui.entry(name+' browse highlight',highlight,ui.obj(('version',1),('handleName','Data')),
+                f'{x} {y} 592 72','No','Show','Always',remap=[('Data',cursor_handle(index))],invalidating=browsing))
+            children.append(ui.entry(name+' browse marker','Separator',
+                ui.obj(('version',1),('colour','fff4f3ef'),('separatorType',0)),
+                f'{x+4} {y+6} 3 60','No','Show','Always',invalidating=browsing))
+            children.append(caption(name+' caption',text,x,y,592,72,invalidating))
+            children.append(ui.entry(name,'Button',data,f'{x} {y} 592 72','No','Hide','Always',remap=[('Data',f'Parameter {index}')],invalidating=invalidating))
         if count>1:
+            width=min(100,(1200-12*(count-1))//count)
             for page in range(count):
-                x=40+118*page
-                children.append(ui.entry(f'Option page {page+1}','Button',ui.button_data(*caption_art(str(page+1),(100,48)),page,count),f'{x} 560 100 48','Yes','Show','Always',remap=[('Data',page_handle)]))
-        panel=f'ChoicePanel{index}';define(panel,children,background='ff141517')
-        put(defs[panel],'backgroundData',ui.background_data('ff141517','choice-panel.png'))
+                x=40+(width+12)*page
+                name=f'Option page {page+1}'
+                prefix='choice-page' if width==100 else f'choice-page-{width}'
+                children.append(caption(name+' caption',str(page+1),x,560,width,48,centered=True))
+                children.append(ui.entry(name,'Button',ui.button_data(prefix+'-on.png',prefix+'-off.png',page,count),f'{x} 560 {width} 48','No','Show','Always',remap=[('Data',page_handle)]))
+        panel=f'ChoicePanel{index}';define(panel,children,
+            [ui.action('Enter Pressed','Toggle Switch',confirm_handle(index))],background='ff141517')
+        put(defs[panel],'backgroundData',ui.background_data('ff141517'))
     for tab,indices in zip(tabs,tab_choices):
         children=get(get(tab,'componentDefinition'),'componentsData')
         for index in sorted(indices):
-            children.append(ui.entry('Selection options',f'ChoicePanel{index}',ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','Children','Hide','Always',remap=[('Data',f'Parameter {index}')],invalidating=[f'IndexedEnabling/1/2/{open_handle(index)}']))
-    # Filter type deliberately uses the host's native MenuOverlay selector.
-    # Other choices retain the explicit panels verified by the existing skin.
+            children.append(ui.entry('Selection options',f'ChoicePanel{index}',ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','Yes','Hide','Always',remap=[('Data',cursor_handle(index))],invalidating=[f'IndexedEnabling/1/2/{open_handle(index)}']))
+    # Insert generated dependencies before their first original parent while
+    # retaining the order (and duplicate-key behavior) of existing definitions.
+    added=set(defs)-initial_keys;entries={get(item,'key'):item for item in definitions}
+    ordered=[];emitted=set()
+    def emit(key,stack):
+        if key not in added or key in emitted:return
+        if key in stack:raise ValueError('Recursive wheel component: '+key)
+        for node in get(defs[key],'componentsData',[]):emit(get(get(node,'componentData'),'type'),stack|{key})
+        ordered.append(entries[key]);emitted.add(key)
+    for item in definitions:
+        key=get(item,'key')
+        if key in added:continue
+        for node in get(get(item,'value'),'componentsData',[]):emit(get(get(node,'componentData'),'type'),set())
+        ordered.append(item)
+    for item in definitions:emit(get(item,'key'),set())
+    definitions[:]=ordered
+    # Every selector uses the same explicit, labeled native choice panel.
     return sorted(set().union(*tab_choices))

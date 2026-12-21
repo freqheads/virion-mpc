@@ -20,6 +20,7 @@ import mpc_filter_panels
 import mpc_source_panels
 import mpc_skin_theme as theme
 import mpc_control_theme
+import mpc_static_panels
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -59,6 +60,94 @@ def dump_tui(ui,tui):
     # generated skin size with two-space indentation. JSON strings are escaped
     # by the SDK, so literal line-leading spaces are only structural padding.
     return re.sub(r'^ +',lambda m:' '*(len(m[0])//2),ui.dump_json(tui),flags=re.M)
+
+
+def group_visual_banks(ui,definitions,tabs,frame_index):
+    """Switch each complete connected curve with two native visibility gates.
+
+    Individual image strips retain their point/family bindings. Moving the
+    shared frame condition to their parent avoids invalidating thousands of
+    separate widgets every time the completed graphic bank changes.
+    """
+    def get(obj,key):return next(v for k,v in obj if k==key)
+    def put(obj,key,value):
+        for pos,(name,_) in enumerate(obj):
+            if name==key:obj[pos]=(name,value);return
+        obj.append((key,value))
+    gates={f'IndexedEnabling/{bank}/2/Parameter {frame_index}':bank for bank in (0,1)}
+    serial=0
+    added=[]
+    def bank_of(node):
+        component=get(node,'componentData')
+        if get(component,'type') not in ('Image','Path'):return None
+        bounds=get(node,'bounds')
+        handles=next((v for k,v in bounds if k=='additionalInvalidatingHandles'),[])
+        return next((gates[h] for h in handles if h in gates),None)
+    def group(root):
+        nonlocal serial
+        children=get(root,'componentsData');result=[];position=0
+        while position<len(children):
+            if bank_of(children[position]) is None:
+                result.append(children[position]);position+=1;continue
+            banks={0:[],1:[]}
+            while position<len(children) and bank_of(children[position]) is not None:
+                node=children[position];bank=bank_of(node);bounds=get(node,'bounds')
+                put(bounds,'additionalInvalidatingHandles',[h for h in get(bounds,'additionalInvalidatingHandles') if h not in gates])
+                banks[bank].append(node);position+=1
+            for bank,nodes in banks.items():
+                if not nodes:continue
+                rects=[tuple(map(float,get(get(node,'bounds'),'bounds').split())) for node in nodes]
+                left=min(r[0] for r in rects);top=min(r[1] for r in rects)
+                right=max(r[0]+r[2] for r in rects);bottom=max(r[1]+r[3] for r in rects)
+                for node,(x,y,w,h) in zip(nodes,rects):
+                    put(get(node,'bounds'),'bounds',f'{x-left:g} {y-top:g} {w:g} {h:g}')
+                name=f'VisualBank{serial}';serial+=1
+                added.append(ui.obj(('key',name),('value',ui.component_definition([],nodes,'00000000',ignore_mouse=True))))
+                result.append(ui.entry(name,name,ui.obj(('version',1),('handleName','Data')),
+                    f'{left:g} {top:g} {right-left:g} {bottom-top:g}','No','Show','Always',
+                    remap=[('Data','Parameter 0')],invalidating=[f'IndexedEnabling/{bank}/2/Parameter {frame_index}']))
+        put(root,'componentsData',result)
+    # New bank definitions contain only primitive Images and must be available
+    # before a custom graph component refers to them.
+    originals=list(definitions);definitions[:]=[]
+    for definition in originals:
+        group(get(definition,'value'))
+        definitions.extend(added);added.clear();definitions.append(definition)
+    for tab in tabs:
+        group(get(tab,'componentDefinition'))
+        definitions.extend(added);added.clear()
+
+
+def native_controls(ui,definitions,tabs):
+    """Use host-drawn rotaries and bars while retaining each slot's binding."""
+    def get(obj,key):return next(v for k,v in obj if k==key)
+    def put(obj,key,value):
+        for pos,(name,_) in enumerate(obj):
+            if name==key:obj[pos]=(name,value);return
+    def bar(direction,handle,bright=True):
+        return ui.obj(('version',2),('sliderType','ColourBar'),('direction',direction),
+            ('backgroundColour','ff18191d'),('outlineColour','ff62666e'),
+            ('valueColour','ffed2443' if bright else 'ff62666e'),('isBipolar',False),('handleName',handle))
+    def convert(root):
+        for node in get(root,'componentsData'):
+            component=get(node,'componentData');kind=get(component,'type');data=get(component,'data')
+            if kind=='Knob' and get(data,'knobType')=='FilmStrip':
+                image=get(data,'filmStrip');handle=get(data,'handleName')
+                if image.startswith('fader-') or image=='chip-fader.png':
+                    put(component,'type','Slider');put(component,'data',bar('Horizontal',handle))
+                    if image=='chip-fader.png':
+                        bounds=get(node,'bounds');x,y,w,h=map(float,get(bounds,'bounds').split())
+                        put(bounds,'bounds',f'{x:g} {y+24:g} {w:g} {h-24:g}')
+                else:
+                    drag=next((v for k,v in data if k=='dragOrientation'),'Vertical')
+                    put(component,'data',ui.obj(('version',5),('knobType','GenericNoLabel'),
+                        ('polarity','BiPolar' if '-bi.' in image else 'UniPolar'),
+                        ('dragOrientation',drag),('handleName',handle)))
+            elif kind=='Image' and get(component,'name').startswith('Step ') and ' velocity display ' in get(component,'name'):
+                handle=get(data,'handleName');bright=get(component,'name').endswith('1')
+                put(component,'type','Slider');put(component,'data',bar('Vertical',handle,bright))
+    for definition in definitions:convert(get(definition,'value'))
+    for tab in tabs:convert(get(tab,'componentDefinition'))
 
 
 def build_pages(parameters):
@@ -126,9 +215,13 @@ def group_shape_tabs(ui,tabs,qlinks,layout,define,label,params):
                        '0 0 1280 628','Children','Hide','Always',
                        remap=[('Data','Parameter 0')],invalidating=['IndexedEnabling/1/2/'+handle])
         # A background Image is emitted first inside the scene, at native size.
-        get(definitions,'componentsData').insert(0,ui.entry('More background','Image',
-            ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',layout[extra]['background'])),
-            '0 0 1280 628','No','Show','Always'))
+        scene_children=get(definitions,'componentsData')
+        native_background=next((node for node in scene_children if get(get(node,'componentData'),'name')=='Native panel background'),None)
+        if native_background is not None:put(get(native_background,'componentData'),'name','More background')
+        else:
+            scene_children.insert(0,ui.entry('More background','Image',
+                ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',layout[extra]['background'])),
+                '0 0 1280 628','No','Show','Always'))
         children.append(scene)
         for state,text in [(0,'MORE  >'),(1,'<  BACK')]:
             button='ShapeDetails'+str(parent)+str(state)
@@ -250,14 +343,18 @@ def build(sdk):
                 children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred'),
                     ui.entry('mode selector',body,ui.obj(('version',1),('handleName','Data')),f'0 30 {w} 48','Yes','Show','Always')]
             elif style=='sourceRow':
-                children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
+                overview=w>=168 and h>=124
+                diameter=80 if overview else 64
+                dial_y=20 if overview else 22
+                value_y=102 if overview else 82
+                children=[label('name',title,f'0 0 {w} 22',16 if overview else 14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
                 if p['kind']=='bool':children.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
-                else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),f'{(w-64)//2} 22 64 64','No','Show','Always'))
-                readout=label('value',None,f'0 0 {w} 18',18 if p['kind']=='bool' else 16,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])
+                else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-{diameter}-{"bi" if bipolar else "uni"}.png',127),f'{(w-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'))
+                readout=label('value',None,f'0 0 {w} 22',18 if overview or p['kind']=='bool' else 16,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])
                 # Rotary table selectors retain the same menu actions without
                 # adopting the chrome of the separate type dropdown.
                 define(key+'Readout',[readout],[])
-                children.append(ui.entry('readout',key+'Readout',ui.obj(('version',1),('handleName','Data')),f'0 82 {w} 18','No','Show','Always'))
+                children.append(ui.entry('readout',key+'Readout',ui.obj(('version',1),('handleName','Data')),f'0 {value_y} {w} 22','No','Show','Always'))
             elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
                 body=h-24
                 children=[label('name',title,f'10 0 {w-20} 22',15,'fff4f3ef'),
@@ -337,20 +434,20 @@ def build(sdk):
     def graph_image(name,file,bounds,index):
         return ui.entry(name,'Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',file),('numFrames',128),('handleName',f'Parameter {index}')),bounds,'No','Show','Always')
     def line_segment(name,file,x,y,step,height,kind,channel,point,layer=None):
-        result=[];detail=file.startswith('filter-detail-');overview=file=='wave-overview.png';source=file=='wave-source.png' or file.startswith('wave-source-')
-        bands=graphics.FILTER_BANDS if detail else graphics.OVERVIEW_BANDS if overview else graphics.SOURCE_BANDS if source else 1
-        tile_height=graphics.FILTER_BAND_HEIGHT if detail else graphics.OVERVIEW_BAND_HEIGHT if overview else graphics.SOURCE_BAND_HEIGHT if source else height
+        result=[];overview=file=='wave-overview.png'
         for bank in (0,1):
-            index=byid[graphics.key(bank,kind,channel,point,layer)]
-            for band in range(bands):
-                image=file.replace('.png',f'-{band}.png') if detail or overview or source else file
-                frames=graphics.FILTER_FRAMES if detail else graphics.FRAMES
-                result.append(ui.entry(name+f' bank {bank} band {band}','Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',image),('numFrames',frames),('handleName',f'Parameter {index}')),f'{x-1} {y+band*tile_height} {step+2} {tile_height}','No','Show','Always',invalidating=[f'IndexedEnabling/{bank}/2/Parameter {byid["visual.frame"]}']))
+            index=byid[graphics.overview_key(bank,channel,point) if overview else graphics.key(bank,kind,channel,point,layer)]
+            # drawPath=False tells the MPC to parse the current handle's string
+            # as a vector path. RuntimeGraphPaths.hpp supplies a bounded path in
+            # the native widget's 2x drawing coordinates.
+            colour='ffd5d8dc' if 'grey' in file else 'ff727c85' if kind=='table' and layer!=5 else 'ffff304a'
+            data=ui.obj(('version',1),('handleName',f'Parameter {index}'),('path',''),('drawPath',False),('colour',colour),('opacity',1.0))
+            result.append(ui.entry(name+f' bank {bank}','Path',data,f'{x-1} {y} {step+2} {height}','No','Show','Always',invalidating=[f'IndexedEnabling/{bank}/2/Parameter {byid["visual.frame"]}']))
         return result
     for pi,page in enumerate(pages):
         section=page['section'];sub=subcounts.get(section,0);subcounts[section]=sub+1
         assert sub<8
-        surface=theme.surface();d=theme.PanelDraw(surface)
+        surface=theme.surface();static_text=[];static_shapes=[];d=theme.PanelDraw(surface,native_text=static_text,native_shapes=static_shapes)
         d.text((26,18),'VIRION',font=font(33,True),fill=WHITE)
         d.text((226,25),'PERFORMANCE' if page['kind']=='macros' else page['title'],font=font(20,True),fill=WHITE)
         children=[];rects=[];slots=[];mapping={f'Q-Link {n}':-1 for n in range(1,17)}
@@ -389,7 +486,7 @@ def build(sdk):
                 d.rounded_rectangle((panel_x+12,y+34,panel_x+592,y+130),radius=4,fill='#18191d')
                 env=ui.obj(('version',1),('envelopeType','ADSR'),('envelopeStyle','WithoutHeader'),('envelopeName',title),
                     ('backgroundColour','ff111213'),('scaleColour','ff393b40'),('lineColour','ffed2443'),('fillColour','35ed2443'),
-                    ('highlightColour','ffffffff'),('lineWidth',3),('handleWidth',24),('handleHeight',24),('handleShape','Circle'),
+                    ('highlightColour','ffffffff'),('lineWidth',5),('handleWidth',24),('handleHeight',24),('handleShape','Circle'),
                     ('handleLineWidth',2),('handleLineColour','ffffffff'),('handleFillColour','ff212225'),('handleTextColour','ffffffff'),
                     ('handleLineWidthOnPressed',2),('handleLineColourOnPressed','ffffffff'),('handleFillColourOnPressed','ffed2443'),
                     ('handleTextColourOnPressed','ffffffff'),('handleArrowLineColourOnPressed','ffffffff'),('handleArrowFillColourOnPressed','ffed2443'))
@@ -475,7 +572,7 @@ def build(sdk):
                     for point in range(graphics.FILTER_POINTS):curves.extend(line_segment(f'Filter {f+1} line {point}','filter-detail-red.png' if f==0 else 'filter-detail-grey.png',point*2,0,2,192,'filter',f,point))
                     curve_key=f'FilterResponse{f}';definitions.append(ui.obj(('key',curve_key),('value',ui.component_definition([],curves,'00000000',ignore_mouse=True))))
                     available=byid[f'visual.filter{f}.available']
-                    children.append(ui.entry('Filter response curve',curve_key,ui.obj(('version',1),('handleName','Data')),f'{x+14} 144 576 192','No','Hide','Always',invalidating=[f'IndexedEnabling/1/2/Parameter {available}']))
+                    children.append(ui.entry('Filter response curve',curve_key,ui.obj(('version',1),('handleName','Data')),f'{x+14} 144 576 192','No','Show','Always',remap=[('Data',f'Parameter {available}')],invalidating=[f'IndexedEnabling/1/2/Parameter {available}']))
                     unavailable=label('Unavailable filter model','ANALOG MODEL UNAVAILABLE',f'{x+56} 216 500 48',21,'ffb8bac0')
                     mpc_extra_panels.when(unavailable,f'IndexedEnabling/0/2/Parameter {available}',ui);children.append(unavailable)
                     d.text((x+16,360),'CONTROL',font=font(12),fill=MUTED)
@@ -524,15 +621,17 @@ def build(sdk):
         # One master touch box and all page controls fit inside the 1280 x 628 host area.
         for slot in slots:
             assert slot['x']>=0 and slot['y']>=0 and slot['x']+slot['w']<=1280 and slot['y']+slot['h']<=628
-        bg=f'page-{pi:02d}.png';surface.save(out/bg)
-        root=ui.component_definition([],children,'ff141517',bg_image=bg)
+        bg=f'page-{pi:02d}.png';panel=mpc_static_panels.save_panel(surface,static_text,out,bg,font,native_shapes=static_shapes)
+        root=ui.component_definition([],mpc_static_panels.native_components(ui,panel,definitions)+children,'ff141517')
         tabs.append(ui.obj(('version',1),('tabName',section if sub==0 else f'{section} {sub+1}'),('fnKeyIndex',section_names.index(section)),('fnKeySubIndex',sub),('componentDefinition',root),('qlinkBoundsData',rects)))
         bank_direction='Column' if page['kind'] in ('oscillators','filterpanels','lfopanels') else 'RowTopDown'
         qlinks.append(ui.obj(('Tab',section_names.index(section)+1),('SubTab',sub+1),('Bank Direction',bank_direction),('Q-Links',ui.Obj(list(mapping.items())))))
-        layout.append(dict(**page,slots=slots,background=bg,function_key=section_names.index(section),subtab=sub,qlink_rects=rects,bank_direction=bank_direction))
+        layout.append(dict(**page,slots=slots,**panel,function_key=section_names.index(section),subtab=sub,qlink_rects=rects,bank_direction=bank_direction))
     selector_count=mpc_control_theme.install(ui,definitions,tabs,layout,params,out,label)
     tabs,qlinks,section_names=group_shape_tabs(ui,tabs,qlinks,layout,define,label,params)
     mpc_choice_panels.install(ui,definitions,tabs,params,label,out,font)
+    native_controls(ui,definitions,tabs)
+    group_visual_banks(ui,definitions,tabs,byid['visual.frame'])
     replacements=[ui.obj(('key',f'Parameter {i}'),('value',p.get('menuChoices',p.get('choices',['Off','On'])))) for i,p in enumerate(params) if p['kind'] in ('choice','bool') or p.get('menuChoices')]
     tui=ui.obj(('pageData',ui.obj(('version',1),('componentDefinitions',ui.obj(('version',2),('importFiles',[]),('localComponentDefinitions',definitions))),
         ('replacementStrings',replacements),('info',ui.obj(('version',1),('type','CompleteDescription'))),('tabs',tabs))))
@@ -551,23 +650,49 @@ def render_previews(skins,out,pages,params,sections):
     params=[dict(p,default=values[i] if i<len(values) else p['default']) for i,p in enumerate(params)]
     byid={p['id']:i for i,p in enumerate(params)}
     assets={}
-    for p in skins.glob('*.png'):
-        if not p.name.startswith('page-'):assets[p.name]=Image.open(p).convert('RGBA')
-    def paste(im,name,x,y,pos=None,fh=None,frames=127):
+    def paste(im,name,x,y,pos=None,fh=None,frames=127,size=None):
+        # Native control sketches keep the preview geometry useful without
+        # loading obsolete themed filmstrips. The MPC supplies their real theme.
+        knob=re.fullmatch(r'knob-(\d+)-(bi|uni)\.png',name)
+        if knob:
+            diameter=int(knob[1]);draw=ImageDraw.Draw(im);pad=max(2,diameter//12)
+            draw.ellipse((x+pad,y+pad,x+diameter-pad,y+diameter-pad),fill='#282a2f',outline='#aeb0b7',width=2)
+            draw.arc((x+2,y+2,x+diameter-2,y+diameter-2),135,405,fill='#62666e',width=3)
+            angle=135+270*float(pos or 0)
+            draw.arc((x+2,y+2,x+diameter-2,y+diameter-2),135,angle,fill=RED,width=3)
+            radians=math.radians(angle);center=(x+diameter/2,y+diameter/2)
+            draw.line([center,(center[0]+math.cos(radians)*diameter*.3,center[1]+math.sin(radians)*diameter*.3)],fill=WHITE,width=2)
+            return
+        if name.startswith('fader-') or name=='chip-fader.png':
+            width=100 if name=='chip-fader.png' else int(re.search(r'\d+',name)[0]);height=48 if name=='chip-fader.png' else 40
+            if name=='chip-fader.png':y+=24;height=24
+            draw=ImageDraw.Draw(im);draw.rectangle((x,y,x+width-1,y+height-1),fill='#18191d',outline='#62666e')
+            draw.rectangle((x+1,y+1,x+max(1,round((width-2)*float(pos or 0))),y+height-2),fill=RED)
+            return
+        if name.startswith('step-velocity-'):
+            draw=ImageDraw.Draw(im);draw.rectangle((x,y,x+71,y+111),fill='#18191d',outline='#62666e')
+            draw.rectangle((x+1,y+111-round(110*float(pos or 0)),x+70,y+110),fill=RED if '-on.' in name else '#62666e')
+            return
+        if name not in assets:
+            with Image.open(skins/name) as source:assets[name]=source.convert('RGBA')
         asset=assets[name]
         if pos is not None:
             fh=fh or asset.width;frame=min(frames-1,max(0,round(pos*(frames-1))));asset=asset.crop((0,frame*fh,asset.width,(frame+1)*fh))
+        if size is not None and asset.size!=size:asset=asset.resize(size,Image.Resampling.LANCZOS)
         im.paste(asset,(x,y),asset)
     bank=int(actual.get('values',[])[byid['visual.frame']]>=.5) if len(actual.get('values',[]))>byid['visual.frame'] else 0
     def line_preview(im,file,x,y,height,kind,channel,point,layer=None):
+        # Previews draw the same calculated endpoints as the native Path widgets.
+        # They no longer compose or sample any PNG line atlas.
         p=params[byid[graphics.key(bank,kind,channel,point,layer)]]
-        if file.startswith('filter-detail-'):
-            for band in range(graphics.FILTER_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*graphics.FILTER_BAND_HEIGHT,norm(p),graphics.FILTER_BAND_HEIGHT,graphics.FILTER_FRAMES)
-        elif file=='wave-overview.png':
-            for band in range(graphics.OVERVIEW_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*graphics.OVERVIEW_BAND_HEIGHT,norm(p),graphics.OVERVIEW_BAND_HEIGHT,graphics.FRAMES)
-        elif file=='wave-source.png' or file.startswith('wave-source-'):
-            for band in range(graphics.SOURCE_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*graphics.SOURCE_BAND_HEIGHT,norm(p),graphics.SOURCE_BAND_HEIGHT,graphics.FRAMES)
-        else:paste(im,file,x-1,y,norm(p),height,graphics.FRAMES)
+        levels=128 if kind=='filter' else graphics.LEVELS
+        encoded=round(norm(p)*(levels*levels-1));start,end=divmod(encoded,levels)
+        y0=y+2+(1-start/(levels-1))*(height-5)
+        y1=y+2+(1-end/(levels-1))*(height-5)
+        match=re.search(r'-(\d+)\.png$',file)
+        step=int(match[1]) if match else 2 if file.startswith('filter-detail-') else 4 if file in ('wave-overview.png','wave-line.png','table-line-red.png') else 8 if file in ('table-selected-wide.png','table-line-grey.png') else 6
+        colour='#d5d8dc' if 'grey' in file else '#727c85' if kind=='table' and layer!=5 else '#ff304a'
+        ImageDraw.Draw(im).line([(x,y0),(x+step,y1)],fill=colour,width=4)
     pages=list(pages)
     sources=[p for p in pages if p['kind']=='sources' and p['source_ids']]
     for key,title in [('table_values','WAVETABLE'),('grain_values','GRAIN TABLE')]:
@@ -598,10 +723,12 @@ def render_previews(skins,out,pages,params,sections):
             elif style=='mixerSelect':
                 d.text((x+12,y+24),slot['caption'],font=font(16),fill=WHITE,anchor='lm');d.text((x+132,y+24),value(p),font=font(20),fill=WHITE,anchor='lm');d.text((x+248,y+24),'v',font=font(18),fill=WHITE,anchor='lm')
             elif style=='sourceRow':
-                d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
+                overview=w>=168 and slot['h']>=124
+                diameter=80 if overview else 64
+                d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(16 if overview else 14),fill=WHITE,anchor='mm')
                 if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
-                else:paste(im,f'knob-64-{"bi" if p["min"]<0 or p["id"]=="oscillatorMix" else "uni"}.png',x+(w-64)//2,y+22,norm(p))
-                d.text((x+w/2,y+91),value(p),font=font(18 if p['kind']=='bool' else 16),fill=WHITE,anchor='mm')
+                else:paste(im,f'knob-{diameter}-{"bi" if p["min"]<0 or p["id"]=="oscillatorMix" else "uni"}.png',x+(w-diameter)//2,y+(20 if overview else 22),norm(p))
+                d.text((x+w/2,y+(113 if overview else 93)),value(p),font=font(18 if overview or p['kind']=='bool' else 16),fill=WHITE,anchor='mm')
             elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
                 paste(im,f'source-menu-{w}.png',x,y+24)
                 d.text((x+10,y+4),slot['caption'],font=font(15),fill=WHITE)

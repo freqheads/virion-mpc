@@ -1,16 +1,14 @@
-"""Apply shared dropdown chrome to native selectors on every plugin page.
+"""Apply native dropdown backgrounds to selectors on every plugin page.
 
-Artwork belongs to the component background, so it cannot intercept a touch.
-Preview placements come from those same native components, including details
+The shared body component paints a solid colour without intercepting touches.
+Preview placements come from the same native components, including details
 scenes and conditional FX/source controls.
 """
-import hashlib
-import json
 import re
 
-from PIL import Image, ImageDraw
-
-import mpc_skin_theme as theme
+PANEL_COLOUR='ff212225'
+BODY_COLOUR='ff18191d'
+BODY_COMPONENT='NativeDropdownBody'
 
 
 def get(node,key,default=None):
@@ -49,13 +47,15 @@ def install(ui,definitions,tabs,layout,params,out,label):
             if is_selector(key,definition):sizes.setdefault(key,set()).add(rect(node)[2:])
             measure(get(definition,'componentsData',[]),stack|{key})
     for tab in tabs:measure(get(get(tab,'componentDefinition'),'componentsData',[]),set())
+    if sizes and BODY_COMPONENT not in defs:
+        body_definition=ui.component_definition([],[],BODY_COLOUR,ignore_mouse=True)
+        definitions.insert(0,ui.obj(('key',BODY_COMPONENT),('value',body_definition)))
+        defs[BODY_COMPONENT]=body_definition
     styled={}
     for key,dimensions in sizes.items():
         if len(dimensions)!=1:raise ValueError('Selector has inconsistent sizes: '+key)
         w,h=next(iter(dimensions));definition=defs[key];children=get(definition,'componentsData')
-        # Older OSC controls carried a separate image child. BackgroundData
-        # paints the same face without inserting an extra touch target.
-        children[:]=[n for n in children if get(get(n,'componentData'),'name')!='menu background']
+        children[:]=[n for n in children if get(get(n,'componentData'),'name') not in ('menu background','dropdown body')]
         values=[n for n in children if get(get(n,'componentData'),'type')=='Label' and
                 get(get(get(n,'componentData'),'data'),'type')=='Value']
         value=values[0];vx,vy,vw,vh=rect(value)
@@ -74,10 +74,10 @@ def install(ui,definitions,tabs,layout,params,out,label):
         # Reserve room for the shared chevron without reducing the touch area.
         right=min(w-36,min((rect(n)[0]-4 for n in arrows),default=w-36))
         if vx+vw>right:put(get(value,'bounds'),'bounds',f'{vx} {vy} {max(1,right-vx)} {vh}')
-        token=hashlib.sha256(json.dumps([w,h,body]).encode()).hexdigest()[:16]
-        image='dropdown-'+token+'.png'
-        canvas=Image.new('RGBA',(w,h));canvas.alpha_composite(theme.dropdown_art((body[2],body[3])),body[:2]);canvas.save(out/image)
-        put(definition,'backgroundData',ui.background_data('00000000',image))
+        children.insert(0,ui.entry('dropdown body',BODY_COMPONENT,
+            ui.obj(('version',1),('handleName','Data')),' '.join(map(str,body)),
+            'No','Show','Always'))
+        put(definition,'backgroundData',ui.background_data(PANEL_COLOUR))
         labels=[]
         for node in children:
             cd=get(node,'componentData')
@@ -86,7 +86,8 @@ def install(ui,definitions,tabs,layout,params,out,label):
             labels.append(dict(name=get(cd,'name'),kind=get(data,'type'),text=get(data,'text',''),
                 bounds=list(rect(node)),size=get(native_font,'height'),bold=get(native_font,'style')=='Bold',
                 colour=get(style,'colour'),align=get(style,'justification'),handle=get(data,'handleName')))
-        styled[key]=dict(body=list(body),image=image,labels=labels)
+        styled[key]=dict(body=list(body),image='',background_colour=PANEL_COLOUR,
+                         body_colour=BODY_COLOUR,labels=labels)
     def collect(children,x,y,inherited,conditions,stack,records):
         for node in children:
             cd=get(node,'componentData');key=get(cd,'type')
@@ -119,15 +120,13 @@ def visible(record,params):
 def render(c):
     records=c.page.get('dropdowns',[])
     if not records:return
-    # Restore each selector's original panel before painting, so old preview
-    # text and arrows cannot bleed around the shared native background.
-    with Image.open(c.skins/c.page['background']) as source:
-        background=source.convert('RGBA')
     for record in records:
         if not visible(record,c.params):continue
         x,y,w,h=(record[k] for k in ('x','y','w','h'))
-        c.image.paste(background.crop((x,y,x+w,y+h)),(x,y))
-        c.paste(c.image,record['image'],x,y)
+        c.draw.rectangle((x,y,x+w-1,y+h-1),fill='#'+record['background_colour'][-6:])
+        bx,by,bw,bh=record['body']
+        c.draw.rectangle((x+bx,y+by,x+bx+bw-1,y+by+bh-1),
+                         fill='#'+record['body_colour'][-6:])
         p=c.params[record['parameter']]
         for label in record['labels']:
             bx,by,bw,bh=label['bounds']
