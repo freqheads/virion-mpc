@@ -12,11 +12,19 @@ constexpr double filterDbMin=-60,filterDbMax=42;
 constexpr int lineLevels=64,lineFrames=lineLevels*lineLevels;
 inline int quantize(double value,int levels=lineLevels){return std::clamp(int(std::lround(value*(levels-1))),0,levels-1);}
 inline float segment(double start,double end,int levels=lineLevels){return float(quantize(start,levels)*levels+quantize(end,levels))/float(levels*levels-1);}
-template<class Sample> inline void curve(float* output,int segments,Sample sample,bool bipolar,int levels=lineLevels) {
-    std::array<double,filterPoints+1> values{};double peak=1e-6;
-    for(int point=0;point<=segments;++point){values[size_t(point)]=sample(point,segments);peak=std::max(peak,std::abs(values[size_t(point)]));}
+template<class Sample> inline void curve(float* output,int segments,Sample sample,bool bipolar,int levels=lineLevels,bool fitRange=false) {
+    std::array<double,filterPoints+1> values{};double peak=1e-6,minimum=0,maximum=0;
+    for(int point=0;point<=segments;++point) {
+        const double value=sample(point,segments);values[size_t(point)]=value;peak=std::max(peak,std::abs(value));
+        if(point==0)minimum=maximum=value;
+        else {minimum=std::min(minimum,value);maximum=std::max(maximum,value);}
+    }
+    const double range=maximum-minimum;
     for(int point=0;point<segments;++point) {
-        const auto value=[&](int p){return bipolar?.5+.44*values[size_t(p)]/peak:values[size_t(p)];};
+        const auto value=[&](int p){
+            if(fitRange)return range>1e-12?(values[size_t(p)]-minimum)/range:.5;
+            return bipolar?.5+.44*values[size_t(p)]/peak:values[size_t(p)];
+        };
         output[point]=segment(value(point),value(point+1),levels);
     }
 }

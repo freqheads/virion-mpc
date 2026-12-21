@@ -38,6 +38,8 @@ second dropdown beside Type. Classic Shape and Wave Type / PW stay adjacent.
 Source displays reserve separate overview, reference-wave and instruction
 bands. Keep waveform atlases, transparent gesture dimensions and the source
 preview geometry aligned when changing these bounds.
+Oscillator traces fit their sampled minimum and maximum to the plot height;
+silent or constant traces remain centered.
 
 Classic oscillators use one continuous Shape knob: spectral at 0%, pure saw
 at 50%, and pulse at 100%. The same Wave Select / PW knob continuously

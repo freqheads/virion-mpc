@@ -534,7 +534,7 @@ private:
                     const double frequency=261.625565*std::exp2(semitones/12+cents/1200);
                     const double window=std::min(.020,12/frequency),cycles=window*frequency;
                     visualWindows_[size_t(slot)][size_t(osc)]=float(window*1000);
-                    virion_visual::curve(buffer.data()+index,96,[&](int p,int n){return virion_visual::wave(patch,osc,std::fmod(double(p)/n*cycles,1.0),waves_,classic_,oscillatorVisualTables_.get());},true);index+=96;
+                    virion_visual::curve(buffer.data()+index,96,[&](int p,int n){return virion_visual::wave(patch,osc,std::fmod(double(p)/n*cycles,1.0),waves_,classic_,oscillatorVisualTables_.get());},true,virion_visual::lineLevels,true);index+=96;
                 }
                 for(int filter=0;filter<2;++filter) {
                     virion::Filter measuredFilter;
@@ -572,7 +572,7 @@ private:
                     const auto& table=waves_.tables[patch.wavetableIds[size_t(osc)]];
                     virion_visual::curve(buffer.data()+index,segments,[&](int p,int n){
                         return table.ready()?table.sample(std::fmod(2.0*p/n,1.0),1e-6,position,patch.wavetableInterpolation[size_t(osc)]):0.0;
-                    },true);index+=size_t(segments);
+                    },true,virion_visual::lineLevels,layer==virion_visual::tableLayers);index+=size_t(segments);
                 }
                 visualFrameEpoch_.store(epoch,std::memory_order_release);
                 visualTransferBank_.store(slot);visualTransferState_.store(1,std::memory_order_release);

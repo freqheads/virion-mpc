@@ -11,8 +11,52 @@ namespace {
 void check(bool ok,const char* message){if(!ok){std::cerr<<message<<'\n';std::exit(1);}}
 virion::Patch base(){virion::Patch p;p.oscillator1=virion::Waveform::classic;p.oscillatorMix=0;p.detuneCents=0;p.filter1Mode=p.filter2Mode=virion::FilterMode::bypass;p.amplitude={0,0,1,.001};p.gain=.2;return p;}
 std::vector<float> render(virion::Patch p,int note=69,size_t frames=4096){auto e=std::make_unique<virion::Engine>();check(e->setPatch(p),"Classic patch accepted");e->prepare(48000);e->noteOn(note,127);std::vector<float> l(frames),r(frames);e->render(l.data(),r.data(),l.size());return l;}
+void checkDisplayRange() {
+    constexpr int segments=96,levels=virion_visual::lineLevels;
+    const auto encoded=[&](auto sample,bool fit=true) {
+        std::array<float,segments> trace{};
+        virion_visual::curve(trace.data(),segments,sample,true,levels,fit);return trace;
+    };
+    const auto extent=[](const auto& trace,int count=levels) {
+        int minimum=count,maximum=-1;
+        for(const float value:trace) {
+            check(std::isfinite(value) && value>=0 && value<=1,"display curve encodes finite atlas frame coordinates");
+            const int frame=int(std::lround(double(value)*(count*count-1)));
+            for(const int point:{frame/count,frame%count}){minimum=std::min(minimum,point);maximum=std::max(maximum,point);}
+        }
+        return std::pair<int,int>{minimum,maximum};
+    };
+    const auto fills=[&](const auto& trace){check(extent(trace)==std::pair<int,int>{0,63},"fitted oscillator trace reaches encoded frame endpoints 0 and 63");};
+    for(const double width:{.125,.25,.75,.875})for(const double offset:{-.3,0.,.7}) {
+        fills(encoded([&](int p,int n){return offset+virion::Oscillator::raw(virion::Waveform::pulse,double(p)/n,width);}));
+    }
+    fills(encoded([](int p,int n){return std::sin(2*virion::pi*p/n);}));
+    fills(encoded([](int p,int n){return virion::Oscillator::raw(virion::Waveform::saw,double(p)/n,.5);}));
+    fills(encoded([](int p,int n){
+        const double phase=double(p)/n;
+        return .4+.35*std::sin(2*virion::pi*phase)+.65*virion::Oscillator::raw(virion::Waveform::saw,phase,.5);
+    }));
+    for(const double constant:{0.,.7,-.9,1e-15}) {
+        check(extent(encoded([&](int,int){return constant;}))==std::pair<int,int>{32,32},"silent or constant oscillator traces stay at the center");
+    }
+    check(extent(encoded([](int p,int n){return .2+1e-14*std::sin(2*virion::pi*p/n);}))==std::pair<int,int>{32,32},"a nearly constant tiny range is not magnified into a full-height waveform");
+    check(extent(encoded([](int p,int n){return virion::Oscillator::raw(virion::Waveform::pulse,double(p)/n,0);}))==std::pair<int,int>{32,32},"infinitely thin silent pulse remains centered");
+    std::array<float,virion_visual::tableFrontSegments> front{};
+    virion_visual::curve(front.data(),int(front.size()),[](int p,int n){return .6+.2*std::sin(2*virion::pi*p/n);},true,levels,true);
+    fills(front);
+    // Default callers retain their physical coordinate ranges. In particular,
+    // filters do not expand their dB interval and LFOs retain their old padding.
+    std::array<float,segments> lfo{};virion::Lfo generator;
+    virion_visual::curve(lfo.data(),segments,[&](int,int n){return generator.process(virion::LfoWave::square,1,n);},true);
+    check(extent(lfo)==std::pair<int,int>{4,59},"default LFO curve retains symmetric scaling and padding");
+    check(extent(encoded([](int p,int n){return virion::Oscillator::raw(virion::Waveform::pulse,double(p)/n,.75);},false))==std::pair<int,int>{4,41},"default asymmetric curve mapping remains unchanged");
+    std::array<float,4> filter{};
+    virion_visual::curve(filter.data(),int(filter.size()),[](int p,int n){return .2+.6*p/n;},false,128);
+    check(extent(filter,128)==std::pair<int,int>{25,102},"default filter coordinates retain their original unipolar scale");
+}
 }
 int main(int argc,char** argv){
+    checkDisplayRange();
     virion::WavetableLibrary tables;virion::ClassicWaveLibrary classics;
     for(unsigned id=2;id<64;++id){std::vector<float> samples(256);for(size_t n=0;n<samples.size();++n)samples[n]=float(std::sin(2*virion::pi*n/256)+.2*std::sin(2*virion::pi*(id+1)*n/256));check(classics.tables[id].prepare({samples}),"Synthetic single-cycle spectral resource prepares");}
     // Audible endpoints and intermediate morphs, with filters/FX bypassed.
@@ -85,5 +129,5 @@ int main(int argc,char** argv){
     // Consecutive native Classic notes sample the running clock, including idle
     // time. Explicit imported/fixed phase remains repeatable.
     for(bool imported:{false,true}){auto e=std::make_unique<virion::Engine>();p=base();p.ti2PitchControls=imported;check(e->setPatch(p),"Phase test patch accepted");e->prepare(48000);std::vector<float>a(2048),b(2048),r(2048);e->noteOn(69,127);e->render(a.data(),r.data(),a.size());e->noteOff(69);e->render(b.data(),r.data(),b.size());e->render(b.data(),r.data(),173);e->noteOn(69,127);e->render(b.data(),r.data(),b.size());check((a==b)==imported,"Native Classic phase runs between notes; imported phase policy is preserved");}
-    std::cout<<"PASS: Classic spectral/saw/pulse audio, continuous blends, silent pulse, all 64 visual wave selections, and scoped free-running phase\n";
+    std::cout<<"PASS: Classic spectral/saw/pulse audio, continuous blends, fitted display ranges, silent pulse, all 64 visual wave selections, and scoped free-running phase\n";
 }
