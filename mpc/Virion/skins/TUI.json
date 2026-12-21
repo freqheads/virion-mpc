@@ -359747,6 +359747,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "sub-square-disabled.png"
                 }
               },
@@ -359775,6 +359776,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "sub-triangle-disabled.png"
                 }
               },
@@ -360597,6 +360599,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-1064.png"
                 }
               },
@@ -360625,6 +360628,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-1064.png"
                 }
               },
@@ -360653,6 +360657,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-1064.png"
                 }
               },
@@ -360681,6 +360686,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -360709,6 +360715,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-1064.png"
                 }
               },
@@ -360737,6 +360744,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -360765,6 +360773,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-1064.png"
                 }
               },
@@ -360793,6 +360802,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -386860,6 +386870,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "classic-shape-spectral.png"
                 }
               },
@@ -386888,6 +386899,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "classic-shape-sawtooth.png"
                 }
               },
@@ -386916,6 +386928,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "classic-shape-pulse.png"
                 }
               },
@@ -387327,6 +387340,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -387356,6 +387370,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -387385,6 +387400,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -387414,6 +387430,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -387443,6 +387460,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -387472,6 +387490,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-776.png"
                 }
               },
@@ -387501,6 +387520,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -387530,6 +387550,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-776.png"
                 }
               },
@@ -415071,6 +415092,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "classic-shape-spectral.png"
                 }
               },
@@ -415100,6 +415122,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "classic-shape-sawtooth.png"
                 }
               },
@@ -415129,6 +415152,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "classic-shape-pulse.png"
                 }
               },
@@ -415810,6 +415834,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-1064.png"
                 }
               },
@@ -415838,6 +415863,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -415866,6 +415892,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-1064.png"
                 }
               },
@@ -415894,6 +415921,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -415922,6 +415950,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -415950,6 +415979,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -415978,6 +416008,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -416006,6 +416037,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "source-plot-872.png"
                 }
               },
@@ -442297,6 +442329,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "classic-shape-spectral.png"
                 }
               },
@@ -442325,6 +442358,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "classic-shape-sawtooth.png"
                 }
               },
@@ -442353,6 +442387,7 @@
                 "data": {
                   "version": 2,
                   "imageType": "Regular",
+                  "colour": "0",
                   "image": "classic-shape-pulse.png"
                 }
               },

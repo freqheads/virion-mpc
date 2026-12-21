@@ -24,7 +24,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=108;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=109;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }

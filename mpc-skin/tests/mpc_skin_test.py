@@ -223,6 +223,24 @@ class MpcSkinTests(unittest.TestCase):
             self.assertTrue(any(n['componentData']['name']=='More background' for n in detail['componentsData']))
             self.assertEqual(sum(n['componentData']['name'] in ('MORE  >','<  BACK') for n in nodes),2)
 
+    def test_native_images_keep_required_fields_in_mpc_parser_order(self):
+        # A missing Image field rejects the entire TUI on the MPC, including
+        # pages that do not display that image. Desktop previews do not parse it.
+        def images(node):
+            if isinstance(node,dict):
+                component=node.get('componentData',{})
+                if component.get('type')=='Image':yield component
+                for child in node.values():yield from images(child)
+            elif isinstance(node,list):
+                for child in node:yield from images(child)
+        components=list(images(self.tui))
+        self.assertTrue(components)
+        for component in components:
+            with self.subTest(image=component['name']):
+                data=component['data']
+                required=['version']+(['imageType'] if data['version']==2 else [])+['colour','image']
+                self.assertEqual(list(data)[:len(required)],required)
+
     def test_native_size_images_and_frames_match_their_widgets(self):
         def walk(node):
             if isinstance(node,dict):

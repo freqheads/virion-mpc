@@ -50,7 +50,7 @@ def build(c):
         buttons.append(ui.entry('Sub '+name,'Button',ui.button_data('sub-'+name+'-on.png','sub-'+name+'-off.png',option,3),f'{xx} 30 64 48','Yes','Show','Always'))
     c.define('SubWaveSwitch',buttons,[])
     for name,xx in [('square',748),('triangle',820)]:
-        c.children.append(ui.entry('Disabled sub '+name,'Image',ui.obj(('version',2),('imageType','Regular'),('image','sub-'+name+'-disabled.png')),f'{xx} 530 64 48','No','Show','Always'))
+        c.children.append(ui.entry('Disabled sub '+name,'Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image','sub-'+name+'-disabled.png')),f'{xx} 530 64 48','No','Show','Always'))
     for second_type in (0,2,3,4,5,6,7):
         gates=[f'IndexedEnabling/0/8/Parameter {b["source0.algorithm"]}',f'IndexedEnabling/{second_type}/8/Parameter {b["source1.algorithm"]}']
         c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),'732 500 168 110','Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))

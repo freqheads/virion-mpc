@@ -98,7 +98,7 @@ def build(c):
             c.slots.append(dict(index=b[f'wavetable{osc}.id'],x=648,y=92,w=592,h=36,style='source.tableSelector',source=osc,family=selected,caption='WAVETABLE'))
         for selected in range(8):
             geometry=mpc_source_grid.plot_geometry(osc,selected);width=geometry['width']
-            node=ui.entry('Source waveform backdrop','Image',ui.obj(('version',2),('imageType','Regular'),('image',f'source-plot-{width}.png')),f'{PLOT_LEFT} {PLOT_TOP} {width} {PLOT_HEIGHT}','No','Show','Always')
+            node=ui.entry('Source waveform backdrop','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',f'source-plot-{width}.png')),f'{PLOT_LEFT} {PLOT_TOP} {width} {PLOT_HEIGHT}','No','Show','Always')
             for handle in conditions(osc,family=selected):mpc_extra_panels.when(node,handle,ui)
             c.children.append(node)
         for selected in (0,1):
@@ -138,7 +138,7 @@ def build(c):
         shape_x,shape_y=source_control_layout(osc,0)[0][3:]
         center=shape_x+CONTROL_WIDTH//2
         for name,xx,yy in [('spectral',center-56,shape_y+84),('sawtooth',center-12,shape_y+2),('pulse',center+32,shape_y+84)]:
-            node=ui.entry('Classic '+name+' endpoint','Image',ui.obj(('version',2),('imageType','Regular'),('image',f'classic-shape-{name}.png')),f'{xx} {yy} 24 16','No','Show','Always')
+            node=ui.entry('Classic '+name+' endpoint','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',f'classic-shape-{name}.png')),f'{xx} {yy} 24 16','No','Show','Always')
             for handle in conditions(osc,family=0):mpc_extra_panels.when(node,handle,ui)
             c.children.append(node)
         c.mapping['Q-Link 13']=coarse
