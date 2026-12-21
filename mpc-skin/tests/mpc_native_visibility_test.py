@@ -12,6 +12,7 @@ sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
 import mpc_extra_panels
 import mpc_graphics
 import mpc_source_grid
+import mpc_static_panels
 
 
 def entries(value):
@@ -27,6 +28,7 @@ class NativeVisibilityTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tui=json.loads((PROJECT/'skins/TUI.json').read_text())['pageData']
         cls.params=json.loads((PROJECT/'parameters.json').read_text())
+        cls.layout=json.loads((PROJECT/'skin-layout.json').read_text())
 
     def test_native_knobs_have_valid_shapes_and_no_scan_gesture_overlay(self):
         knobs=[node for node in entries(self.tui) if node['componentData']['type']=='Knob']
@@ -58,7 +60,35 @@ class NativeVisibilityTests(unittest.TestCase):
                                      initial+['IndexedEnabling/1/2/Parameter 9'])
                     self.assertEqual(dict(node)['handle remapping'],remap)
 
-    def test_gated_static_widgets_do_not_need_a_parameter_binding(self):
+    def test_literal_text_labels_have_a_valid_native_handle(self):
+        # Native Label validates its handle before choosing the Text branch.
+        # Invalid/unresolved Data makes literal captions empty on the MPC.
+        labels=[node for node in entries(self.tui)
+                if node['componentData']['type']=='Label'
+                and node['componentData']['data']['type']=='Text']
+        self.assertTrue(labels)
+        self.assertTrue(any(node['componentData']['name'].startswith('Static panel text ')
+                            for node in labels))
+        self.assertTrue(any(node['componentData']['data']['text']=='×' for node in labels))
+        for node in labels:
+            with self.subTest(widget=node['componentData']['name']):
+                data=node['componentData']['data']
+                self.assertEqual(data['handleName'],mpc_static_panels.STATIC_TEXT_HANDLE)
+                self.assertTrue(data['handleName'].startswith('Fixed/'))
+                self.assertIsInstance(data['text'],str)
+
+    def test_dynamic_label_bindings_are_preserved(self):
+        labels=[node for node in entries(self.tui)
+                if node['componentData']['type']=='Label'
+                and node['componentData']['data']['type'] in ('Name','Value')]
+        self.assertTrue(labels)
+        for node in labels:
+            with self.subTest(widget=node['componentData']['name']):
+                handle=node['componentData']['data']['handleName']
+                self.assertNotEqual(handle,mpc_static_panels.STATIC_TEXT_HANDLE)
+                self.assertTrue(handle and handle!='Invalid')
+
+    def test_gated_static_widgets_keep_their_visibility_policy(self):
         checked=[]
         for node in entries(self.tui):
             cd=node['componentData'];data=cd['data'];bounds=node['bounds']
@@ -109,8 +139,8 @@ class NativeVisibilityTests(unittest.TestCase):
                 if not minimum<=step<=maximum:return False
             return True
         for osc in range(3):
-            tab=next(tab for tab in self.tui['tabs'] if (tab['fnKeyIndex'],tab['fnKeySubIndex'])==(1,osc+1))
-            leaves=list(flatten(tab['componentDefinition']['componentsData']))
+            page=next(page for page in self.layout if page.get('source_ids')==[osc])
+            leaves=list(flatten(definitions[page['navigation_component']]['componentsData']))
             algorithm=byid[f'source{osc}.algorithm'];layout=byid[f'source{osc}.ui.layout']
             for selected in range(8):
                 geometry=mpc_source_grid.plot_geometry(osc,selected)

@@ -98,6 +98,10 @@ def build(c):
                 for segment in segments:
                     mpc_extra_panels.when(segment,layout_gate,ui)
                 c.children.extend(segments)
+            shield=c.graph_shield(f'Source {osc+1} readonly waveform',
+                f'{SCOPE_LEFT-1} {SCOPE_TOP} {96*geometry["wave_step"]+1} {SCOPE_HEIGHT}')
+            mpc_extra_panels.when(shield,layout_gate,ui)
+            c.children.append(shield)
             for name,text,minimum,maximum in [('Waveform caption','WAVEFORM PREVIEW',0,1),('Reference wave caption','REFERENCE WAVE',2,7)]:
                 caption=c.label(name,text,f'{PLOT_LEFT+12} {PLOT_TOP+CAPTION_TOP} {width-24} 24',14,'ffaeb0b7')
                 mpc_extra_panels.when(caption,layout_gate,ui)

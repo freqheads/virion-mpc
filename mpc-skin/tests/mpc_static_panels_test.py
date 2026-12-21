@@ -165,7 +165,7 @@ class StaticPanelTests(unittest.TestCase):
             self.assertEqual(node['componentData']['type'],'Label')
             self.assertEqual(node['bounds']['showWhenDataModelInvalid'],'Show')
             self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
-            self.assertEqual(node['componentData']['data']['handleName'],'Invalid')
+            self.assertEqual(node['componentData']['data']['handleName'],panels.STATIC_TEXT_HANDLE)
         for tab in tui['tabs']:
             for state in ('focussed','unfocussed'):
                 self.assertEqual(tab['componentDefinition']['backgroundData'][state]['image'],'')

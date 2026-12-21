@@ -31,18 +31,36 @@ page notifications remain independent of audio rendering.
 Live oscillator, filter and LFO curves use native `Envelope` / `Pitch`
 geometry. Each clipped cell shows three straight intervals from four shared
 readonly y samples; its native hold/release region is outside the clip.
-Explicit size-one transparent handles avoid zero-means-AUTO layout. Adjacent
-cells share an endpoint handle and one pixel column. The existing four ADSR
+Explicit size-one transparent handles avoid zero-means-AUTO layout. All time
+stages use native Fixed constants; the retained VST timing carrier is legacy
+state only. Adjacent cells share an endpoint handle and one pixel column. The existing four ADSR
 editors remain independent native controls.
 
 There are no live Path widgets, curve PNGs, display-string paths or frame-bank
 visibility swaps. The source overview shares source samples. The display
-worker coalesces relevant input changes, publishes changed scalar values with
-bounded host callbacks, and works while audio is idle. Old display IDs remain
+worker coalesces relevant input changes and publishes only the active page's
+curve scalars with bounded host callbacks, including while audio is idle.
+A plugin-owned PAGES picker writes the active page explicitly. Hidden curves
+retain cached values and refresh on entry; preset/page epochs cancel stale work.
+Sixteen normalized Q-Link aliases retain each original page's hardware mapping.
+Literal Text labels require a valid native Fixed binding on the MPC; Invalid
+clears them before the native renderer checks their literal text.
+
+The page controls and native widget objects are instantiated with the skin;
+lazy refresh concerns graph computation and notifications. The host still owns
+its parameter caches. Q-Link target ordinals follow the original page maps;
+the single native tab uses fixed RowTopDown banking without group rectangles.
+The proxy fields are UI state, outside the canonical sound patch. Explicit SDK
+program/chunk bulk loads keep their setters inert. Ordinary proxy setters are
+live control edits; untagged scalar state replays are not a supported bulk-load
+contract. Tests cover synchronous echoes and bounded crossing-callback races;
+VST2 float writes carry no origin token for arbitrary delayed replays.
+ Old display IDs remain
 loadable; unused bank/table/frame parameters trigger no drawing work.
 
-This replaces the 0.1.10 Path candidate, whose local tests passed but whose
-curves and responsiveness failed on the actual MPC. The recovered native
+This replaces the failed 0.1.10 Path and 0.1.11 VST-timed native candidates.
+A device comparison confirmed fixed native timing with plugin y levels and
+narrow clipping; the complete new page/navigation candidate remains unqualified. The recovered native
 geometry contract and local checks do not establish hardware acceptance;
 check clipping, joins, interaction, playback and responsiveness on the device.
 
@@ -52,7 +70,7 @@ drawing buffers are separate from this asset budget. Set `MPC_PLUGIN_SDK` to
 the SDK checkout when running the complete skin test suite. Gallery images
 are layout previews; the MPC supplies the actual native control theme.
 
-The OSC tab starts with the three-source OSC Mix overview, then OSC1, OSC2,
+The PAGES picker provides the three-source OSC Mix overview plus OSC1, OSC2,
 and OSC3. The overview uses tall, read-only waveform panels with type/table
 labels above a single mixer row. Timing and C4 captions are omitted.
 Each individual source displays enabled controls only. One, two or three

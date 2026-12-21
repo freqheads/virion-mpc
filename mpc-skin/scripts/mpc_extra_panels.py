@@ -117,6 +117,7 @@ def build(c):
             d.line((x+14,238,x+590,238),fill='#383a3b')
             for point in range(96):c.children.extend(c.line_segment(f'LFO {channel+1} line {point}','lfo-line.png',x+14+point*6,142,6,192,'lfo',channel,point))
             for state in (0,1):c.children.append(ui.entry(f'LFO {channel+1} shape speed editor {state}','XYPad',ui.obj(('version',1),('xPositionHandle',f'Parameter {shape}'),('yPositionHandle',f'Parameter {cycle if state else rate}'),('image','puck-red.png')),f'{x+14} 142 576 192','No','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/Parameter {sync}']))
+            c.children.append(c.graph_shield(f'LFO {channel+1} readonly graph',f'{x+13} 142 577 192'))
             for index,xx,yy,q in [(rate,x+6,346,9+channel),(sync,x+308,346,5+channel),(cycle,x+6,466,1+channel)]:
                 c.children.append(c.control(index,xx,yy,288,110));add(index,xx,yy,288,110,'normal');mapq(q,index)
             d.text((x+572,316),'1 SECOND',font=c.font(12),fill=MUTED,anchor='ra')
