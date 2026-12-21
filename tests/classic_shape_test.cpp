@@ -10,7 +10,7 @@
 namespace {
 void check(bool ok,const char* message){if(!ok){std::cerr<<message<<'\n';std::exit(1);}}
 virion::Patch base(){virion::Patch p;p.oscillator1=virion::Waveform::classic;p.oscillatorMix=0;p.detuneCents=0;p.filter1Mode=p.filter2Mode=virion::FilterMode::bypass;p.amplitude={0,0,1,.001};p.gain=.2;return p;}
-std::vector<float> render(virion::Patch p){auto e=std::make_unique<virion::Engine>();check(e->setPatch(p),"Classic patch accepted");e->prepare(48000);e->noteOn(69,127);std::vector<float> l(4096),r(4096);e->render(l.data(),r.data(),l.size());return l;}
+std::vector<float> render(virion::Patch p,int note=69,size_t frames=4096){auto e=std::make_unique<virion::Engine>();check(e->setPatch(p),"Classic patch accepted");e->prepare(48000);e->noteOn(note,127);std::vector<float> l(frames),r(frames);e->render(l.data(),r.data(),l.size());return l;}
 }
 int main(int argc,char** argv){
     virion::WavetableLibrary tables;virion::ClassicWaveLibrary classics;
@@ -25,6 +25,33 @@ int main(int argc,char** argv){
     p.classicWaveIds[0]=0;p.classicWaveBlends[0]=.5;const auto spectralBlend=render(p);
     for(size_t n=0;n<spectralBlend.size();++n)check(std::abs(spectralBlend[n]-.5*(spectral[n]+triangle[n]))<2e-7,"Actual audio crossfades continuously between adjacent spectral waves");
     p.classicWaveBlends[0]=0;
+    for(unsigned osc=0;osc<2;++osc)for(double follow:{-1.,0.,1.,2.})for(int note:{57,60,69,81})for(int context=0;context<3;++context) {
+        auto key=base();key.oscillator2=virion::Waveform::classic;key.oscillatorMix=osc;
+        key.classicKeyFollowOverride[osc]=true;key.classicKeyFollow[osc]=follow;
+        const double transpose=context==1?7:0;
+        if(osc==0)key.oscillator1Semitones=transpose;else key.oscillator2Semitones=transpose;
+        if(context==2){key.unison=virion::UnisonCount::eight;key.unisonDetuneCents=0;key.unisonStereoSpread=0;key.unisonPhaseSpread=0;}
+        const auto audio=render(key,note,48000);
+        const double hz=440*std::exp2((60+(note-60)*follow+transpose-69)/12);
+        double re=0,im=0;for(size_t n=0;n<audio.size();++n){const double a=2*virion::pi*hz*n/48000;re+=audio[n]*std::cos(a);im+=audio[n]*std::sin(a);}
+        check(2*std::hypot(re,im)/audio.size()>.19,"Independent Classic key follow maps notes at 0/100/200 percent");
+        key.oscillatorMix=1-osc;const auto other=render(key,note);key.classicKeyFollow[osc]=-2;
+        check(other==render(key,note),"Key follow does not retune the other oscillator");
+    }
+    {
+        auto held=std::make_unique<virion::Engine>(),unchanged=std::make_unique<virion::Engine>();
+        auto key=base();key.classicKeyFollowOverride[0]=true;
+        for(auto* e:{held.get(),unchanged.get()}){check(e->setPatch(key),"Held keyfollow patch binds");e->prepare(48000);e->noteOn(69,127);}
+        std::vector<float> a(48000),b(48000),r(48000);
+        held->render(a.data(),r.data(),4096);unchanged->render(b.data(),r.data(),4096);
+        key.classicKeyFollow[0]=0;check(held->setPatch(key)&&held->activeVoices()==1,"Held Key Follow edits retain the voice");
+        held->render(a.data(),r.data(),2);unchanged->render(b.data(),r.data(),2);
+        check(std::abs(a[0]-b[0])<1e-6&&std::abs(a[1]-b[1])<1e-3,"Key Follow edits preserve phase and begin with a smoothed increment");
+        held->render(a.data(),r.data(),4096);held->render(a.data(),r.data(),a.size());
+        const double hz=440*std::exp2((60.-69)/12);double re=0,im=0;
+        for(size_t n=0;n<a.size();++n){const double phase=2*virion::pi*hz*n/48000;re+=a[n]*std::cos(phase);im+=a[n]*std::sin(phase);}
+        check(2*std::hypot(re,im)/a.size()>.19,"Held note settles to zero-tracking C4 without retriggering");
+    }
     // Every selected waveform and blend is represented by the display, including
     // shape changes between the old 7-bit steps and the silent pulse endpoint.
     for(unsigned id=0;id<64;++id)for(double shape:{0.,.12345,32./127,64./127,.87654,1.})for(double width:{.5,.125,0.})for(double blend:{0.,.25,.5,.75}) {
@@ -51,9 +78,9 @@ int main(int argc,char** argv){
         }
         std::cout<<"PASS: all 64 actual recovered waveforms across shape/duty/phase visual sweeps\n";
     }
-    auto stored=base();stored.classicWaveBlends[0]=.375;
+    auto stored=base();stored.classicWaveBlends[0]=.375;stored.classicKeyFollow[0]=.5;stored.classicKeyFollowOverride[0]=true;
     std::ostringstream saved;check(virion::savePreset(saved,stored),"Continuous spectral blend serializes");
-    virion::Patch restored;std::istringstream savedInput(saved.str());check(virion::loadPreset(savedInput,restored)&&restored.classicWaveBlends[0]==.375,"Continuous spectral blend restores exactly");
+    virion::Patch restored;std::istringstream savedInput(saved.str());check(virion::loadPreset(savedInput,restored)&&restored.classicWaveBlends[0]==.375&&restored.classicKeyFollow[0]==.5&&restored.classicKeyFollowOverride[0],"Continuous spectral blend restores exactly");
     restored.classicWaveBlends[0]=.5;check(!virion::samePatch(stored,restored),"Fractional spectral changes update the DSP patch");
     // Consecutive native Classic notes sample the running clock, including idle
     // time. Explicit imported/fixed phase remains repeatable.

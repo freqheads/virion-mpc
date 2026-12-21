@@ -474,6 +474,7 @@
       3334,
       3335,
       155,
+      4347,
       152,
       159,
       22,
@@ -489,6 +490,7 @@
       3339,
       3340,
       160,
+      4349,
       154,
       147
     ],
@@ -521,7 +523,7 @@
         "source": 0,
         "mode": null,
         "family": null,
-        "caption": "COARSE",
+        "caption": "SEMITONE",
         "region": null
       },
       {
@@ -534,7 +536,7 @@
         "source": 0,
         "mode": null,
         "family": 0,
-        "caption": "WAVEFORM",
+        "caption": "MODE",
         "region": null
       },
       {
@@ -552,9 +554,9 @@
       },
       {
         "index": 4341,
-        "x": 36,
+        "x": 376,
         "y": 472,
-        "w": 280,
+        "w": 176,
         "h": 100,
         "style": "classicDual",
         "source": 0,
@@ -569,9 +571,9 @@
       },
       {
         "index": 4332,
-        "x": 324,
+        "x": 88,
         "y": 460,
-        "w": 280,
+        "w": 176,
         "h": 132,
         "style": "classicShape",
         "source": 0,
@@ -582,6 +584,19 @@
         "targets": [
           21
         ]
+      },
+      {
+        "index": 4347,
+        "x": 268,
+        "y": 472,
+        "w": 104,
+        "h": 100,
+        "style": "source",
+        "source": 0,
+        "mode": 5,
+        "family": 0,
+        "caption": "KEY FOLLOW",
+        "region": null
       },
       {
         "index": 17,
@@ -748,7 +763,7 @@
         "source": 1,
         "mode": null,
         "family": null,
-        "caption": "COARSE",
+        "caption": "SEMITONE",
         "region": null
       },
       {
@@ -774,7 +789,7 @@
         "source": 1,
         "mode": null,
         "family": 0,
-        "caption": "WAVEFORM",
+        "caption": "MODE",
         "region": null
       },
       {
@@ -792,9 +807,9 @@
       },
       {
         "index": 4342,
-        "x": 668,
+        "x": 1008,
         "y": 472,
-        "w": 280,
+        "w": 176,
         "h": 100,
         "style": "classicDual",
         "source": 1,
@@ -809,9 +824,9 @@
       },
       {
         "index": 4335,
-        "x": 956,
+        "x": 720,
         "y": 460,
-        "w": 280,
+        "w": 176,
         "h": 132,
         "style": "classicShape",
         "source": 1,
@@ -822,6 +837,19 @@
         "targets": [
           26
         ]
+      },
+      {
+        "index": 4349,
+        "x": 900,
+        "y": 472,
+        "w": 104,
+        "h": 100,
+        "style": "source",
+        "source": 1,
+        "mode": 5,
+        "family": 0,
+        "caption": "KEY FOLLOW",
+        "region": null
       },
       {
         "index": 22,
@@ -1073,7 +1101,7 @@
           {
             "name": "name",
             "kind": "Text",
-            "text": "WAVEFORM",
+            "text": "MODE",
             "bounds": [
               10,
               0,
@@ -1411,7 +1439,7 @@
           {
             "name": "name",
             "kind": "Text",
-            "text": "WAVEFORM",
+            "text": "MODE",
             "bounds": [
               10,
               0,
@@ -1720,7 +1748,7 @@
         "source": 2,
         "mode": null,
         "family": null,
-        "caption": "COARSE",
+        "caption": "SEMITONE",
         "region": null
       },
       {
@@ -1746,7 +1774,7 @@
         "source": 2,
         "mode": null,
         "family": 0,
-        "caption": "WAVEFORM",
+        "caption": "MODE",
         "region": null
       },
       {
@@ -1764,9 +1792,9 @@
       },
       {
         "index": 4343,
-        "x": 36,
+        "x": 376,
         "y": 472,
-        "w": 280,
+        "w": 176,
         "h": 100,
         "style": "classicDual",
         "source": 2,
@@ -1781,9 +1809,9 @@
       },
       {
         "index": 4338,
-        "x": 324,
+        "x": 88,
         "y": 460,
-        "w": 280,
+        "w": 176,
         "h": 132,
         "style": "classicShape",
         "source": 2,
@@ -2136,7 +2164,7 @@
           {
             "name": "name",
             "kind": "Text",
-            "text": "WAVEFORM",
+            "text": "MODE",
             "bounds": [
               10,
               0,

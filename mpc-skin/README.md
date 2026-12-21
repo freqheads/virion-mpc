@@ -41,3 +41,12 @@ those resources are loaded. Private waveform data stays in ignored Content
 files. Native fallback Classic oscillators with phase zero run between notes;
 TI-imported phase policies and experimental drift profiles are preserved.
 These controls do not establish complete Virus oscillator/analog-drift parity.
+
+Classic OSC1 and OSC2 expose independent Key Follow controls, -64 to 64,
+with Norm (32) centered at 12 o'clock and values 31–33 snapping to Norm.
+The audible range is -200% to 200%, with MIDI note 60 as the pivot.
+Editing a knob enables only that oscillator's
+continuous native tracking override. Zero holds the reference pitch; 100%
+tracks one semitone per key. Existing imported raw key-follow controls remain
+unchanged until an override is edited. These native continuous overrides are
+not claimed as a newly recovered TI2 continuous transfer law.

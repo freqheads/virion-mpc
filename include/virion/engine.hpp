@@ -484,7 +484,7 @@ public:
     }
 private:
     enum Control : std::size_t { oscMix, detune, pulse, pulse2, subLevel, noiseLevel, cutoff1, cutoff2, q1, q2,
-        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, sourceSectionLevel, serialFirst, classicPosition1,classicPosition2,classicPosition3, bend, wheel, pressure, controlCount };
+        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, sourceSectionLevel, serialFirst, classicPosition1,classicPosition2,classicPosition3,classicFollow1,classicFollow2, bend, wheel, pressure, controlCount };
     struct Lane {
         Oscillator osc1, osc2, osc3, sub;
         int32_t allocationPhase=0;
@@ -518,7 +518,7 @@ private:
         std::array<double, 3> wavetable{}, classic{};
     };
     static bool oscillatorResourcesReady(const Patch& patch,const ti2::OscillatorTables& tables) {
-        if(patch.ti2ClassicCoupled&&(!tables.hasClassicPitch||std::any_of(patch.classicWaveBlends.begin(),patch.classicWaveBlends.end(),[](double v){return v!=0;})))return false;
+        if(patch.ti2ClassicCoupled&&(patch.classicKeyFollowOverride[0]||patch.classicKeyFollowOverride[1]||!tables.hasClassicPitch||std::any_of(patch.classicWaveBlends.begin(),patch.classicWaveBlends.end(),[](double v){return v!=0;})))return false;
         if(patch.ti2UnisonMix&&(!tables.hasRawPitch||!patch.ti2PitchControls))return false;
         if(tables.hasRawPitch&&patch.ti2PitchControls&&(!ti2::rawPitchProfileSupports(tables,0)||!ti2::rawPitchProfileSupports(tables,127)))return false;
         if(patch.ti2OscillatorMix&&!tables.hasMix)return false;
@@ -789,7 +789,7 @@ private:
             patch_.wavetablePositions[0], patch_.wavetablePositions[1], patch_.wavetablePositions[2],
             patch_.classicShapes[0], patch_.classicShapes[1], patch_.classicShapes[2],patch_.oscillatorSectionGain,patch_.filter1EnvelopeOctaves,patch_.filter2EnvelopeOctaves,patch_.filter1KeyTracking,patch_.filter2KeyTracking,patch_.filter1VelocityEnvelope,patch_.filter2VelocityEnvelope,patch_.filter1VelocityResonance,patch_.filter2VelocityResonance,
             ti2SectionGain_?ti2::oscillatorSectionGain(ti2Tables_,unsigned(std::llround(patch_.oscillatorSectionGain*64))):patch_.oscillatorSectionGain,patch_.filterBalance==0.0?1.0:0.0,
-            patch_.classicWaveIds[0]+patch_.classicWaveBlends[0],patch_.classicWaveIds[1]+patch_.classicWaveBlends[1],patch_.classicWaveIds[2]+patch_.classicWaveBlends[2]}};
+            patch_.classicWaveIds[0]+patch_.classicWaveBlends[0],patch_.classicWaveIds[1]+patch_.classicWaveBlends[1],patch_.classicWaveIds[2]+patch_.classicWaveBlends[2],patch_.classicKeyFollow[0],patch_.classicKeyFollow[1]}};
         for (std::size_t i = 0; i < values.size(); ++i) {
             if (immediate) controls_[i].reset(values[i]); else controls_[i].target(values[i]);
         }
@@ -920,6 +920,12 @@ private:
                 };
                 corrected(0,patch_.oscillator1,lane.dt1);corrected(1,patch_.oscillator2,lane.dt2);
             }
+            const auto follow=[&](unsigned source,Waveform wave,double& increment) {
+                if(wave!=Waveform::classic||!patch_.classicKeyFollowOverride[source])return;
+                const double correction=(c[classicFollow1+source]-1)*(voice.note-60)-sourceKeyfollow(source);
+                increment*=std::exp2(correction/12);
+            };
+            follow(0,patch_.oscillator1,lane.dt1);follow(1,patch_.oscillator2,lane.dt2);
             lane.dtSub = lane.dt1 * 0.5;
             if(analogFilterMode(patch_.filter1Mode)||(ti2FiltersLoaded_ && patch_.ti2ClassicFilters))
                 configureTI2Filter(lane.filter1,hz1,q1,patch_.filter1Mode,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6);

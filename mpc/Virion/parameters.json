@@ -51953,5 +51953,57 @@
     "max": 100,
     "scale": 0.01,
     "unit": "%"
+  },
+  {
+    "id": "classic0.keyFollow",
+    "name": "Classic 1 key Follow",
+    "field": "classic0.keyFollow",
+    "expression": "classicKeyFollow[0]",
+    "kind": "float",
+    "default": 32,
+    "min": -64,
+    "max": 64,
+    "scale": 0.03125,
+    "unit": "",
+    "skew": 2.409420839653209
+  },
+  {
+    "id": "classic0.keyFollowOverride",
+    "name": "Classic 1 key Follow Override",
+    "field": "classic0.keyFollowOverride",
+    "expression": "classicKeyFollowOverride[0]",
+    "kind": "bool",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "classic1.keyFollow",
+    "name": "Classic 2 key Follow",
+    "field": "classic1.keyFollow",
+    "expression": "classicKeyFollow[1]",
+    "kind": "float",
+    "default": 32,
+    "min": -64,
+    "max": 64,
+    "scale": 0.03125,
+    "unit": "",
+    "skew": 2.409420839653209
+  },
+  {
+    "id": "classic1.keyFollowOverride",
+    "name": "Classic 2 key Follow Override",
+    "field": "classic1.keyFollowOverride",
+    "expression": "classicKeyFollowOverride[1]",
+    "kind": "bool",
+    "default": 0,
+    "min": 0,
+    "max": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

@@ -141,6 +141,19 @@ void testClassicControls() {
         check((osc==1?plugin->audiblePatch().pulseWidth2:plugin->audiblePatch().pulseWidth)==0 && plugin->audiblePatch().ti2ClassicPulseWidth,"100 percent Classic width enables the truly silent duty endpoint");
         std::string text;check(!plugin->formatValue(kClassicUIShapeParameters[osc],50,text),"Shape uses the standard percentage-only readout");
     }
+    for(size_t osc=0;osc<2;++osc) {
+        plugin->set(kClassicKeyFollowParameters[osc],16);plugin->process(ctx);
+        check(std::abs(plugin->audiblePatch().classicKeyFollow[osc]-.5)<1e-6&&plugin->audiblePatch().classicKeyFollowOverride[osc],"Classic Key Follow knob enables its oscillator's DSP override");
+    }
+    for(const int control:kClassicKeyFollowParameters) {
+        check(std::abs(plugin->param(control).toNormalised(32)-.5)<1e-6,"Norm is physically centered on the Key Follow knob");
+        for(const float value:{31.f,32.f,33.f}) {
+            plugin->set(control,value);plugin->process(ctx);
+            const size_t osc=control==kClassicKeyFollowParameters[0]?0:1;
+            check(plugin->audiblePatch().classicKeyFollow[osc]==1,"displayed 31..33 snap to exact normal DSP tracking");
+            std::string text;check(plugin->formatValue(control,plugin->get(control),text)&&text=="Norm","snapped tracking is labeled Norm");
+        }
+    }
     plugin->set(kClassicShapeParameters[0],64.f*100/127);plugin->process(ctx);
     check(std::abs(plugin->get(kClassicUIShapeParameters[0])-50)<1e-4,"native preset or automation refreshes centered Shape alias");
     const auto state=plugin->internalSaveState();auto restored=std::make_unique<Virion>();restored->internalLoadState(state.data(),state.size());restored->prepare(48000,128);restored->process(ctx);

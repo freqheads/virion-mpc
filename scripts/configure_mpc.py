@@ -42,6 +42,8 @@ def expression(key):
         (r'classic(\d+)\.id',r'classicWaveIds[\1]'),
         (r'classic(\d+)\.shape',r'classicShapes[\1]'),
         (r'classic(\d+)\.blend',r'classicWaveBlends[\1]'),
+        (r'classic([01])\.keyFollow',r'classicKeyFollow[\1]'),
+        (r'classic([01])\.keyFollowOverride',r'classicKeyFollowOverride[\1]'),
         (r'arpStep(\d+)\.(\w+)',r'arpeggiator.steps[\1].\2'),
         (r'modEnvelope(\d+)\.(\w+)',r'modulationEnvelopes[\1].\2'),
         (r'lfo(\d+)\.(\w+)',r'lfos[\1].\2'),
@@ -76,7 +78,7 @@ def internal_dsp_metadata(key):
     # raw implementation flags to the touch UI or changing existing control IDs.
     return bool(re.fullmatch(
         r'ti2(?:ParallelMix|UnisonMix|PanRaw|UnisonSpreadRaw|ClassicCoupled|PitchControls|TransposeRaw|FineRaw|UnisonDetuneRaw|CoarseRaw[01]|KeyfollowRaw[01]|ClassicPulseWidth|WaveBootstrap|OutputHighpass|LevelCalibration|OscillatorMix|ClassicSourceGain|WavePhase|WaveFmAmount|WaveFmMode|OscInitPhase|AmplitudeVelocity|AmplitudeVelocityDepth)'
-        r'|wavetable[0-2]\.sharpness|grain[0-2]\.(?:mode|spread|shift|detune)'
+        r'|classic[01]\.keyFollowOverride|wavetable[0-2]\.sharpness|grain[0-2]\.(?:mode|spread|shift|detune)'
         r'|wavePWM[0-2]\.(?:enabled|width|detune)|hyper[0-2]\.(?:enabled|density|spread|sync)', key))
 
 
@@ -125,6 +127,7 @@ def descriptor(field):
     elif 'Semitones' in key:d.update(min=-96,max=96,unit='st')
     elif 'DetuneCents' in key or key=='detuneCents':d.update(min=0 if key=='unisonDetuneCents' else -100,max=100,unit='ct')
     elif key in ['filter1EnvelopeOctaves','filter2EnvelopeOctaves']:d.update(min=0,max=8,unit='oct')
+    elif key in ['classic0.keyFollow','classic1.keyFollow']:d.update(min=-64,max=64,default=default*32,scale=1/32,unit='',skew=2.409420839653209)
     elif key in ['filter1KeyTracking','filter2KeyTracking']:d.update(min=-200,max=200,default=default*100,scale=.01,unit='%')
     elif key in ['filter1VelocityEnvelope','filter2VelocityEnvelope','filter1VelocityResonance','filter2VelocityResonance']:d.update(min=-100,max=100,default=default*100,scale=.01,unit='%')
     elif key=='filter2OffsetSemitones':d.update(min=-64,max=63,unit='st')
@@ -170,6 +173,8 @@ def generate_header(parameters):
            'inline constexpr std::array<int,2> kFilterCutoffParameters{'+','.join(str(byid[f'visual.filter{i}.cutoff']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kFilterQParameters{'+','.join(str(byid[f'visual.filter{i}.q']) for i in range(2))+'};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
+           'inline constexpr std::array<int,2> kClassicKeyFollowParameters{'+','.join(str(byid[f'classic{i}.keyFollow']) for i in range(2))+'};',
+           'inline constexpr std::array<int,2> kClassicKeyFollowOverrideParameters{'+','.join(str(byid[f'classic{i}.keyFollowOverride']) for i in range(2))+'};',
            'inline constexpr std::array<int,3> kClassicBlendParameters{'+','.join(str(byid[f'classic{i}.blend']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kClassicWaveParameters{'+','.join(str(byid[f'classic{i}.id']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kClassicShapeParameters{'+','.join(str(byid[f'classic{i}.shape']) for i in range(3))+'};',
@@ -262,6 +267,7 @@ def main():
             if extended:parameter.update(extended)
         key=parameter['id']
         if key in ('pulseWidth','pulseWidth2'):parameter.update(min=0,max=100)
+        if key in ('classic0.keyFollow','classic1.keyFollow'):parameter.update(min=-64,max=64,default=32,scale=1/32,unit='',skew=2.409420839653209)
         if key=='filter1Mode':parameter.update(choices=['LP12','LP24','HP12','HP24','Bandpass','Notch','Bypass','Analog 1 Pole','Analog 2 Pole','Analog 3 Pole','Analog 4 Pole'],max=10)
         if key=='filterRouting':parameter.update(choices=['Serial 4','Parallel 4','Serial 6','Split (approx)'],max=3)
         if key in ('filter1EnvelopePositive','filter2EnvelopePositive'):parameter['menuChoices']=['Negative','Positive']

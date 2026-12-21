@@ -42,6 +42,9 @@ def norm(p):
 
 
 def value(p):
+    if p['id'] in ('classic0.keyFollow','classic1.keyFollow'):
+        displayed=p['default']
+        return 'Norm' if abs(displayed-32)<=1 else str(round(displayed))
     if p.get('classic_dual_text'):return p['classic_dual_text']
     if p.get('menuChoices'):return p['menuChoices'][round((p['default']-p['min'])/(p['max']-p['min'])*(len(p['menuChoices'])-1))]
     if p['kind']=='choice':return p['choices'][round(p['default'])]

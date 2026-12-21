@@ -402,6 +402,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(dual['caption'],'WAVE SELECT / PW')
             self.assertEqual(dual['style'],'classicDual')
             self.assertIn(byid[f'classic{osc}.id'],dual['targets'])
+            if osc<2:self.assertEqual(slots[f'classic{osc}.keyFollow']['caption'],'KEY FOLLOW')
             shape=slots[f'source{osc}.classic.shape']
             self.assertIn(byid[f'classic{osc}.shape'],shape['targets'])
             menu=self.params[byid[f'classic{osc}.id']]['menuChoices']

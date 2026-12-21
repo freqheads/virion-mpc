@@ -18,6 +18,7 @@ def source_keys(osc):
           f'classic{osc}.id',f'classic{osc}.shape',f'source{osc}.classic.shape',f'source{osc}.classic.waveOrWidth',f'source{osc}.type',f'source{osc}.waveform']+[f'source{osc}.grain.{key}' for key in ('index','shift','spread')]
     # Sources 1 and 3 intentionally share width in the engine.
     keys.append('pulseWidth2' if osc==1 else 'pulseWidth')
+    if osc<2:keys.append(f'classic{osc}.keyFollow')
     if osc in (1,2):keys.append('detuneCents' if osc==1 else 'oscillator3DetuneCents')
     return keys
 
@@ -64,7 +65,7 @@ def build(c):
         c.define(selector,[c.label('osc',f'OSC {osc+1}','12 0 116 48',21,'fff4f3ef'),c.label('value',None,'196 0 342 48',22,'fff4f3ef','Value'),c.label('arrow','v','556 0 24 48',19,'fff4f3ef')],[ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
         c.children.append(ui.entry(f'Source {osc+1} mode',selector,ui.obj(('version',1),('handleName','Data')),f'{x+4} 92 592 48','Yes','Show','Always',remap=[('Data',f'Parameter {family}')]))
         c.slots.append(dict(index=family,targets=[mode],x=x+4,y=92,w=592,h=48,style='source.mode',source=osc))
-        add(coarse,x+12,150,176,76,'sourceTune',osc=osc,caption='COARSE')
+        add(coarse,x+12,150,176,76,'sourceTune',osc=osc,caption='SEMITONE')
         if osc:
             fine=b['detuneCents' if osc==1 else 'oscillator3DetuneCents']
             add(fine,x+208,150,176,76,'sourceTune',osc=osc,caption='FINE')
@@ -72,7 +73,7 @@ def build(c):
         else:
             d.text((x+232,164),'PITCH REFERENCE',font=c.font(14,True),fill='#aeb0b7')
             d.text((x+232,188),'OSC 2 / 3 detune',font=c.font(15),fill='#f4f3ef')
-        add(b[f'source{osc}.waveform'],x+404,150,176,76,'sourceTune',osc=osc,caption='WAVEFORM',family=0)
+        add(b[f'source{osc}.waveform'],x+404,150,176,76,'sourceTune',osc=osc,caption='MODE',family=0)
         for selected,title in [(1,'TABLE + SCAN'),(2,'GRAIN SIMPLE'),(3,'GRAIN COMPLEX')]:
             hint('Source editing context',title,x+420,174,160,osc,family=selected)
         d.rounded_rectangle((x+8,PLOT_TOP,x+592,PLOT_TOP+PLOT_HEIGHT),radius=4,fill='#111317')
@@ -96,11 +97,12 @@ def build(c):
         width_title='WIDTH' if osc==1 else 'OSC 1/3 WIDTH'
         add(b['pulseWidth2' if osc==1 else 'pulseWidth'],x+12,DETAIL_TOP,144,100,'source',mode=2,osc=osc,caption=width_title,family=0)
         hint('Width sharing hint','Width is shared by OSC 1 and OSC 3.' if osc!=1 else 'Drag the display or turn WIDTH.',x+172,DETAIL_TOP+34,400,osc,mode=2,family=0)
-        add(b[f'source{osc}.classic.waveOrWidth'],x+12,DETAIL_TOP,280,100,'classicDual',mode=5,osc=osc,caption='WAVE SELECT / PW',family=0)
+        add(b[f'source{osc}.classic.waveOrWidth'],x+352,DETAIL_TOP,176,100,'classicDual',mode=5,osc=osc,caption='WAVE SELECT / PW',family=0)
         c.slots[-1]['targets']=[b[f'classic{osc}.id'],b['pulseWidth2' if osc==1 else 'pulseWidth']]
-        add(b[f'source{osc}.classic.shape'],x+300,DETAIL_TOP-12,280,132,'classicShape',mode=5,osc=osc,caption='SHAPE',family=0)
+        add(b[f'source{osc}.classic.shape'],x+64,DETAIL_TOP-12,176,132,'classicShape',mode=5,osc=osc,caption='SHAPE',family=0)
         c.slots[-1]['targets']=[b[f'classic{osc}.shape']]
-        for name,xx,yy in [('Spectral',x+386,DETAIL_TOP+98),('Sawtooth',x+428,DETAIL_TOP-4),('Pulse',x+470,DETAIL_TOP+98)]:
+        if osc<2:add(b[f'classic{osc}.keyFollow'],x+244,DETAIL_TOP,104,100,'source',mode=5,osc=osc,caption='KEY FOLLOW',family=0)
+        for name,xx,yy in [('Spectral',x+98,DETAIL_TOP+98),('Sawtooth',x+140,DETAIL_TOP-4),('Pulse',x+182,DETAIL_TOP+98)]:
             filename='classic-shape-'+name.lower()+'.png'
             node=ui.entry('Classic '+name+' icon','Image',ui.obj(('version',2),('imageType','Regular'),('image',filename)),f'{xx} {yy} 24 16','No','Show','Always')
             for handle in conditions(osc,5,0):mpc_extra_panels.when(node,handle,ui)
@@ -163,5 +165,5 @@ def render(c):
                 d.text((x+20,DETAIL_TOP+52),'Pulse and Classic reveal additional shaping controls.',font=c.font(14),fill='#aeb0b7')
 
             if mode==5:
-                for name,xx,yy in [('spectral',x+386,DETAIL_TOP+98),('sawtooth',x+428,DETAIL_TOP-4),('pulse',x+470,DETAIL_TOP+98)]:
+                for name,xx,yy in [('spectral',x+98,DETAIL_TOP+98),('sawtooth',x+140,DETAIL_TOP-4),('pulse',x+182,DETAIL_TOP+98)]:
                     c.paste(im,'classic-shape-'+name+'.png',xx,yy)
