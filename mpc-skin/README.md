@@ -24,11 +24,11 @@ Native host value/menu overlays retain their host widget rendering.
 The OSC tab starts with the three-source OSC Mix overview, then OSC1, OSC2,
 and OSC3. The overview uses tall, read-only waveform panels with type/table
 labels above a single mixer row. Timing and C4 captions are omitted.
-Each individual source has a 584 × 440 display beside a fixed parameter grid.
-Potential controls stay visible and in place; only relevant controls accept
-input. Disabled views use dim native parameter filmstrips and value labels,
-with no actions, focus or mouse input. Shared Spread and Table Detune positions
-route to the appropriate native Hyper/PWM/Grain field for the selected type.
+Each individual source displays enabled controls only. One, two or three
+compact columns, with up to four parameters down each column, leave room for
+waveform views of 1064, 872 or 776 pixels wide,
+all 440 pixels tall. Waveform artwork, table atlases and touch surfaces match
+those bounds. The overview keeps its three-source layout and single mixer row.
 The old four-choice type handles keep their stored ranges; appended algorithm
 aliases drive the eight-type editors. The six table-based modes expose a
 second dropdown beside Type. Classic Shape and Wave Type / PW stay adjacent.

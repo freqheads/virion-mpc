@@ -8,11 +8,11 @@ import mpc_osc_overview
 import mpc_source_grid
 
 PLOT_LEFT, PLOT_TOP = 40, 142
-PLOT_WIDTH, PLOT_HEIGHT = 584, 440
+PLOT_WIDTHS, PLOT_HEIGHT = mpc_source_grid.PLOT_WIDTHS, 440
 SCOPE_LEFT, SCOPE_TOP, SCOPE_HEIGHT = 44, 154, 392
-TABLE_WAVE_LEFT, TABLE_WAVE_TOP, TABLE_WAVE_HEIGHT = 36, 358, 48
+TABLE_WAVE_TOP, TABLE_WAVE_HEIGHT = 358, 48
 TABLE_HINT_TOP = 416
-CONTROL_LEFT, CONTROL_STEP, CONTROL_WIDTH, CONTROL_HEIGHT = mpc_source_grid.LEFT, mpc_source_grid.COLUMN_STEP, mpc_source_grid.WIDTH, mpc_source_grid.HEIGHT
+CONTROL_WIDTH, CONTROL_HEIGHT = mpc_source_grid.WIDTH, mpc_source_grid.HEIGHT
 
 
 def source_keys(osc):
@@ -49,14 +49,17 @@ def assets(out,font):
         ('pulse',[(0,8),(0,0),(6,0),(6,8),(12,8)])]:
         icon=Image.new('RGBA',(24,16));ImageDraw.Draw(icon).line([(round(x*23/12),round(y*15/8)) for x,y in points],fill='#dc7888',width=2)
         icon.save(out/('classic-shape-'+name+'.png'))
-    mpc_source_grid.assets(out)
     for width in (144,176,280):
         theme.dropdown_art((width,52 if width==176 else 76)).save(out/f'source-menu-{width}.png')
-    Image.new('RGBA',(PLOT_WIDTH,PLOT_HEIGHT)).save(out/'source-scan-touch.png')
+    for width in PLOT_WIDTHS:
+        Image.new('RGBA',(width,PLOT_HEIGHT)).save(out/f'source-scan-touch-{width}.png')
+        plot=Image.new('RGB',(width,PLOT_HEIGHT),'#111317');draw=ImageDraw.Draw(plot)
+        for yy in (12,208,404):draw.line((4,yy,width-4,yy),fill='#2f3337')
+        plot.save(out/f'source-plot-{width}.png')
     # Draw at the actual source-view size, with distinct overview, reference
     # waveform and hint bands. Do not shrink the complete legacy atlas.
     mpc_table_surface.assets(out,out.parent/'Content/ti-wavetables.vwt',font,
-                             source_height=PLOT_HEIGHT,source_width=PLOT_WIDTH)
+                             source_height=PLOT_HEIGHT,source_widths=PLOT_WIDTHS)
 
 
 def build(c):
@@ -93,25 +96,34 @@ def build(c):
             for handle in conditions(osc,family=selected):mpc_extra_panels.when(node,handle,ui)
             c.children.append(node)
             c.slots.append(dict(index=b[f'wavetable{osc}.id'],x=648,y=92,w=592,h=36,style='source.tableSelector',source=osc,family=selected,caption='WAVETABLE'))
-        mpc_source_grid.build_table_header(c,osc)
-        d.rounded_rectangle((PLOT_LEFT,PLOT_TOP,PLOT_LEFT+PLOT_WIDTH,PLOT_TOP+PLOT_HEIGHT),radius=4,fill='#111317')
-        for yy in (SCOPE_TOP,SCOPE_TOP+SCOPE_HEIGHT//2,SCOPE_TOP+SCOPE_HEIGHT):d.line((SCOPE_LEFT,yy,SCOPE_LEFT+576,yy),fill='#2f3337')
+        for selected in range(8):
+            geometry=mpc_source_grid.plot_geometry(osc,selected);width=geometry['width']
+            node=ui.entry('Source waveform backdrop','Image',ui.obj(('version',2),('imageType','Regular'),('image',f'source-plot-{width}.png')),f'{PLOT_LEFT} {PLOT_TOP} {width} {PLOT_HEIGHT}','No','Show','Always')
+            for handle in conditions(osc,family=selected):mpc_extra_panels.when(node,handle,ui)
+            c.children.append(node)
         for selected in (0,1):
+            geometry=mpc_source_grid.plot_geometry(osc,selected)
             for point in range(96):
-                segments=c.line_segment(f'Source {osc+1} scope {point}','wave-source.png',SCOPE_LEFT+point*6,SCOPE_TOP,6,SCOPE_HEIGHT,'wave',osc,point)
+                segments=c.line_segment(f'Source {osc+1} scope {point}',f'wave-source-{geometry["wave_step"]}.png',SCOPE_LEFT+point*geometry['wave_step'],SCOPE_TOP,geometry['wave_step'],SCOPE_HEIGHT,'wave',osc,point)
                 for segment in segments:
                     for handle in conditions(osc,family=selected):mpc_extra_panels.when(segment,handle,ui)
                 c.children.extend(segments)
-        hint('Shape drag hint','DRAG HORIZONTALLY: SHAPE',PLOT_LEFT+12,PLOT_TOP+TABLE_HINT_TOP,560,osc,family=0)
-        hint('HyperSaw display hint','WAVEFORM PREVIEW',PLOT_LEFT+12,PLOT_TOP+TABLE_HINT_TOP,560,osc,family=1)
-        c.children.append(ui.entry('Shape drag','Knob',ui.knob_filmstrip_data('source-scan-touch.png',1,'Horizontal'),f'{PLOT_LEFT} {PLOT_TOP} {PLOT_WIDTH} {PLOT_HEIGHT}','No','Hide','Always',remap=[('Data',f'Parameter {b[f"source{osc}.classic.shape"]}')],invalidating=conditions(osc,family=0)))
-        table=[ui.entry('All wavetable frames','Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image','table-source.png'),('numFrames',100),('handleName',f'Parameter {b[f"wavetable{osc}.id"]}')),f'0 0 {PLOT_WIDTH} {PLOT_HEIGHT}','No','Show','Always')]
-        for point in range(64):table.extend(c.line_segment(f'Source {osc+1} selected table {point}','table-source-selected.png',TABLE_WAVE_LEFT+point*8,TABLE_WAVE_TOP,8,TABLE_WAVE_HEIGHT,'table',osc,point,5))
-        table.append(c.label('Table scan hint','REFERENCE WAVE / DRAG: SCAN / INDEX',f'12 {TABLE_HINT_TOP} 560 24',14,'ffaeb0b7'))
-        table.append(ui.entry('Wavetable scan drag','Knob',ui.knob_filmstrip_data('source-scan-touch.png',1,'Horizontal'),f'0 0 {PLOT_WIDTH} {PLOT_HEIGHT}','No','Show','Always',remap=[('Data','Data')]))
-        key=f'SourceTableDisplay{osc}';c.define(key,table,[])
+        classic_width=mpc_source_grid.plot_geometry(osc,0)['width']
+        hint('Shape drag hint','DRAG HORIZONTALLY: SHAPE',PLOT_LEFT+12,PLOT_TOP+TABLE_HINT_TOP,classic_width-24,osc,family=0)
+        hyper_width=mpc_source_grid.plot_geometry(osc,1)['width']
+        hint('HyperSaw display hint','WAVEFORM PREVIEW',PLOT_LEFT+12,PLOT_TOP+TABLE_HINT_TOP,hyper_width-24,osc,family=1)
+        c.children.append(ui.entry('Shape drag','Knob',ui.knob_filmstrip_data(f'source-scan-touch-{classic_width}.png',1,'Horizontal'),f'{PLOT_LEFT} {PLOT_TOP} {classic_width} {PLOT_HEIGHT}','No','Hide','Always',remap=[('Data',f'Parameter {b[f"source{osc}.classic.shape"]}')],invalidating=conditions(osc,family=0)))
+        table_geometries={mpc_source_grid.plot_geometry(osc,selected)['width']:mpc_source_grid.plot_geometry(osc,selected) for selected in range(2,8)}
+        for width,geometry in table_geometries.items():
+            step=geometry['table_step'];left=geometry['table_left']
+            table=[ui.entry('All wavetable frames','Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',f'table-source-{width}.png'),('numFrames',100),('handleName',f'Parameter {b[f"wavetable{osc}.id"]}')),f'0 0 {width} {PLOT_HEIGHT}','No','Show','Always')]
+            for point in range(64):table.extend(c.line_segment(f'Source {osc+1} selected table {point}',f'table-source-selected-{step}.png',left+point*step,TABLE_WAVE_TOP,step,TABLE_WAVE_HEIGHT,'table',osc,point,5))
+            table.append(c.label('Table scan hint','REFERENCE WAVE / DRAG: SCAN / INDEX',f'12 {TABLE_HINT_TOP} {width-24} 24',14,'ffaeb0b7'))
+            table.append(ui.entry('Wavetable scan drag','Knob',ui.knob_filmstrip_data(f'source-scan-touch-{width}.png',1,'Horizontal'),f'0 0 {width} {PLOT_HEIGHT}','No','Show','Always',remap=[('Data','Data')]))
+            c.define(f'SourceTableDisplay{osc}Width{width}',table,[])
         for selected in range(2,8):
-            c.children.append(ui.entry('Source wavetable display',key,ui.obj(('version',1),('handleName','Data')),f'{PLOT_LEFT} {PLOT_TOP} {PLOT_WIDTH} {PLOT_HEIGHT}','Children','Hide','Always',remap=[('Data',f'Parameter {b[f"wavetable{osc}.position"]}')],invalidating=conditions(osc,family=selected)))
+            width=mpc_source_grid.plot_geometry(osc,selected)['width']
+            c.children.append(ui.entry('Source wavetable display',f'SourceTableDisplay{osc}Width{width}',ui.obj(('version',1),('handleName','Data')),f'{PLOT_LEFT} {PLOT_TOP} {width} {PLOT_HEIGHT}','Children','Hide','Always',remap=[('Data',f'Parameter {b[f"wavetable{osc}.position"]}')],invalidating=conditions(osc,family=selected)))
         for selected in range(8):
             for param,title,style,xx,yy in source_control_layout(osc,selected):
                 add(b[param],xx,yy,CONTROL_WIDTH,CONTROL_HEIGHT,style,osc=osc,caption=title,family=selected)
@@ -123,7 +135,12 @@ def build(c):
                     legacy={f'wavetable{osc}.position':'index',f'grain{osc}.shift':'shift',f'grain{osc}.spread':'spread'}.get(param)
                     if legacy:targets=[b[f'source{osc}.grain.{legacy}']]
                 if targets:c.slots[-1]['targets']=targets
-        mpc_source_grid.build_disabled(c,osc)
+        shape_x,shape_y=source_control_layout(osc,0)[0][3:]
+        center=shape_x+CONTROL_WIDTH//2
+        for name,xx,yy in [('spectral',center-56,shape_y+84),('sawtooth',center-12,shape_y+2),('pulse',center+32,shape_y+84)]:
+            node=ui.entry('Classic '+name+' endpoint','Image',ui.obj(('version',2),('imageType','Regular'),('image',f'classic-shape-{name}.png')),f'{xx} {yy} 24 16','No','Show','Always')
+            for handle in conditions(osc,family=0):mpc_extra_panels.when(node,handle,ui)
+            c.children.append(node)
         c.mapping['Q-Link 13']=coarse
         if osc:
             fine=b['detuneCents' if osc==1 else 'oscillator3DetuneCents']
@@ -139,15 +156,20 @@ def render(c):
     d=c.draw;im=c.image;b=c.byid;params=c.params
     for osc in c.page['source_ids']:
         family=round(params[b[f'source{osc}.algorithm']]['default'])
+        geometry=mpc_source_grid.plot_geometry(osc,family);width=geometry['width']
+        c.paste(im,f'source-plot-{width}.png',PLOT_LEFT,PLOT_TOP)
         d.text((40,110),f'OSC {osc+1}',font=c.font(20,True),fill='#f4f3ef',anchor='lm');d.text((160,110),'TYPE',font=c.font(14),fill='#aeb0b7',anchor='lm');d.text((248,110),c.value(params[b[f'source{osc}.algorithm']]),font=c.font(20),fill='#f4f3ef',anchor='lm');d.text((584,110),'v',font=c.font(19),fill='#f4f3ef',anchor='lm')
         if family>=2:
             d.text((660,110),'WAVETABLE',font=c.font(14),fill='#aeb0b7',anchor='lm');d.text((808,110),c.value(params[b[f'wavetable{osc}.id']]),font=c.font(20),fill='#f4f3ef',anchor='lm');d.text((1204,110),'v',font=c.font(19),fill='#f4f3ef',anchor='lm')
-            c.paste(im,'table-source.png',PLOT_LEFT,PLOT_TOP,c.norm(params[b[f'wavetable{osc}.id']]),PLOT_HEIGHT,100)
-            for point in range(64):c.line_preview(im,'table-source-selected.png',PLOT_LEFT+TABLE_WAVE_LEFT+point*8,PLOT_TOP+TABLE_WAVE_TOP,TABLE_WAVE_HEIGHT,'table',osc,point,5)
+            c.paste(im,f'table-source-{width}.png',PLOT_LEFT,PLOT_TOP,c.norm(params[b[f'wavetable{osc}.id']]),PLOT_HEIGHT,100)
+            step=geometry['table_step']
+            for point in range(64):c.line_preview(im,f'table-source-selected-{step}.png',PLOT_LEFT+geometry['table_left']+point*step,PLOT_TOP+TABLE_WAVE_TOP,TABLE_WAVE_HEIGHT,'table',osc,point,5)
             d.text((PLOT_LEFT+12,PLOT_TOP+TABLE_HINT_TOP+8),'REFERENCE WAVE / DRAG: SCAN / INDEX',font=c.font(14),fill='#aeb0b7')
         else:
-            mpc_source_grid.render_table_header(c,osc)
-            for point in range(96):c.line_preview(im,'wave-source.png',SCOPE_LEFT+point*6,SCOPE_TOP,SCOPE_HEIGHT,'wave',osc,point)
+            for point in range(96):c.line_preview(im,f'wave-source-{geometry["wave_step"]}.png',SCOPE_LEFT+point*geometry['wave_step'],SCOPE_TOP,SCOPE_HEIGHT,'wave',osc,point)
             d.text((PLOT_LEFT+12,PLOT_TOP+TABLE_HINT_TOP+8),'DRAG HORIZONTALLY: SHAPE' if family==0 else 'WAVEFORM PREVIEW',font=c.font(14),fill='#aeb0b7')
-        mpc_source_grid.render_disabled(c,osc,family)
+            if family==0:
+                shape_x,shape_y=source_control_layout(osc,0)[0][3:];center=shape_x+CONTROL_WIDTH//2
+                for name,xx,yy in [('spectral',center-56,shape_y+84),('sawtooth',center-12,shape_y+2),('pulse',center+32,shape_y+84)]:
+                    c.paste(im,f'classic-shape-{name}.png',xx,yy)
     if c.page['mixer']:mpc_osc_overview.render(c)

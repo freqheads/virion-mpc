@@ -55,7 +55,11 @@ def surface(table,font,source_height=None,source_width=None):
         intensity=round(120+88*depth);line(points,(intensity-14,intensity,intensity+10),.9)
     if source_height:
         line([(12,120+source_extra),(572,120+source_extra)],'#33404b',.6)
-        line([(36,166+source_extra),(552,166+source_extra)],'#3c2930',.7)
+        reference={776:(36,11),872:(52,12),1064:(52,15)}.get(width)
+        if reference:
+            left,step=reference
+            line([(left/horizontal_scale,166+source_extra),((left+64*step)/horizontal_scale,166+source_extra)],'#3c2930',.7)
+        else:line([(36,166+source_extra),(552,166+source_extra)],'#3c2930',.7)
         line([(12,194+source_extra),(572,194+source_extra)],'#362029',.6)
     else:
         line([(36,207),(552,207)],'#3c2930',.7)
@@ -66,14 +70,15 @@ def surface(table,font,source_height=None,source_width=None):
     return small
 
 
-def assets(out,resource,font,source_height=None,source_width=None):
+def assets(out,resource,font,source_height=None,source_width=None,source_widths=None):
     tables=read_tables(resource)
     atlas=Image.new('RGB',(WIDTH,HEIGHT*100),'#101317')
     for identity in range(100):atlas.paste(surface(tables[identity] if tables else [],font),(0,identity*HEIGHT))
     atlas.save(out/'table-perspective.png')
     if source_height:
-        source=Image.new('RGB',(source_width or WIDTH,source_height*100),'#101317')
-        for identity in range(100):
-            source.paste(surface(tables[identity] if tables else [],font,source_height,source_width),
-                         (0,identity*source_height))
-        source.save(out/'table-source.png')
+        for width in source_widths if source_widths is not None else (source_width or WIDTH,):
+            source=Image.new('RGB',(width,source_height*100),'#101317')
+            for identity in range(100):
+                source.paste(surface(tables[identity] if tables else [],font,source_height,width),
+                             (0,identity*source_height))
+            source.save(out/(f'table-source-{width}.png' if source_widths is not None else 'table-source.png'))

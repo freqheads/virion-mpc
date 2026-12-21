@@ -339,7 +339,7 @@ def build(sdk):
     def graph_image(name,file,bounds,index):
         return ui.entry(name,'Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',file),('numFrames',128),('handleName',f'Parameter {index}')),bounds,'No','Show','Always')
     def line_segment(name,file,x,y,step,height,kind,channel,point,layer=None):
-        result=[];detail=file.startswith('filter-detail-');overview=file=='wave-overview.png';source=file=='wave-source.png'
+        result=[];detail=file.startswith('filter-detail-');overview=file=='wave-overview.png';source=file=='wave-source.png' or file.startswith('wave-source-')
         bands=graphics.FILTER_BANDS if detail else graphics.OVERVIEW_BANDS if overview else graphics.SOURCE_BANDS if source else 1
         tile_height=graphics.FILTER_BAND_HEIGHT if detail else graphics.OVERVIEW_BAND_HEIGHT if overview else graphics.SOURCE_BAND_HEIGHT if source else height
         for bank in (0,1):
@@ -563,7 +563,7 @@ def render_previews(skins,out,pages,params,sections):
             for band in range(graphics.FILTER_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*59,norm(p),59,graphics.FILTER_FRAMES)
         elif file=='wave-overview.png':
             for band in range(graphics.OVERVIEW_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*graphics.OVERVIEW_BAND_HEIGHT,norm(p),graphics.OVERVIEW_BAND_HEIGHT,graphics.FRAMES)
-        elif file=='wave-source.png':
+        elif file=='wave-source.png' or file.startswith('wave-source-'):
             for band in range(graphics.SOURCE_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*graphics.SOURCE_BAND_HEIGHT,norm(p),graphics.SOURCE_BAND_HEIGHT,graphics.FRAMES)
         else:paste(im,file,x-1,y,norm(p),height,graphics.FRAMES)
     pages=list(pages)
