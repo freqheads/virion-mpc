@@ -56,7 +56,13 @@ def compare_sources(reference,candidate,sample_rate,**settings):
     b=measure_source(candidate,sample_rate,**settings)
     frequency_a=a['dominant_component']['frequency_hz']
     frequency_b=b['dominant_component']['frequency_hz']
+    start,stop=settings['start_frame'],settings['stop_frame']
     return dict(reference=a,native=b,level_delta_db=b['rms_dbfs']-a['rms_dbfs'],
                 dominant_component_delta_cents=float(1200*np.log2(frequency_b/frequency_a)) if frequency_a and frequency_b else None,
                 functional_acceptance='requires generator behavior and causal evidence; no numerical pass/fail inferred',
-                raw_sample_equality=bool(np.array_equal(reference,candidate)))
+                # Preserve the historical full-input field while making its
+                # scope explicit beside the new declared-region comparison.
+                raw_sample_equality=bool(np.array_equal(reference,candidate)),
+                raw_sample_equality_scope='entire supplied audio',
+                region_sample_equality=bool(np.array_equal(reference[start:stop],candidate[start:stop])),
+                region_sample_equality_range=[start,stop])

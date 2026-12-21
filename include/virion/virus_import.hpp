@@ -167,7 +167,12 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.resonance2Q = 0.5 + 9.5 * std::pow(normal(get(43)), 2);
     const unsigned routing = get(53);
     patch.ti2Serial6=routing==1;
-    patch.ti2ClassicFilters=source.parameters[51]<8 && source.parameters[52]<4 && routing<3 && source.parameters[49]==0;
+    // Analog1..4 skip the separate classic voice-saturation dispatcher.
+    // Its stored selector must not change Filter2's backend. The ladder's
+    // own raw36 drive remains active and is retained independently below.
+    const bool analogSaturationBypass=source.parameters[51]>=4 && source.parameters[51]<8;
+    patch.ti2ClassicFilters=source.parameters[51]<8 && source.parameters[52]<4 && routing<3 &&
+        (source.parameters[49]==0 || analogSaturationBypass);
     patch.ti2ParallelMix=routing==2 && source.parameters[51]<4 && source.parameters[52]<4 && source.parameters[49]==0;
     patch.filterRouting = routing==3?FilterRouting::split:routing==2?FilterRouting::parallel:routing==1?FilterRouting::serial6:FilterRouting::serial;
     patch.filterBalance = normal(get(48));
@@ -205,7 +210,11 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     patch.filter1VelocityEnvelope=bipolar(get(182));patch.filter2VelocityEnvelope=bipolar(get(183));
     patch.filter1VelocityResonance=bipolar(get(184));patch.filter2VelocityResonance=bipolar(get(185));
     patch.filterEnvelopeSlope=static_cast<std::uint8_t>(get(57));patch.filterSaturation=static_cast<std::uint8_t>(std::min(get(49),14u));
-    if(patch.filterSaturation)warn("Voice saturation selection is retained but not implemented by the native filter path.");
+    if(patch.filterSaturation) {
+        if(analogSaturationBypass && patch.ti2ClassicFilters)
+            warn("Analog filters bypass the separate voice-saturation selector; their own ladder drive remains active.");
+        else warn("Voice saturation selection is retained but not implemented by the native filter path.");
+    }
     warn("Per-filter envelope, keyfollow and velocity controls use native musical approximations, not calibrated TI transfer laws.");
 
     constexpr std::array<double, 22> beats{{0, 0.0625, 0.125, 0.25, 0.5, 1, 2, 0.1875,

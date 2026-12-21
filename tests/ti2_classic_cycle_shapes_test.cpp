@@ -52,6 +52,23 @@ void actual(const char* path) {
     auto spectral=endpoint(Waveform::sine,0);
     check(render(*tables,spectral,0,256)==render(*tables,spectral,1,256),
           "old spectral profile is unchanged by shape extension");
+    for(const auto wave:{Waveform::saw,Waveform::classic})for(const int note:{57,69,81}) {
+        auto p=endpoint(wave,64./127);
+        const auto saw=render(*tables,p,1,256,note);
+        const auto legacy=render(*tables,p,0,256,note);
+        for(unsigned id=0;id<64;++id) {
+            p.classicWaveIds[0]=id;
+            check(render(*tables,p,1,256,note)==saw,
+                  "hidden spectral WaveID cannot change exact Saw64 cycle timing");
+            check(render(*tables,p,0,256,note)==legacy,
+                  "disabled cycle shape profile preserves old Saw64 output");
+        }
+    }
+    auto spectralWave=endpoint(Waveform::classic,0);
+    const auto spectralZero=render(*tables,spectralWave,1,256);
+    spectralWave.classicWaveIds[0]=1;
+    check(render(*tables,spectralWave,1,256)!=spectralZero,
+          "spectral WaveID remains audible away from the Saw64 endpoint");
     for(unsigned variant=0;variant<18;++variant) {
         auto p=endpoint(Waveform::saw,64./127);
         if(variant==0)p.oscillatorMix=1;
@@ -69,7 +86,7 @@ void actual(const char* path) {
         if(variant==12)p.classicKeyFollowOverride[0]=true;
         if(variant==13)p.classicKeyFollowOverride[1]=true;
         if(variant==14)p.classicWaveBlends[0]=.5;
-        if(variant==15)p.classicWaveIds[0]=1;
+        if(variant==15){p.oscillator1=Waveform::pulse;p.classicShapes[0]=1;p.classicWaveIds[0]=1;}
         if(variant==16)p.ti2ClassicSourceGain=false;
         if(variant==17)p.ti2ClassicPulseWidth=false;
         check(render(*tables,p,0,256)==render(*tables,p,1,256),"unsupported shape scope is an exact null");

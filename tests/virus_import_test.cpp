@@ -35,6 +35,26 @@ int main() {
         check(importVirusSingle(profile).patch.filter1Mode==FilterMode(unsigned(FilterMode::analog1)+mode-4),"all analog pole modes retained");}
     profile.parameters[51]=0;profile.parameters[53]=3;check(!importVirusSingle(profile).patch.ti2ClassicFilters,"split routing excluded from classic profile");
     profile.parameters[53]=1;profile.parameters[49]=1;check(!importVirusSingle(profile).patch.ti2ClassicFilters,"unrecovered saturation excluded from classic profile");
+    for(unsigned mode=4;mode<8;++mode)for(unsigned routing=0;routing<3;++routing) {
+        auto analog=source();analog.parameters[51]=uint8_t(mode);analog.parameters[52]=3;
+        analog.parameters[53]=uint8_t(routing);analog.parameters[36]=82;
+        for(unsigned saturation:{0u,1u,7u,14u}) {
+            analog.parameters[49]=uint8_t(saturation);
+            const auto p=importVirusSingle(analog).patch;
+            check(p.ti2ClassicFilters,"ignored Analog saturation selector preserves recovered Filter2");
+            check(!p.ti2ParallelMix,"Analog selector bypass does not enable classic parallel gain adapter");
+            check(p.filterSaturation==saturation && p.analogDriveRaw==82,
+                  "stored saturation and independent ladder drive remain intact");
+        }
+    }
+    for(unsigned unsupported=0;unsupported<3;++unsupported) {
+        auto analog=source();analog.parameters[51]=4;analog.parameters[49]=7;
+        if(unsupported==0)analog.parameters[51]=8;
+        if(unsupported==1)analog.parameters[52]=4;
+        if(unsupported==2)analog.parameters[53]=3;
+        check(!importVirusSingle(analog).patch.ti2ClassicFilters,
+              "Analog saturation bypass cannot admit unsupported filter modes or split routing");
+    }
     auto raw=source();raw.parameters[286]=2;raw.parameters[19]=99;raw.parameters[17]=100;
     raw.parameters[27]=77;raw.parameters[162]=1;raw.parameters[163]=65;
     raw.parameters[300]=127;raw.parameters[291]=2;raw.parameters[24]=58;raw.parameters[320]=0;

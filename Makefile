@@ -138,6 +138,9 @@ comparison-test: all
 	"$(PYTHON)" tests/osc_filter_ablation_test.py
 	"$(PYTHON)" tests/source_isolation_test.py
 	"$(PYTHON)" tests/edm_source_isolation_test.py
+	"$(PYTHON)" tests/source_filter_isolation_test.py
+	"$(PYTHON)" tests/source_filter_mechanism_test.py
+	"$(PYTHON)" tests/source_filter_campaign_test.py
 	"$(PYTHON)" tests/edm_phase_timing_test.py
 	"$(PYTHON)" tests/source_cli_test.py
 

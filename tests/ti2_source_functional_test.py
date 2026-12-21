@@ -40,6 +40,13 @@ class FunctionalSourceTests(unittest.TestCase):
         row=compare_sources(audio,candidate,48000,start_frame=16000,stop_frame=96000)
         self.assertEqual(row['reference'],row['native'])
         self.assertFalse(row['raw_sample_equality'])
+        self.assertEqual(row['raw_sample_equality_scope'],'entire supplied audio')
+        self.assertTrue(row['region_sample_equality'])
+        self.assertEqual(row['region_sample_equality_range'],[16000,96000])
+        # An actual change inside the requested region must remain visible.
+        candidate[20000,0]+=0.001
+        changed=compare_sources(audio,candidate,48000,start_frame=16000,stop_frame=96000)
+        self.assertFalse(changed['region_sample_equality'])
 
 
 if __name__=='__main__':

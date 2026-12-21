@@ -997,10 +997,15 @@ private:
                     const auto zero=[](double value){return std::abs(value)<1e-12;};
                     const auto shape=patch_.classicShapes[0];
                     const bool spectralCycle=(wave==Waveform::sine||wave==Waveform::classic)&&shape==0;
-                    const bool shapeCycle=ti2ClassicCycleShapes_&&patch_.classicWaveIds[0]==0&&
+                    const bool shapeCycle=ti2ClassicCycleShapes_&&
                         patch_.ti2ClassicSourceGain&&patch_.ti2ClassicPulseWidth&&zero(c[detune])&&
                         (((wave==Waveform::saw||wave==Waveform::classic)&&shape==64.0/127)||
-                         ((wave==Waveform::pulse||wave==Waveform::classic)&&shape==1&&c[pulse]>0&&c[pulse]<1));
+                         ((wave==Waveform::pulse||wave==Waveform::classic)&&shape==1&&
+                          patch_.classicWaveIds[0]==0&&c[pulse]>0&&c[pulse]<1));
+                    // At exact Saw64 the spectral table is inaudible: all64
+                    // WaveIDs null in the two qualified original contexts.
+                    // Keep the existing WaveID0 restriction for Pulse; that
+                    // endpoint was not part of the expanded qualification.
                     // The optional shape extension retains the same proven
                     // scheduler/reset profile. Unsupported morphs and controls
                     // keep the existing path; no phase or fine clock is added.

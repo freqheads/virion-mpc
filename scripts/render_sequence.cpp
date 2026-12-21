@@ -202,7 +202,7 @@ int main(int argc, char** argv) {
             if (!engine.renderEvents(left.data(), right.data(), count, blockEvents.data(), blockEvents.size()))
                 throw std::runtime_error("Invalid event block");
             if(engine.ti2FineDriftEnabled() && !engine.ti2FineDriftRuntime().running())
-                throw std::runtime_error("Experimental fine drift invalidated by unsupported overlap, bend, or control change");
+                throw std::runtime_error("Experimental fine drift invalidated by unsupported pitch/attenuation domain, overlap, bend, or control change");
             for (std::size_t i = 0; i < count; ++i) for (const float sample : {left[i], right[i]}) {
                 if (!std::isfinite(sample)) throw std::runtime_error("Nonfinite engine output");
                 little(out, static_cast<std::uint32_t>(static_cast<std::int32_t>(std::lrint(sample * 8388607.0))), 3);
