@@ -28,6 +28,7 @@ disassemble
 
 # Generated overview artwork contains locally supplied wavetable samples.
 mpc/Virion/skins/table-perspective.png
+mpc/Virion/skins/table-source.png
 *.t2w
 
 # Personal recovered TI2 effect profile resource.

@@ -70,13 +70,14 @@ def browser(c):
 
 
 def assets(out,font):
-    theme.switch_art((400,48),False).save(out/'browser-cell.png')
+    theme.dropdown_art((400,48)).save(out/'browser-cell.png')
     strip=Image.new('RGBA',(100,48*127))
     for frame in range(127):
-        y=frame*48;d=ImageDraw.Draw(strip);x=8+round(frame/126*84)
-        d.rounded_rectangle((6,y+35,94,y+41),radius=3,fill='#070809',outline='#555658')
-        d.line((8,y+38,x,y+38),fill=RED,width=3)
-        d.rounded_rectangle((x-3,y+30,x+3,y+46),radius=2,fill=WHITE)
+        # Keep the readout above this small slider unobscured. Its metal rail
+        # and cap use the same renderer as every larger horizontal fader.
+        tile=Image.new('RGBA',(100,48))
+        tile.alpha_composite(theme.fader(100,frame).resize((100,24),Image.Resampling.LANCZOS),(0,24))
+        strip.paste(tile,(0,frame*48))
     strip.save(out/'chip-fader.png')
     for on in (False,True):
         im=theme.switch_art((100,48),on);d=ImageDraw.Draw(im)

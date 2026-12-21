@@ -24,14 +24,14 @@ def install(ui,definitions,tabs,params,label,out,font):
         for on in (True,False):
             name=f'choice-caption-{token}-'+('on' if on else 'off')+'.png'
             if name not in made:
-                image=theme.switch_art(size,on);d=ImageDraw.Draw(image)
+                image=theme.switch_art(size,True) if on else theme.dropdown_art(size);d=ImageDraw.Draw(image)
                 d.text((18,size[1]/2),text,font=font(23 if size[0]>200 else 21),fill='#f4f3ef',anchor='lm')
                 image.save(out/name);made.add(name)
             names.append(name)
         return names
     for on in (False,True):
-        theme.switch_art((592,72),on).save(out/f'choice-row-{"on" if on else "off"}.png')
-        theme.switch_art((100,48),on).save(out/f'choice-page-{"on" if on else "off"}.png')
+        (theme.switch_art((592,72),True) if on else theme.dropdown_art((592,72))).save(out/f'choice-row-{"on" if on else "off"}.png')
+        (theme.switch_art((100,48),True) if on else theme.dropdown_art((100,48))).save(out/f'choice-page-{"on" if on else "off"}.png')
     background=theme.surface();d=theme.PanelDraw(background)
     d.rounded_rectangle((24,88,1256,584),radius=8,fill='#212225')
     background.save(out/'choice-panel.png')

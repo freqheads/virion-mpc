@@ -5,7 +5,7 @@ import re
 import sys
 import unittest
 
-from PIL import Image
+from PIL import Image,ImageStat
 
 ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
@@ -326,7 +326,7 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(grain,{f'wavetable{osc}.id',f'source{osc}.grain.index',f'source{osc}.grain.shift',f'source{osc}.grain.spread'})
             for suffix in ['id','position','interpolate']:self.assertIn(f'wavetable{osc}.{suffix}',ids)
             smooth=next(s for s in source['slots'] if self.params[s['index']]['id']==f'wavetable{osc}.interpolate')
-            self.assertGreaterEqual(smooth['y'],444)
+            self.assertGreaterEqual(smooth['y'],472)
             self.assertEqual(smooth['family'],1)
             for s in source['slots']:
                 if s.get('source')==osc and self.params[s['index']]['id']==f'wavetable{osc}.id':self.assertIn(s['family'],(1,2,3))
@@ -335,7 +335,119 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(len(curves),64*2+1)
             overview=next(n for n in curves if n['componentData']['name']=='All wavetable frames')
             self.assertEqual(overview['componentData']['data']['numFrames'],100)
-            self.assertEqual(overview['bounds']['bounds'],'0 0 584 272')
+            self.assertEqual(overview['bounds']['bounds'],'0 0 584 224')
+
+    def test_osc_controls_stay_distinct_and_reachable_for_every_source_mode(self):
+        sources=[p for p in self.layout if p['kind']=='sources']
+        for page in sources:
+            for family in range(4):
+                for mode in range(6):
+                    with self.subTest(page=page['title'],family=family,mode=mode):
+                        active=[s for s in page['slots']
+                                if (s.get('family') is None or s['family']==family)
+                                and (s.get('mode') is None or s['mode']==mode)]
+                        ids=[self.params[s['index']]['id'] for s in active]
+                        self.assertEqual(len(ids),len(set(ids)),ids)
+                        for n,a in enumerate(active):
+                            for b in active[n+1:]:
+                                overlaps=(a['x']<b['x']+b['w'] and b['x']<a['x']+a['w']
+                                          and a['y']<b['y']+b['h'] and b['y']<a['y']+a['h'])
+                                self.assertFalse(overlaps,(self.params[a['index']]['id'],self.params[b['index']]['id']))
+                        for osc in page['source_ids']:
+                            source_ids={self.params[s['index']]['id'] for s in active if s.get('source')==osc}
+                            self.assertIn(f'oscillator{osc+1}Semitones',source_ids)
+                            self.assertEqual(f'source{osc}.waveform' in source_ids,family==0)
+                            self.assertEqual(f'wavetable{osc}.position' in source_ids,family==1)
+                            self.assertEqual(f'wavetable{osc}.interpolate' in source_ids,family==1)
+                            self.assertEqual(f'source{osc}.grain.index' in source_ids,family in (2,3))
+                            if osc in (1,2):
+                                self.assertIn('detuneCents' if osc==1 else 'oscillator3DetuneCents',source_ids)
+
+    def test_osc_native_visibility_and_bindings_match_the_layout(self):
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        source_handles={f'Parameter {byid[key]}' for osc in range(3)
+                        for key in (f'oscillator{osc+1}',f'source{osc}.type')}
+        for page in (p for p in self.layout if p['kind']=='sources'):
+            tab=next(t for t in self.tui['tabs']
+                     if (t['fnKeyIndex'],t['fnKeySubIndex'])==(page['function_key'],page['subtab']))
+            nodes=tab['componentDefinition']['componentsData']
+            for slot in page['slots']:
+                bounds=' '.join(str(slot[k]) for k in ('x','y','w','h'))
+                handle=f'Parameter {slot["index"]}'
+                expected=set()
+                if slot.get('family') is not None:
+                    family_handle=byid[f'source{slot["source"]}.type']
+                    expected.add(f'IndexedEnabling/{slot["family"]}/4/Parameter {family_handle}')
+                if slot.get('mode') is not None:
+                    mode_handle=byid[f'oscillator{slot["source"]+1}']
+                    expected.add(f'IndexedEnabling/{slot["mode"]}/6/Parameter {mode_handle}')
+                matching=[]
+                for node in nodes:
+                    if node['bounds']['bounds']!=bounds:continue
+                    if {'key':'Data','value':handle} not in node.get('handle remapping',{}).get('map',[]):continue
+                    predicates={h for h in node['bounds'].get('additionalInvalidatingHandles',[])
+                                if h.startswith('IndexedEnabling/') and '/'.join(h.split('/')[3:]) in source_handles}
+                    if predicates==expected:matching.append(node)
+                self.assertEqual(len(matching),1,(page['title'],self.params[slot['index']]['id'],bounds,expected))
+
+    def test_fine_tuning_is_direct_and_osc3_width_is_explicitly_shared(self):
+        sources=[p for p in self.layout if p['kind']=='sources']
+        maps={(q['Tab']-1,q['SubTab']-1):q['Q-Links']
+              for q in self.qlinks['Screen Mode Q-Links']['map']}
+        for osc,key in ((1,'detuneCents'),(2,'oscillator3DetuneCents')):
+            source=next(p for p in sources if osc in p['source_ids'])
+            fine=next(s for s in source['slots'] if s.get('source')==osc and self.params[s['index']]['id']==key)
+            self.assertIsNone(fine.get('mode'));self.assertIsNone(fine.get('family'))
+            self.assertEqual(fine['y'],150)
+            self.assertGreaterEqual(fine['w'],144)
+            self.assertIn(fine['index'],maps[source['function_key'],source['subtab']].values())
+        osc3=next(p for p in sources if 2 in p['source_ids'])
+        width=next(s for s in osc3['slots'] if s.get('source')==2 and self.params[s['index']]['id']=='pulseWidth')
+        self.assertEqual((width['family'],width['mode']),(0,2))
+        self.assertIn('1/3',width['caption'])
+        self.assertFalse(any(p['id']=='pulseWidth3' for p in self.params))
+        definition=self.defs[f'p{width["index"]}-{width["style"]}']
+        captions=[n['componentData']['data'].get('text','') for n in definition['componentsData']
+                  if n['componentData']['type']=='Label']
+        self.assertTrue(any('1/3' in text for text in captions),captions)
+
+    def test_osc_visualizations_have_room_and_gestures_match_their_surfaces(self):
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        for page in (p for p in self.layout if p['kind']=='sources'):
+            tab=next(t for t in self.tui['tabs']
+                     if (t['fnKeyIndex'],t['fnKeySubIndex'])==(page['function_key'],page['subtab']))
+            nodes=tab['componentDefinition']['componentsData']
+            for osc in page['source_ids']:
+                displays=[n for n in nodes if n['componentData']['type']==f'SourceTableDisplay{osc}']
+                self.assertEqual(len(displays),3)
+                self.assertTrue(all(n['bounds']['bounds'].split()[1:]==['234','584','224'] for n in displays))
+                plot_y=234;plot_end=plot_y+224
+                for slot in page['slots']:
+                    if slot.get('source')!=osc:continue
+                    if slot['style']=='sourceTune':self.assertLessEqual(slot['y']+slot['h'],plot_y)
+                    elif slot['style'] in ('source','sourceWide'):self.assertGreater(slot['y'],plot_end)
+                targets={n['handle remapping']['map'][0]['value'] for n in displays}
+                self.assertEqual(targets,{f'Parameter {byid[f"wavetable{osc}.position"]}',
+                                          f'Parameter {byid[f"source{osc}.grain.index"]}'})
+                table=self.defs[f'SourceTableDisplay{osc}']['componentsData']
+                hint=next(n for n in table if n['componentData']['name']=='Table scan hint')
+                hint_y=float(hint['bounds']['bounds'].split()[1])
+                selected=[n for n in table if 'selected table' in n['componentData']['name']]
+                self.assertTrue(selected)
+                for node in selected:
+                    _,y,_,height=map(float,node['bounds']['bounds'].split())
+                    self.assertLessEqual(y+height,hint_y)
+                scan=next(n for n in table if n['componentData']['name']=='Wavetable scan drag')
+                # The transparent editor must sit above artwork and captions.
+                self.assertIs(table[-1],scan)
+                self.assertEqual(self.defs[f'SourceTableDisplay{osc}']['ignoreMousePresses'],False)
+                self.assertEqual(scan['bounds']['bounds'],'0 0 584 224')
+                self.assertEqual(scan['componentData']['data']['numFrames'],1)
+                with Image.open(PROJECT/'skins'/scan['componentData']['data']['filmStrip']) as image:
+                    self.assertEqual(image.size,(584,224));self.assertIsNone(image.getbbox())
+                overview=next(n for n in table if n['componentData']['name']=='All wavetable frames')
+                with Image.open(PROJECT/'skins'/overview['componentData']['data']['image']) as image:
+                    self.assertEqual(image.size,(584,224*100))
 
     def test_selection_button_captions_cannot_intercept_touches(self):
         def rect(node):return tuple(float(n) for n in node['bounds']['bounds'].split())
@@ -354,8 +466,30 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_mixer_matches_ti_control_set_and_unison_is_a_knob(self):
         source=next(p for p in self.layout if p['kind']=='sources' and p['mixer'])
-        controls={self.params[s['index']]['id'] for s in source['slots'] if s['style']=='mixer'}
+        mixer=[s for s in source['slots'] if s['style'] in ('mixer','mixerMain')]
+        controls={self.params[s['index']]['id'] for s in mixer}
         self.assertEqual(controls,{'oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'})
+        primary=[s for s in mixer if s['style']=='mixerMain']
+        levels=[s for s in mixer if s['style']=='mixer']
+        self.assertEqual({self.params[s['index']]['id'] for s in primary},{'oscillatorMix','oscillatorSectionGain'})
+        self.assertEqual({s['y'] for s in primary},{154})
+        self.assertEqual(len({s['y'] for s in levels}),1)
+        self.assertGreater(min(s['y'] for s in levels),max(s['y']+s['h'] for s in primary))
+        self.assertEqual(len({s['x'] for s in levels}),4)
+        self.assertTrue(all(s['w']==132 and s['h']==132 for s in levels))
+        for s in mixer:
+            self.assertGreaterEqual(s['x'],656)
+            self.assertLessEqual(s['x']+s['w'],1256)
+            definition=self.defs[f'p{s["index"]}-{s["style"]}']
+            self.assertTrue(any(n['componentData']['type']=='Knob' for n in definition['componentsData']))
+        q=next(q for q in self.qlinks['Screen Mode Q-Links']['map']
+               if (q['Tab']-1,q['SubTab']-1)==(source['function_key'],source['subtab']))
+        self.assertTrue({s['index'] for s in mixer}<=set(q['Q-Links'].values()))
+        sub_wave=next(s for s in source['slots'] if self.params[s['index']]['id']=='subWaveform')
+        self.assertEqual(sub_wave['style'],'mixerSelect')
+        self.assertEqual((sub_wave['x'],sub_wave['y'],sub_wave['w'],sub_wave['h']),(680,506,280,48))
+        self.assertEqual(q['Q-Links']['Q-Link 4'],sub_wave['index'])
+        self.assertIn(f'ChoicePanel{sub_wave["index"]}',self.defs)
         unison=next(i for i,p in enumerate(self.params) if p['id']=='unison')
         definition=self.defs[f'p{unison}-unisonHeader']
         self.assertTrue(any(n['componentData']['type']=='Knob' for n in definition['componentsData']))
@@ -365,6 +499,131 @@ class MpcSkinTests(unittest.TestCase):
             saw=[self.params[s['index']]['id'] for s in source['slots'] if s.get('source')==osc and (s.get('mode') is None or s.get('mode')==1) and not s['style'].startswith('source.')]
             self.assertIn(f'oscillator{osc+1}Semitones',saw)
             self.assertIn(f'source{osc}.waveform',saw)
+
+    def _native_dropdowns(self):
+        """Discover selectors from native actions, independent of layout metadata."""
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        result=[]
+        def resolve(handle,inherited):return inherited if handle=='Data' else handle
+        def visit(nodes,inherited,origin,gates,tab,stack):
+            for node in nodes:
+                cd=node['componentData'];key=cd['type']
+                if key not in self.defs or key in stack:continue
+                definition=self.defs[key]
+                remap={v['key']:v['value'] for v in node.get('handle remapping',{}).get('map',[])}
+                handle=resolve(remap.get('Data','Data'),inherited)
+                x,y,w,h=map(int,node['bounds']['bounds'].split())
+                absolute=(origin[0]+x,origin[1]+y,w,h)
+                conditions=gates+node['bounds'].get('additionalInvalidatingHandles',[])
+                children=definition['componentsData']
+                # Toggle buttons may expose a value and an edit overlay too;
+                # they retain their switch artwork rather than becoming menus.
+                is_selector=any(c['componentData']['type']=='Label' and c['componentData']['data'].get('type')=='Value' for c in children) and not any(c['componentData']['type']=='Button' for c in children)
+                targets=set()
+                if is_selector:
+                    for action in definition['actions']:
+                        target=resolve(action['handleName'],handle)
+                        if action['handler']=='Show Overlay' and action['additionalData']=='menu overlay':
+                            targets.add(target)
+                        elif action['handler']=='Toggle Switch' and target and target.startswith('Parameter '):
+                            identity=self.params[int(target.split()[-1])]['id']
+                            if identity.startswith('ui.choice.') and identity.endswith('.open'):
+                                targets.add(f'Parameter {byid[identity[len("ui.choice."):-len(".open")]]}')
+                            elif key=='BrowserCurrent' and identity=='ui.presets.open':targets.add(handle)
+                if targets:
+                    self.assertEqual(targets,{handle},(key,targets,handle))
+                    self.assertIsNotNone(handle,key)
+                    self.assertTrue(handle.startswith('Parameter '),key)
+                    result.append(dict(component=key,parameter=int(handle.split()[-1]),bounds=absolute,conditions=set(conditions),node=node,definition=definition,tab=tab))
+                visit(children,handle,absolute[:2],conditions,tab,stack|{key})
+        for tab in self.tui['tabs']:
+            visit(tab['componentDefinition']['componentsData'],None,(0,0),[],(tab['fnKeyIndex'],tab['fnKeySubIndex']),set())
+        return result
+
+    def test_every_native_dropdown_uses_shared_chrome_including_more_scenes(self):
+        actual=self._native_dropdowns();self.assertTrue(actual)
+        expected=[]
+        for page in self.layout:
+            for item in page.get('dropdowns',[]):
+                expected.append(dict(item,tab=(page['function_key'],page['subtab'])))
+        self.assertTrue(expected,'No dropdown style metadata was generated')
+        def matches(native,record):
+            return native['tab']==record['tab'] and native['component']==record['component'] and native['parameter']==record['parameter'] and native['bounds']==tuple(record[k] for k in ('x','y','w','h')) and set(record.get('conditions',[]))<=native['conditions']
+        for native in actual:
+            records=[r for r in expected if matches(native,r)]
+            self.assertTrue(records,('Unstyled native dropdown',native['component'],native['bounds'],native['tab']))
+            self.assertFalse(native['definition']['ignoreMousePresses'],native['component'])
+            self.assertEqual(native['node']['bounds']['acceptsHWFocus'],'Yes')
+            for state in ('focussed','unfocussed'):
+                self.assertIn(native['definition']['backgroundData'][state]['image'],{r['image'] for r in records})
+        for record in expected:
+            self.assertTrue(any(matches(n,record) for n in actual),('Styled dropdown lost its native binding',record))
+        # All function-key pages and each independent More scene participate.
+        self.assertEqual({n['tab'][0] for n in actual},set(range(6)))
+        for page in (p for p in self.layout if p.get('is_more')):
+            choice_ids={s['index'] for s in page['slots'] if self.params[s['index']]['kind']=='choice' or self.params[s['index']].get('menuChoices')}
+            if choice_ids:self.assertTrue(page['dropdowns'],page['title'])
+
+    def test_dropdown_backgrounds_fit_their_original_controls_and_caption_space(self):
+        checked=set()
+        for page in self.layout:
+            for item in page.get('dropdowns',[]):
+                token=(item['image'],item['w'],item['h'],tuple(item['body']))
+                if token in checked:continue
+                checked.add(token)
+                self.assertTrue(item['image'].startswith('dropdown-'))
+                x,y,w,h=item['body']
+                self.assertGreaterEqual(x,0);self.assertGreaterEqual(y,0)
+                self.assertGreater(w,0);self.assertGreater(h,0)
+                self.assertLessEqual(x+w,item['w']);self.assertLessEqual(y+h,item['h'])
+                with Image.open(PROJECT/'skins'/item['image']) as image:
+                    self.assertEqual(image.mode,'RGBA')
+                    self.assertEqual(image.size,(item['w'],item['h']))
+                    alpha=image.getchannel('A')
+                    box=alpha.getbbox();self.assertIsNotNone(box)
+                    self.assertGreaterEqual(box[0],x);self.assertGreaterEqual(box[1],y)
+                    self.assertLessEqual(box[2],x+w);self.assertLessEqual(box[3],y+h)
+                    # Titles above the value body remain over the panel rather
+                    # than acquiring an opaque rectangle from another widget.
+                    if y:self.assertIsNone(alpha.crop((0,0,image.width,y)).getbbox())
+        self.assertTrue(checked)
+
+    def test_all_visible_rotary_and_fader_widgets_use_shared_material_assets(self):
+        seen=set()
+        def visit(value):
+            if isinstance(value,dict):
+                cd=value.get('componentData',{})
+                if cd.get('type')=='Knob':
+                    data=cd['data'];name=data['filmStrip'];seen.add(name)
+                    if name=='source-scan-touch.png':
+                        self.assertEqual(data['numFrames'],1)
+                        with Image.open(PROJECT/'skins'/name) as image:self.assertIsNone(image.getbbox())
+                    else:
+                        self.assertRegex(name,r'^(knob-(48|64|80|112|132)-(bi|uni)|fader-(100|128|190|268)|chip-fader)\.png$')
+                        self.assertEqual(data['numFrames'],127)
+                for child in value.values():visit(child)
+            elif isinstance(value,list):
+                for child in value:visit(child)
+        visit(self.tui)
+        self.assertIn('chip-fader.png',seen)
+        self.assertTrue(any(name.startswith('knob-') for name in seen))
+
+    def test_arp_faders_share_the_brushed_metal_cap_and_full_value_travel(self):
+        sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
+        import mpc_skin_theme as theme
+        with Image.open(PROJECT/'skins/chip-fader.png') as image:
+            self.assertEqual(image.size,(100,48*127))
+            for frame in (0,63,126):
+                actual=image.crop((0,frame*48,100,(frame+1)*48)).convert('RGBA')
+                expected=Image.new('RGBA',(100,48));expected.alpha_composite(theme.fader(100,frame).resize((100,24),Image.Resampling.LANCZOS),(0,24))
+                self.assertTrue(actual.tobytes()==expected.tobytes(),f'ARP fader frame {frame} differs from the shared material')
+                self.assertIsNone(actual.getchannel('A').crop((0,0,100,24)).getbbox(),'The metal cap obscures the value readout')
+            first=image.crop((0,0,100,48)).convert('RGB')
+            last=image.crop((0,126*48,100,127*48)).convert('RGB')
+            def brightness(frame,box):
+                return sum(ImageStat.Stat(frame.crop(box)).mean)
+            self.assertGreater(brightness(first,(6,28,24,44)),brightness(last,(6,28,24,44)))
+            self.assertGreater(brightness(last,(76,28,94,44)),brightness(first,(76,28,94,44)))
 
     def test_perspective_overview_reads_every_resource_frame(self):
         sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
@@ -378,7 +637,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_connected_line_atlases_join_at_extreme_slopes(self):
         # Test the exact shipped pixels, including the two overlapping columns.
-        for name,step,height in [('wave-wide.png',6,160),('filter-line-red.png',6,236),('lfo-line.png',6,192),('table-selected-wide.png',8,44)]:
+        for name,step,height in [('wave-wide.png',6,160),('wave-source.png',6,160),('filter-line-red.png',6,236),('lfo-line.png',6,192),('table-selected-wide.png',8,44),('table-source-selected.png',8,48)]:
             with Image.open(PROJECT/'skins'/name) as source:
                 for a,b,c in [(0,63,0),(63,0,63),(30,31,32),(31,30,29),(0,0,63),(63,63,0)]:
                     image=Image.new('RGBA',(step*2+2,height))

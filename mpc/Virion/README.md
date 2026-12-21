@@ -31,7 +31,11 @@ and source 3 plus the mixer on its second page. Each card has
 an **Oscillator Type** selector: Oscillator, Wavetable, Grain Simple or Grain
 Complex. Oscillator exposes a separate waveform selector; Wavetable exposes the
 100 built-in table IDs, Scan and Smooth. Grain Simple and Grain Complex expose
-Table, Index, Formant Shift and Spread, plus the common Coarse control.
+Table, Index, Formant and Spread. Every source keeps Coarse in the tuning row;
+sources 2 and 3 also expose Fine directly, including in Wavetable and Grain modes.
+The compact scope leaves a dedicated lower row for shape controls. Drag hints
+identify width, spectral shape and table scanning gestures. Pulse width is
+shared by OSC 1 and OSC 3 in the engine and both editors label it explicitly.
 
 **Grain is currently a skin design, not an implemented synthesis algorithm.**
 Its controls are stored in plugin state and the display shows a wavetable reference;
@@ -42,7 +46,21 @@ The grain controls are intentionally non-automatable until DSP support exists.
 
 The shared mixer exposes Osc 1/2 Balance, Osc Section Volume, Osc 3 Volume, Sub Volume,
 Noise Volume and Ring Mod Volume. This follows the TI control topology; the
-original TI gain/saturation transfer has not been calibrated. Unison is a knob.
+original TI gain/saturation transfer has not been calibrated. Balance and Section
+Volume occupy the top row; OSC 3, Sub, Noise and Ring Mod levels form one aligned
+row below, with a direct Sub Wave selector. The labels show OSC 1/2 balance direction, the 0–127 source-level range
+and section-volume unity at 64. Mixer controls and Fine tuning have dedicated
+Q-Link assignments; tap any shape control to focus it for hardware editing.
+Unison remains available in the header of both states.
+All knob filmstrips use brushed aluminium faces, machined bevels and inset red
+indicators. Faders use matching brushed caps over recessed, graduated rails. The
+artwork retains the existing native frame counts and touch geometry. Closed
+dropdowns share the OSC selector material throughout Main, OSC, Filter/Envelope/LFO,
+Modulation, FX, ARP and the More scenes. Preset and option rows use the same
+material. The compact ARP sliders also use the shared brushed-metal fader caps.
+The native-size source visualization is 584 × 224 pixels, with separate areas
+for the full wavetable overview, a 48-pixel reference wave, and drag hints.
+Wavetable and granular/formant controls remain below the display.
 The zoomed-out wavetable overview draws every actual frame from the bundled
 resource in perspective, with depth shading and a floor grid. A larger red
 foreground trace shows the current scan waveform with two periods. The overview

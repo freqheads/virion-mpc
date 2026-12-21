@@ -19,6 +19,7 @@ import mpc_browser_preview
 import mpc_filter_panels
 import mpc_source_panels
 import mpc_skin_theme as theme
+import mpc_control_theme
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -49,6 +50,13 @@ def value(p):
     return text+(' '+p['unit'] if p['unit'] else '')
 
 
+def dump_tui(ui,tui):
+    # Keep the SDK's duplicate version keys and ordered objects while reducing
+    # generated skin size with two-space indentation. JSON strings are escaped
+    # by the SDK, so literal line-leading spaces are only structural padding.
+    return re.sub(r'^ +',lambda m:' '*(len(m[0])//2),ui.dump_json(tui),flags=re.M)
+
+
 def build_pages(parameters):
     table={p['id']:i for i,p in enumerate(parameters)}
     used={i for i,p in enumerate(parameters) if p.get('readonly') or p['id'].startswith('browser.')};pages=[]
@@ -60,7 +68,7 @@ def build_pages(parameters):
     used.add(table['gain']) # real master control is repeated in each page header
     page('OSC','OSCILLATORS',[key for osc in (0,1) for key in mpc_source_panels.source_keys(osc)]+['unison'],'sources')
     pages[-1].update(source_ids=[0,1],mixer=False)
-    page('OSC','OSC 3 / MIXER',mpc_source_panels.source_keys(2)+['oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'],'sources')
+    page('OSC','OSC 3 / MIXER',mpc_source_panels.source_keys(2)+['oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','subWaveform','noiseLevel','ringModLevel'],'sources')
     pages[-1].update(source_ids=[2],mixer=True)
     other=[p['id'] for i,p in enumerate(parameters) if i not in used and p['id'] not in ('ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
            not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
@@ -133,7 +141,7 @@ def group_shape_tabs(ui,tabs,qlinks,layout,define,label,params):
         original=page['section'];section='SHAPE' if original in ('FILTER','ENV','LFO') else original
         page['section']=section;page['function_key']=sections.index(section)
         if page.get('is_more'):
-            page['subtab']=1 if original=='ENV' else 0
+            page['subtab']=layout[bytitle[details[page['title']]]]['subtab']
             continue
         sub=counts.get(section,0);counts[section]=sub+1;page['subtab']=sub
         put(tab,'fnKeyIndex',sections.index(section));put(tab,'fnKeySubIndex',sub)
@@ -154,11 +162,7 @@ def make_assets(out):
     for width in (268,190,128,100):
         strip=Image.new('RGBA',(width,40*127))
         for frame in range(127):
-            im=Image.new('RGBA',(width,40));d=ImageDraw.Draw(im)
-            d.rounded_rectangle((0,0,width-1,39),radius=6,fill='#16171a',outline='#43464d')
-            x=8+round(frame/126*(width-20))
-            d.rounded_rectangle((8,17,max(9,x),23),radius=2,fill=RED)
-            d.rounded_rectangle((x-4,8,x+4,32),radius=2,fill=WHITE)
+            im=theme.fader(width,frame)
             strip.paste(im,(0,frame*40))
         strip.save(out/f'fader-{width}.png')
     for on in (False,True):
@@ -208,10 +212,17 @@ def build(sdk):
         if not exists:
             defined.add(key)
             title=caption or theme.title(p)
-            bipolar=p['min']<0 or (style=='mixer' and p['id']=='oscillatorMix')
+            bipolar=p['min']<0 or (style in ('mixer','mixerMain') and p['id']=='oscillatorMix')
             overlay='menu overlay' if p['kind'] in ('choice','bool') else 'knob bipolar' if bipolar else 'knob overlay'
             children=[]
-            if (p['kind']=='choice' or p.get('menuChoices')) and p['id'] not in ('unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'):
+            if style=='mixerSelect':
+                children=[label('name',title,'12 0 112 48',16,'fff4f3ef'),label('value',None,'132 0 108 48',20,'fff4f3ef','Value'),label('arrow','v','248 0 24 48',18,'fff4f3ef')]
+            elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
+                body=h-24
+                children=[label('name',title,f'10 0 {w-20} 22',15,'fff4f3ef'),
+                    ui.entry('menu background','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',f'source-menu-{w}.png')),f'0 24 {w} {body}','No','Show','Always'),
+                    label('value',None,f'12 26 {w-44} {body-4}',21,'fff4f3ef','Value'),label('arrow','v',f'{w-28} 26 20 {body-4}',19,'fff4f3ef')]
+            elif (p['kind']=='choice' or p.get('menuChoices')) and p['id'] not in ('unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'):
                 children=[label('name',title,f'10 0 {w-20} 24',12 if style=='source' else 15 if style=='mixer' else 14 if style=='wtmini' else 16 if style=='compact' else 19),label('value',None,f'6 26 {w-24} {h-28}',12 if style=='source' else 16 if style=='wtmini' else 20 if style=='compact' else 24,'fff4f3ef','Value'),label('arrow','v',f'{w-24} 26 20 {h-28}',20,'fff4f3ef')]
                 if style=='source':children.insert(0,ui.entry('menu background','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image','source-menu-background.png')),'0 24 88 74','No','Show','Always'))
             elif style=='macro':
@@ -222,10 +233,15 @@ def build(sdk):
                     label('hint',hint,'0 100 288 24',16,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
             elif style=='filtermini':
                 children=[label('name',title,'0 0 136 20',14,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'36 22 64 64','No','Show','Always'),label('value',None,'0 88 136 22',16,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
-            elif style=='source':
-                children=[label('name',title,'0 0 88 18',12,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'12 18 64 64','No','Show','Always'),label('value',None,'0 82 88 18',14,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
-            elif style=='mixer':
-                children=[label('name',title,'0 0 192 24',15,'fff4f3ef'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'0 28 64 64','No','Show','Always'),label('value',None,'76 36 112 48',21,'fff4f3ef','Value')]
+            elif style=='sourceTune':
+                children=[label('name',title,'76 2 100 24',15,'ffaeb0b7'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'0 6 64 64','No','Show','Always'),label('value',None,'76 28 100 40',22,'fff4f3ef','Value',unit=p['unit'])]
+            elif style in ('source','sourceWide'):
+                children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
+                if p['kind']=='bool':children.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
+                else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),f'{(w-64)//2} 22 64 64','No','Show','Always'))
+                children.append(label('value',None,f'0 82 {w} 18',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit']))
+            elif style in ('mixer','mixerMain'):
+                children=[label('name',title,f'0 0 {w} 24',17 if style=='mixerMain' else 16,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-80-{"bi" if bipolar else "uni"}.png',127),f'{(w-80)//2} 26 80 80','No','Show','Always'),label('value',None,f'0 {h-22} {w} 22',20,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred')]
             elif style=='unisonHeader':
                 children=[label('name','UNISON','0 0 86 48',16,'fff4f3ef'),ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-48-uni.png',127),'96 0 48 48','No','Show','Always'),label('value',None,'158 0 64 48',23,'fff4f3ef','Value')]
             elif style=='mainfilter':
@@ -458,6 +474,7 @@ def build(sdk):
         bank_direction='Column' if page['kind'] in ('oscillators','filterpanels','lfopanels') else 'RowTopDown'
         qlinks.append(ui.obj(('Tab',section_names.index(section)+1),('SubTab',sub+1),('Bank Direction',bank_direction),('Q-Links',ui.Obj(list(mapping.items())))))
         layout.append(dict(**page,slots=slots,background=bg,function_key=section_names.index(section),subtab=sub,qlink_rects=rects,bank_direction=bank_direction))
+    selector_count=mpc_control_theme.install(ui,definitions,tabs,layout,params,out,label)
     tabs,qlinks,section_names=group_shape_tabs(ui,tabs,qlinks,layout,define,label,params)
     mpc_choice_panels.install(ui,definitions,tabs,params,label,out,font)
     replacements=[ui.obj(('key',f'Parameter {i}'),('value',p.get('menuChoices',p.get('choices',['Off','On'])))) for i,p in enumerate(params) if p['kind'] in ('choice','bool') or p.get('menuChoices')]
@@ -465,10 +482,10 @@ def build(sdk):
         ('replacementStrings',replacements),('info',ui.obj(('version',1),('type','CompleteDescription'))),('tabs',tabs))))
     program={f'Q-Link {n}':n if n<=8 else 0 if n==9 else -1 for n in range(1,17)}
     q=ui.obj(('version',4),('info',ui.obj(('version',1),('type','CompleteDescription'))),('Screen Mode Q-Links',ui.obj(('version',4),('map',qlinks))),('Program Mode Q-Links',ui.Obj(list(program.items()))))
-    (out/'TUI.json').write_text(ui.dump_json(tui)+'\n');(out/'Q-Links.json').write_text(ui.dump_json(q)+'\n')
+    (out/'TUI.json').write_text(dump_tui(ui,tui)+'\n');(out/'Q-Links.json').write_text(ui.dump_json(q)+'\n')
     (PROJECT/'skin-layout.json').write_text(json.dumps(layout,indent=2)+'\n')
     render_previews(out,previews,layout,params,section_names)
-    print(f'Built {len(tabs)} pages, {len(section_names)} sections, {len(params)} bound parameters at 1280 x 628.')
+    print(f'Built {len(tabs)} pages, {len(section_names)} sections, {len(params)} bound parameters and {selector_count} shared dropdowns at 1280 x 628.')
 
 
 def render_previews(skins,out,pages,params,sections):
@@ -509,20 +526,33 @@ def render_previews(skins,out,pages,params,sections):
             if slot.get('mode') is not None and round(params[byid[f"oscillator{slot['source']+1}"]]['default'])!=slot['mode']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
             if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','browser','source.mode','source.smooth') or style.startswith('step.'):continue
-            if style=='macro':
+            if style=='mixerSelect':
+                d.text((x+12,y+24),slot['caption'],font=font(16),fill=WHITE,anchor='lm');d.text((x+132,y+24),value(p),font=font(20),fill=WHITE,anchor='lm');d.text((x+248,y+24),'v',font=font(18),fill=WHITE,anchor='lm')
+            elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
+                paste(im,f'source-menu-{w}.png',x,y+24)
+                d.text((x+10,y+4),slot['caption'],font=font(15),fill=WHITE)
+                d.text((x+12,y+24+(slot['h']-24)/2),value(p),font=font(21),fill=WHITE,anchor='lm')
+                d.text((x+w-28,y+24+(slot['h']-24)/2),'v',font=font(19),fill=WHITE,anchor='lm')
+            elif style=='sourceTune':
+                d.text((x+76,y+4),slot['caption'],font=font(15),fill=MUTED)
+                paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x,y+6,norm(p))
+                d.text((x+76,y+48),value(p),font=font(22),fill=WHITE,anchor='lm')
+            elif style=='macro':
                 d.text((x+144,y+12),(slot.get('caption') or theme.title(p)),font=font(20,True),fill=WHITE,anchor='mm')
                 paste(im,'knob-80-uni.png',x+28,y+22,norm(p))
                 d.text((x+124,y+46),value(p),font=font(25),fill=WHITE)
                 d.text((x+144,y+112),theme.MACRO_HINTS[slot['index']-1],font=font(16),fill=MUTED,anchor='mm')
             elif style=='filtermini':
                 d.text((x+68,y+10),slot.get('caption') or (slot.get('caption') or theme.title(p)),font=font(14),fill=WHITE,anchor='mm');paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+36,y+22,norm(p));d.text((x+68,y+99),value(p),font=font(16),fill=WHITE,anchor='mm')
-            elif style=='source' and not (p['kind']=='choice' or p.get('menuChoices')):
-                d.text((x+44,y+10),slot.get('caption') or (slot.get('caption') or theme.title(p)),font=font(12),fill=WHITE,anchor='mm')
-                paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+12,y+18,norm(p));d.text((x+44,y+91),value(p),font=font(14),fill=WHITE,anchor='mm')
-            elif style=='mixer':
-                d.text((x,y+2),slot.get('caption') or (slot.get('caption') or theme.title(p)),font=font(15),fill=WHITE)
-                paste(im,f'knob-64-{"bi" if p["min"]<0 or p['id']=='oscillatorMix' else "uni"}.png',x,y+28,norm(p))
-                d.text((x+76,y+50),value(p),font=font(21),fill=WHITE)
+            elif style in ('source','sourceWide'):
+                d.text((x+w/2,y+11),slot['caption'],font=font(14),fill=WHITE,anchor='mm')
+                if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
+                else:paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+(w-64)//2,y+22,norm(p))
+                d.text((x+w/2,y+91),value(p),font=font(18),fill=WHITE,anchor='mm')
+            elif style in ('mixer','mixerMain'):
+                d.text((x+w/2,y+12),slot['caption'],font=font(17 if style=='mixerMain' else 16),fill=WHITE,anchor='mm')
+                paste(im,f'knob-80-{"bi" if p["min"]<0 or p['id']=='oscillatorMix' else "uni"}.png',x+(w-80)//2,y+26,norm(p))
+                d.text((x+w/2,y+slot['h']-11),value(p),font=font(20),fill=WHITE,anchor='mm')
             elif style=='unisonHeader':
                 d.text((x,y+14),'UNISON',font=font(16),fill=WHITE);paste(im,'knob-48-uni.png',x+96,y,norm(p));d.text((x+158,y+12),value(p),font=font(23),fill=WHITE)
             elif style=='mainfilter':
@@ -612,6 +642,7 @@ def render_previews(skins,out,pages,params,sections):
             for state in range(3):paste(im,f'filter-settings-{state}-{"on" if state==round(params[byid["ui.filter.settings"]]["default"]) else "off"}.png',32+416*state,90)
         mpc_source_panels.render(SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,font=font,norm=norm,value=value,actual=actual,line_preview=line_preview,skins=skins))
         mpc_extra_panels.render(SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,font=font,norm=norm,value=value,actual=actual,line_preview=line_preview))
+        mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
         d.text((1188,14),'MASTER',font=font(15),fill=WHITE,anchor='ra');paste(im,'knob-48-uni.png',1208,12,norm(params[0]))
         d.text((1188,34),value(params[0]),font=font(20),fill=WHITE,anchor='ra')
         d.text((640,609),'READY',font=font(14),fill=MUTED,anchor='mm')

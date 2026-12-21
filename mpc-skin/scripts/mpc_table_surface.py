@@ -26,10 +26,15 @@ def read_tables(path):
     return tables
 
 
-def surface(table,font):
-    scale=3;im=Image.new('RGB',(WIDTH*scale,HEIGHT*scale),'#101317');d=ImageDraw.Draw(im)
+def surface(table,font,source_height=None):
+    height=source_height or HEIGHT
+    scale=3;im=Image.new('RGB',(WIDTH*scale,height*scale),'#101317');d=ImageDraw.Draw(im)
     def line(points,fill,width=1):d.line([(round(x*scale),round(y*scale)) for x,y in points],fill=fill,width=max(1,round(width*scale)))
     def project(phase,depth,value=0):
+        if source_height:
+            # The source card reserves its own 48 px reference-wave band and
+            # 24 px native drag hint. Every frame stays in the overview band.
+            return (40+94*(1-depth)+phase*(416+96*depth),26+70*depth+10*phase-value*12)
         return (40+94*(1-depth)+phase*(416+96*depth),30+150*depth+18*phase-value*16)
     # A floor and receding phase guides provide an unambiguous vanishing direction.
     for phase in (0,.25,.5,.75,1):line([project(phase,0),project(phase,1)],'#25313b',.6)
@@ -44,16 +49,27 @@ def surface(table,font):
             points.append(project(phase,depth,sample))
         # Thin, depth-shaded contours retain every actual frame, including short tables.
         intensity=round(120+88*depth);line(points,(intensity-14,intensity,intensity+10),.9)
-    line([(36,207),(552,207)],'#3c2930',.7)
-    line([(36,232),(552,232)],'#362029',.6)
-    small=im.resize((WIDTH,HEIGHT),Image.Resampling.LANCZOS);d=ImageDraw.Draw(small)
-    d.text((12,10),f'ALL {len(table)} FRAMES' if table else 'LOAD WAVETABLE LIBRARY',font=font(11),fill='#9caebc')
-    d.text((12,256),'SELECTED WAVE  /  2 CYCLES',font=font(11),fill='#dc7888')
+    if source_height:
+        line([(12,120),(572,120)],'#33404b',.6)
+        line([(36,166),(552,166)],'#3c2930',.7)
+        line([(12,194),(572,194)],'#362029',.6)
+    else:
+        line([(36,207),(552,207)],'#3c2930',.7)
+        line([(36,232),(552,232)],'#362029',.6)
+    small=im.resize((WIDTH,height),Image.Resampling.LANCZOS);d=ImageDraw.Draw(small)
+    d.text((12,8 if source_height else 10),f'ALL {len(table)} FRAMES' if table else 'LOAD WAVETABLE LIBRARY',font=font(11),fill='#9caebc')
+    d.text((12,124 if source_height else 256),'REFERENCE WAVE  /  2 CYCLES' if source_height else 'SELECTED WAVE  /  2 CYCLES',font=font(11),fill='#dc7888')
     return small
 
 
-def assets(out,resource,font):
+def assets(out,resource,font,source_height=None):
     tables=read_tables(resource)
     atlas=Image.new('RGB',(WIDTH,HEIGHT*100),'#101317')
     for identity in range(100):atlas.paste(surface(tables[identity] if tables else [],font),(0,identity*HEIGHT))
     atlas.save(out/'table-perspective.png')
+    if source_height:
+        source=Image.new('RGB',(WIDTH,source_height*100),'#101317')
+        for identity in range(100):
+            source.paste(surface(tables[identity] if tables else [],font,source_height),
+                         (0,identity*source_height))
+        source.save(out/'table-source.png')

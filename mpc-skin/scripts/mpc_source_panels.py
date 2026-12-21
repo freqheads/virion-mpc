@@ -1,78 +1,127 @@
-"""Two OSC substates: enlarged sources 1/2, then source 3 and the TI mixer."""
-from PIL import Image,ImageDraw
+"""Consistent source editors and a grouped mixer across the two OSC states."""
+from PIL import Image
 import mpc_extra_panels
 import mpc_skin_theme as theme
 import mpc_table_surface
+
+PLOT_WIDTH, PLOT_HEIGHT = 584, 224
+PLOT_TOP, DETAIL_TOP = 234, 472
+SCOPE_TOP, SCOPE_HEIGHT = 264, 160
+TABLE_WAVE_TOP, TABLE_WAVE_HEIGHT = 142, 48
+TABLE_HINT_TOP = 198
 
 
 def source_keys(osc):
     keys=[f'oscillator{osc+1}',f'oscillator{osc+1}Semitones',
           f'wavetable{osc}.id',f'wavetable{osc}.position',f'wavetable{osc}.interpolate',
           f'classic{osc}.id',f'classic{osc}.shape',f'source{osc}.type',f'source{osc}.waveform']+[f'source{osc}.grain.{key}' for key in ('index','shift','spread')]
-    if osc in (0,1):keys.append('pulseWidth' if osc==0 else 'pulseWidth2')
+    # Sources 1 and 3 intentionally share width in the engine.
+    keys.append('pulseWidth2' if osc==1 else 'pulseWidth')
     if osc in (1,2):keys.append('detuneCents' if osc==1 else 'oscillator3DetuneCents')
     return keys
 
 
 def assets(out,font):
-    theme.switch_art((88,74),False).save(out/'source-menu-background.png')
-    Image.new('RGBA',(584,272)).save(out/'source-scan-touch.png')
-    for on in (False,True):
-        im=theme.switch_art((64,48),on);ImageDraw.Draw(im).text((32,24),'SMOOTH',font=font(11,True),fill='#f4f3ef',anchor='mm');im.save(out/f'source-smooth-{"on" if on else "off"}.png')
-    mpc_table_surface.assets(out,out.parent/'Content/ti-wavetables.vwt',font)
+    for width in (144,176,280):
+        theme.dropdown_art((width,52 if width==176 else 76)).save(out/f'source-menu-{width}.png')
+    Image.new('RGBA',(PLOT_WIDTH,PLOT_HEIGHT)).save(out/'source-scan-touch.png')
+    # Draw at the actual source-view size, with distinct overview, reference
+    # waveform and hint bands. Do not shrink the complete legacy atlas.
+    mpc_table_surface.assets(out,out.parent/'Content/ti-wavetables.vwt',font,
+                             source_height=PLOT_HEIGHT)
 
 
 def build(c):
     if c.page['kind']!='sources':return False
     ui=c.ui;b=c.byid;d=c.draw
+    def conditions(osc,mode=None,family=None):
+        handles=[]
+        if mode is not None:handles.append(f'IndexedEnabling/{mode}/6/Parameter {b[f"oscillator{osc+1}"]}')
+        if family is not None:handles.append(f'IndexedEnabling/{family}/4/Parameter {b[f"source{osc}.type"]}')
+        return handles
     def add(index,x,y,w,h,style,mode=None,osc=None,caption=None,family=None):
         node=c.control(index,x,y,w,h,style,caption)
-        if mode is not None:mpc_extra_panels.when(node,f'IndexedEnabling/{mode}/6/Parameter {b[f"oscillator{osc+1}"]}',ui)
-        if family is not None:mpc_extra_panels.when(node,f'IndexedEnabling/{family}/4/Parameter {b[f"source{osc}.type"]}',ui)
+        for handle in conditions(osc,mode,family):mpc_extra_panels.when(node,handle,ui)
         c.children.append(node)
         c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,source=osc,mode=mode,family=family,caption=caption))
+    def hint(name,text,x,y,w=560,osc=None,mode=None,family=None,size=14):
+        node=c.label(name,text,f'{x} {y} {w} 24',size,'ffaeb0b7')
+        for handle in conditions(osc,mode,family):mpc_extra_panels.when(node,handle,ui)
+        c.children.append(node)
     for col,osc in enumerate(c.page['source_ids']):
         x=24+632*col;mode=b[f'oscillator{osc+1}'];coarse=b[f'oscillator{osc+1}Semitones'];family=b[f'source{osc}.type']
-        d.rounded_rectangle((x,88,x+600,568),radius=7,fill='#212225')
+        d.rounded_rectangle((x,88,x+600,584),radius=7,fill='#212225')
         d.rounded_rectangle((x+4,92,x+596,140),radius=4,fill='#18191d')
-        d.rounded_rectangle((x+8,148,x+592,420),radius=4,fill='#111317')
-        d.line((x+12,270,x+588,270),fill='#2f3337')
-        d.text((x+20,400),'C4 REFERENCE',font=c.font(11),fill='#92999f')
         selector=f'SourceMode{osc}'
-        c.define(selector,[c.label('osc',f'OSC {osc+1} TYPE','10 0 118 48',17,'fff4f3ef'),c.label('value',None,'144 0 260 48',21,'fff4f3ef','Value'),c.label('arrow','v','420 0 22 48',17,'fff4f3ef')],[ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
-        c.children.append(ui.entry(f'Source {osc+1} mode',selector,ui.obj(('version',1),('handleName','Data')),f'{x+4} 92 450 48','Yes','Show','Always',remap=[('Data',f'Parameter {family}')]))
-        c.slots.append(dict(index=family,targets=[mode],x=x+4,y=92,w=450,h=48,style='source.mode',source=osc))
-        for point in range(96):c.children.extend(c.line_segment(f'Source {osc+1} scope {point}','wave-wide.png',x+12+point*6,190,6,160,'wave',osc,point))
-        window=c.label('scope window',None,f'{x+490} 390 82 28',14,'ffb8bac0','Value',align='right',unit='ms')
+        c.define(selector,[c.label('osc',f'OSC {osc+1}','12 0 116 48',21,'fff4f3ef'),c.label('value',None,'196 0 342 48',22,'fff4f3ef','Value'),c.label('arrow','v','556 0 24 48',19,'fff4f3ef')],[ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
+        c.children.append(ui.entry(f'Source {osc+1} mode',selector,ui.obj(('version',1),('handleName','Data')),f'{x+4} 92 592 48','Yes','Show','Always',remap=[('Data',f'Parameter {family}')]))
+        c.slots.append(dict(index=family,targets=[mode],x=x+4,y=92,w=592,h=48,style='source.mode',source=osc))
+        add(coarse,x+12,150,176,76,'sourceTune',osc=osc,caption='COARSE')
+        if osc:
+            fine=b['detuneCents' if osc==1 else 'oscillator3DetuneCents']
+            add(fine,x+208,150,176,76,'sourceTune',osc=osc,caption='FINE')
+            c.mapping[f'Q-Link {10 if osc==1 else 9}']=fine
+        else:
+            d.text((x+232,164),'PITCH REFERENCE',font=c.font(14,True),fill='#aeb0b7')
+            d.text((x+232,188),'OSC 2 / 3 detune',font=c.font(15),fill='#f4f3ef')
+        add(b[f'source{osc}.waveform'],x+404,150,176,76,'sourceTune',osc=osc,caption='WAVEFORM',family=0)
+        for selected,title in [(1,'TABLE + SCAN'),(2,'GRAIN SIMPLE'),(3,'GRAIN COMPLEX')]:
+            hint('Source editing context',title,x+420,174,160,osc,family=selected)
+        d.rounded_rectangle((x+8,PLOT_TOP,x+592,PLOT_TOP+PLOT_HEIGHT),radius=4,fill='#111317')
+        for yy in (SCOPE_TOP,SCOPE_TOP+SCOPE_HEIGHT//2,SCOPE_TOP+SCOPE_HEIGHT):d.line((x+12,yy,x+588,yy),fill='#2f3337')
+        d.text((x+20,PLOT_TOP+4),'C4 REFERENCE',font=c.font(12),fill='#92999f')
+        for point in range(96):c.children.extend(c.line_segment(f'Source {osc+1} scope {point}','wave-source.png',x+12+point*6,SCOPE_TOP,6,SCOPE_HEIGHT,'wave',osc,point))
+        window=c.label('scope window',None,f'{x+490} {PLOT_TOP+2} 82 24',14,'ffb8bac0','Value',align='right',unit='ms')
         remap=next(v for k,v in window if k=='handle remapping');remap[:]=ui.obj(('version',1),('map',[ui.obj(('key','Data'),('value',f'Parameter {b[f"visual.scope.{osc}.window"]}'))]))
         c.children.append(window)
-        for selected,key in [(2,'pulseWidth2' if osc==1 else 'pulseWidth'),(5,f'classic{osc}.shape')]:
-            c.children.append(ui.entry('Shape drag','Knob',ui.knob_filmstrip_data('source-scan-touch.png',1,'Horizontal'),f'{x+8} 148 584 272','No','Hide','Always',remap=[('Data',f'Parameter {b[key]}')],invalidating=[f'IndexedEnabling/{selected}/6/Parameter {mode}',f'IndexedEnabling/0/4/Parameter {family}']))
-        table=[ui.entry('All wavetable frames','Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image','table-perspective.png'),('numFrames',100),('handleName',f'Parameter {b[f"wavetable{osc}.id"]}')),'0 0 584 272','No','Show','Always')]
-        for point in range(64):table.extend(c.line_segment(f'Source {osc+1} selected table {point}','table-selected-wide.png',36+point*8,210,8,44,'table',osc,point,5))
-        table.append(ui.entry('Wavetable scan drag','Knob',ui.knob_filmstrip_data('source-scan-touch.png',1,'Horizontal'),'0 0 584 272','No','Show','Always',remap=[('Data','Data')]))
+        for selected,key,text in [(2,'pulseWidth2' if osc==1 else 'pulseWidth','DRAG HORIZONTALLY: PULSE WIDTH'),(5,f'classic{osc}.shape','DRAG HORIZONTALLY: SPECTRAL SHAPE')]:
+            hint('Shape drag hint',text,x+20,PLOT_TOP+TABLE_HINT_TOP,osc=osc,mode=selected,family=0)
+            c.children.append(ui.entry('Shape drag','Knob',ui.knob_filmstrip_data('source-scan-touch.png',1,'Horizontal'),f'{x+8} {PLOT_TOP} {PLOT_WIDTH} {PLOT_HEIGHT}','No','Hide','Always',remap=[('Data',f'Parameter {b[key]}')],invalidating=conditions(osc,selected,0)))
+        for selected in (0,1,3,4):hint('Wave display hint','WAVEFORM PREVIEW',x+20,PLOT_TOP+TABLE_HINT_TOP,osc=osc,mode=selected,family=0)
+        table=[ui.entry('All wavetable frames','Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image','table-source.png'),('numFrames',100),('handleName',f'Parameter {b[f"wavetable{osc}.id"]}')),f'0 0 {PLOT_WIDTH} {PLOT_HEIGHT}','No','Show','Always')]
+        for point in range(64):table.extend(c.line_segment(f'Source {osc+1} selected table {point}','table-source-selected.png',36+point*8,TABLE_WAVE_TOP,8,TABLE_WAVE_HEIGHT,'table',osc,point,5))
+        table.append(c.label('Table scan hint','REFERENCE WAVE / DRAG: SCAN / INDEX',f'12 {TABLE_HINT_TOP} 560 24',14,'ffaeb0b7'))
+        table.append(ui.entry('Wavetable scan drag','Knob',ui.knob_filmstrip_data('source-scan-touch.png',1,'Horizontal'),f'0 0 {PLOT_WIDTH} {PLOT_HEIGHT}','No','Show','Always',remap=[('Data','Data')]))
         key=f'SourceTableDisplay{osc}';c.define(key,table,[])
         for selected in (1,2,3):
-            c.children.append(ui.entry('Source wavetable display',key,ui.obj(('version',1),('handleName','Data')),f'{x+8} 148 584 272','Children','Hide','Always',remap=[('Data',f'Parameter {b[f"wavetable{osc}.position" if selected==1 else f"source{osc}.grain.index"]}')],invalidating=[f'IndexedEnabling/{selected}/4/Parameter {family}']))
-        c.children.append(ui.entry('Wavetable interpolation','Button',ui.button_data('source-smooth-on.png','source-smooth-off.png',1,1),f'{x+380} 470 64 48','Yes','Hide','Always',remap=[('Data',f'Parameter {b[f"wavetable{osc}.interpolate"]}')],invalidating=[f'IndexedEnabling/1/4/Parameter {family}']))
-        c.slots.append(dict(index=b[f'wavetable{osc}.interpolate'],x=x+380,y=470,w=64,h=48,style='source.smooth',source=osc,family=1))
-        add(coarse,x+16,444,88,100,'source',osc=osc,caption='COARSE')
-        add(b[f'source{osc}.waveform'],x+132,444,88,100,'source',osc=osc,caption='WAVEFORM',family=0)
-        for selected in range(6):
-            detail=[]
-            if selected==5:detail=[(f'classic{osc}.id','WAVE'),(f'classic{osc}.shape','SHAPE')]
-            elif selected==2:detail=[('pulseWidth2' if osc==1 else 'pulseWidth','WIDTH')]
-            for pos,(param,title) in enumerate(detail):add(b[param],x+248+116*pos,444,88,100,'source',mode=selected,osc=osc,caption=title,family=0)
-        for selected in (1,2,3):
-            detail=[(f'wavetable{osc}.id','TABLE'),(f'wavetable{osc}.position','SCAN')] if selected==1 else [(f'wavetable{osc}.id','TABLE'),(f'source{osc}.grain.index','INDEX'),(f'source{osc}.grain.shift','FORMANT SHIFT'),(f'source{osc}.grain.spread','SPREAD')]
-            for pos,(param,title) in enumerate(detail):add(b[param],x+132+116*pos,444,88,100,'source',osc=osc,caption=title,family=selected)
+            c.children.append(ui.entry('Source wavetable display',key,ui.obj(('version',1),('handleName','Data')),f'{x+8} {PLOT_TOP} {PLOT_WIDTH} {PLOT_HEIGHT}','Children','Hide','Always',remap=[('Data',f'Parameter {b[f"wavetable{osc}.position" if selected==1 else f"source{osc}.grain.index"]}')],invalidating=conditions(osc,family=selected)))
+        width_title='WIDTH' if osc==1 else 'OSC 1/3 WIDTH'
+        add(b['pulseWidth2' if osc==1 else 'pulseWidth'],x+12,DETAIL_TOP,144,100,'source',mode=2,osc=osc,caption=width_title,family=0)
+        hint('Width sharing hint','Width is shared by OSC 1 and OSC 3.' if osc!=1 else 'Drag the display or turn WIDTH.',x+172,DETAIL_TOP+34,400,osc,mode=2,family=0)
+        add(b[f'classic{osc}.id'],x+12,DETAIL_TOP,280,100,'sourceWide',mode=5,osc=osc,caption='SPECTRAL WAVE',family=0)
+        add(b[f'classic{osc}.shape'],x+300,DETAIL_TOP,144,100,'source',mode=5,osc=osc,caption='SHAPE',family=0)
+        for selected in (0,1,3,4):
+            hint('Basic waveform context','TUNE ABOVE  /  CHOOSE A WAVEFORM',x+20,DETAIL_TOP+12,osc=osc,mode=selected,family=0,size=16)
+            hint('Basic waveform shape tip','Pulse and Spectral reveal additional shaping controls.',x+20,DETAIL_TOP+44,osc=osc,mode=selected,family=0)
+        add(b[f'wavetable{osc}.id'],x+12,DETAIL_TOP,280,100,'sourceWide',osc=osc,caption='WAVETABLE',family=1)
+        add(b[f'wavetable{osc}.position'],x+300,DETAIL_TOP,144,100,'source',osc=osc,caption='SCAN',family=1)
+        add(b[f'wavetable{osc}.interpolate'],x+444,DETAIL_TOP,144,100,'source',osc=osc,caption='SMOOTH',family=1)
+        for selected in (2,3):
+            detail=[(f'wavetable{osc}.id','TABLE'),(f'source{osc}.grain.index','INDEX'),(f'source{osc}.grain.shift','FORMANT'),(f'source{osc}.grain.spread','SPREAD')]
+            for pos,(param,title) in enumerate(detail):add(b[param],x+12+144*pos,DETAIL_TOP,144,100,'source',osc=osc,caption=title,family=selected)
         c.mapping[f'Q-Link {13+col}']=coarse;c.mapping[f'Q-Link {5+col}']=family
+        c.mapping[f'Q-Link {1+col}']=b[f'source{osc}.waveform']
     if c.page['mixer']:
-        d.rounded_rectangle((656,88,1256,568),radius=7,fill='#212225')
-        d.text((680,106),'MIXER',font=c.font(20,True),fill='#f4f3ef')
-        mixer=[('oscillatorMix','OSC 1/2 BALANCE'),('oscillatorSectionGain','OSC SECTION VOLUME'),('oscillator3Level','OSC 3 VOLUME'),('subLevel','SUB VOLUME'),('noiseLevel','NOISE VOLUME'),('ringModLevel','RING MOD VOLUME')]
-        for pos,(key,title) in enumerate(mixer):add(b[key],680+288*(pos%2),154+132*(pos//2),192,104,'mixer',caption=title)
-        for q,key in [(1,'oscillatorMix'),(2,'oscillatorSectionGain'),(3,'subLevel'),(4,'noiseLevel'),(12,'ringModLevel'),(16,'oscillator3Level')]:c.mapping[f'Q-Link {q}']=b[key]
+        d.rounded_rectangle((656,88,1256,584),radius=7,fill='#212225')
+        d.text((680,106),'OSCILLATOR MIXER',font=c.font(20,True),fill='#f4f3ef')
+        for pos,(key,title) in enumerate([('oscillatorMix','OSC 1 / 2 BALANCE'),('oscillatorSectionGain','SECTION VOLUME')]):
+            xx=668+292*pos
+            d.rounded_rectangle((xx,150,xx+280,280),radius=5,fill='#18191d')
+            add(b[key],xx,154,280,124,'mixerMain',caption=title)
+        d.text((694,286),'OSC 1     <     CENTER     >     OSC 2',font=c.font(13),fill='#aeb0b7')
+        d.text((982,286),'64 = UNITY GAIN',font=c.font(13),fill='#aeb0b7')
+        d.line((680,316,1232,316),fill='#55575a')
+        d.text((680,322),'SOURCE LEVELS',font=c.font(14,True),fill='#aeb0b7')
+        d.text((1084,322),'LEVELS  0 - 127',font=c.font(14),fill='#aeb0b7')
+        for pos,(key,title) in enumerate([('oscillator3Level','OSC 3'),('subLevel','SUB'),('noiseLevel','NOISE'),('ringModLevel','RING MOD')]):
+            xx=668+144*pos
+            d.rounded_rectangle((xx,348,xx+132,488),radius=5,fill='#18191d')
+            add(b[key],xx,352,132,132,'mixer',caption=title)
+        d.rounded_rectangle((680,506,960,554),radius=5,fill='#18191d')
+        add(b['subWaveform'],680,506,280,48,'mixerSelect',caption='SUB WAVE')
+        d.text((982,520),'Tap to focus / Drag to adjust',font=c.font(14),fill='#aeb0b7')
+        c.mapping['Q-Link 4']=b['subWaveform']
+        for q,key in [(14,'oscillatorMix'),(10,'oscillatorSectionGain'),(15,'oscillator3Level'),(11,'subLevel'),(7,'noiseLevel'),(3,'ringModLevel')]:c.mapping[f'Q-Link {q}']=b[key]
     add(b['unison'],496,12,232,48,'unisonHeader',caption='UNISON');c.mapping['Q-Link 8']=b['unison']
     return True
 
@@ -81,12 +130,19 @@ def render(c):
     if c.page['kind']!='sources':return
     d=c.draw;im=c.image;b=c.byid;params=c.params
     for col,osc in enumerate(c.page['source_ids']):
-        x=24+632*col;family=round(params[b[f'source{osc}.type']]['default'])
-        d.text((x+14,107),f'OSC {osc+1} TYPE',font=c.font(17,True),fill='#f4f3ef');d.text((x+148,105),c.value(params[b[f'source{osc}.type']]),font=c.font(21),fill='#f4f3ef');d.text((x+424,107),'v',font=c.font(17),fill='#f4f3ef')
+        x=24+632*col;family=round(params[b[f'source{osc}.type']]['default']);mode=round(params[b[f'oscillator{osc+1}']]['default'])
+        d.text((x+16,106),f'OSC {osc+1}',font=c.font(21,True),fill='#f4f3ef');d.text((x+200,105),c.value(params[b[f'source{osc}.type']]),font=c.font(22),fill='#f4f3ef');d.text((x+560,106),'v',font=c.font(19),fill='#f4f3ef')
         if family>=1:
-            c.paste(im,'table-perspective.png',x+8,148,c.norm(params[b[f'wavetable{osc}.id']]),272,100)
-            for point in range(64):c.line_preview(im,'table-selected-wide.png',x+44+point*8,358,44,'table',osc,point,5)
-            if family==1:c.paste(im,'source-smooth-on.png' if params[b[f'wavetable{osc}.interpolate']]['default'] else 'source-smooth-off.png',x+380,470)
+            d.text((x+420,180),['','TABLE + SCAN','GRAIN SIMPLE','GRAIN COMPLEX'][family],font=c.font(14),fill='#aeb0b7')
+            c.paste(im,'table-source.png',x+8,PLOT_TOP,c.norm(params[b[f'wavetable{osc}.id']]),PLOT_HEIGHT,100)
+            for point in range(64):c.line_preview(im,'table-source-selected.png',x+44+point*8,PLOT_TOP+TABLE_WAVE_TOP,TABLE_WAVE_HEIGHT,'table',osc,point,5)
+            d.text((x+20,PLOT_TOP+TABLE_HINT_TOP+8),'REFERENCE WAVE / DRAG: SCAN / INDEX',font=c.font(14),fill='#aeb0b7')
         else:
-            for point in range(96):c.line_preview(im,'wave-wide.png',x+12+point*6,190,160,'wave',osc,point)
-            d.text((x+572,402),c.value(params[b[f'visual.scope.{osc}.window']]),font=c.font(14),fill='#b8bac0',anchor='ra')
+            for point in range(96):c.line_preview(im,'wave-source.png',x+12+point*6,SCOPE_TOP,SCOPE_HEIGHT,'wave',osc,point)
+            d.text((x+572,PLOT_TOP+14),c.value(params[b[f'visual.scope.{osc}.window']]),font=c.font(14),fill='#b8bac0',anchor='ra')
+            text='DRAG HORIZONTALLY: '+('PULSE WIDTH' if mode==2 else 'SPECTRAL SHAPE') if mode in (2,5) else 'WAVEFORM PREVIEW'
+            d.text((x+20,PLOT_TOP+TABLE_HINT_TOP+8),text,font=c.font(14),fill='#aeb0b7')
+            if mode==2:d.text((x+172,DETAIL_TOP+42),'Width is shared by OSC 1 and OSC 3.' if osc!=1 else 'Drag the display or turn WIDTH.',font=c.font(14),fill='#aeb0b7')
+            elif mode!=5:
+                d.text((x+20,DETAIL_TOP+20),'TUNE ABOVE  /  CHOOSE A WAVEFORM',font=c.font(16),fill='#aeb0b7')
+                d.text((x+20,DETAIL_TOP+52),'Pulse and Spectral reveal additional shaping controls.',font=c.font(14),fill='#aeb0b7')
