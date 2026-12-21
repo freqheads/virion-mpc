@@ -97,11 +97,11 @@ def build(c):
         width_title='WIDTH' if osc==1 else 'OSC 1/3 WIDTH'
         add(b['pulseWidth2' if osc==1 else 'pulseWidth'],x+12,DETAIL_TOP,144,100,'source',mode=2,osc=osc,caption=width_title,family=0)
         hint('Width sharing hint','Width is shared by OSC 1 and OSC 3.' if osc!=1 else 'Drag the display or turn WIDTH.',x+172,DETAIL_TOP+34,400,osc,mode=2,family=0)
-        add(b[f'source{osc}.classic.waveOrWidth'],x+352,DETAIL_TOP,176,100,'classicDual',mode=5,osc=osc,caption='WAVE SELECT / PW',family=0)
+        add(b[f'source{osc}.classic.waveOrWidth'],x+244,DETAIL_TOP,104,100,'classicDual',mode=5,osc=osc,caption='WAVE SELECT / PW',family=0)
         c.slots[-1]['targets']=[b[f'classic{osc}.id'],b['pulseWidth2' if osc==1 else 'pulseWidth']]
         add(b[f'source{osc}.classic.shape'],x+64,DETAIL_TOP-12,176,132,'classicShape',mode=5,osc=osc,caption='SHAPE',family=0)
         c.slots[-1]['targets']=[b[f'classic{osc}.shape']]
-        if osc<2:add(b[f'classic{osc}.keyFollow'],x+244,DETAIL_TOP,104,100,'source',mode=5,osc=osc,caption='KEY FOLLOW',family=0)
+        if osc<2:add(b[f'classic{osc}.keyFollow'],x+352,DETAIL_TOP,176,100,'source',mode=5,osc=osc,caption='KEY FOLLOW',family=0)
         for name,xx,yy in [('Spectral',x+94,DETAIL_TOP+88),('Sawtooth',x+140,DETAIL_TOP-4),('Pulse',x+186,DETAIL_TOP+88)]:
             filename='classic-shape-'+name.lower()+'.png'
             node=ui.entry('Classic '+name+' icon','Image',ui.obj(('version',2),('imageType','Regular'),('image',filename)),f'{xx} {yy} 24 16','No','Show','Always')

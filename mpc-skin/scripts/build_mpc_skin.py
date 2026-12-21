@@ -243,6 +243,14 @@ def build(sdk):
                 children=[ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-64-uni.png',127),f'{(w-64)//2} 34 64 64','No','Show','Always'),label('value',None,f'0 94 {w} 18',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
             elif style in ('source','sourceWide','classicDual'):
                 children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
+                if style=='classicDual':
+                    osc=re.fullmatch(r'source([0-2])\.classic\.waveOrWidth',p['id'])[1]
+                    region=byid[f'source{osc}.classic.pulseRegion']
+                    children=[]
+                    for selected,text in [(0,'WAVE TYPE'),(1,'PULSE WIDTH')]:
+                        name=label(f'name {selected}',text,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')
+                        mpc_extra_panels.when(name,f'IndexedEnabling/{selected}/2/Parameter {region}',ui)
+                        children.append(name)
                 if p['kind']=='bool':children.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
                 else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),f'{(w-64)//2} 22 64 64','No','Show','Always'))
                 children.append(label('value',None,f'0 82 {w} 18',18,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit']))
@@ -526,7 +534,7 @@ def render_previews(skins,out,pages,params,sections):
             for osc in range(3):params[byid[f'source{osc}.type']]['default']=2+(osc%2)
         for osc in range(3):
             dual=params[byid[f'source{osc}.classic.waveOrWidth']]
-            if params[byid[f'source{osc}.classic.shape']]['default']<50:
+            if params[byid[f'source{osc}.classic.pulseRegion']]['default']<.5:
                 position=dual['default']*63;wave=int(position)+1;blend=round((position-int(position))*100)
                 dual['classic_dual_text']=f'{wave} / {min(wave+1,64)} {blend}%' if 0<blend<100 else f'{wave+(blend==100)} '+('Sine' if wave+(blend==100)==1 else 'Triangle' if wave+(blend==100)==2 else 'Spectral')
             else:dual['classic_dual_text']=f"{50+dual['default']*50:.1f}%"
@@ -561,7 +569,9 @@ def render_previews(skins,out,pages,params,sections):
                 paste(im,'knob-64-uni.png',x+(w-64)//2,y+34,norm(p))
                 d.text((x+w/2,y+103),value(p),font=font(18),fill=WHITE,anchor='mm')
             elif style in ('source','sourceWide','classicDual'):
-                d.text((x+w/2,y+11),slot['caption'],font=font(14),fill=WHITE,anchor='mm')
+                caption=slot['caption']
+                if style=='classicDual':caption='PULSE WIDTH' if params[byid[f"source{slot['source']}.classic.pulseRegion"]]['default']>=.5 else 'WAVE TYPE'
+                d.text((x+w/2,y+11),caption,font=font(14),fill=WHITE,anchor='mm')
                 if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
                 else:paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+(w-64)//2,y+22,norm(p))
                 d.text((x+w/2,y+91),value(p),font=font(18),fill=WHITE,anchor='mm')

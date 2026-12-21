@@ -11413,14 +11413,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 176 100"
+                  "bounds": "0 0 104 100"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "name",
+                  "name": "name 0",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -11438,7 +11438,7 @@
                     },
                     "type": "Text",
                     "handleName": "Data",
-                    "text": "WAVE SELECT / PW"
+                    "text": "WAVE TYPE"
                   }
                 },
                 "handle remapping": {
@@ -11446,12 +11446,56 @@
                   "map": []
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
+                  "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 176 22"
+                  "bounds": "0 0 104 22",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 4334"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name 1",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 14.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Data",
+                    "text": "PULSE WIDTH"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 104 22",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 4334"
+                  ]
                 }
               },
               {
@@ -11479,7 +11523,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "56 22 64 64"
+                  "bounds": "20 22 64 64"
                 }
               },
               {
@@ -11516,7 +11560,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 82 176 18"
+                  "bounds": "0 82 104 18"
                 }
               }
             ]
@@ -11727,7 +11771,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 104 100"
+                  "bounds": "0 0 176 100"
                 }
               },
               {
@@ -11765,7 +11809,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 104 22"
+                  "bounds": "0 0 176 22"
                 }
               },
               {
@@ -11793,7 +11837,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "20 22 64 64"
+                  "bounds": "56 22 64 64"
                 }
               },
               {
@@ -11830,7 +11874,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 82 104 18"
+                  "bounds": "0 82 176 18"
                 }
               }
             ]
@@ -18114,14 +18158,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 176 100"
+                  "bounds": "0 0 104 100"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "name",
+                  "name": "name 0",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -18139,7 +18183,7 @@
                     },
                     "type": "Text",
                     "handleName": "Data",
-                    "text": "WAVE SELECT / PW"
+                    "text": "WAVE TYPE"
                   }
                 },
                 "handle remapping": {
@@ -18147,12 +18191,56 @@
                   "map": []
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
+                  "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 176 22"
+                  "bounds": "0 0 104 22",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 4337"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name 1",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 14.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Data",
+                    "text": "PULSE WIDTH"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 104 22",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 4337"
+                  ]
                 }
               },
               {
@@ -18180,7 +18268,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "56 22 64 64"
+                  "bounds": "20 22 64 64"
                 }
               },
               {
@@ -18217,7 +18305,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 82 176 18"
+                  "bounds": "0 82 104 18"
                 }
               }
             ]
@@ -18428,7 +18516,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 104 100"
+                  "bounds": "0 0 176 100"
                 }
               },
               {
@@ -18466,7 +18554,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 104 22"
+                  "bounds": "0 0 176 22"
                 }
               },
               {
@@ -18494,7 +18582,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "20 22 64 64"
+                  "bounds": "56 22 64 64"
                 }
               },
               {
@@ -18531,7 +18619,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 82 104 18"
+                  "bounds": "0 82 176 18"
                 }
               }
             ]
@@ -24964,14 +25052,14 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "WhenFocussed",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 176 100"
+                  "bounds": "0 0 104 100"
                 }
               },
               {
                 "version": 2,
                 "componentData": {
                   "version": 1,
-                  "name": "name",
+                  "name": "name 0",
                   "type": "Label",
                   "data": {
                     "version": 1,
@@ -24989,7 +25077,7 @@
                     },
                     "type": "Text",
                     "handleName": "Data",
-                    "text": "WAVE SELECT / PW"
+                    "text": "WAVE TYPE"
                   }
                 },
                 "handle remapping": {
@@ -24997,12 +25085,56 @@
                   "map": []
                 },
                 "bounds": {
-                  "version": 1,
+                  "version": 2,
                   "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
+                  "showWhenDataModelInvalid": "Hide",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 0 176 22"
+                  "bounds": "0 0 104 22",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/0/2/Parameter 4340"
+                  ]
+                }
+              },
+              {
+                "version": 2,
+                "componentData": {
+                  "version": 1,
+                  "name": "name 1",
+                  "type": "Label",
+                  "data": {
+                    "version": 1,
+                    "textStyle": {
+                      "version": 1,
+                      "font": {
+                        "version": 1,
+                        "name": "Titillium Web",
+                        "style": "Regular",
+                        "height": 14.0
+                      },
+                      "colour": "fff4f3ef",
+                      "justification": "horizontallyCentred verticallyCentred",
+                      "case": "Original"
+                    },
+                    "type": "Text",
+                    "handleName": "Data",
+                    "text": "PULSE WIDTH"
+                  }
+                },
+                "handle remapping": {
+                  "version": 1,
+                  "map": []
+                },
+                "bounds": {
+                  "version": 2,
+                  "acceptsHWFocus": "No",
+                  "showWhenDataModelInvalid": "Hide",
+                  "whenVisible": "Always",
+                  "boundsType": "Absolute",
+                  "bounds": "0 0 104 22",
+                  "additionalInvalidatingHandles": [
+                    "IndexedEnabling/1/2/Parameter 4340"
+                  ]
                 }
               },
               {
@@ -25030,7 +25162,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "56 22 64 64"
+                  "bounds": "20 22 64 64"
                 }
               },
               {
@@ -25067,7 +25199,7 @@
                   "showWhenDataModelInvalid": "Show",
                   "whenVisible": "Always",
                   "boundsType": "Absolute",
-                  "bounds": "0 82 176 18"
+                  "bounds": "0 82 104 18"
                 }
               }
             ]
@@ -310366,7 +310498,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "376 472 176 100",
+                "bounds": "268 472 104 100",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 151",
                   "IndexedEnabling/0/4/Parameter 3331",
@@ -310434,7 +310566,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "268 472 104 100",
+                "bounds": "376 472 176 100",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 151",
                   "IndexedEnabling/0/4/Parameter 3331",
@@ -318221,7 +318353,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1008 472 176 100",
+                "bounds": "900 472 104 100",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 152",
                   "IndexedEnabling/0/4/Parameter 3336",
@@ -318289,7 +318421,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "900 472 104 100",
+                "bounds": "1008 472 176 100",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 152",
                   "IndexedEnabling/0/4/Parameter 3336",
@@ -326392,7 +326524,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "376 472 176 100",
+                "bounds": "268 472 104 100",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 32",
                   "IndexedEnabling/0/4/Parameter 3341"
