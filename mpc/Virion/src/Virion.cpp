@@ -31,9 +31,6 @@ public:
         for(auto& pending:pendingHostUpdates_)pending.store(false);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         declareParameters(*this);
-        const std::array<const char*,3> hyperIds{{"hyper0.enabled","hyper1.enabled","hyper2.enabled"}};
-        for(size_t osc=0;osc<hyperIds.size();++osc)for(int index=0;index<numParams();++index)
-            if(param(index).id==hyperIds[osc])hyperParameters_[osc]=index;
         // File I/O and wavetable preparation happen only at construction.
         loadResources();
         presetLibrary_.load();
@@ -50,6 +47,11 @@ public:
         if(!loadingBrowser_ && index!=publishingParameter_.load()) {
             for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
             for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc])pendingSourceType_[osc].store(true);
+            for(size_t osc=0;osc<3;++osc)if(index==kOscillatorTypeParameters[osc])pendingOscillatorType_[osc].store(true);
+            for(size_t osc=0;osc<3;++osc)if(index==kWavetableSharpnessParameters[osc])pendingNativeWavetableControl_[osc].store(true);
+            for(size_t osc=0;osc<3;++osc)if(index==kWavetableNativeOptInParameters[osc])pendingWavetableOptInState_[osc].store(true);
+            if(index==kTI2WaveFMAmountIndex)pendingNativeWavetableControl_[1].store(true);
+            if(index==kWavetableFMModeUIIndex){pendingWavetableFMMode_.store(true);pendingNativeWavetableControl_[1].store(true);}
             for(size_t osc=0;osc<3 && !syncingClassic_.load();++osc) {
                 if(index==kClassicUIShapeParameters[osc])pendingClassicShape_[osc].store(true);
                 if(index==kClassicUIWidthParameters[osc])pendingClassicWidth_[osc].store(true);
@@ -73,19 +75,37 @@ public:
         hostReady_.store(true,std::memory_order_release);
     }
     void reset() override {
-        engine_.panic();outputRate_.reset();
+        engine_.panic();engine_.setSourcePhaseRoutingMask(0);outputRate_.reset();
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         visualSettleSamples_=int(hostRate_*.05);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         for(size_t osc=0;osc<3;++osc) {
+            // Older chunks contain source.type but no new algorithm/provenance
+            // IDs. Do not inherit a previous explicit native selection.
+            if(pendingSourceType_[osc].load() && !pendingOscillatorType_[osc].load()) {
+                publishParameter(kOscillatorNativeRequiredParameters[osc],0);
+                publishParameter(kWavetableNativeOptInParameters[osc],0);
+            } else if(pendingSourceType_[osc].load() && !pendingWavetableOptInState_[osc].load()) {
+                // The 4363/4366 schemas stored current native routing but no
+                // inactive wavetable history. Recover an explicit WT opt-in;
+                // other old source modes cannot supply that missing history.
+                publishParameter(kWavetableNativeOptInParameters[osc],nativeOscillatorType(osc)==2 && getBool(kOscillatorNativeRequiredParameters[osc])?1.f:0.f);
+            }
             const int mode=getInt(kOscillatorModeParameters[osc]);
-            if(getInt(kSourceTypeParameters[osc])<2)publishParameter(kSourceTypeParameters[osc],mode==4?1.f:0.f);
-            if(mode!=4)publishParameter(kSourceShapeParameters[osc],float(mode==5?4:mode));
+            const int type=getInt(kSourceTypeParameters[osc]),shape=mode==5?4:mode;
+            // A valid choice can retain a host-normalized value between its
+            // quantization boundaries. Preserve those exact saved bits when
+            // its semantic value already agrees with the native source.
+            if(type<2 && type!=(mode==4?1:0))publishParameter(kSourceTypeParameters[osc],mode==4?1.f:0.f);
+            if(mode!=4 && getInt(kSourceShapeParameters[osc])!=shape)publishParameter(kSourceShapeParameters[osc],float(shape));
             sourceTypes_[osc]=getInt(kSourceTypeParameters[osc]);sourceShapes_[osc]=getInt(kSourceShapeParameters[osc]);sourceModes_[osc]=mode;
         }
-        for(size_t osc=0;osc<3;++osc){pendingSourceType_[osc].store(false);pendingClassicShape_[osc].store(false);pendingClassicWidth_[osc].store(false);pendingClassicDual_[osc].store(false);}
+        for(size_t osc=0;osc<3;++osc){pendingWavetableOptInState_[osc].store(false);pendingNativeWavetableControl_[osc].store(false);pendingOscillatorType_[osc].store(false);pendingSourceType_[osc].store(false);pendingClassicShape_[osc].store(false);pendingClassicWidth_[osc].store(false);pendingClassicDual_[osc].store(false);}
+        pendingWavetableFMMode_.store(false);
         for(auto& pending:pendingClassicFollow_)pending.store(false);
+        syncOscillatorTypes(false);
         syncClassicControls(false);
+        syncWavetableControls(false);
         last_.fill(std::numeric_limits<float>::quiet_NaN());
         lastTempo_=-1;width_=get(8)*.01;ready_=false;
         pendingBrowserRow_.store(-1);pendingBrowserDelta_.store(0);
@@ -96,7 +116,8 @@ public:
     void process(mpc::ProcessContext& ctx) override {
         if(ctx.numOutputs<2)return;
         processBrowser();
-        const bool sourceChanged=syncSourceModes();
+        bool sourceChanged=syncOscillatorTypes(true);
+        sourceChanged=syncSourceModes() || sourceChanged;
         syncClassicControls(true);
         for(size_t osc=0;osc<2;++osc)if(pendingClassicFollow_[osc].exchange(false)) {
             if(std::abs(get(kClassicKeyFollowParameters[osc])-32)<=1.00005f)publishParameter(kClassicKeyFollowParameters[osc],32);
@@ -120,18 +141,19 @@ public:
             visualTransferState_.store(4,std::memory_order_release);
         }
         std::array<bool,3> selectedTables{};bool changed=sourceChanged;
-        for(size_t osc=0;osc<3;++osc){selectedTables[osc]=pendingWavetableSelection_[osc].exchange(false);changed=changed || selectedTables[osc];}
+        for(size_t osc=0;osc<3;++osc) {
+            selectedTables[osc]=pendingWavetableSelection_[osc].exchange(false);changed=changed || selectedTables[osc];
+            if(selectedTables[osc] && sourceTypes_[osc]<2 && nativeOscillatorType(osc)<2)activateOscillatorType(osc,2);
+        }
+        syncOscillatorTypes(false);
+        changed=syncWavetableControls(true) || changed;
         for(const int i:kPatchParameters) {
             normalized_[size_t(i)]=getNormalised(i);
             changed=changed || normalized_[size_t(i)]!=last_[size_t(i)];
         }
         if(changed) {
+            visualDirty_.store(true,std::memory_order_release);
             for(const int i:kPatchParameters)snapshot_[size_t(i)]=param(i).toPlain(normalized_[size_t(i)]);
-            for(size_t osc=0;osc<3;++osc)if(selectedTables[osc] && sourceTypes_[osc]<2) {
-                const int mode=kOscillatorModeParameters[osc];publishParameter(mode,4);
-                publishParameter(kSourceTypeParameters[osc],1);sourceTypes_[osc]=1;sourceModes_[osc]=4;
-                normalized_[size_t(mode)]=getNormalised(mode);snapshot_[size_t(mode)]=get(mode);
-            }
             for(const int i:kArpStepParameters)if(std::isfinite(last_[size_t(i)]) && normalized_[size_t(i)]!=last_[size_t(i)]) {
                 publishParameter(kArpPatternIndex,0);snapshot_[kArpPatternIndex]=0;normalized_[kArpPatternIndex]=getNormalised(kArpPatternIndex);break;
             }
@@ -172,6 +194,20 @@ public:
                 publishParameter(kFilterQParameters[f],float(f?displayPatch.resonance2Q:displayPatch.resonanceQ));
             }
             int status=0;
+            bool missingNative=false;
+            for(size_t osc=0;osc<3;++osc)if((osc<2 || patch.oscillator3Level>0) && getBool(kOscillatorNativeRequiredParameters[osc])) {
+                const int type=nativeOscillatorType(osc);
+                if(type>=1) {
+                    missingNative=missingNative || !oscillatorsReady_ ||
+                        (type>=2 && !nativeWaveAvailable_[patch.wavetableIds[osc]]) ||
+                        (type>=4 && (!oscillatorVisualTables_ || !oscillatorVisualTables_->hasGrain)) ||
+                        (type==1 && patch.hyperSync[osc] && (!oscillatorVisualTables_ || !oscillatorVisualTables_->hasPitchWarp));
+                }
+            }
+            nativeResourcesMissing_.store(missingNative,std::memory_order_relaxed);
+            unsigned sourceMask=0;
+            for(size_t osc=0;osc<3;++osc)if(getBool(kOscillatorNativeRequiredParameters[osc]) && nativeOscillatorType(osc)>=2)sourceMask|=1u<<osc;
+            engine_.setSourcePhaseRoutingMask(sourceMask);
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (patch.oscillator3Level>0 && patch.oscillator3==wave);};
             if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_)status=1;
             else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
@@ -180,6 +216,7 @@ public:
                  (patch.oscillator2==virion::Waveform::classic&&patch.classicWaveIds[1]>=2)||
                  (patch.oscillator3Level>0&&patch.oscillator3==virion::Waveform::classic&&patch.classicWaveIds[2]>=2)))status=3;
             else if(patch.arpeggiator.mode!=virion::ArpMode::off && patch.arpeggiator.pattern && !arpReady_)status=4;
+            else if(missingNative)status=5;
             const bool nextReady=status==0 && engine_.setPatch(patch);
             if(!nextReady && status==0)status=5;
             resourceStatus_.store(status,std::memory_order_relaxed);
@@ -208,11 +245,13 @@ public:
             }
         }
         render(ctx,pos,ctx.numFrames);
+        for(auto& pending:pendingWavetableOptInState_)pending.store(false);
     }
     bool nativeOscillatorsReady() const {return oscillatorsReady_;}
 #ifdef VIRION_ADAPTER_TEST
     const virion::Patch& audiblePatch() const {return engine_.patch();}
     size_t activeVoices() const {return engine_.activeVoices();}
+    unsigned sourcePhaseRoutingMask() const {return engine_.sourcePhaseRoutingMask();}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
         const auto& id=param(index).id;
@@ -237,6 +276,7 @@ public:
         if(index==kBrowserStatusIndex){out="256 EDM / "+std::to_string(presetLibrary_.userCount)+" user / drive: Virion/";if(presetLibrary_.rejectedFiles)out+=" / rejected files: "+std::to_string(presetLibrary_.rejectedFiles);return true;}
         for(const int row:kBrowserRows)if(index==row){const int program=int(std::lround(plain))-1;out=program>=0 && program<numPrograms()?programName(program):"";return true;}
         if(id=="resource.status") {
+            if(resourceStatus_.load(std::memory_order_relaxed)==5 && nativeResourcesMissing_.load(std::memory_order_relaxed)){out="MISSING NATIVE OSCILLATOR TABLES";return true;}
             static constexpr const char* names[]{"READY","MISSING ENVELOPE TABLES","MISSING WAVETABLE LIBRARY","MISSING CLASSIC WAVE LIBRARY","MISSING ARP PATTERN LIBRARY","PATCH RESOURCE ERROR"};
             out=names[resourceStatus_.load(std::memory_order_relaxed)];return true;
         }
@@ -296,10 +336,70 @@ private:
         }
         // An explicit Classic selection leaves HyperSaw. Keep its retained
         // density/spread controls, but do not leave the source enabled as both.
-        if(hyperParameters_[osc]>=0)publishParameter(hyperParameters_[osc],0);
+        publishParameter(kHyperEnabledParameters[osc],0);
+        publishParameter(kWavePWMEnabledParameters[osc],0);
+        publishParameter(kGrainModeParameters[osc],0);
+        publishParameter(kOscillatorNativeRequiredParameters[osc],0);
+        publishParameter(kOscillatorTypeParameters[osc],0);
+        publishParameter(kSourceTypeParameters[osc],0);
         publishParameter(kOscillatorModeParameters[osc],5);
         publishParameter(kSourceShapeParameters[osc],4);
         sourceTypes_[osc]=getInt(kSourceTypeParameters[osc]);sourceShapes_[osc]=4;sourceModes_[osc]=5;
+    }
+    int nativeOscillatorType(size_t osc) const {
+        const int mode=getInt(kOscillatorModeParameters[osc]);
+        if(mode==4) {
+            const int grain=getInt(kGrainModeParameters[osc]);
+            return grain>=4 && grain<=7?grain:getBool(kWavePWMEnabledParameters[osc])?3:2;
+        }
+        return mode==1 && getBool(kHyperEnabledParameters[osc])?1:0;
+    }
+    void activateOscillatorType(size_t osc,int type) {
+        if(type==0){activateClassic(osc);return;}
+        const bool retainedNative=type==2 && (getBool(kWavetableNativeOptInParameters[osc]) ||
+            (nativeOscillatorType(osc)==2 && getBool(kOscillatorNativeRequiredParameters[osc])));
+        publishParameter(kHyperEnabledParameters[osc],type==1?1.f:0.f);
+        publishParameter(kWavePWMEnabledParameters[osc],type==3?1.f:0.f);
+        publishParameter(kGrainModeParameters[osc],type>=4?float(type):0.f);
+        publishParameter(kOscillatorModeParameters[osc],type==1?1.f:4.f);
+        publishParameter(kOscillatorNativeRequiredParameters[osc],type==2 && !retainedNative?0.f:1.f);
+        publishParameter(kOscillatorTypeParameters[osc],float(type));
+        const int legacy=type==1?0:type>=4?(type%2?3:2):1;
+        publishParameter(kSourceTypeParameters[osc],float(legacy));
+        if(type==1)publishParameter(kSourceShapeParameters[osc],1);
+        // Per-source native phase routing is derived from nativeRequired at
+        // patch application. Global phase/bootstrap retain stored semantics.
+        sourceTypes_[osc]=legacy;sourceShapes_[osc]=getInt(kSourceShapeParameters[osc]);sourceModes_[osc]=getInt(kOscillatorModeParameters[osc]);
+    }
+    bool syncOscillatorTypes(bool applyEdits) {
+        bool changed=false;
+        for(size_t osc=0;osc<3;++osc) {
+            if(applyEdits && pendingOscillatorType_[osc].exchange(false)) {
+                activateOscillatorType(osc,getInt(kOscillatorTypeParameters[osc]));
+                pendingSourceType_[osc].store(false);
+                changed=true;
+            }
+            publishParameter(kOscillatorTypeParameters[osc],float(nativeOscillatorType(osc)));
+        }
+        return changed;
+    }
+    bool syncWavetableControls(bool applyEdits) {
+        bool changed=false;
+        if(applyEdits && pendingWavetableFMMode_.exchange(false)) {
+            publishParameter(kTI2WaveFMModeIndex,float(getInt(kWavetableFMModeUIIndex)));
+            changed=true;
+        }
+        for(size_t osc=0;osc<3;++osc)if(applyEdits && pendingNativeWavetableControl_[osc].exchange(false) && nativeOscillatorType(osc)>=2) {
+            // Interpolation and native FM are consumed by the source's native
+            // phase path. A real edit opts in only that source; state loads and
+            // internal alias publications clear/suppress these pending flags.
+            publishParameter(kWavetableNativeOptInParameters[osc],1);
+            if(nativeOscillatorType(osc)==2)publishParameter(kOscillatorNativeRequiredParameters[osc],1);
+            changed=true;
+        }
+        const int mode=std::min(getInt(kTI2WaveFMModeIndex),1);
+        if(getInt(kWavetableFMModeUIIndex)!=mode)publishParameter(kWavetableFMModeUIIndex,float(mode));
+        return changed;
     }
     bool syncSourceModes() {
         bool changed=false;
@@ -310,6 +410,7 @@ private:
             if((selected || type!=sourceTypes_[osc]) && type==0) {
                 activateClassic(osc);mode=5;changed=true;
             } else if((selected && type==1) || type!=sourceTypes_[osc] || shape!=sourceShapes_[osc]) {
+                if(selected)publishParameter(kOscillatorNativeRequiredParameters[osc],0);
                 // Retain the hidden waveform mapping for older projects and
                 // direct parameter clients. Grain keeps its existing state.
                 if(type<2) {mode=type==1?4:(shape==4?5:shape);publishParameter(kOscillatorModeParameters[osc],float(mode));changed=true;}
@@ -517,7 +618,10 @@ private:
                virion::ti2::loadOscillatorTables(oscillatorInput,*tables))
                 {
                 oscillatorsReady_=engine_.setTI2Waves(*waves) && engine_.setTI2OscillatorTables(*tables);
-                if(oscillatorsReady_)oscillatorVisualTables_=std::move(tables);
+                if(oscillatorsReady_) {
+                    for(unsigned identity=0;identity<nativeWaveAvailable_.size();++identity)nativeWaveAvailable_[identity]=waves->has(identity);
+                    oscillatorVisualTables_=std::move(tables);
+                }
             }
         }
     }
@@ -535,11 +639,14 @@ private:
     }
     // Resource libraries outlive the engine pointers installed above.
     VirionPresetLibrary presetLibrary_;
-    std::array<int,3> sourceTypes_{},sourceShapes_{},sourceModes_{},hyperParameters_{{-1,-1,-1}};
-    std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingSourceType_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
+    std::array<int,3> sourceTypes_{},sourceShapes_{},sourceModes_{};
+    std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingNativeWavetableControl_{},pendingSourceType_{},pendingOscillatorType_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
+    std::array<std::atomic<bool>,3> pendingWavetableOptInState_{};
+    std::atomic<bool> pendingWavetableFMMode_{false};
     std::array<std::atomic<bool>,2> pendingClassicFollow_{};
     std::atomic<bool> syncingClassic_{false};
     std::atomic<int> publishingParameter_{-1};
+    std::atomic<bool> nativeResourcesMissing_{false};
     std::atomic<int> pendingBrowserRow_{-1},pendingBrowserDelta_{0};
     std::atomic<bool> loadingBrowser_{false},browserDisplayDirty_{false};
     int browserCategory_=0,browserPage_=0;
@@ -550,6 +657,7 @@ private:
     virion::Engine engine_;
     virion::NativeOutputRate outputRate_;
     bool oscillatorsReady_=false;
+    std::array<bool,100> nativeWaveAvailable_{};
     std::array<float,kParamCount> last_{},snapshot_{},normalized_{};
     double lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
     bool ready_=false,wasPlaying_=false;

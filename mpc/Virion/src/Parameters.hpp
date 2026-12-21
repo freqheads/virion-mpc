@@ -1,7 +1,7 @@
 // Generated from parameters.json; IDs/order are permanent.
 #pragma once
 #include <array>
-constexpr int kParamCount=4351;
+constexpr int kParamCount=4369;
 inline constexpr std::array<int,400> kEditableParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346,4347,4349};
 inline constexpr std::array<int,463> kPatchParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4165,4166,4167,4168,4169,4170,4171,4172,4173,4174,4175,4176,4177,4178,4179,4180,4181,4182,4183,4184,4185,4186,4187,4188,4189,4190,4191,4192,4193,4194,4195,4196,4197,4198,4199,4200,4201,4202,4203,4204,4205,4206,4207,4208,4209,4210,4211,4212,4213,4214,4215,4216,4217,4218,4219,4220,4221,4222,4223,4224,4225,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346,4347,4348,4349,4350};
 inline constexpr std::array<int,4> kAmpParameters{186,187,188,189};
@@ -12,10 +12,30 @@ inline constexpr std::array<int,4> kRawAmpParameters{10,11,12,14};
 inline constexpr std::array<int,3> kWavetableIdParameters{17,22,27};
 inline constexpr std::array<int,3> kWavetablePositionParameters{18,23,28};
 inline constexpr std::array<int,3> kWavetableInterpolateParameters{19,24,29};
+inline constexpr std::array<int,3> kWavetableSharpnessParameters{4190,4202,4214};
+constexpr int kTI2WaveFMAmountIndex=4185;
+constexpr int kTI2WaveFMModeIndex=4186;
+constexpr int kWavetableFMModeUIIndex=4363;
+inline constexpr std::array<int,3> kWavetableNativeOptInParameters{4366,4367,4368};
 inline constexpr std::array<int,3> kWavetableOpenParameters{1007,1013,1019};
 inline constexpr std::array<int,3> kOscillatorModeParameters{151,152,32};
 inline constexpr std::array<int,3> kSourceTypeParameters{3331,3336,3341};
 inline constexpr std::array<int,3> kSourceShapeParameters{3332,3337,3342};
+inline constexpr std::array<int,3> kOscillatorTypeParameters{4351,4352,4353};
+inline constexpr std::array<int,3> kOscillatorNativeRequiredParameters{4354,4355,4356};
+inline constexpr std::array<int,3> kHyperEnabledParameters{4198,4210,4222};
+inline constexpr std::array<int,3> kHyperDensityParameters{4199,4211,4223};
+inline constexpr std::array<int,3> kHyperSpreadParameters{4200,4212,4224};
+inline constexpr std::array<int,3> kHyperSyncParameters{4201,4213,4225};
+inline constexpr std::array<int,3> kWavePWMEnabledParameters{4195,4207,4219};
+inline constexpr std::array<int,3> kWavePWMWidthParameters{4196,4208,4220};
+inline constexpr std::array<int,3> kWavePWMDetuneParameters{4197,4209,4221};
+inline constexpr std::array<int,3> kGrainModeParameters{4191,4203,4215};
+inline constexpr std::array<int,3> kGrainShiftParameters{4193,4205,4217};
+inline constexpr std::array<int,3> kGrainSpreadParameters{4192,4204,4216};
+inline constexpr std::array<int,3> kGrainDetuneParameters{4194,4206,4218};
+constexpr int kTI2WavePhaseIndex=4184;
+constexpr int kTI2WaveBootstrapIndex=4179;
 inline constexpr std::array<int,2> kFilterAvailableParameters{4126,4129};
 inline constexpr std::array<int,2> kFilterCutoffParameters{4127,4130};
 inline constexpr std::array<int,2> kFilterQParameters{4128,4131};
@@ -73,7 +93,7 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::floatParam("oscillator3Semitones","Osc 3Semitones",-96,96,0,"st",0,1));
     plugin.addParam(mpc::floatParam("oscillator3DetuneCents","Osc 3 Detune",-100,100,0,"ct",0,1));
     plugin.addParam(mpc::floatParam("ringModLevel","Ring Mod Level",0,100,0,"%",0,1));
-    plugin.addParam(mpc::floatParam("oscillator12Level","Legacy Osc 1/2 Trim",0,100,100,"%",0,1));
+    plugin.addParam(mpc::floatParam("oscillator12Level","Osc 1+2 Volume",0,100,100,"%",0,1));
     plugin.addParam(mpc::choiceParam("fmMode","Fm Mode",{"Off","Linear","Exponential"},0));
     plugin.addParam(mpc::floatParam("fmAmount","Fm Amount",0,48,0,"depth",2,1));
     plugin.addParam(mpc::boolParam("oscillatorSync","Oscillator Sync",false));
@@ -4387,6 +4407,24 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::boolParam("classic0.keyFollowOverride","Classic 1 key Follow Override",false);p.automatable=false;plugin.addParam(p);}
     plugin.addParam(mpc::floatParam("classic1.keyFollow","Classic 2 key Follow",-64,64,32,"",0,2.409420839653209));
     {auto p=mpc::boolParam("classic1.keyFollowOverride","Classic 2 key Follow Override",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source0.algorithm","Osc 1 Type",{"Classic","Hypersaw","Wavetable","Wavetable PWM","Simple Grain Table","Complex Grain Table","Simple Formant Table","Complex Formant Table"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source1.algorithm","Osc 2 Type",{"Classic","Hypersaw","Wavetable","Wavetable PWM","Simple Grain Table","Complex Grain Table","Simple Formant Table","Complex Formant Table"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source2.algorithm","Osc 3 Type",{"Classic","Hypersaw","Wavetable","Wavetable PWM","Simple Grain Table","Complex Grain Table","Simple Formant Table","Complex Formant Table"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("source0.algorithm.nativeRequired","Osc 1 Native Type Selected",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("source1.algorithm.nativeRequired","Osc 2 Native Type Selected",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("source2.algorithm.nativeRequired","Osc 3 Native Type Selected",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.source0.algorithm.open","UI choice.source0.algorithm.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.source0.algorithm.page","UI choice.source0.algorithm.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.source1.algorithm.open","UI choice.source1.algorithm.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.source1.algorithm.page","UI choice.source1.algorithm.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.source2.algorithm.open","UI choice.source2.algorithm.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.source2.algorithm.page","UI choice.source2.algorithm.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source1.wavetable.fmMode","Osc 2 Wavetable FM Mode",{"Frequency","Phase"},0);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("ui.choice.source1.wavetable.fmMode.open","UI choice.source1.wavetable.fmMode.open",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::intParam("ui.choice.source1.wavetable.fmMode.page","UI choice.source1.wavetable.fmMode.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("source0.wavetable.nativeOptIn","Osc 1 Wavetable Native Controls Edited",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("source1.wavetable.nativeOptIn","Osc 2 Wavetable Native Controls Edited",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("source2.wavetable.nativeOptIn","Osc 3 Wavetable Native Controls Edited",false);p.automatable=false;plugin.addParam(p);}
 }
 template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.gain=static_cast<std::decay_t<decltype(patch.gain)>>(read(0)*0.01);
@@ -9198,6 +9236,24 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[4348]=float(double(patch.classicKeyFollowOverride[0])/1);
     values[4349]=float(double(patch.classicKeyFollow[1])/0.03125);
     values[4350]=float(double(patch.classicKeyFollowOverride[1])/1);
+    values[4351]=(int(patch.oscillator1)==4?(patch.ti2GrainMode[0]>=4&&patch.ti2GrainMode[0]<=7?float(patch.ti2GrainMode[0]):(patch.ti2WavePWM[0]?3.f:2.f)):(int(patch.oscillator1)==1&&patch.ti2HyperSaw[0]?1.f:0.f));
+    values[4352]=(int(patch.oscillator2)==4?(patch.ti2GrainMode[1]>=4&&patch.ti2GrainMode[1]<=7?float(patch.ti2GrainMode[1]):(patch.ti2WavePWM[1]?3.f:2.f)):(int(patch.oscillator2)==1&&patch.ti2HyperSaw[1]?1.f:0.f));
+    values[4353]=(int(patch.oscillator3)==4?(patch.ti2GrainMode[2]>=4&&patch.ti2GrainMode[2]<=7?float(patch.ti2GrainMode[2]):(patch.ti2WavePWM[2]?3.f:2.f)):(int(patch.oscillator3)==1&&patch.ti2HyperSaw[2]?1.f:0.f));
+    values[4354]=0;
+    values[4355]=0;
+    values[4356]=0;
+    values[4357]=0;
+    values[4358]=0;
+    values[4359]=0;
+    values[4360]=0;
+    values[4361]=0;
+    values[4362]=0;
+    values[4363]=float(std::min(unsigned(patch.ti2WaveFmMode),1u));
+    values[4364]=0;
+    values[4365]=0;
+    values[4366]=0;
+    values[4367]=0;
+    values[4368]=0;
     return values;
 }
 constexpr int kVisualFrameIndex=3282;

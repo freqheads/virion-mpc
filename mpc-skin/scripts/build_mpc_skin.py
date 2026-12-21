@@ -70,14 +70,14 @@ def build_pages(parameters):
         pages.append(dict(section=section,title=title,params=indices,kind=kind))
     page('MAIN','PERFORMANCE MACROS',[f'macro.{k}' for k in ['brightness','resonance','movement','character','attack','release','space','width']]+['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q'],'macros')
     used.add(table['gain']) # real master control is repeated in each page header
+    page('OSC','OSC MIX',['oscillatorMix','oscillator12Level','oscillator3Level','subLevel','subWaveform','noiseLevel','ringModLevel','unison'],'sources')
+    pages[-1].update(source_ids=[],mixer=True)
     for osc in range(3):
         page('OSC',f'OSC {osc+1}',mpc_source_panels.source_keys(osc)+['unison'],'sources')
         pages[-1].update(source_ids=[osc],mixer=False)
-    page('OSC','OSC MIX',['oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','subWaveform','noiseLevel','ringModLevel','unison'],'sources')
-    pages[-1].update(source_ids=[],mixer=True)
     other=[p['id'] for i,p in enumerate(parameters) if i not in used and p['id'] not in ('ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
            not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
-    other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2']))
+    other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2','oscillator2Semitones']))
     assert len(other)<=16,'OSC More must fit one scene'
     page('OSC','OSC COMMON',other)
     page('FILTER','DUAL FILTERS',[
@@ -141,6 +141,19 @@ def group_shape_tabs(ui,tabs,qlinks,layout,define,label,params):
         put(tabs[parent],'qlinkBoundsData',[])
         layout[parent]['qlink_rects']=[]
         layout[extra]['is_more']=True
+        if detail=='OSC COMMON':
+            secondary=bytitle['OSC 2']
+            secondary_children=get(get(tabs[secondary],'componentDefinition'),'componentsData')
+            for node in secondary_children:mpc_extra_panels.when(node,'IndexedEnabling/0/2/'+handle,ui)
+            secondary_children.append(ui.entry('More settings',key,ui.obj(('version',1),('handleName','Data')),
+                '0 0 1280 628','Children','Hide','Always',remap=[('Data','Parameter 0')],invalidating=['IndexedEnabling/1/2/'+handle]))
+            for state,text in [(0,'MORE  >'),(1,'<  BACK')]:
+                secondary_children.append(ui.entry(text,'ShapeDetails'+str(parent)+str(state),ui.obj(('version',1),('handleName',handle)),
+                    '744 12 150 48','Yes','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/'+handle]))
+            put(tabs[secondary],'qlinkBoundsData',[])
+            layout[secondary]['qlink_rects']=[]
+            layout[secondary]['dropdowns'].extend(dict(record,conditions=list(record.get('conditions',[]))+['IndexedEnabling/1/2/'+handle])
+                for record in layout[extra].get('dropdowns',[]))
     kept_tabs=[];kept_qlinks=[];counts={}
     for tab,q,page in zip(tabs,qlinks,layout):
         original=page['section'];section='SHAPE' if original in ('FILTER','ENV','LFO') else original
@@ -212,17 +225,31 @@ def build(sdk):
         definitions.append(ui.obj(('key',name),('value',ui.component_definition(actions,children,'00000000'))))
     for name,data in [('knob overlay',ui.knob_overlay_data()),('knob bipolar',ui.knob_overlay_data(True)),('menu overlay',ui.menu_overlay_data())]:
         definitions.append(ui.obj(('key',name),('value',ui.overlay_component('MenuOverlay' if name=='menu overlay' else 'KnobOverlay',data,'ff141517'))))
-    section_names=list(dict.fromkeys(p['section'] for p in pages));subcounts={}
+    section_names=list(dict.fromkeys(p['section'] for p in pages));subcounts={};source_row_variants={}
     def control(index,x,y,w,h,style='normal',caption=None):
-        p=params[index];key=f'p{index}-{style}';exists=any(k==key for k in defined)
+        p=params[index];key=f'p{index}-{style}'
+        if style=='sourceRow':
+            variants=source_row_variants.setdefault(index,{})
+            signature=(w,h,caption or theme.title(p))
+            if signature not in variants:
+                suffix=re.sub(r'[^a-z0-9]+','-',signature[2].lower()).strip('-')
+                variants[signature]=key if not variants else key+f'-{w}x{h}-'+suffix
+            key=variants[signature]
+        exists=any(k==key for k in defined)
         if not exists:
             defined.add(key)
             title=caption or theme.title(p)
-            bipolar=p['min']<0 or (style in ('mixer','mixerMain') and p['id']=='oscillatorMix')
+            bipolar=p['min']<0 or (style in ('sourceRow','mixer','mixerMain') and p['id']=='oscillatorMix')
             overlay='menu overlay' if p['kind'] in ('choice','bool') else 'knob bipolar' if bipolar else 'knob overlay'
             children=[]
             if style=='mixerSelect':
                 children=[label('name',title,'12 0 112 48',16,'fff4f3ef'),label('value',None,'132 0 108 48',20,'fff4f3ef','Value'),label('arrow','v','248 0 24 48',18,'fff4f3ef')]
+            elif style=='sourceFMMode':
+                body=key+'Body'
+                define(body,[label('value',None,f'12 0 {w-52} 48',16 if w<200 else 20,'fff4f3ef','Value'),label('arrow','v',f'{w-28} 0 20 48',18,'fff4f3ef')],
+                    [ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
+                children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred'),
+                    ui.entry('mode selector',body,ui.obj(('version',1),('handleName','Data')),f'0 30 {w} 48','Yes','Show','Always')]
             elif style=='sourceRow':
                 children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
                 if p['kind']=='bool':children.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
@@ -303,6 +330,7 @@ def build(sdk):
                     label('value',None,f'94 64 {w-104} 36',25,'fff4f3ef','Value',unit=p['unit'])]
             focus=ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {w} {h}','No','Show','WhenFocussed')
             actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')] if (p['kind']=='choice' or p.get('menuChoices')) and p['id'] not in ('unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel') else ui.control_actions(overlay)
+            if style=='sourceFMMode':actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
             define(key,[focus]+children,actions)
         return ui.entry(theme.title(p),key,ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')])
     defined=set()
@@ -311,12 +339,13 @@ def build(sdk):
     def graph_image(name,file,bounds,index):
         return ui.entry(name,'Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',file),('numFrames',128),('handleName',f'Parameter {index}')),bounds,'No','Show','Always')
     def line_segment(name,file,x,y,step,height,kind,channel,point,layer=None):
-        result=[];detail=file.startswith('filter-detail-')
+        result=[];detail=file.startswith('filter-detail-');overview=file=='wave-overview.png';source=file=='wave-source.png'
+        bands=graphics.FILTER_BANDS if detail else graphics.OVERVIEW_BANDS if overview else graphics.SOURCE_BANDS if source else 1
+        tile_height=graphics.FILTER_BAND_HEIGHT if detail else graphics.OVERVIEW_BAND_HEIGHT if overview else graphics.SOURCE_BAND_HEIGHT if source else height
         for bank in (0,1):
             index=byid[graphics.key(bank,kind,channel,point,layer)]
-            for band in range(graphics.FILTER_BANDS if detail else 1):
-                image=file.replace('.png',f'-{band}.png') if detail else file
-                tile_height=graphics.FILTER_BAND_HEIGHT if detail else height
+            for band in range(bands):
+                image=file.replace('.png',f'-{band}.png') if detail or overview or source else file
                 frames=graphics.FILTER_FRAMES if detail else graphics.FRAMES
                 result.append(ui.entry(name+f' bank {bank} band {band}','Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',image),('numFrames',frames),('handleName',f'Parameter {index}')),f'{x-1} {y+band*tile_height} {step+2} {tile_height}','No','Show','Always',invalidating=[f'IndexedEnabling/{bank}/2/Parameter {byid["visual.frame"]}']))
         return result
@@ -532,17 +561,19 @@ def render_previews(skins,out,pages,params,sections):
         p=params[byid[graphics.key(bank,kind,channel,point,layer)]]
         if file.startswith('filter-detail-'):
             for band in range(graphics.FILTER_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*59,norm(p),59,graphics.FILTER_FRAMES)
+        elif file=='wave-overview.png':
+            for band in range(graphics.OVERVIEW_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*graphics.OVERVIEW_BAND_HEIGHT,norm(p),graphics.OVERVIEW_BAND_HEIGHT,graphics.FRAMES)
+        elif file=='wave-source.png':
+            for band in range(graphics.SOURCE_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*graphics.SOURCE_BAND_HEIGHT,norm(p),graphics.SOURCE_BAND_HEIGHT,graphics.FRAMES)
         else:paste(im,file,x-1,y,norm(p),height,graphics.FRAMES)
     pages=list(pages)
     sources=[p for p in pages if p['kind']=='sources' and p['source_ids']]
-    if actual.get('table_values'):
-        for source in sources:pages.append(dict(source,preview_state='table',title=source['title']+' — WAVETABLE'))
-    for source in sources:pages.append(dict(source,preview_state='grain',title=source['title']+' — GRAIN SKIN DESIGN'))
+    for key,title in [('table_values','WAVETABLE'),('grain_values','GRAIN TABLE')]:
+        if actual.get(key):
+            for source in sources:pages.append(dict(source,preview_values=key,title=source['title']+' — '+title))
     for n,page in enumerate(pages):
-        sample=actual.get('table_values',[]) if page.get('preview_state') in ('table','grain') else actual.get('values',[])
+        sample=actual.get(page.get('preview_values','values'),[])
         params=[dict(p,default=sample[i] if i<len(sample) else p['default']) for i,p in enumerate(json.loads((PROJECT/'parameters.json').read_text()))]
-        if page.get('preview_state')=='grain':
-            for osc in range(3):params[byid[f'source{osc}.type']]['default']=2+(osc%2)
         for osc in range(3):
             dual=params[byid[f'source{osc}.classic.waveOrWidth']]
             if params[byid[f'source{osc}.classic.pulseRegion']]['default']<.5:
@@ -554,16 +585,18 @@ def render_previews(skins,out,pages,params,sections):
         for slot in page['slots']:
             if slot.get('region') is not None and round(params[byid[f"source{slot['source']}.classic.pulseRegion"]]['default'])!=slot['region']:continue
             if slot.get('detail_state') is not None and round(params[byid['ui.filter.settings']]['default'])!=slot['detail_state']:continue
-            if slot.get('family') is not None and round(params[byid[f"source{slot['source']}.type"]]['default'])!=slot['family']:continue
+            if slot.get('family') is not None and round(params[byid[f"source{slot['source']}.algorithm"]]['default'])!=slot['family']:continue
             if slot.get('mode') is not None and round(params[byid[f"oscillator{slot['source']+1}"]]['default'])!=slot['mode']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
-            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','browser','source.mode','source.tableSelector','source.smooth') or style.startswith('step.'):continue
-            if style=='mixerSelect':
+            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','browser','source.mode','source.tableSelector','source.smooth','subWaveSwitch') or style.startswith('step.'):continue
+            if style=='sourceFMMode':
+                d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
+            elif style=='mixerSelect':
                 d.text((x+12,y+24),slot['caption'],font=font(16),fill=WHITE,anchor='lm');d.text((x+132,y+24),value(p),font=font(20),fill=WHITE,anchor='lm');d.text((x+248,y+24),'v',font=font(18),fill=WHITE,anchor='lm')
             elif style=='sourceRow':
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
                 if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
-                else:paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+(w-64)//2,y+22,norm(p))
+                else:paste(im,f'knob-64-{"bi" if p["min"]<0 or p["id"]=="oscillatorMix" else "uni"}.png',x+(w-64)//2,y+22,norm(p))
                 d.text((x+w/2,y+91),value(p),font=font(18),fill=WHITE,anchor='mm')
             elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
                 paste(im,f'source-menu-{w}.png',x,y+24)
@@ -689,9 +722,9 @@ def render_previews(skins,out,pages,params,sections):
         d.text((1188,34),value(params[0]),font=font(20),fill=WHITE,anchor='ra')
         d.text((640,609),'READY',font=font(14),fill=MUTED,anchor='mm')
         content=im.convert('RGB')
-        if (page['section']=='FX' and (page.get('is_more') or page.get('fx_stage')==1)) or page['section']=='SHAPE' or (page['section']=='OSC' and page['title'] in ('OSC MIX','OSC COMMON')):
+        if (page['section']=='FX' and (page.get('is_more') or page.get('fx_stage')==1)) or page['section']=='SHAPE' or (page['section']=='OSC' and (page['title'] in ('OSC MIX','OSC COMMON') or page.get('source_ids')==[1])):
             content_draw=ImageDraw.Draw(content)
-            if page.get('is_more') or page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSC MIX','STEP 2 / 2'):
+            if page.get('is_more') or page.get('source_ids')==[1] or page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSC MIX','STEP 2 / 2'):
                 content_draw.text((819,36),'<  BACK' if page.get('is_more') else 'MORE  >',font=font(21),fill=WHITE,anchor='mm')
         content.save(out/f'{n:02d}-{page["section"].lower()}-content.png')
         screen=Image.new('RGB',(1280,800),'#111214');screen.paste(content,(0,110));hd=ImageDraw.Draw(screen)

@@ -16,6 +16,7 @@ import re
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'mpc/Virion'
+OSCILLATOR_TYPES=['Classic','Hypersaw','Wavetable','Wavetable PWM','Simple Grain Table','Complex Grain Table','Simple Formant Table','Complex Formant Table']
 
 
 def expression(key):
@@ -165,10 +166,30 @@ def generate_header(parameters):
            'inline constexpr std::array<int,3> kWavetableIdParameters{'+','.join(str(byid[f'wavetable{i}.id']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetablePositionParameters{'+','.join(str(byid[f'wavetable{i}.position']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetableInterpolateParameters{'+','.join(str(byid[f'wavetable{i}.interpolate']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kWavetableSharpnessParameters{'+','.join(str(byid[f'wavetable{i}.sharpness']) for i in range(3))+'};',
+           f'constexpr int kTI2WaveFMAmountIndex={byid["ti2WaveFmAmount"]};',
+           f'constexpr int kTI2WaveFMModeIndex={byid["ti2WaveFmMode"]};',
+           f'constexpr int kWavetableFMModeUIIndex={byid["source1.wavetable.fmMode"]};',
+           'inline constexpr std::array<int,3> kWavetableNativeOptInParameters{'+','.join(str(byid[f'source{i}.wavetable.nativeOptIn']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetableOpenParameters{'+','.join(str(byid[f'ui.choice.wavetable{i}.id.open']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kOscillatorModeParameters{'+','.join(str(byid[f'oscillator{i+1}']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kSourceTypeParameters{'+','.join(str(byid[f'source{i}.type']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kSourceShapeParameters{'+','.join(str(byid[f'source{i}.waveform']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kOscillatorTypeParameters{'+','.join(str(byid[f'source{i}.algorithm']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kOscillatorNativeRequiredParameters{'+','.join(str(byid[f'source{i}.algorithm.nativeRequired']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kHyperEnabledParameters{'+','.join(str(byid[f'hyper{i}.enabled']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kHyperDensityParameters{'+','.join(str(byid[f'hyper{i}.density']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kHyperSpreadParameters{'+','.join(str(byid[f'hyper{i}.spread']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kHyperSyncParameters{'+','.join(str(byid[f'hyper{i}.sync']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kWavePWMEnabledParameters{'+','.join(str(byid[f'wavePWM{i}.enabled']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kWavePWMWidthParameters{'+','.join(str(byid[f'wavePWM{i}.width']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kWavePWMDetuneParameters{'+','.join(str(byid[f'wavePWM{i}.detune']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kGrainModeParameters{'+','.join(str(byid[f'grain{i}.mode']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kGrainShiftParameters{'+','.join(str(byid[f'grain{i}.shift']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kGrainSpreadParameters{'+','.join(str(byid[f'grain{i}.spread']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kGrainDetuneParameters{'+','.join(str(byid[f'grain{i}.detune']) for i in range(3))+'};',
+           f'constexpr int kTI2WavePhaseIndex={byid["ti2WavePhase"]};',
+           f'constexpr int kTI2WaveBootstrapIndex={byid["ti2WaveBootstrap"]};',
            'inline constexpr std::array<int,2> kFilterAvailableParameters{'+','.join(str(byid[f'visual.filter{i}.available']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kFilterCutoffParameters{'+','.join(str(byid[f'visual.filter{i}.cutoff']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kFilterQParameters{'+','.join(str(byid[f'visual.filter{i}.q']) for i in range(2))+'};',
@@ -213,6 +234,11 @@ def generate_header(parameters):
             osc=int(p['id'][6])+1
             mode=f'int(patch.oscillator{osc})'
             value=f'({mode}==4?1.f:0.f)' if p['id'].endswith('.type') else f'({mode}==4?1.f:float({mode}==5?4:{mode}))'
+        if re.fullmatch(r'source\d+\.algorithm',p['id']):
+            osc=int(p['id'][6]);mode=f'int(patch.oscillator{osc+1})'
+            grain=f'patch.ti2GrainMode[{osc}]'
+            value=f'({mode}==4?({grain}>=4&&{grain}<=7?float({grain}):(patch.ti2WavePWM[{osc}]?3.f:2.f)):({mode}==1&&patch.ti2HyperSaw[{osc}]?1.f:0.f))'
+        if p['id']=='source1.wavetable.fmMode':value='float(std::min(unsigned(patch.ti2WaveFmMode),1u))'
         lines.append(f'    values[{i}]={value};')
     lines+=['    return values;','}']
     if 'visual.frame' in byid:
@@ -322,7 +348,7 @@ def main():
             parameter['name']='Retired Osc '+str(int(parameter['id'][6])+1)+' Trim';parameter['readonly']=True
     for parameter in parameters:
         if parameter['id']=='ui.filter.settings':parameter['menuChoices']=['Per-filter','Routing / Voice','Envelope / Legacy']
-        if parameter['id']=='oscillator12Level':parameter['name']='Legacy Osc 1/2 Trim'
+        if parameter['id']=='oscillator12Level':parameter['name']='Osc 1+2 Volume'
         if parameter['id']=='oscillatorMix':parameter['name']='Osc 1/2 Balance'
         if parameter['id']=='oscillatorSectionGain':parameter['name']='Osc Section Volume'
         if parameter['id']=='detuneCents':parameter['name']='Osc 2 Detune'
@@ -341,6 +367,37 @@ def main():
     for parameter in parameters:
         if re.fullmatch(r'source\d+\.waveform',parameter['id']):parameter['choices']=['Sine','Saw','Pulse','Triangle','Classic']
         if re.fullmatch(r'source\d+\.type',parameter['id']):parameter['choices']=['Classic Oscillator','Wavetable','Grain Simple','Grain Complex']
+        if re.fullmatch(r'(?:hyper\d+\.(?:density|spread|sync)|wavePWM\d+\.(?:width|detune)|grain\d+\.(?:shift|spread|detune))',parameter['id']):
+            parameter.update(readonly=True,ui_control=True)
+        if re.fullmatch(r'wavetable\d+\.sharpness|ti2WaveFmAmount',parameter['id']):
+            parameter.update(readonly=True,ui_control=True)
+    # The original four-choice source.type range is part of saved host state.
+    # Append the complete visible selector and its provenance after every old
+    # ID; neither native Patch fields nor existing normalized ranges change.
+    existing={p['id'] for p in parameters}
+    for osc in range(3):
+        identity=f'source{osc}.algorithm'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'Osc {osc+1} Type',kind='choice',min=0,max=7,default=0,choices=OSCILLATOR_TYPES.copy(),scale=1,unit='',readonly=True,ui_control=True))
+    for osc in range(3):
+        identity=f'source{osc}.algorithm.nativeRequired'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'Osc {osc+1} Native Type Selected',kind='bool',min=0,max=1,default=0,scale=1,unit='',readonly=True))
+    for osc in range(3):
+        for suffix,kind,maximum in [('open','bool',1),('page','int',1)]:
+            identity=f'ui.choice.source{osc}.algorithm.{suffix}'
+            if identity not in existing:
+                parameters.append(dict(id=identity,name='UI '+identity[3:],kind=kind,min=0,max=maximum,default=0,scale=1,unit='',readonly=True))
+    if 'source1.wavetable.fmMode' not in existing:
+        parameters.append(dict(id='source1.wavetable.fmMode',name='Osc 2 Wavetable FM Mode',kind='choice',min=0,max=1,default=0,choices=['Frequency','Phase'],scale=1,unit='',readonly=True,ui_control=True))
+    for suffix,kind in [('open','bool'),('page','int')]:
+        identity='ui.choice.source1.wavetable.fmMode.'+suffix
+        if identity not in existing:
+            parameters.append(dict(id=identity,name='UI '+identity[3:],kind=kind,min=0,max=1,default=0,scale=1,unit='',readonly=True))
+    for osc in range(3):
+        identity=f'source{osc}.wavetable.nativeOptIn'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'Osc {osc+1} Wavetable Native Controls Edited',kind='bool',min=0,max=1,default=0,scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

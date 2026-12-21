@@ -21,11 +21,17 @@ backgrounds to preserve touch handling, parameter bindings and focus. Preview
 metadata is collected from those same native components, including More scenes.
 Native host value/menu overlays retain their host widget rendering.
 
-The OSC tab has exactly four steps: OSC1, OSC2, OSC3, and OSC Mix. Each source
-uses one 584 × 400 display to the left of a two-row, four-column control grid.
-Tuning stays in that right-hand grid. The top oscillator type selector reveals
-a second dropdown on its right for the table in wavetable-based modes.
-The Classic Shape and Wave Type / Pulse Width knobs remain adjacent.
+The OSC tab starts with the three-source OSC Mix overview, then OSC1, OSC2,
+and OSC3. The overview uses tall, read-only waveform panels with type/table
+labels above a single mixer row. Timing and C4 captions are omitted.
+Each individual source has a 584 × 440 display beside a fixed parameter grid.
+Potential controls stay visible and in place; only relevant controls accept
+input. Disabled views use dim native parameter filmstrips and value labels,
+with no actions, focus or mouse input. Shared Spread and Table Detune positions
+route to the appropriate native Hyper/PWM/Grain field for the selected type.
+The old four-choice type handles keep their stored ranges; appended algorithm
+aliases drive the eight-type editors. The six table-based modes expose a
+second dropdown beside Type. Classic Shape and Wave Type / PW stay adjacent.
 
 Source displays reserve separate overview, reference-wave and instruction
 bands. Keep waveform atlases, transparent gesture dimensions and the source
