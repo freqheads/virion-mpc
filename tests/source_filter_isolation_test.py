@@ -11,6 +11,7 @@ from bank import decode_single
 class SourceFilterIsolationTest(unittest.TestCase):
     def template(self):
         raw = bytearray((i * 31) % 128 for i in range(512))
+        raw[0] = 12  # Authored post-load current-program fixture, not a legacy input.
         raw[240:250] = b'C9 FILTERS'
         message = bytearray([0xf0, 0, 0x20, 0x33, 1, 0x10, 0x10, 0, 0x40])
         message.extend(raw[:256])
@@ -86,6 +87,24 @@ class SourceFilterIsolationTest(unittest.TestCase):
                         bad[key] = (bad[key] + 1) % 128
                         encoded = recipe.source.prior.isolation.encode(bad, staged)
                         with self.assertRaises(ValueError):
+                            recipe.validate(encoded, message, oscillator, cohort)
+
+    def test_actual_program_version_is_required_without_a_version_setter(self):
+        message = self.template()
+        for oscillator in (1, 2):
+            for cohort in recipe.ALL_COHORTS:
+                staged = recipe.stage(message, oscillator, cohort)
+                _, good = decode_single(staged)
+                self.assertNotIn(0, recipe.expected(message, oscillator, cohort))
+                recipe.validate(staged, message, oscillator, cohort)
+                self.assertFalse(any(' parameter 0 ' in row for row in
+                                     recipe.reference_events(message, oscillator, cohort).splitlines()))
+                for version in (0, 9, 11, 13, 127):
+                    with self.subTest(oscillator=oscillator, cohort=cohort, version=version):
+                        bad = bytearray(good)
+                        bad[0] = version
+                        encoded = recipe.source.prior.isolation.encode(bad, staged)
+                        with self.assertRaisesRegex(ValueError, 'version must be 12'):
                             recipe.validate(encoded, message, oscillator, cohort)
 
 

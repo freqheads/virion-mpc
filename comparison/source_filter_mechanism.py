@@ -65,7 +65,7 @@ def native_events(notes=(69, 69, 69)):
 
 
 def validate(current_program, original, oscillator, filter_edits, source_edits=None):
-    _, raw = decode_single(current_program)
+    raw = bank_recipe.current_program_values(current_program)
     differences = {key: {'expected': value, 'actual': raw[key]}
                    for key, value in expected(original, oscillator, filter_edits, source_edits).items()
                    if raw[key] != value}

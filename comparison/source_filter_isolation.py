@@ -88,8 +88,20 @@ def native_events():
     return '\n'.join(rows) + '\n'
 
 
-def validate(current_program, original, oscillator, cohort):
+def current_program_values(current_program):
+    """Decode the post-load C9 program, including its required upgrade version.
+
+    Version byte0 is stored metadata, not a parameter setter. Keep it separate
+    from the 172-control map so validating it cannot alter the event schedule.
+    """
     _, raw = decode_single(current_program)
+    if raw[0] != 12:
+        raise ValueError('C9 actual-program version must be 12')
+    return raw
+
+
+def validate(current_program, original, oscillator, cohort):
+    raw = current_program_values(current_program)
     mismatches = {key: {'expected': value, 'actual': raw[key]}
                   for key, value in expected(original, oscillator, cohort).items()
                   if raw[key] != value}
