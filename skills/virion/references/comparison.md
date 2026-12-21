@@ -92,3 +92,19 @@ classic pitch, static fine-base and private raw oscillator resources. See
 recovered relative cadence, explicit native lifetime/epoch choices, unsupported
 modes and unknown phase/cache draws. It does not change static fine-base or
 application/MPC defaults, and is not a complete random-phase initializer.
+
+The [20-investigator retained-fine followup](../../../docs/research/ti2-drift-followup-20.md)
+qualifies cache/phase initialization, a separate held per-note source27 matrix
+path, graph-associated quiet retirement, and held advanced-generator consumers.
+Keep those cohorts separate. Actual carrier handoffs leave cold initialization,
+cache reuse, vector epochs and release/idle ownership open; they do not authorize
+broadening the current autonomous runtime guards.
+
+For live control probes, distinguish the reported parameter target from the
+coefficient at its qualified DSP consumer. The followup's matched live-Fine
+cohort has169 setup setters plus three additional setters (172 total) and four
+matched current-program getters. A raw Fine93 target can precede the high
+consumer coefficient. Values at the same address after graph return need their
+own operand/ownership qualification. Do not assume instantaneous threshold
+switches or a fixed smoothing law from the chosen event-window length. Retain
+the current constant-control native guard until its live adapter is proved.
