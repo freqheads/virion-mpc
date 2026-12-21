@@ -491,16 +491,49 @@
         ],
         "x": 28,
         "y": 92,
-        "w": 1224,
+        "w": 592,
         "h": 36,
         "style": "source.mode",
         "source": 0
       },
       {
+        "index": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 0,
+        "family": 1,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 0,
+        "family": 2,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 0,
+        "family": 3,
+        "caption": "WAVETABLE"
+      },
+      {
         "index": 4332,
-        "x": 40,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "classicShape",
         "source": 0,
@@ -514,9 +547,9 @@
       },
       {
         "index": 4341,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "classicDual",
         "source": 0,
@@ -531,9 +564,9 @@
       },
       {
         "index": 4347,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 936,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -543,23 +576,10 @@
         "region": null
       },
       {
-        "index": 17,
-        "x": 40,
-        "y": 370,
-        "w": 288,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 0,
-        "mode": null,
-        "family": 1,
-        "caption": "WAVETABLE",
-        "region": null
-      },
-      {
         "index": 18,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -570,9 +590,9 @@
       },
       {
         "index": 19,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -582,23 +602,10 @@
         "region": null
       },
       {
-        "index": 17,
-        "x": 40,
-        "y": 370,
-        "w": 288,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 0,
-        "mode": null,
-        "family": 2,
-        "caption": "WAVETABLE",
-        "region": null
-      },
-      {
         "index": 3333,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -609,9 +616,9 @@
       },
       {
         "index": 3334,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -622,9 +629,9 @@
       },
       {
         "index": 3335,
-        "x": 952,
-        "y": 370,
-        "w": 288,
+        "x": 936,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -634,23 +641,10 @@
         "region": null
       },
       {
-        "index": 17,
-        "x": 40,
-        "y": 370,
-        "w": 288,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 0,
-        "mode": null,
-        "family": 3,
-        "caption": "WAVETABLE",
-        "region": null
-      },
-      {
         "index": 3333,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -661,9 +655,9 @@
       },
       {
         "index": 3334,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -674,9 +668,9 @@
       },
       {
         "index": 3335,
-        "x": 952,
-        "y": 370,
-        "w": 288,
+        "x": 936,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -687,9 +681,9 @@
       },
       {
         "index": 158,
-        "x": 40,
-        "y": 482,
-        "w": 288,
+        "x": 648,
+        "y": 366,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 0,
@@ -723,16 +717,16 @@
         "parameter": 3331,
         "x": 28,
         "y": 92,
-        "w": 1224,
+        "w": 592,
         "h": 36,
         "conditions": [],
         "body": [
           0,
           0,
-          1224,
+          592,
           36
         ],
-        "image": "dropdown-d7ca093e785f4910.png",
+        "image": "dropdown-c1e5d6cd8621add5.png",
         "labels": [
           {
             "name": "osc",
@@ -741,7 +735,7 @@
             "bounds": [
               12,
               0,
-              140,
+              100,
               36
             ],
             "size": 20.0,
@@ -755,9 +749,9 @@
             "kind": "Text",
             "text": "TYPE",
             "bounds": [
-              164,
+              132,
               0,
-              80,
+              64,
               36
             ],
             "size": 14.0,
@@ -771,9 +765,9 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              264,
+              220,
               0,
-              900,
+              320,
               36
             ],
             "size": 20.0,
@@ -787,7 +781,211 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              1188,
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 19.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector0",
+        "parameter": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "IndexedEnabling/1/4/Parameter 3331"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "dropdown-c1e5d6cd8621add5.png",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              380,
+              36
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 19.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector0",
+        "parameter": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "IndexedEnabling/2/4/Parameter 3331"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "dropdown-c1e5d6cd8621add5.png",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              380,
+              36
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 19.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector0",
+        "parameter": 17,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "IndexedEnabling/3/4/Parameter 3331"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "dropdown-c1e5d6cd8621add5.png",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              380,
+              36
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
               0,
               24,
               36
@@ -839,16 +1037,49 @@
         ],
         "x": 28,
         "y": 92,
-        "w": 1224,
+        "w": 592,
         "h": 36,
         "style": "source.mode",
         "source": 1
       },
       {
+        "index": 22,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 1,
+        "family": 1,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 22,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 1,
+        "family": 2,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 22,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 1,
+        "family": 3,
+        "caption": "WAVETABLE"
+      },
+      {
         "index": 4335,
-        "x": 40,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "classicShape",
         "source": 1,
@@ -862,9 +1093,9 @@
       },
       {
         "index": 4342,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "classicDual",
         "source": 1,
@@ -879,9 +1110,9 @@
       },
       {
         "index": 4349,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 936,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -891,23 +1122,10 @@
         "region": null
       },
       {
-        "index": 22,
-        "x": 40,
-        "y": 370,
-        "w": 288,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "mode": null,
-        "family": 1,
-        "caption": "WAVETABLE",
-        "region": null
-      },
-      {
         "index": 23,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -918,9 +1136,9 @@
       },
       {
         "index": 24,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -930,23 +1148,10 @@
         "region": null
       },
       {
-        "index": 22,
-        "x": 40,
-        "y": 370,
-        "w": 288,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "mode": null,
-        "family": 2,
-        "caption": "WAVETABLE",
-        "region": null
-      },
-      {
         "index": 3338,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -957,9 +1162,9 @@
       },
       {
         "index": 3339,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -970,9 +1175,9 @@
       },
       {
         "index": 3340,
-        "x": 952,
-        "y": 370,
-        "w": 288,
+        "x": 936,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -982,23 +1187,10 @@
         "region": null
       },
       {
-        "index": 22,
-        "x": 40,
-        "y": 370,
-        "w": 288,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 1,
-        "mode": null,
-        "family": 3,
-        "caption": "WAVETABLE",
-        "region": null
-      },
-      {
         "index": 3338,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -1009,9 +1201,9 @@
       },
       {
         "index": 3339,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -1022,9 +1214,9 @@
       },
       {
         "index": 3340,
-        "x": 952,
-        "y": 370,
-        "w": 288,
+        "x": 936,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -1035,9 +1227,9 @@
       },
       {
         "index": 159,
-        "x": 40,
-        "y": 482,
-        "w": 288,
+        "x": 648,
+        "y": 366,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -1048,9 +1240,9 @@
       },
       {
         "index": 154,
-        "x": 344,
-        "y": 482,
-        "w": 288,
+        "x": 792,
+        "y": 366,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 1,
@@ -1084,16 +1276,16 @@
         "parameter": 3336,
         "x": 28,
         "y": 92,
-        "w": 1224,
+        "w": 592,
         "h": 36,
         "conditions": [],
         "body": [
           0,
           0,
-          1224,
+          592,
           36
         ],
-        "image": "dropdown-d7ca093e785f4910.png",
+        "image": "dropdown-c1e5d6cd8621add5.png",
         "labels": [
           {
             "name": "osc",
@@ -1102,7 +1294,7 @@
             "bounds": [
               12,
               0,
-              140,
+              100,
               36
             ],
             "size": 20.0,
@@ -1116,9 +1308,9 @@
             "kind": "Text",
             "text": "TYPE",
             "bounds": [
-              164,
+              132,
               0,
-              80,
+              64,
               36
             ],
             "size": 14.0,
@@ -1132,9 +1324,9 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              264,
+              220,
               0,
-              900,
+              320,
               36
             ],
             "size": 20.0,
@@ -1148,7 +1340,211 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              1188,
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 19.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector1",
+        "parameter": 22,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "IndexedEnabling/1/4/Parameter 3336"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "dropdown-c1e5d6cd8621add5.png",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              380,
+              36
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 19.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector1",
+        "parameter": 22,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "IndexedEnabling/2/4/Parameter 3336"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "dropdown-c1e5d6cd8621add5.png",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              380,
+              36
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 19.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector1",
+        "parameter": 22,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "IndexedEnabling/3/4/Parameter 3336"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "dropdown-c1e5d6cd8621add5.png",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              380,
+              36
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
               0,
               24,
               36
@@ -1199,16 +1595,49 @@
         ],
         "x": 28,
         "y": 92,
-        "w": 1224,
+        "w": 592,
         "h": 36,
         "style": "source.mode",
         "source": 2
       },
       {
+        "index": 27,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 2,
+        "family": 1,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 27,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 2,
+        "family": 2,
+        "caption": "WAVETABLE"
+      },
+      {
+        "index": 27,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "style": "source.tableSelector",
+        "source": 2,
+        "family": 3,
+        "caption": "WAVETABLE"
+      },
+      {
         "index": 4338,
-        "x": 40,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "classicShape",
         "source": 2,
@@ -1222,9 +1651,9 @@
       },
       {
         "index": 4343,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "classicDual",
         "source": 2,
@@ -1238,23 +1667,10 @@
         ]
       },
       {
-        "index": 27,
-        "x": 40,
-        "y": 370,
-        "w": 288,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 2,
-        "mode": null,
-        "family": 1,
-        "caption": "WAVETABLE",
-        "region": null
-      },
-      {
         "index": 28,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1265,9 +1681,9 @@
       },
       {
         "index": 29,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1277,23 +1693,10 @@
         "region": null
       },
       {
-        "index": 27,
-        "x": 40,
-        "y": 370,
-        "w": 288,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 2,
-        "mode": null,
-        "family": 2,
-        "caption": "WAVETABLE",
-        "region": null
-      },
-      {
         "index": 3343,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1304,9 +1707,9 @@
       },
       {
         "index": 3344,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1317,9 +1720,9 @@
       },
       {
         "index": 3345,
-        "x": 952,
-        "y": 370,
-        "w": 288,
+        "x": 936,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1329,23 +1732,10 @@
         "region": null
       },
       {
-        "index": 27,
-        "x": 40,
-        "y": 370,
-        "w": 288,
-        "h": 110,
-        "style": "sourceRow",
-        "source": 2,
-        "mode": null,
-        "family": 3,
-        "caption": "WAVETABLE",
-        "region": null
-      },
-      {
         "index": 3343,
-        "x": 344,
-        "y": 370,
-        "w": 288,
+        "x": 648,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1356,9 +1746,9 @@
       },
       {
         "index": 3344,
-        "x": 648,
-        "y": 370,
-        "w": 288,
+        "x": 792,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1369,9 +1759,9 @@
       },
       {
         "index": 3345,
-        "x": 952,
-        "y": 370,
-        "w": 288,
+        "x": 936,
+        "y": 190,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1382,9 +1772,9 @@
       },
       {
         "index": 34,
-        "x": 40,
-        "y": 482,
-        "w": 288,
+        "x": 648,
+        "y": 366,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1395,9 +1785,9 @@
       },
       {
         "index": 35,
-        "x": 344,
-        "y": 482,
-        "w": 288,
+        "x": 792,
+        "y": 366,
+        "w": 136,
         "h": 110,
         "style": "sourceRow",
         "source": 2,
@@ -1431,16 +1821,16 @@
         "parameter": 3341,
         "x": 28,
         "y": 92,
-        "w": 1224,
+        "w": 592,
         "h": 36,
         "conditions": [],
         "body": [
           0,
           0,
-          1224,
+          592,
           36
         ],
-        "image": "dropdown-d7ca093e785f4910.png",
+        "image": "dropdown-c1e5d6cd8621add5.png",
         "labels": [
           {
             "name": "osc",
@@ -1449,7 +1839,7 @@
             "bounds": [
               12,
               0,
-              140,
+              100,
               36
             ],
             "size": 20.0,
@@ -1463,9 +1853,9 @@
             "kind": "Text",
             "text": "TYPE",
             "bounds": [
-              164,
+              132,
               0,
-              80,
+              64,
               36
             ],
             "size": 14.0,
@@ -1479,9 +1869,9 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              264,
+              220,
               0,
-              900,
+              320,
               36
             ],
             "size": 20.0,
@@ -1495,7 +1885,211 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              1188,
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 19.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector2",
+        "parameter": 27,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "IndexedEnabling/1/4/Parameter 3341"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "dropdown-c1e5d6cd8621add5.png",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              380,
+              36
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 19.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector2",
+        "parameter": 27,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "IndexedEnabling/2/4/Parameter 3341"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "dropdown-c1e5d6cd8621add5.png",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              380,
+              36
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
+              0,
+              24,
+              36
+            ],
+            "size": 19.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          }
+        ]
+      },
+      {
+        "component": "SourceTableSelector2",
+        "parameter": 27,
+        "x": 648,
+        "y": 92,
+        "w": 592,
+        "h": 36,
+        "conditions": [
+          "IndexedEnabling/3/4/Parameter 3341"
+        ],
+        "body": [
+          0,
+          0,
+          592,
+          36
+        ],
+        "image": "dropdown-c1e5d6cd8621add5.png",
+        "labels": [
+          {
+            "name": "caption",
+            "kind": "Text",
+            "text": "WAVETABLE",
+            "bounds": [
+              12,
+              0,
+              140,
+              36
+            ],
+            "size": 14.0,
+            "bold": false,
+            "colour": "ffaeb0b7",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              160,
+              0,
+              380,
+              36
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
               0,
               24,
               36

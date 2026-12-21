@@ -46,7 +46,7 @@ class MpcSkinTests(unittest.TestCase):
                 x,y,w,h=(slot[k] for k in ['x','y','w','h'])
                 self.assertGreaterEqual(x,0);self.assertGreaterEqual(y,0)
                 self.assertLessEqual(x+w,1280);self.assertLessEqual(y+h,628)
-                self.assertGreaterEqual(w,48);self.assertGreaterEqual(h,36 if slot['style']=='source.mode' else 48)
+                self.assertGreaterEqual(w,48);self.assertGreaterEqual(h,36 if slot['style'] in ('source.mode','source.tableSelector') else 48)
             with Image.open(PROJECT/'skins'/page['background']) as im:self.assertEqual(im.size,(1280,628))
         self.assertEqual(len(self.tui['tabs']),sum(not p.get('is_more') for p in self.layout))
 
@@ -327,12 +327,17 @@ class MpcSkinTests(unittest.TestCase):
             self.assertIn(next(i for i,p in enumerate(self.params) if p['id']==f'source{osc}.waveform'),selector['targets'])
             types=next(p for p in self.params if p['id']==f'source{osc}.type')
             self.assertEqual(types['choices'],['Classic Oscillator','Wavetable','Grain Simple','Grain Complex'])
+            table_selectors=[slot for slot in source['slots'] if slot['style']=='source.tableSelector']
+            self.assertEqual({slot['family'] for slot in table_selectors},{1,2,3})
+            self.assertTrue(all(self.params[slot['index']]['id']==f'wavetable{osc}.id' for slot in table_selectors))
+            self.assertTrue(all((slot['x'],slot['y'],slot['w'],slot['h'])==(648,92,592,36) for slot in table_selectors))
+            self.assertFalse(any(slot['style']=='sourceRow' and self.params[slot['index']]['id']==f'wavetable{osc}.id' for slot in source['slots']))
             for mode in (2,3):
                 grain={self.params[s['index']]['id'] for s in source['slots'] if s.get('source')==osc and s.get('family')==mode}
                 self.assertEqual(grain,{f'wavetable{osc}.id',f'source{osc}.grain.index',f'source{osc}.grain.shift',f'source{osc}.grain.spread'})
             for suffix in ['id','position','interpolate']:self.assertIn(f'wavetable{osc}.{suffix}',ids)
             smooth=next(s for s in source['slots'] if self.params[s['index']]['id']==f'wavetable{osc}.interpolate')
-            self.assertGreater(smooth['y'],134+228)
+            self.assertGreaterEqual(smooth['x'],648)
             self.assertEqual(smooth['family'],1)
             for slot in source['slots']:
                 if slot.get('source')==osc and self.params[slot['index']]['id']==f'wavetable{osc}.id':self.assertIn(slot['family'],(1,2,3))
@@ -341,7 +346,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(len(curves),64*2+1)
             overview=next(n for n in curves if n['componentData']['name']=='All wavetable frames')
             self.assertEqual(overview['componentData']['data']['numFrames'],100)
-            self.assertEqual(overview['bounds']['bounds'],'0 0 1168 228')
+            self.assertEqual(overview['bounds']['bounds'],'0 0 584 400')
 
     def test_osc_controls_stay_distinct_and_reachable_for_every_source_mode(self):
         sources=[p for p in self.layout if p['kind']=='sources']
@@ -425,7 +430,7 @@ class MpcSkinTests(unittest.TestCase):
             shape_labels=[n['componentData']['data'].get('text','') for n in self.defs[f'p{shape["index"]}-classicShape']['componentsData'] if n['componentData']['type']=='Label']
             self.assertNotIn('SHAPE',shape_labels)
 
-    def test_tuning_sits_below_the_waveform_and_osc3_width_remains_shared(self):
+    def test_tuning_sits_beside_the_waveform_and_osc3_width_remains_shared(self):
         sources=[p for p in self.layout if p['kind']=='sources']
         maps={(q['Tab']-1,q['SubTab']-1):q['Q-Links']
               for q in self.qlinks['Screen Mode Q-Links']['map']}
@@ -437,30 +442,30 @@ class MpcSkinTests(unittest.TestCase):
             for key,caption in tuning:
                 slot=next(s for s in source['slots'] if self.params[s['index']]['id']==key)
                 self.assertIsNone(slot.get('mode'));self.assertIsNone(slot.get('family'))
-                self.assertEqual(slot['y'],482);self.assertEqual(slot['caption'],caption)
+                self.assertEqual(slot['y'],366);self.assertGreaterEqual(slot['x'],648);self.assertEqual(slot['caption'],caption)
                 self.assertIn(slot['index'],maps[source['function_key'],source['subtab']].values())
         osc3=next(p for p in sources if 2 in p['source_ids'])
         dual=next(s for s in osc3['slots'] if self.params[s['index']]['id']=='source2.classic.waveOrWidth')
         self.assertIn(byid['pulseWidth'],dual['targets'])
         self.assertFalse(any(p['id']=='pulseWidth3' for p in self.params))
 
-    def test_each_oscillator_reserves_two_aligned_rows_of_four_equal_knobs(self):
+    def test_each_oscillator_reserves_two_rows_of_four_equal_knobs_beside_the_waveform(self):
         row_styles={'sourceRow','classicDual','classicShape'}
-        columns={40,344,648,952}
+        columns={648,792,936,1080}
         for page in (p for p in self.layout if p['kind']=='sources' and not p['mixer']):
             controls=[s for s in page['slots'] if s['style'] in row_styles]
             self.assertTrue(controls)
             for slot in controls:
-                self.assertIn(slot['x'],columns);self.assertIn(slot['y'],{370,482})
-                self.assertEqual((slot['w'],slot['h']),(288,110))
+                self.assertIn(slot['x'],columns);self.assertIn(slot['y'],{190,366})
+                self.assertEqual((slot['w'],slot['h']),(136,110))
                 definition=self.defs[f'p{slot["index"]}-{slot["style"]}']
                 dials=[n for n in definition['componentsData'] if n['componentData']['type']=='Knob']
                 if self.params[slot['index']]['kind']=='bool':continue
                 self.assertEqual(len(dials),1)
-                self.assertEqual(dials[0]['bounds']['bounds'],'112 22 64 64')
+                self.assertEqual(dials[0]['bounds']['bounds'],'36 22 64 64')
             shape=next(s for s in controls if s['style']=='classicShape')
             dual=next(s for s in controls if s['style']=='classicDual')
-            self.assertEqual(dual['x']-shape['x'],304)
+            self.assertEqual(dual['x']-shape['x'],144)
             self.assertEqual(dual['y'],shape['y'])
             self.assertFalse(any(s.get('mode') is not None for s in controls))
 
@@ -473,11 +478,11 @@ class MpcSkinTests(unittest.TestCase):
             for osc in page['source_ids']:
                 displays=[n for n in nodes if n['componentData']['type']==f'SourceTableDisplay{osc}']
                 self.assertEqual(len(displays),3)
-                self.assertTrue(all(n['bounds']['bounds'].split()[1:]==['134','1168','228'] for n in displays))
-                plot_y=134;plot_end=plot_y+228
+                self.assertTrue(all(n['bounds']['bounds'].split()[1:]==['150','584','400'] for n in displays))
+                plot_right=40+584
                 for slot in page['slots']:
                     if slot.get('source')!=osc:continue
-                    if slot['style'] in ('sourceRow','classicShape','classicDual'):self.assertGreater(slot['y'],plot_end)
+                    if slot['style'] in ('sourceRow','classicShape','classicDual'):self.assertGreater(slot['x'],plot_right)
                 targets={n['handle remapping']['map'][0]['value'] for n in displays}
                 self.assertEqual(targets,{f'Parameter {byid[f"wavetable{osc}.position"]}',
                                           f'Parameter {byid[f"source{osc}.grain.index"]}'})
@@ -493,13 +498,13 @@ class MpcSkinTests(unittest.TestCase):
                 # The transparent editor must sit above artwork and captions.
                 self.assertIs(table[-1],scan)
                 self.assertEqual(self.defs[f'SourceTableDisplay{osc}']['ignoreMousePresses'],False)
-                self.assertEqual(scan['bounds']['bounds'],'0 0 1168 228')
+                self.assertEqual(scan['bounds']['bounds'],'0 0 584 400')
                 self.assertEqual(scan['componentData']['data']['numFrames'],1)
                 with Image.open(PROJECT/'skins'/scan['componentData']['data']['filmStrip']) as image:
-                    self.assertEqual(image.size,(1168,228));self.assertIsNone(image.getbbox())
+                    self.assertEqual(image.size,(584,400));self.assertIsNone(image.getbbox())
                 overview=next(n for n in table if n['componentData']['name']=='All wavetable frames')
                 with Image.open(PROJECT/'skins'/overview['componentData']['data']['image']) as image:
-                    self.assertEqual(image.size,(1168,228*100))
+                    self.assertEqual(image.size,(584,400*100))
 
     def test_selection_button_captions_cannot_intercept_touches(self):
         def rect(node):return tuple(float(n) for n in node['bounds']['bounds'].split())
@@ -682,7 +687,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_connected_line_atlases_join_at_extreme_slopes(self):
         # Test the exact shipped pixels, including the two overlapping columns.
-        for name,step,height in [('wave-wide.png',6,160),('wave-source.png',12,184),('filter-line-red.png',6,236),('lfo-line.png',6,192),('table-selected-wide.png',8,44),('table-source-selected.png',16,48)]:
+        for name,step,height in [('wave-wide.png',6,160),('wave-source.png',6,244),('filter-line-red.png',6,236),('lfo-line.png',6,192),('table-selected-wide.png',8,44),('table-source-selected.png',8,48)]:
             with Image.open(PROJECT/'skins'/name) as source:
                 for a,b,c in [(0,63,0),(63,0,63),(30,31,32),(31,30,29),(0,0,63),(63,63,0)]:
                     image=Image.new('RGBA',(step*2+2,height))

@@ -22,8 +22,9 @@ metadata is collected from those same native components, including More scenes.
 Native host value/menu overlays retain their host widget rendering.
 
 The OSC tab has exactly four steps: OSC1, OSC2, OSC3, and OSC Mix. Each source
-uses one 1168 × 228 display above a two-row, four-column grid. Tuning stays
-below the display; the top dropdown is the only oscillator type selector.
+uses one 584 × 400 display to the left of a two-row, four-column control grid.
+Tuning stays in that right-hand grid. The top oscillator type selector reveals
+a second dropdown on its right for the table in wavetable-based modes.
 The Classic Shape and Wave Type / Pulse Width knobs remain adjacent.
 
 Source displays reserve separate overview, reference-wave and instruction
