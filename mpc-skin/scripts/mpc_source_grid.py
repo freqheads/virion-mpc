@@ -44,6 +44,6 @@ def plot_geometry(osc,algorithm):
 
 def layout(osc,algorithm):
     active=controls(osc,algorithm);geometry=plot_geometry(osc,algorithm)
-    ys={1:(307,),2:(230,350),3:(142,307,472)}.get(len(active),(142,252,362,472))
+    ys={1:(319,),2:(242,362),3:(142,319,496)}.get(len(active),(142,260,378,496))
     return [(key,caption,style,geometry['control_left']+geometry['control_step']*(position//4),ys[position%4])
             for position,(key,caption,style) in enumerate(active)]

@@ -27,7 +27,7 @@ def build(c):
         c.children.append(node)
     for osc in range(3):
         x=24+416*osc
-        d.rounded_rectangle((x,88,x+400,452),radius=6,fill='#212225')
+        d.rounded_rectangle((x,88,x+400,476),radius=6,fill='#212225')
         d.text((x+12,102),f'OSC {osc+1}',font=c.font(20,True),fill='#f4f3ef')
         value_label(f'Overview source {osc+1} type',b[f'source{osc}.algorithm'],f'{x+108} 98 280 28')
         for family in range(2,8):
@@ -35,26 +35,26 @@ def build(c):
             mpc_extra_panels.when(caption,f'IndexedEnabling/{family}/8/Parameter {b[f"source{osc}.algorithm"]}',ui)
             c.children.append(caption)
             value_label(f'Overview source {osc+1} wavetable',b[f'wavetable{osc}.id'],f'{x+128} 128 260 20',16,family,osc)
-        d.rounded_rectangle((x+4,150,x+396,450),radius=4,fill='#111317')
-        for yy in (154,300,446):d.line((x+8,yy,x+392,yy),fill='#2f3337')
-        for point in range(96):c.children.extend(c.line_segment(f'Overview source {osc+1} scope {point}','wave-overview.png',x+8+point*4,154,4,292,'wave',osc,point))
-    d.rounded_rectangle((24,464,1256,592),radius=6,fill='#212225')
+        d.rounded_rectangle((x+4,150,x+396,474),radius=4,fill='#111317')
+        for yy in (154,312,470):d.line((x+8,yy,x+392,yy),fill='#2f3337')
+        for point in range(96):c.children.extend(c.line_segment(f'Overview source {osc+1} scope {point}','wave-overview.png',x+8+point*4,154,4,316,'wave',osc,point))
+    d.rounded_rectangle((24,488,1256,616),radius=6,fill='#212225')
     controls=[(0,'oscillatorMix','OSC 1/2 BAL'),(1,'oscillator12Level','OSC 1+2 VOL'),(2,'oscillator3Level','OSC 3'),(3,'subLevel','SUB'),(5,'noiseLevel','NOISE'),(6,'ringModLevel','RING MOD')]
     for col,key,title in controls:
-        c.children.append(c.control(b[key],28+176*col,476,168,110,'sourceRow',title))
-        c.slots.append(dict(index=b[key],x=28+176*col,y=476,w=168,h=110,style='sourceRow',caption=title,source=None,family=None))
+        c.children.append(c.control(b[key],28+176*col,500,168,110,'sourceRow',title))
+        c.slots.append(dict(index=b[key],x=28+176*col,y=500,w=168,h=110,style='sourceRow',caption=title,source=None,family=None))
         c.mapping[f'Q-Link {9+col}']=b[key]
-    d.text((816,487),'SUB Shape',font=c.font(14),fill='#f4f3ef',anchor='mm')
+    d.text((816,511),'SUB Shape',font=c.font(14),fill='#f4f3ef',anchor='mm')
     buttons=[]
     for option,name,xx in [(1,'square',16),(2,'triangle',88)]:
         buttons.append(ui.entry('Sub '+name,'Button',ui.button_data('sub-'+name+'-on.png','sub-'+name+'-off.png',option,3),f'{xx} 30 64 48','Yes','Show','Always'))
     c.define('SubWaveSwitch',buttons,[])
     for name,xx in [('square',748),('triangle',820)]:
-        c.children.append(ui.entry('Disabled sub '+name,'Image',ui.obj(('version',2),('imageType','Regular'),('image','sub-'+name+'-disabled.png')),f'{xx} 506 64 48','No','Show','Always'))
+        c.children.append(ui.entry('Disabled sub '+name,'Image',ui.obj(('version',2),('imageType','Regular'),('image','sub-'+name+'-disabled.png')),f'{xx} 530 64 48','No','Show','Always'))
     for second_type in (0,2,3,4,5,6,7):
         gates=[f'IndexedEnabling/0/8/Parameter {b["source0.algorithm"]}',f'IndexedEnabling/{second_type}/8/Parameter {b["source1.algorithm"]}']
-        c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),'732 476 168 110','Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))
-    c.slots.append(dict(index=b['subWaveform'],x=732,y=476,w=168,h=110,style='subWaveSwitch',caption=None,source=None,family=None))
+        c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),'732 500 168 110','Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))
+    c.slots.append(dict(index=b['subWaveform'],x=732,y=500,w=168,h=110,style='subWaveSwitch',caption=None,source=None,family=None))
 
 
 def render(c):
@@ -65,9 +65,9 @@ def render(c):
         if family>=2:
             d.text((x+12,138),'WAVETABLE',font=c.font(12),fill='#aeb0b7',anchor='lm')
             d.text((x+128,138),c.value(params[b[f'wavetable{osc}.id']]),font=c.font(16),fill='#f4f3ef',anchor='lm')
-        for point in range(96):c.line_preview(im,'wave-overview.png',x+8+point*4,154,292,'wave',osc,point)
+        for point in range(96):c.line_preview(im,'wave-overview.png',x+8+point*4,154,316,'wave',osc,point)
     selected=round(params[b['subWaveform']]['default'])
     enabled=round(params[b['source0.algorithm']]['default'])==0 and round(params[b['source1.algorithm']]['default'])!=1
     for option,name,xx in [(1,'square',748),(2,'triangle',820)]:
         suffix='-disabled.png' if not enabled else '-on.png' if selected==option else '-off.png'
-        c.paste(im,'sub-'+name+suffix,xx,506)
+        c.paste(im,'sub-'+name+suffix,xx,530)

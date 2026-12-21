@@ -8,10 +8,10 @@ import mpc_osc_overview
 import mpc_source_grid
 
 PLOT_LEFT, PLOT_TOP = 40, 142
-PLOT_WIDTHS, PLOT_HEIGHT = mpc_source_grid.PLOT_WIDTHS, 440
-SCOPE_LEFT, SCOPE_TOP, SCOPE_HEIGHT = 44, 154, 392
-TABLE_WAVE_TOP, TABLE_WAVE_HEIGHT = 358, 48
-TABLE_HINT_TOP = 416
+PLOT_WIDTHS, PLOT_HEIGHT = mpc_source_grid.PLOT_WIDTHS, 464
+SCOPE_LEFT, SCOPE_TOP, SCOPE_HEIGHT = 44, 154, 416
+TABLE_WAVE_TOP, TABLE_WAVE_HEIGHT = 382, 48
+TABLE_HINT_TOP = 440
 CONTROL_WIDTH, CONTROL_HEIGHT = mpc_source_grid.WIDTH, mpc_source_grid.HEIGHT
 
 
@@ -54,7 +54,7 @@ def assets(out,font):
     for width in PLOT_WIDTHS:
         Image.new('RGBA',(width,PLOT_HEIGHT)).save(out/f'source-scan-touch-{width}.png')
         plot=Image.new('RGB',(width,PLOT_HEIGHT),'#111317');draw=ImageDraw.Draw(plot)
-        for yy in (12,208,404):draw.line((4,yy,width-4,yy),fill='#2f3337')
+        for yy in (12,220,428):draw.line((4,yy,width-4,yy),fill='#2f3337')
         plot.save(out/f'source-plot-{width}.png')
     # Draw at the actual source-view size, with distinct overview, reference
     # waveform and hint bands. Do not shrink the complete legacy atlas.
@@ -82,7 +82,7 @@ def build(c):
         c.children.append(node)
     for osc in c.page['source_ids']:
         mode=b[f'oscillator{osc+1}'];coarse=b[f'oscillator{osc+1}Semitones'];family=b[f'source{osc}.algorithm']
-        d.rounded_rectangle((24,88,1256,592),radius=7,fill='#212225')
+        d.rounded_rectangle((24,88,1256,616),radius=7,fill='#212225')
         d.rounded_rectangle((28,92,620,128),radius=4,fill='#18191d')
         selector=f'SourceMode{osc}'
         menu_actions=[ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]

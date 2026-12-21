@@ -355,10 +355,6 @@ def build(sdk):
         surface=theme.surface();d=theme.PanelDraw(surface)
         d.text((26,18),'VIRION',font=font(33,True),fill=WHITE)
         d.text((226,25),'PERFORMANCE' if page['kind']=='macros' else page['title'],font=font(20,True),fill=WHITE)
-        d.text((25,603),'FREQHEADS  /  VIRION',font=font(14),fill=MUTED)
-        footer=f'{section}   {sub+1:02d}'
-        if section in ('FILTER','ENV','LFO'):footer='FILTER / ENV / LFO   '+str({'FILTER':1,'ENV':2,'LFO':3}[section])+'/3'
-        d.text((1256,603),footer,font=font(14),fill=MUTED,anchor='ra')
         children=[];rects=[];slots=[];mapping={f'Q-Link {n}':-1 for n in range(1,17)}
         # Real master control, duplicated on every page. Value is bound to Parameter 0.
         master_name=f'master-{pi}'
@@ -366,9 +362,6 @@ def build(sdk):
               label('value',None,'0 20 120 28',20,'fff4f3ef','Value',align='right',unit='%'),
               ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-48-uni.png',127),'140 0 48 48','No','Show','Always')],ui.control_actions('knob overlay'))
         children.append(ui.entry('Master',master_name,ui.obj(('version',1),('handleName','Data')),'1068 12 188 48','Yes','Hide','Always',remap=[('Data','Parameter 0')]))
-        status_index=next(i for i,p in enumerate(params) if p['id']=='resource.status')
-        status=ui.label_data('Value','ffb8bac0',14,'horizontallyCentred verticallyCentred')
-        children.append(ui.entry('Resource status','Label',status,'490 595 300 28','No','Show','Always',remap=[('Data',f'Parameter {status_index}')]))
         if page['kind']=='macros':
             mpc_extra_panels.browser(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,definitions=definitions))
             d.rounded_rectangle((24,156,1256,454),radius=8,fill=PANEL,outline=EDGE)
@@ -720,7 +713,6 @@ def render_previews(skins,out,pages,params,sections):
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
         d.text((1188,14),'MASTER',font=font(15),fill=WHITE,anchor='ra');paste(im,'knob-48-uni.png',1208,12,norm(params[0]))
         d.text((1188,34),value(params[0]),font=font(20),fill=WHITE,anchor='ra')
-        d.text((640,609),'READY',font=font(14),fill=MUTED,anchor='mm')
         content=im.convert('RGB')
         if (page['section']=='FX' and (page.get('is_more') or page.get('fx_stage')==1)) or page['section']=='SHAPE' or (page['section']=='OSC' and (page['title'] in ('OSC MIX','OSC COMMON') or page.get('source_ids')==[1])):
             content_draw=ImageDraw.Draw(content)

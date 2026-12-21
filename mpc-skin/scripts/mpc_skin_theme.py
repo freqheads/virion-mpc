@@ -37,7 +37,6 @@ def surface():
     d=ImageDraw.Draw(im)
     im.paste(gradient((1280,72),'#303133','#161719'),(0,0))
     d.line((16,72,1264,72),fill='#606164')
-    PanelDraw(im).rounded_rectangle((16,594,1264,625),radius=4,fill='#212225')
     return im
 
 

@@ -62,6 +62,18 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertGreaterEqual(w,48);self.assertGreaterEqual(h,36 if slot['style'] in ('source.mode','source.tableSelector') else 48)
             with Image.open(PROJECT/'skins'/page['background']) as im:self.assertEqual(im.size,(1280,628))
         self.assertEqual(len(self.tui['tabs']),sum(not p.get('is_more') for p in self.layout))
+        def components(value):
+            if isinstance(value,dict):
+                if 'componentData' in value:yield value['componentData']
+                for child in value.values():yield from components(child)
+            elif isinstance(value,list):
+                for child in value:yield from components(child)
+        self.assertFalse(any(component.get('name')=='Resource status' for component in components(self.tui)))
+        sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
+        import mpc_skin_theme as theme
+        main=next(page for page in self.layout if page['section']=='MAIN')
+        with Image.open(PROJECT/'skins'/main['background']) as image:
+            self.assertEqual(image.convert('RGB').crop((0,596,1280,628)).tobytes(),theme.surface().convert('RGB').crop((0,596,1280,628)).tobytes())
 
     def test_all_parameter_controls_have_matching_qlinks(self):
         entries=self.qlinks['Screen Mode Q-Links']['map']
@@ -394,7 +406,7 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(overview['componentData']['data']['numFrames'],100)
                 width=int(view['bounds']['bounds'].split()[2])
                 self.assertIn(width,(776,872,1064))
-                self.assertEqual(overview['bounds']['bounds'],f'0 0 {width} 440')
+                self.assertEqual(overview['bounds']['bounds'],f'0 0 {width} 464')
 
     def test_osc_controls_stay_distinct_and_reachable_for_every_source_mode(self):
         sources=[p for p in self.layout if p['kind']=='sources']
@@ -512,7 +524,7 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertEqual(len(slots),1)
                     slot=slots[0]
                     self.assertIsNone(slot.get('mode'))
-                    self.assertIn(slot['y'],(142,252,307,362,472))
+                    self.assertIn(slot['y'],(142,260,319,378,496))
                     self.assertGreaterEqual(slot['x'],840)
                     self.assertEqual((slot['w'],slot['h']),(128,110))
                     self.assertEqual(slot['caption'],caption)
@@ -535,7 +547,7 @@ class MpcSkinTests(unittest.TestCase):
                 count=len(controls)
                 self.assertGreaterEqual(count,3);self.assertLessEqual(count,9)
                 columns={1:[1120],2:[952,1096],3:[840,976,1112]}[(count+3)//4]
-                positions=[142,307,472] if count==3 else [142,252,362,472]
+                positions=[142,319,496] if count==3 else [142,260,378,496]
                 expected={(columns[index//4],positions[index%4]) for index in range(count)}
                 self.assertEqual({(slot['x'],slot['y']) for slot in controls},expected)
                 self.assertEqual(count,len(expected))
@@ -577,7 +589,7 @@ class MpcSkinTests(unittest.TestCase):
             gesture=next(node for node in nodes if node['componentData']['name']=='Shape drag')
             classic_count=sum(slot['style'] in row_styles and slot.get('family') in (None,0) for slot in page['slots'])
             classic_width=1064 if classic_count<=4 else 872
-            self.assertEqual(gesture['bounds']['bounds'],f'40 142 {classic_width} 440')
+            self.assertEqual(gesture['bounds']['bounds'],f'40 142 {classic_width} 464')
             self.assertEqual(gesture['componentData']['data']['filmStrip'],f'source-scan-touch-{classic_width}.png')
             self.assertIn(f'IndexedEnabling/0/8/Parameter {byid[f"source{osc}.algorithm"]}',gesture['bounds']['additionalInvalidatingHandles'])
             for family in (0,1):
@@ -587,8 +599,8 @@ class MpcSkinTests(unittest.TestCase):
                 scopes=[node for node in nodes if node['componentData']['type']=='Image' and node['componentData']['data'].get('image') in (f'wave-source-{step}-0.png',f'wave-source-{step}-1.png') and gate in node['bounds'].get('additionalInvalidatingHandles',[])]
                 self.assertEqual(len(scopes),96*2*2)
                 self.assertEqual({int(node['bounds']['bounds'].split()[0]) for node in scopes},{43+point*step for point in range(96)})
-                self.assertEqual({int(node['bounds']['bounds'].split()[1]) for node in scopes},{154,350})
-                self.assertTrue(all(node['bounds']['bounds'].split()[2:]==[str(step+2),'196'] for node in scopes))
+                self.assertEqual({int(node['bounds']['bounds'].split()[1]) for node in scopes},{154,362})
+                self.assertTrue(all(node['bounds']['bounds'].split()[2:]==[str(step+2),'208'] for node in scopes))
             displays=[node for node in nodes if node['componentData']['type'].startswith(f'SourceTableDisplay{osc}Width')]
             self.assertEqual(len(displays),6)
             for family in range(2,8):
@@ -596,36 +608,36 @@ class MpcSkinTests(unittest.TestCase):
                 width=1064 if count<=4 else 872 if count<=8 else 776
                 gate=f'IndexedEnabling/{family}/8/Parameter {byid[f"source{osc}.algorithm"]}'
                 view=next(node for node in displays if gate in node['bounds']['additionalInvalidatingHandles'])
-                self.assertEqual(view['bounds']['bounds'],f'40 142 {width} 440')
+                self.assertEqual(view['bounds']['bounds'],f'40 142 {width} 464')
                 controls=[slot for slot in page['slots'] if slot['style'] in row_styles and slot.get('family') in (None,family)]
                 self.assertTrue(all(slot['x']>40+width for slot in controls))
                 self.assertEqual(view['handle remapping']['map'],[{'key':'Data','value':f'Parameter {byid[f"wavetable{osc}.position"]}'}])
                 table=self.defs[view['componentData']['type']]['componentsData']
                 hint=next(node for node in table if node['componentData']['name']=='Table scan hint')
                 hint_y=float(hint['bounds']['bounds'].split()[1])
-                self.assertEqual(hint_y,416)
+                self.assertEqual(hint_y,440)
                 selected=[node for node in table if 'selected table' in node['componentData']['name']]
                 self.assertEqual(len(selected),64*2)
                 step,left={776:(11,36),872:(12,52),1064:(15,52)}[width]
                 self.assertEqual({int(node['bounds']['bounds'].split()[0]) for node in selected},{left-1+point*step for point in range(64)})
-                self.assertTrue(all(node['bounds']['bounds'].split()[1:]==['358',str(step+2),'48'] for node in selected))
+                self.assertTrue(all(node['bounds']['bounds'].split()[1:]==['382',str(step+2),'48'] for node in selected))
                 self.assertTrue(all(node['componentData']['data']['image']==f'table-source-selected-{step}.png' for node in selected))
                 self.assertTrue(all(float(node['bounds']['bounds'].split()[1])+float(node['bounds']['bounds'].split()[3])<=hint_y for node in selected))
                 scan=next(node for node in table if node['componentData']['name']=='Wavetable scan drag')
                 self.assertIs(table[-1],scan)
                 self.assertFalse(self.defs[view['componentData']['type']]['ignoreMousePresses'])
-                self.assertEqual(scan['bounds']['bounds'],f'0 0 {width} 440')
+                self.assertEqual(scan['bounds']['bounds'],f'0 0 {width} 464')
                 self.assertEqual(scan['componentData']['data']['numFrames'],1)
                 touch=scan['componentData']['data']['filmStrip']
                 if touch not in checked_assets:
                     with Image.open(PROJECT/'skins'/touch) as image:
-                        self.assertEqual(image.size,(width,440));self.assertIsNone(image.getbbox())
+                        self.assertEqual(image.size,(width,464));self.assertIsNone(image.getbbox())
                     checked_assets.add(touch)
                 overview=next(node for node in table if node['componentData']['name']=='All wavetable frames')
                 self.assertEqual(overview['componentData']['data']['image'],f'table-source-{width}.png')
                 atlas=overview['componentData']['data']['image']
                 if atlas not in checked_assets:
-                    with Image.open(PROJECT/'skins'/atlas) as image:self.assertEqual(image.size,(width,440*100))
+                    with Image.open(PROJECT/'skins'/atlas) as image:self.assertEqual(image.size,(width,464*100))
                     checked_assets.add(atlas)
 
     def test_selection_button_captions_cannot_intercept_touches(self):
@@ -651,11 +663,11 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual({self.params[slot['index']]['id'] for slot in mixer},ids)
         self.assertEqual(len(mixer),6)
         self.assertEqual({slot['style'] for slot in mixer},{'sourceRow'})
-        self.assertEqual({slot['y'] for slot in mixer},{476})
+        self.assertEqual({slot['y'] for slot in mixer},{500})
         self.assertEqual({slot['x'] for slot in mixer},{28+176*column for column in (0,1,2,3,5,6)})
         for slot in mixer:
             self.assertEqual((slot['w'],slot['h']),(168,110))
-            self.assertGreater(slot['y'],452)
+            self.assertGreater(slot['y'],476)
             definition=self._control_definition(page,slot)
             dials=[node for node in definition['componentsData'] if node['componentData']['type']=='Knob']
             self.assertEqual(len(dials),1)
@@ -665,14 +677,14 @@ class MpcSkinTests(unittest.TestCase):
         self.assertTrue({slot['index'] for slot in mixer}<=set(q['Q-Links'].values()))
         sub_wave=next(slot for slot in page['slots'] if self.params[slot['index']]['id']=='subWaveform')
         self.assertEqual(sub_wave['style'],'subWaveSwitch')
-        self.assertEqual((sub_wave['x'],sub_wave['y'],sub_wave['w'],sub_wave['h']),(732,476,168,110))
+        self.assertEqual((sub_wave['x'],sub_wave['y'],sub_wave['w'],sub_wave['h']),(732,500,168,110))
         self.assertNotIn(sub_wave['index'],q['Q-Links'].values())
         self.assertNotIn(f'ChoicePanel{sub_wave["index"]}',self.defs)
         self.assertEqual({self.params[slot['index']]['id'] for slot in page['slots']},ids|{'subWaveform','unison'})
         tab=next(tab for tab in self.tui['tabs'] if (tab['fnKeyIndex'],tab['fnKeySubIndex'])==(page['function_key'],page['subtab']))
         nodes=tab['componentDefinition']['componentsData']
         byid={param['id']:index for index,param in enumerate(self.params)}
-        switch=next(node for node in nodes if node['bounds']['bounds']=='732 476 168 110' and {'key':'Data','value':f'Parameter {sub_wave["index"]}'} in node.get('handle remapping',{}).get('map',[]))
+        switch=next(node for node in nodes if node['bounds']['bounds']=='732 500 168 110' and {'key':'Data','value':f'Parameter {sub_wave["index"]}'} in node.get('handle remapping',{}).get('map',[]))
         buttons=self.defs[switch['componentData']['type']]['componentsData']
         self.assertEqual(len(buttons),2)
         self.assertTrue(all(node['componentData']['type']=='Button' for node in buttons))
@@ -700,8 +712,8 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
         scopes=[node for node in nodes if node['componentData']['type']=='Image' and node['componentData']['data'].get('image') in ('wave-overview-0.png','wave-overview-1.png')]
         self.assertEqual(len(scopes),3*96*2*2)
-        self.assertEqual({float(node['bounds']['bounds'].split()[1]) for node in scopes},{154,300})
-        self.assertTrue(all(float(node['bounds']['bounds'].split()[3])==146 for node in scopes))
+        self.assertEqual({float(node['bounds']['bounds'].split()[1]) for node in scopes},{154,312})
+        self.assertTrue(all(float(node['bounds']['bounds'].split()[3])==158 for node in scopes))
         unison=next(i for i,param in enumerate(self.params) if param['id']=='unison')
         definition=self.defs[f'p{unison}-unisonHeader']
         self.assertTrue(any(node['componentData']['type']=='Knob' for node in definition['componentsData']))
@@ -844,7 +856,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_connected_line_atlases_join_at_extreme_slopes(self):
         # Reassemble shipped bands so horizontal joins and vertical seams are checked together.
-        for name,step,height,bands in [('wave-wide.png',6,160,1),('wave-source-9.png',9,392,2),('wave-source-11.png',11,392,2),('wave-overview.png',4,292,2),('filter-line-red.png',6,236,1),('lfo-line.png',6,192,1),('table-selected-wide.png',8,44,1),('table-source-selected-11.png',11,48,1),('table-source-selected-12.png',12,48,1),('table-source-selected-15.png',15,48,1)]:
+        for name,step,height,bands in [('wave-wide.png',6,160,1),('wave-source-9.png',9,416,2),('wave-source-11.png',11,416,2),('wave-overview.png',4,316,2),('filter-line-red.png',6,236,1),('lfo-line.png',6,192,1),('table-selected-wide.png',8,44,1),('table-source-selected-11.png',11,48,1),('table-source-selected-12.png',12,48,1),('table-source-selected-15.png',15,48,1)]:
             band_height=height//bands
             with ExitStack() as stack:
                 files=[name.replace('.png',f'-{band}.png') if bands>1 else name for band in range(bands)]

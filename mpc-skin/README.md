@@ -27,8 +27,10 @@ labels above a single mixer row. Timing and C4 captions are omitted.
 Each individual source displays enabled controls only. One, two or three
 compact columns, with up to four parameters down each column, leave room for
 waveform views of 1064, 872 or 776 pixels wide,
-all 440 pixels tall. Waveform artwork, table atlases and touch surfaces match
+all 464 pixels tall. Waveform artwork, table atlases and touch surfaces match
 those bounds. The overview keeps its three-source layout and single mixer row.
+The bottom status bar is omitted; OSC panels use that space for taller waveforms
+and more vertical separation between controls.
 The old four-choice type handles keep their stored ranges; appended algorithm
 aliases drive the eight-type editors. The six table-based modes expose a
 second dropdown beside Type. Classic Shape and Wave Type / PW stay adjacent.

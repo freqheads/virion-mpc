@@ -75,7 +75,7 @@ artwork retains the existing native frame counts and touch geometry. Closed
 dropdowns share the OSC selector material throughout Main, OSC, Filter/Envelope/LFO,
 Modulation, FX, ARP and the More scenes. Preset and option rows use the same
 material. The compact ARP sliders also use the shared brushed-metal fader caps.
-Source visualizations are 776, 872 or 1064 × 440 pixels according to the
+Source visualizations are 776, 872 or 1064 × 464 pixels according to the
 active control count, with separate areas
 for the full wavetable overview, a 48-pixel reference wave, and drag hints.
 Wavetable and granular/formant knobs sit to the right of the display.
@@ -221,8 +221,9 @@ saves parameters, not copies of these external files; keep them available when
 moving projects between devices. The personal build can include local sampled resources; these are not tracked
 in the public source repository. No firmware is bundled.
 
-Selecting a mode requiring a missing resource silences the patch and displays
-which library is missing in the footer. Return to a supported analytic waveform,
+Selecting a mode requiring a missing resource silences the patch and reports
+which library is missing through the read-only Resource Status parameter.
+Return to a supported analytic waveform,
 user arp pattern 0, or ordinary amplitude mode to recover. There is no hidden saw
 fallback. Optional TI2 amplitude tables require 44.1 or 48 kHz operation.
 
