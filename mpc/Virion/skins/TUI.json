@@ -13509,7 +13509,7 @@
                     },
                     "type": "Text",
                     "handleName": "Data",
-                    "text": "FINE"
+                    "text": "DETUNE"
                   }
                 },
                 "handle remapping": {
@@ -20535,7 +20535,7 @@
                     },
                     "type": "Text",
                     "handleName": "Data",
-                    "text": "FINE"
+                    "text": "DETUNE"
                   }
                 },
                 "handle remapping": {
@@ -310464,7 +310464,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "122 558 24 16",
+                "bounds": "118 560 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 151",
                   "IndexedEnabling/0/4/Parameter 3331",
@@ -310524,7 +310524,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "206 558 24 16",
+                "bounds": "210 560 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 151",
                   "IndexedEnabling/0/4/Parameter 3331",
@@ -318319,7 +318319,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "754 558 24 16",
+                "bounds": "750 560 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 152",
                   "IndexedEnabling/0/4/Parameter 3336",
@@ -318379,7 +318379,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "838 558 24 16",
+                "bounds": "842 560 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 152",
                   "IndexedEnabling/0/4/Parameter 3336",
@@ -326454,7 +326454,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "122 558 24 16",
+                "bounds": "118 560 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 32",
                   "IndexedEnabling/0/4/Parameter 3341"
@@ -326512,7 +326512,7 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "206 558 24 16",
+                "bounds": "210 560 24 16",
                 "additionalInvalidatingHandles": [
                   "IndexedEnabling/5/6/Parameter 32",
                   "IndexedEnabling/0/4/Parameter 3341"

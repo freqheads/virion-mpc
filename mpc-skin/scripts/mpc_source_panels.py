@@ -68,7 +68,7 @@ def build(c):
         add(coarse,x+12,150,176,76,'sourceTune',osc=osc,caption='SEMITONE')
         if osc:
             fine=b['detuneCents' if osc==1 else 'oscillator3DetuneCents']
-            add(fine,x+208,150,176,76,'sourceTune',osc=osc,caption='FINE')
+            add(fine,x+208,150,176,76,'sourceTune',osc=osc,caption='DETUNE')
             c.mapping[f'Q-Link {10 if osc==1 else 9}']=fine
         else:
             d.text((x+232,164),'PITCH REFERENCE',font=c.font(14,True),fill='#aeb0b7')
@@ -102,7 +102,7 @@ def build(c):
         add(b[f'source{osc}.classic.shape'],x+64,DETAIL_TOP-12,176,132,'classicShape',mode=5,osc=osc,caption='SHAPE',family=0)
         c.slots[-1]['targets']=[b[f'classic{osc}.shape']]
         if osc<2:add(b[f'classic{osc}.keyFollow'],x+244,DETAIL_TOP,104,100,'source',mode=5,osc=osc,caption='KEY FOLLOW',family=0)
-        for name,xx,yy in [('Spectral',x+98,DETAIL_TOP+86),('Sawtooth',x+140,DETAIL_TOP-4),('Pulse',x+182,DETAIL_TOP+86)]:
+        for name,xx,yy in [('Spectral',x+94,DETAIL_TOP+88),('Sawtooth',x+140,DETAIL_TOP-4),('Pulse',x+186,DETAIL_TOP+88)]:
             filename='classic-shape-'+name.lower()+'.png'
             node=ui.entry('Classic '+name+' icon','Image',ui.obj(('version',2),('imageType','Regular'),('image',filename)),f'{xx} {yy} 24 16','No','Show','Always')
             for handle in conditions(osc,5,0):mpc_extra_panels.when(node,handle,ui)
@@ -165,5 +165,5 @@ def render(c):
                 d.text((x+20,DETAIL_TOP+52),'Pulse and Classic reveal additional shaping controls.',font=c.font(14),fill='#aeb0b7')
 
             if mode==5:
-                for name,xx,yy in [('spectral',x+98,DETAIL_TOP+86),('sawtooth',x+140,DETAIL_TOP-4),('pulse',x+182,DETAIL_TOP+86)]:
+                for name,xx,yy in [('spectral',x+94,DETAIL_TOP+88),('sawtooth',x+140,DETAIL_TOP-4),('pulse',x+186,DETAIL_TOP+88)]:
                     c.paste(im,'classic-shape-'+name+'.png',xx,yy)

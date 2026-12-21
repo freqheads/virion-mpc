@@ -776,7 +776,7 @@
         "source": 1,
         "mode": null,
         "family": null,
-        "caption": "FINE",
+        "caption": "DETUNE",
         "region": null
       },
       {
@@ -1761,7 +1761,7 @@
         "source": 2,
         "mode": null,
         "family": null,
-        "caption": "FINE",
+        "caption": "DETUNE",
         "region": null
       },
       {
