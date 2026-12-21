@@ -1,5 +1,6 @@
 #pragma once
 #include "../../../include/virion/classic_shape.hpp"
+#include "FilterVisualResponse.hpp"
 #include <complex>
 
 namespace virion_visual {

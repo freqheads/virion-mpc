@@ -186,5 +186,5 @@ build/classic-keyfollow-test: tests/classic_keyfollow_test.cpp tests/allocation_
 build/ti2-classic-pitch-test: tests/ti2_classic_pitch_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-build/classic-shape-test: tests/classic_shape_test.cpp mpc/Virion/src/Visuals.hpp $(HEADERS) | build
+build/classic-shape-test: tests/classic_shape_test.cpp mpc/Virion/src/Visuals.hpp mpc/Virion/src/FilterVisualResponse.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@

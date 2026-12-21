@@ -90,14 +90,20 @@ Filter response plots use 288 connected segments per filter, a labelled -60 to
 +42 dB range and a highlighted unity-gain line. Their static magnitude response
 matches the native state-variable filter DSP (including 24 dB cascades), and
 includes macro cutoff/resonance offsets before envelopes, key tracking and
-modulation. Effective cutoff/Q readouts show those macro offsets. Dragging the
-plot still changes cutoff/resonance; the old puck was removed because its height
-represented Q rather than response gain. When the local filter resource is
-installed, classic and analog plots use a 32768-sample impulse measured through
-the same coefficient configuration and DSP as the audio path (input level 1/64,
-without voice dither). Without that resource, generic modes use their verified
-transfer function and unavailable analog models are identified. Full TI2 sound
-parity is not implied.
+modulation. Effective cutoff/Q readouts include the settled clamp and link rules.
+For the recovered models, cutoff remains the native control carrier rather
+than a measurement of the response's corner frequency; the frequency axis is Hz.
+The graphs are read-only; use the knobs and switches to tune the filters.
+Linked Filter 2 switches its knob from Cutoff to the legal -64 to +63 semitone
+Offset range, so the visible control always affects its settled cutoff.
+Existing saved parameter identities and ranges are preserved.
+With the local filter resource installed, classic curves evaluate the configured
+Q22 cascade coefficients directly. Analog curves show the configured ladder's
+nominal small-signal response, including its two substeps and drive coefficients;
+they exclude nonlinear distortion, rounding and voice dither. This avoids the
+old FFT interpolation and finite-impulse errors around narrow resonance peaks.
+Without that resource, generic modes use their verified transfer function and
+unavailable analog models are identified. Full TI2 sound parity is not implied.
 
 Filter and LFO displays are larger; all four envelopes retain their ADSR knobs.
 Graph changes are published to the host through coalesced parameter notifications,
@@ -274,8 +280,10 @@ in `Content/SDK-LICENSE.txt`. No third-party DSP emulator or firmware is linked.
 
 ## TI2 filter control coverage
 
-The main filter page exposes cutoff, resonance, envelope amount and keyfollow
-for each filter. Filter type uses the native MPC MenuOverlay selector, by request;
+The main filter page exposes cutoff, resonance, envelope amount, polarity,
+keyfollow, velocity-to-envelope and velocity-to-resonance for each filter.
+Analog Drive appears for Filter 1's analog modes; Cutoff Link appears on Filter 2.
+Filter type uses the native MPC MenuOverlay selector, by request;
 this native selector still needs verification on hardware. More has three local
 views: Per-filter (independent polarity and velocity depths), Routing / Voice
 (routing, balance, cutoff link, filter-2 offset, keyfollow base and saturation),

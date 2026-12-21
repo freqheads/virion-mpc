@@ -41,6 +41,15 @@ preview geometry aligned when changing these bounds.
 Oscillator traces fit their sampled minimum and maximum to the plot height;
 silent or constant traces remain centered.
 
+Each filter panel has a 576 × 192 response graph and two rows of controls.
+The graph's dB grid follows the same pixel inset as its 128-level curve atlas.
+The graphs are read-only, with tuning on the knobs and switches. The separate
+Offset alias respects the DSP range without renumbering or narrowing the
+legacy saved parameter. Curves and readouts include settled macro/link clamps.
+The two filters each expose type, cutoff, resonance, envelope amount/polarity,
+keyfollow and both velocity depths. Shared routing and legacy controls remain
+available in More.
+
 Classic oscillators use one continuous Shape knob: spectral at 0%, pure saw
 at 50%, and pulse at 100%. The same Wave Select / PW knob continuously
 crossfades the 64 recovered spectral identities below the midpoint; at and

@@ -80,8 +80,7 @@ def build_pages(parameters):
     other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2','oscillator2Semitones']))
     assert len(other)<=16,'OSC More must fit one scene'
     page('OSC','OSC COMMON',other)
-    page('FILTER','DUAL FILTERS',[
-        'cutoffHz','resonanceQ','filter1Mode','filter1EnvelopeOctaves','filter1KeyTracking','cutoff2Hz','resonance2Q','filter2Mode','filter2EnvelopeOctaves','filter2KeyTracking'],'filterpanels')
+    page('FILTER','DUAL FILTERS',mpc_filter_panels.panel_keys(),'filterpanels')
     page('FILTER','FILTER COMMON',mpc_filter_panels.detail_keys(),'filterdetails')
     page('ENV','FOUR ENVELOPES',[prefix+'.'+stage for prefix in ['amplitude','filterEnvelope','modEnvelope0','modEnvelope1'] for stage in ['attack','decay','sustain','release']],'envelopepanels')
     page('ENV','AMPLITUDE DETAIL',['amplitudeVelocityAmount','ti2Amplitude',None,None]+[f'ti2Amplitude{i}' for i in range(5)]+['ti2FilterEnvelope']+[f'ti2FilterEnvelope{i}' for i in (0,1,2,4)])
@@ -244,7 +243,7 @@ def build(sdk):
             children=[]
             if style=='mixerSelect':
                 children=[label('name',title,'12 0 112 48',16,'fff4f3ef'),label('value',None,'132 0 108 48',20,'fff4f3ef','Value'),label('arrow','v','248 0 24 48',18,'fff4f3ef')]
-            elif style=='sourceFMMode':
+            elif style in ('sourceFMMode','filterSelect'):
                 body=key+'Body'
                 define(body,[label('value',None,f'12 0 {w-52} 48',16 if w<200 else 20,'fff4f3ef','Value'),label('arrow','v',f'{w-28} 0 20 48',18,'fff4f3ef')],
                     [ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
@@ -330,11 +329,10 @@ def build(sdk):
                     label('value',None,f'94 64 {w-104} 36',23,'fff4f3ef','Value',unit=p['unit'])]
             focus=ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {w} {h}','No','Show','WhenFocussed')
             actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')] if (p['kind']=='choice' or p.get('menuChoices')) and p['id'] not in ('unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel') else ui.control_actions(overlay)
-            if style=='sourceFMMode':actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
+            if style in ('sourceFMMode','filterSelect'):actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
             define(key,[focus]+children,actions)
         return ui.entry(theme.title(p),key,ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')])
     defined=set()
-    Image.new('RGBA',(24,24)).save(out/'filter-touch.png')
     byid={p['id']:i for i,p in enumerate(params)}
     def graph_image(name,file,bounds,index):
         return ui.entry(name,'Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',file),('numFrames',128),('handleName',f'Parameter {index}')),bounds,'No','Show','Always')
@@ -449,52 +447,63 @@ def build(sdk):
                     if row<4:mapping[f'Q-Link {13+osc-4*row}']=index
                 rects=[] if page.get('table3d') else [f'{28+420*osc} 276 376 286' for osc in range(3)]+['24 92 1232 48']
             if page['kind']=='filterpanels':
+                def filter_control(index,f,position,title,style='filtermini',link_state=None,filter_modes=None,targets=None):
+                    xx=24+628*f+14+144*(position%4);yy=(380,496)[position//4]
+                    node=control(index,xx,yy,136,110,style,title)
+                    if link_state is not None:mpc_extra_panels.when(node,f'IndexedEnabling/{link_state}/2/Parameter {byid["filterCutoffLink"]}',ui)
+                    if filter_modes is not None:mpc_extra_panels.when(node,f'RangedEnabling/7/10/11/Parameter {byid["filter1Mode"]}',ui)
+                    children.append(node)
+                    slot=dict(index=index,x=xx,y=yy,w=136,h=110,style=style,caption=title,filter=f,link_state=link_state,filter_modes=filter_modes)
+                    if targets:slot['targets']=targets
+                    slots.append(slot)
                 for f in range(2):
-                    x=24+628*f;d.rounded_rectangle((x,88,x+604,584),radius=8,fill=PANEL,outline=EDGE)
+                    x=24+628*f;d.rounded_rectangle((x,88,x+604,616),radius=8,fill=PANEL,outline=EDGE)
                     mode=byid[f'filter{f+1}Mode'];selector=f'FilterMode{f}'
                     define(selector,[label('filter',f'FILTER {f+1}   >','8 2 170 40',21,'fff4f3ef'),label('mode',None,'192 2 380 40',21,'fff4f3ef','Value')],[ui.action('Mouse Down','Show Overlay','Data','menu overlay')])
                     children.append(ui.entry(f'Filter {f+1} mode',selector,ui.obj(('version',1),('handleName','Data')),f'{x+6} 92 592 48','Yes','Show','Always',remap=[('Data',f'Parameter {mode}')]))
                     slots.append(dict(index=mode,x=x+6,y=92,w=592,h=48,style='mode'));mapping[f'Q-Link {15+f}']=mode
-                    d.rounded_rectangle((x+12,142,x+592,382),radius=4,fill='#18191d')
+                    d.rounded_rectangle((x+12,142,x+592,338),radius=4,fill='#18191d')
                     d.rounded_rectangle((x+6,92,x+598,140),radius=4,fill='#18191d')
                     for db in (-60,-36,-12,0,18,42):
-                        yy=144+round((1-(db-graphics.FILTER_DB_MIN)/(graphics.FILTER_DB_MAX-graphics.FILTER_DB_MIN))*235)
+                        yy=144+round(2+(1-(db-graphics.FILTER_DB_MIN)/(graphics.FILTER_DB_MAX-graphics.FILTER_DB_MIN))*187)
                         d.line((x+14,yy,x+590,yy),fill='#62666e' if db==0 else EDGE)
                         d.text((x+18,yy-12 if db==-60 else yy+2),f'{db:+d} dB',font=font(10),fill=MUTED)
                     for freq in (20,100,1000,10000,18000):
-                        xx=x+14+round(math.log(freq/20)/math.log(900)*576);d.line((xx,144,xx,380),fill=EDGE);d.text((xx,384),str(freq//1000)+'k' if freq>=1000 else str(freq),font=font(12),fill=MUTED,anchor='ma')
+                        xx=x+14+round(math.log(freq/20)/math.log(900)*576);d.line((xx,146,xx,333),fill=EDGE);d.text((xx,340),str(freq//1000)+'k' if freq>=1000 else str(freq),font=font(12),fill=MUTED,anchor='ma')
+                    d.text((x+144,150),'STATIC SMALL-SIGNAL',font=font(11),fill=MUTED)
                     curves=[]
-                    for point in range(graphics.FILTER_POINTS):curves.extend(line_segment(f'Filter {f+1} line {point}','filter-detail-red.png' if f==0 else 'filter-detail-grey.png',point*2,0,2,236,'filter',f,point))
-                    curve_key=f'FilterResponse{f}';define(curve_key,curves,[])
+                    for point in range(graphics.FILTER_POINTS):curves.extend(line_segment(f'Filter {f+1} line {point}','filter-detail-red.png' if f==0 else 'filter-detail-grey.png',point*2,0,2,192,'filter',f,point))
+                    curve_key=f'FilterResponse{f}';definitions.append(ui.obj(('key',curve_key),('value',ui.component_definition([],curves,'00000000',ignore_mouse=True))))
                     available=byid[f'visual.filter{f}.available']
-                    children.append(ui.entry('Filter response curve',curve_key,ui.obj(('version',1),('handleName','Data')),f'{x+14} 144 576 236','No','Hide','Always',invalidating=[f'IndexedEnabling/1/2/Parameter {available}']))
-                    unavailable=label('Unavailable filter model','ANALOG MODEL UNAVAILABLE',f'{x+56} 236 500 48',21,'ffb8bac0')
+                    children.append(ui.entry('Filter response curve',curve_key,ui.obj(('version',1),('handleName','Data')),f'{x+14} 144 576 192','No','Hide','Always',invalidating=[f'IndexedEnabling/1/2/Parameter {available}']))
+                    unavailable=label('Unavailable filter model','ANALOG MODEL UNAVAILABLE',f'{x+56} 216 500 48',21,'ffb8bac0')
                     mpc_extra_panels.when(unavailable,f'IndexedEnabling/0/2/Parameter {available}',ui);children.append(unavailable)
-                    d.text((x+16,404),'EFFECTIVE',font=font(12),fill=MUTED)
+                    d.text((x+16,360),'CONTROL',font=font(12),fill=MUTED)
                     for col,(key,width) in enumerate([('cutoff',230),('q',170)]):
-                        readout=label('Effective '+key,None,f'{x+104+290*col} 400 {width} 24',13,'ffb8bac0','Value',unit='Hz' if key=='cutoff' else 'Q')
+                        readout=label('Effective '+key,None,f'{x+104+290*col} 356 {width} 24',13,'ffb8bac0','Value',unit='Hz' if key=='cutoff' else 'Q')
                         remap=next(v for k,v in readout if k=='handle remapping');remap[:]=ui.obj(('version',1),('map',[ui.obj(('key','Data'),('value',f'Parameter {byid[f"visual.filter{f}.{key}"]}'))]));children.append(readout)
-                    d.text((x+16,546),'STATIC RESPONSE / MACROS INCLUDED',font=font(12),fill=MUTED)
-                    d.text((x+16,564),'DRAG: CUTOFF / RESONANCE  /  BEFORE MODULATION',font=font(11),fill=MUTED)
                     cutoff=byid['cutoff2Hz' if f else 'cutoffHz'];reso=byid['resonance2Q' if f else 'resonanceQ']
-                    children.append(ui.entry(f'Filter {f+1} cutoff resonance editor','XYPad',ui.obj(('version',1),('xPositionHandle',f'Parameter {cutoff}'),('yPositionHandle',f'Parameter {reso}'),('image','filter-touch.png')),f'{x+14} 144 576 236','No','Show','Always'))
-                    for col,(index,title) in enumerate([(cutoff,'CUTOFF'),(reso,'RESONANCE'),(byid[f'filter{f+1}EnvelopeOctaves'],'ENV AMOUNT'),(byid[f'filter{f+1}KeyTracking'],'KEYFOLLOW')]):
-                        xx=x+14+144*col
-                        children.append(control(index,xx,426,136,116,'filtermini',title));slots.append(dict(index=index,x=xx,y=426,w=136,h=116,style='filtermini',caption=title));mapping[f'Q-Link {13+f-4*col}']=index
-                    rects.append(f'{x-4} 84 612 488')
+                    filter_control(cutoff,f,0,'CUTOFF',link_state=0 if f else None)
+                    if f:filter_control(byid['filter1.graph.offset'],f,0,'OFFSET',link_state=1,targets=[byid['filter2OffsetSemitones']])
+                    filter_control(reso,f,1,'RESONANCE')
+                    filter_control(byid[f'filter{f+1}EnvelopeOctaves'],f,2,'ENV AMOUNT')
+                    filter_control(byid[f'filter{f+1}EnvelopePositive'],f,3,'ENV POLARITY','filterSelect')
+                    filter_control(byid[f'filter{f+1}KeyTracking'],f,4,'KEYFOLLOW')
+                    filter_control(byid[f'filter{f+1}VelocityEnvelope'],f,5,'VEL > ENV')
+                    filter_control(byid[f'filter{f+1}VelocityResonance'],f,6,'VEL > RES')
+                    if f:filter_control(byid['filterCutoffLink'],f,7,'CUTOFF LINK','sourceRow')
+                    else:filter_control(byid['analogDriveRaw'],f,7,'ANALOG DRIVE',filter_modes=[7,8,9,10])
+                    for q,index in [(9+f,reso),(5+f,byid[f'filter{f+1}EnvelopeOctaves']),(1+f,byid[f'filter{f+1}KeyTracking'])]:mapping[f'Q-Link {q}']=index
+                    if f==0:mapping['Q-Link 13']=cutoff
+                    rects.append(f'{x-4} 84 612 532')
             if page['kind']=='filtergraph':
                 d.text((28,94),'STATIC RESPONSE  ·  RED: FILTER 1   GREY: FILTER 2',font=font(17,True),fill=WHITE)
-                for i in range(2):
-                    children.append(ui.entry(f'Edit filter {i+1}','Button',ui.button_data('graph-select-on.png','graph-select-off.png',i,2),f'{980+140*i} 82 128 48','No','Show','Always',remap=[('Data','Local/2/filterEdit')]))
-                    children.append(label('edit caption',f'EDIT F{i+1}',f'{980+140*i} 88 128 36',19,'fff4f3ef',align='horizontallyCentred verticallyCentred'))
                 for db in (-60,-36,-12,0,18):
                     y=144+round((1-(db+60)/78)*155);d.line((64,y,1216,y),fill=EDGE);d.text((58,y),str(db),font=font(12),fill=MUTED,anchor='rm')
                 for frequency in (20,100,1000,10000,18000):
                     x=64+round(math.log(frequency/20)/math.log(900)*1152);d.line((x,144,x,300),fill=EDGE);d.text((x,308),str(frequency//1000)+'k' if frequency>=1000 else str(frequency),font=font(13),fill=MUTED,anchor='ma')
                 for f in range(2):
                     for point in range(192):children.append(graph_image(f'Filter {f+1} response {point}','filter-red.png' if f==0 else 'filter-grey.png',f'{64+point*6} 144 6 156',byid[f'visual.filter.{f}.{point}']))
-                    cutoff=byid['cutoff2Hz' if f else 'cutoffHz'];reso=byid['resonance2Q' if f else 'resonanceQ']
-                    children.append(ui.entry(f'Filter {f+1} cutoff resonance editor','XYPad',ui.obj(('version',1),('xPositionHandle',f'Parameter {cutoff}'),('yPositionHandle',f'Parameter {reso}'),('image',f'puck-{"grey" if f else "red"}.png')),'64 144 1152 156','No','Hide','Always',invalidating=[f'IndexedEnabling/{f}/2/Local/2/filterEdit']))
             for n,index in enumerate(page['params'] if page['kind'] not in ('oscillators','filterpanels') else []):
                 row,col=divmod(n,4);x=24+310*col
                 compact=page['kind'] in ('oscillators','filtergraph');y=(280+76*row if page['kind']=='oscillators' else 326+80*row) if compact else 94+122*row
@@ -553,7 +562,7 @@ def render_previews(skins,out,pages,params,sections):
     def line_preview(im,file,x,y,height,kind,channel,point,layer=None):
         p=params[byid[graphics.key(bank,kind,channel,point,layer)]]
         if file.startswith('filter-detail-'):
-            for band in range(graphics.FILTER_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*59,norm(p),59,graphics.FILTER_FRAMES)
+            for band in range(graphics.FILTER_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*graphics.FILTER_BAND_HEIGHT,norm(p),graphics.FILTER_BAND_HEIGHT,graphics.FILTER_FRAMES)
         elif file=='wave-overview.png':
             for band in range(graphics.OVERVIEW_BANDS):paste(im,file.replace('.png',f'-{band}.png'),x-1,y+band*graphics.OVERVIEW_BAND_HEIGHT,norm(p),graphics.OVERVIEW_BAND_HEIGHT,graphics.FRAMES)
         elif file=='wave-source.png' or file.startswith('wave-source-'):
@@ -580,9 +589,11 @@ def render_previews(skins,out,pages,params,sections):
             if slot.get('detail_state') is not None and round(params[byid['ui.filter.settings']]['default'])!=slot['detail_state']:continue
             if slot.get('family') is not None and round(params[byid[f"source{slot['source']}.algorithm"]]['default'])!=slot['family']:continue
             if slot.get('mode') is not None and round(params[byid[f"oscillator{slot['source']+1}"]]['default'])!=slot['mode']:continue
+            if slot.get('link_state') is not None and round(params[byid['filterCutoffLink']]['default'])!=slot['link_state']:continue
+            if slot.get('filter_modes') is not None and round(params[byid[f"filter{slot['filter']+1}Mode"]]['default']) not in slot['filter_modes']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
             if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','browser','source.mode','source.tableSelector','source.smooth','subWaveSwitch') or style.startswith('step.'):continue
-            if style=='sourceFMMode':
+            if style in ('sourceFMMode','filterSelect'):
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
             elif style=='mixerSelect':
                 d.text((x+12,y+24),slot['caption'],font=font(16),fill=WHITE,anchor='lm');d.text((x+132,y+24),value(p),font=font(20),fill=WHITE,anchor='lm');d.text((x+248,y+24),'v',font=font(18),fill=WHITE,anchor='lm')
@@ -680,18 +691,13 @@ def render_previews(skins,out,pages,params,sections):
             for f in range(2):
                 x=24+628*f;d.text((x+14,98),f'FILTER {f+1}  >',font=font(21),fill=WHITE);d.text((x+200,98),value(params[byid[f'filter{f+1}Mode']]),font=font(21),fill=WHITE)
                 if params[byid[f'visual.filter{f}.available']]['default']:
-                    for point in range(graphics.FILTER_POINTS):line_preview(im,'filter-detail-red.png' if f==0 else 'filter-detail-grey.png',x+14+point*2,144,236,'filter',f,point)
-                else:d.text((x+56,250),'ANALOG MODEL UNAVAILABLE',font=font(21),fill=MUTED)
-                cutoff=params[byid['cutoff2Hz' if f else 'cutoffHz']];reso=params[byid['resonance2Q' if f else 'resonanceQ']]
-                d.text((x+104,403),value(params[byid[f'visual.filter{f}.cutoff']]),font=font(13),fill=MUTED)
-                d.text((x+394,403),value(params[byid[f'visual.filter{f}.q']]),font=font(13),fill=MUTED)
+                    for point in range(graphics.FILTER_POINTS):line_preview(im,'filter-detail-red.png' if f==0 else 'filter-detail-grey.png',x+14+point*2,144,192,'filter',f,point)
+                else:d.text((x+56,230),'ANALOG MODEL UNAVAILABLE',font=font(21),fill=MUTED)
+                d.text((x+104,359),value(params[byid[f'visual.filter{f}.cutoff']]),font=font(13),fill=MUTED)
+                d.text((x+394,359),value(params[byid[f'visual.filter{f}.q']]),font=font(13),fill=MUTED)
         if page['kind']=='filtergraph':
             for f in range(2):
-                paste(im,'graph-select-on.png' if f==0 else 'graph-select-off.png',980+140*f,82)
-                d.text((1044+140*f,106),f'EDIT F{f+1}',font=font(19),fill=WHITE,anchor='mm')
                 for point in range(192):paste(im,'filter-red.png' if f==0 else 'filter-grey.png',64+point*6,144,params[byid[f'visual.filter.{f}.{point}']]['default'],156,128)
-            cutoff=params[byid['cutoffHz']];reso=params[byid['resonanceQ']]
-            paste(im,'puck-red.png',64+round(norm(cutoff)*(1152-24)),144+round((1-norm(reso))*(156-24)))
         # Native Envelope widget preview uses its four bound defaults.
         if page['kind']=='envelopepanels':
             for row in range(4):

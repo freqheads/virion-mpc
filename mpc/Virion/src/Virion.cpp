@@ -8,6 +8,7 @@
 #include "../../../include/virion/virus_import.hpp"
 #include "Parameters.hpp"
 #include "Visuals.hpp"
+#include "FilterControls.hpp"
 #include <array>
 #include <cstdio>
 #include <atomic>
@@ -23,7 +24,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=106;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=107;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -45,6 +46,7 @@ public:
     ~Virion() override {stopVisuals_.store(true);if(visualThread_.joinable())visualThread_.join();}
     void parameterChanged(int index,float) override {
         if(!loadingBrowser_ && index!=publishingParameter_.load()) {
+            if(index==kFilterGraphOffsetIndex)pendingFilterOffset_.store(true);
             for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
             for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc])pendingSourceType_[osc].store(true);
             for(size_t osc=0;osc<3;++osc)if(index==kOscillatorTypeParameters[osc])pendingOscillatorType_[osc].store(true);
@@ -103,6 +105,7 @@ public:
         for(size_t osc=0;osc<3;++osc){pendingWavetableOptInState_[osc].store(false);pendingNativeWavetableControl_[osc].store(false);pendingOscillatorType_[osc].store(false);pendingSourceType_[osc].store(false);pendingClassicShape_[osc].store(false);pendingClassicWidth_[osc].store(false);pendingClassicDual_[osc].store(false);}
         pendingWavetableFMMode_.store(false);
         for(auto& pending:pendingClassicFollow_)pending.store(false);
+        pendingFilterOffset_.store(false);
         syncOscillatorTypes(false);
         syncClassicControls(false);
         syncWavetableControls(false);
@@ -140,7 +143,7 @@ public:
             pendingHostUpdates_[kVisualFrameIndex].store(true,std::memory_order_release);
             visualTransferState_.store(4,std::memory_order_release);
         }
-        std::array<bool,3> selectedTables{};bool changed=sourceChanged;
+        std::array<bool,3> selectedTables{};bool changed=syncFilterOffset() || sourceChanged;
         for(size_t osc=0;osc<3;++osc) {
             selectedTables[osc]=pendingWavetableSelection_[osc].exchange(false);changed=changed || selectedTables[osc];
             if(selectedTables[osc] && sourceTypes_[osc]<2 && nativeOscillatorType(osc)<2)activateOscillatorType(osc,2);
@@ -187,12 +190,13 @@ public:
                 }
             }
             const auto patch=makePatch(snapshot_);
-            const auto displayPatch=virion::sanitized(patch,visualRate_.load());
+            const auto displayPatch=virion_filter_ui::settled(patch,visualRate_.load(),filtersReady_);
             for(size_t f=0;f<2;++f) {
                 publishParameter(kFilterAvailableParameters[f],(virion::analogFilterMode(f?displayPatch.filter2Mode:displayPatch.filter1Mode)&&!filtersReady_)?0.f:1.f);
                 publishParameter(kFilterCutoffParameters[f],float(f?displayPatch.cutoff2Hz:displayPatch.cutoffHz));
                 publishParameter(kFilterQParameters[f],float(f?displayPatch.resonance2Q:displayPatch.resonanceQ));
             }
+            publishParameter(kFilterGraphOffsetIndex,float(displayPatch.filter2OffsetSemitones));
             int status=0;
             bool missingNative=false;
             for(size_t osc=0;osc<3;++osc)if((osc<2 || patch.oscillator3Level>0) && getBool(kOscillatorNativeRequiredParameters[osc])) {
@@ -317,6 +321,11 @@ public:
     bool ready()const{return ready_;}
     bool visualsReady()const{return !visualDirty_.load(std::memory_order_acquire) && visualTransferState_.load(std::memory_order_acquire)==0;}
 private:
+    bool syncFilterOffset() {
+        if(!pendingFilterOffset_.exchange(false))return false;
+        publishParameter(kFilterOffsetIndex,get(kFilterGraphOffsetIndex));
+        return true;
+    }
     // Audio/engine writes update atomics only. Host callbacks are coalesced and
     // delivered by the UI worker after prepare() has attached the host.
     // Aliases preserve stored raw 0..127 shape values while putting pure saw
@@ -526,7 +535,7 @@ private:
                 const int slot=1-getInt(kVisualFrameIndex);
                 std::array<float,kParamCount> values{};
                 for(const int i:kPatchParameters)values[size_t(i)]=get(i);
-                const auto patch=virion::sanitized(makePatch(values),visualRate_.load());
+                const auto patch=virion_filter_ui::settled(makePatch(values),visualRate_.load(),filtersReady_);
                 auto& buffer=visualBuffers_[size_t(slot)];size_t index=0;
                 for(int osc=0;osc<3;++osc) {
                     const double semitones=osc==0?patch.oscillator1Semitones:osc==1?patch.oscillator2Semitones:patch.oscillator3Semitones;
@@ -539,23 +548,12 @@ private:
                 for(int filter=0;filter<2;++filter) {
                     virion::Filter measuredFilter;
                     const bool measured=engine_.configureStaticFilter(measuredFilter,patch,filter,visualRate_.load());
-                    std::vector<std::complex<double>> spectrum;
-                    constexpr double analysisLevel=1./64;
-                    if(measured) {
-                        spectrum.resize(32768);
-                        for(size_t sample=0;sample<spectrum.size();++sample)spectrum[sample]=measuredFilter.process(sample==0?analysisLevel:0,filter?patch.filter2Mode:patch.filter1Mode)/analysisLevel;
-                        virion::wave_detail::fft(spectrum,false);
-                    }
                     std::array<float,virion_visual::filterPoints> points{};
                     virion_visual::curve(points.data(),virion_visual::filterPoints,[&](int p,int n){
                         const double frequency=20*std::pow(900.0,double(p)/n);
                         double magnitude=virion_visual::response(filter?patch.filter2Mode:patch.filter1Mode,
                             filter?patch.cutoff2Hz:patch.cutoffHz,filter?patch.resonance2Q:patch.resonanceQ,frequency,visualRate_.load(),filter==0 && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6));
-                        if(measured) {
-                            const double bin=frequency*spectrum.size()/visualRate_.load();
-                            const size_t first=std::min(size_t(bin),spectrum.size()/2-1);const double fraction=bin-first;
-                            magnitude=std::abs(spectrum[first]*(1-fraction)+spectrum[first+1]*fraction);
-                        }
+                        if(measured)magnitude=virion_visual::configuredResponse(measuredFilter,filter?patch.filter2Mode:patch.filter1Mode,frequency,visualRate_.load());
                         return std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
                     },false,128);
                     std::copy_n(points.data(),96,buffer.data()+index);index+=96;
@@ -644,6 +642,7 @@ private:
     std::array<std::atomic<bool>,3> pendingWavetableOptInState_{};
     std::atomic<bool> pendingWavetableFMMode_{false};
     std::array<std::atomic<bool>,2> pendingClassicFollow_{};
+    std::atomic<bool> pendingFilterOffset_{false};
     std::atomic<bool> syncingClassic_{false};
     std::atomic<int> publishingParameter_{-1};
     std::atomic<bool> nativeResourcesMissing_{false};

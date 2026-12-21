@@ -126,6 +126,75 @@ void testCachedHostRefresh() {
     check(host.rebuilds.load()==0,"graphic updates do not rebuild and dismiss the active choice panel");
 }
 
+void testFilterReadoutsAndOffset() {
+    for(const double rate:{44100.,48000.}) {
+        CachedHost host;AEffect effect{};effect.user=&host;
+        auto plugin=std::make_unique<Virion>();
+        for(const int index:kPatchParameters)plugin->set(index,plugin->param(index).def);
+        plugin->set(indexOf(*plugin,"filter1Mode"),0);plugin->set(indexOf(*plugin,"filter2Mode"),0);
+        for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+        effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+        plugin->prepare(rate,128);
+        std::array<float,128> left{},right{};float* output[]{left.data(),right.data()};
+        mpc::ProcessContext ctx;ctx.outputs=output;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=rate;
+        const auto step=[&](Virion& instance) {
+            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+            instance.process(ctx);allocation_probe::trackAllocations=false;
+            check(!allocation_probe::allocations,"filter readout and offset updates allocate nothing in process");
+            check(instance.ready(),"filter patch remains audible at both host rates");
+        };
+        const auto near=[](double a,double b){return std::abs(a-b)<1e-5*std::max(1.,std::abs(b));};
+        plugin->set(kFilterBaseCutoffParameters[0],1500);plugin->set(kFilterBaseCutoffParameters[1],2200);
+        plugin->set(kFilterBaseQParameters[0],2);plugin->set(kFilterBaseQParameters[1],3);
+        const float rawFirst=plugin->get(kFilterBaseCutoffParameters[0]),rawSecond=plugin->get(kFilterBaseCutoffParameters[1]);
+        const float rawFirstQ=plugin->get(kFilterBaseQParameters[0]),rawSecondQ=plugin->get(kFilterBaseQParameters[1]);
+        plugin->set(1,55);plugin->set(2,60);step(*plugin);
+        const double brightness=std::exp2(.4);
+        check(near(plugin->get(kFilterCutoffParameters[0]),1500*brightness)&&near(plugin->get(kFilterCutoffParameters[1]),2200*brightness),"static effective cutoff readouts include brightness independently");
+        check(near(plugin->get(kFilterQParameters[0]),3)&&near(plugin->get(kFilterQParameters[1]),4),"static resonance readouts include the resonance macro");
+        check(plugin->get(kFilterBaseCutoffParameters[0])==rawFirst&&plugin->get(kFilterBaseCutoffParameters[1])==rawSecond,"read-only displays do not edit stored base cutoffs");
+        plugin->set(kFilterCutoffLinkIndex,1);plugin->set(kFilterGraphOffsetIndex,12);step(*plugin);
+        check(near(plugin->get(kFilterOffsetIndex),12),"legal offset control edits the retained native offset");
+        check(near(plugin->get(kFilterCutoffParameters[0]),1500*brightness)&&near(plugin->get(kFilterCutoffParameters[1]),3000*brightness),"linked filter readout uses the first cutoff and octave offset");
+        check(plugin->get(kFilterBaseCutoffParameters[0])==rawFirst&&plugin->get(kFilterBaseCutoffParameters[1])==rawSecond,"offset edits preserve both raw cutoffs");
+        check(plugin->get(kFilterBaseQParameters[0])==rawFirstQ&&plugin->get(kFilterBaseQParameters[1])==rawSecondQ,"offset edits preserve both stored resonance values");
+        plugin->set(kFilterBaseCutoffParameters[0],18000);plugin->set(1,100);plugin->set(2,100);
+        plugin->set(kFilterBaseQParameters[1],8);plugin->set(kFilterGraphOffsetIndex,-12);step(*plugin);
+        check(near(plugin->get(kFilterCutoffParameters[0]),rate*.45)&&near(plugin->get(kFilterCutoffParameters[1]),rate*.225),"linked readout applies the first filter clamp before the offset, as the engine does");
+        check(plugin->get(kFilterQParameters[1])==10,"effective resonance readout shows the audible clamp");
+        plugin->set(kFilterBaseCutoffParameters[0],1500);plugin->set(kFilterBaseQParameters[1],3);
+        plugin->set(1,55);plugin->set(2,60);plugin->set(kFilterOffsetIndex,96);step(*plugin);
+        for(int block=0;block<3;++block)step(*plugin);
+        check(plugin->param(kFilterOffsetIndex).min==-96&&plugin->param(kFilterOffsetIndex).max==96,"legacy offset parameter keeps its published normalized range");
+        check(plugin->param(kFilterGraphOffsetIndex).min==-64&&plugin->param(kFilterGraphOffsetIndex).max==63,"new offset control exposes only its audible range");
+        check(plugin->get(kFilterOffsetIndex)==96&&plugin->get(kFilterGraphOffsetIndex)==63,"displaying a legacy offset does not rewrite its canonical value");
+        bool published=false;
+        for(int block=0;block<300&&!published;++block) {
+            step(*plugin);std::this_thread::sleep_for(std::chrono::milliseconds(5));published=true;
+            for(const int index:{kFilterCutoffParameters[0],kFilterCutoffParameters[1],kFilterQParameters[0],kFilterQParameters[1],kFilterGraphOffsetIndex})
+                published=published&&host.values[size_t(index)].load()==plugin->getNormalised(index);
+        }
+        check(published,"effective filter readouts reach the cached MPC host through notifications");
+        check(host.audioCallbacks.load()==0,"filter readout notifications stay off the audio thread");
+        const auto canonical=plugin->audiblePatch();
+        const float effectiveFirst=plugin->get(kFilterCutoffParameters[0]),effectiveSecond=plugin->get(kFilterCutoffParameters[1]);
+        plugin->set(kFilterGraphOffsetIndex,-64);
+        const auto stale=plugin->internalSaveState();
+        const auto oldState=parameterPrefixState(*plugin,kParamCount-1);
+        auto restored=std::make_unique<Virion>();
+        check(restored->internalLoadState(stale.data(),stale.size()),"state with a stale offset UI value loads");
+        restored->prepare(rate,128);step(*restored);
+        check(virion::samePatch(canonical,restored->audiblePatch())&&restored->get(kFilterOffsetIndex)==96,"restoring offset UI state preserves the canonical patch and legacy offset");
+        check(restored->get(kFilterGraphOffsetIndex)==63&&near(restored->get(kFilterCutoffParameters[0]),effectiveFirst)&&near(restored->get(kFilterCutoffParameters[1]),effectiveSecond),"restored offset and readouts rebuild from canonical controls");
+        auto legacy=std::make_unique<Virion>();
+        check(legacy->internalLoadState(oldState.data(),oldState.size()),"older state without the offset alias loads");
+        legacy->prepare(rate,128);step(*legacy);
+        check(virion::samePatch(canonical,legacy->audiblePatch())&&legacy->get(kFilterOffsetIndex)==96&&legacy->get(kFilterGraphOffsetIndex)==63,"older state derives the legal UI offset without changing its canonical carrier");
+        restored->set(kFilterGraphOffsetIndex,-12);step(*restored);
+        check(near(restored->get(kFilterOffsetIndex),-12)&&near(restored->get(kFilterCutoffParameters[1]),750*brightness),"explicit legal offset edits replace the old carrier and update linked filter readouts");
+    }
+}
+
 void testClassicControls() {
     auto plugin=std::make_unique<Virion>();for(const int i:kPatchParameters)plugin->set(i,plugin->param(i).def);plugin->prepare(48000,128);
     std::array<float,128> left{},right{};float* output[]{left.data(),right.data()};
@@ -703,6 +772,7 @@ int main(int argc,char** argv) {
         plugin->process(ctx);
         check(std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR reconciliation remains stable on the next callback");
     }
+    testFilterReadoutsAndOffset();
     testClassicControls();
     testLegacyClassicControls();
     testOscillatorTypes();

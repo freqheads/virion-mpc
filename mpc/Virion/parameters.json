@@ -52285,5 +52285,18 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "filter1.graph.offset",
+    "name": "Filter 2 Linked Offset",
+    "kind": "float",
+    "min": -64,
+    "max": 63,
+    "default": 0,
+    "scale": 1,
+    "unit": "st",
+    "readonly": true,
+    "ui_control": true,
+    "decimals": 1
   }
 ]

@@ -85,7 +85,7 @@ class MpcSkinTests(unittest.TestCase):
             mapped={i for i in q['Q-Links'].values() if i>=0}
             touch={s['index'] for s in page['slots']}
             self.assertTrue(mapped<=touch)
-            if page['section'] not in ('MAIN','FX','ARP') and page['kind']!='sources' and not page.get('table3d'):self.assertEqual(mapped,touch)
+            if page['section'] not in ('MAIN','FX','ARP') and page['kind'] not in ('sources','filterpanels') and not page.get('table3d'):self.assertEqual(mapped,touch)
 
     def test_fx_has_two_stages_with_every_effect_control_reachable(self):
         sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
@@ -302,24 +302,75 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(required,set(coverage['controls']))
         ids={p['id'] for p in self.params}
         touch={self.params[s['index']]['id'] for p in self.layout for s in p['slots']}
+        touch.update(self.params[index]['id'] for p in self.layout for s in p['slots'] for index in s.get('targets',[]))
         for value in coverage['controls'].values():self.assertIn(value['parameter'],ids & touch)
         self.assertTrue(all(len(self.defs[f'FilterSettingsState{i}']['componentsData'])>1 for i in range(3)))
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        page=next(p for p in self.layout if p['kind']=='filterpanels')
+        tab=next(t for t in self.tui['tabs'] if (t['fnKeyIndex'],t['fnKeySubIndex'])==(page['function_key'],page['subtab']))
+        nodes=tab['componentDefinition']['componentsData']
+        for f in range(2):
+            controls=[s for s in page['slots'] if s.get('filter')==f]
+            core={'cutoff2Hz' if f else 'cutoffHz','resonance2Q' if f else 'resonanceQ'}|{f'filter{f+1}{key}' for key in ('EnvelopeOctaves','EnvelopePositive','KeyTracking','VelocityEnvelope','VelocityResonance')}
+            extra={'filter1.graph.offset','filterCutoffLink'} if f else {'analogDriveRaw'}
+            self.assertEqual({self.params[s['index']]['id'] for s in controls},core|extra)
+            for slot in controls:
+                self.assertEqual((slot['w'],slot['h']),(136,110))
+                self.assertIn(slot['y'],(380,496))
+                bounds=' '.join(str(slot[k]) for k in ('x','y','w','h'))
+                matches=[n for n in nodes if n['bounds']['bounds']==bounds and {'key':'Data','value':f'Parameter {slot["index"]}'} in n.get('handle remapping',{}).get('map',[])]
+                self.assertEqual(len(matches),1)
+                gates=matches[0]['bounds'].get('additionalInvalidatingHandles',[])
+                if slot['link_state'] is not None:self.assertIn(f'IndexedEnabling/{slot["link_state"]}/2/Parameter {byid["filterCutoffLink"]}',gates)
+                if slot['filter_modes'] is not None:
+                    self.assertEqual(slot['filter_modes'],[7,8,9,10])
+                    self.assertIn(f'RangedEnabling/7/10/11/Parameter {byid["filter1Mode"]}',gates)
+                if self.params[slot['index']]['id']=='filter1.graph.offset':self.assertIn(byid['filter2OffsetSemitones'],slot['targets'])
+            for linked in (0,1):
+                active=[s for s in controls if s['link_state'] in (None,linked)]
+                for i,a in enumerate(active):
+                    for b in active[i+1:]:
+                        self.assertFalse(a['x']<b['x']+b['w'] and b['x']<a['x']+a['w'] and a['y']<b['y']+b['h'] and b['y']<a['y']+a['h'])
+        offset=self.params[byid['filter1.graph.offset']]
+        legacy=self.params[byid['filter2OffsetSemitones']]
+        self.assertEqual((offset['min'],offset['max']),(-64,63))
+        self.assertEqual((legacy['min'],legacy['max']),(-96,96))
 
     def test_filter_display_resolution_and_touch_geometry(self):
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        page=next(p for p in self.layout if p['kind']=='filterpanels')
+        tab=next(t for t in self.tui['tabs'] if (t['fnKeyIndex'],t['fnKeySubIndex'])==(page['function_key'],page['subtab']))
+        nodes=tab['componentDefinition']['componentsData']
         for f in range(2):
-            curve=self.defs[f'FilterResponse{f}']['componentsData']
+            definition=self.defs[f'FilterResponse{f}'];curve=definition['componentsData']
+            self.assertTrue(definition['ignoreMousePresses'])
+            self.assertEqual(definition['actions'],[])
             self.assertEqual(len(curve),288*2*4)
+            self.assertTrue(all(n['componentData']['type']=='Image' for n in curve))
             self.assertTrue(all(n['componentData']['data']['image'].startswith('filter-detail-') for n in curve))
+            self.assertTrue(all(n['bounds']['acceptsHWFocus']=='No' for n in curve))
+            self.assertTrue(all(n['componentData']['data']['numFrames']==16384 for n in curve))
+            self.assertEqual({tuple(map(int,n['bounds']['bounds'].split()))[1:] for n in curve},{(y,4,48) for y in (0,48,96,144)})
+            root=next(n for n in nodes if n['componentData']['type']==f'FilterResponse{f}')
+            self.assertEqual(root['bounds']['bounds'],f'{38+628*f} 144 576 192')
+            self.assertEqual(root['bounds']['acceptsHWFocus'],'No')
+            gate=f'Parameter {byid[f"visual.filter{f}.available"]}'
+            self.assertIn(f'IndexedEnabling/1/2/{gate}',root['bounds']['additionalInvalidatingHandles'])
+            unavailable=[n for n in nodes if n['componentData']['name']=='Unavailable filter model' and f'IndexedEnabling/0/2/{gate}' in n['bounds'].get('additionalInvalidatingHandles',[])]
+            self.assertEqual(len(unavailable),1)
+            # Main controls all lie above or below the response viewport.
+            for slot in page['slots']:
+                self.assertFalse(slot['x']<614+628*f and 38+628*f<slot['x']+slot['w'] and slot['y']<336 and 144<slot['y']+slot['h'])
+        with Image.open(PROJECT/'skins'/page['background']) as background:
+            self.assertEqual(background.convert('RGB').getpixel((338,223)),(98,102,110))
         def walk(v):
             if isinstance(v,dict):
                 if v.get('componentData',{}).get('name','').endswith('cutoff resonance editor'):yield v
                 for child in v.values():yield from walk(child)
             elif isinstance(v,list):
                 for child in v:yield from walk(child)
-        pads=list(walk(self.tui))
-        self.assertEqual(len(pads),2)
-        self.assertTrue(all(n['componentData']['data']['image']=='filter-touch.png' for n in pads))
-        with Image.open(PROJECT/'skins/filter-touch.png') as im:self.assertIsNone(im.getbbox())
+        self.assertEqual(list(walk(self.tui)),[])
+        self.assertNotIn('filter-touch.png',json.dumps(self.tui))
 
     def test_main_has_both_filter_pairs_and_browser_uses_three_columns(self):
         main=next(p for p in self.layout if p['section']=='MAIN')
@@ -856,16 +907,18 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_connected_line_atlases_join_at_extreme_slopes(self):
         # Reassemble shipped bands so horizontal joins and vertical seams are checked together.
-        for name,step,height,bands in [('wave-wide.png',6,160,1),('wave-source-9.png',9,416,2),('wave-source-11.png',11,416,2),('wave-overview.png',4,316,2),('filter-line-red.png',6,236,1),('lfo-line.png',6,192,1),('table-selected-wide.png',8,44,1),('table-source-selected-11.png',11,48,1),('table-source-selected-12.png',12,48,1),('table-source-selected-15.png',15,48,1)]:
+        for name,step,height,bands in [('wave-wide.png',6,160,1),('wave-source-9.png',9,416,2),('wave-source-11.png',11,416,2),('wave-overview.png',4,316,2),('filter-line-red.png',6,236,1),('filter-detail-red.png',2,192,4),('filter-detail-grey.png',2,192,4),('lfo-line.png',6,192,1),('table-selected-wide.png',8,44,1),('table-source-selected-11.png',11,48,1),('table-source-selected-12.png',12,48,1),('table-source-selected-15.png',15,48,1)]:
             band_height=height//bands
+            levels=128 if name.startswith('filter-detail-') else 64
+            top=levels-1;middle=levels//2
             with ExitStack() as stack:
                 files=[name.replace('.png',f'-{band}.png') if bands>1 else name for band in range(bands)]
                 sources=[stack.enter_context(Image.open(PROJECT/'skins'/file)) for file in files]
-                self.assertTrue(all(source.size==(step+2,band_height*4096) for source in sources))
-                for a,b,c in [(0,63,0),(63,0,63),(30,31,32),(31,30,29),(0,0,63),(63,63,0)]:
+                self.assertTrue(all(source.size==(step+2,band_height*levels*levels) for source in sources))
+                for a,b,c in [(0,top,0),(top,0,top),(middle-2,middle-1,middle),(middle-1,middle-2,middle-3),(0,0,top),(top,top,0)]:
                     image=Image.new('RGBA',(step*2+2,height))
                     for offset,start,end in [(0,a,b),(step,b,c)]:
-                        frame=start*64+end
+                        frame=start*levels+end
                         for band,source in enumerate(sources):
                             image.alpha_composite(source.crop((0,frame*band_height,step+2,(frame+1)*band_height)),(offset,band*band_height))
                     alpha=image.getchannel('A');pixels=alpha.load()
@@ -879,6 +932,13 @@ class MpcSkinTests(unittest.TestCase):
                                 point=(x+dx,y+dy)
                                 if point in remaining:remaining.remove(point);stack_pixels.append(point)
                     self.assertFalse(remaining,(name,a,b,c,'disconnected line pixels'))
+                if levels==128:
+                    for level,expected_y in ((127,2),(75,79),(0,189)):
+                        tile=Image.new('RGBA',(4,height));frame=level*levels+level
+                        for band,source in enumerate(sources):tile.alpha_composite(source.crop((0,frame*band_height,4,(frame+1)*band_height)),(0,band*band_height))
+                        alpha=tile.getchannel('A')
+                        peak=max(range(height),key=lambda y:sum(alpha.getpixel((x,y)) for x in range(4)))
+                        self.assertLessEqual(abs(peak-expected_y),1,(name,level,peak))
 
     def test_overlay_duplicate_version_keys_survive_generation(self):
         text=(PROJECT/'skins/TUI.json').read_text()
