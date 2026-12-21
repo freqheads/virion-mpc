@@ -41,24 +41,47 @@ class MpcSkinTests(unittest.TestCase):
         return {value for path,value in self.sdk_validation.walk(self.tui)
                 if isinstance(value,str) and value and path.endswith(image_keys)}
 
-    def _assert_runtime_path(self,node):
-        self.assertEqual(node['componentData']['type'],'Path')
+    def _assert_native_curve(self,node,expected=None):
+        self.assertEqual(node['componentData']['type'],'Envelope')
         data=node['componentData']['data']
-        self.assertEqual(list(data),['version','handleName','path','drawPath','colour','opacity'])
         self.assertEqual(data['version'],1)
-        self.assertIs(data['drawPath'],False)
-        self.assertEqual(data['path'],'')
-        self.assertRegex(data['handleName'],r'^Parameter \d+$')
-        parameter=self.params[int(data['handleName'].split()[-1])]
-        self.assertTrue(parameter['id'].startswith('visual.'),parameter['id'])
-        self.assertTrue(parameter['readonly'],parameter['id'])
+        self.assertEqual(data['envelopeType'],'Pitch')
+        self.assertEqual(data['envelopeStyle'],'WithoutHeader')
+        self.assertEqual((data['handleWidth'],data['handleHeight']),(1,1),'Zero means native AUTO sizing')
+        self.assertEqual(data['lineWidth'],4)
+        self.assertEqual(data['forceCurveShape'],.5)
+        self.assertEqual(data['curveType'],'Quadratic')
+        self.assertTrue(data['forceHideShapeHandles'])
+        for key in ('backgroundColour','scaleColour','fillColour','highlightColour','handleLineColour','handleFillColour','handleTextColour','handleLineColourOnPressed','handleFillColourOnPressed','handleTextColourOnPressed','handleArrowLineColourOnPressed','handleArrowFillColourOnPressed'):
+            self.assertEqual(data[key],'00000000',key)
+        self.assertRegex(data['lineColour'],r'^[0-9a-fA-F]{8}$')
+        keys=('pitchEnvelopeLevel1Handle','pitchEnvelopeLevel2Handle','pitchEnvelopeLevel3Handle','pitchEnvelopeSustainHandle')
+        for key in keys:
+            self.assertRegex(data[key],r'^Parameter \d+$')
+            parameter=self.params[int(data[key].split()[-1])]
+            self.assertTrue(parameter['id'].startswith('visual.'))
+            self.assertTrue(parameter['readonly'])
+            self.assertEqual((parameter['min'],parameter['max']),(0,1))
+        if expected is not None:self.assertEqual([data[key] for key in keys],[f'Parameter {i}' for i in expected])
+        self.assertEqual(data['pitchEnvelopeLevel5Handle'],data['pitchEnvelopeSustainHandle'])
+        time=next(i for i,v in enumerate(self.params) if v['id']=='visual.curve.time')
+        for key in ('pitchEnvelopeDelayHandle','pitchEnvelopeAttackHandle','pitchEnvelopeDecayHandle','pitchEnvelopeReleaseHandle'):
+            self.assertEqual(data[key],f'Parameter {time}')
+        self.assertEqual(self.params[time]['default'],1)
         self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
         self.assertEqual(node['bounds']['showWhenDataModelInvalid'],'Show')
-        self.assertEqual(node['bounds']['boundsType'],'Absolute')
-        x,y,w,h=map(float,node['bounds']['bounds'].split())
-        self.assertGreater(w,0);self.assertGreater(h,0)
-        self.assertRegex(data['colour'],r'^[0-9a-fA-F]{8}$')
-        self.assertEqual(data['opacity'],1.0)
+        self.assertIn('_native_curve_cell',node,'Every native graph is clipped before its hold/release stages')
+        cell=node['_native_curve_cell'];x,y,w,h=map(float,cell['bounds']['bounds'].split())
+        ex,ey,ew,eh=map(float,node['bounds']['bounds'].split())
+        step=(w-1)/3
+        self.assertGreaterEqual(step,1);self.assertEqual((ex,ey,ew,eh),(x,y,5*step+1,h))
+        self.assertEqual(cell['bounds']['acceptsHWFocus'],'No')
+        definition=self.defs[cell['componentData']['type']]
+        self.assertTrue(definition['ignoreMousePresses']);self.assertEqual(definition['actions'],[])
+
+    def _curve_ids(self,graphics,kind,channel,start,count):
+        byid={v['id']:i for i,v in enumerate(self.params)}
+        return [byid[graphics.key(0,kind,channel,i)] if i<count else byid[graphics.end_key(kind,channel)] for i in range(start,start+4)]
 
     def _graphic_children(self,nodes,offset=(0,0),conditions=()):
         """Inspect absolute primitive bounds and inherited native bank gates."""
@@ -73,6 +96,10 @@ class MpcSkinTests(unittest.TestCase):
             kind=node['componentData']['type']
             if kind.startswith('VisualBank'):
                 result.extend(self._graphic_children(self.defs[kind]['componentsData'],(x,y),handles))
+            elif kind.startswith('NativeCurveCell'):
+                children=self._graphic_children(self.defs[kind]['componentsData'],(x,y),handles)
+                for child in children:child['_native_curve_cell']=node
+                result.extend(children)
             elif kind.startswith('WheelSelector'):
                 original=self.defs[kind]['componentsData'][0]
                 children=self._graphic_children([original],(x,y),handles)
@@ -97,7 +124,10 @@ class MpcSkinTests(unittest.TestCase):
             kind=node['componentData']['type']
             if kind in self.defs:
                 self.assertNotIn(kind,stack,'Recursive native component definition')
-                result.extend(self._native_leaves(self.defs[kind]['componentsData'],(x,y),handles,stack|{kind}))
+                children=self._native_leaves(self.defs[kind]['componentsData'],(x,y),handles,stack|{kind})
+                if kind.startswith('NativeCurveCell'):
+                    for child in children:child['_native_curve_cell']=node
+                result.extend(children)
             else:result.append(node)
         return result
 
@@ -324,26 +354,29 @@ class MpcSkinTests(unittest.TestCase):
                 required=['version']+(['imageType'] if data['version']==2 else [])+['colour','image']
                 self.assertEqual(list(data)[:len(required)],required)
 
-    def test_completed_graph_banks_have_bounded_visibility_fanout(self):
+    def test_native_geometry_has_one_scalar_bank_without_frame_visibility_swaps(self):
         frame=next(i for i,p in enumerate(self.params) if p['id']=='visual.frame')
         gates={f'IndexedEnabling/{bank}/2/Parameter {frame}' for bank in (0,1)}
-        listeners=0
-        def visit(nodes,stack):
-            nonlocal listeners
-            for node in nodes:
-                component=node['componentData'];kind=component['type']
-                handles=set(node['bounds'].get('additionalInvalidatingHandles',[]))
-                if gates&handles:
-                    listeners+=1
-                    self.assertNotIn(kind,('Image','Path'),'A completed-frame flip must gate whole curves')
-                    self.assertEqual(node['bounds']['showWhenDataModelInvalid'],'Show')
-                    self.assertIn({'key':'Data','value':'Parameter 0'},node['handle remapping']['map'])
-                if kind in self.defs:
-                    self.assertNotIn(kind,stack)
-                    visit(self.defs[kind]['componentsData'],stack|{kind})
-        for tab in self.tui['tabs']:visit(tab['componentDefinition']['componentsData'],set())
-        self.assertGreater(listeners,0)
-        self.assertLess(listeners,128,'One frame used to fan out to 10,752 native visibility listeners')
+        curves=[]
+        for tab in self.tui['tabs']:
+            for node in self._native_leaves(tab['componentDefinition']['componentsData']):
+                self.assertFalse(gates & set(node['bounds'].get('additionalInvalidatingHandles',[])))
+                self.assertNotIn(node['componentData']['type'],('Path','Plotter'))
+                data=node['componentData']['data']
+                if node['componentData']['type']=='Envelope' and data['envelopeType']=='Pitch':
+                    self._assert_native_curve(node);curves.append(node)
+                    for key,value in data.items():
+                        if key.endswith('Handle') and value.startswith('Parameter '):
+                            identity=self.params[int(value.split()[-1])]['id']
+                            self.assertFalse(identity.startswith('visual.segment.1.'))
+                            self.assertFalse(identity.startswith('visual.table.'))
+        self.assertTrue(curves)
+        self.assertLess(len(curves),600,'Use native curve groups rather than thousands of cached Path objects')
+        for index,identity in enumerate([f'visual.curve.{kind}.{channel}.end' for kind,count in [('wave',3),('filter',2),('lfo',2)] for channel in range(count)]+['visual.curve.time'],4717):
+            parameter=self.params[index]
+            self.assertEqual(parameter['id'],identity)
+            self.assertTrue(parameter['readonly']);self.assertNotIn('field',parameter)
+            self.assertEqual((parameter['min'],parameter['max']),(0,1))
 
     def test_remaining_images_and_native_controls_follow_the_host_schema(self):
         buttons=0
@@ -353,7 +386,7 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(data['knobType'],'GenericNoLabel')
                 self.assertNotIn('filmStrip',data)
             elif cd['type']=='Image':
-                self.assertEqual(data.get('imageType'),'Regular','Signal curves must use runtime Paths')
+                self.assertEqual(data.get('imageType'),'Regular','Signal curves must use native geometry')
                 # Preset rows retain one shared flat face; it is chrome,
                 # independent of every waveform/filter/LFO display.
                 max_width=400 if cd['name']=='cell background' else 64
@@ -589,14 +622,12 @@ class MpcSkinTests(unittest.TestCase):
         for f in range(2):
             definition=self.defs[f'FilterResponse{f}'];curve=self._graphic_children(definition['componentsData'])
             self.assertTrue(definition['ignoreMousePresses']);self.assertEqual(definition['actions'],[])
-            self.assertEqual(len(curve),288*2)
-            for bank in (0,1):
-                for point in range(288):
-                    node=next(n for n in curve if n['componentData']['name']==f'Filter {f+1} line {point} bank {bank}')
-                    self._assert_runtime_path(node)
-                    self.assertEqual(node['bounds']['bounds'],f'{point*2-1} 0 4 192')
-                    self.assertEqual(node['componentData']['data']['handleName'],f'Parameter {byid[graphics.key(bank,"filter",f,point)]}')
-                    self.assertEqual(node['componentData']['data']['colour'],'ffff304a' if f==0 else 'ffd5d8dc')
+            self.assertEqual(len(curve),96)
+            for point in range(0,288,3):
+                node=next(n for n in curve if n['componentData']['name']==f'Filter {f+1} line {point} native envelope')
+                self._assert_native_curve(node,self._curve_ids(graphics,'filter',f,point,288))
+                self.assertEqual(node['_native_curve_cell']['bounds']['bounds'],f'{point*2-1} 0 7 192')
+                self.assertEqual(node['componentData']['data']['lineColour'],'ffff304a' if f==0 else 'ffd5d8dc')
             root=next(n for n in nodes if n['componentData']['type']==f'FilterResponse{f}')
             self.assertEqual(root['bounds']['bounds'],f'{38+628*f} 144 576 192')
             self.assertEqual(root['bounds']['acceptsHWFocus'],'No')
@@ -606,7 +637,9 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(len(unavailable),1)
             for slot in page['slots']:
                 self.assertFalse(slot['x']<614+628*f and 38+628*f<slot['x']+slot['w'] and slot['y']<336 and 144<slot['y']+slot['h'])
-        zero_db=[shape for shape in page['static_shapes'] if shape['kind']=='line' and shape['colour']=='ff62666e' and all(p[1]==223 for p in shape['points'])]
+        import mpc_native_curves
+        zero_y=144+math.floor(mpc_native_curves.native_y((0-graphics.FILTER_DB_MIN)/(graphics.FILTER_DB_MAX-graphics.FILTER_DB_MIN),192))
+        zero_db=[shape for shape in page['static_shapes'] if shape['kind']=='line' and shape['colour']=='ff62666e' and all(p[1]==zero_y for p in shape['points'])]
         self.assertEqual(len(zero_db),2)
         self.assertFalse(any(n['componentData']['name'].endswith('cutoff resonance editor') for n in self._components()))
         self.assertNotIn('filter-touch.png',self._image_references())
@@ -901,8 +934,8 @@ class MpcSkinTests(unittest.TestCase):
             self.assertFalse(any(n['componentData']['name'] in ('Shape drag','Wavetable scan drag') for n in nodes))
             backdrops=[n for n in nodes if n['componentData']['name']=='Source waveform backdrop']
             self.assertEqual(len(backdrops),len(set(expected_aliases[osc])))
-            scopes=[n for n in nodes if n['componentData']['type']=='Path']
-            self.assertEqual(len(scopes),len(backdrops)*96*2)
+            scopes=[n for n in nodes if n['componentData']['type']=='Envelope' and n['componentData']['data']['envelopeType']=='Pitch']
+            self.assertEqual(len(scopes),len(backdrops)*32)
             for family,layout_alias in enumerate(expected_aliases[osc]):
                 controls=[s for s in page['slots'] if s['style'] in row_styles and s.get('family') in (None,family)]
                 self.assertEqual((len(controls)+3)//4-1,layout_alias)
@@ -923,16 +956,14 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual({n['bounds']['bounds'] for n in grids},{f'4 {y} {width-8} 1' for y in (12,220,428)})
                 self.assertTrue(all(n['componentData']['type']=='Separator' and n['componentData']['data']['separatorType']==1 and n['bounds']['acceptsHWFocus']=='No' for n in grids))
                 self.assertTrue(all(n['componentData']['data']=={'version':1,'colour':'ff2f3337','separatorType':1} for n in grids))
-                for bank in (0,1):
-                    active=[n for n in scopes if gate in n['bounds'].get('additionalInvalidatingHandles',[]) and n['componentData']['name'].endswith(f'bank {bank}')]
-                    self.assertEqual(len(active),96)
-                    for point in range(96):
-                        node=next(n for n in active if n['componentData']['name']==f'Source {osc+1} scope {point} bank {bank}')
-                        self._assert_runtime_path(node)
-                        self.assertEqual(node['bounds']['bounds'],f'{43+point*step} 154 {step+2} 416')
-                        self.assertEqual(node['componentData']['data']['handleName'],f'Parameter {byid[graphics.key(bank,"wave",osc,point)]}')
-                        self.assertFalse(any(h.endswith(f'/Parameter {byid[f"source{osc}.algorithm"]}') for h in node['bounds'].get('additionalInvalidatingHandles',[])),
-                                         'Shared geometry must remain visible for every source algorithm that uses it')
+                active=[n for n in scopes if gate in n['bounds'].get('additionalInvalidatingHandles',[])]
+                self.assertEqual(len(active),32)
+                for point in range(0,96,3):
+                    node=next(n for n in active if n['componentData']['name']==f'Source {osc+1} scope {point} native envelope')
+                    self._assert_native_curve(node,self._curve_ids(graphics,'wave',osc,point,96))
+                    self.assertEqual(node['_native_curve_cell']['bounds']['bounds'],f'{43+point*step} 154 {3*step+1} 416')
+                    self.assertFalse(any(h.endswith(f'/Parameter {byid[f"source{osc}.algorithm"]}') for h in node['bounds'].get('additionalInvalidatingHandles',[])),
+                                     'Shared geometry remains visible for every algorithm using the same layout')
                 caption=next(n for n in nodes if n['componentData']['name']==('Waveform caption' if family<2 else 'Reference wave caption') and gate in n['bounds'].get('additionalInvalidatingHandles',[]))
                 self.assertEqual(caption['bounds']['bounds'],f'52 582 {width-24} 24')
                 minimum,maximum=(0,1) if family<2 else (2,7)
@@ -1030,15 +1061,13 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertIn(f'IndexedEnabling/{family}/8/Parameter {byid[f"source{osc}.algorithm"]}',node['bounds']['additionalInvalidatingHandles'])
                 self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
         sys.path.insert(0,str(ROOT/'mpc-skin/scripts'));import mpc_graphics as graphics
-        scopes=[node for node in nodes if node['componentData']['type']=='Path']
-        self.assertEqual(len(scopes),3*96*2)
+        scopes=[node for node in nodes if node['componentData']['type']=='Envelope' and node['componentData']['data']['envelopeType']=='Pitch']
+        self.assertEqual(len(scopes),3*32)
         for osc in range(3):
-            for bank in (0,1):
-                for point in range(96):
-                    node=next(n for n in scopes if n['componentData']['name']==f'Overview source {osc+1} scope {point} bank {bank}')
-                    self._assert_runtime_path(node)
-                    self.assertEqual(node['bounds']['bounds'],f'{31+416*osc+4*point} 154 6 316')
-                    self.assertEqual(node['componentData']['data']['handleName'],f'Parameter {byid[graphics.overview_key(bank,osc,point)]}')
+            for point in range(0,96,3):
+                node=next(n for n in scopes if n['componentData']['name']==f'Overview source {osc+1} scope {point} native envelope')
+                self._assert_native_curve(node,self._curve_ids(graphics,'wave',osc,point,96))
+                self.assertEqual(node['_native_curve_cell']['bounds']['bounds'],f'{31+416*osc+4*point} 154 13 316')
         unison=next(i for i,param in enumerate(self.params) if param['id']=='unison')
         definition=self.defs[f'p{unison}-unisonHeader']
         self.assertTrue(any(node['componentData']['type']=='Knob' for node in definition['componentsData']))
@@ -1207,40 +1236,32 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(len(tables),100);self.assertGreater(max(map(len,tables)),5)
         self.assertTrue(all(len(wave)==2048 for table in tables for wave in table))
 
-    def test_runtime_segments_keep_connected_point_order_and_complete_banks(self):
+    def test_native_curve_groups_share_endpoint_handles_and_pixel_columns(self):
         from collections import defaultdict
-        frame=next(i for i,p in enumerate(self.params) if p['id']=='visual.frame')
         count=0
         for tab in self.tui['tabs']:
             groups=defaultdict(list)
             for node in self._native_leaves(tab['componentDefinition']['componentsData']):
-                if node['componentData']['type']!='Path':continue
-                self._assert_runtime_path(node);count+=1
-                match=re.fullmatch(r'(.+) (\d+) bank ([01])',node['componentData']['name']);self.assertIsNotNone(match)
-                name,point,bank=match[1],int(match[2]),int(match[3])
-                handles=node['bounds']['additionalInvalidatingHandles']
-                self.assertIn(f'IndexedEnabling/{bank}/2/Parameter {frame}',handles)
-                self.assertNotIn(f'IndexedEnabling/{1-bank}/2/Parameter {frame}',handles)
-                context=tuple(sorted(h for h in handles if not h.endswith(f'/Parameter {frame}')))
-                groups[name,context,bank].append((point,node))
-            for (name,context,bank),segments in groups.items():
+                data=node['componentData']['data']
+                if node['componentData']['type']!='Envelope' or data['envelopeType']!='Pitch':continue
+                self._assert_native_curve(node);count+=1
+                match=re.fullmatch(r'(.+) (\d+) native envelope',node['componentData']['name']);self.assertIsNotNone(match)
+                context=tuple(sorted(node['bounds']['additionalInvalidatingHandles']))
+                groups[match[1],context].append((int(match[2]),node))
+            for (name,context),cells in groups.items():
                 points=288 if name.startswith('Filter ') else 96
-                segments.sort(key=lambda item:item[0]);self.assertEqual([p for p,n in segments],list(range(points)))
-                rects=[tuple(map(float,n['bounds']['bounds'].split())) for p,n in segments]
-                self.assertEqual(len({r[1:] for r in rects}),1)
-                step=rects[0][2]-2;self.assertGreater(step,0)
-                for a,b in zip(rects,rects[1:]):
-                    self.assertEqual(a[0]+step,b[0])
-                    # The formatter uses local x=1 and x=step+1 (2x cache
-                    # coordinates). Adjacent segments therefore meet exactly.
-                    self.assertEqual(a[0]+a[2]-1,b[0]+1)
-                other=sorted(groups[name,context,1-bank],key=lambda item:item[0])
-                self.assertEqual([n['bounds']['bounds'] for p,n in segments],[n['bounds']['bounds'] for p,n in other])
+                cells.sort(key=lambda item:item[0]);self.assertEqual([p for p,n in cells],list(range(0,points,3)))
+                for (_,a),(_,b) in zip(cells,cells[1:]):
+                    ar=tuple(map(float,a['_native_curve_cell']['bounds']['bounds'].split()))
+                    br=tuple(map(float,b['_native_curve_cell']['bounds']['bounds'].split()))
+                    self.assertEqual(ar[0]+ar[2]-1,br[0],'Adjacent native clips share exactly one pixel column')
+                    self.assertEqual(ar[1:],br[1:])
+                    self.assertEqual(a['componentData']['data']['pitchEnvelopeSustainHandle'],b['componentData']['data']['pitchEnvelopeLevel1Handle'])
         self.assertGreater(count,0)
         forbidden=('wave-line','wave-wide','wave-source','wave-overview','filter-line','filter-detail','filter-red','filter-grey','lfo-line','table-line','table-source','table-selected','table-perspective','source-scan-touch')
         self.assertFalse({name for name in self._image_references() if name.startswith(forbidden)})
 
-    def test_signal_views_use_native_paths_and_four_bound_envelopes(self):
+    def test_signal_views_use_native_geometry_and_four_bound_editable_envelopes(self):
         byid={p['id']:i for i,p in enumerate(self.params)}
         envelope=next(t for t in self.tui['tabs'] if t['fnKeyIndex']==2 and t['fnKeySubIndex']==1)
         widgets=[n for n in self._native_leaves(envelope['componentDefinition']['componentsData']) if n['componentData']['type']=='Envelope']
@@ -1250,9 +1271,9 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(data['lineWidth'],5)
             for stage in ('attack','decay','sustain','release'):self.assertEqual(data[stage+'Handle'],f'Parameter {byid[prefix+"."+stage]}')
         lfo=next(t for t in self.tui['tabs'] if t['fnKeyIndex']==2 and t['fnKeySubIndex']==2)
-        paths=[n for n in self._native_leaves(lfo['componentDefinition']['componentsData']) if n['componentData']['type']=='Path']
-        self.assertEqual(len(paths),2*96*2)
-        self.assertTrue(all(tuple(map(float,n['bounds']['bounds'].split()))[2:]==(8,192) for n in paths))
+        curves=[n for n in self._native_leaves(lfo['componentDefinition']['componentsData']) if n['componentData']['type']=='Envelope' and n['componentData']['data']['envelopeType']=='Pitch']
+        self.assertEqual(len(curves),2*32)
+        self.assertTrue(all(tuple(map(float,n['_native_curve_cell']['bounds']['bounds'].split()))[2:]==(19,192) for n in curves))
 
     def test_referenced_png_cache_stays_below_ten_megabytes(self):
         self.assertEqual(self.tui['componentDefinitions']['importFiles'],[],'Imported images must also enter the cache budget')
@@ -1264,16 +1285,15 @@ class MpcSkinTests(unittest.TestCase):
             self.assertTrue(image_path.is_relative_to((PROJECT/'skins').resolve()))
             with Image.open(image_path) as bitmap:decoded+=bitmap.width*bitmap.height*4
         self.assertLess(decoded,10_000_000,f'{len(refs)} unique referenced PNGs decode to {decoded:,} bytes')
-        path_count=0;path_bytes=0
+        native_curves=0
         for tab in self.tui['tabs']:
             for node in self._native_leaves(tab['componentDefinition']['componentsData']):
-                if node['componentData']['type']!='Path':continue
-                path_count+=1;x,y,w,h=map(float,node['bounds']['bounds'].split())
-                path_bytes+=math.trunc(2*w)*math.trunc(2*h)*4
-        self.assertGreater(path_count,0)
+                self.assertNotIn(node['componentData']['type'],('Path','Plotter'))
+                if node['componentData']['type']=='Envelope' and node['componentData']['data']['envelopeType']=='Pitch':native_curves+=1
+        self.assertGreater(native_curves,0)
         print(f'Native skin: {len(refs)} referenced PNGs, {decoded:,} decoded bytes; '
-              f'{path_count} expanded Path instances, {path_bytes:,} potential backing bytes at declared bounds '
-              '(reported separately; not measured host RSS).')
+              f'{native_curves} direct curve widgets, no per-Path bitmap caches. '
+              f'Native wrapper estimate {native_curves*18320:,} bytes excludes child objects and actual host RAM.')
 
     def test_overlay_duplicate_version_keys_survive_generation(self):
         text=(PROJECT/'skins/TUI.json').read_text()

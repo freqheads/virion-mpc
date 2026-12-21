@@ -93,7 +93,7 @@ def build(c):
             node=ui.entry('Source waveform backdrop',backdrop(width),ui.obj(('version',1),('handleName','Data')),f'{PLOT_LEFT} {PLOT_TOP} {width} {PLOT_HEIGHT}','No','Show','Always',remap=[('Data','Parameter 0')])
             mpc_extra_panels.when(node,layout_gate,ui)
             c.children.append(node)
-            for point in range(96):
+            for point in range(0,96,3):
                 segments=c.line_segment(f'Source {osc+1} scope {point}',f'wave-source-{geometry["wave_step"]}.png',SCOPE_LEFT+point*geometry['wave_step'],SCOPE_TOP,geometry['wave_step'],SCOPE_HEIGHT,'wave',osc,point)
                 for segment in segments:
                     mpc_extra_panels.when(segment,layout_gate,ui)

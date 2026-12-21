@@ -1,4 +1,4 @@
-"""Shared parameter layout and connected-line artwork for native MPC graphs."""
+"""Stable graph parameter IDs and scalar bindings for native MPC curves."""
 from PIL import Image, ImageDraw
 
 LEVELS=64
@@ -29,9 +29,22 @@ def key(bank,kind,channel,point,layer=None):
 
 
 def overview_key(bank,channel,point):
-    # These unused rear-plane display slots provide a separate string context
-    # for the overview's geometry without moving or adding any parameter IDs.
-    return key(bank,'table',channel,point%32,point//32)
+    # Native scalar levels are independent of pixel geometry. The overview and
+    # individual editor therefore share the existing bank-zero source values.
+    return key(0,'wave',channel,point)
+
+
+def end_key(kind,channel):
+    if kind not in ('wave','filter','lfo'):
+        raise ValueError('No scalar curve endpoint for '+kind)
+    return f'visual.curve.{kind}.{channel}.end'
+
+
+TIME_KEY='visual.curve.time'
+
+
+def curve_points(kind):
+    return FILTER_POINTS if kind=='filter' else 96
 
 
 def bank_keys(bank):
@@ -65,6 +78,5 @@ def make_atlas(path,step,height,colour,bands=1):
 
 
 def make_assets(out):
-    # Curves are native Path widgets fed from runtime parameter-display text.
-    # No pre-rendered line strips are generated or required by the live skin.
+    # Native Envelope geometry consumes scalar y values. Curves need no PNGs.
     del out

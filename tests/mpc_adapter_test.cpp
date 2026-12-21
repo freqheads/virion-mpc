@@ -33,22 +33,29 @@ std::vector<uint8_t> parameterPrefixState(const Virion& plugin,int count) {
 struct CachedHost {
     std::array<std::atomic<float>,kParamCount> values{};
     std::array<std::atomic<unsigned>,kParamCount> parameterNotifications{};
-    std::array<std::atomic<unsigned>,kParamCount> pathContexts{};
-    std::atomic<int> notifications{0},audioCallbacks{0},rebuilds{0},tornFrames{0},equalUpdatesDropped{0};
+    std::array<std::atomic<unsigned>,kParamCount> parameterCallbacks{};
+    std::atomic<int> notifications{0},notificationCallbacks{0},graphCallbacks{0},audioCallbacks{0},rebuilds{0},equalUpdatesDropped{0};
     std::atomic<int> overwriteAfterCallback{-1},callbackOverwrites{0};
     std::atomic<float> overwriteWhenValue{0},overwriteWithValue{0},overwrittenPayload{0};
     std::atomic<uint64_t> callbackTick{~uint64_t(0)};
     std::atomic<int> tickNotifications{0},maxTickNotifications{0};
-    std::atomic<bool> loadingState{false};
+    // Bounded host-policy probe: 1 echoes changed cache values, 2 echoes every
+    // cursor/page notification before equal-value cache suppression.
+    std::atomic<int> choiceEchoMode{0},choiceEchoCursor{-1},choiceEchoPage{-1};
+    std::atomic<uint64_t> choiceEchoStart{0},choiceEchoThrough{0};
+    std::array<std::atomic<unsigned>,6> choiceEchoTicks{};
     std::thread::id audioThread=std::this_thread::get_id();
-    inline static constexpr auto pathOffsets=[] {
-        std::array<int,kParamCount> result{};for(auto& point:result)point=-1;
-        for(size_t point=0;point<kVisualBank0.size();++point){result[size_t(kVisualBank0[point])]=int(point);result[size_t(kVisualBank1[point])]=int(point);}
+    inline static const auto graphParameters=[] {
+        std::array<bool,kParamCount> result{};
+        for(const int index:virion_native_graph::parameters())result[size_t(index)]=true;
         return result;
     }();
     static VstIntPtr callback(AEffect* effect,VstInt32 opcode,VstInt32 index,VstIntPtr,void*,float value) {
         auto& host=*static_cast<CachedHost*>(effect->user);
         if(opcode==audioMasterAutomate && index>=0 && index<kParamCount) {
+            host.notificationCallbacks.fetch_add(1);
+            host.parameterCallbacks[size_t(index)].fetch_add(1);
+            if(graphParameters[size_t(index)])host.graphCallbacks.fetch_add(1);
             auto* plugin=static_cast<Virion*>(effect->object);
             const auto tick=plugin->visualWorkerTick();
             if(host.callbackTick.exchange(tick)!=tick)host.tickNotifications.store(0);
@@ -56,22 +63,17 @@ struct CachedHost {
             int largest=host.maxTickNotifications.load();
             while(largest<burst && !host.maxTickNotifications.compare_exchange_weak(largest,burst)){}
             if(std::this_thread::get_id()==host.audioThread)host.audioCallbacks.fetch_add(1);
+            const int echo=host.choiceEchoMode.load();
+            const auto echoStart=host.choiceEchoStart.load();
+            if(echo && (index==host.choiceEchoCursor.load() || index==host.choiceEchoPage.load()) &&
+               tick>=echoStart && tick<=host.choiceEchoThrough.load() &&
+               (echo==2 || host.values[size_t(index)].load()!=value)) {
+                host.choiceEchoTicks[size_t(tick-echoStart)].fetch_add(1);
+                plugin->setNormalised(index,value);
+            }
             // Native MPC caches return before fetching a new display string
             // when the incoming normalized float equals their stored value.
             if(host.values[size_t(index)].load()==value){host.equalUpdatesDropped.fetch_add(1);return 1;}
-            const int offset=pathOffsets[size_t(index)];
-            if(offset>=0) {
-                const auto point=virion_runtime_graph::pointAt(size_t(offset));
-                const int type=point.channel<3?plugin->getInt(kOscillatorTypeParameters[size_t(point.channel)]):0;
-                host.pathContexts[size_t(index)].store(virion_runtime_graph::contextKey(point,type));
-            }
-            if(index==kVisualFrameIndex && !host.loadingState.load()) {
-                const auto& parameters=value>=.5f?kVisualBank1:kVisualBank0;
-                for(size_t point=0;point<parameters.size();++point)if(Virion::visualPointNeedsHostNotification(point)) {
-                    const int p=parameters[point];
-                    if(host.values[size_t(p)].load()!=plugin->getNormalised(p))host.tornFrames.fetch_add(1);
-                }
-            }
             host.values[size_t(index)].store(value);host.notifications.fetch_add(1);
             host.parameterNotifications[size_t(index)].fetch_add(1);
             int overwrite=index;
@@ -264,6 +266,60 @@ void testChoiceWheel() {
     check(host.parameterNotifications[size_t(target)].load()>0,"wheel commit notifies the original target for native value and selection refresh");
     check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget) && !host.audioCallbacks.load(),"wheel notifications retain the worker budget and never call the host inline");
 }
+bool probeChoiceWheelEcho() {
+    bool quiescent=true;
+    for(const int policy:{1,2}) {
+        CachedHost host;AEffect effect{};effect.user=&host;
+        auto plugin=std::make_unique<Virion>();
+        for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+        effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+        plugin->prepare(48000,128);
+        const auto wait=[&](auto predicate) {
+            for(int attempt=0;attempt<4000;++attempt) {
+                if(predicate())return true;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+            return false;
+        };
+        check(wait([&]{return plugin->visualsReady();}),"echo probe starts after initial graph publication");
+        const ChoicePanelBinding* binding=nullptr;
+        for(const auto& choice:kChoicePanelBindings)if(choice.target==kWavetableIdParameters[0])binding=&choice;
+        check(binding && binding->count>kChoicePanelPageSize,"echo probe uses a real multi-page selector");
+        plugin->set(binding->open,1);
+        const auto opened=plugin->visualWorkerTick();
+        check(wait([&]{return plugin->visualWorkerTick()>=opened+3 && plugin->visualsReady();}),"open and cursor seed notifications settle before echo");
+        const float selected=plugin->getNormalised(binding->target);
+        const auto audible=plugin->audiblePatch();
+        host.choiceEchoCursor.store(binding->cursor);host.choiceEchoPage.store(binding->page);
+        const auto start=plugin->visualWorkerTick();
+        host.choiceEchoStart.store(start);host.choiceEchoThrough.store(start+5);host.choiceEchoMode.store(policy);
+        const int cursor=(plugin->getInt(binding->cursor)+2*kChoicePanelPageSize+1)%binding->count;
+        plugin->set(binding->cursor,float(cursor));
+        check(wait([&]{return plugin->visualWorkerTick()>=start+6;}),"bounded echo probe observes five completed worker ticks");
+        host.choiceEchoMode.store(0);
+        unsigned repeated=0;
+        std::cout<<"Choice cursor/page echo policy="<<(policy==1?"changed-only":"every-notification")<<" five_ticks=[";
+        for(size_t tick=1;tick<=5;++tick) {
+            const auto callbacks=host.choiceEchoTicks[tick].load();
+            if(tick>1)repeated+=callbacks;
+            std::cout<<(tick==1?"":",")<<callbacks;
+        }
+        std::cout<<"] target_unchanged="<<(plugin->getNormalised(binding->target)==selected)<<'\n';
+        if(policy==2 && repeated)quiescent=false;
+        check(plugin->getInt(binding->cursor)==cursor && plugin->getInt(binding->page)==cursor/kChoicePanelPageSize,
+            "host echoes preserve the staged cursor and automatic page");
+        check(plugin->getNormalised(binding->target)==selected && virion::samePatch(audible,plugin->audiblePatch()),
+            "cursor/page echoes never apply a target or change the audible patch");
+        const auto stopped=plugin->visualWorkerTick();
+        check(wait([&]{return plugin->visualWorkerTick()>=stopped+3;}),"echo cleanup drains pending notifications");
+        const auto notifications=host.notificationCallbacks.load();const auto drained=plugin->visualWorkerTick();
+        check(wait([&]{return plugin->visualWorkerTick()>=drained+2;}),"echo cleanup observes two idle ticks");
+        check(host.notificationCallbacks.load()==notifications,"notifications quiesce when host echo is disabled");
+        plugin->set(binding->open,0);
+        check(plugin->getNormalised(binding->target)==selected,"cancel after an echo probe retains the actual target");
+    }
+    return quiescent;
+}
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
     check(kNativeFieldCount==455,"display layout choices add no native patch fields");
@@ -276,7 +332,7 @@ void testSourceLayoutAliases() {
         check(std::find(kEditableParameters.begin(),kEditableParameters.end(),index)==kEditableParameters.end() &&
               std::find(kPatchParameters.begin(),kPatchParameters.end(),index)==kPatchParameters.end(),
             "layout aliases never enter editable or native patch bindings");
-        check(plugin->getInt(index)==virion_runtime_graph::sourceLayout(int(osc),plugin->getInt(kOscillatorTypeParameters[osc])),
+        check(plugin->getInt(index)==virion_native_graph::sourceLayout(int(osc),plugin->getInt(kOscillatorTypeParameters[osc])),
             "reset derives source layout after oscillator algorithm aliases");
     }
     for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
@@ -337,25 +393,20 @@ void testIdleClassicDisplayProjection() {
         return false;
     };
     check(idle(),"Classic display projection starts from a completed canonical frame");
-    const auto paths=[&] {
-        std::array<std::string,192> result;
-        const auto& bank=plugin->getInt(kVisualFrameIndex)?kVisualBank1:kVisualBank0;
-        for(size_t point=0;point<96;++point) {
-            result[point]=plugin->displayText(bank[point]);
-            result[96+point]=plugin->displayText(bank[virion_visual::primaryCount+point]);
-        }
+    const auto points=[&] {
+        std::array<float,97> result{};
+        for(size_t point=0;point<result.size();++point)
+            result[point]=host.values[size_t(virion_native_graph::parameter(0,int(point)))].load();
         return result;
     };
     const auto edit=[&](int parameter,float value) {
-        const auto before=paths();const auto audible=plugin->audiblePatch();
+        const auto before=points();const auto audible=plugin->audiblePatch();
         std::array<float,kPatchParameters.size()> canonical{};
         for(size_t point=0;point<kPatchParameters.size();++point)canonical[point]=plugin->getNormalised(kPatchParameters[point]);
         plugin->set(parameter,value);
         check(idle(),"pending Classic UI edit publishes while audio is idle");
-        const auto projected=paths();
-        check(!std::equal(before.begin(),before.begin()+96,projected.begin()) &&
-              !std::equal(before.begin()+96,before.end(),projected.begin()+96),
-            "idle Classic edit changes both source and overview runtime Paths");
+        const auto projected=points();
+        check(before!=projected,"idle Classic edit updates the shared source and overview scalar y points");
         check(virion::samePatch(audible,plugin->audiblePatch()),"idle Classic preview never changes the audible patch");
         for(size_t point=0;point<kPatchParameters.size();++point)
             check(plugin->getNormalised(kPatchParameters[point])==canonical[point],"local display projection leaves canonical audio parameter values untouched");
@@ -363,7 +414,7 @@ void testIdleClassicDisplayProjection() {
         plugin->process(ctx);
         allocation_probe::trackAllocations=false;
         check(!allocation_probe::allocations,"normal Classic reconciliation remains allocation-free");
-        check(idle() && paths()==projected,"one audio callback reconciles to exactly the projected Classic preview");
+        check(idle() && points()==projected,"one audio callback reconciles to exactly the projected Classic preview");
     };
     edit(kClassicUIShapeParameters[0],25);
     edit(kClassicDualParameters[0],.5f/63);
@@ -480,8 +531,8 @@ bool probeIdleSaveEdits() {
         return false;
     };
     const auto filter2=[](const Virion& plugin) {
-        std::array<int,288> result{};const auto& bank=plugin.getInt(kVisualFrameIndex)?kVisualBank1:kVisualBank0;
-        for(size_t point=0;point<result.size();++point)result[point]=virion_runtime_graph::packedCode(plugin.getNormalised(bank[point<96?384+point:virion_visual::legacyCount+192+point-96]),128);
+        std::array<float,289> result{};
+        for(size_t point=0;point<result.size();++point)result[point]=plugin.getNormalised(virion_native_graph::parameter(4,int(point)));
         return result;
     };
     const char* names[]={"Shape25","SpectralHalf","PW75","Width90","TypePWM","LinkedOffset12","KeyFollowNorm","WavetableOptIn","FMMode","TableSelection","ExplicitClassic","HyperSawType","GrainType"};
@@ -529,124 +580,135 @@ bool probeIdleSaveEdits() {
     }
     return all;
 }
-void testRuntimeGraphPaths() {
-    using namespace virion_runtime_graph;
+void testNativeGraphScalars() {
+    using namespace virion_native_graph;
+    check(graphCount==7 && pointCount==1063 && parameters().size()==1063,"seven scalar graphs retain every point and their final endpoints");
+    check(kParamCount==4725 && kNativeCurveEndParameters==std::array<int,7>{{4717,4718,4719,4720,4721,4722,4723}} &&
+          kNativeCurveTimeIndex==4724,"eight native curve parameters append after every old parameter ID");
+    constexpr int starts[]={0,97,194,291,580,869,966};
     constexpr int counts[3][8]={{4,4,3,5,4,6,4,6},{5,5,6,8,7,9,7,9},{4,5,4,6,5,7,5,7}};
-    check(contextKey({Kind::source,0,0},0)!=contextKey({Kind::source,0,0},1),"type edits refresh Paths even when control-column geometry is unchanged");
-    check(contextKey({Kind::overview,0,0},0)==contextKey({Kind::overview,0,0},1),"overview geometry remains independent of source type");
     for(int osc=0;osc<3;++osc)for(int type=0;type<8;++type) {
-        check(sourceControlCount(osc,type)==counts[osc][type],"native graph geometry matches all 24 source-control layouts");
+        check(sourceControlCount(osc,type)==counts[osc][type],"native scalar geometry matches all 24 source layouts");
+        const auto g=geometry({Kind::source,osc,0},type);
         const int columns=(counts[osc][type]+3)/4;
-        check(geometry({Kind::source,osc,0},type).step==(columns==1?11:columns==2?9:8),"source Path step matches its control columns");
-        check(geometry({Kind::tableFront,osc,0},type).step==(columns==1?15:columns==2?12:11),"table Path step matches its control columns");
+        check(g.step==(columns==1?11:columns==2?9:8) && g.height==416,"source layout sizes do not depend on display strings");
     }
-    const Point contexts[]={{Kind::source,0,0},{Kind::source,0,0},{Kind::source,1,0},
-        {Kind::overview,0,0},{Kind::filter,0,0},{Kind::lfo,0,0},
-        {Kind::tableFront,0,0},{Kind::tableFront,0,0},{Kind::tableFront,1,0}};
-    const int algorithms[]={0,3,5,0,0,0,0,3,5};
-    for(size_t context=0;context<std::size(contexts);++context) {
-        const auto g=geometry(contexts[context],algorithms[context]);
-        for(int code=0;code<g.levels*g.levels;++code) {
-            const int last=g.levels*g.levels-1;const float base=float(code)/float(last);
-            std::string text;
-            check(format(contexts[context],base,algorithms[context],text) && text.size()<=31,
-                "every native segment fits the SDK parameter-display payload without truncation");
-            int x0,y0,x1,y1,x2,y2,x3,y3;
-            int consumed=-1;
-            check(std::sscanf(text.c_str(),"m %d %d l %d %d %d %d %d %d z%n",&x0,&y0,&x1,&y1,&x2,&y2,&x3,&y3,&consumed)==8 && consumed==int(text.size()),
-                "runtime graph text contains a complete JUCE closed line outline");
-            const auto y=[&](int endpoint){return int(std::lround(2*(2+(1-double(endpoint)/(g.levels-1))*(g.height-5))))-3;};
-            check(x0==2 && x3==2 && x1==2*(g.step+1) && x2==x1 && y0==y(code/g.levels) && y1==y(code%g.levels),
-                "runtime Path preserves both packed endpoints in the exact 2x native cache geometry");
-            check(y2==y1+7 && y3==y0+7 && y0>=0 && y1>=0 && y2<2*g.height && y3<2*g.height,
-                "four-pixel native outline remains inside the graph cache");
-            const double direction=code<=last/2?1.0:-1.0;
-            const std::array<float,4> prior{{base,float((code+direction*.125)/last),float((code+direction*.0625)/last),float((code+direction*.03125)/last)}};
-            for(const float proposed:prior)for(const float stored:prior)for(const float delivered:prior) {
-                const float refreshed=contextRefreshValue(contexts[context],proposed,algorithms[context],stored,delivered);
-                check(std::isfinite(refreshed) && refreshed>=0 && refreshed<=1 && refreshed!=stored && refreshed!=delivered && packedCode(refreshed,g.levels)==code,
-                    "every context-refresh float differs from stored and delivered values without changing either packed endpoint");
-                check(std::abs(double(refreshed)-double(code)/last)<=.126/last,
-                    "context-refresh bias stays within one eighth of a packed-code bin");
+    std::array<bool,kParamCount> unique{};
+    for(int graph=0;graph<graphCount;++graph) {
+        const int count=segments(graph);
+        check(count==(graph>=3 && graph<5?288:96) && offset(graph)==starts[graph],"scalar graph lengths and offsets cover all seven curves");
+        std::array<float,289> points{};
+        curve(points.data(),count,[](int point,int total){return double(point)/total;},false);
+        for(int point=0;point<=count;++point) {
+            const int index=parameter(graph,point);
+            check(index>=0 && index<kParamCount && !unique[size_t(index)],"every scalar y and endpoint owns one distinct parameter");
+            unique[size_t(index)]=true;
+            check(parameters()[size_t(offset(graph)+point)]==index,"flattened scalar publication order matches each graph");
+            const auto context=pointAt(size_t(offset(graph)+point));
+            check(context.kind==(graph<3?Kind::source:graph<5?Kind::filter:Kind::lfo) &&
+                  context.channel==(graph<3?graph:graph<5?graph-3:graph-5) && context.point==point,
+                  "scalar offsets preserve graph/channel/point identity including endpoints");
+            if(point==count)check(index==kNativeCurveEndParameters[size_t(graph)],"each final endpoint uses its appended parameter");
+            else {
+                const int legacy=graph<3?graph*96+point:graph<5?(point<96?288+(graph-3)*96+point:
+                    virion_visual::legacyCount+(graph-3)*192+point-96):480+(graph-5)*96+point;
+                check(index==kVisualBank0[size_t(legacy)],"scalar y values reuse the original first-bank IDs");
             }
-            std::string biasedText;
-            check(format(contexts[context],contextRefreshValue(contexts[context],base,algorithms[context],base,base),algorithms[context],biasedText) && biasedText==text,
-                "every context-refresh float formats the identical native Path outline");
+            const double ideal=double(point)/count;
+            check(std::isfinite(points[size_t(point)]) && points[size_t(point)]>=0 && points[size_t(point)]<=1 &&
+                  std::abs(points[size_t(point)]-ideal)*415<=415./(2*(levels-1))+1e-4,
+                  "native y precision stays below half a pixel in the tallest viewport");
         }
+        check(points[0]==0 && points[size_t(count)]==1,"native geometry keeps both ends of a normalized ramp");
     }
-    for(size_t point=0;point<virion_visual::visualCount;++point) {
-        const auto p=pointAt(point);
-        check((p.kind==Kind::unused || p.kind==Kind::tableFront)==!Virion::visualPointNeedsHostNotification(point),"only current Path contexts send graph notifications");
-    }
+    check(pointAt(pointCount).kind==Kind::unused,"scalar point indexing stops after the seventh endpoint");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>();
     for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
     effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;plugin->prepare(48000,128);
     const auto idle=[&](auto predicate) {
-        for(int tick=0;tick<800;++tick){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
+        for(int tick=0;tick<1000;++tick){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
         return false;
     };
-    plugin->set(kOscillatorTypeParameters[0],2);
-    check(idle([&]{return plugin->visualsReady();}),"runtime Paths initialize while audio is idle");
-    // Warm and return both banks to canonical codes after their initial
-    // forced refresh, without changing any plotted signal.
-    for(int warm=0;warm<3;++warm) {
-        plugin->set(0,plugin->get(0)+1);
-        check(idle([&]{return plugin->visualsReady();}),"both runtime Path contexts warm without an audio callback");
+    check(idle([&]{return plugin->visualsReady();}),"scalar graphs initialize while audio is idle");
+    for(const int index:parameters()) {
+        const auto& p=plugin->param(index);std::string text;
+        check(p.min==0 && p.max==1 && !p.automatable,"scalar graph carriers are read-only normalized y parameters");
+        check(!plugin->formatValue(index,.5f,text),"graph parameters never format Path commands into VST display text");
+        const float normal=plugin->getNormalised(index);
+        check(std::isfinite(normal) && normal>=0 && normal<=1 && host.values[size_t(index)].load()==normal,
+              "settled native graph scalars are finite and match the cached host");
     }
-    const int destination=1-plugin->getInt(kVisualFrameIndex);
-    const auto& parameters=destination?kVisualBank1:kVisualBank0;
-    const int source=parameters[0],table=parameters[virion_visual::primaryCount+160],overview=parameters[virion_visual::primaryCount];
-    const float sourceValue=plugin->getNormalised(source),tableValue=plugin->getNormalised(table);
-    std::string oldPath;check(format(pointAt(0),sourceValue,2,oldPath),"old source Path context formats");
-    const unsigned sourceUpdates=host.parameterNotifications[size_t(source)].load(),tableUpdates=host.parameterNotifications[size_t(table)].load(),overviewUpdates=host.parameterNotifications[size_t(overview)].load();
-    const auto audioPatch=plugin->audiblePatch();
-    plugin->set(kOscillatorTypeParameters[0],3);
-    check(idle([&]{return plugin->visualsReady();}),"type edits refresh runtime Path geometry while audio is idle");
-    check(plugin->getNormalised(source)!=sourceValue && packedCode(plugin->getNormalised(source),64)==packedCode(sourceValue,64) && plugin->getNormalised(table)==tableValue,
-        "geometry-only edits change the native normalized cache value while preserving packed endpoints");
-    check(host.parameterNotifications[size_t(source)].load()>sourceUpdates,
-        "changed source geometry passes the native host equal-float early return");
-    check(host.values[size_t(source)].load()==plugin->getNormalised(source) && host.pathContexts[size_t(source)].load()==contextKey(pointAt(0),3),
-        "native cache accepts the new value and refreshes its source display context");
-    check(host.parameterNotifications[size_t(table)].load()==tableUpdates,"unreferenced legacy table-front values do not send host notifications");
-    check(host.parameterNotifications[size_t(overview)].load()==overviewUpdates,"fixed overview geometry does not produce unnecessary notifications");
-    std::string expected;
-    check(format(pointAt(0),plugin->get(source),3,expected) && plugin->displayText(source)==expected && expected!=oldPath,"source parameter display supplies the new runtime pixel geometry with unchanged endpoints");
-    check(virion::samePatch(audioPatch,plugin->audiblePatch()),"Path formatting and idle publication do not mutate the audible patch");
-    host.overwriteWhenValue.store(sourceValue);host.overwriteWithValue.store(.213f);host.overwriteAfterCallback.store(source);
-    for(int bank=0;bank<2;++bank) {
-        plugin->set(0,plugin->get(0)+1);
-        check(idle([&]{return plugin->visualsReady();}),"a canonical followup frame settles across each native bank");
-    }
-    check(host.callbackOverwrites.load()==1 && host.overwrittenPayload.load()==sourceValue,
-        "the cancelled-frame regression overwrites the SDK input after an exact canonical callback payload");
-    check(host.values[size_t(source)].load()==plugin->getNormalised(source) && host.values[size_t(source)].load()!=sourceValue && packedCode(plugin->getNormalised(source),64)==packedCode(sourceValue,64),
-        "epoch resync differs from the exact prior callback payload after a concurrent input overwrite");
-    const auto& active=plugin->getInt(kVisualFrameIndex)?kVisualBank1:kVisualBank0;
-    for(size_t osc=0;osc<3;++osc)for(size_t point=0;point<96;++point)
-        check(packedCode(plugin->getNormalised(active[osc*96+point]),64)==packedCode(plugin->getNormalised(active[virion_visual::primaryCount+osc*tableStride+point]),64),
-            "overview context receives the exact waveform endpoints despite independent native cache refreshes");
-    for(const int type:{2,3,2,3})for(int bank=0;bank<2;++bank) {
-        if(!bank)plugin->set(kOscillatorTypeParameters[0],float(type));else plugin->set(0,plugin->get(0)+1);
-        check(idle([&]{return plugin->visualsReady();}),"repeated geometry switches settle both native banks");
-        const auto& current=plugin->getInt(kVisualFrameIndex)?kVisualBank1:kVisualBank0;
-        check(host.values[size_t(current[0])].load()==plugin->getNormalised(current[0]) && host.pathContexts[size_t(current[0])].load()==contextKey(pointAt(0),type),
-            "repeated geometry switches retain the correct accepted native context");
-    }
-    const auto saved=plugin->internalSaveState();
-    plugin->set(kOscillatorTypeParameters[0],2);
-    check(idle([&]{return plugin->visualFramePending();}),"an obsolete geometry frame is queued before state restoration");
-    host.loadingState.store(true);
-    check(plugin->internalLoadState(saved.data(),saved.size()),"runtime geometry state restores without replacing the native host cache");plugin->reset();
-    check(idle([&]{return plugin->visualsReady();}),"forced epoch refresh reaches a native cache retaining its prior delivered floats");
-    const auto& restored=plugin->getInt(kVisualFrameIndex)?kVisualBank1:kVisualBank0;
-    for(size_t point=0;point<restored.size();++point)if(Virion::visualPointNeedsHostNotification(point))
-        check(host.values[size_t(restored[point])].load()==plugin->getNormalised(restored[point]),"epoch invalidation refreshes every referenced native Path cache value");
-    check(host.pathContexts[size_t(restored[0])].load()==contextKey(pointAt(0),plugin->getInt(kOscillatorTypeParameters[0])),
-        "restored source context refreshes after a cancelled partial frame");
-    host.loadingState.store(false);
-    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget) && !host.audioCallbacks.load(),"runtime graph Paths retain bounded worker-only notifications");
+    const auto& time=plugin->param(kNativeCurveTimeIndex);
+    check(time.id=="visual.curve.time" && time.min==0 && time.max==1 && time.def==1 && !time.automatable &&
+          plugin->getNormalised(kNativeCurveTimeIndex)==1,"native stage time is the appended fixed-one scalar");
+    for(const int index:kVisualBank1)check(host.parameterCallbacks[size_t(index)].load()==0,"retained second-bank fields never publish UI notifications");
+    for(const int index:kVisualBank0)if(!unique[size_t(index)])
+        check(host.parameterCallbacks[size_t(index)].load()==0,"retained table and overview fields do not duplicate source geometry");
+    check(host.parameterCallbacks[kVisualFrameIndex].load()==0,"native geometry never flips a frame selector");
+    const auto audible=plugin->audiblePatch();
+    const int scalar=parameter(0,0);const float canonical=plugin->getNormalised(scalar);
+    host.values[size_t(scalar)].store(.333f);
+    host.overwriteWhenValue.store(canonical);host.overwriteWithValue.store(.213f);host.overwriteAfterCallback.store(scalar);
+    plugin->setNormalised(scalar,.731f);
+    check(idle([&]{return host.callbackOverwrites.load()==1 && plugin->visualsReady();}),
+          "a scalar restore arriving inside a host callback cancels and restarts derived publication");
+    check(plugin->getNormalised(scalar)==canonical && host.values[size_t(scalar)].load()==canonical &&
+          host.overwrittenPayload.load()==canonical,"scalar recovery retains the exact delivered callback value");
+    plugin->set(kNativeCurveTimeIndex,.125f);
+    check(idle([&]{return plugin->visualsReady() && plugin->getNormalised(kNativeCurveTimeIndex)==1;}),
+          "restored stage-time corruption is re-derived to the fixed-one geometry contract");
+    check(virion::samePatch(audible,plugin->audiblePatch()),"native scalar correction never changes the audible patch");
+    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget) && !host.audioCallbacks.load(),
+          "native geometry retains the combined 64-callback worker budget with no audio-thread host calls");
+}
+void testGraphInputDirtyGating() {
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>();
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+    effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;plugin->prepare(48000,128);
+    const auto idle=[&](auto predicate) {
+        for(int tick=0;tick<1000;++tick){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
+        return false;
+    };
+    check(idle([&]{return plugin->visualsReady();}),"dirty-input probe starts from settled scalar graphs");
+    const ChoicePanelBinding* binding=nullptr;
+    for(const auto& choice:kChoicePanelBindings)if(choice.target==indexOf(*plugin,"lfo0.waveform"))binding=&choice;
+    check(binding,"dirty-input probe uses a real graph-affecting menu target");
+    const auto count=plugin->visualComputeCount();const auto callbacks=host.graphCallbacks.load();
+    plugin->set(indexOf(*plugin,"ui.osc.details"),1);plugin->set(indexOf(*plugin,"ui.fx.details"),1);
+    plugin->set(binding->open,1);plugin->set(binding->cursor,float((plugin->getInt(binding->cursor)+1)%binding->count));
+    plugin->set(binding->page,0);plugin->set(binding->open,0);
+    plugin->setNormalised(kVisualBank1[0],.213f);
+    plugin->setNormalised(kVisualBank0[virion_visual::primaryCount],.731f);
+    plugin->set(kVisualFrameIndex,1);
+    const auto tick=plugin->visualWorkerTick();
+    check(idle([&]{return plugin->visualWorkerTick()>=tick+8 && plugin->visualsReady();}),"presentation-only changes reach a settled idle boundary");
+    if(plugin->visualComputeCount()!=count || host.graphCallbacks.load()!=callbacks)
+        std::cerr<<"presentation-only graph deltas: compute="<<plugin->visualComputeCount()-count<<", callbacks="<<host.graphCallbacks.load()-callbacks<<'\n';
+    check(plugin->visualComputeCount()==count && host.graphCallbacks.load()==callbacks,
+          "navigation, popup browse/open/cancel and retired bank/table/frame writes do not recompute or notify graph points");
+    const auto graph=[&] {
+        std::array<float,97> points{};
+        for(size_t point=0;point<points.size();++point)points[point]=host.values[size_t(virion_native_graph::parameter(5,int(point)))].load();
+        return points;
+    };
+    const auto original=graph();const float actual=plugin->getNormalised(binding->target);
+    const int selected=(int(std::lround(actual*(binding->count-1)))+1)%binding->count;
+    const auto confirm=[&] {
+        plugin->set(binding->open,1);plugin->set(binding->cursor,float(selected));
+        plugin->set(binding->confirm,plugin->getBool(binding->confirm)?0.f:1.f);
+    };
+    confirm();
+    check(idle([&]{return plugin->visualsReady() && graph()!=original;}),"queued graph-input confirmation updates its local display projection while idle");
+    check(plugin->getNormalised(binding->target)==actual,"projected confirmation remains unapplied until audio processing");
+    plugin->set(binding->open,0);
+    check(idle([&]{return plugin->visualsReady() && graph()==original;}),"cancel invalidates a pending graph projection without changing its actual input");
+    confirm();
+    check(idle([&]{return plugin->visualsReady() && graph()!=original;}),"a second immutable graph choice projects before its apply block");
+    plugin->setNormalised(binding->target,actual);
+    check(idle([&]{return plugin->visualsReady() && graph()==original;}),"same-value touch supersedes a pending choice and refreshes its graph projection");
+    check(plugin->getNormalised(binding->target)==actual,"cancel and same-value touch preserve the actual menu value");
 }
 void testCachedHostRefresh() {
     CachedHost host;AEffect effect{};effect.user=&host;
@@ -663,94 +725,71 @@ void testCachedHostRefresh() {
         return false;
     };
     const auto idlePump=[&](auto predicate) {
-        for(int n=0;n<600;++n){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
+        for(int n=0;n<1000;++n){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
         return false;
     };
-    size_t notifiedPoints=0;
-    for(size_t point=0;point<virion_visual::visualCount;++point) {
-        const bool unused=point>=virion_visual::primaryCount && point<virion_visual::legacyCount &&
-            (point-virion_visual::primaryCount)%224>=96;
-        check(Virion::visualPointNeedsHostNotification(point)!=unused,"unused rear and table-front layers skip host notifications");
-        notifiedPoints+=Virion::visualPointNeedsHostNotification(point);
-    }
-    check(notifiedPoints==1344,"all source, overview, filter and LFO Path contexts retain notifications");
-    check(idlePump([&]{return host.notifications.load()>0 && plugin->visualsReady();}),"initial graphic frame publishes while audio is idle");
-    check(pump([&]{return plugin->visualsReady();}),"first audio patch application settles graphics");
-    const auto graphOffset=[&](int start,int point) {
-        if(plugin->param(start).id.find("visual.filter.")==0 && point>=96) {
-            const int channel=plugin->param(start).id.find("visual.filter.1.")==0?1:0;
-            return virion_visual::legacyCount+channel*(virion_visual::filterPoints-96)+point-96;
-        }
-        return start-virion_visual::visualStart+point;
+    check(idlePump([&]{return host.graphCallbacks.load()>0 && plugin->visualsReady();}),"initial scalar geometry reaches the cached host while audio is idle");
+    check(pump([&]{return plugin->visualsReady();}),"first audio patch application settles scalar geometry");
+    const auto graph=[&](int number) {
+        std::vector<float> result(size_t(virion_native_graph::segments(number)+1),0.f);
+        for(size_t point=0;point<result.size();++point)
+            result[point]=host.values[size_t(virion_native_graph::parameter(number,int(point)))].load();
+        return result;
     };
-    const auto graph=[&](int start) {
-        const auto& parameters=host.values[kVisualFrameIndex].load()>=.5f?kVisualBank1:kVisualBank0;
-        const int count=plugin->param(start).id.find("visual.filter.")==0?virion_visual::filterPoints:96;
-        std::vector<float> result(size_t(count),0.f);
-        for(int n=0;n<count;++n)result[size_t(n)]=host.values[size_t(parameters[size_t(graphOffset(start,n))])].load();return result;
-    };
-    const auto changed=[&](int start,const auto& before) {
+    const auto changed=[&](int number,const auto& before) {
         return pump([&]{
             if(!plugin->visualsReady())return false;
-            const int levels=plugin->param(start).id.find("visual.filter.")==0?128:64;
-            bool different=false;const auto& parameters=host.values[kVisualFrameIndex].load()>=.5f?kVisualBank1:kVisualBank0;
-            for(size_t n=0;n<before.size();++n){const int p=parameters[size_t(graphOffset(start,int(n)))];const float v=host.values[size_t(p)].load();different=different || virion_runtime_graph::packedCode(v,levels)!=virion_runtime_graph::packedCode(before[n],levels);if(v!=plugin->getNormalised(p))return false;}
-            return different;
+            const auto current=graph(number);
+            for(size_t point=0;point<current.size();++point)
+                if(current[point]!=plugin->getNormalised(virion_native_graph::parameter(number,int(point))))return false;
+            return current!=before;
         });
     };
-    const int wave=indexOf(*plugin,"visual.wave.0.0"),filter=indexOf(*plugin,"visual.filter.0.0"),lfo=indexOf(*plugin,"visual.lfo.0.0");
-    const auto cycles=[](const auto& points){int count=0;for(size_t p=1;p<points.size();++p){const int a=int(std::lround(points[p-1]*4095))/64,b=int(std::lround(points[p]*4095))/64;if(a>=32 && b<32)++count;}return count;};
+    constexpr int wave=0,filter=3,lfo=5;
+    const auto cycles=[](const auto& points){int count=0;for(size_t point=1;point<points.size();++point)if(points[point-1]>=.5f && points[point]<.5f)++count;return count;};
     const int initialCycles=cycles(graph(wave));check(initialCycles>=2,"oscillator scope shows several periods at the C4 reference");
     auto before=graph(wave);plugin->set(indexOf(*plugin,"oscillator1Semitones"),12);
     check(changed(wave,before) && cycles(graph(wave))>initialCycles,"tuning changes the number of periods in the time window");
     before=graph(wave);plugin->set(indexOf(*plugin,"pulseWidth"),80);
-    check(changed(wave,before),"oscillator edits reach the cached host waveform");
+    check(changed(wave,before),"oscillator edits reach cached normalized y points");
     before=graph(filter);plugin->set(indexOf(*plugin,"cutoffHz"),7000);
-    check(idlePump([&]{return plugin->visualsReady() && graph(filter)!=before;}),"filter edits reach the cached host with no audio processing");
+    check(idlePump([&]{return plugin->visualsReady() && graph(filter)!=before;}),"filter edits reach cached scalar geometry with no audio processing");
     plugin->set(indexOf(*plugin,"cutoffHz"),2000);plugin->set(1,60);
     const int effective=indexOf(*plugin,"visual.filter0.cutoff");
     check(pump([&]{return std::abs(plugin->get(effective)-2000*std::exp2(.8))<.01 && host.values[size_t(effective)].load()==plugin->getNormalised(effective);}),"effective filter readout includes the brightness macro and reaches the host");
     before=graph(lfo);plugin->set(indexOf(*plugin,"lfo0.waveform"),1);
-    check(changed(lfo,before),"LFO shape edits reach the cached host display");
+    check(changed(lfo,before),"LFO shape edits reach cached scalar geometry");
     before=graph(lfo);plugin->set(indexOf(*plugin,"lfo0.rateHz"),3);
     check(changed(lfo,before),"LFO rate changes the one-second display");
     plugin->set(indexOf(*plugin,"lfo0.tempoSync"),1);plugin->set(indexOf(*plugin,"lfo0.beatsPerCycle"),2);
     ctx.transport.tempoValid=true;ctx.transport.bpm=120;
-    check(pump([&]{return graph(lfo)!=before;}),"synced LFO reaches the host");
-    // Let the requested tempo frame reach the host before comparing another tempo.
-    for(int n=0;n<30;++n){plugin->process(ctx);std::this_thread::sleep_for(std::chrono::milliseconds(5));}
+    check(pump([&]{return plugin->visualsReady() && graph(lfo)!=before;}),"synced LFO reaches the cached host");
     before=graph(lfo);ctx.transport.bpm=60;
-    check(changed(lfo,before),"transport tempo updates synced LFO graphics");
+    check(changed(lfo,before),"transport tempo updates synced LFO geometry");
     for(const int row:kBrowserRows)plugin->setNormalised(row,.73f);
     plugin->process(ctx);
     for(const int row:kBrowserRows)check(plugin->getInt(row)>0 && plugin->getInt(row)<=plugin->numPrograms(),"display-only browser rows are rebuilt after external writes");
     plugin->set(kBrowserNextIndex,1);
     check(pump([&]{return plugin->getInt(kBrowserPageIndex)==1 && host.values[kBrowserCountIndex].load()==plugin->getNormalised(kBrowserCountIndex);}),"browser page changes invalidate the host count display");
-    check(pump([&]{return plugin->visualsReady();}),"visuals settle before a saved-state test");
-    const auto savedGraph=graph(filter);
-    const auto saved=plugin->internalSaveState();std::array<float,kParamCount> savedValues{};
-    for(int p=0;p<kParamCount;++p)savedValues[size_t(p)]=plugin->getNormalised(p);
+    check(pump([&]{return plugin->visualsReady();}),"scalar geometry settles before a saved-state test");
+    const auto savedGraph=graph(filter);const auto saved=plugin->internalSaveState();
+    std::array<float,kParamCount> savedValues{};
+    for(int index=0;index<kParamCount;++index)savedValues[size_t(index)]=plugin->getNormalised(index);
     plugin->set(indexOf(*plugin,"cutoffHz"),300);
-    check(idlePump([&]{return plugin->visualFramePending();}),"obsolete graphic is queued before state restoration");
-    check(host.tornFrames.load()==0,"completed frames reach the host in data-before-selector order");
-    // SDK chunk writes are not transactional. Only the final settled frame is
-    // meaningful while a bulk load restores both display banks and its selector.
-    host.loadingState.store(true);
-    check(plugin->internalLoadState(saved.data(),saved.size()),"state restores with an older graphic queued");plugin->reset();
+    check(idlePump([&]{return plugin->visualFramePending();}),"obsolete scalar notifications are queued before state restoration");
+    check(plugin->internalLoadState(saved.data(),saved.size()),"state restores with older scalar geometry queued");plugin->reset();
     plugin->process(ctx);plugin->process(ctx);
-    for(int p=0;p<kParamCount;++p)check(plugin->getNormalised(p)==savedValues[size_t(p)],"queued graphics do not overwrite freshly restored state");
-    for(int p=0;p<kParamCount;++p)host.values[size_t(p)].store(plugin->getNormalised(p));
-    check(idlePump([&]{return plugin->visualsReady();}),"restored patch produces a fresh complete display frame while audio is idle");
-    host.loadingState.store(false);
-    const auto restoredGraph=graph(filter);
-    check(std::equal(restoredGraph.begin(),restoredGraph.end(),savedGraph.begin(),[](float a,float b){return virion_runtime_graph::packedCode(a,128)==virion_runtime_graph::packedCode(b,128);}),"obsolete queued graphics cannot survive final restored-frame readiness");
-    const auto& active=host.values[kVisualFrameIndex].load()>=.5f?kVisualBank1:kVisualBank0;
-    for(size_t point=0;point<active.size();++point)if(Virion::visualPointNeedsHostNotification(point))
-        check(host.values[size_t(active[point])].load()==plugin->getNormalised(active[point]),"settled loaded frame matches every referenced host point");
-    check(host.tornFrames.load()==0,"a graph becomes visible only after the host has its complete frame");
+    for(const int index:kPatchParameters)
+        check(plugin->getNormalised(index)==savedValues[size_t(index)],"queued graph work never overwrites freshly restored audio inputs");
+    check(idlePump([&]{return plugin->visualsReady();}),"restored patch reaches settled scalar readiness while audio is idle");
+    check(graph(filter)==savedGraph,"obsolete queued scalar geometry cannot survive final restored readiness");
+    for(const int index:virion_native_graph::parameters())
+        check(host.values[size_t(index)].load()==plugin->getNormalised(index),"settled restore matches every graph scalar in the retained cached host");
+    check(host.parameterCallbacks[kVisualFrameIndex].load()==0,"cached native geometry never depends on a frame selector");
+    for(const int index:kVisualBank1)check(host.parameterCallbacks[size_t(index)].load()==0,"cached native geometry never publishes the retained inactive bank");
     check(host.audioCallbacks.load()==0,"display host callbacks never run on the audio thread");
     check(host.rebuilds.load()==0,"graphic updates do not rebuild and dismiss the active choice panel");
-    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget),"all host automation bursts respect the worker tick budget");
+    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget),"all scalar and ordinary host notifications share the worker tick budget");
 }
 
 void testFilterReadoutsAndOffset() {
@@ -1387,9 +1426,11 @@ void testPartialNativeSelection() {
 
 int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--held-note-live-edit-test"){testHeldNoteLiveEdits(true);return 0;}
-    if(argc==2 && std::string(argv[1])=="--runtime-graph-test"){testRuntimeGraphPaths();return 0;}
+    if(argc==2 && (std::string(argv[1])=="--runtime-graph-test" || std::string(argv[1])=="--native-graph-test")){testNativeGraphScalars();testGraphInputDirtyGating();testCachedHostRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--choice-restore-test"){testChoiceRestoreDuringAudio();return 0;}
     if(argc==2 && std::string(argv[1])=="--choice-wheel-test"){testChoiceWheel();return 0;}
+    if(argc==2 && std::string(argv[1])=="--choice-echo-probe")return probeChoiceWheelEcho()?0:1;
+    if(argc==2 && std::string(argv[1])=="--choice-ui-test"){testChoicePanelClose();testChoiceWheel();testChoiceRestoreDuringAudio();return 0;}
     if(argc==2 && std::string(argv[1])=="--idle-save-probe")return probeIdleSaveEdits()?0:1;
     if(argc==2 && std::string(argv[1])=="--canonical-ui-state-test"){testCanonicalUIExtras();return 0;}
     if(argc==2 && std::string(argv[1])=="--missing-native-wave"){testPartialNativeSelection();return 0;}
@@ -1524,10 +1565,11 @@ int main(int argc,char** argv) {
     check(probeIdleSaveEdits(),"all thirteen idle-save control families retain their processed semantics");
     testChoicePanelClose();
     testChoiceWheel();
+    check(probeChoiceWheelEcho(),"same-value cursor/page host echoes quiesce after their initial notifications");
     testChoiceRestoreDuringAudio();
     testIdleClassicDisplayProjection();
     testSourceLayoutAliases();
-    testRuntimeGraphPaths();
+    testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

@@ -15,6 +15,7 @@ from types import SimpleNamespace
 import mpc_extra_panels
 import mpc_choice_panels
 import mpc_graphics as graphics
+import mpc_native_curves
 import mpc_browser_preview
 import mpc_filter_panels
 import mpc_source_panels
@@ -60,62 +61,6 @@ def dump_tui(ui,tui):
     # generated skin size with two-space indentation. JSON strings are escaped
     # by the SDK, so literal line-leading spaces are only structural padding.
     return re.sub(r'^ +',lambda m:' '*(len(m[0])//2),ui.dump_json(tui),flags=re.M)
-
-
-def group_visual_banks(ui,definitions,tabs,frame_index):
-    """Switch each complete connected curve with two native visibility gates.
-
-    Individual image strips retain their point/family bindings. Moving the
-    shared frame condition to their parent avoids invalidating thousands of
-    separate widgets every time the completed graphic bank changes.
-    """
-    def get(obj,key):return next(v for k,v in obj if k==key)
-    def put(obj,key,value):
-        for pos,(name,_) in enumerate(obj):
-            if name==key:obj[pos]=(name,value);return
-        obj.append((key,value))
-    gates={f'IndexedEnabling/{bank}/2/Parameter {frame_index}':bank for bank in (0,1)}
-    serial=0
-    added=[]
-    def bank_of(node):
-        component=get(node,'componentData')
-        if get(component,'type') not in ('Image','Path'):return None
-        bounds=get(node,'bounds')
-        handles=next((v for k,v in bounds if k=='additionalInvalidatingHandles'),[])
-        return next((gates[h] for h in handles if h in gates),None)
-    def group(root):
-        nonlocal serial
-        children=get(root,'componentsData');result=[];position=0
-        while position<len(children):
-            if bank_of(children[position]) is None:
-                result.append(children[position]);position+=1;continue
-            banks={0:[],1:[]}
-            while position<len(children) and bank_of(children[position]) is not None:
-                node=children[position];bank=bank_of(node);bounds=get(node,'bounds')
-                put(bounds,'additionalInvalidatingHandles',[h for h in get(bounds,'additionalInvalidatingHandles') if h not in gates])
-                banks[bank].append(node);position+=1
-            for bank,nodes in banks.items():
-                if not nodes:continue
-                rects=[tuple(map(float,get(get(node,'bounds'),'bounds').split())) for node in nodes]
-                left=min(r[0] for r in rects);top=min(r[1] for r in rects)
-                right=max(r[0]+r[2] for r in rects);bottom=max(r[1]+r[3] for r in rects)
-                for node,(x,y,w,h) in zip(nodes,rects):
-                    put(get(node,'bounds'),'bounds',f'{x-left:g} {y-top:g} {w:g} {h:g}')
-                name=f'VisualBank{serial}';serial+=1
-                added.append(ui.obj(('key',name),('value',ui.component_definition([],nodes,'00000000',ignore_mouse=True))))
-                result.append(ui.entry(name,name,ui.obj(('version',1),('handleName','Data')),
-                    f'{left:g} {top:g} {right-left:g} {bottom-top:g}','No','Show','Always',
-                    remap=[('Data','Parameter 0')],invalidating=[f'IndexedEnabling/{bank}/2/Parameter {frame_index}']))
-        put(root,'componentsData',result)
-    # New bank definitions contain only primitive Images and must be available
-    # before a custom graph component refers to them.
-    originals=list(definitions);definitions[:]=[]
-    for definition in originals:
-        group(get(definition,'value'))
-        definitions.extend(added);added.clear();definitions.append(definition)
-    for tab in tabs:
-        group(get(tab,'componentDefinition'))
-        definitions.extend(added);added.clear()
 
 
 def native_controls(ui,definitions,tabs):
@@ -434,16 +379,15 @@ def build(sdk):
     def graph_image(name,file,bounds,index):
         return ui.entry(name,'Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',file),('numFrames',128),('handleName',f'Parameter {index}')),bounds,'No','Show','Always')
     def line_segment(name,file,x,y,step,height,kind,channel,point,layer=None):
-        result=[];overview=file=='wave-overview.png'
-        for bank in (0,1):
-            index=byid[graphics.overview_key(bank,channel,point) if overview else graphics.key(bank,kind,channel,point,layer)]
-            # drawPath=False tells the MPC to parse the current handle's string
-            # as a vector path. RuntimeGraphPaths.hpp supplies a bounded path in
-            # the native widget's 2x drawing coordinates.
-            colour='ffd5d8dc' if 'grey' in file else 'ff727c85' if kind=='table' and layer!=5 else 'ffff304a'
-            data=ui.obj(('version',1),('handleName',f'Parameter {index}'),('path',''),('drawPath',False),('colour',colour),('opacity',1.0))
-            result.append(ui.entry(name+f' bank {bank}','Path',data,f'{x-1} {y} {step+2} {height}','No','Show','Always',invalidating=[f'IndexedEnabling/{bank}/2/Parameter {byid["visual.frame"]}']))
-        return result
+        # The former per-segment call sites now emit one direct native curve
+        # cell for each three intervals. Legacy table-plane transport is retired.
+        if kind=='table' or point%3:return []
+        count=graphics.curve_points(kind)
+        levels=[byid[graphics.key(0,kind,channel,index)] if index<count
+                else byid[graphics.end_key(kind,channel)] for index in range(point,point+4)]
+        colour='ffd5d8dc' if 'grey' in file else 'ffff304a'
+        return [mpc_native_curves.cell(ui,definitions,name,x-1,y,step,height,
+            levels,byid[graphics.TIME_KEY],colour)]
     for pi,page in enumerate(pages):
         section=page['section'];sub=subcounts.get(section,0);subcounts[section]=sub+1
         assert sub<8
@@ -562,14 +506,15 @@ def build(sdk):
                     d.rounded_rectangle((x+12,142,x+592,338),radius=4,fill='#18191d')
                     d.rounded_rectangle((x+6,92,x+598,140),radius=4,fill='#18191d')
                     for db in (-60,-36,-12,0,18,42):
-                        yy=144+round(2+(1-(db-graphics.FILTER_DB_MIN)/(graphics.FILTER_DB_MAX-graphics.FILTER_DB_MIN))*187)
+                        level=(db-graphics.FILTER_DB_MIN)/(graphics.FILTER_DB_MAX-graphics.FILTER_DB_MIN)
+                        yy=144+math.floor(mpc_native_curves.native_y(level,192))
                         d.line((x+14,yy,x+590,yy),fill='#62666e' if db==0 else EDGE)
                         d.text((x+18,yy-12 if db==-60 else yy+2),f'{db:+d} dB',font=font(10),fill=MUTED)
                     for freq in (20,100,1000,10000,18000):
-                        xx=x+14+round(math.log(freq/20)/math.log(900)*576);d.line((xx,146,xx,333),fill=EDGE);d.text((xx,340),str(freq//1000)+'k' if freq>=1000 else str(freq),font=font(12),fill=MUTED,anchor='ma')
+                        xx=x+14+round(math.log(freq/20)/math.log(900)*576);d.line((xx,144,xx,335),fill=EDGE);d.text((xx,340),str(freq//1000)+'k' if freq>=1000 else str(freq),font=font(12),fill=MUTED,anchor='ma')
                     d.text((x+144,150),'STATIC SMALL-SIGNAL',font=font(11),fill=MUTED)
                     curves=[]
-                    for point in range(graphics.FILTER_POINTS):curves.extend(line_segment(f'Filter {f+1} line {point}','filter-detail-red.png' if f==0 else 'filter-detail-grey.png',point*2,0,2,192,'filter',f,point))
+                    for point in range(0,graphics.FILTER_POINTS,3):curves.extend(line_segment(f'Filter {f+1} line {point}','filter-detail-red.png' if f==0 else 'filter-detail-grey.png',point*2,0,2,192,'filter',f,point))
                     curve_key=f'FilterResponse{f}';definitions.append(ui.obj(('key',curve_key),('value',ui.component_definition([],curves,'00000000',ignore_mouse=True))))
                     available=byid[f'visual.filter{f}.available']
                     children.append(ui.entry('Filter response curve',curve_key,ui.obj(('version',1),('handleName','Data')),f'{x+14} 144 576 192','No','Show','Always',remap=[('Data',f'Parameter {available}')],invalidating=[f'IndexedEnabling/1/2/Parameter {available}']))
@@ -631,13 +576,19 @@ def build(sdk):
     tabs,qlinks,section_names=group_shape_tabs(ui,tabs,qlinks,layout,define,label,params)
     mpc_choice_panels.install(ui,definitions,tabs,params,label,out,font)
     native_controls(ui,definitions,tabs)
-    group_visual_banks(ui,definitions,tabs,byid['visual.frame'])
     replacements=[ui.obj(('key',f'Parameter {i}'),('value',p.get('menuChoices',p.get('choices',['Off','On'])))) for i,p in enumerate(params) if p['kind'] in ('choice','bool') or p.get('menuChoices')]
     tui=ui.obj(('pageData',ui.obj(('version',1),('componentDefinitions',ui.obj(('version',2),('importFiles',[]),('localComponentDefinitions',definitions))),
         ('replacementStrings',replacements),('info',ui.obj(('version',1),('type','CompleteDescription'))),('tabs',tabs))))
     program={f'Q-Link {n}':n if n<=8 else 0 if n==9 else -1 for n in range(1,17)}
     q=ui.obj(('version',4),('info',ui.obj(('version',1),('type','CompleteDescription'))),('Screen Mode Q-Links',ui.obj(('version',4),('map',qlinks))),('Program Mode Q-Links',ui.Obj(list(program.items()))))
     (out/'TUI.json').write_text(dump_tui(ui,tui)+'\n');(out/'Q-Links.json').write_text(ui.dump_json(q)+'\n')
+    report=mpc_native_curves.inventory(json.loads(dump_tui(ui,tui))['pageData'])
+    referenced=ui.referenced_images(tui,set())
+    report['referenced_png_files']=len(referenced)
+    report['decoded_png_bytes']=0
+    for name in referenced:
+        with Image.open(out/name) as asset:report['decoded_png_bytes']+=asset.width*asset.height*4
+    (ROOT/'build/native-curve-inventory.json').write_text(json.dumps(report,indent=2)+'\n')
     (PROJECT/'skin-layout.json').write_text(json.dumps(layout,indent=2)+'\n')
     render_previews(out,previews,layout,params,section_names)
     print(f'Built {len(tabs)} pages, {len(section_names)} sections, {len(params)} bound parameters and {selector_count} shared dropdowns at 1280 x 628.')
@@ -680,19 +631,19 @@ def render_previews(skins,out,pages,params,sections):
             fh=fh or asset.width;frame=min(frames-1,max(0,round(pos*(frames-1))));asset=asset.crop((0,frame*fh,asset.width,(frame+1)*fh))
         if size is not None and asset.size!=size:asset=asset.resize(size,Image.Resampling.LANCZOS)
         im.paste(asset,(x,y),asset)
-    bank=int(actual.get('values',[])[byid['visual.frame']]>=.5) if len(actual.get('values',[]))>byid['visual.frame'] else 0
     def line_preview(im,file,x,y,height,kind,channel,point,layer=None):
-        # Previews draw the same calculated endpoints as the native Path widgets.
-        # They no longer compose or sample any PNG line atlas.
-        p=params[byid[graphics.key(bank,kind,channel,point,layer)]]
-        levels=128 if kind=='filter' else graphics.LEVELS
-        encoded=round(norm(p)*(levels*levels-1));start,end=divmod(encoded,levels)
-        y0=y+2+(1-start/(levels-1))*(height-5)
-        y1=y+2+(1-end/(levels-1))*(height-5)
+        if kind=='table':return
+        # Layout previews use the recovered native handle-centre rounding.
+        # The MPC's native clipping/antialiasing remains a device acceptance item.
+        p=params[byid[graphics.key(0,kind,channel,point)]]
+        next_key=graphics.key(0,kind,channel,point+1) if point+1<graphics.curve_points(kind) else graphics.end_key(kind,channel)
+        q=params[byid[next_key]]
+        y0=y+mpc_native_curves.native_y(norm(p),height)
+        y1=y+mpc_native_curves.native_y(norm(q),height)
         match=re.search(r'-(\d+)\.png$',file)
         step=int(match[1]) if match else 2 if file.startswith('filter-detail-') else 4 if file in ('wave-overview.png','wave-line.png','table-line-red.png') else 8 if file in ('table-selected-wide.png','table-line-grey.png') else 6
         colour='#d5d8dc' if 'grey' in file else '#727c85' if kind=='table' and layer!=5 else '#ff304a'
-        ImageDraw.Draw(im).line([(x,y0),(x+step,y1)],fill=colour,width=4)
+        ImageDraw.Draw(im).line([(x-.5,y0),(x+step-.5,y1)],fill=colour,width=4)
     pages=list(pages)
     sources=[p for p in pages if p['kind']=='sources' and p['source_ids']]
     for key,title in [('table_values','WAVETABLE'),('grain_values','GRAIN TABLE')]:
@@ -707,7 +658,6 @@ def render_previews(skins,out,pages,params,sections):
                 position=dual['default']*63;wave=int(position)+1;blend=round((position-int(position))*100)
                 dual['classic_dual_text']=f'{wave} / {min(wave+1,64)} {blend}%' if 0<blend<100 else f'{wave+(blend==100)} '+('Sine' if wave+(blend==100)==1 else 'Triangle' if wave+(blend==100)==2 else 'Spectral')
             else:dual['classic_dual_text']=f"{50+dual['default']*50:.1f}%"
-        bank=round(params[byid['visual.frame']]['default'])
         im=Image.open(skins/page['background']).convert('RGBA');d=ImageDraw.Draw(im)
         for slot in page['slots']:
             if slot.get('region') is not None and round(params[byid[f"source{slot['source']}.classic.pulseRegion"]]['default'])!=slot['region']:continue

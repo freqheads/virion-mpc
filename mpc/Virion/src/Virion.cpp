@@ -8,7 +8,7 @@
 #include "../../../include/virion/virus_import.hpp"
 #include "Parameters.hpp"
 #include "Visuals.hpp"
-#include "RuntimeGraphPaths.hpp"
+#include "NativeGraph.hpp"
 #include "FilterControls.hpp"
 #include <array>
 #include <cstdio>
@@ -26,7 +26,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=110;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=111;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -48,13 +48,16 @@ public:
     }
     ~Virion() override {stopVisuals_.store(true);if(visualThread_.joinable())visualThread_.join();}
     void parameterChanged(int index,float plain) override {
-        bool displayEdit=false;
+        bool displayEdit=false,choicePreviewEdit=false;
         if(!loadingBrowser_ && index!=publishingParameter_.load()) {
             const int panel=kChoicePanelForControl[size_t(index)];
             if(panel>=0 && !choiceRestoreInProgress()) {
                 const auto& binding=kChoicePanelBindings[size_t(panel)];
                 if(index==binding.confirm) {
-                    if(getBool(binding.open))pendingChoiceCommands_[size_t(panel)].store(uint32_t(std::clamp(getInt(binding.cursor),0,binding.count-1)+2),std::memory_order_release);
+                    if(getBool(binding.open)) {
+                        pendingChoiceCommands_[size_t(panel)].store(uint32_t(std::clamp(getInt(binding.cursor),0,binding.count-1)+2),std::memory_order_release);
+                        choicePreviewEdit=kGraphInputParameters[size_t(binding.target)];
+                    }
                     else {
                         // An open request never replaces an already confirmed
                         // selection, even if the panel was reopened meanwhile.
@@ -63,7 +66,10 @@ public:
                     pendingChoiceCommandsAny_.store(true,std::memory_order_release);
                 } else if(index==binding.open) {
                     if(getBool(binding.open))seedChoiceCursor(binding);
-                    else pendingChoiceCommands_[size_t(panel)].store(0,std::memory_order_release);
+                    else {
+                        const auto cancelled=pendingChoiceCommands_[size_t(panel)].exchange(0,std::memory_order_acq_rel);
+                        choicePreviewEdit=cancelled>=2 && kGraphInputParameters[size_t(binding.target)];
+                    }
                 } else if(index==binding.cursor) {
                     const int cursor=std::clamp(getInt(binding.cursor),0,binding.count-1);
                     writeChoiceUI(binding.cursor,float(cursor));writeChoiceUI(binding.page,float(cursor/kChoicePanelPageSize));
@@ -74,8 +80,10 @@ public:
                 }
             }
             const int open=kChoiceOpenForParameter[size_t(index)];
-            if(open>=0 && !(applyingChoiceThread_.load(std::memory_order_acquire)==std::this_thread::get_id() && applyingChoiceTarget_.load(std::memory_order_relaxed)==index))
-                pendingChoiceCommands_[size_t(kChoicePanelForControl[size_t(open)])].store(0,std::memory_order_release);
+            if(open>=0 && !(applyingChoiceThread_.load(std::memory_order_acquire)==std::this_thread::get_id() && applyingChoiceTarget_.load(std::memory_order_relaxed)==index)) {
+                const auto cancelled=pendingChoiceCommands_[size_t(kChoicePanelForControl[size_t(open)])].exchange(0,std::memory_order_acq_rel);
+                choicePreviewEdit=choicePreviewEdit || (cancelled>=2 && kGraphInputParameters[size_t(index)]);
+            }
             if(open>=0 && getBool(open)) {
                 // Close immediately, including a reselected value. A later
                 // SDK state-restore write to this flag wins; the queued host
@@ -86,27 +94,31 @@ public:
             }
             if(index==kFilterGraphOffsetIndex)pendingFilterOffset_.store(true);
             for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
-            for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc])pendingSourceType_[osc].store(true);
+            for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc]){pendingSourceType_[osc].store(true);displayEdit=true;}
             for(size_t osc=0;osc<3;++osc)if(index==kOscillatorTypeParameters[osc]){pendingOscillatorType_[osc].store(true);displayEdit=true;}
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableSharpnessParameters[osc])pendingNativeWavetableControl_[osc].store(true);
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableNativeOptInParameters[osc])pendingWavetableOptInState_[osc].store(true);
             if(index==kTI2WaveFMAmountIndex)pendingNativeWavetableControl_[1].store(true);
-            if(index==kWavetableFMModeUIIndex){pendingWavetableFMMode_.store(true);pendingNativeWavetableControl_[1].store(true);}
+            if(index==kWavetableFMModeUIIndex){pendingWavetableFMMode_.store(true);pendingNativeWavetableControl_[1].store(true);displayEdit=true;}
             for(size_t osc=0;osc<3 && !syncingClassic_.load();++osc) {
                 if(index==kClassicUIShapeParameters[osc]){pendingClassicShape_[osc].store(true);displayEdit=true;}
                 if(index==kClassicUIWidthParameters[osc]){pendingClassicWidth_[osc].store(true);displayEdit=true;}
                 if(index==kClassicDualParameters[osc]){pendingClassicDual_[osc].store(true);displayEdit=true;}
             }
-            for(size_t osc=0;osc<3;++osc)if(index==kWavetableIdParameters[osc] || index==kWavetablePositionParameters[osc] || index==kWavetableInterpolateParameters[osc] || (index==kWavetableOpenParameters[osc] && getBool(index)))pendingWavetableSelection_[osc].store(true);
+            for(size_t osc=0;osc<3;++osc)if(index==kWavetableIdParameters[osc] || index==kWavetablePositionParameters[osc] || index==kWavetableInterpolateParameters[osc] || (index==kWavetableOpenParameters[osc] && getBool(index))) {
+                pendingWavetableSelection_[osc].store(true);
+                if(index==kWavetableOpenParameters[osc])choicePreviewEdit=true;else displayEdit=true;
+            }
             for(size_t row=0;row<kBrowserLoads.size();++row)if(index==kBrowserLoads[row])pendingBrowserRow_.store(int(row));
             if(index==kBrowserNextIndex)pendingBrowserDelta_.fetch_add(1);
             if(index==kBrowserPreviousIndex)pendingBrowserDelta_.fetch_sub(1);
         }
         const float normal=param(index).toNormalised(plain);
-        if(visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel)!=normal || displayEdit) {
+        const bool changed=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel)!=normal;
+        if((changed && kWorkerVisualParameters[size_t(index)]) || ((changed || displayEdit) && kGraphInputParameters[size_t(index)]) || choicePreviewEdit) {
             // Bulk loads also restore derived display values. Cancel any frame
             // still being delivered, then rebuild after the load has settled.
-            if(kWorkerVisualParameters[size_t(index)])visualEpoch_.fetch_add(1,std::memory_order_acq_rel);
+            if(changed && kWorkerVisualParameters[size_t(index)])visualEpoch_.fetch_add(1,std::memory_order_acq_rel);
             visualRevision_.fetch_add(1,std::memory_order_acq_rel);
             visualDirty_.store(true,std::memory_order_release);
         }
@@ -371,12 +383,6 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
-        const int visualPoint=kVisualPointOffsets[size_t(index)];
-        if(visualPoint>=0) {
-            const auto point=virion_runtime_graph::pointAt(size_t(visualPoint));
-            const int type=point.channel<3?getInt(kOscillatorTypeParameters[size_t(point.channel)]):0;
-            if(virion_runtime_graph::format(point,plain,type,out))return true;
-        }
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -441,11 +447,11 @@ public:
     bool visualsReady()const{return !visualDirty_.load(std::memory_order_acquire) && visualTransferState_.load(std::memory_order_acquire)==0 && visualFrameEpoch_.load(std::memory_order_acquire)==visualEpoch_.load(std::memory_order_acquire) && visualPublishedRevision_.load(std::memory_order_acquire)==visualRevision_.load(std::memory_order_acquire);}
     static constexpr size_t visualHostUpdateBudget=64;
     static constexpr bool visualPointNeedsHostNotification(size_t point) {
-        const auto kind=virion_runtime_graph::pointAt(point).kind;
-        return kind!=virion_runtime_graph::Kind::unused && kind!=virion_runtime_graph::Kind::tableFront;
+        return point<virion_native_graph::pointCount;
     }
 #ifdef VIRION_ADAPTER_TEST
     uint64_t visualWorkerTick()const{return visualWorkerTicks_.load(std::memory_order_acquire);}
+    uint64_t visualComputeCount()const{return visualComputeCount_.load(std::memory_order_acquire);}
     bool visualFramePending()const{return visualTransferState_.load(std::memory_order_acquire)==1;}
 #endif
 private:
@@ -454,18 +460,23 @@ private:
         // Only the SDK's UI-thread bulk entry waits. The audio path below
         // attempts this gate once and keeps rendering if restoration owns it.
         while(choiceCommandGate_.test_and_set(std::memory_order_acquire))std::this_thread::yield();
+        visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
     }
     void endChoiceRestore() {
         for(auto& command:pendingChoiceCommands_)command.store(0,std::memory_order_release);
         pendingChoiceCommandsAny_.store(false,std::memory_order_release);
+        visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         choiceCommandGate_.clear(std::memory_order_release);
         choiceRestoreDepth_.fetch_sub(1,std::memory_order_release);
     }
     void writeChoiceUI(int index,float plain) {
         const float normal=param(index).toNormalised(plain);
-        visualObserved_[size_t(index)].store(normal,std::memory_order_release);
+        const float previous=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel);
         values_[size_t(index)]->store(normal,std::memory_order_relaxed);
-        pendingHostUpdates_[size_t(index)].store(true,std::memory_order_release);
+        // SDK setters store the input before parameterChanged runs. Compare
+        // its observed shadow so real cursor/page edits publish once, while
+        // same-value host echoes leave an existing queued update intact.
+        if(previous!=normal)pendingHostUpdates_[size_t(index)].store(true,std::memory_order_release);
     }
     void seedChoiceCursor(const ChoicePanelBinding& binding) {
         const int cursor=std::clamp(int(std::lround(getNormalised(binding.target)*(binding.count-1))),0,binding.count-1);
@@ -510,7 +521,7 @@ private:
     void syncSourceLayouts(bool fromWorker) {
         for(size_t osc=0;osc<3;++osc) {
             const int index=kSourceLayoutParameters[osc];
-            const float layout=float(virion_runtime_graph::sourceLayout(int(osc),getInt(kOscillatorTypeParameters[osc])));
+            const float layout=float(virion_native_graph::sourceLayout(int(osc),getInt(kOscillatorTypeParameters[osc])));
             if(!fromWorker){publishParameter(index,layout);continue;}
             const float normal=param(index).toNormalised(layout);
             if(getNormalised(index)==normal)continue;
@@ -892,65 +903,58 @@ private:
         assign(kWavetableFMModeUIIndex,float(std::min(integer(kTI2WaveFMModeIndex),1)));
         if(arpChoiceChanged)assign(kArpPatternIndex,0);
     }
-    void computeVisualFrame(int slot,const std::array<float,kParamCount>& values) {
-                const auto patch=virion_filter_ui::settled(makePatch(values),visualRate_.load(),filtersReady_);
-                auto& buffer=visualBuffers_[size_t(slot)];size_t index=0;
-                for(int osc=0;osc<3;++osc) {
-                    const double semitones=osc==0?patch.oscillator1Semitones:osc==1?patch.oscillator2Semitones:patch.oscillator3Semitones;
-                    const double cents=osc==1?patch.detuneCents:osc==2?patch.oscillator3DetuneCents:0;
-                    const double frequency=261.625565*std::exp2(semitones/12+cents/1200);
-                    const double window=std::min(.020,12/frequency),cycles=window*frequency;
-                    visualWindows_[size_t(slot)][size_t(osc)]=float(window*1000);
-                    virion_visual::curve(buffer.data()+index,96,[&](int p,int n){return virion_visual::wave(patch,osc,std::fmod(double(p)/n*cycles,1.0),waves_,classic_,oscillatorVisualTables_.get());},true,virion_visual::lineLevels,true);index+=96;
-                }
-                for(int filter=0;filter<2;++filter) {
-                    virion::Filter measuredFilter;
-                    const bool measured=engine_.configureStaticFilter(measuredFilter,patch,filter,visualRate_.load());
-                    std::array<float,virion_visual::filterPoints> points{};
-                    virion_visual::curve(points.data(),virion_visual::filterPoints,[&](int p,int n){
-                        const double frequency=20*std::pow(900.0,double(p)/n);
-                        double magnitude=virion_visual::response(filter?patch.filter2Mode:patch.filter1Mode,
-                            filter?patch.cutoff2Hz:patch.cutoffHz,filter?patch.resonance2Q:patch.resonanceQ,frequency,visualRate_.load(),filter==0 && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6));
-                        if(measured)magnitude=virion_visual::configuredResponse(measuredFilter,filter?patch.filter2Mode:patch.filter1Mode,frequency,visualRate_.load());
-                        return std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
-                    },false,128);
-                    std::copy_n(points.data(),96,buffer.data()+index);index+=96;
-                    std::copy(points.begin()+96,points.end(),buffer.begin()+virion_visual::legacyCount+filter*(virion_visual::filterPoints-96));
-                }
-                for(int lfo=0;lfo<2;++lfo) {
-                    virion::Lfo generator;const auto& settings=patch.lfos[size_t(lfo)];
-                    const double rate=settings.tempoSync?visualTempo_.load()/60/settings.beatsPerCycle:settings.rateHz;
-                    virion_visual::curve(buffer.data()+index,96,[&](int,int n){return generator.process(settings.waveform,rate,n);},true);index+=96;
-                }
-                for(int osc=0;osc<3;++osc)for(int layer=0;layer<=virion_visual::tableLayers;++layer) {
-                    const int segments=layer==virion_visual::tableLayers?virion_visual::tableFrontSegments:virion_visual::tableRearSegments;
-                    const double position=layer==virion_visual::tableLayers?patch.wavetablePositions[size_t(osc)]:double(layer)/(virion_visual::tableLayers-1);
-                    const auto& table=waves_.tables[patch.wavetableIds[size_t(osc)]];
-                    virion_visual::curve(buffer.data()+index,segments,[&](int p,int n){
-                        return table.ready()?table.sample(std::fmod(2.0*p/n,1.0),1e-6,position,patch.wavetableInterpolation[size_t(osc)]):0.0;
-                    },true,virion_visual::lineLevels,layer==virion_visual::tableLayers);index+=size_t(segments);
-                }
-                // The unused rear layers 0..2 carry an independent overview
-                // context, so source and mixer Paths can use different sizes.
-                for(size_t osc=0;osc<3;++osc)
-                    std::copy_n(buffer.begin()+osc*96,96,buffer.begin()+virion_visual::primaryCount+osc*virion_runtime_graph::tableStride);
+    void computeVisualFrame(const std::array<float,kParamCount>& values) {
+#ifdef VIRION_ADAPTER_TEST
+        visualComputeCount_.fetch_add(1,std::memory_order_release);
+#endif
+        const auto patch=virion_filter_ui::settled(makePatch(values),visualRate_.load(),filtersReady_);
+        for(int osc=0;osc<3;++osc) {
+            const double semitones=osc==0?patch.oscillator1Semitones:osc==1?patch.oscillator2Semitones:patch.oscillator3Semitones;
+            const double cents=osc==1?patch.detuneCents:osc==2?patch.oscillator3DetuneCents:0;
+            const double frequency=261.625565*std::exp2(semitones/12+cents/1200);
+            const double window=std::min(.020,12/frequency),cycles=window*frequency;
+            visualWindows_[size_t(osc)]=float(window*1000);
+            virion_native_graph::curve(visualBuffer_.data()+virion_native_graph::offset(osc),96,[&](int point,int count){
+                return virion_visual::wave(patch,osc,std::fmod(double(point)/count*cycles,1.0),waves_,classic_,oscillatorVisualTables_.get());
+            },true,true);
+        }
+        for(int filter=0;filter<2;++filter) {
+            virion::Filter measuredFilter;
+            const bool measured=engine_.configureStaticFilter(measuredFilter,patch,filter,visualRate_.load());
+            virion_native_graph::curve(visualBuffer_.data()+virion_native_graph::offset(filter+3),virion_visual::filterPoints,[&](int point,int count){
+                const double frequency=20*std::pow(900.0,double(point)/count);
+                double magnitude=virion_visual::response(filter?patch.filter2Mode:patch.filter1Mode,
+                    filter?patch.cutoff2Hz:patch.cutoffHz,filter?patch.resonance2Q:patch.resonanceQ,frequency,visualRate_.load(),filter==0 && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6));
+                if(measured)magnitude=virion_visual::configuredResponse(measuredFilter,filter?patch.filter2Mode:patch.filter1Mode,frequency,visualRate_.load());
+                return std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
+            },false);
+        }
+        for(int lfo=0;lfo<2;++lfo) {
+            virion::Lfo generator;const auto& settings=patch.lfos[size_t(lfo)];
+            const double rate=settings.tempoSync?visualTempo_.load()/60/settings.beatsPerCycle:settings.rateHz;
+            virion_native_graph::curve(visualBuffer_.data()+virion_native_graph::offset(lfo+5),96,[&](int,int count){
+                return generator.process(settings.waveform,rate,count);
+            },true);
+        }
     }
     void visualWorker() {
         using Clock=std::chrono::steady_clock;
-        std::array<float,kParamCount> notified{};notified.fill(std::numeric_limits<float>::quiet_NaN());
-        // Epoch cancellation invalidates the pending frame, while the native
-        // host retains its last accepted value. Keep that separate history.
-        std::array<float,kParamCount> delivered{};delivered.fill(std::numeric_limits<float>::quiet_NaN());
-        std::array<unsigned,kParamCount> notifiedGeometry{};
-        std::array<int,virion_visual::visualCount+3> queue{};
-        std::array<unsigned,virion_visual::visualCount+3> queueGeometry{};
-        size_t cursor=0,count=0;int slot=0;
+        constexpr size_t pointCount=virion_native_graph::pointCount;
+        constexpr size_t valueCount=pointCount+3+1;
+        std::array<float,valueCount> notified{};notified.fill(std::numeric_limits<float>::quiet_NaN());
+        std::array<int,valueCount> queue{};
+        size_t cursor=0,count=0;
         uint64_t observedEpoch=visualEpoch_.load(std::memory_order_acquire),frameEpoch=observedEpoch,frameRevision=0;
         auto nextFrame=Clock::now()+std::chrono::milliseconds(50);
         bool pending=false;
-        // This worker owns only derived point/window/frame atomics. SDK bulk
-        // state loads remain nontransactional: discard interrupted work and
-        // settle to a complete current frame, without changing audio fields.
+        const auto parameterFor=[](size_t value) {
+            if(value<pointCount)return virion_native_graph::parameters()[value];
+            if(value<pointCount+3)return kScopeWindowParameters[value-pointCount];
+            return kNativeCurveTimeIndex;
+        };
+        // The worker owns only display scalars. Each native geometry widget
+        // consumes ordinary y inputs directly; there is no display-string,
+        // geometry-context cache, second-bank transport or frame selector.
         const auto writeVisual=[&](int index,float normal) {
             visualObserved_[size_t(index)].store(normal,std::memory_order_release);
             values_[size_t(index)]->store(normal,std::memory_order_relaxed);
@@ -963,8 +967,6 @@ private:
             const auto epoch=visualEpoch_.load(std::memory_order_acquire);
             if(epoch!=observedEpoch) {
                 observedEpoch=epoch;pending=false;cursor=count=0;
-                notified.fill(std::numeric_limits<float>::quiet_NaN());
-                notifiedGeometry.fill(0);
                 nextFrame=now+std::chrono::milliseconds(50);
                 visualDirty_.store(true,std::memory_order_release);
                 visualTransferState_.store(0,std::memory_order_release);
@@ -972,61 +974,45 @@ private:
             syncSourceLayouts(true);
             size_t budget=visualHostUpdateBudget-flushHostUpdates(visualHostUpdateBudget);
             if(browserDisplayDirty_.exchange(false) && hostReady_.load(std::memory_order_acquire))requestDisplayUpdate();
-            if(hostReady_.load(std::memory_order_acquire) && !pending && now>=nextFrame &&
+            if(hostReady_.load(std::memory_order_acquire) && !choiceRestoreInProgress() && !pending && now>=nextFrame &&
                 (visualDirty_.load(std::memory_order_acquire) || visualPublishedRevision_.load(std::memory_order_acquire)!=visualRevision_.load(std::memory_order_acquire))) {
                 visualTransferState_.store(5,std::memory_order_release);
                 frameEpoch=visualEpoch_.load(std::memory_order_acquire);
                 frameRevision=visualRevision_.load(std::memory_order_acquire);
                 visualDirty_.exchange(false,std::memory_order_acq_rel);
-                slot=1-getInt(kVisualFrameIndex);
                 std::array<float,kParamCount> values{};
-                for(int i=0;i<kParamCount;++i)values[size_t(i)]=get(i);
+                for(int index=0;index<kParamCount;++index)values[size_t(index)]=get(index);
                 const auto edits=displaySourceEdits();
                 projectDisplayEdits(values,edits);
-                computeVisualFrame(slot,values);
-                if(frameEpoch==visualEpoch_.load(std::memory_order_acquire)) {
-                    const auto& parameters=slot?kVisualBank1:kVisualBank0;
+                computeVisualFrame(values);
+                if(frameEpoch==visualEpoch_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
                     count=cursor=0;
-                    const auto stage=[&](int index,float plain,bool notify,unsigned geometry,virion_runtime_graph::Point context=virion_runtime_graph::Point{},int type=0) {
-                        float normal=param(index).toNormalised(plain);
-                        if(notify && context.kind!=virion_runtime_graph::Kind::unused && notifiedGeometry[size_t(index)]!=geometry)
-                            normal=virion_runtime_graph::contextRefreshValue(context,normal,type,getNormalised(index),delivered[size_t(index)]);
+                    const auto stage=[&](size_t value,float plain) {
+                        const int index=parameterFor(value);
+                        const float normal=param(index).toNormalised(plain);
+                        const bool changed=getNormalised(index)!=normal;
                         writeVisual(index,normal);
-                        if(notify && host_ && effect_ && (notified[size_t(index)]!=normal || notifiedGeometry[size_t(index)]!=geometry)) {
-                            queue[count]=index;queueGeometry[count++]=geometry;
-                        }
+                        if(host_ && effect_ && (changed || notified[value]!=normal))queue[count++]=int(value);
                     };
-                    for(size_t point=0;point<parameters.size();++point) {
-                        const auto context=virion_runtime_graph::pointAt(point);
-                        const int type=context.channel<3?getInt(kOscillatorTypeParameters[size_t(context.channel)]):0;
-                        const unsigned key=virion_runtime_graph::contextKey(context,type);
-                        stage(parameters[point],visualBuffers_[size_t(slot)][point],visualPointNeedsHostNotification(point),key,context,type);
-                    }
-                    for(size_t osc=0;osc<3;++osc)stage(kScopeWindowParameters[osc],visualWindows_[size_t(slot)][osc],true,0);
+                    for(size_t point=0;point<pointCount;++point)stage(point,visualBuffer_[point]);
+                    for(size_t osc=0;osc<3;++osc)stage(pointCount+osc,visualWindows_[osc]);
+                    stage(valueCount-1,1);
                     pending=true;visualTransferState_.store(1,std::memory_order_release);
-                    nextFrame=now+std::chrono::milliseconds(80);
+                    nextFrame=now+std::chrono::milliseconds(40);
                 } else {
                     visualDirty_.store(true,std::memory_order_release);
                     visualTransferState_.store(0,std::memory_order_release);
                 }
             }
-            if(pending && frameEpoch==visualEpoch_.load(std::memory_order_acquire)) {
+            if(pending && frameEpoch==visualEpoch_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
                 while(cursor<count && budget) {
-                    const unsigned geometry=queueGeometry[cursor];
-                    const int index=queue[cursor++];
+                    const size_t value=size_t(queue[cursor++]);const int index=parameterFor(value);
                     const float sent=getNormalised(index);
-                    // Retain the exact callback payload even if a concurrent
-                    // restore changes the SDK input before this call returns.
                     if(host_ && effect_)host_(effect_,audioMasterAutomate,index,0,nullptr,sent);
-                    delivered[size_t(index)]=sent;
-                    notified[size_t(index)]=sent;notifiedGeometry[size_t(index)]=geometry;--budget;
-                    if(frameEpoch!=visualEpoch_.load(std::memory_order_acquire))break;
+                    notified[value]=sent;--budget;
+                    if(frameEpoch!=visualEpoch_.load(std::memory_order_acquire) || choiceRestoreInProgress())break;
                 }
-                if(cursor==count && budget && frameEpoch==visualEpoch_.load(std::memory_order_acquire)) {
-                    // One worker sends all point notifications before the
-                    // selector; no audio callback is needed to finish a frame.
-                    writeVisual(kVisualFrameIndex,float(slot));
-                    if(host_ && effect_)notifyHostParameterChanged(kVisualFrameIndex);
+                if(cursor==count && frameEpoch==visualEpoch_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
                     visualFrameEpoch_.store(frameEpoch,std::memory_order_release);
                     visualPublishedRevision_.store(frameRevision,std::memory_order_release);
                     pending=false;
@@ -1131,33 +1117,35 @@ private:
     bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
     std::array<std::atomic<bool>,kParamCount> pendingHostUpdates_{};
     std::array<std::atomic<float>,kParamCount> visualObserved_{};
-    inline static constexpr auto kVisualPointOffsets=[] {
-        std::array<int,kParamCount> result{};
-        for(auto& point:result)point=-1;
-        for(size_t point=0;point<kVisualBank0.size();++point) {
-            result[size_t(kVisualBank0[point])]=int(point);result[size_t(kVisualBank1[point])]=int(point);
-        }
+    inline static constexpr auto kGraphInputParameters=[] {
+        std::array<bool,kParamCount> result{};
+        for(const int index:kPatchParameters)result[size_t(index)]=true;
+        for(const auto* group:{&kSourceTypeParameters,&kSourceShapeParameters,&kOscillatorTypeParameters,
+            &kClassicUIShapeParameters,&kClassicUIWidthParameters,&kClassicDualParameters,
+            &kOscillatorNativeRequiredParameters,&kWavetableNativeOptInParameters})
+            for(const int index:*group)result[size_t(index)]=true;
+        result[kFilterGraphOffsetIndex]=true;result[kWavetableFMModeUIIndex]=true;
         return result;
     }();
     inline static constexpr auto kWorkerVisualParameters=[] {
         std::array<bool,kParamCount> result{};
-        for(const int index:kVisualBank0)result[size_t(index)]=true;
-        for(const int index:kVisualBank1)result[size_t(index)]=true;
+        for(const int index:virion_native_graph::parameters())result[size_t(index)]=true;
         for(const int index:kScopeWindowParameters)result[size_t(index)]=true;
-        result[kVisualFrameIndex]=true;return result;
+        result[kNativeCurveTimeIndex]=true;return result;
     }();
     int hostUpdateCursor_=0;
     std::atomic<bool> hostReady_{false};
     std::atomic<double> visualTempo_{120};
     std::atomic<int> resourceStatus_{0};
-    std::array<std::array<float,virion_visual::visualCount>,2> visualBuffers_{};
-    std::array<std::array<float,3>,2> visualWindows_{};
+    std::array<float,virion_native_graph::pointCount> visualBuffer_{};
+    std::array<float,3> visualWindows_{};
     // Worker-owned transfer: 0 idle, 1 delivering notifications, 5 computing.
     std::atomic<uint64_t> visualEpoch_{0},visualFrameEpoch_{0};
     std::atomic<uint64_t> visualRevision_{0},visualPublishedRevision_{~uint64_t(0)};
     std::atomic<int> visualTransferState_{0};
 #ifdef VIRION_ADAPTER_TEST
     std::atomic<uint64_t> visualWorkerTicks_{0};
+    std::atomic<uint64_t> visualComputeCount_{0};
     void (*parameterObserver_)(int)=nullptr;
 #endif
     std::atomic<bool> stopVisuals_{false},visualDirty_{true};

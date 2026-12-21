@@ -59170,5 +59170,93 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "visual.curve.wave.0.end",
+    "name": "UI wave 1 final point",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.curve.wave.1.end",
+    "name": "UI wave 2 final point",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.curve.wave.2.end",
+    "name": "UI wave 3 final point",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.curve.filter.0.end",
+    "name": "UI filter 1 final point",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.curve.filter.1.end",
+    "name": "UI filter 2 final point",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.curve.lfo.0.end",
+    "name": "UI lfo 1 final point",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.curve.lfo.1.end",
+    "name": "UI lfo 2 final point",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 0.5,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.curve.time",
+    "name": "UI native curve stage time",
+    "kind": "float",
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

@@ -28,12 +28,23 @@ children so native value labels and touch behavior keep their actual binding.
 Wheel confirmation enters the normal input-mapping callback; browsing and
 page notifications remain independent of audio rendering.
 
-Live oscillator, filter and LFO curves use `Path` with `drawPath: false`.
-`RuntimeGraphPaths.hpp` formats each packed point into at most 31 characters
-of parameter value-display text. The MPC draws these paths in its 2x local
-cache coordinates; envelopes retain the native ADSR control. Whole-bank parent
-visibility gates replace thousands of individual strip gates. Graph publication
-works while audio is idle, coalesces edits and limits host callbacks per tick.
+Live oscillator, filter and LFO curves use native `Envelope` / `Pitch`
+geometry. Each clipped cell shows three straight intervals from four shared
+readonly y samples; its native hold/release region is outside the clip.
+Explicit size-one transparent handles avoid zero-means-AUTO layout. Adjacent
+cells share an endpoint handle and one pixel column. The existing four ADSR
+editors remain independent native controls.
+
+There are no live Path widgets, curve PNGs, display-string paths or frame-bank
+visibility swaps. The source overview shares source samples. The display
+worker coalesces relevant input changes, publishes changed scalar values with
+bounded host callbacks, and works while audio is idle. Old display IDs remain
+loadable; unused bank/table/frame parameters trigger no drawing work.
+
+This replaces the 0.1.10 Path candidate, whose local tests passed but whose
+curves and responsiveness failed on the actual MPC. The recovered native
+geometry contract and local checks do not establish hardware acceptance;
+check clipping, joins, interaction, playback and responsiveness on the device.
 
 The release assembly reuses the SDK's skin walker to keep only referenced
 images and enforces a decoded PNG budget below 10,000,000 bytes. Native widget
@@ -59,12 +70,12 @@ second dropdown beside Type. Classic Shape and Wave Type / PW stay adjacent.
 
 Source waveform geometry follows three appended read-only layout aliases,
 so each plot exists once per distinct width rather than once per algorithm.
-Keep the source grid and RuntimeGraphPaths geometry tests aligned.
+Keep the source grid, native curve scalar bindings and geometry tests aligned.
 Oscillator traces fit their sampled minimum and maximum to the plot height;
 silent or constant traces remain centered.
 
 Each filter panel has a 576 × 192 response graph and two rows of controls.
-The graph's dB grid follows the same pixel inset as its runtime vector paths.
+The graph's dB grid follows the native scalar curve's pixel centres.
 The graphs are read-only, with tuning on the knobs and switches. The separate
 Offset alias respects the DSP range without renumbering or narrowing the
 legacy saved parameter. Curves and readouts include settled macro/link clamps.

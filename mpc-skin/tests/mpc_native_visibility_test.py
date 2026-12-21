@@ -86,7 +86,7 @@ class NativeVisibilityTests(unittest.TestCase):
     def test_each_source_algorithm_has_one_full_readonly_runtime_waveform(self):
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
         definitions={item['key']:item['value'] for item in self.tui['componentDefinitions']['localComponentDefinitions']}
-        def flatten(nodes,origin=(0,0),gates=(),stack=()):
+        def flatten(nodes,origin=(0,0),gates=(),stack=(),clip=None):
             for node in nodes:
                 bounds=node['bounds'];x,y,_,_=map(float,bounds['bounds'].split())
                 position=(origin[0]+x,origin[1]+y)
@@ -94,8 +94,9 @@ class NativeVisibilityTests(unittest.TestCase):
                 key=node['componentData']['type']
                 if key in definitions:
                     self.assertNotIn(key,stack)
-                    yield from flatten(definitions[key]['componentsData'],position,conditions,stack+(key,))
-                else:yield node,position,conditions
+                    current_clip=(*position,*map(float,bounds['bounds'].split()[2:])) if key.startswith('NativeCurveCell') else clip
+                    yield from flatten(definitions[key]['componentsData'],position,conditions,stack+(key,),current_clip)
+                else:yield node,position,conditions,clip
         def allowed(gates,values):
             for gate in gates:
                 match=re.fullmatch(r'IndexedEnabling/(\d+)/(\d+)/Parameter (\d+)',gate)
@@ -113,23 +114,28 @@ class NativeVisibilityTests(unittest.TestCase):
             algorithm=byid[f'source{osc}.algorithm'];layout=byid[f'source{osc}.ui.layout']
             for selected in range(8):
                 geometry=mpc_source_grid.plot_geometry(osc,selected)
-                values={algorithm:selected,layout:geometry['columns']-1,byid['visual.frame']:0,byid['ui.osc.details']:0}
+                values={algorithm:selected,layout:geometry['columns']-1,byid['ui.osc.details']:0}
                 active=[];captions=[]
-                for node,position,gates in leaves:
+                for node,position,gates,clip in leaves:
                     name=node['componentData']['name']
-                    match=re.fullmatch(rf'Source {osc+1} scope (\d+) bank ([01])',name)
-                    if match and allowed(gates,values):active.append((int(match[1]),node,position))
+                    match=re.fullmatch(rf'Source {osc+1} scope (\d+) native envelope',name)
+                    if match and allowed(gates,values):active.append((int(match[1]),node,position,clip))
                     elif name in ('Waveform caption','Reference wave caption') and allowed(gates,values):captions.append(node['componentData']['data']['text'])
                 with self.subTest(source=osc,algorithm=selected):
-                    self.assertEqual(sorted(point for point,_,_ in active),list(range(96)))
+                    self.assertEqual(sorted(point for point,_,_,_ in active),list(range(0,96,3)))
                     self.assertEqual(captions,['REFERENCE WAVE' if selected>=2 else 'WAVEFORM PREVIEW'])
-                    for point,node,position in active:
-                        self.assertEqual(node['componentData']['type'],'Path')
-                        self.assertFalse(node['componentData']['data']['drawPath'])
-                        index=byid[mpc_graphics.key(0,'wave',osc,point)]
-                        self.assertEqual(node['componentData']['data']['handleName'],f'Parameter {index}')
+                    for point,node,position,clip in active:
+                        data=node['componentData']['data']
+                        self.assertEqual(node['componentData']['type'],'Envelope')
+                        self.assertEqual(data['envelopeType'],'Pitch')
+                        expected=[byid[mpc_graphics.key(0,'wave',osc,index)] if index<96 else byid[mpc_graphics.end_key('wave',osc)] for index in range(point,point+4)]
+                        fields=('pitchEnvelopeLevel1Handle','pitchEnvelopeLevel2Handle','pitchEnvelopeLevel3Handle','pitchEnvelopeSustainHandle')
+                        self.assertEqual([data[key] for key in fields],[f'Parameter {index}' for index in expected])
                         self.assertEqual(position,(43+point*geometry['wave_step'],154))
+                        self.assertEqual(clip,(*position,3*geometry['wave_step']+1,416))
+                        self.assertEqual(float(node['bounds']['bounds'].split()[2]),5*geometry['wave_step']+1)
                         self.assertEqual(float(node['bounds']['bounds'].split()[3]),416)
+                        self.assertEqual((data['handleWidth'],data['handleHeight']),(1,1))
                         self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
         encoded=json.dumps(self.tui)
         for forbidden in ('source-scan-touch-','source-plot-','table-source-','SourceTableDisplay','DRAG HORIZONTALLY','DRAG: SCAN'):

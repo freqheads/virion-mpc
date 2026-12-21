@@ -253,6 +253,9 @@ def generate_header(parameters):
             lines.append(f'inline constexpr std::array<int,{len(keys)}> kVisualBank{bank}{{'+','.join(str(byid[k]) for k in keys)+'};')
     if all(f'source{osc}.ui.layout' in byid for osc in range(3)):
         lines.append('inline constexpr std::array<int,3> kSourceLayoutParameters{'+','.join(str(byid[f'source{osc}.ui.layout']) for osc in range(3))+'};')
+    endpoints=[byid[f'visual.curve.{kind}.{channel}.end'] for kind,count in [('wave',3),('filter',2),('lfo',2)] for channel in range(count)]
+    lines.append('inline constexpr std::array<int,7> kNativeCurveEndParameters{'+','.join(map(str,endpoints))+'};')
+    lines.append('constexpr int kNativeCurveTimeIndex='+str(byid['visual.curve.time'])+';')
     choice_opens=[byid.get('ui.choice.'+p['id']+'.open',-1) for p in parameters]
     lines.append('inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{'+','.join(map(str,choice_opens))+'};')
     choice_panels=[]
@@ -446,6 +449,16 @@ def main():
             if suffix=='cursor':spec['choices']=options.copy()
             wheel_specs.append(spec)
     parameters.extend(wheel_specs)
+    existing={p['id'] for p in parameters}
+    for kind,count in [('wave',3),('filter',2),('lfo',2)]:
+        for channel in range(count):
+            identity=f'visual.curve.{kind}.{channel}.end'
+            if identity not in existing:
+                parameters.append(dict(id=identity,name=f'UI {kind} {channel+1} final point',kind='float',min=0,max=1,
+                                       default=.5,scale=1,unit='',readonly=True))
+    if 'visual.curve.time' not in existing:
+        parameters.append(dict(id='visual.curve.time',name='UI native curve stage time',kind='float',min=0,max=1,
+                               default=1,scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

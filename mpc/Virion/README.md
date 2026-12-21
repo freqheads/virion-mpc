@@ -7,7 +7,7 @@ coverage inventory remains incomplete.
 
 ## Install
 
-Unzip `virion-0.1.10-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.11-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -20,27 +20,31 @@ This instrument does **not** run on the MPC Sample.
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
 
-### 0.1.10 native controls and runtime curves
+### 0.1.11 native geometry recovery candidate
 
-Knobs, bars, panel backgrounds and captions now use native MPC components.
-Oscillator, filter and LFO curves use runtime vector paths; envelopes retain
-their native ADSR drawing control. Traces are thicker, and the OSC Mix knobs
-and captions are larger. All selectors use explicit labeled option panels,
-including the filter modes, to avoid the host's blank native popup rows.
-Tap an option to apply it and close the panel. Turn the data wheel to move the
-browse highlight across options and pages, then press it to apply the highlighted
-choice. The larger × button cancels browsing without changing the selection.
+Oscillator, filter and LFO displays use the MPC's native envelope geometry
+renderer with scalar point handles. Curves are stroked directly; the skin has
+no Path widgets, curve-image atlases or graph display-string transport.
+The overview and source editor share one set of waveform samples. Retired
+second-bank and table-plane display parameters keep their identities but no
+longer trigger rendering work.
 
-The generated skin references about 2 MB of decoded PNG artwork, below
-the build's 10,000,000-byte limit. Only referenced images enter the release.
-This PNG figure excludes the host's own native drawing buffers and total RAM.
-Graphics publish while audio is idle, with bounded host notifications and
-fresh frames after project loads. Read-only layout and wheel-browsing metadata
-are appended; all older parameter identities/ranges and all 455 native fields
-are preserved.
-Audio processing and personal sound resources are unchanged.
-Desktop and cross-build checks pass; this UI still needs MPC acceptance for
-curve rendering, touch, wheel focus and responsiveness.
+Knobs, bars, panel backgrounds and captions use native MPC components. Tap an
+option to apply it and close the panel. Turn the wheel to browse across pages,
+then press it to apply. The larger × cancels. Change-only UI notifications
+prevent repeated cursor/page updates when a host echoes parameter messages.
+
+The skin references about 2 MB of decoded PNG artwork, below the build's
+10,000,000-byte limit. Native geometry objects, child widgets and total host
+RAM are separate from this asset budget. All older parameter identities and
+ranges, 455 native fields and 400 editable native bindings are preserved.
+Active sound-control edits reach the next audio block; normal smoothing remains.
+
+This candidate still requires MPC acceptance for rendering, joins, touch,
+wheel focus, responsiveness and note playback. The preceding 0.1.10 passed
+local checks but failed actual MPC curve rendering and responsiveness; a
+playback crash was also reported. That crash has not been attributed to a
+specific cause. Do not treat the old Path implementation as hardware-qualified.
 
 ### 0.1.9 skin fix
 
@@ -137,9 +141,8 @@ unavailable analog models are identified. Full TI2 sound parity is not implied.
 
 Filter and LFO displays are larger; all four envelopes retain their ADSR knobs.
 Graph changes are published through coalesced, bounded host notifications,
-without rebuilding the active page. Connected native paths share endpoints,
-and complete graphic banks swap after the host has their values. Frame visibility
-switches whole curve groups. Stale frames are rejected after preset/project loads;
+without rebuilding the active page. Connected native geometry groups share endpoints,
+and source views share scalar samples. Only changed live curve values are published. Stale frames are rejected after preset/project loads;
 display settling uses wall time and does not require audio callbacks.
 Envelope graphs retain native draggable handles with a stronger line stroke. LFO displays show a one-second window so rate,
 sync and transport-tempo edits affect the trace. Oscillator displays use a 20 ms reference window with repeated waveform
@@ -280,7 +283,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.10-mpc.zip` — installable package.
+- `dist/virion-0.1.11-mpc.zip` — installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
