@@ -9,6 +9,7 @@
 #include "Parameters.hpp"
 #include "Visuals.hpp"
 #include <array>
+#include <cstdio>
 #include <atomic>
 #include <fstream>
 #include <limits>
@@ -44,6 +45,12 @@ public:
     ~Virion() override {stopVisuals_.store(true);if(visualThread_.joinable())visualThread_.join();}
     void parameterChanged(int index,float) override {
         if(!loadingBrowser_) {
+            for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
+            for(size_t osc=0;osc<3 && !syncingClassic_.load();++osc) {
+                if(index==kClassicUIShapeParameters[osc])pendingClassicShape_[osc].store(true);
+                if(index==kClassicUIWidthParameters[osc])pendingClassicWidth_[osc].store(true);
+                if(index==kClassicDualParameters[osc])pendingClassicDual_[osc].store(true);
+            }
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableIdParameters[osc] || index==kWavetablePositionParameters[osc] || index==kWavetableInterpolateParameters[osc] || (index==kWavetableOpenParameters[osc] && getBool(index)))pendingWavetableSelection_[osc].store(true);
             for(size_t row=0;row<kBrowserLoads.size();++row)if(index==kBrowserLoads[row])pendingBrowserRow_.store(int(row));
             if(index==kBrowserNextIndex)pendingBrowserDelta_.fetch_add(1);
@@ -72,6 +79,9 @@ public:
             if(mode!=4)publishParameter(kSourceShapeParameters[osc],float(mode==5?4:mode));
             sourceTypes_[osc]=getInt(kSourceTypeParameters[osc]);sourceShapes_[osc]=getInt(kSourceShapeParameters[osc]);sourceModes_[osc]=mode;
         }
+        for(size_t osc=0;osc<3;++osc){pendingClassicShape_[osc].store(false);pendingClassicWidth_[osc].store(false);pendingClassicDual_[osc].store(false);}
+        for(auto& pending:pendingClassicFollow_)pending.store(false);
+        syncClassicControls(false);
         last_.fill(std::numeric_limits<float>::quiet_NaN());
         lastTempo_=-1;width_=get(8)*.01;ready_=false;
         pendingBrowserRow_.store(-1);pendingBrowserDelta_.store(0);
@@ -82,6 +92,11 @@ public:
     void process(mpc::ProcessContext& ctx) override {
         if(ctx.numOutputs<2)return;
         processBrowser();
+        syncClassicControls(true);
+        for(size_t osc=0;osc<2;++osc)if(pendingClassicFollow_[osc].exchange(false)) {
+            if(std::abs(get(kClassicKeyFollowParameters[osc])-32)<=1.00005f)publishParameter(kClassicKeyFollowParameters[osc],32);
+            publishParameter(kClassicKeyFollowOverrideParameters[osc],1);
+        }
         // The worker computes displays off the audio thread. Publishing its fixed
         // buffer here is allocation/lock free and cannot race host state saving.
         visualSettleSamples_=std::max(0,visualSettleSamples_-ctx.numFrames);
@@ -169,7 +184,10 @@ public:
             const auto uses=[&](virion::Waveform wave){return patch.oscillator1==wave || patch.oscillator2==wave || (patch.oscillator3Level>0 && patch.oscillator3==wave);};
             if((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_)status=1;
             else if(uses(virion::Waveform::wavetable) && !wavesReady_ && !oscillatorsReady_)status=2;
-            else if(uses(virion::Waveform::classic) && !classicReady_ && !oscillatorsReady_)status=3;
+            else if(!classicReady_ && !oscillatorsReady_ &&
+                ((patch.oscillator1==virion::Waveform::classic&&patch.classicWaveIds[0]>=2)||
+                 (patch.oscillator2==virion::Waveform::classic&&patch.classicWaveIds[1]>=2)||
+                 (patch.oscillator3Level>0&&patch.oscillator3==virion::Waveform::classic&&patch.classicWaveIds[2]>=2)))status=3;
             else if(patch.arpeggiator.mode!=virion::ArpMode::off && patch.arpeggiator.pattern && !arpReady_)status=4;
             const bool nextReady=status==0 && engine_.setPatch(patch);
             if(!nextReady && status==0)status=5;
@@ -206,6 +224,22 @@ public:
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
         const auto& id=param(index).id;
+        for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
+            const double displayed=plain;
+            out=std::abs(displayed-32)<=1.00005?"Norm":std::to_string(int(std::lround(displayed)));
+            return true;
+        }
+        for(size_t osc=0;osc<3;++osc)if(index==kClassicDualParameters[osc]) {
+            if(get(kClassicUIShapeParameters[osc])<50) {
+                const double position=std::clamp(double(plain)*63,0.0,63.0);const int wave=int(position);
+                const int blend=int(std::lround((position-wave)*100));
+                out=blend>0&&blend<100?std::to_string(wave+1)+" / "+std::to_string(std::min(wave+2,64))+" "+std::to_string(blend)+"%":
+                    std::to_string(wave+1+(blend==100))+(wave+(blend==100)==0?" Sine":wave+(blend==100)==1?" Triangle":" Spectral");
+            } else {
+                char text[32];std::snprintf(text,sizeof(text),"%.1f%%",50+plain*50);out=text;
+            }
+            return true;
+        }
         if(index==kBrowserCurrentIndex){out=programName(std::clamp(int(std::lround(plain)),0,numPrograms()-1));return true;}
         if(index==kBrowserCountIndex){out=std::to_string(filteredPrograms().size())+" matches / page "+std::to_string(getInt(kBrowserPageIndex)+1);return true;}
         if(index==kBrowserStatusIndex){out="256 EDM / "+std::to_string(presetLibrary_.userCount)+" user / drive: Virion/";if(presetLibrary_.rejectedFiles)out+=" / rejected files: "+std::to_string(presetLibrary_.rejectedFiles);return true;}
@@ -253,6 +287,48 @@ public:
 private:
     // Audio/engine writes update atomics only. Host callbacks are coalesced and
     // delivered by the UI worker after prepare() has attached the host.
+    // Aliases preserve stored raw 0..127 shape values while putting pure saw
+    // exactly at the middle of the visible control. Width aliases share the
+    // existing OSC1/3 duty parameter and retain the inactive spectral choice.
+    void syncClassicControls(bool applyEdits) {
+        syncingClassic_.store(true);
+        for(size_t osc=0;osc<3;++osc) {
+            if(applyEdits && pendingClassicShape_[osc].exchange(false)) {
+                const double value=get(kClassicUIShapeParameters[osc]);
+                const double raw=value<=50?value*64/50:64+(value-50)*63/50;
+                publishParameter(kClassicShapeParameters[osc],float(raw*100/127));
+            }
+            if(applyEdits && pendingClassicDual_[osc].exchange(false)) {
+                const float value=get(kClassicDualParameters[osc]);
+                if(get(kClassicUIShapeParameters[osc])<50) {
+                    double position=std::clamp(double(value)*63,0.0,63.0);
+                    // Recover exact integer selections after the host's float
+                    // normalization, avoiding a phantom blend into a third wave.
+                    if(std::abs(position-std::round(position))<1e-6)position=std::round(position);
+                    const int wave=int(position);
+                    publishParameter(kClassicWaveParameters[osc],float(wave));
+                    publishParameter(kClassicBlendParameters[osc],float((position-wave)*100));
+                } else {
+                    publishParameter(kClassicWidthParameters[osc],50*(1-value));
+                    publishParameter(kClassicNarrowWidthIndex,1);
+                }
+            }
+            if(applyEdits && pendingClassicWidth_[osc].exchange(false)) {
+                publishParameter(kClassicWidthParameters[osc],100-get(kClassicUIWidthParameters[osc]));
+                publishParameter(kClassicNarrowWidthIndex,1);
+            }
+        }
+        for(size_t osc=0;osc<3;++osc) {
+            const double raw=get(kClassicShapeParameters[osc])*127/100;
+            publishParameter(kClassicUIShapeParameters[osc],float(raw<=64?raw*50/64:50+(raw-64)*50/63));
+            publishParameter(kClassicPulseRegionParameters[osc],raw>=64-1e-5?1.f:0.f);
+            const double duty=get(kClassicWidthParameters[osc]);
+            const double width=100-std::min(duty,100-duty);
+            publishParameter(kClassicUIWidthParameters[osc],float(width));
+            publishParameter(kClassicDualParameters[osc],raw<64-1e-5?(get(kClassicWaveParameters[osc])+get(kClassicBlendParameters[osc])*.01f)/63:float((width-50)/50));
+        }
+        syncingClassic_.store(false);
+    }
     void publishParameter(int index,float plain) {
         const float normal=param(index).toNormalised(plain);
         if(getNormalised(index)==normal)return;
@@ -315,7 +391,7 @@ private:
                     const double frequency=261.625565*std::exp2(semitones/12+cents/1200);
                     const double window=std::min(.020,12/frequency),cycles=window*frequency;
                     visualWindows_[size_t(slot)][size_t(osc)]=float(window*1000);
-                    virion_visual::curve(buffer.data()+index,96,[&](int p,int n){return virion_visual::wave(patch,osc,std::fmod(double(p)/n*cycles,1.0),waves_,classic_);},true);index+=96;
+                    virion_visual::curve(buffer.data()+index,96,[&](int p,int n){return virion_visual::wave(patch,osc,std::fmod(double(p)/n*cycles,1.0),waves_,classic_,oscillatorVisualTables_.get());},true);index+=96;
                 }
                 for(int filter=0;filter<2;++filter) {
                     virion::Filter measuredFilter;
@@ -397,7 +473,10 @@ private:
             auto tables=std::make_unique<virion::ti2::OscillatorTables>();
             if(virion::ti2::loadWaveLibrary(waveInput,*waves) &&
                virion::ti2::loadOscillatorTables(oscillatorInput,*tables))
+                {
                 oscillatorsReady_=engine_.setTI2Waves(*waves) && engine_.setTI2OscillatorTables(*tables);
+                if(oscillatorsReady_)oscillatorVisualTables_=std::move(tables);
+            }
         }
     }
     void render(mpc::ProcessContext& ctx,int begin,int end) {
@@ -415,12 +494,15 @@ private:
     // Resource libraries outlive the engine pointers installed above.
     VirionPresetLibrary presetLibrary_;
     std::array<int,3> sourceTypes_{},sourceShapes_{},sourceModes_{};
-    std::array<std::atomic<bool>,3> pendingWavetableSelection_{};
+    std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
+    std::array<std::atomic<bool>,2> pendingClassicFollow_{};
+    std::atomic<bool> syncingClassic_{false};
     std::atomic<int> pendingBrowserRow_{-1},pendingBrowserDelta_{0};
     std::atomic<bool> loadingBrowser_{false},browserDisplayDirty_{false};
     int browserCategory_=0,browserPage_=0;
     virion::WavetableLibrary waves_;
     virion::ClassicWaveLibrary classic_;
+    std::unique_ptr<const virion::ti2::OscillatorTables> oscillatorVisualTables_;
     virion::ArpPatternLibrary arp_;
     virion::Engine engine_;
     virion::NativeOutputRate outputRate_;

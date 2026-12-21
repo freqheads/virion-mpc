@@ -50,7 +50,7 @@ void actualResources(const char* path,const char* wavePath) {
         check(on!=off,"recovered cycle mean reaches actual SOURCE1 audio");
         check(on==render(*t,p,1,37,note)&&on==render(*t,p,1,1,note),"cycle output partitions exactly");
     }
-    for(unsigned variant=0;variant<10;++variant) {
+    for(unsigned variant=0;variant<13;++variant) {
         auto q=p;
         if(variant==0)q.oscillatorMix=1;
         if(variant==1){q.oscillator1=Waveform::saw;q.classicShapes[0]=64./127;}
@@ -62,6 +62,9 @@ void actualResources(const char* path,const char* wavePath) {
         if(variant==7)q.noiseLevel=.1;
         if(variant==8)q.oscillator2=Waveform::saw;
         if(variant==9)q.ti2FineRaw=32;
+        if(variant==10)q.classicKeyFollowOverride[0]=true;
+        if(variant==11)q.classicKeyFollowOverride[1]=true;
+        if(variant==12)q.classicWaveBlends[0]=.5;
         check(render(*t,q,0,256)==render(*t,q,1,256),"unsupported source/mode/control is an exact audio null");
     }
     if(wavePath) {

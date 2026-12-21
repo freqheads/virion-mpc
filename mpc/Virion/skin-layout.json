@@ -466,12 +466,15 @@
       19,
       20,
       21,
+      4332,
+      4341,
       3331,
       3332,
       3333,
       3334,
       3335,
       155,
+      4347,
       152,
       159,
       22,
@@ -479,12 +482,15 @@
       24,
       25,
       26,
+      4335,
+      4342,
       3336,
       3337,
       3338,
       3339,
       3340,
       160,
+      4349,
       154,
       147
     ],
@@ -517,7 +523,8 @@
         "source": 0,
         "mode": null,
         "family": null,
-        "caption": "COARSE"
+        "caption": "SEMITONE",
+        "region": null
       },
       {
         "index": 3332,
@@ -529,7 +536,8 @@
         "source": 0,
         "mode": null,
         "family": 0,
-        "caption": "WAVEFORM"
+        "caption": "MODE",
+        "region": null
       },
       {
         "index": 155,
@@ -541,31 +549,54 @@
         "source": 0,
         "mode": 2,
         "family": 0,
-        "caption": "OSC 1/3 WIDTH"
+        "caption": "OSC 1/3 WIDTH",
+        "region": null
       },
       {
-        "index": 20,
-        "x": 36,
+        "index": 4341,
+        "x": 376,
         "y": 472,
-        "w": 280,
+        "w": 176,
         "h": 100,
-        "style": "sourceWide",
+        "style": "classicDual",
         "source": 0,
         "mode": 5,
         "family": 0,
-        "caption": "SPECTRAL WAVE"
+        "caption": "WAVE SELECT / PW",
+        "region": null,
+        "targets": [
+          20,
+          155
+        ]
       },
       {
-        "index": 21,
-        "x": 324,
+        "index": 4332,
+        "x": 88,
+        "y": 460,
+        "w": 176,
+        "h": 132,
+        "style": "classicShape",
+        "source": 0,
+        "mode": 5,
+        "family": 0,
+        "caption": "SHAPE",
+        "region": null,
+        "targets": [
+          21
+        ]
+      },
+      {
+        "index": 4347,
+        "x": 268,
         "y": 472,
-        "w": 144,
+        "w": 104,
         "h": 100,
         "style": "source",
         "source": 0,
         "mode": 5,
         "family": 0,
-        "caption": "SHAPE"
+        "caption": "KEY FOLLOW",
+        "region": null
       },
       {
         "index": 17,
@@ -577,7 +608,8 @@
         "source": 0,
         "mode": null,
         "family": 1,
-        "caption": "WAVETABLE"
+        "caption": "WAVETABLE",
+        "region": null
       },
       {
         "index": 18,
@@ -589,7 +621,8 @@
         "source": 0,
         "mode": null,
         "family": 1,
-        "caption": "SCAN"
+        "caption": "SCAN",
+        "region": null
       },
       {
         "index": 19,
@@ -601,7 +634,8 @@
         "source": 0,
         "mode": null,
         "family": 1,
-        "caption": "SMOOTH"
+        "caption": "SMOOTH",
+        "region": null
       },
       {
         "index": 17,
@@ -613,7 +647,8 @@
         "source": 0,
         "mode": null,
         "family": 2,
-        "caption": "TABLE"
+        "caption": "TABLE",
+        "region": null
       },
       {
         "index": 3333,
@@ -625,7 +660,8 @@
         "source": 0,
         "mode": null,
         "family": 2,
-        "caption": "INDEX"
+        "caption": "INDEX",
+        "region": null
       },
       {
         "index": 3334,
@@ -637,7 +673,8 @@
         "source": 0,
         "mode": null,
         "family": 2,
-        "caption": "FORMANT"
+        "caption": "FORMANT",
+        "region": null
       },
       {
         "index": 3335,
@@ -649,7 +686,8 @@
         "source": 0,
         "mode": null,
         "family": 2,
-        "caption": "SPREAD"
+        "caption": "SPREAD",
+        "region": null
       },
       {
         "index": 17,
@@ -661,7 +699,8 @@
         "source": 0,
         "mode": null,
         "family": 3,
-        "caption": "TABLE"
+        "caption": "TABLE",
+        "region": null
       },
       {
         "index": 3333,
@@ -673,7 +712,8 @@
         "source": 0,
         "mode": null,
         "family": 3,
-        "caption": "INDEX"
+        "caption": "INDEX",
+        "region": null
       },
       {
         "index": 3334,
@@ -685,7 +725,8 @@
         "source": 0,
         "mode": null,
         "family": 3,
-        "caption": "FORMANT"
+        "caption": "FORMANT",
+        "region": null
       },
       {
         "index": 3335,
@@ -697,7 +738,8 @@
         "source": 0,
         "mode": null,
         "family": 3,
-        "caption": "SPREAD"
+        "caption": "SPREAD",
+        "region": null
       },
       {
         "index": 3336,
@@ -721,7 +763,8 @@
         "source": 1,
         "mode": null,
         "family": null,
-        "caption": "COARSE"
+        "caption": "SEMITONE",
+        "region": null
       },
       {
         "index": 154,
@@ -733,7 +776,8 @@
         "source": 1,
         "mode": null,
         "family": null,
-        "caption": "FINE"
+        "caption": "FINE",
+        "region": null
       },
       {
         "index": 3337,
@@ -745,7 +789,8 @@
         "source": 1,
         "mode": null,
         "family": 0,
-        "caption": "WAVEFORM"
+        "caption": "MODE",
+        "region": null
       },
       {
         "index": 160,
@@ -757,31 +802,54 @@
         "source": 1,
         "mode": 2,
         "family": 0,
-        "caption": "WIDTH"
+        "caption": "WIDTH",
+        "region": null
       },
       {
-        "index": 25,
-        "x": 668,
+        "index": 4342,
+        "x": 1008,
         "y": 472,
-        "w": 280,
+        "w": 176,
         "h": 100,
-        "style": "sourceWide",
+        "style": "classicDual",
         "source": 1,
         "mode": 5,
         "family": 0,
-        "caption": "SPECTRAL WAVE"
+        "caption": "WAVE SELECT / PW",
+        "region": null,
+        "targets": [
+          25,
+          160
+        ]
       },
       {
-        "index": 26,
-        "x": 956,
+        "index": 4335,
+        "x": 720,
+        "y": 460,
+        "w": 176,
+        "h": 132,
+        "style": "classicShape",
+        "source": 1,
+        "mode": 5,
+        "family": 0,
+        "caption": "SHAPE",
+        "region": null,
+        "targets": [
+          26
+        ]
+      },
+      {
+        "index": 4349,
+        "x": 900,
         "y": 472,
-        "w": 144,
+        "w": 104,
         "h": 100,
         "style": "source",
         "source": 1,
         "mode": 5,
         "family": 0,
-        "caption": "SHAPE"
+        "caption": "KEY FOLLOW",
+        "region": null
       },
       {
         "index": 22,
@@ -793,7 +861,8 @@
         "source": 1,
         "mode": null,
         "family": 1,
-        "caption": "WAVETABLE"
+        "caption": "WAVETABLE",
+        "region": null
       },
       {
         "index": 23,
@@ -805,7 +874,8 @@
         "source": 1,
         "mode": null,
         "family": 1,
-        "caption": "SCAN"
+        "caption": "SCAN",
+        "region": null
       },
       {
         "index": 24,
@@ -817,7 +887,8 @@
         "source": 1,
         "mode": null,
         "family": 1,
-        "caption": "SMOOTH"
+        "caption": "SMOOTH",
+        "region": null
       },
       {
         "index": 22,
@@ -829,7 +900,8 @@
         "source": 1,
         "mode": null,
         "family": 2,
-        "caption": "TABLE"
+        "caption": "TABLE",
+        "region": null
       },
       {
         "index": 3338,
@@ -841,7 +913,8 @@
         "source": 1,
         "mode": null,
         "family": 2,
-        "caption": "INDEX"
+        "caption": "INDEX",
+        "region": null
       },
       {
         "index": 3339,
@@ -853,7 +926,8 @@
         "source": 1,
         "mode": null,
         "family": 2,
-        "caption": "FORMANT"
+        "caption": "FORMANT",
+        "region": null
       },
       {
         "index": 3340,
@@ -865,7 +939,8 @@
         "source": 1,
         "mode": null,
         "family": 2,
-        "caption": "SPREAD"
+        "caption": "SPREAD",
+        "region": null
       },
       {
         "index": 22,
@@ -877,7 +952,8 @@
         "source": 1,
         "mode": null,
         "family": 3,
-        "caption": "TABLE"
+        "caption": "TABLE",
+        "region": null
       },
       {
         "index": 3338,
@@ -889,7 +965,8 @@
         "source": 1,
         "mode": null,
         "family": 3,
-        "caption": "INDEX"
+        "caption": "INDEX",
+        "region": null
       },
       {
         "index": 3339,
@@ -901,7 +978,8 @@
         "source": 1,
         "mode": null,
         "family": 3,
-        "caption": "FORMANT"
+        "caption": "FORMANT",
+        "region": null
       },
       {
         "index": 3340,
@@ -913,7 +991,8 @@
         "source": 1,
         "mode": null,
         "family": 3,
-        "caption": "SPREAD"
+        "caption": "SPREAD",
+        "region": null
       },
       {
         "index": 147,
@@ -925,7 +1004,8 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "UNISON"
+        "caption": "UNISON",
+        "region": null
       }
     ],
     "background": "page-01.png",
@@ -1021,7 +1101,7 @@
           {
             "name": "name",
             "kind": "Text",
-            "text": "WAVEFORM",
+            "text": "MODE",
             "bounds": [
               10,
               0,
@@ -1059,75 +1139,6 @@
               26,
               20,
               48
-            ],
-            "size": 19.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          }
-        ]
-      },
-      {
-        "component": "p20-sourceWide",
-        "parameter": 20,
-        "x": 36,
-        "y": 472,
-        "w": 280,
-        "h": 100,
-        "conditions": [
-          "IndexedEnabling/5/6/Parameter 151",
-          "IndexedEnabling/0/4/Parameter 3331"
-        ],
-        "body": [
-          0,
-          24,
-          280,
-          76
-        ],
-        "image": "dropdown-645cb88bd8043819.png",
-        "labels": [
-          {
-            "name": "name",
-            "kind": "Text",
-            "text": "SPECTRAL WAVE",
-            "bounds": [
-              10,
-              0,
-              260,
-              22
-            ],
-            "size": 15.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              12,
-              26,
-              232,
-              72
-            ],
-            "size": 21.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              252,
-              26,
-              20,
-              72
             ],
             "size": 19.0,
             "bold": false,
@@ -1428,7 +1439,7 @@
           {
             "name": "name",
             "kind": "Text",
-            "text": "WAVEFORM",
+            "text": "MODE",
             "bounds": [
               10,
               0,
@@ -1466,75 +1477,6 @@
               26,
               20,
               48
-            ],
-            "size": 19.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          }
-        ]
-      },
-      {
-        "component": "p25-sourceWide",
-        "parameter": 25,
-        "x": 668,
-        "y": 472,
-        "w": 280,
-        "h": 100,
-        "conditions": [
-          "IndexedEnabling/5/6/Parameter 152",
-          "IndexedEnabling/0/4/Parameter 3336"
-        ],
-        "body": [
-          0,
-          24,
-          280,
-          76
-        ],
-        "image": "dropdown-645cb88bd8043819.png",
-        "labels": [
-          {
-            "name": "name",
-            "kind": "Text",
-            "text": "SPECTRAL WAVE",
-            "bounds": [
-              10,
-              0,
-              260,
-              22
-            ],
-            "size": 15.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              12,
-              26,
-              232,
-              72
-            ],
-            "size": 21.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              252,
-              26,
-              20,
-              72
             ],
             "size": 19.0,
             "bold": false,
@@ -1761,6 +1703,8 @@
       29,
       30,
       31,
+      4338,
+      4343,
       3341,
       3342,
       3343,
@@ -1804,7 +1748,8 @@
         "source": 2,
         "mode": null,
         "family": null,
-        "caption": "COARSE"
+        "caption": "SEMITONE",
+        "region": null
       },
       {
         "index": 35,
@@ -1816,7 +1761,8 @@
         "source": 2,
         "mode": null,
         "family": null,
-        "caption": "FINE"
+        "caption": "FINE",
+        "region": null
       },
       {
         "index": 3342,
@@ -1828,7 +1774,8 @@
         "source": 2,
         "mode": null,
         "family": 0,
-        "caption": "WAVEFORM"
+        "caption": "MODE",
+        "region": null
       },
       {
         "index": 155,
@@ -1840,31 +1787,41 @@
         "source": 2,
         "mode": 2,
         "family": 0,
-        "caption": "OSC 1/3 WIDTH"
+        "caption": "OSC 1/3 WIDTH",
+        "region": null
       },
       {
-        "index": 30,
-        "x": 36,
+        "index": 4343,
+        "x": 376,
         "y": 472,
-        "w": 280,
+        "w": 176,
         "h": 100,
-        "style": "sourceWide",
+        "style": "classicDual",
         "source": 2,
         "mode": 5,
         "family": 0,
-        "caption": "SPECTRAL WAVE"
+        "caption": "WAVE SELECT / PW",
+        "region": null,
+        "targets": [
+          30,
+          155
+        ]
       },
       {
-        "index": 31,
-        "x": 324,
-        "y": 472,
-        "w": 144,
-        "h": 100,
-        "style": "source",
+        "index": 4338,
+        "x": 88,
+        "y": 460,
+        "w": 176,
+        "h": 132,
+        "style": "classicShape",
         "source": 2,
         "mode": 5,
         "family": 0,
-        "caption": "SHAPE"
+        "caption": "SHAPE",
+        "region": null,
+        "targets": [
+          31
+        ]
       },
       {
         "index": 27,
@@ -1876,7 +1833,8 @@
         "source": 2,
         "mode": null,
         "family": 1,
-        "caption": "WAVETABLE"
+        "caption": "WAVETABLE",
+        "region": null
       },
       {
         "index": 28,
@@ -1888,7 +1846,8 @@
         "source": 2,
         "mode": null,
         "family": 1,
-        "caption": "SCAN"
+        "caption": "SCAN",
+        "region": null
       },
       {
         "index": 29,
@@ -1900,7 +1859,8 @@
         "source": 2,
         "mode": null,
         "family": 1,
-        "caption": "SMOOTH"
+        "caption": "SMOOTH",
+        "region": null
       },
       {
         "index": 27,
@@ -1912,7 +1872,8 @@
         "source": 2,
         "mode": null,
         "family": 2,
-        "caption": "TABLE"
+        "caption": "TABLE",
+        "region": null
       },
       {
         "index": 3343,
@@ -1924,7 +1885,8 @@
         "source": 2,
         "mode": null,
         "family": 2,
-        "caption": "INDEX"
+        "caption": "INDEX",
+        "region": null
       },
       {
         "index": 3344,
@@ -1936,7 +1898,8 @@
         "source": 2,
         "mode": null,
         "family": 2,
-        "caption": "FORMANT"
+        "caption": "FORMANT",
+        "region": null
       },
       {
         "index": 3345,
@@ -1948,7 +1911,8 @@
         "source": 2,
         "mode": null,
         "family": 2,
-        "caption": "SPREAD"
+        "caption": "SPREAD",
+        "region": null
       },
       {
         "index": 27,
@@ -1960,7 +1924,8 @@
         "source": 2,
         "mode": null,
         "family": 3,
-        "caption": "TABLE"
+        "caption": "TABLE",
+        "region": null
       },
       {
         "index": 3343,
@@ -1972,7 +1937,8 @@
         "source": 2,
         "mode": null,
         "family": 3,
-        "caption": "INDEX"
+        "caption": "INDEX",
+        "region": null
       },
       {
         "index": 3344,
@@ -1984,7 +1950,8 @@
         "source": 2,
         "mode": null,
         "family": 3,
-        "caption": "FORMANT"
+        "caption": "FORMANT",
+        "region": null
       },
       {
         "index": 3345,
@@ -1996,7 +1963,8 @@
         "source": 2,
         "mode": null,
         "family": 3,
-        "caption": "SPREAD"
+        "caption": "SPREAD",
+        "region": null
       },
       {
         "index": 153,
@@ -2008,7 +1976,8 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "OSC 1 / 2 BALANCE"
+        "caption": "OSC 1 / 2 BALANCE",
+        "region": null
       },
       {
         "index": 3318,
@@ -2020,7 +1989,8 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "SECTION VOLUME"
+        "caption": "SECTION VOLUME",
+        "region": null
       },
       {
         "index": 33,
@@ -2032,7 +2002,8 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "OSC 3"
+        "caption": "OSC 3",
+        "region": null
       },
       {
         "index": 156,
@@ -2044,7 +2015,8 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "SUB"
+        "caption": "SUB",
+        "region": null
       },
       {
         "index": 157,
@@ -2056,7 +2028,8 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "NOISE"
+        "caption": "NOISE",
+        "region": null
       },
       {
         "index": 36,
@@ -2068,7 +2041,8 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "RING MOD"
+        "caption": "RING MOD",
+        "region": null
       },
       {
         "index": 15,
@@ -2080,7 +2054,8 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "SUB WAVE"
+        "caption": "SUB WAVE",
+        "region": null
       },
       {
         "index": 147,
@@ -2092,7 +2067,8 @@
         "source": null,
         "mode": null,
         "family": null,
-        "caption": "UNISON"
+        "caption": "UNISON",
+        "region": null
       }
     ],
     "background": "page-02.png",
@@ -2188,7 +2164,7 @@
           {
             "name": "name",
             "kind": "Text",
-            "text": "WAVEFORM",
+            "text": "MODE",
             "bounds": [
               10,
               0,
@@ -2226,75 +2202,6 @@
               26,
               20,
               48
-            ],
-            "size": 19.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          }
-        ]
-      },
-      {
-        "component": "p30-sourceWide",
-        "parameter": 30,
-        "x": 36,
-        "y": 472,
-        "w": 280,
-        "h": 100,
-        "conditions": [
-          "IndexedEnabling/5/6/Parameter 32",
-          "IndexedEnabling/0/4/Parameter 3341"
-        ],
-        "body": [
-          0,
-          24,
-          280,
-          76
-        ],
-        "image": "dropdown-645cb88bd8043819.png",
-        "labels": [
-          {
-            "name": "name",
-            "kind": "Text",
-            "text": "SPECTRAL WAVE",
-            "bounds": [
-              10,
-              0,
-              260,
-              22
-            ],
-            "size": 15.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              12,
-              26,
-              232,
-              72
-            ],
-            "size": 21.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              252,
-              26,
-              20,
-              72
             ],
             "size": 19.0,
             "bold": false,
@@ -2587,6 +2494,9 @@
       148,
       149,
       150,
+      4344,
+      4345,
+      4346,
       154,
       35,
       155,
@@ -2651,7 +2561,7 @@
         "style": "normal"
       },
       {
-        "index": 154,
+        "index": 4344,
         "x": 954,
         "y": 216,
         "w": 288,
@@ -2659,7 +2569,7 @@
         "style": "normal"
       },
       {
-        "index": 35,
+        "index": 4345,
         "x": 24,
         "y": 338,
         "w": 288,
@@ -2667,7 +2577,7 @@
         "style": "normal"
       },
       {
-        "index": 155,
+        "index": 4346,
         "x": 334,
         "y": 338,
         "w": 288,
@@ -2675,9 +2585,33 @@
         "style": "normal"
       },
       {
-        "index": 160,
+        "index": 154,
         "x": 644,
         "y": 338,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 35,
+        "x": 954,
+        "y": 338,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 155,
+        "x": 24,
+        "y": 460,
+        "w": 288,
+        "h": 110,
+        "style": "normal"
+      },
+      {
+        "index": 160,
+        "x": 334,
+        "y": 460,
         "w": 288,
         "h": 110,
         "style": "normal"
@@ -2689,7 +2623,8 @@
     "qlink_rects": [
       "16 86 1234 126",
       "16 208 1234 126",
-      "16 330 924 126"
+      "16 330 1234 126",
+      "16 452 614 126"
     ],
     "bank_direction": "RowTopDown",
     "dropdowns": [

@@ -41,6 +41,9 @@ def expression(key):
         (r'hyper(\d+)\.sync',r'hyperSync[\1]'),
         (r'classic(\d+)\.id',r'classicWaveIds[\1]'),
         (r'classic(\d+)\.shape',r'classicShapes[\1]'),
+        (r'classic(\d+)\.blend',r'classicWaveBlends[\1]'),
+        (r'classic([01])\.keyFollow',r'classicKeyFollow[\1]'),
+        (r'classic([01])\.keyFollowOverride',r'classicKeyFollowOverride[\1]'),
         (r'arpStep(\d+)\.(\w+)',r'arpeggiator.steps[\1].\2'),
         (r'modEnvelope(\d+)\.(\w+)',r'modulationEnvelopes[\1].\2'),
         (r'lfo(\d+)\.(\w+)',r'lfos[\1].\2'),
@@ -75,7 +78,7 @@ def internal_dsp_metadata(key):
     # raw implementation flags to the touch UI or changing existing control IDs.
     return bool(re.fullmatch(
         r'ti2(?:ParallelMix|UnisonMix|PanRaw|UnisonSpreadRaw|ClassicCoupled|PitchControls|TransposeRaw|FineRaw|UnisonDetuneRaw|CoarseRaw[01]|KeyfollowRaw[01]|ClassicPulseWidth|WaveBootstrap|OutputHighpass|LevelCalibration|OscillatorMix|ClassicSourceGain|WavePhase|WaveFmAmount|WaveFmMode|OscInitPhase|AmplitudeVelocity|AmplitudeVelocityDepth)'
-        r'|wavetable[0-2]\.sharpness|grain[0-2]\.(?:mode|spread|shift|detune)'
+        r'|classic[01]\.keyFollowOverride|wavetable[0-2]\.sharpness|grain[0-2]\.(?:mode|spread|shift|detune)'
         r'|wavePWM[0-2]\.(?:enabled|width|detune)|hyper[0-2]\.(?:enabled|density|spread|sync)', key))
 
 
@@ -124,6 +127,7 @@ def descriptor(field):
     elif 'Semitones' in key:d.update(min=-96,max=96,unit='st')
     elif 'DetuneCents' in key or key=='detuneCents':d.update(min=0 if key=='unisonDetuneCents' else -100,max=100,unit='ct')
     elif key in ['filter1EnvelopeOctaves','filter2EnvelopeOctaves']:d.update(min=0,max=8,unit='oct')
+    elif key in ['classic0.keyFollow','classic1.keyFollow']:d.update(min=-64,max=64,default=default*32,scale=1/32,unit='',skew=2.409420839653209)
     elif key in ['filter1KeyTracking','filter2KeyTracking']:d.update(min=-200,max=200,default=default*100,scale=.01,unit='%')
     elif key in ['filter1VelocityEnvelope','filter2VelocityEnvelope','filter1VelocityResonance','filter2VelocityResonance']:d.update(min=-100,max=100,default=default*100,scale=.01,unit='%')
     elif key=='filter2OffsetSemitones':d.update(min=-64,max=63,unit='st')
@@ -169,6 +173,17 @@ def generate_header(parameters):
            'inline constexpr std::array<int,2> kFilterCutoffParameters{'+','.join(str(byid[f'visual.filter{i}.cutoff']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kFilterQParameters{'+','.join(str(byid[f'visual.filter{i}.q']) for i in range(2))+'};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
+           'inline constexpr std::array<int,2> kClassicKeyFollowParameters{'+','.join(str(byid[f'classic{i}.keyFollow']) for i in range(2))+'};',
+           'inline constexpr std::array<int,2> kClassicKeyFollowOverrideParameters{'+','.join(str(byid[f'classic{i}.keyFollowOverride']) for i in range(2))+'};',
+           'inline constexpr std::array<int,3> kClassicBlendParameters{'+','.join(str(byid[f'classic{i}.blend']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kClassicWaveParameters{'+','.join(str(byid[f'classic{i}.id']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kClassicShapeParameters{'+','.join(str(byid[f'classic{i}.shape']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kClassicWidthParameters{'+','.join(str(byid['pulseWidth2' if i==1 else 'pulseWidth']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kClassicUIShapeParameters{'+','.join(str(byid[f'source{i}.classic.shape']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kClassicUIWidthParameters{'+','.join(str(byid[f'source{i}.classic.width']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kClassicPulseRegionParameters{'+','.join(str(byid[f'source{i}.classic.pulseRegion']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kClassicDualParameters{'+','.join(str(byid[f'source{i}.classic.waveOrWidth']) for i in range(3))+'};',
+           f'constexpr int kClassicNarrowWidthIndex={byid["ti2ClassicPulseWidth"]};',
            f'constexpr int kNativeFieldCount={sum("expression" in p for p in parameters)};',
            f'constexpr int kResourceStatusIndex={byid["resource.status"]};',
            f'constexpr int kTI2AmplitudeIndex={byid["ti2Amplitude"]};',
@@ -180,7 +195,7 @@ def generate_header(parameters):
         else:
             args += [str(p[k]) for k in ('min','max','default')]+[json.dumps(p['unit'])]
             if p['kind']!='int':
-                args+=['2' if p['max']<=48 else '0']
+                args+=[str(p.get('decimals',2 if p['max']<=48 else 0))]
                 if p['kind']=='float':args+=[str(p.get('skew',1))]
         method={'float':'floatParam','log':'logParam','int':'intParam','choice':'choiceParam','bool':'boolParam'}[p['kind']]
         if p.get('readonly'):
@@ -251,6 +266,8 @@ def main():
             extended=extended_effect_descriptor(next(f for f in fields if f['field']==parameter['field']))
             if extended:parameter.update(extended)
         key=parameter['id']
+        if key in ('pulseWidth','pulseWidth2'):parameter.update(min=0,max=100)
+        if key in ('classic0.keyFollow','classic1.keyFollow'):parameter.update(min=-64,max=64,default=32,scale=1/32,unit='',skew=2.409420839653209)
         if key=='filter1Mode':parameter.update(choices=['LP12','LP24','HP12','HP24','Bandpass','Notch','Bypass','Analog 1 Pole','Analog 2 Pole','Analog 3 Pole','Analog 4 Pole'],max=10)
         if key=='filterRouting':parameter.update(choices=['Serial 4','Parallel 4','Serial 6','Split (approx)'],max=3)
         if key in ('filter1EnvelopePositive','filter2EnvelopePositive'):parameter['menuChoices']=['Negative','Positive']
@@ -263,7 +280,7 @@ def main():
         elif key=='arpeggiator.pattern':parameter['menuChoices']=['User']+[f'Factory {n:02d}' for n in range(1,64)]
         elif key=='arpeggiator.clock':parameter['menuChoices']=['Default','1/128','1/64','1/32','1/16','1/8','1/4','3/128','3/64','3/32','3/16','1/48','1/24','1/12','1/6','1/3','3/8','1/2']
         elif key.startswith('wavetable') and key.endswith('.id'):parameter['menuChoices']=[f'WT {n:02d}' for n in range(100)]
-        elif key.startswith('classic') and key.endswith('.id'):parameter['menuChoices']=['Sine','Triangle']+[f'Classic {n:02d}' for n in range(2,64)]
+        elif key.startswith('classic') and key.endswith('.id'):parameter['menuChoices']=['1 Sine','2 Triangle']+[f'{n} Spectral' for n in range(3,65)]
     existing={p['id'] for p in parameters}
     for osc in range(3):
         for spec in [dict(id=f'source{osc}.level',name=f'Retired Osc {osc+1} Trim',kind='float',min=0,max=100,default=100,unit='%',readonly=True),
@@ -275,7 +292,7 @@ def main():
     existing={p['id'] for p in parameters}
     for osc in range(3):
         specs=[dict(id=f'source{osc}.type',name=f'Osc {osc+1} Type',kind='choice',min=0,max=3,default=0,choices=['Oscillator','Wavetable','Grain Simple','Grain Complex']),
-               dict(id=f'source{osc}.waveform',name=f'Osc {osc+1} Waveform',kind='choice',min=0,max=4,default=1,choices=['Sine','Saw','Pulse','Triangle','Spectral']),
+               dict(id=f'source{osc}.waveform',name=f'Osc {osc+1} Waveform',kind='choice',min=0,max=4,default=1,choices=['Sine','Saw','Pulse','Triangle','Classic']),
                dict(id=f'source{osc}.grain.index',name=f'Osc {osc+1} Grain Index',kind='float',min=0,max=127,default=0),
                dict(id=f'source{osc}.grain.shift',name=f'Osc {osc+1} Formant Shift',kind='float',min=-64,max=63,default=0),
                dict(id=f'source{osc}.grain.spread',name=f'Osc {osc+1} Formant Spread',kind='float',min=0,max=127,default=0)]
@@ -315,6 +332,14 @@ def main():
         for key,kind,lo,hi,default,unit in [('available','bool',0,1,1,''),('cutoff','log',20,86400,1000,'Hz'),('q','float',.5,10,.707,'Q')]:
             identity=f'visual.filter{f}.{key}'
             if identity not in existing:parameters.append(dict(id=identity,name=f'Filter {f+1} '+key,kind=kind,min=lo,max=hi,default=default,scale=1,unit=unit,readonly=True))
+    # Append aliases after existing parameters: stored native IDs and units stay stable.
+    for osc in range(3):
+        for suffix,kind,lo,hi,default,unit in [('shape','float',0,100,0,'%'),('width','float',50,100,50,'%'),('pulseRegion','bool',0,1,0,''),('waveOrWidth','float',0,1,0,'')]:
+            identity=f'source{osc}.classic.{suffix}'
+            if identity not in {p['id'] for p in parameters}:
+                parameters.append(dict(id=identity,name=f'Osc {osc+1} Classic {suffix}',kind=kind,min=lo,max=hi,default=default,scale=1,unit=unit,readonly=True,ui_control=suffix!='pulseRegion',decimals=1 if suffix=='width' else 0))
+    for parameter in parameters:
+        if re.fullmatch(r'source\d+\.waveform',parameter['id']):parameter['choices']=['Sine','Saw','Pulse','Triangle','Classic']
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

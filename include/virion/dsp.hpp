@@ -109,6 +109,7 @@ public:
             value = (phase_ < width ? 1.0 : -1.0) + blep(phase_, dt) - blep(shifted, dt);
             // Remove the pulse's analytic DC offset for asymmetric widths.
             value -= 2.0 * width - 1.0;
+            if(narrowPulse && (width==0.0 || width==1.0))value=0.0;
         } else if (waveform == Waveform::triangle) {
             double shifted = phase_ + 0.5;
             if (shifted >= 1.0) shifted -= 1.0;

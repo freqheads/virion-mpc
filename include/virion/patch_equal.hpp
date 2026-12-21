@@ -81,6 +81,9 @@ inline bool samePatch(const Patch& a,const Patch& b) {
         detail::patchValueEqual(a.wavetableIds,b.wavetableIds) &&
         detail::patchValueEqual(a.classicWaveIds,b.classicWaveIds) &&
         detail::patchValueEqual(a.classicShapes,b.classicShapes) &&
+        detail::patchValueEqual(a.classicWaveBlends,b.classicWaveBlends) &&
+        detail::patchValueEqual(a.classicKeyFollow,b.classicKeyFollow) &&
+        detail::patchValueEqual(a.classicKeyFollowOverride,b.classicKeyFollowOverride) &&
         detail::patchValueEqual(a.wavetablePositions,b.wavetablePositions) &&
         detail::patchValueEqual(a.wavetableInterpolation,b.wavetableInterpolation) &&
         detail::patchValueEqual(a.ti2OutputHighpass,b.ti2OutputHighpass) &&

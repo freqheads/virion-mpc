@@ -350,6 +350,7 @@ class MpcSkinTests(unittest.TestCase):
                         self.assertEqual(len(ids),len(set(ids)),ids)
                         for n,a in enumerate(active):
                             for b in active[n+1:]:
+                                if a.get('source')==b.get('source') and a.get('region') is not None and b.get('region') is not None and a['region']!=b['region']:continue
                                 overlaps=(a['x']<b['x']+b['w'] and b['x']<a['x']+a['w']
                                           and a['y']<b['y']+b['h'] and b['y']<a['y']+a['h'])
                                 self.assertFalse(overlaps,(self.params[a['index']]['id'],self.params[b['index']]['id']))
@@ -366,7 +367,7 @@ class MpcSkinTests(unittest.TestCase):
     def test_osc_native_visibility_and_bindings_match_the_layout(self):
         byid={p['id']:i for i,p in enumerate(self.params)}
         source_handles={f'Parameter {byid[key]}' for osc in range(3)
-                        for key in (f'oscillator{osc+1}',f'source{osc}.type')}
+                        for key in (f'oscillator{osc+1}',f'source{osc}.type',f'source{osc}.classic.pulseRegion')}
         for page in (p for p in self.layout if p['kind']=='sources'):
             tab=next(t for t in self.tui['tabs']
                      if (t['fnKeyIndex'],t['fnKeySubIndex'])==(page['function_key'],page['subtab']))
@@ -381,6 +382,8 @@ class MpcSkinTests(unittest.TestCase):
                 if slot.get('mode') is not None:
                     mode_handle=byid[f'oscillator{slot["source"]+1}']
                     expected.add(f'IndexedEnabling/{slot["mode"]}/6/Parameter {mode_handle}')
+                if slot.get('region') is not None:
+                    expected.add(f'IndexedEnabling/{slot["region"]}/2/Parameter {byid[f"source{slot["source"]}.classic.pulseRegion"]}')
                 matching=[]
                 for node in nodes:
                     if node['bounds']['bounds']!=bounds:continue
@@ -389,6 +392,22 @@ class MpcSkinTests(unittest.TestCase):
                                 if h.startswith('IndexedEnabling/') and '/'.join(h.split('/')[3:]) in source_handles}
                     if predicates==expected:matching.append(node)
                 self.assertEqual(len(matching),1,(page['title'],self.params[slot['index']]['id'],bounds,expected))
+
+    def test_classic_dual_control_and_centered_shape(self):
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        for osc in range(3):
+            page=next(p for p in self.layout if p['kind']=='sources' and osc in p['source_ids'])
+            slots={self.params[s['index']]['id']:s for s in page['slots'] if s.get('source')==osc}
+            dual=slots[f'source{osc}.classic.waveOrWidth']
+            self.assertEqual(dual['caption'],'WAVE SELECT / PW')
+            self.assertEqual(dual['style'],'classicDual')
+            self.assertIn(byid[f'classic{osc}.id'],dual['targets'])
+            if osc<2:self.assertEqual(slots[f'classic{osc}.keyFollow']['caption'],'KEY FOLLOW')
+            shape=slots[f'source{osc}.classic.shape']
+            self.assertIn(byid[f'classic{osc}.shape'],shape['targets'])
+            menu=self.params[byid[f'classic{osc}.id']]['menuChoices']
+            self.assertEqual((len(menu),menu[:2],menu[-1]),(64,['1 Sine','2 Triangle'],'64 Spectral'))
+            self.assertNotIn(f'classic{osc}.id',slots)
 
     def test_fine_tuning_is_direct_and_osc3_width_is_explicitly_shared(self):
         sources=[p for p in self.layout if p['kind']=='sources']

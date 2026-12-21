@@ -70,6 +70,14 @@ int main(int argc,char** argv){
         auto changed=p;changed.ti2KeyfollowRaw[1-source]=0;
         check(audio==render(changed,note),"other source keyfollow does not alter selected source");
     }
+    // Continuous UI overrides replace the existing recovered slope instead of
+    // stacking a second key-follow correction over the profile.
+    for(unsigned source=0;source<2;++source)for(unsigned raw:{64u,127u})for(unsigned note:{57u,69u,81u})for(double follow:{-1.,0.,1.}) {
+        auto p=patch(source);p.oscillator1=p.oscillator2=Waveform::classic;
+        p.ti2KeyfollowRaw[source]=uint8_t(raw);p.classicKeyFollow[source]=follow;p.classicKeyFollowOverride[source]=true;
+        const double expected=440*std::exp2((60+(int(note)-60)*follow-69)/12);
+        check(std::abs(1200*std::log2(frequency(render(p,note))/expected))<.02,"UI override replaces raw keyfollow slope after the existing profile");
+    }
     for(unsigned source=0;source<2;++source){
         auto p=patch(source);p.ti2KeyfollowRaw[source]=64;
         const auto audio=render(p,84);check(audio==render(p,84,37),"classic keyfollow ignores host callback partitions");

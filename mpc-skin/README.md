@@ -24,3 +24,29 @@ Native host value/menu overlays retain their host widget rendering.
 Source displays reserve separate overview, reference-wave and instruction
 bands. Keep waveform atlases, transparent gesture dimensions and the source
 preview geometry aligned when changing these bounds.
+
+Classic oscillators use one continuous Shape knob: spectral at 0%, pure saw
+at 50%, and pulse at 100%. The same Wave Select / PW knob continuously
+crossfades the 64 recovered spectral identities below the midpoint; at and
+above the midpoint it controls pulse width from 50.0% (square) to 100.0%
+(zero-width silence). Wave 1 is sine and wave 2 is triangle. The spectral
+selection and pulse width are retained independently when switching regions.
+Waveform position, Shape and width changes use the engine's smoothed controls.
+Fractional spectral position is saved without renumbering existing parameters
+or changing integer-wave presets. Shape shows only a percentage, with waveform
+icons at the minimum, midpoint and maximum positions.
+
+The display uses the same recovered integer spectral tables as the audio when
+those resources are loaded. Private waveform data stays in ignored Content
+files. Native fallback Classic oscillators with phase zero run between notes;
+TI-imported phase policies and experimental drift profiles are preserved.
+These controls do not establish complete Virus oscillator/analog-drift parity.
+
+Classic OSC1 and OSC2 expose independent Key Follow controls, -64 to 64,
+with Norm (32) centered at 12 o'clock and values 31–33 snapping to Norm.
+The audible range is -200% to 200%, with MIDI note 60 as the pivot.
+Editing a knob enables only that oscillator's
+continuous native tracking override. Zero holds the reference pitch; 100%
+tracks one semitone per key. Existing imported raw key-follow controls remain
+unchanged until an override is edited. These native continuous overrides are
+not claimed as a newly recovered TI2 continuous transfer law.
