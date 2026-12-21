@@ -7,7 +7,7 @@ coverage inventory remains incomplete.
 
 ## Install
 
-Unzip `virion-0.1.6-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.8-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -19,6 +19,15 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.8 startup fix
+
+Reset now clears one voice at a time. The ARM64 reset stack frame drops from
+467,984 to 29,600 bytes, addressing a stack-overflow risk on the MPC's 512 KiB
+audio workers. The 0.1.7 device journal recorded a crash on AudioWorker2 at
+initialization; no crash backtrace was retained. Full-polyphony reset/replay and
+allocation checks pass, and the desktop host's audio render is byte-identical to
+0.1.7. Parameters, presets, resources, skin and audio algorithms are unchanged.
 
 ## Touchscreen pages
 
@@ -250,7 +259,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.5-mpc.zip` — installable package.
+- `dist/virion-0.1.8-mpc.zip` — installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 

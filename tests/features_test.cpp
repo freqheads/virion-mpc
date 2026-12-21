@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <limits>
+#include <memory>
 #include <new>
 #include <vector>
 
@@ -56,6 +57,47 @@ virion::Patch fullPatch() {
     patch.effects.distortionMix = 0.15; patch.effects.drive = 3.0;
     patch.effects.chorusMix = 0.2; patch.effects.delayMix = 0.25; patch.effects.reverbMix = 0.2;
     return patch;
+}
+void panicResetDefaults() {
+    using namespace virion;
+    auto dirty=std::make_unique<Engine>(),fresh=std::make_unique<Engine>();
+    auto patch=fullPatch();patch.unison=UnisonCount::eight;patch.gain=.15;
+    patch.oscillator3=Waveform::triangle;patch.oscillator3Level=.3;
+    patch.amplitude={0.0,0.0,1.0,.005};patch.effects.delaySeconds=.01;
+    for(auto* engine:{dirty.get(),fresh.get()}) {
+        check(engine->setPatch(patch),"panic lifecycle patch configures");
+        // Panic preserves patch smoothers; start both with identical targets.
+        engine->prepare(48000);
+    }
+    std::array<float,512> left{},right{},expectedLeft{},expectedRight{};
+    allocations=0;trackAllocations=true;
+    dirty->pitchBend(7);dirty->modWheel(.8);dirty->aftertouch(.7);dirty->sustain(true);
+    for(int note=45;note<61;++note)dirty->noteOn(note,80+note%24);
+    for(int block=0;block<8;++block)dirty->render(left.data(),right.data(),left.size());
+    for(int note=45;note<61;++note)dirty->noteOff(note);
+    check(dirty->activeVoices()==Engine::voiceCount,"panic starts with every voice sustained");
+    dirty->panic();
+    check(dirty->activeVoices()==0,"panic clears every voice and unison lane");
+    dirty->render(left.data(),right.data(),left.size());
+    fresh->render(expectedLeft.data(),expectedRight.data(),expectedLeft.size());
+    for(std::size_t i=0;i<left.size();++i)
+        check(left[i]==0 && right[i]==0 && expectedLeft[i]==0 && expectedRight[i]==0,
+            "panic clears active voices and effect history immediately");
+    for(int note=45;note<61;++note) {
+        dirty->noteOn(note,80+note%24);fresh->noteOn(note,80+note%24);
+    }
+    bool audible=false;
+    for(int block=0;block<40;++block) {
+        if(block==8)for(int note=45;note<61;++note){dirty->noteOff(note);fresh->noteOff(note);}
+        dirty->render(left.data(),right.data(),left.size());
+        fresh->render(expectedLeft.data(),expectedRight.data(),expectedLeft.size());
+        check(left==expectedLeft && right==expectedRight,"panic restores sample-exact fresh voice defaults and controller state");
+        for(float sample:left)audible=audible || sample!=0;
+    }
+    check(audible && dirty->activeVoices()==0 && fresh->activeVoices()==0,
+        "post-panic notes sound and release without a retained sustain pedal");
+    trackAllocations=false;
+    check(allocations==0,"full-polyphony panic and replay allocate nothing");
 }
 }
 
@@ -173,6 +215,7 @@ int main() {
     const auto echoes = render(tails, 9600);
     check(power(echoes.left, 2400, 7200) > 1e-5, "effects continue without active voices");
     tails.panic(); check(power(render(tails, 256).left, 0, 256) == 0.0, "panic clears effect tails");
+    panicResetDefaults();
 
     Engine realtime; realtime.setPatch(fullPatch());
     std::array<float, 512> left{}, right{};
