@@ -1,5 +1,5 @@
 #pragma once
-#include "virion/ti2_pitch_controls.hpp"
+#include "ti2_pitch_controls.hpp"
 namespace virion::ti2 {
 // Original source2 fine branch with the D operand disabled (coefficient >
 // 0x300000). The full accumulator fraction is required for attenuation.

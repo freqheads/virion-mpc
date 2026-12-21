@@ -1,9 +1,9 @@
 // Generated from parameters.json; IDs/order are permanent.
 #pragma once
 #include <array>
-constexpr int kParamCount=4332;
-inline constexpr std::array<int,395> kEditableParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290};
-inline constexpr std::array<int,456> kPatchParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4165,4166,4167,4168,4169,4170,4171,4172,4173,4174,4175,4176,4177,4178,4179,4180,4181,4182,4183,4184,4185,4186,4187,4188,4189,4190,4191,4192,4193,4194,4195,4196,4197,4198,4199,4200,4201,4202,4203,4204,4205,4206,4207,4208,4209,4210,4211,4212,4213,4214,4215,4216,4217,4218,4219,4220,4221,4222,4223,4224,4225,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290};
+constexpr int kParamCount=4347;
+inline constexpr std::array<int,398> kEditableParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346};
+inline constexpr std::array<int,459> kPatchParameters{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,270,271,272,273,274,275,276,277,278,279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,1000,1001,1002,3318,4132,4133,4134,4135,4136,4137,4138,4139,4140,4141,4142,4143,4144,4145,4146,4158,4159,4160,4161,4162,4165,4166,4167,4168,4169,4170,4171,4172,4173,4174,4175,4176,4177,4178,4179,4180,4181,4182,4183,4184,4185,4186,4187,4188,4189,4190,4191,4192,4193,4194,4195,4196,4197,4198,4199,4200,4201,4202,4203,4204,4205,4206,4207,4208,4209,4210,4211,4212,4213,4214,4215,4216,4217,4218,4219,4220,4221,4222,4223,4224,4225,4226,4227,4228,4229,4230,4231,4232,4233,4234,4235,4236,4237,4238,4239,4240,4241,4242,4243,4244,4245,4246,4247,4248,4249,4250,4251,4252,4253,4254,4255,4256,4257,4258,4259,4260,4261,4262,4263,4264,4265,4266,4267,4268,4269,4270,4271,4272,4273,4274,4275,4276,4277,4278,4279,4280,4281,4282,4283,4284,4285,4286,4287,4288,4289,4290,4344,4345,4346};
 inline constexpr std::array<int,4> kAmpParameters{186,187,188,189};
 inline constexpr std::array<int,4> kFilterEnvParameters{190,191,192,193};
 inline constexpr std::array<int,4> kRawFilterEnvParameters{4159,4160,4161,4162};
@@ -20,7 +20,16 @@ inline constexpr std::array<int,2> kFilterAvailableParameters{4126,4129};
 inline constexpr std::array<int,2> kFilterCutoffParameters{4127,4130};
 inline constexpr std::array<int,2> kFilterQParameters{4128,4131};
 inline constexpr std::array<int,3> kScopeWindowParameters{3312,3314,3316};
-constexpr int kNativeFieldCount=448;
+inline constexpr std::array<int,3> kClassicBlendParameters{4344,4345,4346};
+inline constexpr std::array<int,3> kClassicWaveParameters{20,25,30};
+inline constexpr std::array<int,3> kClassicShapeParameters{21,26,31};
+inline constexpr std::array<int,3> kClassicWidthParameters{155,160,155};
+inline constexpr std::array<int,3> kClassicUIShapeParameters{4332,4335,4338};
+inline constexpr std::array<int,3> kClassicUIWidthParameters{4333,4336,4339};
+inline constexpr std::array<int,3> kClassicPulseRegionParameters{4334,4337,4340};
+inline constexpr std::array<int,3> kClassicDualParameters{4341,4342,4343};
+constexpr int kClassicNarrowWidthIndex=4178;
+constexpr int kNativeFieldCount=451;
 constexpr int kResourceStatusIndex=306;
 constexpr int kTI2AmplitudeIndex=9;
 constexpr int kMacroStart=1;
@@ -180,12 +189,12 @@ inline void declareParameters(mpc::Plugin& plugin) {
     plugin.addParam(mpc::choiceParam("oscillator2","Osc 2 Wave",{"Sine","Saw","Pulse","Triangle","Wavetable","Classic"},1));
     plugin.addParam(mpc::floatParam("oscillatorMix","Osc 1/2 Balance",0,100,50.0,"%",0,1));
     plugin.addParam(mpc::floatParam("detuneCents","Osc 2 Fine",-100,100,7,"ct",0,1));
-    plugin.addParam(mpc::floatParam("pulseWidth","Pulse Width 1",5,95,50.0,"%",0,1));
+    plugin.addParam(mpc::floatParam("pulseWidth","Pulse Width 1",0,100,50.0,"%",0,1));
     plugin.addParam(mpc::floatParam("subLevel","Sub Level",0,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("noiseLevel","Noise Level",0,100,0,"%",0,1));
     plugin.addParam(mpc::floatParam("oscillator1Semitones","Osc 1Semitones",-96,96,0,"st",0,1));
     plugin.addParam(mpc::floatParam("oscillator2Semitones","Osc 2Semitones",-96,96,0,"st",0,1));
-    plugin.addParam(mpc::floatParam("pulseWidth2","Pulse Width 2",5,95,50.0,"%",0,1));
+    plugin.addParam(mpc::floatParam("pulseWidth2","Pulse Width 2",0,100,50.0,"%",0,1));
     plugin.addParam(mpc::logParam("cutoffHz","Cutoff 1",20,18000,5000,"Hz",0));
     plugin.addParam(mpc::floatParam("resonanceQ","Resonance 1",0.5,10,0.707,"Q",2,1));
     plugin.addParam(mpc::choiceParam("filter1Mode","Filter1Mode",{"LP12","LP24","HP12","HP24","Bandpass","Notch","Bypass","Analog 1 Pole","Analog 2 Pole","Analog 3 Pole","Analog 4 Pole"},0));
@@ -3357,17 +3366,17 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::boolParam("ui.choice.oscillatorSectionGain.open","UI choice.oscillatorSectionGain.open",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.choice.oscillatorSectionGain.page","UI choice.oscillatorSectionGain.page",0,12,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::choiceParam("source0.type","Osc 1 Type",{"Oscillator","Wavetable","Grain Simple","Grain Complex"},0);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("source0.waveform","Osc 1 Waveform",{"Sine","Saw","Pulse","Triangle","Spectral"},1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source0.waveform","Osc 1 Waveform",{"Sine","Saw","Pulse","Triangle","Classic"},1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source0.grain.index","Osc 1 Grain Index",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source0.grain.shift","Osc 1 Formant Shift",-64,63,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source0.grain.spread","Osc 1 Formant Spread",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::choiceParam("source1.type","Osc 2 Type",{"Oscillator","Wavetable","Grain Simple","Grain Complex"},0);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("source1.waveform","Osc 2 Waveform",{"Sine","Saw","Pulse","Triangle","Spectral"},1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source1.waveform","Osc 2 Waveform",{"Sine","Saw","Pulse","Triangle","Classic"},1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source1.grain.index","Osc 2 Grain Index",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source1.grain.shift","Osc 2 Formant Shift",-64,63,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source1.grain.spread","Osc 2 Formant Spread",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::choiceParam("source2.type","Osc 3 Type",{"Oscillator","Wavetable","Grain Simple","Grain Complex"},0);p.automatable=false;plugin.addParam(p);}
-    {auto p=mpc::choiceParam("source2.waveform","Osc 3 Waveform",{"Sine","Saw","Pulse","Triangle","Spectral"},1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::choiceParam("source2.waveform","Osc 3 Waveform",{"Sine","Saw","Pulse","Triangle","Classic"},1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source2.grain.index","Osc 3 Grain Index",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source2.grain.shift","Osc 3 Formant Shift",-64,63,0,"",0,1);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::floatParam("source2.grain.spread","Osc 3 Formant Spread",0,127,0,"",0,1);p.automatable=false;plugin.addParam(p);}
@@ -4357,6 +4366,21 @@ inline void declareParameters(mpc::Plugin& plugin) {
     {auto p=mpc::boolParam("ui.choice.effects.atomizerFreeze.open","UI choice.effects.atomizerFreeze.open",false);p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::intParam("ui.choice.effects.atomizerFreeze.page","UI choice.effects.atomizerFreeze.page",0,1,0,"");p.automatable=false;plugin.addParam(p);}
     {auto p=mpc::boolParam("ui.fx.details","UI fx.details",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::floatParam("source0.classic.shape","Osc 1 Classic shape",0,100,0,"%",0,1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::floatParam("source0.classic.width","Osc 1 Classic width",50,100,50,"%",1,1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("source0.classic.pulseRegion","Osc 1 Classic pulseRegion",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::floatParam("source1.classic.shape","Osc 2 Classic shape",0,100,0,"%",0,1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::floatParam("source1.classic.width","Osc 2 Classic width",50,100,50,"%",1,1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("source1.classic.pulseRegion","Osc 2 Classic pulseRegion",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::floatParam("source2.classic.shape","Osc 3 Classic shape",0,100,0,"%",0,1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::floatParam("source2.classic.width","Osc 3 Classic width",50,100,50,"%",1,1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::boolParam("source2.classic.pulseRegion","Osc 3 Classic pulseRegion",false);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::floatParam("source0.classic.waveOrWidth","Osc 1 Classic waveOrWidth",0,1,0,"",0,1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::floatParam("source1.classic.waveOrWidth","Osc 2 Classic waveOrWidth",0,1,0,"",0,1);p.automatable=false;plugin.addParam(p);}
+    {auto p=mpc::floatParam("source2.classic.waveOrWidth","Osc 3 Classic waveOrWidth",0,1,0,"",0,1);p.automatable=false;plugin.addParam(p);}
+    plugin.addParam(mpc::floatParam("classic0.blend","Classic 1 blend",0,100,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("classic1.blend","Classic 2 blend",0,100,0,"%",0,1));
+    plugin.addParam(mpc::floatParam("classic2.blend","Classic 3 blend",0,100,0,"%",0,1));
 }
 template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.gain=static_cast<std::decay_t<decltype(patch.gain)>>(read(0)*0.01);
@@ -4807,6 +4831,9 @@ template<class Read> inline void applyNative(virion::Patch& patch,Read read) {
     patch.effects.atomizerFreeze=static_cast<std::decay_t<decltype(patch.effects.atomizerFreeze)>>(read(4288)*1);
     patch.effects.atomizerTranspose=static_cast<std::decay_t<decltype(patch.effects.atomizerTranspose)>>(read(4289)*1);
     patch.effects.atomizerGate=static_cast<std::decay_t<decltype(patch.effects.atomizerGate)>>(read(4290)*0.01);
+    patch.classicWaveBlends[0]=static_cast<std::decay_t<decltype(patch.classicWaveBlends[0])>>(read(4344)*0.01);
+    patch.classicWaveBlends[1]=static_cast<std::decay_t<decltype(patch.classicWaveBlends[1])>>(read(4345)*0.01);
+    patch.classicWaveBlends[2]=static_cast<std::decay_t<decltype(patch.classicWaveBlends[2])>>(read(4346)*0.01);
 }
 inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     std::vector<float> values(kParamCount);
@@ -9142,6 +9169,21 @@ inline std::vector<float> valuesForPatch(const virion::Patch& patch) {
     values[4329]=0;
     values[4330]=0;
     values[4331]=0;
+    values[4332]=0;
+    values[4333]=50;
+    values[4334]=0;
+    values[4335]=0;
+    values[4336]=50;
+    values[4337]=0;
+    values[4338]=0;
+    values[4339]=50;
+    values[4340]=0;
+    values[4341]=0;
+    values[4342]=0;
+    values[4343]=0;
+    values[4344]=float(double(patch.classicWaveBlends[0])/0.01);
+    values[4345]=float(double(patch.classicWaveBlends[1])/0.01);
+    values[4346]=float(double(patch.classicWaveBlends[2])/0.01);
     return values;
 }
 constexpr int kVisualFrameIndex=3282;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../../../include/virion/classic_shape.hpp"
 #include <complex>
 
 namespace virion_visual {
@@ -41,7 +42,8 @@ inline double response(virion::FilterMode mode,double cutoff,double q,double fre
     return std::abs(h);
 }
 inline double wave(const virion::Patch& patch,int oscillator,double phase,
-                   const virion::WavetableLibrary& tables,const virion::ClassicWaveLibrary& classics) {
+                   const virion::WavetableLibrary& tables,const virion::ClassicWaveLibrary& classics,
+                   const virion::ti2::OscillatorTables* recovered=nullptr) {
     using namespace virion;
     const Waveform kind=oscillator==0?patch.oscillator1:oscillator==1?patch.oscillator2:patch.oscillator3;
     const double width=oscillator==1?patch.pulseWidth2:patch.pulseWidth;
@@ -52,13 +54,23 @@ inline double wave(const virion::Patch& patch,int oscillator,double phase,
     }
     if(kind==Waveform::classic) {
         const auto id=patch.classicWaveIds[size_t(oscillator)];
-        const auto& table=classics.tables[id];
-        if(id>=2 && !table.ready())return 0;
-        const double spectral=id==0?Oscillator::raw(Waveform::sine,phase,width):id==1?
-            Oscillator::raw(Waveform::triangle,phase+.75,width):table.sample(phase,increment,0);
-        const double shape=patch.classicShapes[size_t(oscillator)]*127;
+        const auto read=[&](unsigned identity) {
+            if(recovered&&recovered->hasClassic)return ti2::classicSpectralSample(*recovered,identity,ti2::oscillatorPhaseWord(phase))/8388608.0;
+            if(identity==0)return Oscillator::raw(Waveform::sine,phase,width);
+            if(identity==1)return Oscillator::raw(Waveform::triangle,phase+.75,width);
+            const auto& table=classics.tables[identity];return table.ready()?table.sample(phase,increment,0):0.0;
+        };
+        const double a=read(id),blend=patch.classicWaveBlends[size_t(oscillator)];
+        const double spectral=blend==0?a:a+blend*(read(std::min(unsigned(id)+1,63u))-a);
+        const double shape=patch.classicShapes[size_t(oscillator)];
         const double saw=Oscillator::raw(Waveform::saw,phase,width);
-        return shape<=64?spectral+shape/64*(saw-spectral):saw+(shape-64)/63*(Oscillator::raw(Waveform::pulse,phase,width)-saw);
+        const double pulse=Oscillator::raw(Waveform::pulse,phase,width);
+        if(recovered&&recovered->hasClassic&&patch.ti2ClassicSourceGain) {
+            const auto raw=int32_t(std::clamp(std::llround(shape*127*65536),0LL,8388607LL));
+            const auto weights=ti2::classicAudibleWeights(raw);
+            return raw<0x400000?weights[0]*spectral-weights[1]*saw:weights[0]*pulse-weights[1]*saw;
+        }
+        return classicShapeSample(shape,spectral,saw,pulse);
     }
     return Oscillator::raw(kind,phase,width);
 }

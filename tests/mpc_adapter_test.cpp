@@ -114,6 +114,39 @@ void testCachedHostRefresh() {
     check(host.rebuilds.load()==0,"graphic updates do not rebuild and dismiss the active choice panel");
 }
 
+void testClassicControls() {
+    auto plugin=std::make_unique<Virion>();for(const int i:kPatchParameters)plugin->set(i,plugin->param(i).def);plugin->prepare(48000,128);
+    std::array<float,128> left{},right{};float* output[]{left.data(),right.data()};
+    mpc::ProcessContext ctx;ctx.outputs=output;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=48000;
+    for(size_t osc=0;osc<3;++osc) {
+        plugin->set(kOscillatorModeParameters[osc],5);
+        for(const float value:{0.f,25.f,50.f,75.f,100.f}) {
+            plugin->set(kClassicUIShapeParameters[osc],value);plugin->process(ctx);
+            const double expected=value<=50?value*64/50:(64+(value-50)*63/50);
+            check(std::abs(plugin->audiblePatch().classicShapes[osc]-expected/127)<1e-6,"Classic Shape reaches the native DSP continuously with exact midpoint");
+            check(plugin->getBool(kClassicPulseRegionParameters[osc])==(value>=50),"shared control switches at pure saw");
+        }
+        plugin->set(kClassicUIShapeParameters[osc],0);plugin->process(ctx);
+        plugin->set(kClassicDualParameters[osc],.5f/63);plugin->process(ctx);
+        check(plugin->audiblePatch().classicWaveIds[osc]==0 && std::abs(plugin->audiblePatch().classicWaveBlends[osc]-.5)<1e-5,"shared knob continuously blends adjacent spectral waves");
+        plugin->set(kClassicDualParameters[osc],1.f/63);plugin->process(ctx);
+        check(plugin->audiblePatch().classicWaveIds[osc]==1,"same knob selects Triangle as spectral wave 2");
+        plugin->set(kClassicUIShapeParameters[osc],50);plugin->process(ctx);
+        plugin->set(kClassicDualParameters[osc],.5);plugin->process(ctx);
+        check(std::abs((osc==1?plugin->audiblePatch().pulseWidth2:plugin->audiblePatch().pulseWidth)-.25)<1e-6,"same knob becomes 75 percent pulse width at and above midpoint");
+        check(plugin->audiblePatch().classicWaveIds[osc]==1,"pulse width edits preserve the spectral selection");
+        plugin->set(kClassicUIWidthParameters[osc],50);plugin->process(ctx);
+        check(std::abs((osc==1?plugin->audiblePatch().pulseWidth2:plugin->audiblePatch().pulseWidth)-.5)<1e-6,"50 percent Classic width is square duty");
+        plugin->set(kClassicUIWidthParameters[osc],100);plugin->process(ctx);
+        check((osc==1?plugin->audiblePatch().pulseWidth2:plugin->audiblePatch().pulseWidth)==0 && plugin->audiblePatch().ti2ClassicPulseWidth,"100 percent Classic width enables the truly silent duty endpoint");
+        std::string text;check(!plugin->formatValue(kClassicUIShapeParameters[osc],50,text),"Shape uses the standard percentage-only readout");
+    }
+    plugin->set(kClassicShapeParameters[0],64.f*100/127);plugin->process(ctx);
+    check(std::abs(plugin->get(kClassicUIShapeParameters[0])-50)<1e-4,"native preset or automation refreshes centered Shape alias");
+    const auto state=plugin->internalSaveState();auto restored=std::make_unique<Virion>();restored->internalLoadState(state.data(),state.size());restored->prepare(48000,128);restored->process(ctx);
+    check(std::abs(restored->get(kClassicUIShapeParameters[0])-50)<1e-4,"centered Classic controls survive state restoration");
+}
+
 int main() {
     auto plugin=std::make_unique<Virion>();
     check(plugin->numParams()==kParamCount && plugin->numPrograms()==256,"stable parameters and all 256 EDM programs");
@@ -229,6 +262,7 @@ int main() {
         plugin->process(ctx);
         check(std::abs(plugin->get(normal)-displayed)<.02,"simultaneous ADSR reconciliation remains stable on the next callback");
     }
+    testClassicControls();
     testCachedHostRefresh();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

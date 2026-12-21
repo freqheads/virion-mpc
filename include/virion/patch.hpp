@@ -36,7 +36,7 @@ struct Patch {
     SubWaveform subWaveform = SubWaveform::sine;
     Waveform oscillator3 = Waveform::saw;
     std::array<std::uint8_t, 3> wavetableIds{}, classicWaveIds{};
-    std::array<double, 3> classicShapes{};
+    std::array<double, 3> classicShapes{},classicWaveBlends{};
     std::array<double, 3> wavetablePositions{};
     std::array<bool, 3> wavetableInterpolation{{true, true, true}};
     bool ti2OutputHighpass=false,ti2WaveBootstrap=false,ti2ClassicPulseWidth=false;
@@ -139,6 +139,7 @@ inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned 
 }
 inline Patch sanitized(Patch patch, double sampleRate) {
     for (auto& identity : patch.classicWaveIds) identity = std::min<std::uint8_t>(identity, 63);
+    for(size_t i=0;i<3;++i)patch.classicWaveBlends[i]=patch.classicWaveIds[i]>=63?0:bounded(patch.classicWaveBlends[i],0,1,0);
     for (auto& shape : patch.classicShapes) shape = bounded(shape, 0, 1, 0);
     patch.ti2WaveFmAmount=std::min(patch.ti2WaveFmAmount,std::uint8_t{127});
     patch.ti2WaveFmMode=std::min(patch.ti2WaveFmMode,std::uint8_t{1});

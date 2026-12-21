@@ -31,6 +31,7 @@ def main():
     if args.package and args.target!='all':parser.error('--package requires --target all')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
     (ROOT/'build').mkdir(exist_ok=True)
+    (PROJECT/'build').mkdir(exist_ok=True)
     # This optional local resource stays ignored with the other personal tables.
     filter_resource=ROOT/'private/filter-integration/ti2-filter-v2.tables'
     if filter_resource.exists():shutil.copy2(filter_resource,PROJECT/'Content/ti2-filter.tables')

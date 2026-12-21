@@ -42,6 +42,7 @@ def norm(p):
 
 
 def value(p):
+    if p.get('classic_dual_text'):return p['classic_dual_text']
     if p.get('menuChoices'):return p['menuChoices'][round((p['default']-p['min'])/(p['max']-p['min'])*(len(p['menuChoices'])-1))]
     if p['kind']=='choice':return p['choices'][round(p['default'])]
     if p['kind']=='bool':return 'ON' if p['default'] else 'OFF'
@@ -235,7 +236,9 @@ def build(sdk):
                 children=[label('name',title,'0 0 136 20',14,'fff4f3ef',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'36 22 64 64','No','Show','Always'),label('value',None,'0 88 136 22',16,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
             elif style=='sourceTune':
                 children=[label('name',title,'76 2 100 24',15,'ffaeb0b7'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'0 6 64 64','No','Show','Always'),label('value',None,'76 28 100 40',22,'fff4f3ef','Value',unit=p['unit'])]
-            elif style in ('source','sourceWide'):
+            elif style=='classicShape':
+                children=[ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-80-uni.png',127),f'{(w-80)//2} 36 80 80','No','Show','Always'),label('value',None,f'0 116 {w} 18',16,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
+            elif style in ('source','sourceWide','classicDual'):
                 children=[label('name',title,f'0 0 {w} 22',14,'fff4f3ef',align='horizontallyCentred verticallyCentred')]
                 if p['kind']=='bool':children.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(w-100)//2} 26 100 48','Yes','Show','Always'))
                 else:children.append(ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),f'{(w-64)//2} 22 64 64','No','Show','Always'))
@@ -518,9 +521,16 @@ def render_previews(skins,out,pages,params,sections):
         params=[dict(p,default=sample[i] if i<len(sample) else p['default']) for i,p in enumerate(json.loads((PROJECT/'parameters.json').read_text()))]
         if page.get('preview_state')=='grain':
             for osc in range(3):params[byid[f'source{osc}.type']]['default']=2+(osc%2)
+        for osc in range(3):
+            dual=params[byid[f'source{osc}.classic.waveOrWidth']]
+            if params[byid[f'source{osc}.classic.shape']]['default']<50:
+                position=dual['default']*63;wave=int(position)+1;blend=round((position-int(position))*100)
+                dual['classic_dual_text']=f'{wave} / {min(wave+1,64)} {blend}%' if 0<blend<100 else f'{wave+(blend==100)} '+('Sine' if wave+(blend==100)==1 else 'Triangle' if wave+(blend==100)==2 else 'Spectral')
+            else:dual['classic_dual_text']=f"{50+dual['default']*50:.1f}%"
         bank=round(params[byid['visual.frame']]['default'])
         im=Image.open(skins/page['background']).convert('RGBA');d=ImageDraw.Draw(im)
         for slot in page['slots']:
+            if slot.get('region') is not None and round(params[byid[f"source{slot['source']}.classic.pulseRegion"]]['default'])!=slot['region']:continue
             if slot.get('detail_state') is not None and round(params[byid['ui.filter.settings']]['default'])!=slot['detail_state']:continue
             if slot.get('family') is not None and round(params[byid[f"source{slot['source']}.type"]]['default'])!=slot['family']:continue
             if slot.get('mode') is not None and round(params[byid[f"oscillator{slot['source']+1}"]]['default'])!=slot['mode']:continue
@@ -544,7 +554,10 @@ def render_previews(skins,out,pages,params,sections):
                 d.text((x+144,y+112),theme.MACRO_HINTS[slot['index']-1],font=font(16),fill=MUTED,anchor='mm')
             elif style=='filtermini':
                 d.text((x+68,y+10),slot.get('caption') or (slot.get('caption') or theme.title(p)),font=font(14),fill=WHITE,anchor='mm');paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+36,y+22,norm(p));d.text((x+68,y+99),value(p),font=font(16),fill=WHITE,anchor='mm')
-            elif style in ('source','sourceWide'):
+            elif style=='classicShape':
+                paste(im,'knob-80-uni.png',x+(w-80)//2,y+36,norm(p))
+                d.text((x+w/2,y+125),value(p),font=font(16),fill=WHITE,anchor='mm')
+            elif style in ('source','sourceWide','classicDual'):
                 d.text((x+w/2,y+11),slot['caption'],font=font(14),fill=WHITE,anchor='mm')
                 if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
                 else:paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+(w-64)//2,y+22,norm(p))

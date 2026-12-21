@@ -1,5 +1,6 @@
 """Consistent source editors and a grouped mixer across the two OSC states."""
-from PIL import Image
+from PIL import Image, ImageDraw
+import math
 import mpc_extra_panels
 import mpc_skin_theme as theme
 import mpc_table_surface
@@ -14,7 +15,7 @@ TABLE_HINT_TOP = 198
 def source_keys(osc):
     keys=[f'oscillator{osc+1}',f'oscillator{osc+1}Semitones',
           f'wavetable{osc}.id',f'wavetable{osc}.position',f'wavetable{osc}.interpolate',
-          f'classic{osc}.id',f'classic{osc}.shape',f'source{osc}.type',f'source{osc}.waveform']+[f'source{osc}.grain.{key}' for key in ('index','shift','spread')]
+          f'classic{osc}.id',f'classic{osc}.shape',f'source{osc}.classic.shape',f'source{osc}.classic.waveOrWidth',f'source{osc}.type',f'source{osc}.waveform']+[f'source{osc}.grain.{key}' for key in ('index','shift','spread')]
     # Sources 1 and 3 intentionally share width in the engine.
     keys.append('pulseWidth2' if osc==1 else 'pulseWidth')
     if osc in (1,2):keys.append('detuneCents' if osc==1 else 'oscillator3DetuneCents')
@@ -22,6 +23,12 @@ def source_keys(osc):
 
 
 def assets(out,font):
+    for name,points in [
+        ('spectral',[(i/2,4-4*math.sin(i*math.pi/12)) for i in range(25)]),
+        ('sawtooth',[(0,8),(6,0),(6,8),(12,0),(12,8)]),
+        ('pulse',[(0,8),(0,0),(6,0),(6,8),(12,8)])]:
+        icon=Image.new('RGBA',(24,16));ImageDraw.Draw(icon).line([(round(x*23/12),round(y*15/8)) for x,y in points],fill='#dc7888',width=2)
+        icon.save(out/('classic-shape-'+name+'.png'))
     for width in (144,176,280):
         theme.dropdown_art((width,52 if width==176 else 76)).save(out/f'source-menu-{width}.png')
     Image.new('RGBA',(PLOT_WIDTH,PLOT_HEIGHT)).save(out/'source-scan-touch.png')
@@ -39,18 +46,19 @@ def build(c):
         if mode is not None:handles.append(f'IndexedEnabling/{mode}/6/Parameter {b[f"oscillator{osc+1}"]}')
         if family is not None:handles.append(f'IndexedEnabling/{family}/4/Parameter {b[f"source{osc}.type"]}')
         return handles
-    def add(index,x,y,w,h,style,mode=None,osc=None,caption=None,family=None):
+    def add(index,x,y,w,h,style,mode=None,osc=None,caption=None,family=None,region=None):
         node=c.control(index,x,y,w,h,style,caption)
         for handle in conditions(osc,mode,family):mpc_extra_panels.when(node,handle,ui)
+        if region is not None:mpc_extra_panels.when(node,f'IndexedEnabling/{region}/2/Parameter {b[f"source{osc}.classic.pulseRegion"]}',ui)
         c.children.append(node)
-        c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,source=osc,mode=mode,family=family,caption=caption))
+        c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,source=osc,mode=mode,family=family,caption=caption,region=region))
     def hint(name,text,x,y,w=560,osc=None,mode=None,family=None,size=14):
         node=c.label(name,text,f'{x} {y} {w} 24',size,'ffaeb0b7')
         for handle in conditions(osc,mode,family):mpc_extra_panels.when(node,handle,ui)
         c.children.append(node)
     for col,osc in enumerate(c.page['source_ids']):
         x=24+632*col;mode=b[f'oscillator{osc+1}'];coarse=b[f'oscillator{osc+1}Semitones'];family=b[f'source{osc}.type']
-        d.rounded_rectangle((x,88,x+600,584),radius=7,fill='#212225')
+        d.rounded_rectangle((x,88,x+600,592),radius=7,fill='#212225')
         d.rounded_rectangle((x+4,92,x+596,140),radius=4,fill='#18191d')
         selector=f'SourceMode{osc}'
         c.define(selector,[c.label('osc',f'OSC {osc+1}','12 0 116 48',21,'fff4f3ef'),c.label('value',None,'196 0 342 48',22,'fff4f3ef','Value'),c.label('arrow','v','556 0 24 48',19,'fff4f3ef')],[ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')])
@@ -74,7 +82,7 @@ def build(c):
         window=c.label('scope window',None,f'{x+490} {PLOT_TOP+2} 82 24',14,'ffb8bac0','Value',align='right',unit='ms')
         remap=next(v for k,v in window if k=='handle remapping');remap[:]=ui.obj(('version',1),('map',[ui.obj(('key','Data'),('value',f'Parameter {b[f"visual.scope.{osc}.window"]}'))]))
         c.children.append(window)
-        for selected,key,text in [(2,'pulseWidth2' if osc==1 else 'pulseWidth','DRAG HORIZONTALLY: PULSE WIDTH'),(5,f'classic{osc}.shape','DRAG HORIZONTALLY: SPECTRAL SHAPE')]:
+        for selected,key,text in [(2,'pulseWidth2' if osc==1 else 'pulseWidth','DRAG HORIZONTALLY: PULSE WIDTH'),(5,f'source{osc}.classic.shape','DRAG HORIZONTALLY: SHAPE')]:
             hint('Shape drag hint',text,x+20,PLOT_TOP+TABLE_HINT_TOP,osc=osc,mode=selected,family=0)
             c.children.append(ui.entry('Shape drag','Knob',ui.knob_filmstrip_data('source-scan-touch.png',1,'Horizontal'),f'{x+8} {PLOT_TOP} {PLOT_WIDTH} {PLOT_HEIGHT}','No','Hide','Always',remap=[('Data',f'Parameter {b[key]}')],invalidating=conditions(osc,selected,0)))
         for selected in (0,1,3,4):hint('Wave display hint','WAVEFORM PREVIEW',x+20,PLOT_TOP+TABLE_HINT_TOP,osc=osc,mode=selected,family=0)
@@ -88,11 +96,18 @@ def build(c):
         width_title='WIDTH' if osc==1 else 'OSC 1/3 WIDTH'
         add(b['pulseWidth2' if osc==1 else 'pulseWidth'],x+12,DETAIL_TOP,144,100,'source',mode=2,osc=osc,caption=width_title,family=0)
         hint('Width sharing hint','Width is shared by OSC 1 and OSC 3.' if osc!=1 else 'Drag the display or turn WIDTH.',x+172,DETAIL_TOP+34,400,osc,mode=2,family=0)
-        add(b[f'classic{osc}.id'],x+12,DETAIL_TOP,280,100,'sourceWide',mode=5,osc=osc,caption='SPECTRAL WAVE',family=0)
-        add(b[f'classic{osc}.shape'],x+300,DETAIL_TOP,144,100,'source',mode=5,osc=osc,caption='SHAPE',family=0)
+        add(b[f'source{osc}.classic.waveOrWidth'],x+12,DETAIL_TOP,280,100,'classicDual',mode=5,osc=osc,caption='WAVE SELECT / PW',family=0)
+        c.slots[-1]['targets']=[b[f'classic{osc}.id'],b['pulseWidth2' if osc==1 else 'pulseWidth']]
+        add(b[f'source{osc}.classic.shape'],x+300,DETAIL_TOP-12,280,132,'classicShape',mode=5,osc=osc,caption='SHAPE',family=0)
+        c.slots[-1]['targets']=[b[f'classic{osc}.shape']]
+        for name,xx,yy in [('Spectral',x+386,DETAIL_TOP+98),('Sawtooth',x+428,DETAIL_TOP-4),('Pulse',x+470,DETAIL_TOP+98)]:
+            filename='classic-shape-'+name.lower()+'.png'
+            node=ui.entry('Classic '+name+' icon','Image',ui.obj(('version',2),('imageType','Regular'),('image',filename)),f'{xx} {yy} 24 16','No','Show','Always')
+            for handle in conditions(osc,5,0):mpc_extra_panels.when(node,handle,ui)
+            c.children.append(node)
         for selected in (0,1,3,4):
             hint('Basic waveform context','TUNE ABOVE  /  CHOOSE A WAVEFORM',x+20,DETAIL_TOP+12,osc=osc,mode=selected,family=0,size=16)
-            hint('Basic waveform shape tip','Pulse and Spectral reveal additional shaping controls.',x+20,DETAIL_TOP+44,osc=osc,mode=selected,family=0)
+            hint('Basic waveform shape tip','Pulse and Classic reveal additional shaping controls.',x+20,DETAIL_TOP+44,osc=osc,mode=selected,family=0)
         add(b[f'wavetable{osc}.id'],x+12,DETAIL_TOP,280,100,'sourceWide',osc=osc,caption='WAVETABLE',family=1)
         add(b[f'wavetable{osc}.position'],x+300,DETAIL_TOP,144,100,'source',osc=osc,caption='SCAN',family=1)
         add(b[f'wavetable{osc}.interpolate'],x+444,DETAIL_TOP,144,100,'source',osc=osc,caption='SMOOTH',family=1)
@@ -140,9 +155,13 @@ def render(c):
         else:
             for point in range(96):c.line_preview(im,'wave-source.png',x+12+point*6,SCOPE_TOP,SCOPE_HEIGHT,'wave',osc,point)
             d.text((x+572,PLOT_TOP+14),c.value(params[b[f'visual.scope.{osc}.window']]),font=c.font(14),fill='#b8bac0',anchor='ra')
-            text='DRAG HORIZONTALLY: '+('PULSE WIDTH' if mode==2 else 'SPECTRAL SHAPE') if mode in (2,5) else 'WAVEFORM PREVIEW'
+            text='DRAG HORIZONTALLY: PULSE WIDTH' if mode==2 else 'DRAG HORIZONTALLY: SHAPE' if mode==5 else 'WAVEFORM PREVIEW'
             d.text((x+20,PLOT_TOP+TABLE_HINT_TOP+8),text,font=c.font(14),fill='#aeb0b7')
             if mode==2:d.text((x+172,DETAIL_TOP+42),'Width is shared by OSC 1 and OSC 3.' if osc!=1 else 'Drag the display or turn WIDTH.',font=c.font(14),fill='#aeb0b7')
             elif mode!=5:
                 d.text((x+20,DETAIL_TOP+20),'TUNE ABOVE  /  CHOOSE A WAVEFORM',font=c.font(16),fill='#aeb0b7')
-                d.text((x+20,DETAIL_TOP+52),'Pulse and Spectral reveal additional shaping controls.',font=c.font(14),fill='#aeb0b7')
+                d.text((x+20,DETAIL_TOP+52),'Pulse and Classic reveal additional shaping controls.',font=c.font(14),fill='#aeb0b7')
+
+            if mode==5:
+                for name,xx,yy in [('spectral',x+386,DETAIL_TOP+98),('sawtooth',x+428,DETAIL_TOP-4),('pulse',x+470,DETAIL_TOP+98)]:
+                    c.paste(im,'classic-shape-'+name+'.png',xx,yy)

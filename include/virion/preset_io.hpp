@@ -61,6 +61,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
             visit("hyper"+std::to_string(i)+".sync",patch.hyperSync[i]);
             const auto classic = "classic" + std::to_string(i);
             visit(classic + ".id", patch.classicWaveIds[i]); visit(classic + ".shape", patch.classicShapes[i]);
+            visit(classic + ".blend",patch.classicWaveBlends[i]);
         }
         VIRION_FIELD(oscillator3); VIRION_FIELD(oscillator3Level);
         VIRION_FIELD(oscillator3Semitones); VIRION_FIELD(oscillator3DetuneCents);
@@ -265,6 +266,11 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if(advanced&&!seen.count("ti2PitchControls")&&!seen.count("ti2CoarseRaw0")&&!seen.count("ti2CoarseRaw1")&&!seen.count("ti2KeyfollowRaw0")&&!seen.count("ti2KeyfollowRaw1")&&!seen.count("ti2TransposeRaw")&&!seen.count("ti2FineRaw")&&!seen.count("ti2UnisonDetuneRaw"))expected-=8;
     if(advanced&&(seen.count("ti2AmplitudeVelocity")!=seen.count("ti2AmplitudeVelocityDepth")))return fail("Incomplete TI2 amplitude-velocity controls");
     if(advanced&&!seen.count("ti2AmplitudeVelocity"))expected-=2;
+    if(advanced) {
+        unsigned blends=0;for(unsigned i=0;i<3;++i)blends+=seen.count("classic"+std::to_string(i)+".blend")!=0;
+        if(!blends)expected-=3;
+        else if(blends!=3)return fail("Incomplete classic spectral blends");
+    }
     if (seen.size() != expected) return fail("Incomplete preset");
     destination = sanitized(candidate, 192000.0);
     if (error) error->clear();
