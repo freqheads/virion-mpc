@@ -1,0 +1,1772 @@
+{
+  "campaign": "C9 source/filter 100",
+  "status": "100 actual investigators closed; measured improvements with retained regressions; complete source/filter parity not established",
+  "objective": "Functional shape/timing/phase evolution/periodicity; different random sequences and constant phase offsets allowed; no numeric sonic-equivalence threshold supplied",
+  "source_base_commit": "861c341ffb8d212fdfc191a2a8916712dd966b4c",
+  "candidate_source_state": "Working-tree C9 candidate based on source_commit, not a clean build of that base. Exact complete native source snapshot is bound below.",
+  "candidate_native_source_snapshot_sha256": "d8443d491c53361cdb3de601a7af911752c61aaaf61a9d94003f1b52c62311b0",
+  "shipping_default_profiles_changed": false,
+  "patch_schema_changed": false,
+  "native_fields": 455,
+  "reference": {
+    "binary_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+    "exact_wrapper_source_sha256": "84c87d0d49376b4b3f15b7b992f0ce494a1425dc26007073e9e560143a62234f",
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+    "fresh_calibration_sha256": "57f17ce971323fa1dd2715e3b8f7d4dd1b24e1ea79d623121b0739e884a41cc2",
+    "post_load_stored_program_readback_frame": 49152,
+    "readback_scope": "Before note-on, not live coefficients or end-of-render state"
+  },
+  "binaries": {
+    "baseline_sha256": "bb8a776e26b2fb64f1529ba3e74e9d2a3a0f5d6e33975575639e0d318035b70f",
+    "candidate_sha256": "c8e42d094afed223158889c1a8d30f2b533903c24942d14fb9a659cb4b5b2de9"
+  },
+  "resources": {
+    "envelope": {
+      "sha256": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef"
+    },
+    "oscillator": {
+      "sha256": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36"
+    },
+    "ti2_waves": {
+      "sha256": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796"
+    },
+    "filter": {
+      "sha256": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92"
+    },
+    "wavetable": {
+      "sha256": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756"
+    },
+    "classic": {
+      "sha256": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582"
+    },
+    "arp": {
+      "sha256": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d"
+    }
+  },
+  "infrastructure": {
+    "e7_pin": "e7ed8b6bdfff04e5ea280a23a2f020f4bece1d47",
+    "analysis": "Clean editable E7; not a published-Git analysis install",
+    "native_headers": "Published-Git E7 install",
+    "phase_research_wheel_sha256": "20497118943dbb0ec1361a0d849c1b0f1a9e5b473921c6e568209313aa4ba5f2",
+    "phase_research_wheel_scope": "Retained combined1.1.0 research wheel, not pure direct-Git175"
+  },
+  "geometry": {
+    "rate": 48000,
+    "block": 256,
+    "frames": 278528,
+    "onsets": [
+      65543,
+      131096,
+      196649
+    ],
+    "gate": 49152,
+    "note": 69,
+    "regions": [
+      [
+        81927,
+        114695
+      ],
+      [
+        147480,
+        180248
+      ],
+      [
+        213033,
+        245801
+      ]
+    ]
+  },
+  "native_profile": [
+    "--ti2-classic-keyfollow",
+    "1",
+    "--ti2-classic-pitch",
+    "1",
+    "--ti2-high-fine-pitch",
+    "1",
+    "--ti2-fine-base",
+    "1",
+    "--ti2-classic-cycle-pitch",
+    "1",
+    "--ti2-classic-cycle-shapes",
+    "1",
+    "--ti2-resident-wave",
+    "0",
+    "--ti2-fine-drift",
+    "0",
+    "--ti2-section-gain",
+    "0",
+    "--ti2-filter-envelope",
+    "0"
+  ],
+  "offset_frames": 0,
+  "normalization": "none",
+  "alignment": "none",
+  "controls": {
+    "unique": 172,
+    "setter_events": 172,
+    "setter_addresses": 171,
+    "version": 12,
+    "singleton": true,
+    "Character282Off": true,
+    "reserved129": "Checked/not dispatched"
+  },
+  "primary_comparison": {
+    "scope": "C9 complete256x2sourcesx2filter-cohort replay after exactSaw64 opt-in guard and Analog ignored-saturation/F2 eligibility corrections. Same recipes/resources/profiles; different sequences/constant phase offsets allowed; no automatic equivalence verdict.",
+    "cases": 1024,
+    "original_WAV_hashes_reproduced": 1024,
+    "actual_controls_verified": 176128,
+    "closed_artifact_hashes_verified": 9216,
+    "source_snapshot_sha256": "d8443d491c53361cdb3de601a7af911752c61aaaf61a9d94003f1b52c62311b0",
+    "plan_sha256": "e138ca9b7baae58a2ec09079c33215f4fbc17d4f111bef985127d136b979543d",
+    "order": [
+      "frozen861_baseline",
+      "C9_candidate"
+    ],
+    "cohorts": {
+      "near_bypass": {
+        "cases": 512,
+        "native_WAVs_changed": 4,
+        "native_WAVs_identical": 508,
+        "common_defined_middle_spectra": 499,
+        "median_middle_spectral_db": [
+          6.532345994845427,
+          6.46003430792754
+        ],
+        "spectral_improved": 4,
+        "spectral_regressed": 0,
+        "same_audible_middle_full_unclipped_cases": 488,
+        "median_absolute_middle_level_delta_db": [
+          0.4795000761016368,
+          0.4795000761016368
+        ],
+        "held_reference_silent_windows": 39,
+        "held_native_silent_windows": [
+          72,
+          72
+        ],
+        "native_clipped_cases": [
+          0,
+          0
+        ],
+        "new_native_clipped_cases": [],
+        "reference_clipped_cases": 0,
+        "changed_cases": [
+          {
+            "id": "bank01-patch050-osc1-near_bypass",
+            "spectral_db": [
+              6.634380366058,
+              4.262256135252674
+            ],
+            "level_delta_db": [
+              -0.06346395736063215,
+              -0.06461517666193828
+            ]
+          },
+          {
+            "id": "bank02-patch023-osc1-near_bypass",
+            "spectral_db": [
+              6.756097990537879,
+              6.46003430792754
+            ],
+            "level_delta_db": [
+              5.851509517936023,
+              5.8574485033944725
+            ]
+          },
+          {
+            "id": "bank02-patch028-osc1-near_bypass",
+            "spectral_db": [
+              7.191801484418758,
+              5.877265403780327
+            ],
+            "level_delta_db": [
+              5.898925489571891,
+              5.895705439287887
+            ]
+          },
+          {
+            "id": "bank02-patch099-osc1-near_bypass",
+            "spectral_db": [
+              4.236170364344109,
+              2.1648774048293826
+            ],
+            "level_delta_db": [
+              0.18506835671924193,
+              0.19100643985314392
+            ]
+          }
+        ]
+      },
+      "preset_filters": {
+        "cases": 512,
+        "native_WAVs_changed": 34,
+        "native_WAVs_identical": 478,
+        "common_defined_middle_spectra": 486,
+        "median_middle_spectral_db": [
+          11.1403550397188,
+          11.032538092491261
+        ],
+        "spectral_improved": 30,
+        "spectral_regressed": 4,
+        "same_audible_middle_full_unclipped_cases": 477,
+        "median_absolute_middle_level_delta_db": [
+          2.9407176508624104,
+          2.9608323498825335
+        ],
+        "held_reference_silent_windows": 85,
+        "held_native_silent_windows": [
+          57,
+          57
+        ],
+        "native_clipped_cases": [
+          1,
+          1
+        ],
+        "new_native_clipped_cases": [],
+        "reference_clipped_cases": 4,
+        "changed_cases": [
+          {
+            "id": "bank01-patch011-osc1-preset_filters",
+            "spectral_db": [
+              5.5760163791108805,
+              3.627704234928896
+            ],
+            "level_delta_db": [
+              1.2039153354099703,
+              -0.5135250071065762
+            ]
+          },
+          {
+            "id": "bank01-patch011-osc2-preset_filters",
+            "spectral_db": [
+              22.22951567515604,
+              20.821433237299
+            ],
+            "level_delta_db": [
+              0.8979595431445375,
+              -0.5522126356063062
+            ]
+          },
+          {
+            "id": "bank01-patch018-osc1-preset_filters",
+            "spectral_db": [
+              8.747373540115422,
+              7.903366087566484
+            ],
+            "level_delta_db": [
+              -3.504289483088339,
+              -4.3279808063321035
+            ]
+          },
+          {
+            "id": "bank01-patch018-osc2-preset_filters",
+            "spectral_db": [
+              14.533104004144326,
+              13.908073321242927
+            ],
+            "level_delta_db": [
+              -3.8670798202213845,
+              -4.6903031512611655
+            ]
+          },
+          {
+            "id": "bank01-patch023-osc1-preset_filters",
+            "spectral_db": [
+              6.941998249934646,
+              6.677250857124132
+            ],
+            "level_delta_db": [
+              0.4609035716391858,
+              0.4618733652966469
+            ]
+          },
+          {
+            "id": "bank01-patch023-osc2-preset_filters",
+            "spectral_db": [
+              4.417516283016287,
+              4.155512255392243
+            ],
+            "level_delta_db": [
+              0.5161614613465915,
+              0.5248315467405646
+            ]
+          },
+          {
+            "id": "bank01-patch026-osc1-preset_filters",
+            "spectral_db": [
+              3.770084187141245,
+              6.808429990746217
+            ],
+            "level_delta_db": [
+              3.844878847155634,
+              7.187763360319799
+            ]
+          },
+          {
+            "id": "bank01-patch026-osc2-preset_filters",
+            "spectral_db": [
+              4.434074430478361,
+              5.532496023745005
+            ],
+            "level_delta_db": [
+              3.8441368043718214,
+              6.934732117918394
+            ]
+          },
+          {
+            "id": "bank01-patch030-osc1-preset_filters",
+            "spectral_db": [
+              2.2321565374358228,
+              1.8083356188566417
+            ],
+            "level_delta_db": [
+              1.8833493757917878,
+              1.9179516424239047
+            ]
+          },
+          {
+            "id": "bank01-patch030-osc2-preset_filters",
+            "spectral_db": [
+              17.830796181270774,
+              17.31735670506676
+            ],
+            "level_delta_db": [
+              1.601150200658541,
+              1.6181589560853595
+            ]
+          },
+          {
+            "id": "bank01-patch037-osc1-preset_filters",
+            "spectral_db": [
+              10.936087313221737,
+              5.585561370604914
+            ],
+            "level_delta_db": [
+              -2.135902551382628,
+              0.17394103125633364
+            ]
+          },
+          {
+            "id": "bank01-patch037-osc2-preset_filters",
+            "spectral_db": [
+              17.343740348853224,
+              7.610590287462597
+            ],
+            "level_delta_db": [
+              -1.243133908071556,
+              0.6152380305054095
+            ]
+          },
+          {
+            "id": "bank01-patch039-osc1-preset_filters",
+            "spectral_db": [
+              6.941998249934646,
+              6.677250857124132
+            ],
+            "level_delta_db": [
+              0.4609035716391858,
+              0.4618733652966469
+            ]
+          },
+          {
+            "id": "bank01-patch039-osc2-preset_filters",
+            "spectral_db": [
+              4.417516283016287,
+              4.155512255392243
+            ],
+            "level_delta_db": [
+              0.5161614613465915,
+              0.5248315467405646
+            ]
+          },
+          {
+            "id": "bank01-patch050-osc1-preset_filters",
+            "spectral_db": [
+              13.125058343987046,
+              13.11722209729415
+            ],
+            "level_delta_db": [
+              9.723173678446749,
+              9.723299554542233
+            ]
+          },
+          {
+            "id": "bank01-patch056-osc1-preset_filters",
+            "spectral_db": [
+              14.832330144800371,
+              13.885195956333868
+            ],
+            "level_delta_db": [
+              -13.303509259511543,
+              -13.061137889948554
+            ]
+          },
+          {
+            "id": "bank01-patch056-osc2-preset_filters",
+            "spectral_db": [
+              17.758512659753123,
+              15.85627855848485
+            ],
+            "level_delta_db": [
+              -15.753895761177702,
+              -15.6493329434402
+            ]
+          },
+          {
+            "id": "bank01-patch076-osc1-preset_filters",
+            "spectral_db": [
+              32.91604275403052,
+              31.03711183093603
+            ],
+            "level_delta_db": [
+              13.159722372212038,
+              15.968262866471314
+            ]
+          },
+          {
+            "id": "bank01-patch076-osc2-preset_filters",
+            "spectral_db": [
+              32.39136116464571,
+              26.337604534290403
+            ],
+            "level_delta_db": [
+              5.261424798430426,
+              7.738728609208636
+            ]
+          },
+          {
+            "id": "bank01-patch120-osc1-preset_filters",
+            "spectral_db": [
+              14.832330144800371,
+              13.885195956333868
+            ],
+            "level_delta_db": [
+              -13.303509259511543,
+              -13.061137889948554
+            ]
+          },
+          {
+            "id": "bank01-patch120-osc2-preset_filters",
+            "spectral_db": [
+              17.758512659753123,
+              15.85627855848485
+            ],
+            "level_delta_db": [
+              -15.753895761177702,
+              -15.6493329434402
+            ]
+          },
+          {
+            "id": "bank01-patch122-osc1-preset_filters",
+            "spectral_db": [
+              3.5744081121489173,
+              2.869171851269153
+            ],
+            "level_delta_db": [
+              -20.80974995946221,
+              -5.3398320394005765
+            ]
+          },
+          {
+            "id": "bank01-patch122-osc2-preset_filters",
+            "spectral_db": [
+              3.6101175085156765,
+              2.948391471888547
+            ],
+            "level_delta_db": [
+              -20.95875929751942,
+              -5.488841377457788
+            ]
+          },
+          {
+            "id": "bank01-patch123-osc1-preset_filters",
+            "spectral_db": [
+              2.9245690907779336,
+              3.0205908950753546
+            ],
+            "level_delta_db": [
+              1.8626127415551608,
+              3.0732754454014355
+            ]
+          },
+          {
+            "id": "bank01-patch123-osc2-preset_filters",
+            "spectral_db": [
+              2.9256542065625233,
+              3.0217075547167678
+            ],
+            "level_delta_db": [
+              1.8623596972564052,
+              3.07302240110268
+            ]
+          },
+          {
+            "id": "bank02-patch023-osc1-preset_filters",
+            "spectral_db": [
+              25.77837182970797,
+              24.365534808303764
+            ],
+            "level_delta_db": [
+              -6.327818903744699,
+              -6.33289549582264
+            ]
+          },
+          {
+            "id": "bank02-patch028-osc1-preset_filters",
+            "spectral_db": [
+              23.070698369506893,
+              22.682616316772286
+            ],
+            "level_delta_db": [
+              -0.03326239410492349,
+              -0.036007630381305944
+            ]
+          },
+          {
+            "id": "bank02-patch047-osc1-preset_filters",
+            "spectral_db": [
+              5.016941518852338,
+              5.016873606484103
+            ],
+            "level_delta_db": [
+              4.42624141390867,
+              4.426166248850095
+            ]
+          },
+          {
+            "id": "bank02-patch047-osc2-preset_filters",
+            "spectral_db": [
+              12.905743381013336,
+              12.385038296801282
+            ],
+            "level_delta_db": [
+              1.4732006220616611,
+              1.4713070227756475
+            ]
+          },
+          {
+            "id": "bank02-patch077-osc1-preset_filters",
+            "spectral_db": [
+              16.01579916939307,
+              13.214645180744881
+            ],
+            "level_delta_db": [
+              -1.602367377953673,
+              2.954603122070271
+            ]
+          },
+          {
+            "id": "bank02-patch077-osc2-preset_filters",
+            "spectral_db": [
+              33.05112838129194,
+              28.760605564949618
+            ],
+            "level_delta_db": [
+              -7.004207560710309,
+              -2.3915002900715443
+            ]
+          },
+          {
+            "id": "bank02-patch099-osc1-preset_filters",
+            "spectral_db": [
+              14.754108134574052,
+              14.728314954105176
+            ],
+            "level_delta_db": [
+              2.0852428102018123,
+              2.0855626160760536
+            ]
+          },
+          {
+            "id": "bank02-patch113-osc1-preset_filters",
+            "spectral_db": [
+              2.1080499490093296,
+              1.2822073781455732
+            ],
+            "level_delta_db": [
+              1.547153848726694,
+              0.3873138021705813
+            ]
+          },
+          {
+            "id": "bank02-patch113-osc2-preset_filters",
+            "spectral_db": [
+              8.318972967686047,
+              7.402630930071681
+            ],
+            "level_delta_db": [
+              1.5210639647116864,
+              0.36174827573238133
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "extra_raw49Off_diagnostic": {
+    "scope": "EXTRA diagnostic: all89 actual ClassicF1/nonzero49 programs,2sources each, only49Off. Primary1024near/original cohorts unchanged. These are different reference targets; score changes are not an engine improvement verdict or identical-ingress transfer proof.",
+    "cases": 178,
+    "presets": 89,
+    "controls_verified": 30616,
+    "artifact_hashes_verified": 1602,
+    "complete512byte_only49_changes_verified": 178,
+    "constant_setter_schedules_verified": 178,
+    "version12_singleton_zero_fault_cases": 178,
+    "alignment": "none",
+    "normalization": "none",
+    "offset_frames": 0,
+    "plan_sha256": "f6005c442db113099dd0a6134ccb4104e535261b36b0ecc9969862d619adeb51",
+    "order": [
+      "actual_original_filters",
+      "same_static_filters_only49Off"
+    ],
+    "groups": {
+      "all": {
+        "cases": 178,
+        "reference_WAVs_identical": 19,
+        "native_WAVs_identical": 12,
+        "common_defined_middle_spectra": 166,
+        "median_middle_spectral_db": [
+          21.15648170568597,
+          8.937773223880107
+        ],
+        "native_clipped_cases": [
+          1,
+          0
+        ],
+        "reference_clipped_cases": [
+          0,
+          0
+        ],
+        "held_reference_silent_windows": [
+          35,
+          30
+        ],
+        "held_native_silent_windows": [
+          6,
+          22
+        ]
+      },
+      "F1raw0": {
+        "cases": 156,
+        "reference_WAVs_identical": 18,
+        "native_WAVs_identical": 8,
+        "common_defined_middle_spectra": 145,
+        "median_middle_spectral_db": [
+          21.413190417244238,
+          9.651906271544764
+        ],
+        "native_clipped_cases": [
+          1,
+          0
+        ],
+        "reference_clipped_cases": [
+          0,
+          0
+        ],
+        "held_reference_silent_windows": [
+          32,
+          27
+        ],
+        "held_native_silent_windows": [
+          0,
+          16
+        ]
+      },
+      "F1raw1": {
+        "cases": 6,
+        "reference_WAVs_identical": 1,
+        "native_WAVs_identical": 2,
+        "common_defined_middle_spectra": 5,
+        "median_middle_spectral_db": [
+          13.537321634794248,
+          9.613041383131344
+        ],
+        "native_clipped_cases": [
+          0,
+          0
+        ],
+        "reference_clipped_cases": [
+          0,
+          0
+        ],
+        "held_reference_silent_windows": [
+          3,
+          3
+        ],
+        "held_native_silent_windows": [
+          6,
+          6
+        ]
+      },
+      "F1raw2": {
+        "cases": 10,
+        "reference_WAVs_identical": 0,
+        "native_WAVs_identical": 2,
+        "common_defined_middle_spectra": 10,
+        "median_middle_spectral_db": [
+          30.529095051109714,
+          3.995600184166784
+        ],
+        "native_clipped_cases": [
+          0,
+          0
+        ],
+        "reference_clipped_cases": [
+          0,
+          0
+        ],
+        "held_reference_silent_windows": [
+          0,
+          0
+        ],
+        "held_native_silent_windows": [
+          0,
+          0
+        ]
+      },
+      "F1raw3": {
+        "cases": 6,
+        "reference_WAVs_identical": 0,
+        "native_WAVs_identical": 0,
+        "common_defined_middle_spectra": 6,
+        "median_middle_spectral_db": [
+          15.140226061784357,
+          7.1733381795001385
+        ],
+        "native_clipped_cases": [
+          0,
+          0
+        ],
+        "reference_clipped_cases": [
+          0,
+          0
+        ],
+        "held_reference_silent_windows": [
+          0,
+          0
+        ],
+        "held_native_silent_windows": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "profile_trials": {
+    "scope": "C9 isolated-source/static-filter profile interventions, not default promotion or full-patch parity",
+    "offset_frames": 0,
+    "normalization": "none",
+    "alignment": "none",
+    "reference_reproduction_limit": "Failed native cases preserve original logs/readback but frozen adapter omitted original WAV hash before disposable audio cleanup; original hash reproduction is unknown for these failures.",
+    "plan_sha256": "3a90469ee306c196984a9eea2400609e209a6f9cd06ef13931a23767c365cf3a",
+    "variants": {
+      "section_gain": {
+        "attempted": 1024,
+        "measured": 1024,
+        "failed": 0,
+        "failed_ids": [],
+        "reference_hash_reproduced": 1024,
+        "reference_hash_mismatch": 0,
+        "reference_hash_unknown": 0,
+        "cohorts": {
+          "near_bypass": {
+            "measured_common_cases": 512,
+            "failed_cases": 0,
+            "common_defined_middle_spectra": 499,
+            "median_middle_spectral_db": [
+              6.532345994845427,
+              5.941110461625445
+            ],
+            "spectral_improved": 155,
+            "spectral_regressed": 135,
+            "same_audible_middle_and_full_unclipped_cases": 488,
+            "median_absolute_middle_level_delta_db": [
+              0.4795000761016368,
+              0.05182888442887723
+            ],
+            "native_clipped_cases": [
+              0,
+              0
+            ],
+            "new_native_clipped_ids": [],
+            "held_native_silent_windows": [
+              72,
+              72
+            ],
+            "held_reference_silent_windows": 39
+          },
+          "preset_filters": {
+            "measured_common_cases": 512,
+            "failed_cases": 0,
+            "common_defined_middle_spectra": 486,
+            "median_middle_spectral_db": [
+              11.1403550397188,
+              11.224484847243327
+            ],
+            "spectral_improved": 114,
+            "spectral_regressed": 172,
+            "same_audible_middle_and_full_unclipped_cases": 477,
+            "median_absolute_middle_level_delta_db": [
+              2.9407176508624104,
+              2.202484289869311
+            ],
+            "native_clipped_cases": [
+              1,
+              1
+            ],
+            "new_native_clipped_ids": [],
+            "held_native_silent_windows": [
+              57,
+              57
+            ],
+            "held_reference_silent_windows": 85
+          }
+        }
+      },
+      "fine_drift": {
+        "attempted": 398,
+        "measured": 392,
+        "failed": 6,
+        "failed_ids": [
+          "bank02-patch065-osc2-preset_filters",
+          "bank02-patch065-osc2-near_bypass",
+          "bank02-patch120-osc2-near_bypass",
+          "bank02-patch120-osc2-preset_filters",
+          "bank02-patch121-osc2-near_bypass",
+          "bank02-patch121-osc2-preset_filters"
+        ],
+        "reference_hash_reproduced": 392,
+        "reference_hash_mismatch": 0,
+        "reference_hash_unknown": 6,
+        "cohorts": {
+          "near_bypass": {
+            "measured_common_cases": 196,
+            "failed_cases": 3,
+            "common_defined_middle_spectra": 196,
+            "median_middle_spectral_db": [
+              15.372184727951856,
+              14.02377895174704
+            ],
+            "spectral_improved": 116,
+            "spectral_regressed": 19,
+            "same_audible_middle_and_full_unclipped_cases": 186,
+            "median_absolute_middle_level_delta_db": [
+              0.40442364241616957,
+              0.4048764700126526
+            ],
+            "native_clipped_cases": [
+              0,
+              0
+            ],
+            "new_native_clipped_ids": [],
+            "held_native_silent_windows": [
+              30,
+              30
+            ],
+            "held_reference_silent_windows": 0
+          },
+          "preset_filters": {
+            "measured_common_cases": 196,
+            "failed_cases": 3,
+            "common_defined_middle_spectra": 187,
+            "median_middle_spectral_db": [
+              14.779587101916231,
+              14.015541774701468
+            ],
+            "spectral_improved": 98,
+            "spectral_regressed": 35,
+            "same_audible_middle_and_full_unclipped_cases": 182,
+            "median_absolute_middle_level_delta_db": [
+              2.950775000372472,
+              2.9653702758496827
+            ],
+            "native_clipped_cases": [
+              1,
+              1
+            ],
+            "new_native_clipped_ids": [],
+            "held_native_silent_windows": [
+              21,
+              21
+            ],
+            "held_reference_silent_windows": 29
+          }
+        }
+      },
+      "combined": {
+        "attempted": 398,
+        "measured": 392,
+        "failed": 6,
+        "failed_ids": [
+          "bank02-patch065-osc2-near_bypass",
+          "bank02-patch065-osc2-preset_filters",
+          "bank02-patch120-osc2-near_bypass",
+          "bank02-patch120-osc2-preset_filters",
+          "bank02-patch121-osc2-near_bypass",
+          "bank02-patch121-osc2-preset_filters"
+        ],
+        "reference_hash_reproduced": 392,
+        "reference_hash_mismatch": 0,
+        "reference_hash_unknown": 6,
+        "cohorts": {
+          "near_bypass": {
+            "measured_common_cases": 196,
+            "failed_cases": 3,
+            "common_defined_middle_spectra": 196,
+            "median_middle_spectral_db": [
+              15.372184727951856,
+              14.125845419150243
+            ],
+            "spectral_improved": 120,
+            "spectral_regressed": 46,
+            "same_audible_middle_and_full_unclipped_cases": 186,
+            "median_absolute_middle_level_delta_db": [
+              0.40442364241616957,
+              0.048293542274990386
+            ],
+            "native_clipped_cases": [
+              0,
+              0
+            ],
+            "new_native_clipped_ids": [],
+            "held_native_silent_windows": [
+              30,
+              30
+            ],
+            "held_reference_silent_windows": 0
+          },
+          "preset_filters": {
+            "measured_common_cases": 196,
+            "failed_cases": 3,
+            "common_defined_middle_spectra": 187,
+            "median_middle_spectral_db": [
+              14.779587101916231,
+              14.623075255442252
+            ],
+            "spectral_improved": 98,
+            "spectral_regressed": 66,
+            "same_audible_middle_and_full_unclipped_cases": 182,
+            "median_absolute_middle_level_delta_db": [
+              2.950775000372472,
+              1.9291873193758988
+            ],
+            "native_clipped_cases": [
+              1,
+              1
+            ],
+            "new_native_clipped_ids": [],
+            "held_native_silent_windows": [
+              21,
+              21
+            ],
+            "held_reference_silent_windows": 29
+          }
+        }
+      }
+    }
+  },
+  "investigators": {
+    "actual_spawned": 100,
+    "completed": 100,
+    "receipts": [
+      {
+        "investigator": 1,
+        "actual_identity": "/root/q100_001_protocol_inventory",
+        "state": "complete",
+        "result_sha256": "f3b2403b9ba0c5b66169f672889702bd5f5b21c81ff9dee01f4f8e152e916958"
+      },
+      {
+        "investigator": 2,
+        "actual_identity": "/root/q100_002_infrastructure",
+        "state": "complete",
+        "result_sha256": "41d87368548a2f68b30ed2861c38f9932a2e5d8e2050d68cdb9900e8ddb01ac1"
+      },
+      {
+        "investigator": 3,
+        "actual_identity": "/root/q100_003_filter_frontier",
+        "state": "complete",
+        "result_sha256": "de5974d1fa165071af25c56990ed6bae84e5f5f601064bb0a3cec657106ddebd"
+      },
+      {
+        "investigator": 4,
+        "actual_identity": "/root/q100_004_source_frontier",
+        "state": "complete",
+        "result_sha256": "83d2961149e0dd44203594bf411571fa3a839262fa091f01287847b59e871896"
+      },
+      {
+        "investigator": 5,
+        "actual_identity": "/root/q100_005_functional_objectives",
+        "state": "complete",
+        "result_sha256": "8f42b0f51003e0c71a05bd1ea09eb2045cde68b27574288321f088aecffc4bb2"
+      },
+      {
+        "investigator": 6,
+        "actual_identity": "/root/q100_006_filter_recipe",
+        "state": "complete",
+        "result_sha256": "93ac2fe6b7a1ab69588f640daa2acb4e4b1ebab6786643b555a5922b4813b0ae"
+      },
+      {
+        "investigator": 7,
+        "actual_identity": "/root/q100_007_native_build",
+        "state": "complete",
+        "result_sha256": "3928bbf27b5d6655c1e2a3313d21f709d6b47e2189f474e05309707916513fbc"
+      },
+      {
+        "investigator": 8,
+        "actual_identity": "/root/q100_008_reference_recipe",
+        "state": "complete",
+        "result_sha256": "da313a5b2f4eccbcc60bf7375c0c26450f2d9ef50d23e0ce0b75ac67543fa89c"
+      },
+      {
+        "investigator": 9,
+        "actual_identity": "/root/q100_009_matched_filter_protocol",
+        "state": "complete",
+        "result_sha256": "01048b708656f8159d17f7c47a4e9d686a4a3caae1bde81caa4d939a8cb73e3b"
+      },
+      {
+        "investigator": 10,
+        "actual_identity": "/root/q100_010_phase_event_frontier",
+        "state": "complete",
+        "result_sha256": "92d5ec71f36b18a33fc4a80248c505d72c930e092fec4acc447a2973aac264b6"
+      },
+      {
+        "investigator": 11,
+        "actual_identity": "/root/q100_011_bank_00",
+        "state": "complete",
+        "result_sha256": "98fbed6495a4fdeb721593110cda99d61c7207821e1442430e7d23cc40743c6e"
+      },
+      {
+        "investigator": 12,
+        "actual_identity": "/root/q100_012_bank_01",
+        "state": "complete",
+        "result_sha256": "f41170316f2a59f75f3e78ccbe530f466b150e3cde9fb9251cdf614f68030463"
+      },
+      {
+        "investigator": 13,
+        "actual_identity": "/root/q100_013_bank_02",
+        "state": "complete",
+        "result_sha256": "117ce8295742b046cf26019d7a4dff4da2a226f5e40d1f6aef81d06dc6b193b0"
+      },
+      {
+        "investigator": 14,
+        "actual_identity": "/root/q100_014_bank_03",
+        "state": "complete",
+        "result_sha256": "db4882364b5cb8a3becad569160b857a8c8f9485fc1dffa9167b9910b96d53b7"
+      },
+      {
+        "investigator": 15,
+        "actual_identity": "/root/q100_015_bank_04",
+        "state": "complete",
+        "result_sha256": "928ec240e7611a74003bcf49c235f73e962a62b13913c2b34678a4c7786ef814"
+      },
+      {
+        "investigator": 16,
+        "actual_identity": "/root/q100_016_bank_05",
+        "state": "complete",
+        "result_sha256": "63551893a7ba91a5b39e2ea5630c16952d573521b4bfc0aab3afe9bf00c4ec1d"
+      },
+      {
+        "investigator": 17,
+        "actual_identity": "/root/q100_017_bank_06",
+        "state": "complete",
+        "result_sha256": "91c15f8fa768cd705a789a9aaab970f99b95f7353607b29c27e68b78b2ce8aa6"
+      },
+      {
+        "investigator": 18,
+        "actual_identity": "/root/q100_018_bank_07",
+        "state": "complete",
+        "result_sha256": "b10a2863a7afcfdf3c92f06c30d3398b03dd940f7ffd09af52ad5a21d0476cc4"
+      },
+      {
+        "investigator": 19,
+        "actual_identity": "/root/q100_019_bank_08",
+        "state": "complete",
+        "result_sha256": "1926648ff66890e59e790a44f01a81efc00cc52af5031e082d3eb4b709b51967"
+      },
+      {
+        "investigator": 20,
+        "actual_identity": "/root/q100_020_bank_09",
+        "state": "complete",
+        "result_sha256": "01d89979f310076337b1a5b15b750ceb73e3647190e56a08a25d8bd81dd81973"
+      },
+      {
+        "investigator": 21,
+        "actual_identity": "/root/q100_021_bank_10",
+        "state": "complete",
+        "result_sha256": "bf55f4d4b56ac9555006a33561d52cdc0c0de4a30830a4bf36f72f3a98043a41"
+      },
+      {
+        "investigator": 22,
+        "actual_identity": "/root/q100_022_bank_11",
+        "state": "complete",
+        "result_sha256": "2318b735e367bcff3a7779f29cf843d7f20d09fcffc8dd8c99392d42f49c8fed"
+      },
+      {
+        "investigator": 23,
+        "actual_identity": "/root/q100_023_bank_12",
+        "state": "complete",
+        "result_sha256": "3e0873e92ea13a0056b7de2292e1d522402d927f11d9b7ec35045aa9fe987844"
+      },
+      {
+        "investigator": 24,
+        "actual_identity": "/root/q100_024_bank_13",
+        "state": "complete",
+        "result_sha256": "11afe085b73e7a0e471bc5179cc62f01f1e3f9435c66c7a957759b35ba650b20"
+      },
+      {
+        "investigator": 25,
+        "actual_identity": "/root/q100_025_bank_14",
+        "state": "complete",
+        "result_sha256": "2245fd8a10e21213e2e348d35c53fdca1256530daa096cf5aac77482632eeb46"
+      },
+      {
+        "investigator": 26,
+        "actual_identity": "/root/q100_026_bank_15",
+        "state": "complete",
+        "result_sha256": "9d2ebc37fd6828de0f74e1d4d858b71ba2691944b1366909b7b9f37353bdf31c"
+      },
+      {
+        "investigator": 27,
+        "actual_identity": "/root/q100_027_bank_16",
+        "state": "complete",
+        "result_sha256": "778ad2308e17a7b3bdb9478c3e950cc40df29a0f0069213cd8004d79255e12e6"
+      },
+      {
+        "investigator": 28,
+        "actual_identity": "/root/q100_028_bank_17",
+        "state": "complete",
+        "result_sha256": "d4cf6a00c274a55408f28632a861dde1bf89d266d0007bcd01da45e1223a6681"
+      },
+      {
+        "investigator": 29,
+        "actual_identity": "/root/q100_029_bank_18",
+        "state": "complete",
+        "result_sha256": "4e538cbdac70c0fbbe2f3ded6100952c6a4d89a5d354e92fe3995148f6e3de23"
+      },
+      {
+        "investigator": 30,
+        "actual_identity": "/root/q100_030_bank_19",
+        "state": "complete",
+        "result_sha256": "fd4dd312fdaecb61d4b7f143521452baac8cf7b56e019ef7476f0ade6b144fa8"
+      },
+      {
+        "investigator": 31,
+        "actual_identity": "/root/q100_031_bank_20",
+        "state": "complete",
+        "result_sha256": "bb6765996aad1ae9c05a6012db2c6bff179cea97e91d5d634e75cb2e9400d023"
+      },
+      {
+        "investigator": 32,
+        "actual_identity": "/root/q100_032_bank_21",
+        "state": "complete",
+        "result_sha256": "28bef6cdeab3f4804943bad3626debb7169a06d35ce0d997410a52821e0dabae"
+      },
+      {
+        "investigator": 33,
+        "actual_identity": "/root/q100_033_bank_22",
+        "state": "complete",
+        "result_sha256": "4aa66b1d0838754307f92f920114bcf9fc5b2dbff07307ada18902ef6c947a06"
+      },
+      {
+        "investigator": 34,
+        "actual_identity": "/root/q100_034_bank_23",
+        "state": "complete",
+        "result_sha256": "f6d6ab1b69514986e9853b1b001ccccc2e133c7e25f7e31f1f2625ea841a8cdb"
+      },
+      {
+        "investigator": 35,
+        "actual_identity": "/root/q100_035_bank_24",
+        "state": "complete",
+        "result_sha256": "5da6cb957a7801f88b3d2395415920295fb11ab772a30a322d5b87d40ccc3500"
+      },
+      {
+        "investigator": 36,
+        "actual_identity": "/root/q100_036_bank_25",
+        "state": "complete",
+        "result_sha256": "4f2aa5a8b3e13bb9a8485a5c72b09ff0229d448da7d44a7918b237b1abace1d3"
+      },
+      {
+        "investigator": 37,
+        "actual_identity": "/root/q100_037_bank_26",
+        "state": "complete",
+        "result_sha256": "66b469e9dbf260280aebe3052c93feabf1ee51a04b39f25af633c9bc5d9b5868"
+      },
+      {
+        "investigator": 38,
+        "actual_identity": "/root/q100_038_bank_27",
+        "state": "complete",
+        "result_sha256": "f11291bdc44bb8ad9450288430935640ecec388c7820dc4bf449fc66436a4a25"
+      },
+      {
+        "investigator": 39,
+        "actual_identity": "/root/q100_039_bank_28",
+        "state": "complete",
+        "result_sha256": "1ad6f4b9792b4daa6ddbe1d9866f90c61d1af813a15ea3a76bba8a783c91585e"
+      },
+      {
+        "investigator": 40,
+        "actual_identity": "/root/q100_040_bank_29",
+        "state": "complete",
+        "result_sha256": "582a2ba0b1d5fd7b5319d5f089e14d30d6ba267a5d08b3d5c885c550fc8712f8"
+      },
+      {
+        "investigator": 41,
+        "actual_identity": "/root/q100_041_bank_30",
+        "state": "complete",
+        "result_sha256": "41b461fdae438abc96a57e414c91a831fd5ed5477cdd891ac6166d678b6f3a9e"
+      },
+      {
+        "investigator": 42,
+        "actual_identity": "/root/q100_042_bank_31",
+        "state": "complete",
+        "result_sha256": "e1057507fadd46f9a11f72f3c88b09608662f6cc909790d321ef32fdcf0974d8"
+      },
+      {
+        "investigator": 43,
+        "actual_identity": "/root/q100_043_classic_source1",
+        "state": "complete",
+        "result_sha256": "6ae00c17b8e24170d92100899c4afb3f50d4d03882b14bffeb4d3058eda73be3"
+      },
+      {
+        "investigator": 44,
+        "actual_identity": "/root/q100_044_classic_source2",
+        "state": "complete",
+        "result_sha256": "0f1dcc35fff77e64a9cc77722dae6d115625b30f702d0c95600bb1f7ef78348e"
+      },
+      {
+        "investigator": 45,
+        "actual_identity": "/root/q100_045_spectral_shape",
+        "state": "complete",
+        "result_sha256": "262157742512f3011c05c69f4030b68a5ef370d14e65db422297f880eb5735ff"
+      },
+      {
+        "investigator": 46,
+        "actual_identity": "/root/q100_046_phase_history",
+        "state": "complete",
+        "result_sha256": "2fc57e840207e886c29ee788b76b71be2c970892500d0e22c50fb4e95b42251e"
+      },
+      {
+        "investigator": 47,
+        "actual_identity": "/root/q100_047_fine_live",
+        "state": "complete",
+        "result_sha256": "08c42560b3f7d6c14834bbd8f4df76f7dac5743227bd7dfe10e9004a77528d77"
+      },
+      {
+        "investigator": 48,
+        "actual_identity": "/root/q100_048_wavetable",
+        "state": "complete",
+        "result_sha256": "e1e764e0529b2e52b247a2a29b19bec6dea1f9dc17e362dccb8729e4e5661780"
+      },
+      {
+        "investigator": 49,
+        "actual_identity": "/root/q100_049_wavetable_pwm",
+        "state": "complete",
+        "result_sha256": "c8fbca623e8b2fc995a5dc69048370a91e3bec8543e04733eb381ac0fe30665f"
+      },
+      {
+        "investigator": 50,
+        "actual_identity": "/root/q100_050_grain_simple",
+        "state": "complete",
+        "result_sha256": "7b36ad3c3778f195a4b43f4fee854cfb81a610d3d07b3c6d5b4a06e5190dca4a"
+      },
+      {
+        "investigator": 51,
+        "actual_identity": "/root/q100_051_grain_complex",
+        "state": "complete",
+        "result_sha256": "60ca2952cc99964d6c6e2306eb0b15aec6f258ef1a426b91cc13f6e1ebd03e56"
+      },
+      {
+        "investigator": 52,
+        "actual_identity": "/root/q100_052_formant_simple",
+        "state": "complete",
+        "result_sha256": "f3edaa27799109a98c02fb0afb87336c6eb3b001dffbf0c7e7c4ee2d0d2d4725"
+      },
+      {
+        "investigator": 53,
+        "actual_identity": "/root/q100_053_formant_complex",
+        "state": "complete",
+        "result_sha256": "b510390facc53bf355a7c57778b66189358e655aaafd4dd4592bdc671fba08bf"
+      },
+      {
+        "investigator": 54,
+        "actual_identity": "/root/q100_054_hypersaw",
+        "state": "complete",
+        "result_sha256": "be5546866f39a9c6e0f1b98b5c6897d5fd222364bff3204a9f5a90a2f6652412"
+      },
+      {
+        "investigator": 55,
+        "actual_identity": "/root/q100_055_filter_lowpass12",
+        "state": "complete",
+        "result_sha256": "b712fa76b57a1db148bd7aecc3928dc461f79567903ab6ea5e244eeecd9fcabb"
+      },
+      {
+        "investigator": 56,
+        "actual_identity": "/root/q100_056_filter_lowpass24_serial6",
+        "state": "complete",
+        "result_sha256": "687664e3cc37d7af040c5916cf688d49b4d495037e09109a1e7b202746d6c744"
+      },
+      {
+        "investigator": 57,
+        "actual_identity": "/root/q100_057_filter_highpass12",
+        "state": "complete",
+        "result_sha256": "21749711f5f410a881dea4017af2cf088258bafca7789017fb697b45d3a1b7a1"
+      },
+      {
+        "investigator": 58,
+        "actual_identity": "/root/q100_058_filter_highpass24",
+        "state": "complete",
+        "result_sha256": "9eeb6f7ebb405c393eb9c896097423f842f8decb362c6dc35de1aab86e5d980f"
+      },
+      {
+        "investigator": 59,
+        "actual_identity": "/root/q100_059_filter_bandpass",
+        "state": "complete",
+        "result_sha256": "6829b6d2bd88b12923e486842c687866e7c9593a1564715fea259ef76ccdb3c8"
+      },
+      {
+        "investigator": 60,
+        "actual_identity": "/root/q100_060_filter_notch",
+        "state": "complete",
+        "result_sha256": "b1d6a856647874bd1a3ddb752ba60ef0717afecb90347a976909e76cc5963176"
+      },
+      {
+        "investigator": 61,
+        "actual_identity": "/root/q100_061_filter_analog1",
+        "state": "complete",
+        "result_sha256": "92425f5a673c191c778b98283ed7247c80b60f76faddaeb59866773ea1190ef5"
+      },
+      {
+        "investigator": 62,
+        "actual_identity": "/root/q100_062_filter_analog2",
+        "state": "complete",
+        "result_sha256": "e03939eded2fd446a8c8d8919db64859fdaabb3dc60193de7984dd0e012b9f9f"
+      },
+      {
+        "investigator": 63,
+        "actual_identity": "/root/q100_063_filter_analog3",
+        "state": "complete",
+        "result_sha256": "6b6063be291b17f8c2f0b3846340cdb25eef8fcc83e74b6b68399cb584a2e26f"
+      },
+      {
+        "investigator": 64,
+        "actual_identity": "/root/q100_064_filter_analog4",
+        "state": "complete",
+        "result_sha256": "6ffbfabf85ba7a0b3a37a51e39f901d714dc66e06b1eba9474148dcb7a40d225"
+      },
+      {
+        "investigator": 65,
+        "actual_identity": "/root/q100_065_filter_routing_balance_link",
+        "state": "complete",
+        "result_sha256": "4e9f8d15ee3370967d852e2ff0a9ae5384afed0f9ad3beecd60aa35743ab7129"
+      },
+      {
+        "investigator": 66,
+        "actual_identity": "/root/q100_066_filter_saturation_drive",
+        "state": "complete",
+        "result_sha256": "02593cb5c9d889f722c24c5814954627f71c141c1f08462bd14f6bfc96fc79f9"
+      },
+      {
+        "investigator": 67,
+        "actual_identity": "/root/q100_067_startup_cache",
+        "state": "complete",
+        "result_sha256": "3203ed89b0fd6e0b7406f9facda59b3d9170263bed9ec56d8c20aa979ba73085"
+      },
+      {
+        "investigator": 68,
+        "actual_identity": "/root/q100_068_physical_reuse",
+        "state": "complete",
+        "result_sha256": "3dd7792752d0fba2c01a90e1d681b65ac87dd24be4b9038b589e3987a5d1f8ff"
+      },
+      {
+        "investigator": 69,
+        "actual_identity": "/root/q100_069_filter_lifetime",
+        "state": "complete",
+        "result_sha256": "ae9e6037b6ce9687bc804fd0d003ed6a2612b32194ab9380754647de969ec769"
+      },
+      {
+        "investigator": 70,
+        "actual_identity": "/root/q100_070_rate_block_epochs",
+        "state": "complete",
+        "result_sha256": "eab1a9904346b7e738e3bf9bbc025ae662221e39cabc27967b03a7d9da6acbf5"
+      },
+      {
+        "investigator": 71,
+        "actual_identity": "/root/q100_071_coefficient_latching",
+        "state": "complete",
+        "result_sha256": "6ea6b4382984f82140adc3c247da37da692cda83124ed2d1f5e9a083623cc479"
+      },
+      {
+        "investigator": 72,
+        "actual_identity": "/root/q100_072_note_fine_gate",
+        "state": "complete",
+        "result_sha256": "945c0606a39a055986864bf5e5143fabe8ee6bbf071cc3d77f7d99b0fb901112"
+      },
+      {
+        "investigator": 73,
+        "actual_identity": "/root/q100_073_sustain_release",
+        "state": "complete",
+        "result_sha256": "47eb9b123e17309048d31984388017e991a196a2554764bed05b20ac38981148"
+      },
+      {
+        "investigator": 74,
+        "actual_identity": "/root/q100_074_periodic_metrics",
+        "state": "complete",
+        "result_sha256": "36fc0511ce1636dc66f3974b7d443842dd41d1e671106f9ed3d75374f2a958d2"
+      },
+      {
+        "investigator": 75,
+        "actual_identity": "/root/q100_075_legacy_import",
+        "state": "complete",
+        "result_sha256": "208af2e92a4d27de4ca778be9f4047fb699551b8e504abbbacf6c08ed79dc8c2"
+      },
+      {
+        "investigator": 76,
+        "actual_identity": "/root/q100_076_pitch_control_units",
+        "state": "complete",
+        "result_sha256": "6ade75c6f3c757baa477c93c7b064968bfdbeee61c2db56af3e1675b8407b677"
+      },
+      {
+        "investigator": 77,
+        "actual_identity": "/root/q100_077_filter_control_units",
+        "state": "complete",
+        "result_sha256": "519e47a78e566582b115a8d3e8b136e5ba3bf8872fbec1bb80ca8a669c8bcc99"
+      },
+      {
+        "investigator": 78,
+        "actual_identity": "/root/q100_078_filter_mode_warp",
+        "state": "complete",
+        "result_sha256": "80985469bcc0f02eb66b7e1c1985f6f7c8e6e4f8c5ab23cb7c2b5f65a264b80b"
+      },
+      {
+        "investigator": 79,
+        "actual_identity": "/root/q100_079_neutral_routes",
+        "state": "complete",
+        "result_sha256": "1c7e2ce88a8e0eb2a7f5513ac0fb7141f012fa58f7ab4469b1d7b4cb0f752caf"
+      },
+      {
+        "investigator": 80,
+        "actual_identity": "/root/q100_080_gain_pan_solo",
+        "state": "complete",
+        "result_sha256": "e7ceda72c57cc602d39955ca32a7b1d99a38de51c9904673a2bd9b7c885880a9"
+      },
+      {
+        "investigator": 81,
+        "actual_identity": "/root/q100_081_resource_backend",
+        "state": "complete",
+        "result_sha256": "c2fd90e3ad3d957c2ef0848b80c7997ff0cec3b20b15c307ec52d6c9e56c94dc"
+      },
+      {
+        "investigator": 82,
+        "actual_identity": "/root/q100_082_shared_numeric",
+        "state": "complete",
+        "result_sha256": "ba4ae27bdd27cc8c90d915bb8a6da6f3649a3ec789123e012932b5e843a770cd"
+      },
+      {
+        "investigator": 83,
+        "actual_identity": "/root/q100_083_validate_classic",
+        "state": "complete",
+        "result_sha256": "0e2d7a7cd7d23e5637a721293b1a45a00050e2e62533db9789a645d58c002003"
+      },
+      {
+        "investigator": 84,
+        "actual_identity": "/root/q100_084_validate_wt_pwm",
+        "state": "complete",
+        "result_sha256": "2e8d6fa38186edac7fd94059881566f022c0d23907661ccae87323250edb9a53"
+      },
+      {
+        "investigator": 85,
+        "actual_identity": "/root/q100_085_validate_grain_hs",
+        "state": "complete",
+        "result_sha256": "d4595da06994abb37100b11517fd4068af30852423032a56e7aee5df54102bae"
+      },
+      {
+        "investigator": 86,
+        "actual_identity": "/root/q100_086_validate_mpc_sources",
+        "state": "complete",
+        "result_sha256": "60f92b07a18c0e756aa7d17abb4baf4e97d8468d8a37831e1969f9ff98994466"
+      },
+      {
+        "investigator": 87,
+        "actual_identity": "/root/q100_087_validate_realtime",
+        "state": "complete",
+        "result_sha256": "34c7e23ce71f2df4d9708b420ac563b149db9daeff0d88bec6cc74f688089cea"
+      },
+      {
+        "investigator": 88,
+        "actual_identity": "/root/q100_088_validate_arm_stack",
+        "state": "complete",
+        "result_sha256": "e7b4cbdf2f00a41295d7372b8b4ec8066897d8ec135d1a1878f0dab6838796c7"
+      },
+      {
+        "investigator": 89,
+        "actual_identity": "/root/q100_089_validate_analog",
+        "state": "complete",
+        "result_sha256": "157778a6c6580303c0bf39937dc7096c49acd2e547c92de957411a234757f193"
+      },
+      {
+        "investigator": 90,
+        "actual_identity": "/root/q100_090_validate_nonlinear",
+        "state": "complete",
+        "result_sha256": "4c667fdc25608f1aa60fe46f581969a69a6fdec930f114d570e99cac7dc866be"
+      },
+      {
+        "investigator": 91,
+        "actual_identity": "/root/q100_091_validate_filter_routes",
+        "state": "complete",
+        "result_sha256": "03c58c45b08480d11c2827dc3dc36150c8b3ca4fa4f97ab1caaf7c0b6905de4a"
+      },
+      {
+        "investigator": 92,
+        "actual_identity": "/root/q100_092_validate_filter_updates",
+        "state": "complete",
+        "result_sha256": "db09feb6219110cd259d815ab900ad5bdd1808d3115002645568eafde4ddaedf"
+      },
+      {
+        "investigator": 93,
+        "actual_identity": "/root/q100_093_validate_filter2",
+        "state": "complete",
+        "result_sha256": "c15eea71e58d83ad5345d69aafa1d7a8c77cfdd64fe29c09c93852ea7f481844"
+      },
+      {
+        "investigator": 94,
+        "actual_identity": "/root/q100_094_validate_identifiability",
+        "state": "complete",
+        "result_sha256": "c018e5e9a6a641ca45aa43e2f68dc8b2c37bf822f3b66ac1e5f2abce042efc19"
+      },
+      {
+        "investigator": 95,
+        "actual_identity": "/root/q100_095_regression_sources",
+        "state": "complete",
+        "result_sha256": "49b4d10f8dbe3a62f375271c52eaf6caebcce47953abb7783f77e3dd1496df03"
+      },
+      {
+        "investigator": 96,
+        "actual_identity": "/root/q100_096_regression_filters",
+        "state": "complete",
+        "result_sha256": "cd76d38c2e586f02a27e874bdb16fd178467ce5535d8ac52190fde20173e3e6b"
+      },
+      {
+        "investigator": 97,
+        "actual_identity": "/root/q100_097_regression_profiles",
+        "state": "complete",
+        "result_sha256": "740d7f585df9a4c8b8e16a9513f8fe138fd5ce09d56fc0d6f38ca874d0c87a43"
+      },
+      {
+        "investigator": 98,
+        "actual_identity": "/root/q100_098_regression_fullpatch",
+        "state": "complete",
+        "result_sha256": "5172edacb3ee1cc6565c7fca7d7425582b18fa7a89b3f861bec356ebeb18dc5b"
+      },
+      {
+        "investigator": 99,
+        "actual_identity": "/root/q100_099_independent_review",
+        "state": "complete",
+        "result_sha256": "d40b525cb1db6fe67c65af2b6b3183c5b06405b1601184048696436a8f4058b6"
+      },
+      {
+        "investigator": 100,
+        "actual_identity": "/root/q100_100_final_audit",
+        "state": "complete",
+        "result_sha256": "3f4b5312751a71ad68b1aff0e59146a6a0d49f7e1ddcdb28fb3735b5e693bbdb"
+      }
+    ],
+    "excluded_administrative_identity_count": 1
+  },
+  "case_csv": {
+    "path": "ti2-source-filter-c9-cases.csv",
+    "sha256": "316b2036c6b3b09dc03cc238b5f4da903f6e2c1e4a8284dced75bfbbc0ac0055",
+    "rows": 1024
+  },
+  "limits": [
+    "Near-bypass is not a physical filter bypass; VCA/mixer/pan/master/output stages remain.",
+    "No matched-ingress original filter transfer is proved.",
+    "No automatic equivalence verdict; unsupported phase-component flags remain false.",
+    "Four original-filter spectral regressions and the level-error regression remain included.",
+    "Advanced lower-fine ownership/cadence and original reset laws remain unproved.",
+    "Observer066 and077 state inference rejected; public golden audio evidence is qualified separately.",
+    "Fine/combined failed-native reference hashes are unknown under the old adapter.",
+    "No C9 hardware install/restart/audio acceptance or controlled CPU benchmark; incidental SDK host timing is not a matched-sound comparison."
+  ],
+  "private_scalar_evidence": {
+    "baseline-audit.json": "04c34d6f0697488a82b18953f8222edaffec5ab7746ea4e00ebce95e0eeaa5e9",
+    "candidate-bank-v1/summary-audit.json": "c845e459f83224e2ab823cb9bfd07df3430c96de6065201eab35c7f84aa08539",
+    "candidate-bank-v1/frozen/freeze.json": "e4311e35ab5a76f8cc29f2e124dccc154375f509219ff626430b3eb874b859f9",
+    "candidate-bank-v1/frozen/source-snapshot.json": "d8443d491c53361cdb3de601a7af911752c61aaaf61a9d94003f1b52c62311b0",
+    "no-saturation-v1/audit-summary.json": "98c9653df782fce3264777af4a263082bff9e0e0ba7ad46905cbbf136323fa1f",
+    "profile-trials/summary-final.json": "642a37a5d980ee619f63f4b1f57b19bf3708c745f430ccb1b000e480190bee33",
+    "actual-ledger.json": "a7e55ac57a7c78b935264cb7571abbbc8756068e620b263d91e859f3604a943e",
+    "reference-provenance.json": "714023b35cbbe8e04550cd7170387769958885990ca49062801b2957dc86e1ce",
+    "candidate-bank-v1/paired-safety-audit.json": "e428db62ef098fe5ef595dbb40a4a64a7ff75ed30e736606fccbe8ca5bbe5a10",
+    "validation/actual-shapes-explicit-include/result.json": "5d487becc1567fd48f046e187969fcd3f055bd33a1cbe23dcb2aa02ddb81201f",
+    "version-qualification/result.json": "ae0338039e25e36acf0e96c658ea3e9c22f7cbf47228f1f2a2bf40a9a09d367f",
+    "qualification-source-resolution.json": "077bf5303261d0a296558964d5d69577887f4e01e01ff085fe75a70306d9e7db",
+    "closure-audit-final100.json": "098634a22cce97c98065083ef8bb4535986bbad7f059452579c2963021a3af38",
+    "joint-validation/result.json": "dd7ef8ec64c186c8b1a7b6440aace0d3180f4c02454a7ef52533f55ddffb92cf"
+  },
+  "paired_safety_audit": {
+    "cases": 1024,
+    "new_silent_held_windows": [],
+    "removed_silent_held_windows": [],
+    "changed_native_full_clip_sample_counts": []
+  },
+  "note_csv": {
+    "path": "ti2-source-filter-c9-notes.csv",
+    "sha256": "4db35456996db5888a122d4b717a644c06a5afa58e5e5a4abe07283ea0a7c634",
+    "rows": 3072,
+    "scope": "Three held notes per1024 cases; raw dominant descriptors and conditional projections only, support/undefined retained, no sonic pass verdict"
+  },
+  "code_commit": "662fd03381375c74a4cf40207a49c7ba67facad1",
+  "correction_provenance": {
+    "saw64": {
+      "original_conditions": 136,
+      "saw_conditions": 128,
+      "spectral_positive_conditions": 4,
+      "reset_repeats": 4,
+      "native_candidate_replays": 136,
+      "scope": "Source1 exactSaw64, two actual contexts, all64WaveIDs, three notes57/69/81, fixed phase69; existing cycle-shapes profile defaultOFF. No Pulse/live-transition claim.",
+      "worker045_sha256": "262157742512f3011c05c69f4030b68a5ef370d14e65db422297f880eb5735ff",
+      "worker083_sha256": "0e2d7a7cd7d23e5637a721293b1a45a00050e2e62533db9789a645d58c002003"
+    },
+    "analog": {
+      "original_null_contexts": 6,
+      "serial_modes": "Analog1/2/3/4",
+      "route_holdouts": "Analog2 Serial6; Analog1 Parallel",
+      "selectors": [
+        0,
+        7
+      ],
+      "native_candidate_replays": 12,
+      "scope": "Each replay equals its own OLD native Sat0; not reference audio. Static unconditional bypass supports the eligibility rule under existing supported mode/routing guards.",
+      "worker089_sha256": "157778a6c6580303c0bf39937dc7096c49acd2e547c92de957411a234757f193"
+    }
+  },
+  "export_driver_sha256": "4e861d4349fc5c5cbf0d8a053d3d08556bd8eea781bf5422ef1e36ce2932449c",
+  "fresh_actual_resource_sanitizer": {
+    "status": "pass",
+    "compile_returncode": 0,
+    "run_returncode": 0,
+    "binary_sha256": "5f92c82e0c0a5e9a57cd0fb45e1b72fdbd617956d1ef9d57f9e503100d867550",
+    "resource_sha256": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "plan_sha256": "3447dc11b982c206978cd29697e00f4bfe316ee35a301afbead1e272a4edb8dd",
+    "scope": "One native actual-resource C++ ASan/UBSan build/run, explicit two-entry argv, no new original capture or bank replay",
+    "historical_receipt_limit": "Old shapes PASS omitted argv and cannot independently establish optional actual() execution; preserved unchanged.",
+    "initial_compile_failure": "Missing repo include path, no test execution; separate failed receipt retained."
+  },
+  "forward_readback_version_gate": {
+    "code_commit": "fa4d53fe54226e8b6abddda779835d3552c8fefe",
+    "new_tests_passed": 10,
+    "invalid_version_subcases": 35,
+    "old_adapter_failures": 35,
+    "old_adapter_errors": 0,
+    "existing_readbacks": {
+      "baseline": 1024,
+      "candidate": 1024,
+      "shaperOff": 178
+    },
+    "existing_version12_checks": 2226,
+    "existing_control_bytes_verified": 382872,
+    "setter0_added": false,
+    "parameter_schedule_changed": false,
+    "new_audio_renders": 0,
+    "scope": "Final review found forward validators recorded but did not reject non12. All acquired cases independently12; none invalidated. Explicit shared version gate now rejects unqualified future readbacks."
+  },
+  "investigator_closure_audit": {
+    "actual_spawned": 100,
+    "closed": 100,
+    "checks": {
+      "result_hashes": 100,
+      "owned_artifact_hashes": 4877,
+      "external_artifact_hashes": 54003
+    },
+    "unique_paths_hashed": 33212,
+    "exact_historical_references_resolved": 9,
+    "discrepancies": 0,
+    "scope": "All100canonical closed result+owned/external maps; exact preserved acquisition-byte aliases, not recursive current assertions of archived nested receipts"
+  },
+  "metric_interpretation": {
+    "shared_waveform_silence": "peak amplitude <1e-8",
+    "functional_source_silence": "stereo RMS <1e-12",
+    "db_display_floor_linear": 1e-12,
+    "near_full_scale_sample_rule": "abs(sample) >=1-2**-15",
+    "historical_audible_keys": "Numerically nonsilent eligibility only; not human audibility or listening acceptance",
+    "no_new_acceptance_threshold": true
+  },
+  "fullpatch_static_risk_census": {
+    "programs": 256,
+    "old_native_eligible": 135,
+    "new_native_eligible": 151,
+    "newly_eligible": 16,
+    "nonzero_native_steady_F2_contribution": 15,
+    "static_filter_bytes_compared_original_vs_upgraded": 3840,
+    "worker098_sha256": "5172edacb3ee1cc6565c7fca7d7425582b18fa7a89b3f861bec356ebeb18dc5b",
+    "scope": "Static native eligibility/routing exposure only. C9 templates already have neutral source-endpoint dynamics; no C9 fullpatch audio replay was executed. Original stored dynamic fields are pre-upgrade and not live factory readback."
+  },
+  "replay_recipe_policy": "Use an archived base with its matching archived harness/recipe, or prepare a fresh base for the current adapter; never rewrite frozen recipe hashes to bypass load validation.",
+  "functional_descriptor_policy": {
+    "dominant_component_and_track": "Left channel (research API default channel0); not f0",
+    "rms": "Stereo aggregate",
+    "phase": "Separate left/right reference anchor-note carriers fixed across all notes/engines; support bounds are not a bandpass",
+    "component_support_established": false
+  },
+  "joint_native_compatibility": {
+    "source_head": "a8870ae2f6925dcd7c605cb91dbb11d69568c658",
+    "native_build_returncode": 0,
+    "log_sha256": "438580433c2a88823d0e12458111ef5d18d2fe9663b55245855f5071b9b4a0af",
+    "native_fields": 455,
+    "editable_fields": 400,
+    "total_parameters": 4725,
+    "host_passed": 19,
+    "host_warnings": 0,
+    "host_failures": 0,
+    "skin_checks": 57,
+    "resources": {
+      "envelope": {
+        "content_name": "ti2-envelope.tables",
+        "sha256": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+        "bytes": 661
+      },
+      "oscillator": {
+        "content_name": "ti2-oscillators.tables",
+        "sha256": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+        "bytes": 191668
+      },
+      "ti2_waves": {
+        "content_name": "ti2-waves.t2w",
+        "sha256": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+        "bytes": 6884016
+      },
+      "filter": {
+        "content_name": "ti2-filter.tables",
+        "sha256": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+        "bytes": 3874
+      },
+      "wavetable": {
+        "content_name": "ti-wavetables.vwt",
+        "sha256": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+        "bytes": 8282532
+      },
+      "classic": {
+        "content_name": "classic-waveforms.vcw",
+        "sha256": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+        "bytes": 524564
+      },
+      "arp": {
+        "content_name": "ti2-arpeggiator.patterns",
+        "sha256": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+        "bytes": 16777
+      }
+    },
+    "note": "Native compiler/adapter/rate/resource/skin/host compatibility only; no ARM/release/package/validator/hardware/audio parity or controlled CPU claim. Generated PNG changes restored to released main93 assets.",
+    "released_pngs_restored": true,
+    "released_png_restore_receipt_sha256": "3c07010e7e6268df0ff9cf165623c27c04549ced1ed23f24708b88a156042144",
+    "released_asset_skin_returncode": 0,
+    "released_asset_skin_log_sha256": "3a6fa29cd55d10bb9dbff0c032ccf70a90197445708f9a3278b2ae51bc1d9631"
+  },
+  "joint_native_compatibility_limits": {
+    "snapshot_population": "256 factory programs, not directly the C9 modified source/filter programs",
+    "instance_routing_mask": "Instance-only sourcePhaseRoutingMask is not a Patch member and is not covered by samePatch equality",
+    "ordinary_held_edits": "7/9 logged; do not infer missing individual execution from test-source presence",
+    "metadata_is_not_audio": "256 complete snapshot checks do not mean256 full-preset audio parity captures"
+  }
+}

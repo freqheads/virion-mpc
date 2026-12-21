@@ -536,3 +536,50 @@ does not initialize random phase or an autonomous fine-state clock. Read the
 before using its measurements. `run_edm_phase_candidate.py` replays an explicit
 frozen case list through DSP Lab while reusing hash-verified original captures;
 these native replays are not new original executions.
+
+### C9 isolated sources with static filters
+
+`source_filter_campaign.py` compares both isolated primary sources from the
+256 EDM programs in two named cohorts: `near_bypass` and `preset_filters`.
+The latter restores the 15 declared static filter controls while leaving
+external modulation/effect destinations neutral. LPF cutoff maximum and zero
+resonance remain a practical near-bypass, with filter/VCA/mixer/output stages
+still present. The uniform native profile enables the actual source keyfollow;
+it does not overwrite every program's keyfollow amount.
+
+Given a prepared, hash-frozen C9 base:
+
+```sh
+python comparison/source_filter_campaign.py --base /path/to/frozen-base \
+  --output /path/to/fresh-results --phase-python /path/to/recorded-research-python
+```
+
+Use the matching archived adapter/harness with an archived C9 base, or prepare
+a fresh base frozen against the current recipe. The current recipe includes the
+extra shaper-off cohort and deliberately rejects the archived primary base's old
+recipe hash. Do not edit a sealed freeze to make that check pass. The command
+above assumes a fresh base prepared for the current adapter.
+Archived harnesses remain immutable; independently audit their returned version
+12 when reproducing an old run, since the original archived validator only
+recorded that byte. The current adapter enforces it before native rendering.
+
+The base contains the calibrated reference with its optional current-program
+state-output interface, native renderer, resource manifest, canonical EDM
+inputs, inventory and exact recipe hash. The current generic reference renderer
+is not a substitute for that frozen wrapper. The adapter verifies actual
+post-load readback before native rendering, and retains the completed reference
+hash even if the native profile rejects a case. A failed case makes the campaign
+command fail; it is not silently removed from the population.
+
+C9 functional analysis uses the retained combined DSP Lab research wheel
+`20497118943dbb0ec1361a0d849c1b0f1a9e5b473921c6e568209313aa4ba5f2`.
+This is separate from its E7 analysis/native-header environments and is not a
+pure direct-Git phase installation. Use the recorded interpreter rather than
+silently substituting another metrics implementation. All projections preserve
+their component-support flags, ordered rows and undefined values; there is no
+automatic sonic-equivalence threshold or fitted correction.
+
+The optional `--cohort preset_filters_no_saturation` changes only the separate
+voice-saturation selector to Off. It is a different reference target and never
+replaces either primary cohort. See the [C9 report](../docs/research/ti2-source-filter-c9.md)
+and its per-case scalar CSV for results, regressions and remaining limitations.
