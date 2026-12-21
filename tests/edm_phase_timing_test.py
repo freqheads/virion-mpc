@@ -53,6 +53,23 @@ class PhaseTimingTest(unittest.TestCase):
             self.assertEqual([row[2]for row in alternate['events']],[key,key,69,69,69,69])
             self.assertEqual([row[0]for row in alternate['events']],[row[0]for row in base['events']])
 
+    def test_first_gap_variants_keep_first_note_gate_and_later_gaps(self):
+        base=timing.recipe()
+        for pattern,delta in [('first_gap_plus1',1),('first_gap_plus64',64)]:
+            with self.subTest(pattern=pattern):
+                gap=timing.recipe(pattern=pattern)
+                self.assertEqual(gap['events'][:2],base['events'][:2])
+                self.assertEqual(gap['regions'][0],base['regions'][0])
+                self.assertEqual(gap['events'][2:],
+                    [(frame+delta,*rest)for frame,*rest in base['events'][2:]])
+                self.assertEqual(gap['regions'][1:],
+                    [(start+delta,stop+delta)for start,stop in base['regions'][1:]])
+                onsets=[e[0]for e in gap['events']if e[1]=='note_on']
+                offsets=[e[0]for e in gap['events']if e[1]=='note_off']
+                self.assertEqual([off-on for on,off in zip(onsets,offsets)],[49152]*3)
+                self.assertEqual(onsets[2]-offsets[1],timing.ONSETS[2]-timing.ONSETS[1]-timing.GATE)
+                self.assertEqual(gap['frames'],278528)
+
     def test_malformed_and_pre_setter_events_are_rejected(self):
         plan=timing.recipe()
         malformed=[[],[(0,'note_on',69,100)],[(65543,'note_on',128,100)],
