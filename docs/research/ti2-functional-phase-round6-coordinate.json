@@ -1,0 +1,777 @@
+{
+  "scope": "POSTHOC coordinate diagnostic selected from reference +1 later-window exceptions. Not a primary metric replacement, new capture or parity verdict.",
+  "aggregate_conditions": 1024,
+  "partial": false,
+  "selected_cases": 7,
+  "cases": [
+    {
+      "key": "bank01-patch081-osc1-first_gap_plus1",
+      "preset_id": "bank01-patch081",
+      "source": 1,
+      "raw_model": 0,
+      "findings": {
+        "reference": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": false,
+            "event_relative_changed_samples": 65534,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          }
+        ],
+        "native": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          }
+        ]
+      },
+      "source_state_trajectory_claim": null
+    },
+    {
+      "key": "bank01-patch070-osc2-first_gap_plus1",
+      "preset_id": "bank01-patch070",
+      "source": 2,
+      "raw_model": 0,
+      "findings": {
+        "reference": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": false,
+            "event_relative_changed_samples": 65536,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          }
+        ],
+        "native": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          }
+        ]
+      },
+      "source_state_trajectory_claim": null
+    },
+    {
+      "key": "bank02-patch064-osc2-first_gap_plus1",
+      "preset_id": "bank02-patch064",
+      "source": 2,
+      "raw_model": 0,
+      "findings": {
+        "reference": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": false,
+            "event_relative_changed_samples": 65536,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          }
+        ],
+        "native": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          }
+        ]
+      },
+      "source_state_trajectory_claim": null
+    },
+    {
+      "key": "bank02-patch067-osc1-first_gap_plus1",
+      "preset_id": "bank02-patch067",
+      "source": 1,
+      "raw_model": 1,
+      "findings": {
+        "reference": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": false,
+            "event_relative_changed_samples": 65536,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          }
+        ],
+        "native": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          }
+        ]
+      },
+      "source_state_trajectory_claim": null
+    },
+    {
+      "key": "bank01-patch068-osc1-first_gap_plus1",
+      "preset_id": "bank01-patch068",
+      "source": 1,
+      "raw_model": 2,
+      "findings": {
+        "reference": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65534
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": false,
+            "event_relative_changed_samples": 65536,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          }
+        ],
+        "native": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65534
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          }
+        ]
+      },
+      "source_state_trajectory_claim": null
+    },
+    {
+      "key": "bank02-patch062-osc2-first_gap_plus1",
+      "preset_id": "bank02-patch062",
+      "source": 2,
+      "raw_model": 3,
+      "findings": {
+        "reference": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": false,
+            "event_relative_changed_samples": 65536,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          }
+        ],
+        "native": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          }
+        ]
+      },
+      "source_state_trajectory_claim": null
+    },
+    {
+      "key": "bank01-patch067-osc1-first_gap_plus1",
+      "preset_id": "bank01-patch067",
+      "source": 1,
+      "raw_model": 7,
+      "findings": {
+        "reference": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": false,
+            "event_relative_changed_samples": 65536,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          }
+        ],
+        "native": [
+          {
+            "note_ordinal": 0,
+            "baseline_region": [
+              73735,
+              106503
+            ],
+            "contrast_note_relative_region": [
+              73735,
+              106503
+            ],
+            "declared_shift_frames": 0,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": true,
+            "absolute_same_indices_changed_samples": 0
+          },
+          {
+            "note_ordinal": 1,
+            "baseline_region": [
+              139288,
+              172056
+            ],
+            "contrast_note_relative_region": [
+              139289,
+              172057
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          },
+          {
+            "note_ordinal": 2,
+            "baseline_region": [
+              204841,
+              237609
+            ],
+            "contrast_note_relative_region": [
+              204842,
+              237610
+            ],
+            "declared_shift_frames": 1,
+            "event_relative_exact_null": true,
+            "event_relative_changed_samples": 0,
+            "absolute_same_indices_exact_null": false,
+            "absolute_same_indices_changed_samples": 65536
+          }
+        ]
+      },
+      "source_state_trajectory_claim": null
+    }
+  ],
+  "coordinate_policy": "Compare absolute index0 offset and the actual declared note-region shift. No searched/fitted delay, phase, pitch or gain; original primary flags retained.",
+  "new_original_executions": 0,
+  "new_native_executions": 0,
+  "primary_pairs_added": 0,
+  "script_sha256": "432574028dd5461dd5758c7340a28917ac940c82317acafba711bc17bd6f2efd",
+  "private_receipt_sha256": "84d2c5cf85deea3c8374e9283254e9d619ddf8b8a09caa7d51fdb6e443666c2e"
+}

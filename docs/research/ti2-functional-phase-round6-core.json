@@ -1,0 +1,214 @@
+{
+  "scope": "Completed primary round6 isolated-source silent-gap measurements; final investigator100 and native-only current-code replay are separately recorded",
+  "source_commit": "40ec2eda0fea1e470ddd3e1ee13a03ca07a3324e",
+  "reference_renderer_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+  "native_renderer_sha256": "140caf6b9cb835b269653fe104f9020b60842918c952411c65c229c56eeb2b64",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "frozen_input_count": 672,
+  "frozen_input_manifest_sha256": "b919c68938f5eaadd7d6ebdb9d6eb70722f612a0555003abb928ee51aaa60c1b",
+  "source_task_manifest_sha256": "b21dbcbde2b71a8b4c10c7fa5525725ce6bab960c2d0cf70d255e42044930790",
+  "sealed_source_ledger_sha256": "d2296a7dc4a5c6903bb5b198a1e93a5321d503daa66c668633148c42fa69636a",
+  "private_aggregate_sha256": "3b1bf2bf24e203dc926bc38ef12d308d2b4838493c29831ddeb4397a044fb256",
+  "private_aggregate_manifest_sha256": "f4cdc398057b6afc97cf095bacf1077d4b718189178ee011f0069317b890518d",
+  "source_investigators": 88,
+  "edm_presets": 256,
+  "isolated_source_slots": 512,
+  "fresh_original_native_pairs": 1024,
+  "reused_baseline_original_native_pairs": 512,
+  "new_baseline_executions": 0,
+  "contrast_rows": 1024,
+  "note_channel_rows": 6144,
+  "models": {
+    "classic": {
+      "raw_model": 0,
+      "source_slots": 361,
+      "fresh_pairs": 722
+    },
+    "hypersaw": {
+      "raw_model": 1,
+      "source_slots": 53,
+      "fresh_pairs": 106
+    },
+    "wavetable": {
+      "raw_model": 2,
+      "source_slots": 42,
+      "fresh_pairs": 84
+    },
+    "wave_pwm": {
+      "raw_model": 3,
+      "source_slots": 7,
+      "fresh_pairs": 14
+    },
+    "grain_simple": {
+      "raw_model": 4,
+      "source_slots": 2,
+      "fresh_pairs": 4
+    },
+    "grain_complex": {
+      "raw_model": 5,
+      "source_slots": 20,
+      "fresh_pairs": 40
+    },
+    "formant_simple": {
+      "raw_model": 6,
+      "source_slots": 7,
+      "fresh_pairs": 14
+    },
+    "formant_complex": {
+      "raw_model": 7,
+      "source_slots": 20,
+      "fresh_pairs": 40
+    }
+  },
+  "history_diagnostics": {
+    "first_gap_plus1": {
+      "fresh_pairs": 512,
+      "reference_first_held_null": 512,
+      "native_first_held_null": 512,
+      "reference_later_changed_slots": 7,
+      "native_later_changed_slots": 0
+    },
+    "first_gap_plus64": {
+      "fresh_pairs": 512,
+      "reference_first_held_null": 512,
+      "native_first_held_null": 512,
+      "reference_later_changed_slots": 290,
+      "native_later_changed_slots": 0
+    }
+  },
+  "levels": {
+    "reference": {
+      "clipped_fresh_conditions": 114,
+      "silent_fresh_conditions": 0
+    },
+    "native": {
+      "clipped_fresh_conditions": 0,
+      "silent_fresh_conditions": 48
+    }
+  },
+  "phase_observability": {
+    "reference": {
+      "baseline": {
+        "valid_interval_rows": 286664,
+        "undefined_interval_rows": 6748,
+        "note_channel_regions_with_missing_interval_counts": 156,
+        "note_channel_regions_without_median_rate": 168
+      },
+      "contrast": {
+        "valid_interval_rows": 286664,
+        "undefined_interval_rows": 6748,
+        "note_channel_regions_with_missing_interval_counts": 156,
+        "note_channel_regions_without_median_rate": 168
+      }
+    },
+    "native": {
+      "baseline": {
+        "valid_interval_rows": 280176,
+        "undefined_interval_rows": 13236,
+        "note_channel_regions_with_missing_interval_counts": 156,
+        "note_channel_regions_without_median_rate": 304
+      },
+      "contrast": {
+        "valid_interval_rows": 280176,
+        "undefined_interval_rows": 13236,
+        "note_channel_regions_with_missing_interval_counts": 156,
+        "note_channel_regions_without_median_rate": 304
+      }
+    }
+  },
+  "coordinate_posthoc": {
+    "selected_gap1_cases": 7,
+    "region_classification": {
+      "relative_changed_absolute_changed": 1,
+      "relative_changed_absolute_null": 6
+    },
+    "policy": "Compare absolute index0 offset and the actual declared note-region shift. No searched/fitted delay, phase, pitch or gain; original primary flags retained.",
+    "new_original_executions": 0,
+    "new_native_executions": 0,
+    "source_state_proof_scope": "Only separate bank02-patch064 OSC2 internal observer proof; output classification does not transfer that proof to other cases"
+  },
+  "native_profile": [
+    "--ti2-classic-keyfollow",
+    "1",
+    "--ti2-classic-pitch",
+    "1",
+    "--ti2-high-fine-pitch",
+    "1",
+    "--ti2-fine-base",
+    "1",
+    "--ti2-resident-wave",
+    "0",
+    "--ti2-classic-cycle-pitch",
+    "1"
+  ],
+  "geometry": {
+    "rate": 48000,
+    "block": 256,
+    "frames": 278528,
+    "onsets": [
+      65543,
+      131096,
+      196649
+    ],
+    "gate": 49152
+  },
+  "resources": {
+    "envelope": {
+      "filename": "ti2-envelope-v3.tables",
+      "sha256": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef"
+    },
+    "oscillator": {
+      "filename": "ti2-oscillators-v9.tables",
+      "sha256": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36"
+    },
+    "ti2_waves": {
+      "filename": "ti2-waves.t2w",
+      "sha256": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796"
+    },
+    "filter": {
+      "filename": "ti2-filter-v3.tables",
+      "sha256": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92"
+    },
+    "wavetable": {
+      "filename": "ti-wavetables.vwt",
+      "sha256": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756"
+    },
+    "classic": {
+      "filename": "classic-waveforms.vcw",
+      "sha256": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582"
+    },
+    "arp": {
+      "filename": "ti2-arpeggiator.patterns",
+      "sha256": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d"
+    }
+  },
+  "protocol": {
+    "neutral_controls_read_back": 116,
+    "source_shared_controls_read_back": 54,
+    "setters_per_condition": 169,
+    "Character282": 0,
+    "keytracking": true,
+    "source3_sub_noise_ring_FM_sync": "off",
+    "filter1": "LPF cutoff127 resonance0 serialbalance0, practical near-bypass",
+    "amplitude": "flat gate; VCA and other residual stages remain"
+  },
+  "normalization": "none",
+  "alignment": "none",
+  "offset_frames": 0,
+  "fidelity_threshold": null,
+  "acceptance": "Functional timing/phasing/evolution/periodicity; cross-engine random sequences and constant phase offsets may differ. No automatic sonic match verdict.",
+  "limits": [
+    "Same-engine output-window changes do not alone prove a source trajectory or recovered clock",
+    "Conditional component rates are interval averages; support/fundamentals and global unwrap continuity are not established",
+    "All clipped/silent/undefined/quiet outcomes retained",
+    "Fine-base remains static D0; runtime cadence and allocation/source-output epoch ownership unresolved",
+    "No invented seed/tick, fitted gain/time/pitch/phase or captured-state injection",
+    "Primary40ec2ed cohort remains separate from current-code native regressions and opt-in Saw/Pulse trial"
+  ],
+  "artifacts": {
+    "ti2-functional-phase-round6-contrasts.csv": "9583e38f3159e0f8b0093b430af695cce172c336de8a79ce6651dd2754c2fde2",
+    "ti2-functional-phase-round6-notes.csv": "cdd3da329a45319e4523040aa7db38ef4a8a679dcfaa482aa518c2aef4bc963d",
+    "ti2-functional-phase-round6-coordinate.json": "76e29a27ef794e7abbe70048271354fe3d5e6dc2936637d63f5f2a1efd7c751c"
+  },
+  "generator_sha256": "2f127b26c8c5e98a29809100570d4ea0cfbb58a4f1da8b39bf0948bb7766c93d"
+}
