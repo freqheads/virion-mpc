@@ -21,6 +21,11 @@ backgrounds to preserve touch handling, parameter bindings and focus. Preview
 metadata is collected from those same native components, including More scenes.
 Native host value/menu overlays retain their host widget rendering.
 
+The OSC tab has exactly four steps: OSC1, OSC2, OSC3, and OSC Mix. Each source
+uses one 1168 × 228 display above a two-row, four-column grid. Tuning stays
+below the display; the top dropdown is the only oscillator type selector.
+The Classic Shape and Wave Type / Pulse Width knobs remain adjacent.
+
 Source displays reserve separate overview, reference-wave and instruction
 bands. Keep waveform atlases, transparent gesture dimensions and the source
 preview geometry aligned when changing these bounds.

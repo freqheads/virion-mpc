@@ -291,7 +291,7 @@ def main():
     # are not used to share popup state between a trigger and its sibling panel.
     existing={p['id'] for p in parameters}
     for osc in range(3):
-        specs=[dict(id=f'source{osc}.type',name=f'Osc {osc+1} Type',kind='choice',min=0,max=3,default=0,choices=['Oscillator','Wavetable','Grain Simple','Grain Complex']),
+        specs=[dict(id=f'source{osc}.type',name=f'Osc {osc+1} Type',kind='choice',min=0,max=3,default=0,choices=['Classic Oscillator','Wavetable','Grain Simple','Grain Complex']),
                dict(id=f'source{osc}.waveform',name=f'Osc {osc+1} Waveform',kind='choice',min=0,max=4,default=1,choices=['Sine','Saw','Pulse','Triangle','Classic']),
                dict(id=f'source{osc}.grain.index',name=f'Osc {osc+1} Grain Index',kind='float',min=0,max=127,default=0),
                dict(id=f'source{osc}.grain.shift',name=f'Osc {osc+1} Formant Shift',kind='float',min=-64,max=63,default=0),
@@ -325,8 +325,8 @@ def main():
         if parameter['id']=='oscillator12Level':parameter['name']='Legacy Osc 1/2 Trim'
         if parameter['id']=='oscillatorMix':parameter['name']='Osc 1/2 Balance'
         if parameter['id']=='oscillatorSectionGain':parameter['name']='Osc Section Volume'
-        if parameter['id']=='detuneCents':parameter['name']='Osc 2 Fine'
-        if parameter['id']=='oscillator3DetuneCents':parameter['name']='Osc 3 Fine'
+        if parameter['id']=='detuneCents':parameter['name']='Osc 2 Detune'
+        if parameter['id']=='oscillator3DetuneCents':parameter['name']='Osc 3 Detune'
     existing={p['id'] for p in parameters}
     for f in range(2):
         for key,kind,lo,hi,default,unit in [('available','bool',0,1,1,''),('cutoff','log',20,86400,1000,'Hz'),('q','float',.5,10,.707,'Q')]:
@@ -340,6 +340,7 @@ def main():
                 parameters.append(dict(id=identity,name=f'Osc {osc+1} Classic {suffix}',kind=kind,min=lo,max=hi,default=default,scale=1,unit=unit,readonly=True,ui_control=suffix!='pulseRegion',decimals=1 if suffix=='width' else 0))
     for parameter in parameters:
         if re.fullmatch(r'source\d+\.waveform',parameter['id']):parameter['choices']=['Sine','Saw','Pulse','Triangle','Classic']
+        if re.fullmatch(r'source\d+\.type',parameter['id']):parameter['choices']=['Classic Oscillator','Wavetable','Grain Simple','Grain Complex']
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

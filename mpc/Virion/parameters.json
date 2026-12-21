@@ -1052,7 +1052,7 @@
   },
   {
     "id": "oscillator3DetuneCents",
-    "name": "Osc 3 Fine",
+    "name": "Osc 3 Detune",
     "field": "oscillator3DetuneCents",
     "expression": "oscillator3DetuneCents",
     "kind": "float",
@@ -2873,7 +2873,7 @@
   },
   {
     "id": "detuneCents",
-    "name": "Osc 2 Fine",
+    "name": "Osc 2 Detune",
     "field": "detuneCents",
     "expression": "detuneCents",
     "kind": "float",
@@ -40012,7 +40012,7 @@
     "max": 3,
     "default": 0,
     "choices": [
-      "Oscillator",
+      "Classic Oscillator",
       "Wavetable",
       "Grain Simple",
       "Grain Complex"
@@ -40085,7 +40085,7 @@
     "max": 3,
     "default": 0,
     "choices": [
-      "Oscillator",
+      "Classic Oscillator",
       "Wavetable",
       "Grain Simple",
       "Grain Complex"
@@ -40158,7 +40158,7 @@
     "max": 3,
     "default": 0,
     "choices": [
-      "Oscillator",
+      "Classic Oscillator",
       "Wavetable",
       "Grain Simple",
       "Grain Complex"
