@@ -29,7 +29,8 @@ def when(node,handle,ui):
     bounds=next(v for k,v in node if k=='bounds')
     for i,(key,value) in enumerate(bounds):
         if key=='version':bounds[i]=(key,2)
-        if key=='showWhenDataModelInvalid':bounds[i]=(key,'Hide')
+    # Conditional gates apply independently of the component's own binding.
+    # Static images and labels must keep Show when they expose no Data handle.
     for i,(key,value) in enumerate(bounds):
         if key=='additionalInvalidatingHandles':bounds[i]=(key,value+[handle]);break
     else:bounds.append(('additionalInvalidatingHandles',[handle]))

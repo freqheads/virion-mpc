@@ -1,4 +1,4 @@
-"""Shared parameter layout and connected-line artwork for native MPC graphs."""
+"""Stable graph parameter IDs and scalar bindings for native MPC curves."""
 from PIL import Image, ImageDraw
 
 LEVELS=64
@@ -26,6 +26,25 @@ FILTER_DB_MAX=42
 def key(bank,kind,channel,point,layer=None):
     if kind=='table':return f'visual.table.{bank}.{channel}.{layer}.{point}'
     return f'visual.{kind}.{channel}.{point}' if bank==0 else f'visual.segment.1.{kind}.{channel}.{point}'
+
+
+def overview_key(bank,channel,point):
+    # Native scalar levels are independent of pixel geometry. The overview and
+    # individual editor therefore share the existing bank-zero source values.
+    return key(0,'wave',channel,point)
+
+
+def end_key(kind,channel):
+    if kind not in ('wave','filter','lfo'):
+        raise ValueError('No scalar curve endpoint for '+kind)
+    return f'visual.curve.{kind}.{channel}.end'
+
+
+TIME_KEY='visual.curve.time'
+
+
+def curve_points(kind):
+    return FILTER_POINTS if kind=='filter' else 96
 
 
 def bank_keys(bank):
@@ -59,27 +78,5 @@ def make_atlas(path,step,height,colour,bands=1):
 
 
 def make_assets(out):
-    for name,step,height,colour in [
-        ('wave-line.png',4,112,'#ff304a'),('wave-wide.png',6,160,'#ff304a'),
-        ('table-selected-wide.png',8,44,'#ff304a'),('filter-line-red.png',6,236,'#ff304a'),
-        ('filter-line-grey.png',6,236,'#d5d8dc'),('lfo-line.png',6,192,'#ff304a'),
-        ('table-line-grey.png',8,112,'#727c85'),('table-line-red.png',4,112,'#ff304a')]:
-        make_atlas(out/name,step,height,colour)
-    make_atlas(out/'wave-overview.png',4,OVERVIEW_BANDS*OVERVIEW_BAND_HEIGHT,'#ff304a',bands=OVERVIEW_BANDS)
-    for step in (9,11):make_atlas(out/f'wave-source-{step}.png',step,SOURCE_BANDS*SOURCE_BAND_HEIGHT,'#ff304a',bands=SOURCE_BANDS)
-    for step in (11,12,15):make_atlas(out/f'table-source-selected-{step}.png',step,48,'#ff304a')
-    for tone,colour in [('red','#ff304a'),('grey','#d5d8dc')]:
-        # Split the high-resolution strip vertically so every PNG remains below
-        # libpng's dimension limit. All four bands use the same endpoint value.
-        strips=[Image.new('RGBA',(4,FILTER_BAND_HEIGHT*FILTER_FRAMES)) for _ in range(FILTER_BANDS)]
-        for start in range(FILTER_LEVELS):
-            for end in range(FILTER_LEVELS):
-                height=FILTER_BANDS*FILTER_BAND_HEIGHT
-                tile=Image.new('RGBA',(16,height*4));d=ImageDraw.Draw(tile)
-                y0=(2+(1-start/(FILTER_LEVELS-1))*(height-5))*4
-                y1=(2+(1-end/(FILTER_LEVELS-1))*(height-5))*4
-                d.line([(4,y0),(12,y1)],fill=colour,width=13)
-                tile=tile.resize((4,height),Image.Resampling.LANCZOS)
-                frame=start*FILTER_LEVELS+end
-                for band,strip in enumerate(strips):strip.paste(tile.crop((0,band*FILTER_BAND_HEIGHT,4,(band+1)*FILTER_BAND_HEIGHT)),(0,frame*FILTER_BAND_HEIGHT))
-        for band,strip in enumerate(strips):strip.save(out/f'filter-detail-{tone}-{band}.png')
+    # Native Envelope geometry consumes scalar y values. Curves need no PNGs.
+    del out

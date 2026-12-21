@@ -15,11 +15,60 @@ def gradient(size, top, bottom):
 
 class PanelDraw:
     """Draw real panel artwork; widgets remain native TUI components."""
-    def __init__(self,image):
+    def __init__(self,image,native_text=None,native_shapes=None):
         self.image=image
         self.draw=ImageDraw.Draw(image)
+        self.native_text=native_text
+        self.native_shapes=native_shapes
     def __getattr__(self,name):return getattr(self.draw,name)
+    def _native_colour(self,fill):
+        swatch=Image.new(self.image.mode,(1,1));ImageDraw.Draw(swatch).point((0,0),fill=fill)
+        red,green,blue,alpha=swatch.convert('RGBA').getpixel((0,0))
+        return f'{alpha:02x}{red:02x}{green:02x}{blue:02x}'
+    def text(self,xy,text,*args,**kwargs):
+        if self.native_text is None:
+            return self.draw.text(xy,text,*args,**kwargs)
+        options=dict(kwargs)
+        if len(args)>3:raise ValueError('Native panel text accepts fill, font and anchor only')
+        for key,value in zip(('fill','font','anchor'),args):
+            if key in options:raise TypeError('Multiple values for '+key)
+            options[key]=value
+        unsupported=set(options)-{'fill','font','anchor'}
+        if unsupported:raise ValueError('Unsupported native panel text options: '+', '.join(sorted(unsupported)))
+        if not isinstance(text,str) or '\n' in text:
+            raise ValueError('Native panel captions must be fixed, single-line strings')
+        if not text:return
+        font=options.get('font')
+        if font is None:raise ValueError('Native panel text requires an explicit font')
+        fill=options.get('fill');anchor=options.get('anchor')
+        # Record ink geometry using the original PIL font/anchor before the
+        # smaller panel bitmap is produced. Native labels stay at full scale.
+        bbox=self.draw.textbbox(xy,text,font=font,anchor=anchor)
+        style=font.getname()[1] if hasattr(font,'getname') else ''
+        self.native_text.append(dict(text=text,xy=list(xy),anchor=anchor,
+            fill=list(fill) if isinstance(fill,tuple) else fill,
+            colour=self._native_colour(fill),
+            font_size=int(getattr(font,'size',10)),bold='bold' in style.lower(),
+            ink_bbox=list(bbox)))
+    def _capture_rectangle(self,xy,fill,outline,width,radius=0):
+        if self.native_shapes is None:return
+        box=[coordinate for point in xy for coordinate in point] if len(xy)==2 and isinstance(xy[0],(list,tuple)) else list(xy)
+        self.native_shapes.append(dict(kind='rectangle',xy=box,
+            fill=self._native_colour(fill) if fill is not None else None,
+            outline=self._native_colour(outline) if outline is not None else None,
+            width=width,radius=radius))
+    def rectangle(self,xy,fill=None,outline=None,width=1):
+        self._capture_rectangle(xy,fill,outline,width)
+        return self.draw.rectangle(xy,fill=fill,outline=outline,width=width)
+    def line(self,xy,fill=None,width=0,joint=None):
+        if self.native_shapes is not None:
+            points=[list(point) for point in xy] if xy and isinstance(xy[0],(list,tuple)) else [list(xy[index:index+2]) for index in range(0,len(xy),2)]
+            if any(a[0]!=b[0] and a[1]!=b[1] for a,b in zip(points,points[1:])):
+                raise ValueError('Native panel Separator lines must be horizontal or vertical')
+            self.native_shapes.append(dict(kind='line',points=points,colour=self._native_colour(fill),width=max(1,width)))
+        return self.draw.line(xy,fill=fill,width=width,joint=joint)
     def rounded_rectangle(self,xy,radius=0,fill=None,outline=None,width=1,**kwargs):
+        self._capture_rectangle(xy,fill,outline,width,radius)
         if fill not in ('#212225','#18191d','#16171a'):
             return self.draw.rounded_rectangle(xy,radius,fill,outline,width,**kwargs)
         x0,y0,x1,y1=map(round,xy);w=x1-x0+1;h=y1-y0+1
@@ -159,11 +208,11 @@ def fader(width,frame):
 
 def title(p):
     key=p['id']
-    names={'pulseWidth':'PULSE WIDTH','pulseWidth2':'PULSE WIDTH','detuneCents':'OSC 2 FINE',
-           'oscillator3DetuneCents':'OSC 3 FINE','oscillator3Level':'LEVEL','cutoffHz':'CUTOFF',
+    names={'pulseWidth':'PULSE WIDTH','pulseWidth2':'PULSE WIDTH','detuneCents':'OSC 2 DETUNE',
+           'oscillator3DetuneCents':'OSC 3 DETUNE','oscillator3Level':'LEVEL','cutoffHz':'CUTOFF',
            'cutoff2Hz':'CUTOFF','resonanceQ':'RESONANCE','resonance2Q':'RESONANCE'}
     if key in names:return names[key]
-    if key.startswith('oscillator') and key.endswith('Semitones'):return 'COARSE'
+    if key.startswith('oscillator') and key.endswith('Semitones'):return 'SEMITONE'
     if key.startswith('wavetable'):return 'TABLE' if key.endswith('.id') else 'POSITION' if key.endswith('.position') else 'INTERPOLATE'
     if key.startswith('classic'):return 'CLASSIC WAVE' if key.endswith('.id') else 'SHAPE'
     if key.startswith('lfo'):return {'rateHz':'RATE','tempoSync':'SYNC','beatsPerCycle':'CYCLE','waveform':'WAVE'}[key.split('.')[-1]]

@@ -1,0 +1,68 @@
+#pragma once
+#include "Parameters.hpp"
+#include "Visuals.hpp"
+#include <array>
+#include <algorithm>
+#include <cmath>
+
+// Scalar geometry bindings for the MPC's native PitchEnvelope renderer.
+// Existing bank-zero IDs carry individual normalized y values; the retained
+// second bank, table layers and frame selector are legacy state only.
+namespace virion_native_graph {
+constexpr int graphCount=7;
+constexpr int levels=512;
+constexpr int pointCount=3*97+2*289+2*97;
+enum class Kind { source,overview,filter,lfo,unused };
+struct Point {Kind kind=Kind::unused;int channel=0,point=0;};
+struct Geometry {int step=0,height=0;};
+constexpr int segments(int graph) {return graph>=3 && graph<5?virion_visual::filterPoints:virion_visual::wavePoints;}
+constexpr int offset(int graph) {int result=0;for(int index=0;index<graph;++index)result+=segments(index)+1;return result;}
+constexpr Point pointAt(size_t position) {
+    for(int graph=0;graph<graphCount;++graph)if(position<size_t(offset(graph)+segments(graph)+1))
+        return {graph<3?Kind::source:graph<5?Kind::filter:Kind::lfo,graph<3?graph:graph<5?graph-3:graph-5,int(position)-offset(graph)};
+    return {};
+}
+constexpr int parameter(int graph,int point) {
+    if(point==segments(graph))return kNativeCurveEndParameters[size_t(graph)];
+    if(graph<3)return kVisualBank0[size_t(graph*96+point)];
+    if(graph<5) {
+        const int channel=graph-3;
+        return kVisualBank0[size_t(point<96?288+channel*96+point:virion_visual::legacyCount+channel*192+point-96)];
+    }
+    return kVisualBank0[size_t(480+(graph-5)*96+point)];
+}
+inline constexpr auto kParameters=[] {
+    std::array<int,pointCount> result{};
+    for(int graph=0;graph<graphCount;++graph)for(int point=0;point<=segments(graph);++point)
+        result[size_t(offset(graph)+point)]=parameter(graph,point);
+    return result;
+}();
+constexpr const std::array<int,pointCount>& parameters(){return kParameters;}
+// Keep the source control count aligned with mpc_source_grid.controls().
+constexpr int sourceControlCount(int oscillator,int algorithm) {
+    int count=algorithm==0?2+(oscillator<2):algorithm==1?3:
+        2+(algorithm==3?2:0)+(algorithm>=4?1:0)+(algorithm==5 || algorithm==7?2:0)+(oscillator==1?2:0);
+    return count+1+(oscillator>0);
+}
+constexpr int sourceLayout(int oscillator,int algorithm) {return (sourceControlCount(oscillator,algorithm)+3)/4-1;}
+constexpr Geometry geometry(Point point,int algorithm) {
+    switch(point.kind) {
+        case Kind::source:return {sourceLayout(point.channel,algorithm)==0?11:sourceLayout(point.channel,algorithm)==1?9:8,416};
+        case Kind::overview:return {4,316};
+        case Kind::filter:return {2,192};
+        case Kind::lfo:return {6,192};
+        default:return {};
+    }
+}
+template<class Sample> inline void curve(float* output,int count,Sample sample,bool bipolar,bool fitRange=false) {
+    std::array<float,virion_visual::filterPoints> packed{};
+    virion_visual::curve(packed.data(),count,sample,bipolar,levels,fitRange);
+    constexpr int last=levels*levels-1;
+    int code=0;
+    for(int point=0;point<count;++point) {
+        code=int(std::lround(double(packed[size_t(point)])*last));
+        output[point]=float(code/levels)/float(levels-1);
+    }
+    output[count]=float(code%levels)/float(levels-1);
+}
+}

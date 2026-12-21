@@ -5,6 +5,7 @@ Usage: .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-s
 Requires a C++17 compiler, Pillow and the SDK's Zig toolchain.
 """
 import argparse
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -59,6 +60,7 @@ def main():
     env['ZIG_GLOBAL_CACHE_DIR']=str(ROOT/'build/zig-global')
     env['ZIG_LOCAL_CACHE_DIR']=str(ROOT/'build/zig-local')
     env['MPC_PLUGIN_FOLDER']=str(PROJECT)
+    env['MPC_PLUGIN_SDK']=str(sdk)
     def run(command,environment=None):
         result=subprocess.run([str(x) for x in command],cwd=ROOT,env=environment or env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         print(result.stdout,end='',flush=True)
@@ -77,6 +79,31 @@ def main():
     (PROJECT/'build/preview-values.json').write_text(preview)
     run([sys.executable,ROOT/'mpc-skin/scripts/build_mpc_skin.py','--sdk',sdk])
     run([sys.executable,'-m','dsp_lab.cpp',sdk,PROJECT,'--target',args.target])
+    # The native-control profile ships only images referenced by its TUI.
+    # Gallery backdrops and obsolete filmstrips remain build inputs, not device
+    # resources. Reuse the SDK's JSON walker for its native skin format.
+    runtime_skins=PROJECT/'build/FreqHeads - VST - Virion/Plugin Skins'
+    if runtime_skins.is_dir():
+        spec=importlib.util.spec_from_file_location('virion_sdk_validation',sdk/'tools/validate.py')
+        sdk_validation=importlib.util.module_from_spec(spec);spec.loader.exec_module(sdk_validation)
+        tui=json.loads((runtime_skins/'TUI.json').read_text())
+        if tui['pageData']['componentDefinitions']['importFiles']:
+            raise ValueError('The Virion native image budget requires its self-contained generated TUI')
+        image_keys=('/filmStrip','/image','/onImage','/offImage','/foregroundImage','/backgroundImage','/thumbImage','/revealedImage','/inactiveImage','/peakImage','/rmsImage')
+        images={value for path,value in sdk_validation.walk(tui) if isinstance(value,str) and value and path.endswith(image_keys)}
+        for image in runtime_skins.rglob('*.png'):
+            if image.relative_to(runtime_skins).as_posix() not in images:image.unlink()
+        from PIL import Image
+        payload=[]
+        for name in sorted(images):
+            image=runtime_skins/name
+            if not image.is_file():raise ValueError('Missing native skin resource: '+name)
+            with Image.open(image) as bitmap:payload.append(dict(image=name,width=bitmap.width,height=bitmap.height,decoded_bytes=bitmap.width*bitmap.height*4))
+        decoded=sum(item['decoded_bytes'] for item in payload)
+        (ROOT/'build/native-skin-images.json').write_text(json.dumps(dict(decoded_png_bytes=decoded,limit_bytes=10_000_000,images=payload),indent=2)+'\n')
+        if decoded>=10_000_000:raise ValueError(f'Native skin PNG budget exceeded: {decoded} >= 10000000 bytes')
+        print(f'Native MPC skin: {len(payload)} shared images, {decoded} decoded PNG bytes (limit 10000000).',flush=True)
+        run([sys.executable,sdk/'tools/validate.py',PROJECT])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
@@ -97,7 +124,7 @@ def main():
     run([ROOT/'build/mpc-filter-visual-test'])
     run([compiler,*flags,ROOT/'tests/ti_filter_controls_test.cpp','-o',ROOT/'build/ti-filter-controls-test'])
     run([ROOT/'build/ti-filter-controls-test'])
-    run([sys.executable,ROOT/'mpc-skin/tests/mpc_skin_test.py'])
+    run([sys.executable,'-m','unittest','discover','-s',ROOT/'mpc-skin/tests','-p','*_test.py'])
     native=PROJECT/'build/native'/('virion.dylib' if platform.system()=='Darwin' else 'virion.dll' if platform.system()=='Windows' else 'virion.so')
     host=sdk/'.sdk-tools'/('host_sim.exe' if platform.system()=='Windows' else 'host_sim')
     run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-host.wav'])

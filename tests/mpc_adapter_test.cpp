@@ -4,6 +4,7 @@
 #include "allocation_probe.hpp"
 #include <cstdlib>
 #include <iostream>
+#include <iterator>
 #include <memory>
 #include <cstring>
 
@@ -31,23 +32,684 @@ std::vector<uint8_t> parameterPrefixState(const Virion& plugin,int count) {
 // plugin sends a VST host callback. Reading get() directly would miss this bug.
 struct CachedHost {
     std::array<std::atomic<float>,kParamCount> values{};
-    std::atomic<int> notifications{0},audioCallbacks{0},rebuilds{0},tornFrames{0};
+    std::array<std::atomic<unsigned>,kParamCount> parameterNotifications{};
+    std::array<std::atomic<unsigned>,kParamCount> parameterCallbacks{};
+    std::atomic<int> notifications{0},notificationCallbacks{0},graphCallbacks{0},audioCallbacks{0},rebuilds{0},equalUpdatesDropped{0};
+    std::atomic<int> overwriteAfterCallback{-1},callbackOverwrites{0};
+    std::atomic<float> overwriteWhenValue{0},overwriteWithValue{0},overwrittenPayload{0};
+    std::atomic<uint64_t> callbackTick{~uint64_t(0)};
+    std::atomic<int> tickNotifications{0},maxTickNotifications{0};
+    // Bounded host-policy probe: 1 echoes changed cache values, 2 echoes every
+    // cursor/page notification before equal-value cache suppression.
+    std::atomic<int> choiceEchoMode{0},choiceEchoCursor{-1},choiceEchoPage{-1};
+    std::atomic<uint64_t> choiceEchoStart{0},choiceEchoThrough{0};
+    std::array<std::atomic<unsigned>,6> choiceEchoTicks{};
     std::thread::id audioThread=std::this_thread::get_id();
+    inline static const auto graphParameters=[] {
+        std::array<bool,kParamCount> result{};
+        for(const int index:virion_native_graph::parameters())result[size_t(index)]=true;
+        return result;
+    }();
     static VstIntPtr callback(AEffect* effect,VstInt32 opcode,VstInt32 index,VstIntPtr,void*,float value) {
         auto& host=*static_cast<CachedHost*>(effect->user);
         if(opcode==audioMasterAutomate && index>=0 && index<kParamCount) {
-            if(index==kVisualFrameIndex) {
-                const auto& parameters=value>=.5f?kVisualBank1:kVisualBank0;
-                const auto* plugin=static_cast<Virion*>(effect->object);
-                for(const int p:parameters)if(host.values[size_t(p)].load()!=plugin->getNormalised(p))host.tornFrames.fetch_add(1);
-            }
-            host.values[size_t(index)].store(value);host.notifications.fetch_add(1);
+            host.notificationCallbacks.fetch_add(1);
+            host.parameterCallbacks[size_t(index)].fetch_add(1);
+            if(graphParameters[size_t(index)])host.graphCallbacks.fetch_add(1);
+            auto* plugin=static_cast<Virion*>(effect->object);
+            const auto tick=plugin->visualWorkerTick();
+            if(host.callbackTick.exchange(tick)!=tick)host.tickNotifications.store(0);
+            const int burst=host.tickNotifications.fetch_add(1)+1;
+            int largest=host.maxTickNotifications.load();
+            while(largest<burst && !host.maxTickNotifications.compare_exchange_weak(largest,burst)){}
             if(std::this_thread::get_id()==host.audioThread)host.audioCallbacks.fetch_add(1);
+            const int echo=host.choiceEchoMode.load();
+            const auto echoStart=host.choiceEchoStart.load();
+            if(echo && (index==host.choiceEchoCursor.load() || index==host.choiceEchoPage.load()) &&
+               tick>=echoStart && tick<=host.choiceEchoThrough.load() &&
+               (echo==2 || host.values[size_t(index)].load()!=value)) {
+                host.choiceEchoTicks[size_t(tick-echoStart)].fetch_add(1);
+                plugin->setNormalised(index,value);
+            }
+            // Native MPC caches return before fetching a new display string
+            // when the incoming normalized float equals their stored value.
+            if(host.values[size_t(index)].load()==value){host.equalUpdatesDropped.fetch_add(1);return 1;}
+            host.values[size_t(index)].store(value);host.notifications.fetch_add(1);
+            host.parameterNotifications[size_t(index)].fetch_add(1);
+            int overwrite=index;
+            if(value==host.overwriteWhenValue.load() && host.overwriteAfterCallback.compare_exchange_strong(overwrite,-1)) {
+                host.overwrittenPayload.store(value);host.callbackOverwrites.fetch_add(1);
+                // Simulate a restore write after the exact callback payload
+                // was accepted but before the worker records its history.
+                plugin->setNormalised(index,host.overwriteWithValue.load());
+            }
         }
         if(opcode==audioMasterUpdateDisplay)host.rebuilds.fetch_add(1);
         return 1;
     }
 };
+struct ChoiceRestoreTestGate {
+    int confirm=-1;
+    std::atomic<bool> reached{false},resume{false};
+    inline static ChoiceRestoreTestGate* active=nullptr;
+    static void observe(int index) {
+        auto* gate=active;
+        if(!gate || index!=gate->confirm)return;
+        gate->reached.store(true,std::memory_order_release);
+        while(!gate->resume.load(std::memory_order_acquire))std::this_thread::yield();
+    }
+};
+void testChoiceRestoreDuringAudio() {
+    auto* effect=createVirionEffect(nullptr);check(effect && effect->dispatcher==&virionDispatcher,"native factory installs the forwarding dispatcher");
+    auto* plugin=static_cast<Virion*>(effect->object);
+    std::array<float,128> left{},right{};float* outputs[]{left.data(),right.data()};
+    plugin->internalResume();plugin->internalProcess(nullptr,outputs,128);
+    const int target=indexOf(*plugin,"lfo0.waveform");
+    const ChoicePanelBinding* binding=nullptr;for(const auto& choice:kChoicePanelBindings)if(choice.target==target)binding=&choice;
+    check(binding,"restore concurrency probe uses a real dropdown target");
+    const auto chunk=[&](float confirmed) {
+        std::vector<uint8_t> state{'M','P','C','P'};
+        const auto u32=[&](uint32_t value){for(unsigned shift=0;shift<32;shift+=8)state.push_back(uint8_t(value>>shift));};
+        const auto f32=[&](float value){uint32_t bits;std::memcpy(&bits,&value,4);u32(bits);};
+        u32(2);u32(4);
+        for(const auto& value:std::array<std::pair<int,float>,4>{{{target,0},{binding->open,1},{binding->cursor,1},{binding->confirm,confirmed}}}) {
+            const auto& p=plugin->param(value.first);state.push_back(uint8_t(p.id.size()));state.insert(state.end(),p.id.begin(),p.id.end());
+            f32(p.toPlain(value.second));f32(value.second);
+        }
+        u32(0);return state;
+    };
+    const auto waitForGate=[&](ChoiceRestoreTestGate& gate) {
+        for(int tick=0;tick<1000 && !gate.reached.load(std::memory_order_acquire);++tick)std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        check(gate.reached.load(std::memory_order_acquire) && plugin->choiceRestoreInProgress(),"bulk restore is paused at a real confirm setter with its guard active");
+    };
+    for(const bool native:{false,true})for(const float confirmed:{0.f,1.f}) {
+        plugin->setNormalised(target,0);plugin->internalProcess(nullptr,outputs,128);
+        const auto state=chunk(confirmed);ChoiceRestoreTestGate gate;gate.confirm=binding->confirm;ChoiceRestoreTestGate::active=&gate;
+        plugin->setParameterObserver(&ChoiceRestoreTestGate::observe);bool restored=false;
+        std::thread loader([&]{restored=native?effect->dispatcher(effect,effSetChunk,0,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1:plugin->internalLoadState(state.data(),state.size());});
+        waitForGate(gate);
+        for(int block=0;block<8;++block) {
+            plugin->internalProcess(nullptr,outputs,128);
+            check(plugin->getNormalised(target)==0,"audio cannot commit a restored staged cursor before the bulk load finishes");
+        }
+        gate.resume.store(true,std::memory_order_release);loader.join();plugin->setParameterObserver(nullptr);ChoiceRestoreTestGate::active=nullptr;
+        check(restored && !plugin->choiceRestoreInProgress(),"typed and native chunk restore release the scoped guard");
+        plugin->internalProcess(nullptr,outputs,128);
+        check(plugin->getNormalised(target)==0 && plugin->getBool(binding->open) && plugin->getInt(binding->cursor)==binding->count-1,
+            "saved confirm zero and one remain inert while uncommitted browsing state restores");
+    }
+    ChoiceRestoreTestGate gate;gate.confirm=binding->confirm;ChoiceRestoreTestGate::active=&gate;plugin->setParameterObserver(&ChoiceRestoreTestGate::observe);
+    VstIntPtr programResult=-1;std::thread programLoader([&]{programResult=effect->dispatcher(effect,effSetProgram,0,1,nullptr,0);});waitForGate(gate);
+    check(!plugin->choiceCommandsPending(),"native program restore never stages its restored wheel controls");
+    gate.resume.store(true,std::memory_order_release);programLoader.join();plugin->setParameterObserver(nullptr);ChoiceRestoreTestGate::active=nullptr;
+    plugin->internalProcess(nullptr,outputs,128);
+    check(programResult==0 && !plugin->choiceRestoreInProgress() && plugin->currentProgram()==1,"native program forwarding preserves SDK result and selection");
+    check(!plugin->internalLoadState(nullptr,0) && !plugin->choiceRestoreInProgress(),"failed typed restores release the scope");
+    check(effect->dispatcher(effect,effSetChunk,0,0,nullptr,0)==0 && !plugin->choiceRestoreInProgress(),"failed native restores release the scope");
+    check(effect->dispatcher(effect,effGetVstVersion,0,0,nullptr,0)==kVstVersion,"ordinary native dispatcher operations retain SDK behavior");
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+}
+void testChoicePanelClose() {
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>();
+    for(int target=0;target<kParamCount;++target)if(kChoiceOpenForParameter[size_t(target)]>=0)
+        check(kChoiceOpenForParameter[size_t(target)]>target,"choice flags follow targets so SDK state restoration supersedes an earlier close");
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+    effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;plugin->prepare(48000,128);
+    const auto wait=[&](int open,float expected) {
+        for(int tick=0;tick<600;++tick){if(host.values[size_t(open)].load()==expected)return true;std::this_thread::sleep_for(std::chrono::milliseconds(5));}
+        return false;
+    };
+    for(const int target:{indexOf(*plugin,"lfo0.waveform"),kOscillatorTypeParameters[0],indexOf(*plugin,"filter1Mode")}) {
+        const int open=kChoiceOpenForParameter[size_t(target)];check(open>=0,"ordinary, source and filter choices have panel flags");
+        for(const bool same:{false,true}) {
+            plugin->set(open,1);host.values[size_t(open)].store(1);
+            const float current=plugin->get(target);
+            const float selected=same?current:current<plugin->param(target).max?current+1:plugin->param(target).min;
+            const auto audible=plugin->audiblePatch();plugin->set(target,selected);
+            check(!plugin->getBool(open) && plugin->get(target)==selected,"choice selections and reselections close their panel immediately");
+            check(wait(open,0),"idle choice close reaches the cached native host");
+            check(virion::samePatch(audible,plugin->audiblePatch()),"closing a choice panel does not run the audio patch mapper");
+        }
+    }
+    const int target=kOscillatorTypeParameters[0],open=kChoiceOpenForParameter[size_t(target)];
+    const std::string pageId="ui.choice."+plugin->param(target).id+".page";
+    const int page=indexOf(*plugin,pageId.c_str());
+    const float selected=plugin->getNormalised(target);
+    plugin->set(open,1);plugin->set(page,1);
+    check(plugin->getBool(open) && plugin->getNormalised(target)==selected,"paging a choice list leaves it open and keeps its selection");
+    plugin->set(open,0);
+    check(plugin->getNormalised(target)==selected,"cancel closes a panel without changing its selected value");
+    plugin->set(target,1);plugin->set(open,1);plugin->reset();
+    check(plugin->getBool(open),"internal alias publications do not close choice panels");
+    const auto saved=plugin->internalSaveState();
+    plugin->set(target,2);plugin->set(open,1);host.values[size_t(open)].store(0);
+    check(plugin->internalLoadState(saved.data(),saved.size()),"an open-panel snapshot restores after a queued selection close");
+    plugin->reset();
+    check(plugin->getBool(open) && wait(open,1),"restored open flags win over earlier queued close notifications");
+    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget) && !host.audioCallbacks.load(),"choice close notifications stay on the bounded worker path");
+}
+void testChoiceWheel() {
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>(),reference=std::make_unique<Virion>(),loaded=std::make_unique<Virion>();
+    effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+    std::array<float,128> left{},right{};float* output[]{left.data(),right.data()};
+    mpc::ProcessContext ctx;ctx.outputs=output;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=48000;
+    plugin->prepare(48000,128);reference->prepare(48000,128);loaded->prepare(48000,128);
+    plugin->process(ctx);reference->process(ctx);loaded->process(ctx);
+    const auto bindingFor=[&](int target)->const ChoicePanelBinding& {
+        for(const auto& binding:kChoicePanelBindings)if(binding.target==target)return binding;
+        std::exit(2);
+    };
+    const auto& binding=bindingFor(kWavetableIdParameters[0]);
+    const auto confirm=[&](const ChoicePanelBinding& b){plugin->set(b.confirm,plugin->getBool(b.confirm)?0.f:1.f);};
+    plugin->setNormalised(binding.target,.375f);plugin->process(ctx);
+    plugin->set(binding.open,0);const auto audible=plugin->audiblePatch();
+    confirm(binding);
+    check(!plugin->getBool(binding.open),"closed Enter queues opening until process");
+    plugin->process(ctx);
+    check(plugin->getBool(binding.open) && plugin->getInt(binding.cursor)==37 && plugin->getInt(binding.page)==3,
+        "closed Enter opens and seeds cursor from the normalized target");
+    const float initial=plugin->getNormalised(binding.target);
+    plugin->set(binding.cursor,64);
+    check(plugin->getInt(binding.page)==6 && plugin->getNormalised(binding.target)==initial && plugin->getBool(binding.open),
+        "wheel crosses pages while staging only its highlight");
+    plugin->set(binding.page,2);
+    check(plugin->getInt(binding.cursor)==24,"manual page change preserves the cursor row");
+    plugin->set(binding.page,99);
+    check(plugin->getInt(binding.page)==9 && plugin->getInt(binding.cursor)==94,"manual pages clamp to the real final page");
+    plugin->set(binding.cursor,98);plugin->set(binding.page,9);
+    check(plugin->getInt(binding.cursor)==98,"valid final-page rows remain selected");
+    check(virion::samePatch(audible,plugin->audiblePatch()),"staged wheel and page edits never mutate the audible patch");
+    plugin->set(binding.cursor,23);confirm(binding);
+    plugin->set(binding.open,1);plugin->set(binding.cursor,77);
+    const auto pending=plugin->internalSaveState();
+    check(plugin->getNormalised(binding.target)==initial && plugin->getBool(binding.open),"Enter latches a selection without applying or closing inline");
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;plugin->process(ctx);allocation_probe::trackAllocations=false;
+    check(!allocation_probe::allocations && plugin->getNormalised(binding.target)==23.f/99 && !plugin->getBool(binding.open),
+        "confirmed immutable A applies and closes allocation-free after reopening and staging B");
+    check(loaded->internalLoadState(pending.data(),pending.size()),"pending-confirm snapshots load");loaded->reset();loaded->process(ctx);
+    check(loaded->getNormalised(binding.target)==23.f/99 && !loaded->getBool(binding.open),"pending-confirm snapshots preserve immutable A and processed popup closure");
+    plugin->set(binding.open,1);plugin->set(binding.cursor,44);confirm(binding);plugin->set(binding.open,0);plugin->process(ctx);
+    check(plugin->getNormalised(binding.target)==23.f/99,"cancel discards an unapplied confirmed selection");
+    plugin->set(binding.open,1);plugin->set(binding.cursor,44);confirm(binding);plugin->setNormalised(binding.target,19.f/99);plugin->process(ctx);
+    check(plugin->getNormalised(binding.target)==19.f/99,"touch selection supersedes an older queued wheel confirmation");
+    plugin->set(binding.open,1);confirm(binding);plugin->process(ctx);
+    check(!plugin->getBool(binding.open) && plugin->getNormalised(binding.target)==19.f/99,"confirming the selected value still closes the popup");
+    const auto stable=plugin->internalSaveState();
+    plugin->set(binding.open,1);plugin->set(binding.cursor,81);confirm(binding);
+    const auto restoreOnly=parameterPrefixState(*plugin,kParamCount);
+    check(plugin->internalLoadState(restoreOnly.data(),restoreOnly.size()),"restore-generated wheel command fixture loads");plugin->reset();plugin->process(ctx);
+    check(plugin->getNormalised(binding.target)==19.f/99,"reset discards confirm setters generated by ordinary bulk restoration");
+    check(plugin->internalLoadState(stable.data(),stable.size()),"wheel baseline restores");plugin->reset();plugin->process(ctx);
+    plugin->set(kArpPatternIndex,3);plugin->process(ctx);
+    const auto baseline=plugin->internalSaveState();
+    for(const auto& choice:kChoicePanelBindings) {
+        check(plugin->internalLoadState(baseline.data(),baseline.size()) && reference->internalLoadState(baseline.data(),baseline.size()),"wheel oracle baseline loads");
+        plugin->reset();reference->reset();plugin->process(ctx);reference->process(ctx);
+        const int current=int(std::lround(plugin->getNormalised(choice.target)*(choice.count-1)));
+        const int selected=(current+std::max(1,choice.count/2))%choice.count;const float normal=float(selected)/float(choice.count-1);
+        plugin->set(choice.open,1);plugin->set(choice.cursor,float(selected));confirm(choice);
+        const auto saved=plugin->internalSaveState();
+        reference->setNormalised(choice.target,normal);reference->process(ctx);
+        plugin->process(ctx);
+        check(plugin->getNormalised(choice.target)==reference->getNormalised(choice.target) && !plugin->getBool(choice.open),"every generated wheel binding applies the normal normalized target and closes");
+        check(loaded->internalLoadState(saved.data(),saved.size()),"every generated queued-confirm snapshot loads");loaded->reset();loaded->process(ctx);
+        for(const int index:kPatchParameters)if(loaded->getNormalised(index)!=reference->getNormalised(index)) {
+            std::cerr<<"wheel saved mismatch target="<<plugin->param(choice.target).id<<" field="<<plugin->param(index).id<<" loaded="<<loaded->getNormalised(index)<<" reference="<<reference->getNormalised(index)<<'\n';
+            check(false,"every generated queued-confirm snapshot matches normal processed canonical state");
+        }
+        check(!loaded->getBool(choice.open),"every generated saved confirmation restores its popup closed");
+    }
+    const int target=binding.target;
+    for(int tick=0;tick<600 && !host.parameterNotifications[size_t(target)].load();++tick)std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    check(host.parameterNotifications[size_t(target)].load()>0,"wheel commit notifies the original target for native value and selection refresh");
+    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget) && !host.audioCallbacks.load(),"wheel notifications retain the worker budget and never call the host inline");
+}
+bool probeChoiceWheelEcho() {
+    bool quiescent=true;
+    for(const int policy:{1,2}) {
+        CachedHost host;AEffect effect{};effect.user=&host;
+        auto plugin=std::make_unique<Virion>();
+        for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+        effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+        plugin->prepare(48000,128);
+        const auto wait=[&](auto predicate) {
+            for(int attempt=0;attempt<4000;++attempt) {
+                if(predicate())return true;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+            return false;
+        };
+        check(wait([&]{return plugin->visualsReady();}),"echo probe starts after initial graph publication");
+        const ChoicePanelBinding* binding=nullptr;
+        for(const auto& choice:kChoicePanelBindings)if(choice.target==kWavetableIdParameters[0])binding=&choice;
+        check(binding && binding->count>kChoicePanelPageSize,"echo probe uses a real multi-page selector");
+        plugin->set(binding->open,1);
+        const auto opened=plugin->visualWorkerTick();
+        check(wait([&]{return plugin->visualWorkerTick()>=opened+3 && plugin->visualsReady();}),"open and cursor seed notifications settle before echo");
+        const float selected=plugin->getNormalised(binding->target);
+        const auto audible=plugin->audiblePatch();
+        host.choiceEchoCursor.store(binding->cursor);host.choiceEchoPage.store(binding->page);
+        const auto start=plugin->visualWorkerTick();
+        host.choiceEchoStart.store(start);host.choiceEchoThrough.store(start+5);host.choiceEchoMode.store(policy);
+        const int cursor=(plugin->getInt(binding->cursor)+2*kChoicePanelPageSize+1)%binding->count;
+        plugin->set(binding->cursor,float(cursor));
+        check(wait([&]{return plugin->visualWorkerTick()>=start+6;}),"bounded echo probe observes five completed worker ticks");
+        host.choiceEchoMode.store(0);
+        unsigned repeated=0;
+        std::cout<<"Choice cursor/page echo policy="<<(policy==1?"changed-only":"every-notification")<<" five_ticks=[";
+        for(size_t tick=1;tick<=5;++tick) {
+            const auto callbacks=host.choiceEchoTicks[tick].load();
+            if(tick>1)repeated+=callbacks;
+            std::cout<<(tick==1?"":",")<<callbacks;
+        }
+        std::cout<<"] target_unchanged="<<(plugin->getNormalised(binding->target)==selected)<<'\n';
+        if(policy==2 && repeated)quiescent=false;
+        check(plugin->getInt(binding->cursor)==cursor && plugin->getInt(binding->page)==cursor/kChoicePanelPageSize,
+            "host echoes preserve the staged cursor and automatic page");
+        check(plugin->getNormalised(binding->target)==selected && virion::samePatch(audible,plugin->audiblePatch()),
+            "cursor/page echoes never apply a target or change the audible patch");
+        const auto stopped=plugin->visualWorkerTick();
+        check(wait([&]{return plugin->visualWorkerTick()>=stopped+3;}),"echo cleanup drains pending notifications");
+        const auto notifications=host.notificationCallbacks.load();const auto drained=plugin->visualWorkerTick();
+        check(wait([&]{return plugin->visualWorkerTick()>=drained+2;}),"echo cleanup observes two idle ticks");
+        check(host.notificationCallbacks.load()==notifications,"notifications quiesce when host echo is disabled");
+        plugin->set(binding->open,0);
+        check(plugin->getNormalised(binding->target)==selected,"cancel after an echo probe retains the actual target");
+    }
+    return quiescent;
+}
+void testSourceLayoutAliases() {
+    check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
+    check(kNativeFieldCount==455,"display layout choices add no native patch fields");
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>();
+    for(size_t osc=0;osc<3;++osc) {
+        const int index=kSourceLayoutParameters[osc];const auto& p=plugin->param(index);
+        check(p.id=="source"+std::to_string(osc)+".ui.layout" && p.kind==mpc::Param::Kind::Choice && p.min==0 && p.max==2 && !p.automatable,
+            "layout aliases are read-only three-choice UI metadata");
+        check(std::find(kEditableParameters.begin(),kEditableParameters.end(),index)==kEditableParameters.end() &&
+              std::find(kPatchParameters.begin(),kPatchParameters.end(),index)==kPatchParameters.end(),
+            "layout aliases never enter editable or native patch bindings");
+        check(plugin->getInt(index)==virion_native_graph::sourceLayout(int(osc),plugin->getInt(kOscillatorTypeParameters[osc])),
+            "reset derives source layout after oscillator algorithm aliases");
+    }
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+    effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;plugin->prepare(48000,128);
+    const auto audioPatch=plugin->audiblePatch();
+    const auto idle=[&](auto predicate) {
+        for(int tick=0;tick<800;++tick){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
+        return false;
+    };
+    constexpr int expected[3][8]={{0,0,0,1,0,1,0,1},{1,1,1,1,1,2,1,2},{0,1,0,1,1,1,1,1}};
+    for(int osc=0;osc<3;++osc)for(int type=0;type<8;++type) {
+        plugin->set(kOscillatorTypeParameters[size_t(osc)],float(type));
+        const int layout=kSourceLayoutParameters[size_t(osc)];
+        check(idle([&]{return plugin->visualsReady() && plugin->getInt(layout)==expected[osc][type] &&
+            host.values[size_t(layout)].load()==plugin->getNormalised(layout);}),
+            "all source types select and notify the correct layout with no audio callback");
+    }
+    const int corrected=kSourceLayoutParameters[2];plugin->set(corrected,2);
+    check(idle([&]{return plugin->visualsReady() && plugin->getInt(corrected)==1 &&
+        host.values[size_t(corrected)].load()==plugin->getNormalised(corrected);}),
+        "stale externally restored layout metadata is re-derived while idle");
+    check(virion::samePatch(audioPatch,plugin->audiblePatch()),"derived layout publication never changes the audible patch");
+    const auto full=plugin->internalSaveState();
+    const std::string serialized(reinterpret_cast<const char*>(full.data()),full.size());
+    const uint32_t count=uint32_t(full[8])|(uint32_t(full[9])<<8)|(uint32_t(full[10])<<16)|(uint32_t(full[11])<<24);
+    check(count==uint32_t(kParamCount),"full snapshots include all appended display parameters");
+    auto restored=std::make_unique<Virion>();
+    check(restored->internalLoadState(full.data(),full.size()),"snapshots with source layouts load");
+    for(const int layout:kSourceLayoutParameters) {
+        check(serialized.find(plugin->param(layout).id)!=std::string::npos,"full snapshots retain each read-only layout ID");
+        check(restored->getNormalised(layout)==plugin->getNormalised(layout),"read-only layout values round trip in a full snapshot");
+    }
+    const auto old=parameterPrefixState(*plugin,4370);
+    auto legacy=std::make_unique<Virion>();
+    for(const int layout:kSourceLayoutParameters)legacy->set(layout,2);
+    check(legacy->internalLoadState(old.data(),old.size()),"old 4370-parameter snapshots remain readable without layout fields");
+    legacy->reset();
+    for(size_t osc=0;osc<3;++osc)
+        check(legacy->getInt(kSourceLayoutParameters[osc])==expected[osc][legacy->getInt(kOscillatorTypeParameters[osc])],
+            "old snapshots derive missing layouts from the restored oscillator aliases");
+    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget) && !host.audioCallbacks.load(),
+        "layout updates share the bounded worker host-notification budget");
+}
+void testIdleClassicDisplayProjection() {
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>();
+    virion::Patch patch;patch.oscillator1=virion::Waveform::saw;patch.oscillator2=virion::Waveform::sine;
+    patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;
+    const auto initial=valuesForPatch(patch);
+    for(const int index:kPatchParameters)plugin->set(index,initial[size_t(index)]);
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+    effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;plugin->prepare(48000,128);
+    std::array<float,128> left{},right{};float* output[]{left.data(),right.data()};
+    mpc::ProcessContext ctx;ctx.outputs=output;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=48000;
+    plugin->process(ctx);
+    const auto idle=[&] {
+        for(int tick=0;tick<800;++tick){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(plugin->visualsReady())return true;}
+        return false;
+    };
+    check(idle(),"Classic display projection starts from a completed canonical frame");
+    const auto points=[&] {
+        std::array<float,97> result{};
+        for(size_t point=0;point<result.size();++point)
+            result[point]=host.values[size_t(virion_native_graph::parameter(0,int(point)))].load();
+        return result;
+    };
+    const auto edit=[&](int parameter,float value) {
+        const auto before=points();const auto audible=plugin->audiblePatch();
+        std::array<float,kPatchParameters.size()> canonical{};
+        for(size_t point=0;point<kPatchParameters.size();++point)canonical[point]=plugin->getNormalised(kPatchParameters[point]);
+        plugin->set(parameter,value);
+        check(idle(),"pending Classic UI edit publishes while audio is idle");
+        const auto projected=points();
+        check(before!=projected,"idle Classic edit updates the shared source and overview scalar y points");
+        check(virion::samePatch(audible,plugin->audiblePatch()),"idle Classic preview never changes the audible patch");
+        for(size_t point=0;point<kPatchParameters.size();++point)
+            check(plugin->getNormalised(kPatchParameters[point])==canonical[point],"local display projection leaves canonical audio parameter values untouched");
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        plugin->process(ctx);
+        allocation_probe::trackAllocations=false;
+        check(!allocation_probe::allocations,"normal Classic reconciliation remains allocation-free");
+        check(idle() && points()==projected,"one audio callback reconciles to exactly the projected Classic preview");
+    };
+    edit(kClassicUIShapeParameters[0],25);
+    edit(kClassicDualParameters[0],.5f/63);
+    check(plugin->audiblePatch().classicWaveIds[0]==0 && std::abs(plugin->audiblePatch().classicWaveBlends[0]-.5)<1e-6,
+        "fractional idle spectral selection reconciles without losing its blend");
+    edit(kClassicUIShapeParameters[0],100);
+    edit(kClassicDualParameters[0],.5f);
+    check(std::abs(plugin->audiblePatch().pulseWidth-.25)<1e-6,"idle dual-function PW75 preview uses the canonical quarter-duty mapping");
+    edit(kClassicUIWidthParameters[0],90);
+    check(std::abs(plugin->audiblePatch().pulseWidth-.1)<1e-6,"idle explicit width preview uses the same canonical duty mapping");
+    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget) && !host.audioCallbacks.load(),
+        "idle Classic previews retain the worker notification budget and thread ownership");
+}
+void testCanonicalUIExtras() {
+    std::array<float,128> left{},right{};float* outputs[]{left.data(),right.data()};
+    auto subject=std::make_unique<Virion>(),reference=std::make_unique<Virion>(),loaded=std::make_unique<Virion>();
+    const auto setup=[&](Virion& plugin,const virion::Patch& patch,int source=0,int provenance=0) {
+        const auto values=valuesForPatch(patch);
+        for(int index=0;index<kParamCount;++index)plugin.set(index,values[size_t(index)]);
+        if(provenance){plugin.set(kOscillatorNativeRequiredParameters[size_t(source)],1);plugin.set(kWavetableNativeOptInParameters[size_t(source)],provenance==2?1.f:0.f);}
+        plugin.internalSetSampleRate(48000);plugin.internalResume();plugin.internalProcess(nullptr,outputs,128);
+    };
+    const auto equal=[&](Virion& a,Virion& b) {
+        const auto compare=[&](int index){if(a.getNormalised(index)==b.getNormalised(index))return true;std::cerr<<"canonical mismatch: "<<a.param(index).id<<'\n';return false;};
+        for(const int index:kPatchParameters)if(!compare(index))return false;
+        for(const auto* group:{&kOscillatorNativeRequiredParameters,&kWavetableNativeOptInParameters,&kOscillatorTypeParameters,&kSourceTypeParameters,&kSourceShapeParameters})for(const int index:*group)if(!compare(index))return false;
+        return true;
+    };
+    const auto run=[&](const virion::Patch& patch,const std::vector<std::pair<int,float>>& edits,int source=0,int provenance=0) {
+        for(auto* plugin:{subject.get(),reference.get(),loaded.get()})setup(*plugin,patch,source,provenance);
+        for(const auto& edit:edits){subject->set(edit.first,edit.second);reference->set(edit.first,edit.second);}
+        const auto saved=subject->internalSaveState();reference->internalProcess(nullptr,outputs,128);
+        check(loaded->internalLoadState(saved.data(),saved.size()),"canonical UI extension loads through the standard SDK chunk path");
+        loaded->internalProcess(nullptr,outputs,128);
+        check(equal(*loaded,*reference),"idle-save canonical projection matches normal processed mappings exactly");
+        std::vector<uint8_t> extra;reference->saveExtraState(extra);
+        check(extra.empty(),"processed controls produce no optional canonical extension");
+    };
+    for(int provenance=0;provenance<3;++provenance)for(int source=0;source<3;++source)for(int type=0;type<8;++type) {
+        virion::Patch patch;patch.oscillator3Level=.1;
+        auto* wave=source==0?&patch.oscillator1:source==1?&patch.oscillator2:&patch.oscillator3;
+        *wave=provenance==1?virion::Waveform::wavetable:virion::Waveform::saw;
+        if(provenance==2)patch.ti2HyperSaw[size_t(source)]=true;
+        run(patch,{{kOscillatorTypeParameters[size_t(source)],float(type)}},source,provenance);
+    }
+    for(int source=0;source<2;++source)for(float value:{-64.f,0.f,30.9f,31.f,32.f,33.f,33.1f,64.f}) {
+        virion::Patch patch;patch.oscillator1=patch.oscillator2=virion::Waveform::classic;
+        run(patch,{{kClassicKeyFollowParameters[size_t(source)],value}});
+    }
+    for(int type:{2,3}) {
+        virion::Patch patch;patch.oscillator1=virion::Waveform::wavetable;
+        run(patch,{{kSourceTypeParameters[0],float(type)}},0,1);
+        // A reselected legacy2/3 uses an already matching audio cache; unlike
+        // a change from legacy1 it must not clear retained native provenance.
+        for(auto* plugin:{subject.get(),reference.get(),loaded.get()}) {
+            setup(*plugin,patch,0,1);plugin->set(kSourceTypeParameters[0],float(type));plugin->internalProcess(nullptr,outputs,128);
+            plugin->set(kOscillatorNativeRequiredParameters[0],1);plugin->internalProcess(nullptr,outputs,128);
+        }
+        subject->set(kSourceTypeParameters[0],float(type));reference->set(kSourceTypeParameters[0],float(type));
+        const auto saved=subject->internalSaveState();reference->internalProcess(nullptr,outputs,128);
+        check(loaded->internalLoadState(saved.data(),saved.size()),"same-value legacy source snapshot loads");loaded->internalProcess(nullptr,outputs,128);
+        check(equal(*loaded,*reference) && loaded->getBool(kOscillatorNativeRequiredParameters[0]),"same-value legacy2/3 preserves retained provenance");
+    }
+    virion::Patch combined;combined.oscillator1=combined.oscillator2=virion::Waveform::classic;combined.filterCutoffLink=true;
+    run(combined,{{kSourceShapeParameters[0],1}});
+    run(combined,{{kClassicUIShapeParameters[0],25},{kClassicDualParameters[0],.5f/63},{kWavetablePositionParameters[0],40},
+        {kWavetableSharpnessParameters[0],83},{kClassicUIShapeParameters[1],100},{kClassicDualParameters[1],.5f},
+        {kClassicUIWidthParameters[1],90},{kClassicKeyFollowParameters[1],31},{kFilterGraphOffsetIndex,-12},{kWavetableFMModeUIIndex,1}});
+    run(combined,{{kOscillatorTypeParameters[0],3},{kClassicUIShapeParameters[0],25},{kClassicDualParameters[0],.5f/63},
+        {kWavetablePositionParameters[0],40},{kWavetableSharpnessParameters[0],83},{kOscillatorTypeParameters[1],2},{kWavetableFMModeUIIndex,1}});
+    // Validation is all-or-nothing, even if an earlier entry is valid.
+    const auto payload=[&](const std::vector<std::pair<std::string,float>>& entries) {
+        std::vector<uint8_t> out{'V','U','I','D'};
+        const auto put=[&](uint32_t value){for(unsigned shift=0;shift<32;shift+=8)out.push_back(uint8_t(value>>shift));};
+        put(1);put(uint32_t(entries.size()));
+        for(const auto& entry:entries){out.push_back(uint8_t(entry.first.size()));out.push_back(uint8_t(entry.first.size()>>8));out.insert(out.end(),entry.first.begin(),entry.first.end());uint32_t bits;std::memcpy(&bits,&entry.second,4);put(bits);}
+        return out;
+    };
+    virion::Patch clean;clean.oscillator1=virion::Waveform::classic;setup(*loaded,clean);
+    const std::string shape=loaded->param(kClassicShapeParameters[0]).id,blend=loaded->param(kClassicBlendParameters[0]).id;
+    const auto valid=payload({{shape,.37f},{blend,.23f}});
+    std::array<float,kParamCount> pristine{};for(int index=0;index<kParamCount;++index)pristine[size_t(index)]=loaded->getNormalised(index);
+    const auto untouched=[&]{for(const int index:kPatchParameters)check(loaded->getNormalised(index)==pristine[size_t(index)],"invalid UI extras never partially apply canonical fields");};
+    for(size_t size=0;size<valid.size();++size){loaded->loadExtraState(valid.data(),size);untouched();}
+    std::vector<std::vector<uint8_t>> invalid{payload({{shape,.8f},{"unknown.parameter",.4f}}),payload({{shape,.8f},{"gain",.4f}}),
+        payload({{shape,.8f},{loaded->param(kChoicePanelBindings.front().cursor).id,.4f}}),
+        payload({{shape,.8f},{loaded->param(kChoicePanelBindings.front().confirm).id,.4f}}),
+        payload({{shape,.8f},{shape,.4f}}),payload({{shape,.8f},{blend,1.5f}}),payload({{shape,.8f},{blend,std::numeric_limits<float>::quiet_NaN()}})};
+    auto version=valid;version[4]=2;invalid.push_back(version);auto trailing=valid;trailing.push_back(0);invalid.push_back(trailing);
+    for(const auto& bytes:invalid){loaded->loadExtraState(bytes.data(),bytes.size());untouched();}
+    const auto audible=loaded->audiblePatch();loaded->loadExtraState(valid.data(),valid.size());
+    check(loaded->getNormalised(kClassicShapeParameters[0])==.37f && loaded->getNormalised(kClassicBlendParameters[0])==.23f &&
+        virion::samePatch(audible,loaded->audiblePatch()),"validated canonical extras update SDK inputs without touching live Engine state");
+    const auto partial=payload({{shape,.42f}});loaded->loadExtraState(partial.data(),partial.size());
+    check(loaded->getNormalised(kClassicShapeParameters[0])==.42f && loaded->getNormalised(kClassicBlendParameters[0])==.23f,
+        "a complete optional list may contain only one stable canonical ID");
+    setup(*reference,clean);const auto old=parameterPrefixState(*reference,4370);
+    check(loaded->internalLoadState(old.data(),old.size()),"old extra-empty 4370-parameter state loads after a canonical extension");
+    loaded->internalProcess(nullptr,outputs,128);check(equal(*loaded,*reference),"old state loads cannot inherit an earlier canonical extension");
+    std::vector<uint8_t> none;loaded->saveExtraState(none);check(none.empty(),"post-reset old imports and no-op saves remain extra-empty");
+    loaded->setNormalised(kOscillatorModeParameters[0],.999f);loaded->saveExtraState(none);
+    check(none.empty() && loaded->getNormalised(kOscillatorModeParameters[0])==.999f,"no-op saves preserve noncanonical normalized choice bits");
+}
+bool probeIdleSaveEdits() {
+    std::array<float,128> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto setup=[&](const virion::Patch& patch) {
+        auto plugin=std::make_unique<Virion>();const auto values=valuesForPatch(patch);
+        for(int index=0;index<kParamCount;++index)plugin->set(index,values[size_t(index)]);
+        plugin->internalResume();plugin->internalProcess(nullptr,outputs,128);
+        return plugin;
+    };
+    const auto wait=[](Virion& plugin) {
+        for(int tick=0;tick<600;++tick){if(plugin.visualsReady())return true;std::this_thread::sleep_for(std::chrono::milliseconds(5));}
+        return false;
+    };
+    const auto filter2=[](const Virion& plugin) {
+        std::array<float,289> result{};
+        for(size_t point=0;point<result.size();++point)result[point]=plugin.getNormalised(virion_native_graph::parameter(4,int(point)));
+        return result;
+    };
+    const char* names[]={"Shape25","SpectralHalf","PW75","Width90","TypePWM","LinkedOffset12","KeyFollowNorm","WavetableOptIn","FMMode","TableSelection","ExplicitClassic","HyperSawType","GrainType"};
+    bool all=true;
+    for(size_t scenario=0;scenario<std::size(names);++scenario) {
+        virion::Patch patch;patch.oscillator1=virion::Waveform::classic;
+        patch.filter1Mode=patch.filter2Mode=virion::FilterMode::lowpass12;patch.cutoffHz=patch.cutoff2Hz=1000;
+        if(scenario==0 || scenario==4 || scenario>=9)patch.oscillator1=virion::Waveform::saw;
+        if(scenario==2 || scenario==3)patch.classicShapes[0]=1;
+        if(scenario==5)patch.filterCutoffLink=true;
+        if(scenario==7)patch.oscillator1=virion::Waveform::wavetable;
+        if(scenario==8)patch.oscillator2=virion::Waveform::wavetable;
+        auto subject=setup(patch),reference=setup(patch);
+        int parameter=0;float value=0;
+        switch(scenario) {
+            case 0:parameter=kClassicUIShapeParameters[0];value=25;break;
+            case 1:parameter=kClassicDualParameters[0];value=.5f/63;break;
+            case 2:parameter=kClassicDualParameters[0];value=.5f;break;
+            case 3:parameter=kClassicUIWidthParameters[0];value=90;break;
+            case 4:parameter=kOscillatorTypeParameters[0];value=3;break;
+            case 5:parameter=kFilterGraphOffsetIndex;value=12;break;
+            case 6:parameter=kClassicKeyFollowParameters[0];value=31;break;
+            case 7:parameter=kWavetableSharpnessParameters[0];value=83;break;
+            case 8:parameter=kWavetableFMModeUIIndex;value=1;break;
+            case 9:parameter=kWavetablePositionParameters[0];value=40;break;
+            case 10:parameter=kOscillatorTypeParameters[0];value=0;break;
+            case 11:parameter=kOscillatorTypeParameters[0];value=1;break;
+            default:parameter=kOscillatorTypeParameters[0];value=5;break;
+        }
+        subject->set(parameter,value);reference->set(parameter,value);
+        const auto saved=subject->internalSaveState();
+        reference->internalProcess(nullptr,outputs,128);
+        auto loaded=setup(patch);check(loaded->internalLoadState(saved.data(),saved.size()),"idle-save probe chunk loads");
+        loaded->internalProcess(nullptr,outputs,128);
+        unsigned differences=0;std::string first;
+        const auto compare=[&](int index){if(loaded->getNormalised(index)!=reference->getNormalised(index)){++differences;if(first.empty())first=reference->param(index).id;}};
+        for(const int index:kPatchParameters)compare(index);
+        for(const auto* group:{&kOscillatorNativeRequiredParameters,&kWavetableNativeOptInParameters,&kSourceTypeParameters,&kSourceShapeParameters})for(const int index:*group)compare(index);
+        std::cout<<"IDLE-SAVE "<<names[scenario]<<": "<<(differences?"LOST":"PASS")<<", canonical differences="<<differences<<", first="<<first<<'\n';
+        all=all && differences==0;
+        if(scenario==5) {
+            check(wait(*subject)&&wait(*reference),"linked idle-offset probe frames settle");
+            std::cout<<"IDLE-PREVIEW LinkedOffset12: "<<(filter2(*subject)==filter2(*reference)?"MATCH":"STALE")<<'\n';
+        }
+    }
+    return all;
+}
+void testNativeGraphScalars() {
+    using namespace virion_native_graph;
+    check(graphCount==7 && pointCount==1063 && parameters().size()==1063,"seven scalar graphs retain every point and their final endpoints");
+    check(kParamCount==4725 && kNativeCurveEndParameters==std::array<int,7>{{4717,4718,4719,4720,4721,4722,4723}} &&
+          kNativeCurveTimeIndex==4724,"eight native curve parameters append after every old parameter ID");
+    constexpr int starts[]={0,97,194,291,580,869,966};
+    constexpr int counts[3][8]={{4,4,3,5,4,6,4,6},{5,5,6,8,7,9,7,9},{4,5,4,6,5,7,5,7}};
+    for(int osc=0;osc<3;++osc)for(int type=0;type<8;++type) {
+        check(sourceControlCount(osc,type)==counts[osc][type],"native scalar geometry matches all 24 source layouts");
+        const auto g=geometry({Kind::source,osc,0},type);
+        const int columns=(counts[osc][type]+3)/4;
+        check(g.step==(columns==1?11:columns==2?9:8) && g.height==416,"source layout sizes do not depend on display strings");
+    }
+    std::array<bool,kParamCount> unique{};
+    for(int graph=0;graph<graphCount;++graph) {
+        const int count=segments(graph);
+        check(count==(graph>=3 && graph<5?288:96) && offset(graph)==starts[graph],"scalar graph lengths and offsets cover all seven curves");
+        std::array<float,289> points{};
+        curve(points.data(),count,[](int point,int total){return double(point)/total;},false);
+        for(int point=0;point<=count;++point) {
+            const int index=parameter(graph,point);
+            check(index>=0 && index<kParamCount && !unique[size_t(index)],"every scalar y and endpoint owns one distinct parameter");
+            unique[size_t(index)]=true;
+            check(parameters()[size_t(offset(graph)+point)]==index,"flattened scalar publication order matches each graph");
+            const auto context=pointAt(size_t(offset(graph)+point));
+            check(context.kind==(graph<3?Kind::source:graph<5?Kind::filter:Kind::lfo) &&
+                  context.channel==(graph<3?graph:graph<5?graph-3:graph-5) && context.point==point,
+                  "scalar offsets preserve graph/channel/point identity including endpoints");
+            if(point==count)check(index==kNativeCurveEndParameters[size_t(graph)],"each final endpoint uses its appended parameter");
+            else {
+                const int legacy=graph<3?graph*96+point:graph<5?(point<96?288+(graph-3)*96+point:
+                    virion_visual::legacyCount+(graph-3)*192+point-96):480+(graph-5)*96+point;
+                check(index==kVisualBank0[size_t(legacy)],"scalar y values reuse the original first-bank IDs");
+            }
+            const double ideal=double(point)/count;
+            check(std::isfinite(points[size_t(point)]) && points[size_t(point)]>=0 && points[size_t(point)]<=1 &&
+                  std::abs(points[size_t(point)]-ideal)*415<=415./(2*(levels-1))+1e-4,
+                  "native y precision stays below half a pixel in the tallest viewport");
+        }
+        check(points[0]==0 && points[size_t(count)]==1,"native geometry keeps both ends of a normalized ramp");
+    }
+    check(pointAt(pointCount).kind==Kind::unused,"scalar point indexing stops after the seventh endpoint");
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>();
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+    effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;plugin->prepare(48000,128);
+    const auto idle=[&](auto predicate) {
+        for(int tick=0;tick<1000;++tick){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
+        return false;
+    };
+    check(idle([&]{return plugin->visualsReady();}),"scalar graphs initialize while audio is idle");
+    for(const int index:parameters()) {
+        const auto& p=plugin->param(index);std::string text;
+        check(p.min==0 && p.max==1 && !p.automatable,"scalar graph carriers are read-only normalized y parameters");
+        check(!plugin->formatValue(index,.5f,text),"graph parameters never format Path commands into VST display text");
+        const float normal=plugin->getNormalised(index);
+        check(std::isfinite(normal) && normal>=0 && normal<=1 && host.values[size_t(index)].load()==normal,
+              "settled native graph scalars are finite and match the cached host");
+    }
+    const auto& time=plugin->param(kNativeCurveTimeIndex);
+    check(time.id=="visual.curve.time" && time.min==0 && time.max==1 && time.def==1 && !time.automatable &&
+          plugin->getNormalised(kNativeCurveTimeIndex)==1,"native stage time is the appended fixed-one scalar");
+    for(const int index:kVisualBank1)check(host.parameterCallbacks[size_t(index)].load()==0,"retained second-bank fields never publish UI notifications");
+    for(const int index:kVisualBank0)if(!unique[size_t(index)])
+        check(host.parameterCallbacks[size_t(index)].load()==0,"retained table and overview fields do not duplicate source geometry");
+    check(host.parameterCallbacks[kVisualFrameIndex].load()==0,"native geometry never flips a frame selector");
+    const auto audible=plugin->audiblePatch();
+    const int scalar=parameter(0,0);const float canonical=plugin->getNormalised(scalar);
+    host.values[size_t(scalar)].store(.333f);
+    host.overwriteWhenValue.store(canonical);host.overwriteWithValue.store(.213f);host.overwriteAfterCallback.store(scalar);
+    plugin->setNormalised(scalar,.731f);
+    check(idle([&]{return host.callbackOverwrites.load()==1 && plugin->visualsReady();}),
+          "a scalar restore arriving inside a host callback cancels and restarts derived publication");
+    check(plugin->getNormalised(scalar)==canonical && host.values[size_t(scalar)].load()==canonical &&
+          host.overwrittenPayload.load()==canonical,"scalar recovery retains the exact delivered callback value");
+    plugin->set(kNativeCurveTimeIndex,.125f);
+    check(idle([&]{return plugin->visualsReady() && plugin->getNormalised(kNativeCurveTimeIndex)==1;}),
+          "restored stage-time corruption is re-derived to the fixed-one geometry contract");
+    check(virion::samePatch(audible,plugin->audiblePatch()),"native scalar correction never changes the audible patch");
+    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget) && !host.audioCallbacks.load(),
+          "native geometry retains the combined 64-callback worker budget with no audio-thread host calls");
+}
+void testGraphInputDirtyGating() {
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>();
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+    effect.object=plugin.get();plugin->effect_=&effect;plugin->host_=&CachedHost::callback;plugin->prepare(48000,128);
+    const auto idle=[&](auto predicate) {
+        for(int tick=0;tick<1000;++tick){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
+        return false;
+    };
+    check(idle([&]{return plugin->visualsReady();}),"dirty-input probe starts from settled scalar graphs");
+    const ChoicePanelBinding* binding=nullptr;
+    for(const auto& choice:kChoicePanelBindings)if(choice.target==indexOf(*plugin,"lfo0.waveform"))binding=&choice;
+    check(binding,"dirty-input probe uses a real graph-affecting menu target");
+    const auto count=plugin->visualComputeCount();const auto callbacks=host.graphCallbacks.load();
+    plugin->set(indexOf(*plugin,"ui.osc.details"),1);plugin->set(indexOf(*plugin,"ui.fx.details"),1);
+    plugin->set(binding->open,1);plugin->set(binding->cursor,float((plugin->getInt(binding->cursor)+1)%binding->count));
+    plugin->set(binding->page,0);plugin->set(binding->open,0);
+    plugin->setNormalised(kVisualBank1[0],.213f);
+    plugin->setNormalised(kVisualBank0[virion_visual::primaryCount],.731f);
+    plugin->set(kVisualFrameIndex,1);
+    const auto tick=plugin->visualWorkerTick();
+    check(idle([&]{return plugin->visualWorkerTick()>=tick+8 && plugin->visualsReady();}),"presentation-only changes reach a settled idle boundary");
+    if(plugin->visualComputeCount()!=count || host.graphCallbacks.load()!=callbacks)
+        std::cerr<<"presentation-only graph deltas: compute="<<plugin->visualComputeCount()-count<<", callbacks="<<host.graphCallbacks.load()-callbacks<<'\n';
+    check(plugin->visualComputeCount()==count && host.graphCallbacks.load()==callbacks,
+          "navigation, popup browse/open/cancel and retired bank/table/frame writes do not recompute or notify graph points");
+    const auto graph=[&] {
+        std::array<float,97> points{};
+        for(size_t point=0;point<points.size();++point)points[point]=host.values[size_t(virion_native_graph::parameter(5,int(point)))].load();
+        return points;
+    };
+    const auto original=graph();const float actual=plugin->getNormalised(binding->target);
+    const int selected=(int(std::lround(actual*(binding->count-1)))+1)%binding->count;
+    const auto confirm=[&] {
+        plugin->set(binding->open,1);plugin->set(binding->cursor,float(selected));
+        plugin->set(binding->confirm,plugin->getBool(binding->confirm)?0.f:1.f);
+    };
+    confirm();
+    check(idle([&]{return plugin->visualsReady() && graph()!=original;}),"queued graph-input confirmation updates its local display projection while idle");
+    check(plugin->getNormalised(binding->target)==actual,"projected confirmation remains unapplied until audio processing");
+    plugin->set(binding->open,0);
+    check(idle([&]{return plugin->visualsReady() && graph()==original;}),"cancel invalidates a pending graph projection without changing its actual input");
+    confirm();
+    check(idle([&]{return plugin->visualsReady() && graph()!=original;}),"a second immutable graph choice projects before its apply block");
+    plugin->setNormalised(binding->target,actual);
+    check(idle([&]{return plugin->visualsReady() && graph()==original;}),"same-value touch supersedes a pending choice and refreshes its graph projection");
+    check(plugin->getNormalised(binding->target)==actual,"cancel and same-value touch preserve the actual menu value");
+}
 void testCachedHostRefresh() {
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>();
@@ -62,68 +724,72 @@ void testCachedHostRefresh() {
         for(int n=0;n<400;++n){plugin->process(ctx);std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
         return false;
     };
-    check(pump([&]{return host.notifications.load()>0 && plugin->visualsReady();}),"host receives initial graphic updates");
-    const auto graphOffset=[&](int start,int point) {
-        if(plugin->param(start).id.find("visual.filter.")==0 && point>=96) {
-            const int channel=plugin->param(start).id.find("visual.filter.1.")==0?1:0;
-            return virion_visual::legacyCount+channel*(virion_visual::filterPoints-96)+point-96;
-        }
-        return start-virion_visual::visualStart+point;
+    const auto idlePump=[&](auto predicate) {
+        for(int n=0;n<1000;++n){std::this_thread::sleep_for(std::chrono::milliseconds(5));if(predicate())return true;}
+        return false;
     };
-    const auto graph=[&](int start) {
-        const auto& parameters=host.values[kVisualFrameIndex].load()>=.5f?kVisualBank1:kVisualBank0;
-        const int count=plugin->param(start).id.find("visual.filter.")==0?virion_visual::filterPoints:96;
-        std::vector<float> result(size_t(count),0.f);
-        for(int n=0;n<count;++n)result[size_t(n)]=host.values[size_t(parameters[size_t(graphOffset(start,n))])].load();return result;
+    check(idlePump([&]{return host.graphCallbacks.load()>0 && plugin->visualsReady();}),"initial scalar geometry reaches the cached host while audio is idle");
+    check(pump([&]{return plugin->visualsReady();}),"first audio patch application settles scalar geometry");
+    const auto graph=[&](int number) {
+        std::vector<float> result(size_t(virion_native_graph::segments(number)+1),0.f);
+        for(size_t point=0;point<result.size();++point)
+            result[point]=host.values[size_t(virion_native_graph::parameter(number,int(point)))].load();
+        return result;
     };
-    const auto changed=[&](int start,const auto& before) {
+    const auto changed=[&](int number,const auto& before) {
         return pump([&]{
             if(!plugin->visualsReady())return false;
-            bool different=false;const auto& parameters=host.values[kVisualFrameIndex].load()>=.5f?kVisualBank1:kVisualBank0;
-            for(size_t n=0;n<before.size();++n){const int p=parameters[size_t(graphOffset(start,int(n)))];const float v=host.values[size_t(p)].load();different=different || v!=before[n];if(v!=plugin->getNormalised(p))return false;}
-            return different;
+            const auto current=graph(number);
+            for(size_t point=0;point<current.size();++point)
+                if(current[point]!=plugin->getNormalised(virion_native_graph::parameter(number,int(point))))return false;
+            return current!=before;
         });
     };
-    const int wave=indexOf(*plugin,"visual.wave.0.0"),filter=indexOf(*plugin,"visual.filter.0.0"),lfo=indexOf(*plugin,"visual.lfo.0.0");
-    const auto cycles=[](const auto& points){int count=0;for(size_t p=1;p<points.size();++p){const int a=int(std::lround(points[p-1]*4095))/64,b=int(std::lround(points[p]*4095))/64;if(a>=32 && b<32)++count;}return count;};
+    constexpr int wave=0,filter=3,lfo=5;
+    const auto cycles=[](const auto& points){int count=0;for(size_t point=1;point<points.size();++point)if(points[point-1]>=.5f && points[point]<.5f)++count;return count;};
     const int initialCycles=cycles(graph(wave));check(initialCycles>=2,"oscillator scope shows several periods at the C4 reference");
     auto before=graph(wave);plugin->set(indexOf(*plugin,"oscillator1Semitones"),12);
     check(changed(wave,before) && cycles(graph(wave))>initialCycles,"tuning changes the number of periods in the time window");
     before=graph(wave);plugin->set(indexOf(*plugin,"pulseWidth"),80);
-    check(changed(wave,before),"oscillator edits reach the cached host waveform");
+    check(changed(wave,before),"oscillator edits reach cached normalized y points");
     before=graph(filter);plugin->set(indexOf(*plugin,"cutoffHz"),7000);
-    check(changed(filter,before),"filter edits reach the cached host response");
+    check(idlePump([&]{return plugin->visualsReady() && graph(filter)!=before;}),"filter edits reach cached scalar geometry with no audio processing");
     plugin->set(indexOf(*plugin,"cutoffHz"),2000);plugin->set(1,60);
     const int effective=indexOf(*plugin,"visual.filter0.cutoff");
     check(pump([&]{return std::abs(plugin->get(effective)-2000*std::exp2(.8))<.01 && host.values[size_t(effective)].load()==plugin->getNormalised(effective);}),"effective filter readout includes the brightness macro and reaches the host");
     before=graph(lfo);plugin->set(indexOf(*plugin,"lfo0.waveform"),1);
-    check(changed(lfo,before),"LFO shape edits reach the cached host display");
+    check(changed(lfo,before),"LFO shape edits reach cached scalar geometry");
     before=graph(lfo);plugin->set(indexOf(*plugin,"lfo0.rateHz"),3);
     check(changed(lfo,before),"LFO rate changes the one-second display");
     plugin->set(indexOf(*plugin,"lfo0.tempoSync"),1);plugin->set(indexOf(*plugin,"lfo0.beatsPerCycle"),2);
     ctx.transport.tempoValid=true;ctx.transport.bpm=120;
-    check(pump([&]{return graph(lfo)!=before;}),"synced LFO reaches the host");
-    // Let the requested tempo frame reach the host before comparing another tempo.
-    for(int n=0;n<30;++n){plugin->process(ctx);std::this_thread::sleep_for(std::chrono::milliseconds(5));}
+    check(pump([&]{return plugin->visualsReady() && graph(lfo)!=before;}),"synced LFO reaches the cached host");
     before=graph(lfo);ctx.transport.bpm=60;
-    check(changed(lfo,before),"transport tempo updates synced LFO graphics");
+    check(changed(lfo,before),"transport tempo updates synced LFO geometry");
     for(const int row:kBrowserRows)plugin->setNormalised(row,.73f);
     plugin->process(ctx);
     for(const int row:kBrowserRows)check(plugin->getInt(row)>0 && plugin->getInt(row)<=plugin->numPrograms(),"display-only browser rows are rebuilt after external writes");
     plugin->set(kBrowserNextIndex,1);
     check(pump([&]{return plugin->getInt(kBrowserPageIndex)==1 && host.values[kBrowserCountIndex].load()==plugin->getNormalised(kBrowserCountIndex);}),"browser page changes invalidate the host count display");
-    check(pump([&]{return plugin->visualsReady();}),"visuals settle before a saved-state test");
-    const auto saved=plugin->internalSaveState();std::array<float,kParamCount> savedValues{};
-    for(int p=0;p<kParamCount;++p)savedValues[size_t(p)]=plugin->getNormalised(p);
-    plugin->set(indexOf(*plugin,"cutoffHz"),300);std::this_thread::sleep_for(std::chrono::milliseconds(30));
-    check(plugin->internalLoadState(saved.data(),saved.size()),"state restores with an older graphic queued");plugin->reset();
+    check(pump([&]{return plugin->visualsReady();}),"scalar geometry settles before a saved-state test");
+    const auto savedGraph=graph(filter);const auto saved=plugin->internalSaveState();
+    std::array<float,kParamCount> savedValues{};
+    for(int index=0;index<kParamCount;++index)savedValues[size_t(index)]=plugin->getNormalised(index);
+    plugin->set(indexOf(*plugin,"cutoffHz"),300);
+    check(idlePump([&]{return plugin->visualFramePending();}),"obsolete scalar notifications are queued before state restoration");
+    check(plugin->internalLoadState(saved.data(),saved.size()),"state restores with older scalar geometry queued");plugin->reset();
     plugin->process(ctx);plugin->process(ctx);
-    for(int p=0;p<kParamCount;++p)check(plugin->getNormalised(p)==savedValues[size_t(p)],"queued graphics do not overwrite freshly restored state");
-    for(int p=0;p<kParamCount;++p)host.values[size_t(p)].store(plugin->getNormalised(p));
-    check(pump([&]{return plugin->visualsReady();}),"restored patch produces a fresh complete display frame");
-    check(host.tornFrames.load()==0,"a graph becomes visible only after the host has its complete frame");
+    for(const int index:kPatchParameters)
+        check(plugin->getNormalised(index)==savedValues[size_t(index)],"queued graph work never overwrites freshly restored audio inputs");
+    check(idlePump([&]{return plugin->visualsReady();}),"restored patch reaches settled scalar readiness while audio is idle");
+    check(graph(filter)==savedGraph,"obsolete queued scalar geometry cannot survive final restored readiness");
+    for(const int index:virion_native_graph::parameters())
+        check(host.values[size_t(index)].load()==plugin->getNormalised(index),"settled restore matches every graph scalar in the retained cached host");
+    check(host.parameterCallbacks[kVisualFrameIndex].load()==0,"cached native geometry never depends on a frame selector");
+    for(const int index:kVisualBank1)check(host.parameterCallbacks[size_t(index)].load()==0,"cached native geometry never publishes the retained inactive bank");
     check(host.audioCallbacks.load()==0,"display host callbacks never run on the audio thread");
     check(host.rebuilds.load()==0,"graphic updates do not rebuild and dismiss the active choice panel");
+    check(host.maxTickNotifications.load()<=int(Virion::visualHostUpdateBudget),"all scalar and ordinary host notifications share the worker tick budget");
 }
 
 void testFilterReadoutsAndOffset() {
@@ -179,7 +845,9 @@ void testFilterReadoutsAndOffset() {
         const auto canonical=plugin->audiblePatch();
         const float effectiveFirst=plugin->get(kFilterCutoffParameters[0]),effectiveSecond=plugin->get(kFilterCutoffParameters[1]);
         plugin->set(kFilterGraphOffsetIndex,-64);
-        const auto stale=plugin->internalSaveState();
+        // Legacy chunks contain stale display aliases without a pending-edit
+        // extension. A current save intentionally preserves a new UI edit.
+        const auto stale=parameterPrefixState(*plugin,kParamCount);
         const auto oldState=parameterPrefixState(*plugin,kParamCount-1);
         auto restored=std::make_unique<Virion>();
         check(restored->internalLoadState(stale.data(),stale.size()),"state with a stale offset UI value loads");
@@ -239,6 +907,106 @@ void testClassicControls() {
     check(std::abs(plugin->get(kClassicUIShapeParameters[0])-50)<1e-4,"native preset or automation refreshes centered Shape alias");
     const auto state=plugin->internalSaveState();auto restored=std::make_unique<Virion>();restored->internalLoadState(state.data(),state.size());restored->prepare(48000,128);restored->process(ctx);
     check(std::abs(restored->get(kClassicUIShapeParameters[0])-50)<1e-4,"centered Classic controls survive state restoration");
+}
+void testHeldNoteLiveEdits(bool requireNative=false) {
+    using namespace virion;
+    using Audio=std::array<std::array<float,128>,2>;
+    constexpr std::array<const char*,9> names{{"Classic Shape","Wave Select","Pulse Width","Cutoff","Resonance","Mix","Detune","confirmed source algorithm","native FM mode"}};
+    unsigned covered=0;
+    for(size_t scenario=0;scenario<names.size();++scenario) {
+        auto edited=std::make_unique<Virion>(),reference=std::make_unique<Virion>();
+        if(scenario>=7 && !edited->nativeOscillatorsReady()) {
+            check(!requireNative,"complete held-note native source/FM coverage requires the native oscillator fixture");
+            continue;
+        }
+        Patch patch;patch.oscillator1=patch.oscillator2=Waveform::classic;patch.oscillatorMix=0;patch.detuneCents=0;
+        patch.ti2OscInitPhase=1;patch.amplitude={0,0,1,0};patch.gain=.02;
+        patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;patch.ti2ClassicFilters=false;
+        if(scenario==2)patch.classicShapes[0]=1;
+        if(scenario==3 || scenario==4) {
+            patch.oscillator1=Waveform::saw;patch.filter1Mode=FilterMode::lowpass12;patch.cutoffHz=scenario==3?6000:1200;
+        }
+        if(scenario==5){patch.oscillator1=Waveform::sine;patch.oscillator2=Waveform::triangle;patch.oscillatorMix=.25;}
+        if(scenario==6){patch.oscillator1=patch.oscillator2=Waveform::sine;patch.oscillatorMix=1;}
+        if(scenario==7){patch.hyperDensity[0]=127;patch.hyperSpread[0]=64;}
+        if(scenario==8) {
+            patch.oscillator1=patch.oscillator2=Waveform::wavetable;patch.oscillatorMix=1;
+            patch.ti2WaveFmAmount=64;
+        }
+        Audio actual{},expected{};
+        const auto process=[&](Virion& plugin,Audio& audio,bool note,bool held) {
+            float* outputs[]{audio[0].data(),audio[1].data()};
+            const auto event=mpc::MidiEvent::noteOn(0,69,100,0);
+            mpc::ProcessContext context;context.outputs=outputs;context.numOutputs=2;context.numFrames=128;context.sampleRate=48000;
+            if(note){context.midi=&event;context.numMidiEvents=1;}
+            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;plugin.process(context);allocation_probe::trackAllocations=false;
+            check(!allocation_probe::allocations,"held-note UI reconciliation and rendering allocate no audio-thread memory");
+            check(plugin.ready(),"held-note test keeps every active source resource available");
+            if(held)check(plugin.activeVoices()==1,"live UI edits preserve the existing voice with no further note-on or reset");
+            for(const auto& channel:audio)for(const float value:channel)check(std::isfinite(value),"held-note live edits render finite audio");
+        };
+        const auto values=valuesForPatch(patch);
+        for(auto* plugin:{edited.get(),reference.get()}) {
+            for(int index=0;index<kParamCount;++index)plugin->set(index,values[size_t(index)]);
+            plugin->prepare(48000,128);
+            process(*plugin,actual,false,false);
+            // Enable the native FM backend before note-on, isolating the held
+            // mode edit from the separate explicit native opt-in operation.
+            if(scenario==8){plugin->set(kWavetableFMModeUIIndex,0);process(*plugin,actual,false,false);}
+        }
+        process(*edited,actual,true,true);process(*reference,expected,true,true);
+        for(int block=0;block<8;++block){process(*edited,actual,false,true);process(*reference,expected,false,true);}
+        check(actual==expected && energy(actual[0].data(),actual[0].size())>1e-12,
+            "held-note edits start from synchronized, audible twin renderers");
+        const auto before=edited->audiblePatch();
+        const ChoicePanelBinding* sourceChoice=nullptr;
+        if(scenario==7) {
+            for(const auto& binding:kChoicePanelBindings)if(binding.target==kOscillatorTypeParameters[0])sourceChoice=&binding;
+            check(sourceChoice,"live source selection uses its actual choice-panel binding");
+            edited->set(sourceChoice->open,1);edited->set(sourceChoice->cursor,1);
+            process(*edited,actual,false,true);process(*reference,expected,false,true);
+            check(actual==expected && samePatch(before,edited->audiblePatch()),"browsing a source algorithm keeps the held voice audio and DSP patch unchanged");
+            edited->set(sourceChoice->confirm,edited->getBool(sourceChoice->confirm)?0.f:1.f);
+        } else {
+            int target=0;float value=0;
+            switch(scenario) {
+                case 0:target=kClassicUIShapeParameters[0];value=25;break;
+                case 1:target=kClassicDualParameters[0];value=1.f/63;break;
+                case 2:target=kClassicDualParameters[0];value=.5f;break;
+                case 3:target=indexOf(*edited,"cutoffHz");value=600;break;
+                case 4:target=indexOf(*edited,"resonanceQ");value=5;break;
+                case 5:target=indexOf(*edited,"oscillatorMix");value=80;break;
+                case 6:target=indexOf(*edited,"detuneCents");value=37;break;
+                default:target=kWavetableFMModeUIIndex;value=1;break;
+            }
+            edited->set(target,value);
+        }
+        check(samePatch(before,edited->audiblePatch()),"UI setters stage held-note input until the next audio block");
+        // Deliberately render immediately: no new MIDI, reset, sleep, worker
+        // readiness check or graph completion sits between edit and DSP use.
+        process(*edited,actual,false,true);process(*reference,expected,false,true);
+        const auto& audible=edited->audiblePatch();bool mapped=false;
+        switch(scenario) {
+            case 0:mapped=std::abs(audible.classicShapes[0]-32.0/127)<1e-6;break;
+            case 1:mapped=audible.classicWaveIds[0]==1 && std::abs(audible.classicWaveBlends[0])<1e-6;break;
+            case 2:mapped=audible.ti2ClassicPulseWidth && std::abs(audible.pulseWidth-.25)<1e-6;break;
+            case 3:mapped=std::abs(audible.cutoffHz-600)<.01;break;
+            case 4:mapped=std::abs(audible.resonanceQ-5)<1e-6;break;
+            case 5:mapped=std::abs(audible.oscillatorMix-.8)<1e-6;break;
+            case 6:mapped=std::abs(audible.detuneCents-37)<1e-6;break;
+            case 7:mapped=audible.oscillator1==Waveform::saw && audible.ti2HyperSaw[0] && !edited->getBool(sourceChoice->open);break;
+            default:mapped=audible.ti2WaveFmMode==1 && (edited->sourcePhaseRoutingMask()&2u)!=0;break;
+        }
+        if(!mapped)std::cerr<<"held-note mapping: "<<names[scenario]<<'\n';
+        check(mapped,"active UI edit reaches the audible DSP patch by the next process block");
+        double delta=0;
+        for(size_t channel=0;channel<actual.size();++channel)for(size_t frame=0;frame<actual[channel].size();++frame)
+            delta=std::max(delta,std::abs(double(actual[channel][frame])-expected[channel][frame]));
+        if(delta<=1e-8)std::cerr<<"held-note audio: "<<names[scenario]<<" delta="<<delta<<'\n';
+        check(delta>1e-8,"active held-note edit changes rendered audio in the next block compared with its untouched twin");
+        ++covered;
+    }
+    std::cout<<"PASS: held-note live edits "<<covered<<"/9 (Shape, Wave Select/PW, cutoff/resonance, Mix/Detune"<<(covered==9?", confirmed native source and FM mode":", native source/FM require oscillator resources")<<")\n";
 }
 
 void testLegacyClassicControls() {
@@ -657,6 +1425,14 @@ void testPartialNativeSelection() {
 }
 
 int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--held-note-live-edit-test"){testHeldNoteLiveEdits(true);return 0;}
+    if(argc==2 && (std::string(argv[1])=="--runtime-graph-test" || std::string(argv[1])=="--native-graph-test")){testNativeGraphScalars();testGraphInputDirtyGating();testCachedHostRefresh();return 0;}
+    if(argc==2 && std::string(argv[1])=="--choice-restore-test"){testChoiceRestoreDuringAudio();return 0;}
+    if(argc==2 && std::string(argv[1])=="--choice-wheel-test"){testChoiceWheel();return 0;}
+    if(argc==2 && std::string(argv[1])=="--choice-echo-probe")return probeChoiceWheelEcho()?0:1;
+    if(argc==2 && std::string(argv[1])=="--choice-ui-test"){testChoicePanelClose();testChoiceWheel();testChoiceRestoreDuringAudio();return 0;}
+    if(argc==2 && std::string(argv[1])=="--idle-save-probe")return probeIdleSaveEdits()?0:1;
+    if(argc==2 && std::string(argv[1])=="--canonical-ui-state-test"){testCanonicalUIExtras();return 0;}
     if(argc==2 && std::string(argv[1])=="--missing-native-wave"){testPartialNativeSelection();return 0;}
     auto plugin=std::make_unique<Virion>();
     check(plugin->numParams()==kParamCount && plugin->numPrograms()==256,"stable parameters and all 256 EDM programs");
@@ -774,6 +1550,7 @@ int main(int argc,char** argv) {
     }
     testFilterReadoutsAndOffset();
     testClassicControls();
+    testHeldNoteLiveEdits();
     testLegacyClassicControls();
     testOscillatorTypes();
     testWavetableControls();
@@ -784,6 +1561,15 @@ int main(int argc,char** argv) {
         check(virion::ti2::loadWaveLibrary(waveInput,*library) && virion::ti2::loadOscillatorTables(tableInput,*tables),"optional actual source-routing resources load");
         testSourcePhaseRouting(*library,*tables);
     }
+    testCanonicalUIExtras();
+    check(probeIdleSaveEdits(),"all thirteen idle-save control families retain their processed semantics");
+    testChoicePanelClose();
+    testChoiceWheel();
+    check(probeChoiceWheelEcho(),"same-value cursor/page host echoes quiesce after their initial notifications");
+    testChoiceRestoreDuringAudio();
+    testIdleClassicDisplayProjection();
+    testSourceLayoutAliases();
+    testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }
