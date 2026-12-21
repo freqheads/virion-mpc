@@ -62,7 +62,7 @@ presets, each selected once through OSC1 and once through OSC2. Every retained
 source setting and the corrected 116 neutral controls plus 54 source/shared
 controls follow the existing executed original readbacks. OSC3/sub/noise/
 ring/FM/sync and outgoing modulation/effects are disabled. LPF1 is low-pass,
-cutoff127 and resonance0, with serial balance0 and a flat amplitude gate.
+cutoff 127 and resonance 0, with serial balance 0 and a flat amplitude gate.
 Residual filter1/VCA/mixer/pan/master/output remain: this is a practical
 near-bypass. The oscillator keytracking, classic-pitch and high-fine profiles
 are enabled in both native trial arms; resident-wave remains off.
@@ -89,14 +89,20 @@ Of all 512 conditions, 155 improve and 12 regress on the raw spectral metric;
 5 complex-grain, 3 simple-formant and 6 complex-formant. No condition is
 excluded for silence, clipping or regression. These counts are measurements,
 not 500 matches or a complete-source fidelity verdict.
-The [scalar report](ti2-fine-state-components.json) lists every regression;
+The [scalar report](ti2-fine-state-components.json) lists each full-render
+spectral regression;
 the [512-selection CSV](ti2-fine-state-components.csv) preserves each measured
 condition and its native output hashes.
 
+The separately declared steady window is more mixed:113 conditions improve,
+54 regress,335 have equal metrics and10 have undefined spectral metrics.
+Its median decreases from 28.662254 to 27.075395dB. These results remain
+separate from the full-render counts and further limit any fidelity claim.
+
 A separate 12-condition actual classic Saw trial at notes57/81 and
 fine0/1/32/59/97/98 compares the fine-response interval to the original.
-At fine32, the old interval error of22.36/23.13 cents becomes0.081/0.038
-cents; at fine59,38.82/40.92 cents becomes0.205/0.128 cents. These are
+At fine 32, the old interval error of 22.36/23.13 cents becomes0.081/0.038
+cents; at fine 59,38.82/40.92 cents becomes0.205/0.128 cents. These are
 unfitted frequency-response measurements in the declared steady window,
 not phase or drift equivalence. The already supported upper branch is
 unchanged in this trial.

@@ -34,6 +34,13 @@
     "byte_identical": 345,
     "spectral_improve": 155,
     "spectral_regress": 12,
+    "spectral_regression_scope": "full-render offset0",
+    "steady_comparison_counts": {
+      "equal_metric": 335,
+      "regressed": 54,
+      "improved": 113,
+      "undefined": 10
+    },
     "spectral_median_before_db": 13.137891714450932,
     "spectral_median_after_db": 10.42355665060333,
     "steady_spectral_median_before_db": 28.662254122341274,
