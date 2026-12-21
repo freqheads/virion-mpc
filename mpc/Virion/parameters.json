@@ -1206,7 +1206,7 @@
   },
   {
     "id": "oscillator12Level",
-    "name": "Legacy Osc 1/2 Trim",
+    "name": "Osc 1+2 Volume",
     "field": "oscillator12Level",
     "expression": "oscillator12Level",
     "kind": "float",
@@ -49742,7 +49742,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "ti2WaveFmMode",
@@ -49807,7 +49808,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "grain0.mode",
@@ -49833,7 +49835,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "grain0.shift",
@@ -49846,7 +49849,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "grain0.detune",
@@ -49859,7 +49863,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "wavePWM0.enabled",
@@ -49885,7 +49890,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "wavePWM0.detune",
@@ -49898,7 +49904,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "hyper0.enabled",
@@ -49924,7 +49931,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "hyper0.spread",
@@ -49937,7 +49945,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "hyper0.sync",
@@ -49950,7 +49959,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "wavetable1.sharpness",
@@ -49963,7 +49973,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "grain1.mode",
@@ -49989,7 +50000,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "grain1.shift",
@@ -50002,7 +50014,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "grain1.detune",
@@ -50015,7 +50028,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "wavePWM1.enabled",
@@ -50041,7 +50055,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "wavePWM1.detune",
@@ -50054,7 +50069,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "hyper1.enabled",
@@ -50080,7 +50096,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "hyper1.spread",
@@ -50093,7 +50110,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "hyper1.sync",
@@ -50106,7 +50124,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "wavetable2.sharpness",
@@ -50119,7 +50138,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "grain2.mode",
@@ -50145,7 +50165,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "grain2.shift",
@@ -50158,7 +50179,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "grain2.detune",
@@ -50171,7 +50193,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "wavePWM2.enabled",
@@ -50197,7 +50220,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "wavePWM2.detune",
@@ -50210,7 +50234,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "hyper2.enabled",
@@ -50236,7 +50261,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "hyper2.spread",
@@ -50249,7 +50275,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "hyper2.sync",
@@ -50262,7 +50289,8 @@
     "max": 127,
     "scale": 1,
     "unit": "",
-    "readonly": true
+    "readonly": true,
+    "ui_control": true
   },
   {
     "id": "effects.expanded",
@@ -52002,6 +52030,258 @@
     "default": 0,
     "min": 0,
     "max": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "source0.algorithm",
+    "name": "Osc 1 Type",
+    "kind": "choice",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "choices": [
+      "Classic",
+      "Hypersaw",
+      "Wavetable",
+      "Wavetable PWM",
+      "Simple Grain Table",
+      "Complex Grain Table",
+      "Simple Formant Table",
+      "Complex Formant Table"
+    ],
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "ui_control": true
+  },
+  {
+    "id": "source1.algorithm",
+    "name": "Osc 2 Type",
+    "kind": "choice",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "choices": [
+      "Classic",
+      "Hypersaw",
+      "Wavetable",
+      "Wavetable PWM",
+      "Simple Grain Table",
+      "Complex Grain Table",
+      "Simple Formant Table",
+      "Complex Formant Table"
+    ],
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "ui_control": true
+  },
+  {
+    "id": "source2.algorithm",
+    "name": "Osc 3 Type",
+    "kind": "choice",
+    "min": 0,
+    "max": 7,
+    "default": 0,
+    "choices": [
+      "Classic",
+      "Hypersaw",
+      "Wavetable",
+      "Wavetable PWM",
+      "Simple Grain Table",
+      "Complex Grain Table",
+      "Simple Formant Table",
+      "Complex Formant Table"
+    ],
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "ui_control": true
+  },
+  {
+    "id": "source0.algorithm.nativeRequired",
+    "name": "Osc 1 Native Type Selected",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "source1.algorithm.nativeRequired",
+    "name": "Osc 2 Native Type Selected",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "source2.algorithm.nativeRequired",
+    "name": "Osc 3 Native Type Selected",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.source0.algorithm.open",
+    "name": "UI choice.source0.algorithm.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.source0.algorithm.page",
+    "name": "UI choice.source0.algorithm.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.source1.algorithm.open",
+    "name": "UI choice.source1.algorithm.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.source1.algorithm.page",
+    "name": "UI choice.source1.algorithm.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.source2.algorithm.open",
+    "name": "UI choice.source2.algorithm.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.source2.algorithm.page",
+    "name": "UI choice.source2.algorithm.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "source1.wavetable.fmMode",
+    "name": "Osc 2 Wavetable FM Mode",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "choices": [
+      "Frequency",
+      "Phase"
+    ],
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "ui_control": true
+  },
+  {
+    "id": "ui.choice.source1.wavetable.fmMode.open",
+    "name": "UI choice.source1.wavetable.fmMode.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.source1.wavetable.fmMode.page",
+    "name": "UI choice.source1.wavetable.fmMode.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "source0.wavetable.nativeOptIn",
+    "name": "Osc 1 Wavetable Native Controls Edited",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "source1.wavetable.nativeOptIn",
+    "name": "Osc 2 Wavetable Native Controls Edited",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "source2.wavetable.nativeOptIn",
+    "name": "Osc 3 Wavetable Native Controls Edited",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
     "scale": 1,
     "unit": "",
     "readonly": true

@@ -260,6 +260,9 @@ public:
     }
     const Patch& patch() const { return patch_; }
     double sampleRate() const { return sampleRate_; }
+    // Host routing augments the retained global policy; zero preserves it.
+    void setSourcePhaseRoutingMask(unsigned mask) {sourcePhaseRoutingMask_=mask&7u;}
+    unsigned sourcePhaseRoutingMask() const {return sourcePhaseRoutingMask_;}
     void setTempo(double bpm) {
         tempo_ = bounded(bpm, 20.0, 300.0, 120.0); setTargets(false);
     }
@@ -624,7 +627,7 @@ private:
         return Oscillator::raw(wave, phase, width);
     }
     bool nativeWavePhase(std::size_t index,Waveform wave) const {
-        return patch_.ti2WavePhase&&wave==Waveform::wavetable&&ti2WavesLoaded_&&
+        return (patch_.ti2WavePhase || (sourcePhaseRoutingMask_&(1u<<index)))&&wave==Waveform::wavetable&&ti2WavesLoaded_&&
             ti2Waves_.has(patch_.wavetableIds[index])&&ti2OscillatorsLoaded_;
     }
     double oscillatorLevel(std::size_t index,Waveform wave,double value,double phase,double increment,double width,
@@ -1042,6 +1045,7 @@ private:
     std::array<Voice, voiceCount> voices_{};
     std::array<Lfo, 2> lfos_{};
     std::array<Smoother, controlCount> controls_{};
+    unsigned sourcePhaseRoutingMask_=0;
     Effects effects_;
     Arpeggiator arpeggiator_;
     const ArpPatternLibrary* arpPatterns_ = nullptr;

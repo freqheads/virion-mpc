@@ -13,6 +13,10 @@ FILTER_LEVELS=128
 FILTER_FRAMES=FILTER_LEVELS*FILTER_LEVELS
 FILTER_BANDS=4
 FILTER_BAND_HEIGHT=59
+OVERVIEW_BANDS=2
+OVERVIEW_BAND_HEIGHT=146
+SOURCE_BANDS=2
+SOURCE_BAND_HEIGHT=196
 LEGACY_COUNT=PRIMARY_COUNT+TABLE_COUNT
 VALUE_COUNT=LEGACY_COUNT+2*(FILTER_POINTS-96)
 FILTER_DB_MIN=-60
@@ -32,11 +36,13 @@ def bank_keys(bank):
     return keys
 
 
-def make_atlas(path,step,height,colour):
+def make_atlas(path,step,height,colour,bands=1):
     # One-pixel overlaps connect adjacent strips even at a
     # near-vertical slope. Both endpoints are encoded in a single frame index.
+    if bands<1 or height%bands:raise ValueError('Atlas height must be divisible by its band count')
     scale=4;width=step+2
-    strip=Image.new('RGBA',(width,height*FRAMES))
+    band_height=height//bands
+    strips=[Image.new('RGBA',(width,band_height*FRAMES)) for _ in range(bands)]
     for start in range(LEVELS):
         for end in range(LEVELS):
             tile=Image.new('RGBA',(width*scale,height*scale));d=ImageDraw.Draw(tile)
@@ -45,18 +51,23 @@ def make_atlas(path,step,height,colour):
             points=[(scale,y0),((step+1)*scale,y1)]
             d.line(points,fill=colour,width=round(2.5*scale))
             tile=tile.resize((width,height),Image.Resampling.LANCZOS)
-            strip.paste(tile,(0,(start*LEVELS+end)*height))
-    strip.save(path)
+            frame=start*LEVELS+end
+            for band,strip in enumerate(strips):
+                strip.paste(tile.crop((0,band*band_height,width,(band+1)*band_height)),(0,frame*band_height))
+    for band,strip in enumerate(strips):
+        strip.save(path if bands==1 else path.with_name(f'{path.stem}-{band}{path.suffix}'))
 
 
 def make_assets(out):
     for name,step,height,colour in [
         ('wave-line.png',4,112,'#ff304a'),('wave-wide.png',6,160,'#ff304a'),
-        ('wave-source.png',6,244,'#ff304a'),('table-source-selected.png',8,48,'#ff304a'),
+        ('table-source-selected.png',8,48,'#ff304a'),
         ('table-selected-wide.png',8,44,'#ff304a'),('filter-line-red.png',6,236,'#ff304a'),
         ('filter-line-grey.png',6,236,'#d5d8dc'),('lfo-line.png',6,192,'#ff304a'),
         ('table-line-grey.png',8,112,'#727c85'),('table-line-red.png',4,112,'#ff304a')]:
         make_atlas(out/name,step,height,colour)
+    make_atlas(out/'wave-overview.png',4,OVERVIEW_BANDS*OVERVIEW_BAND_HEIGHT,'#ff304a',bands=OVERVIEW_BANDS)
+    make_atlas(out/'wave-source.png',6,SOURCE_BANDS*SOURCE_BAND_HEIGHT,'#ff304a',bands=SOURCE_BANDS)
     for tone,colour in [('red','#ff304a'),('grey','#d5d8dc')]:
         # Split the high-resolution strip vertically so every PNG remains below
         # libpng's dimension limit. All four bands use the same endpoint value.
