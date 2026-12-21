@@ -17,6 +17,10 @@ class EDMSourceIsolationTest(unittest.TestCase):
         self.assertEqual(native_profile_arguments({'native_profile':selected}),selected)
         static=selected+['--ti2-fine-base','1']
         self.assertEqual(native_profile_arguments({'native_profile':static}),static)
+        cycle=static+['--ti2-classic-cycle-pitch','1']
+        self.assertEqual(native_profile_arguments({'native_profile':cycle}),cycle)
+        with self.assertRaises(ValueError):
+            native_profile_arguments({'native_profile':legacy+['--ti2-classic-cycle-pitch','1']})
         with self.assertRaises(ValueError):
             native_profile_arguments({'native_profile':legacy+['--ti2-fine-base','1']})
         for invalid in ([],legacy[:-1],['--ti2-classic-keyfollow','0'],

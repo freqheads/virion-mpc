@@ -499,3 +499,27 @@ The existing high-fine profile retains its narrower coefficient gate when
 fine-base is off. When both are on, fine-base supplies the fine interval.
 See [the component report](../docs/research/ti2-fine-state-components.md) for
 the complete 512-condition trial, regressions and remaining lifecycle limits.
+
+The [round5 timing protocol](../docs/research/ti2-functional-phase-round5-protocol.md)
+adds explicit released-note histories through `edm_phase_timing.capture` and
+functional measurements through `ti2_phase_consistency.analyze`. The latter
+uses the optional full DSP Lab pin in `requirements-dsp-lab-phase.txt` and
+measures all three declared regions with a fixed target-note carrier. Paired
+contrasts reuse the primary carrier list; no output alignment or per-window
+pitch recentering is performed. Raw comparisons and conditional component
+measurements remain separate from a functional fidelity verdict.
+
+For the same captures, `analyze_edm_phase_startup.py` measures each scheduled
+onset through onset+8192 with the primary held carriers, 2048/128 phase geometry
+and 64-frame RMS bins. It validates executed control readbacks and capture
+hashes before writing a fresh report. For example:
+
+```sh
+python comparison/analyze_edm_phase_startup.py --capture /path/to/contrast \
+  --primary /path/to/same-source-released --output /path/to/new-startup.json
+```
+
+Use `--primary-analysis /path/to/same-source-released/phase.json` when that
+primary's analysis has a different filename. These event-relative descriptors
+include the residual processors and transport; they do not estimate pure
+generator latency or select an onset using a threshold.

@@ -3,12 +3,18 @@ CXXFLAGS ?= -O2 -std=c++17 -Wall -Wextra -Werror -pedantic
 CPPFLAGS += -Iinclude
 PYTHON ?= python3
 
-.PHONY: all test demo clean comparison-test comparison-suite source-packet-test
+.PHONY: all test demo clean comparison-test comparison-suite source-packet-test phase-consistency-test
 HEADERS := $(wildcard include/virion/*.hpp)
-all: build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/virus-import-test build/sysex-test build/wave-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/benchmark build/triangle-test build/engine-test build/features-test build/preset-test build/render-demo build/preset-tool build/render-sequence
+all: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/virus-import-test build/sysex-test build/wave-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/benchmark build/triangle-test build/engine-test build/features-test build/preset-test build/render-demo build/preset-tool build/render-sequence
 
 build:
 	mkdir -p $@
+
+build/ti2-classic-cycle-test: tests/ti2_classic_cycle_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-classic-cycle-engine-test: tests/ti2_classic_cycle_engine_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/ti2-fine-state-test: tests/ti2_fine_state_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
@@ -61,7 +67,9 @@ build/preset-tool: scripts/preset_tool.cpp scripts/patch_files.hpp $(HEADERS) | 
 build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-test: build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test
+test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test
+	./build/ti2-classic-cycle-test
+	./build/ti2-classic-cycle-engine-test
 	./build/ti2-fine-state-test
 	./build/ti2-classic-pitch-test
 	./build/classic-keyfollow-test
@@ -108,6 +116,7 @@ comparison-test: all
 	"$(PYTHON)" tests/osc_filter_ablation_test.py
 	"$(PYTHON)" tests/source_isolation_test.py
 	"$(PYTHON)" tests/edm_source_isolation_test.py
+	"$(PYTHON)" tests/edm_phase_timing_test.py
 	"$(PYTHON)" tests/source_cli_test.py
 
 comparison-suite: all
@@ -116,6 +125,10 @@ comparison-suite: all
 # Optional research tooling: install requirements-dsp-lab.txt first.
 source-packet-test:
 	"$(PYTHON)" tests/ti2_source_packets_test.py
+
+# Optional phase research package adds the shared phase_evolution API.
+phase-consistency-test:
+	"$(PYTHON)" tests/ti2_phase_consistency_test.py
 
 build/virus-import-test: tests/virus_import_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@

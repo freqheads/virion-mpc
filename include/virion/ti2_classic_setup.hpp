@@ -108,9 +108,10 @@ inline PrimedBlock primeBlock(const State &s, int32_t priorWorkY, unsigned block
     return {
         Wide(s.voiceX[5]) * unit, b, s.voiceY[3], s.voiceX[3], int32_t(blockCount), s.voiceY[14], extension};
 }
-// The caller owns note-on seed production. Replacing phases alone cannot create
-// the other persistent integrator/filter seeds, so there is deliberately no
-// guessed reset-to-captured-state routine in this adapter.
+// Explicit first/second source-event residual coordinates (X17/X1D), not
+// normalized DDS phases. Waveform lookup coordinates X1A/Y20 and the separately
+// cached supplier state have their own lifetimes. The caller owns their
+// initialization; setting these two residuals alone cannot reconstruct it.
 inline void setInitialPhases(State &s, int32_t first, int32_t second) {
     s.voiceX[2] = signedWord(first);
     s.voiceX[8] = signedWord(second);

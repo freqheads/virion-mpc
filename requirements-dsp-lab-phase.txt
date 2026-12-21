@@ -1,0 +1,2 @@
+# Optional functional timing/phase research environment; do not replace a frozen capture environment.
+freqheads-dsp-lab[analysis,midi] @ git+https://github.com/freqheads/dsp-lab.git@175932ecf546e1ef00920d29fcc5e63c9aa1ef68
