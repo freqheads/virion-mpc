@@ -1,5 +1,6 @@
 #pragma once
 #include "ti2_pitch_controls.hpp"
+#include "ti2_high_fine_pitch.hpp"
 
 namespace virion::ti2 {
 // SOURCE-local raw BASE controls only. Offsets in the caller's existing DDS
@@ -59,6 +60,36 @@ inline bool classicBasePitchRatio(const OscillatorTables& tables,
     const double legacy = double(input.note) - 69 + (int(input.coarse) - 64) +
         (int(input.transpose) - 64) + classicKeyfollowSemitones(input.keyfollow, input.note);
     const auto result = std::exp2((physical - legacy) / 12.0);
+    if (!std::isfinite(result) || result <= 0) return false;
+    ratio = result;
+    return true;
+}
+
+// SOURCE2 interval adapter for the independently recovered high-fine branch.
+// Apply AFTER the base correction, only to ordinary classic source2. Its generic
+// DDS increment already contains nativeDetune in cents; replace that interval
+// with the SOURCE-word difference (4096 units/semitone). No advanced clock
+// conversion is involved. The caller owns ordinary mode/FM/coupled guards.
+// Unsaturated attenuation and the lower-fine D-operand lifecycle are unproved
+// for this classic adapter and deliberately fall through unchanged.
+inline bool classicHighFinePitchRatio(const OscillatorTables& tables,
+                                     const RawPitchInputs& input,
+                                     const HighFineGuards& guards,
+                                     double& ratio) {
+    if (!classicBasePitchTablesSupported(tables) || input.unisonDetune > 127 ||
+        input.allocationWord < -0x800000 || input.allocationWord > 0x7fffff)
+        return false;
+    for (unsigned i = 0; i < 2; ++i)
+        if (input.coarse[i] > 127 || input.keyfollow[i] > 127) return false;
+    for (auto word : tables.fineDetuneCurve)
+        if (word < 0 || word > 0x7fffff) return false;
+    RawPitchFrame base, high;
+    if (!prepareRawPitch(tables, input, base) ||
+        !prepareHighFine(tables, input, guards, high) ||
+        base.attenuation[1] != 0x7fffff || high.attenuation[1] != 0x7fffff)
+        return false;
+    const double semitones = double(int64_t(high.source[1]) - base.source[1]) / 4096.0;
+    const double result = std::exp2((semitones - guards.nativeDetune / 100.0) / 12.0);
     if (!std::isfinite(result) || result <= 0) return false;
     ratio = result;
     return true;

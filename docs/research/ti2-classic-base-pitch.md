@@ -30,6 +30,11 @@ the original fine-control law is a separate unresolved component. In particular,
 a tested original maximum-fine interval is about 51 cents while the native
 adapter supplies 100 cents. No fitted frequency correction is applied.
 
+The subsequent [classic high-fine follow-up](ti2-classic-high-fine.md) recovers
+a bounded source2 interval when this profile and the separate high-fine
+profile are both enabled. Its corrected-cohort results are separate from the
+historical trials below; lower-fine behavior remains unresolved.
+
 Current original execution joins establish 2092 exact raw-pitch/classic-lookup
 records in the initial two-note fixture. Twenty-two fresh source/note/coarse/
 keyfollow conditions reduce maximum absolute single-component frequency error

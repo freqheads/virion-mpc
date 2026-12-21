@@ -40,3 +40,7 @@ practical near-bypass: filter/VCA, mixer and output coloration remain. Matching
 waveform shape, pitch, phase behavior and response to controls is the objective;
 bitwise equality is a diagnostic, and no universal numerical match threshold
 has been supplied.
+
+The [corrected512-pair baseline](ti2-source-isolation-neutral-baseline.md) is
+complete. It uses freshly executed originals and records the new cohort
+separately from every old111-control trial.

@@ -1,0 +1,427 @@
+{
+  "scope": "New116-control isolated-source practicalendpoint baseline; NOT a before/aftercomparisonwithold111cohort",
+  "protocol": "neutral-user-lfo-and-input-ring-v2",
+  "source_commit": "b471328dd4758471d8398203bf6178f6db642797",
+  "native_code_commit": "e4c28e75fab0a7406959bc3ad84412b76b0f2a0e",
+  "reference_policy": "512fresh originalexecutions+512native; actual current-program readback116+54everycase; independentcoordinatorstate/control/hash audit",
+  "native_profile": [
+    "--ti2-classic-keyfollow",
+    "1",
+    "--ti2-high-fine-pitch",
+    "1",
+    "--ti2-resident-wave",
+    "0",
+    "--ti2-classic-pitch",
+    "1"
+  ],
+  "sample_rate": 48000,
+  "block": 256,
+  "frames": 163840,
+  "note": 69,
+  "normalization": "none",
+  "offset_frames": 0,
+  "acceptance": "Functional equivalence goal; metrics are measurements only,no universal numericalthreshold supplied",
+  "all": {
+    "conditions": 512,
+    "spectral_rmse_db_median": 13.388032568515861,
+    "envelope_rmse_median": 0.006040675741104764,
+    "absolute_level_delta_db_median": 0.5915497128273906,
+    "reference_clipped": 57,
+    "native_clipped": 0,
+    "reference_silent": 0,
+    "native_silent": 24
+  },
+  "by_mode": {
+    "classic": {
+      "conditions": 361,
+      "spectral_rmse_db_median": 14.77800852573116,
+      "envelope_rmse_median": 0.005761754555304813,
+      "absolute_level_delta_db_median": 0.7206888480691944,
+      "reference_clipped": 57,
+      "native_clipped": 0,
+      "reference_silent": 0,
+      "native_silent": 22
+    },
+    "HyperSaw": {
+      "conditions": 53,
+      "spectral_rmse_db_median": 7.742930852008632,
+      "envelope_rmse_median": 0.014596950940806054,
+      "absolute_level_delta_db_median": 0.7384503150721358,
+      "reference_clipped": 0,
+      "native_clipped": 0,
+      "reference_silent": 0,
+      "native_silent": 0
+    },
+    "wavetable": {
+      "conditions": 42,
+      "spectral_rmse_db_median": 10.729478537797789,
+      "envelope_rmse_median": 0.006047647817183489,
+      "absolute_level_delta_db_median": 0.39748177643051186,
+      "reference_clipped": 0,
+      "native_clipped": 0,
+      "reference_silent": 0,
+      "native_silent": 2
+    },
+    "PWM": {
+      "conditions": 7,
+      "spectral_rmse_db_median": 12.45878900762915,
+      "envelope_rmse_median": 0.018589850364994377,
+      "absolute_level_delta_db_median": 0.10212310233262656,
+      "reference_clipped": 0,
+      "native_clipped": 0,
+      "reference_silent": 0,
+      "native_silent": 0
+    },
+    "grain-simple": {
+      "conditions": 2,
+      "spectral_rmse_db_median": 15.744708794766137,
+      "envelope_rmse_median": 0.004103420977855516,
+      "absolute_level_delta_db_median": 1.5304946634883088,
+      "reference_clipped": 0,
+      "native_clipped": 0,
+      "reference_silent": 0,
+      "native_silent": 0
+    },
+    "grain-complex": {
+      "conditions": 20,
+      "spectral_rmse_db_median": 10.120412549349782,
+      "envelope_rmse_median": 0.0023730985791842693,
+      "absolute_level_delta_db_median": 0.056404474194410525,
+      "reference_clipped": 0,
+      "native_clipped": 0,
+      "reference_silent": 0,
+      "native_silent": 0
+    },
+    "formant-simple": {
+      "conditions": 7,
+      "spectral_rmse_db_median": 13.380877157954565,
+      "envelope_rmse_median": 0.003929819957849755,
+      "absolute_level_delta_db_median": 0.21756634233268102,
+      "reference_clipped": 0,
+      "native_clipped": 0,
+      "reference_silent": 0,
+      "native_silent": 0
+    },
+    "formant-complex": {
+      "conditions": 20,
+      "spectral_rmse_db_median": 6.962484726967285,
+      "envelope_rmse_median": 0.003938658150679738,
+      "absolute_level_delta_db_median": 0.37865332014189157,
+      "reference_clipped": 0,
+      "native_clipped": 0,
+      "reference_silent": 0,
+      "native_silent": 0
+    }
+  },
+  "provenance": {
+    "freeze_sha256": "dedc943cb31ac80a60139a49ad0805c55522fbf5ad5d41237e18ffe46ab9d339",
+    "comparison_sha256": "3d02db605d3613bbfd53b7e5a32efe956e56f0d1dbe36f6715511e19c834984d",
+    "independent_bank_audit_sha256": "ee951eb6fb1dd6cd7d96ed7d6225c8d17482ba310a183de3a165dddeb7636d5e",
+    "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+    "native_sha256": "53500e6782bc54755fcb3fc930d1f6a68629672854ef6fec9cb405b04bb14ab9",
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+    "recipe_hashes": {
+      "osc_filter_ablation.py": "2bc28b51f7d8c4c608f22b87e263acec6eede2c740dd65e738006dade85aeb6e",
+      "source_isolation.py": "40a9e9867dd09b22ae279ed9012ef05203bcd04a7e18676b117cd278b351b3fc",
+      "edm_source_isolation.py": "295e6e11f5dc397b8e8d0e44b809d1c8ede2daf50b365bbaa28ac245435d75ca",
+      "edm_source_probe.py": "eb81bc2cb9437c93dcbbd286c01577b6fcd15c2fed02e3b9f28b6a695d711e77"
+    }
+  },
+  "limits": [
+    "Residual filter1/VCA/mixer/output remain; LPFmax/res0isnear-bypassnotphysicalbypass",
+    "Old111 residual-assignment cohort not numerically pooled or interpretedas correctedsource measurements",
+    "Pitchprofileexplicitopt-in; no defaultorMPCdeploymentchange",
+    "Randomphasefunctional behavior not literalRNGsequenceequality; no fits or phasealignment",
+    "Exactzero counts distinguish digitalzero, not listeningacceptance: some original residuals are below -130dBFS and some full-render discrepancies are startup/DC dominated; retain full+steady evidence."
+  ],
+  "native_zero_cases": [
+    {
+      "id": "bank01-patch079",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -133.64863513936766,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank01-patch079",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -130.97000995008443,
+      "reference_steady_rms_dbfs": -129.46069439312095,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -2.3744360078126192e-07,
+        -2.3744360078126192e-07
+      ]
+    },
+    {
+      "id": "bank01-patch122",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -140.6922855015949,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank01-patch122",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -137.48987913626786,
+      "reference_steady_rms_dbfs": -135.44128885849443,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -1.1982046999037266e-07,
+        -1.1982046999037266e-07
+      ]
+    },
+    {
+      "id": "bank01-patch123",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -140.6922855015949,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank01-patch123",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -137.48987913626786,
+      "reference_steady_rms_dbfs": -135.44128885849443,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -1.1982046999037266e-07,
+        -1.1982046999037266e-07
+      ]
+    },
+    {
+      "id": "bank01-patch126",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -135.83152452786902,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank01-patch126",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -49.7171183729715,
+      "reference_steady_rms_dbfs": -83.20785175813809,
+      "reference_full_clipped_samples": 3,
+      "reference_steady_dc": [
+        9.775039507076144e-05,
+        -2.396409399807453e-07
+      ]
+    },
+    {
+      "id": "bank01-patch127",
+      "source": 1,
+      "mode": 2,
+      "reference_full_rms_dbfs": -134.67168558831528,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank01-patch127",
+      "source": 2,
+      "mode": 2,
+      "reference_full_rms_dbfs": -134.67168558831528,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank02-patch017",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -138.75408524143378,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank02-patch017",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -132.53364585643882,
+      "reference_steady_rms_dbfs": -129.4006923143308,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -2.407468855381012e-07,
+        -2.407468855381012e-07
+      ]
+    },
+    {
+      "id": "bank02-patch121",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -133.64863513936766,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank02-patch122",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -140.6922855015949,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank02-patch121",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -132.09720067136803,
+      "reference_steady_rms_dbfs": -132.32521703739724,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -4.380126483738422e-09,
+        -2.4116889107972383e-07
+      ]
+    },
+    {
+      "id": "bank02-patch122",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -137.48987913626786,
+      "reference_steady_rms_dbfs": -135.44128885849443,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -1.1982046999037266e-07,
+        -1.1982046999037266e-07
+      ]
+    },
+    {
+      "id": "bank02-patch124",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -50.249087424077246,
+      "reference_steady_rms_dbfs": -88.22894132843969,
+      "reference_full_clipped_samples": 2,
+      "reference_steady_dc": [
+        5.4836273193359375e-05,
+        0.0
+      ]
+    },
+    {
+      "id": "bank02-patch124",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -137.48987913626786,
+      "reference_steady_rms_dbfs": -135.44128885849443,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -1.1982046999037266e-07,
+        -1.1982046999037266e-07
+      ]
+    },
+    {
+      "id": "bank02-patch125",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -49.51604866831886,
+      "reference_steady_rms_dbfs": -81.9296258562942,
+      "reference_full_clipped_samples": 3,
+      "reference_steady_dc": [
+        0.00011324882507324219,
+        0.0
+      ]
+    },
+    {
+      "id": "bank02-patch125",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -131.00777525466322,
+      "reference_steady_rms_dbfs": -129.4206889452148,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -2.396409399807453e-07,
+        -2.396409399807453e-07
+      ]
+    },
+    {
+      "id": "bank02-patch126",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -133.64863513936766,
+      "reference_steady_rms_dbfs": -240.0,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "bank02-patch126",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -131.00777525466322,
+      "reference_steady_rms_dbfs": -129.4206889452148,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -2.396409399807453e-07,
+        -2.396409399807453e-07
+      ]
+    },
+    {
+      "id": "bank02-patch127",
+      "source": 1,
+      "mode": 0,
+      "reference_full_rms_dbfs": -49.51604866831886,
+      "reference_steady_rms_dbfs": -81.9296258562942,
+      "reference_full_clipped_samples": 3,
+      "reference_steady_dc": [
+        0.00011324882507324219,
+        0.0
+      ]
+    },
+    {
+      "id": "bank02-patch127",
+      "source": 2,
+      "mode": 0,
+      "reference_full_rms_dbfs": -131.00777525466322,
+      "reference_steady_rms_dbfs": -129.4206889452148,
+      "reference_full_clipped_samples": 0,
+      "reference_steady_dc": [
+        -2.396409399807453e-07,
+        -2.396409399807453e-07
+      ]
+    }
+  ]
+}

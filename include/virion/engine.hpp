@@ -89,6 +89,7 @@ public:
     // Functional classic base-pitch comparison profile, default OFF. Recover
     // coarse/keyfollow/allocation behavior while preserving native continuous
     // fine/host offsets; this is not the original fine-control or clock law.
+    // The separate high-fine profile can replace a guarded source2 interval.
     bool setTI2ClassicPitch(bool enabled) noexcept {
         if(enabled==ti2ClassicPitch_)return true;
         if(activeVoices()||(enabled&&(!ti2ClassicKeyfollow_||!ti2OscillatorsLoaded_||
@@ -872,7 +873,18 @@ private:
                     if(!ordinary||patch_.ti2HyperSaw[source])return;
                     input.coarse=patch_.ti2CoarseRaw[source];input.keyfollow=patch_.ti2KeyfollowRaw[source];
                     double ratio=1;
-                    if(ti2::classicBasePitchRatio(ti2Oscillators_,input,source,ratio))increment*=ratio;
+                    if(!ti2::classicBasePitchRatio(ti2Oscillators_,input,source,ratio))return;
+                    increment*=ratio;
+                    if(source==1&&ti2HighFinePitch_&&!patch_.oscillatorSync&&patch_.fmMode==FmMode::off&&c[fmDepth]==0) {
+                        ti2::RawPitchInputs fine;fine.note=unsigned(voice.note);fine.allocationWord=lane.allocationPhase;fine.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);fine.unisonDetune=patch_.ti2UnisonDetuneRaw;
+                        for(unsigned i=0;i<2;++i){fine.coarse[i]=patch_.ti2CoarseRaw[i];fine.keyfollow[i]=patch_.ti2KeyfollowRaw[i];}
+                        fine.commonOffset=c[bend]+std::clamp(mod.pitch,-48.0,48.0);
+                        fine.sourceOffset[0]=c[osc1Transpose]-(int(patch_.ti2CoarseRaw[0])-64)-(int(patch_.ti2TransposeRaw)-64);
+                        fine.sourceOffset[1]=c[osc2Transpose]-(int(patch_.ti2CoarseRaw[1])-64)-(int(patch_.ti2TransposeRaw)-64);
+                        ti2::HighFineGuards guards;guards.fineRaw=patch_.ti2FineRaw;guards.nativeDetune=c[detune];guards.rate=unsigned(sampleRate_);guards.lanes=unsigned(count);guards.fmRaw=patch_.ti2WaveFmAmount;guards.syncRaw=patch_.oscillatorSync;
+                        double fineRatio=1;
+                        if(ti2::classicHighFinePitchRatio(ti2Oscillators_,fine,guards,fineRatio))increment*=fineRatio;
+                    }
                 };
                 corrected(0,patch_.oscillator1,lane.dt1);corrected(1,patch_.oscillator2,lane.dt2);
             }

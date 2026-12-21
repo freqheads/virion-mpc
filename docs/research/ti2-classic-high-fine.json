@@ -1,0 +1,284 @@
+{
+  "scope": "Functional ordinaryclassicOSC2 highfineinterval adapter, explicitclassicPitch+highFine flags, defaultOFF; corrected116cohort only",
+  "rate": 48000,
+  "block": 256,
+  "note_bank": 69,
+  "cohort_conditions": 512,
+  "profiles": [
+    "--ti2-classic-keyfollow",
+    "1",
+    "--ti2-high-fine-pitch",
+    "1",
+    "--ti2-resident-wave",
+    "0",
+    "--ti2-classic-pitch",
+    "1"
+  ],
+  "arithmetic": "ratio=2^(((SOURCE_high2-SOURCE_base2)/4096-nativeDetuneCents/100)/12); multiplyafterclassicbaseratio; sourcewordsnotadvancedclock, nofit",
+  "guards": [
+    "OrdinaryclassicOSC2,notHyperSaw",
+    "Bothinstanceflags+keytracking,loadedoriginalrawresources",
+    "48k,singleton,coupledOff/FMOff/syncOff",
+    "Raw fine/native cents unchanged; no dynamic common/sourcepitchoffsets",
+    "coefficient>0x300000 or fine0identity; saturatedbase/highattenuation7fffff"
+  ],
+  "controlled": {
+    "conditions": 8,
+    "nonzero_conditions": 6,
+    "notes": [
+      57,
+      81
+    ],
+    "fine": [
+      0,
+      98,
+      99,
+      127
+    ],
+    "phase": 1,
+    "preset": "bank01-patch033",
+    "source": 2,
+    "before_absolute_error_cents_range": [
+      48.30054053702146,
+      62.7207575859642
+    ],
+    "after_max_absolute_error_cents": 0.4300963361129631,
+    "fine0_unchanged": 2,
+    "cases": [
+      {
+        "note": 57,
+        "fine": 98,
+        "frequencies_hz": {
+          "original": 222.90567186951995,
+          "native": 230.03104047320366,
+          "candidate": 222.91375182556894
+        },
+        "error_cents": {
+          "native": 54.474270528707066,
+          "candidate": 0.06275318788276044
+        },
+        "matched_sha256": "748759afc52add149677a9c88fab5e632c5d4920ff256c6332ad7740cecee076"
+      },
+      {
+        "note": 57,
+        "fine": 0,
+        "frequencies_hz": {
+          "original": 220.0569216787654,
+          "native": 220.00309884753472,
+          "candidate": 220.00309884753472
+        },
+        "error_cents": {
+          "native": -0.4234873161025784,
+          "candidate": -0.4234873161025784
+        },
+        "matched_sha256": "3b71de2e1977055a43142e657be9fd45ea8fb8e8a42c381c8d3f45a976b20529"
+      },
+      {
+        "note": 57,
+        "fine": 99,
+        "frequencies_hz": {
+          "original": 222.99749672988355,
+          "native": 230.13562668140148,
+          "candidate": 223.0080390507918
+        },
+        "error_cents": {
+          "native": 54.54819051328849,
+          "candidate": 0.08184304207784925
+        },
+        "matched_sha256": "9fbb4764f6fe4d53aab7893cc515f45a94ca0e48b1d5a90278219eae5d4485cb"
+      },
+      {
+        "note": 57,
+        "fine": 127,
+        "frequencies_hz": {
+          "original": 226.67208006077303,
+          "native": 233.08515947100133,
+          "candidate": 226.61577414292213
+        },
+        "error_cents": {
+          "native": 48.30054053702146,
+          "candidate": -0.4300963361129631
+        },
+        "matched_sha256": "b3db54d5ef25f67784548d95ae9c87a31a3c22888b1b1e33a5e997de6f9f7aa6"
+      },
+      {
+        "note": 81,
+        "fine": 0,
+        "frequencies_hz": {
+          "original": 880.2036837096143,
+          "native": 879.9999951267741,
+          "candidate": 879.9999951267741
+        },
+        "error_cents": {
+          "native": -0.4006725083386279,
+          "candidate": -0.4006725083386279
+        },
+        "matched_sha256": "3b71de2e1977055a43142e657be9fd45ea8fb8e8a42c381c8d3f45a976b20529"
+      },
+      {
+        "note": 81,
+        "fine": 98,
+        "frequencies_hz": {
+          "original": 888.464711775155,
+          "native": 920.1110511657471,
+          "candidate": 888.4166408460617
+        },
+        "error_cents": {
+          "native": 60.592222867411714,
+          "candidate": -0.0936720159893871
+        },
+        "matched_sha256": "748759afc52add149677a9c88fab5e632c5d4920ff256c6332ad7740cecee076"
+      },
+      {
+        "note": 81,
+        "fine": 99,
+        "frequencies_hz": {
+          "original": 888.721960419877,
+          "native": 920.5296607380707,
+          "candidate": 888.6798202772784
+        },
+        "error_cents": {
+          "native": 60.87848422076216,
+          "candidate": -0.08209111806367156
+        },
+        "matched_sha256": "9fbb4764f6fe4d53aab7893cc515f45a94ca0e48b1d5a90278219eae5d4485cb"
+      },
+      {
+        "note": 81,
+        "fine": 127,
+        "frequencies_hz": {
+          "original": 899.1547950542765,
+          "native": 932.3274887161227,
+          "candidate": 899.0793146566092
+        },
+        "error_cents": {
+          "native": 62.7207575859642,
+          "candidate": -0.1453361760294222
+        },
+        "matched_sha256": "b3db54d5ef25f67784548d95ae9c87a31a3c22888b1b1e33a5e997de6f9f7aa6"
+      }
+    ]
+  },
+  "bank": {
+    "changed": 9,
+    "byte_identical": 503,
+    "spectral_improve": 9,
+    "spectral_regress": 0,
+    "baseline_median_spectral_db": 13.388032568515861,
+    "candidate_median_spectral_db": 13.137891714450932,
+    "baseline_clipped": 0,
+    "candidate_clipped": 0,
+    "baseline_zero": 24,
+    "candidate_zero": 24,
+    "changed_source1": 0,
+    "advanced_identical": 151,
+    "changed_cases": [
+      {
+        "id": "bank01-patch014",
+        "source": 2,
+        "mode": 0,
+        "baseline_spectral_db": 15.934567809200045,
+        "candidate_spectral_db": 11.937103960780973,
+        "candidate_sha256": "466b4a48c8aebcd8b1d6155b14cf59568a8158346553b480fdab27daa1e5f46e"
+      },
+      {
+        "id": "bank01-patch027",
+        "source": 2,
+        "mode": 0,
+        "baseline_spectral_db": 15.212837896128335,
+        "candidate_spectral_db": 7.29062651509644,
+        "candidate_sha256": "6305bdd4e31476a95834c7fd889665f0dfd8a9bebb356733f090c31995cd4a2d"
+      },
+      {
+        "id": "bank01-patch047",
+        "source": 2,
+        "mode": 0,
+        "baseline_spectral_db": 15.887734788344135,
+        "candidate_spectral_db": 12.83202885704798,
+        "candidate_sha256": "15a57ae6d01705a6e7ec2b246d098d804d6c7e7a6610e7ae62c642077f432b6f"
+      },
+      {
+        "id": "bank01-patch049",
+        "source": 2,
+        "mode": 0,
+        "baseline_spectral_db": 17.47500277871031,
+        "candidate_spectral_db": 13.336851172629569,
+        "candidate_sha256": "5ec55ae448d464a7387453c63976db2fb004e57c1b52409baa60746a9e0393fe"
+      },
+      {
+        "id": "bank01-patch054",
+        "source": 2,
+        "mode": 0,
+        "baseline_spectral_db": 15.814819146867368,
+        "candidate_spectral_db": 5.8895669987870525,
+        "candidate_sha256": "28b77b2db9650d3913d792541893405a0343a506221a214f76efd41487d0f0f9"
+      },
+      {
+        "id": "bank01-patch089",
+        "source": 2,
+        "mode": 0,
+        "baseline_spectral_db": 15.887145610855926,
+        "candidate_spectral_db": 12.833248936501152,
+        "candidate_sha256": "5dca074a3d3c7c4e10423763688f356877ad01fddd857d020b7aa261dfc9ec07"
+      },
+      {
+        "id": "bank01-patch094",
+        "source": 2,
+        "mode": 0,
+        "baseline_spectral_db": 13.428631124858628,
+        "candidate_spectral_db": 9.892662411471946,
+        "candidate_sha256": "71bd2827538bbdee583ea4a5423e05f8e94b4a9a6b4d3d2a375145ea91a9187e"
+      },
+      {
+        "id": "bank02-patch000",
+        "source": 2,
+        "mode": 0,
+        "baseline_spectral_db": 15.212837896128335,
+        "candidate_spectral_db": 7.29062651509644,
+        "candidate_sha256": "6305bdd4e31476a95834c7fd889665f0dfd8a9bebb356733f090c31995cd4a2d"
+      },
+      {
+        "id": "bank02-patch073",
+        "source": 2,
+        "mode": 0,
+        "baseline_spectral_db": 17.900103610082805,
+        "candidate_spectral_db": 17.260672193383076,
+        "candidate_sha256": "e89ca4a2f41b07eb83171ea4e0c1d2e8228f1c0b725157068dc88d6c7c88b277"
+      }
+    ]
+  },
+  "compatibility": {
+    "archived_profile_off_byte_identical": 512,
+    "claim": "Nativecompatibilityonly,notTI2parity; old111inputsretainedonlyforthiscompatibilitytest"
+  },
+  "verification": {
+    "native_cli_comparison": "PASS",
+    "authored_helper_strict_and_sanitized": "PASS",
+    "actualresource_sanitized8": "PASS;alloptimizedWAVsbyteidentical;macOSLSandisabled;65520KBstack",
+    "partition1_37vs256": 4,
+    "independent_diff_review": "No blocker found; source1/advancedinvarianceverifiedwholebank"
+  },
+  "provenance": {
+    "renderer": "627d0eadee20ccf03f0c3f1c2d803e09d8d81bbb11725c82c51587549fbbb3f7",
+    "sanitized_renderer": "6f3a5ceefc3d66f85dabaff82c71691d26997a6166bf9a9952110589dc4ab69c",
+    "engine_source": "999b309308137e3408ebc3f2fb8259cc3b0e35a33178d69f00db6b71c3c99869",
+    "helper_source": "fb7955e63a38f2236f68d6501583db284b42beed9d2c9006a3be395c42151291",
+    "controlled": "d18ca518c29ef3f6e806cebb37c7399d67ba24ecdb15808965edd1db0c372c24",
+    "controlled_final": "cb74e263ac78c465fa6d29361563af121c47620a11659109c124508d2518223a",
+    "bank": "cb7e63f6e2be406ca9438f32fcaba4d0bba02e581ef8b06fc7a5b710c70d1ed3",
+    "actual_sanitized": "0ecd11a11fcaaecc361f6d187759b10e8061371d78a9321c9ac9ff913b635721",
+    "partition": "da91df481f899cad96c895e710e8586b37dcc32df9f356c60c6c0dc59c433ad1",
+    "helper_tests": "450910665f1a7a1697303769def617b2c391e8c2d6f59e667dd136a285c00830",
+    "original_supplier_consumer": "3057aa4aa93d806a86fe1b11a97e44c32eb9c7f700d8b01315371d51e74e4c75",
+    "native_checks": "861971a77edecc25e11c2f559100d6cecfa47133abe7b722d8617c1b234381ce",
+    "corrected_freeze": "dedc943cb31ac80a60139a49ad0805c55522fbf5ad5d41237e18ffe46ab9d339",
+    "comment_rebuild": "4f15518ffab46623e431c1b7949e880aa40f352290cd05d5856f06a8cdde4c46"
+  },
+  "limits": [
+    "DefaultOFF,noMPCorinstallclaim",
+    "Pitch-only interval adapter; no complete waveform/amplitude/phase/clock equivalence",
+    "LowerfineDoperandlifecycle and unsaturatedclassic attenuation unsupported",
+    "Residualfilter/VCA/mixer/output remain",
+    "No normalization/fittedgain,pitch,phase,delay; all512conditionsretained"
+  ]
+}
