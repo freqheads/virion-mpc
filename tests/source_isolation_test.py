@@ -12,10 +12,10 @@ class SourceIsolationTest(unittest.TestCase):
         return bytes(out)
     def test_user_requested_isolation(self):
         raw=c.validate(c.stage(self.template(),{}),{})
-        for key,value in {40:127,42:0,51:0,48:0,27:0,28:0,34:0,37:0,50:0,169:0,282:0,504:0,59:0,61:127,63:0}.items():self.assertEqual(raw[key],value)
+        for key,value in {40:127,42:0,51:0,48:0,27:0,28:0,34:0,37:0,50:0,169:0,207:0,208:64,209:0,210:64,227:0,282:0,504:0,59:0,61:127,63:0}.items():self.assertEqual(raw[key],value)
         for key,value in c.isolation.OVERRIDES.items():self.assertEqual(raw[key],value)
     def test_reject_breaking_isolation(self):
-        for key,value in {40:64,42:1,51:1,27:1,28:1,34:1,37:1,169:1,282:1,504:1,59:64,193:1}.items():
+        for key,value in {40:64,42:1,51:1,27:1,28:1,34:1,37:1,169:1,207:24,208:98,209:22,210:102,227:92,282:1,504:1,59:64,193:1}.items():
             with self.subTest(control=key),self.assertRaises(ValueError):c.stage(self.template(),{key:value})
     def test_all_plans_constant_setter_schedule(self):
         for task in plans():

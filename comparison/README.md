@@ -419,13 +419,19 @@ and full64-word geometry. It reports excluded512-word invocations separately.
 The archived `cpu1_grain_component_packets` recipe validates only a stateless
 component; its CPU1 captures were disqualified as selected-note source evidence.
 
-These functions do not replace golden audio,111+54 original post-load control
+These functions do not replace golden audio,116+54 original post-load control
 readbacks, fault checks, resource hashes or independent selected-note causality.
 Delayed JIT PCs need their own instruction/alias qualification. Same-run graph
 chronology differs from fitting callback ordinals between separate renders.
 Captured-input kernel equality and actual Engine cold-source equality are
 separate results. Keep cache readiness, random phase, and output gain stages
 explicit; max-cutoff LPF/resonance0 retains filter/VCA coloration.
+
+The earlier111-control isolation recipe omitted the independent LFO1/2 user
+assignments raw207–210. The current recipe additionally neutralizes these to
+0/64/0/64 and external input ring mix227 to0. Use fresh original readbacks and
+the protocol recorded in each case; archived111-control audio is residual-
+assignment evidence. See the [scope correction](../docs/research/ti2-source-isolation-lfo-correction.md).
 
 The renderer's `--ti2-resident-wave 0|1` is a separate, default-OFF
 comparison profile. Enabling it requires a loaded TI2 wave library containing

@@ -13,7 +13,9 @@ OVERRIDES = {
     103:0,104:0,105:0,112:0,113:0,129:0,132:0,139:0,140:0,143:0,
     164:0,166:0,167:0,
     **{i:64 for i in [175,176,177,178,182,183,184,185,188,189]},
-    186:0,213:0,220:64,223:64,224:64,225:0,228:0,
+    # LFO1/2 user assignments are independent of their dedicated destination
+    # depths above. Amount64 is bipolar neutral; destination0 disables routing.
+    186:0,207:0,208:64,209:0,210:64,213:0,220:64,223:64,224:64,225:0,227:0,228:0,
     257:0,258:0,266:0,275:0,276:0,282:0,328:0,508:0,510:0,
 }
 MATRIX = [(192,193,194),(195,196,197),(195,198,199),(200,201,202),(200,203,204),(200,205,206),
@@ -21,6 +23,8 @@ MATRIX = [(192,193,194),(195,196,197),(195,198,199),(200,201,202),(200,203,204),
           (231,352,353),(231,354,355),(234,356,357),(234,358,359),(237,360,361),(237,362,363)]
 for source,destination,amount in MATRIX:
     OVERRIDES[source]=0;OVERRIDES[destination]=0;OVERRIDES[amount]=64
+
+ISOLATION_PROTOCOL='neutral-user-lfo-and-input-ring-v2'
 
 NOTE_ON=49152
 NOTE_OFF=147456

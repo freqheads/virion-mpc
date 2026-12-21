@@ -19,6 +19,39 @@ class AblationTests(unittest.TestCase):
   # Amount zero alone does not bypass every original Character algorithm.
   self.assertEqual(a.OVERRIDES[225],0);self.assertEqual(a.OVERRIDES[282],0)
   _,raw=decode_single(a.ablate(self.fixture()));self.assertEqual(raw[282],0)
+ def test_user_lfo_and_input_ringmod_are_neutral_in_payload_and_readback(self):
+  # A disabled LFO's retained User Destination still dispatches modulation.
+  # These are the actual destination/amount pairs, with bipolar amount64.
+  template=self.fixture();_,raw=decode_single(template);raw=bytearray(raw)
+  raw[207:211]=bytes([24,98,22,102])
+  raw[227]=92
+  staged=a.ablate(a.encode(raw,template));_,actual=decode_single(staged)
+  self.assertEqual(list(actual[207:211]),[0,64,0,64])
+  self.assertEqual(actual[227],0)
+  a.validate_readback(staged)
+  for index,value in [(207,24),(208,98),(209,22),(210,102),(227,92)]:
+   with self.subTest(control=index):
+    changed=bytearray(actual);changed[index]=value
+    with self.assertRaises(ValueError):a.validate_readback(a.encode(changed,template))
+ def test_user_lfo_and_input_ringmod_are_dispatched_before_note(self):
+  rows=[line.split() for line in a.reference_events().splitlines()]
+  setters=[row for row in rows if row[1]=='parameter']
+  for control,value in [(207,0),(208,64),(209,0),(210,64),(227,0)]:
+   matches=[row for row in setters if int(row[2])==control]
+   self.assertEqual(len(matches),1)
+   self.assertEqual(int(matches[0][3]),value)
+   self.assertLess(int(matches[0][0]),a.NOTE_ON)
+  self.assertEqual(len(setters),115)
+  self.assertFalse(any(int(row[2])==129 for row in setters))
+ def test_encoding_preserves_extended_payload_checksum_gap(self):
+  template=self.fixture();_,raw=decode_single(template);raw=bytearray(raw)
+  for index,value in [(255,17),(256,33),(282,99),(504,120)]:raw[index]=value
+  encoded=a.encode(raw,template)
+  self.assertEqual(encoded[264],17)
+  self.assertEqual(encoded[266],33)
+  self.assertEqual(encoded[292],99)
+  self.assertEqual(encoded[514],120)
+  self.assertEqual(decode_single(encoded)[1],raw)
  def test_current_state_exactly_one(self):
   source=a.ablate(self.fixture());self.assertEqual(a.current_single(source,'OSC FILTER'),source)
   for invalid in [source+source,b'X'+source,source[:-1]]:

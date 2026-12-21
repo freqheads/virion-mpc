@@ -6,7 +6,7 @@ RATE=prior.RATE;BLOCK=prior.BLOCK;FRAMES=prior.FRAMES
 NOTE_ON=prior.NOTE_ON;NOTE_OFF=prior.NOTE_OFF;STEADY=prior.STEADY
 SOURCE=prior.SOURCE
 SHARED=(10,36,91,93,144,163)
-SCOPE='Actual EDM primary source through LPF1 cutoff127/res0; all111 FX/LFO/matrix/env destinations off, flat amp gate. Selected source model/wave/shape/tuning/local controls and preset static gain/pan retained. Other sources muted. Native keyfollow explicitly ON; residual filter/VCA/mixer remain; no fitted gain/pitch/phase/time.'
+SCOPE=f'Actual EDM primary source through LPF1 cutoff127/res0; {len(prior.isolation.OVERRIDES)} neutralized FX/LFO/matrix/env controls including LFO1/2 user assignments, flat amp gate. Selected source model/wave/shape/tuning/local controls and preset static gain/pan retained. Other sources muted. Native keyfollow explicitly ON; residual filter/VCA/mixer remain; no fitted gain/pitch/phase/time.'
 
 def controls(message,source,edits=None):
     if source not in (1,2):raise ValueError('Choose primary source1 or2')

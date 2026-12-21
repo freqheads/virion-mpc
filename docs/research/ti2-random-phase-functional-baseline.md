@@ -1,5 +1,13 @@
 # Random-phase functional baseline
 
+**Protocol correction:** the historical 111-control recipe below omitted the
+LFO1/2 user assignments at raw207–210. Some captures retain active modulation;
+their all-LFO-off interpretation is superseded. Audio and scalar measurements
+remain unchanged as residual-assignment evidence. The corrected recipe also
+explicitly clears external input ring mix raw227. See the
+[isolation correction](ti2-source-isolation-lfo-correction.md) before reusing
+these captures for generator conclusions.
+
 The objective is the same generator behavior: pitch tracking, waveform shape,
 harmonic balance and level, phase relationships, band-limiting, and grain/formant
 windows, overlap, drift and retrigger behavior. Bitwise sample equality is a

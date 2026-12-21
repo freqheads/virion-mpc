@@ -53,13 +53,14 @@ class EDMSourceIsolationTest(unittest.TestCase):
                                 if i not in touched))
 
     def test_open_lpf_and_all_processor_destinations_are_mandatory(self):
-        self.assertEqual(len(source.prior.isolation.OVERRIDES), 111)
+        self.assertEqual(len(source.prior.isolation.OVERRIDES), 116)
         for slot in (1, 2):
             template = self.template()
             actual = source.validate(source.stage(template, slot), template, slot)
             for key, value in source.prior.isolation.OVERRIDES.items():
                 self.assertEqual(actual[key], value)
             for key, value in {40:127, 42:0, 48:0, 51:0, 282:0,
+                               207:0, 208:64, 209:0, 210:64, 227:0,
                                59:0, 61:127, 63:0, 504:0, 505:0, 506:0, 507:0}.items():
                 self.assertEqual(actual[key], value)
             # A blank/native edit buffer cannot stand in for original readback.
@@ -85,7 +86,8 @@ class EDMSourceIsolationTest(unittest.TestCase):
     def test_only_declared_source_or_monitor_interventions(self):
         template = self.template()
         for slot in (1, 2):
-            for key in (40, 42, 282, 193, source.SOURCE[slot-1]['type']):
+            for key in (40, 42, 282, 193, 207, 208, 209, 210, 227,
+                        source.SOURCE[slot-1]['type']):
                 with self.subTest(slot=slot, key=key), self.assertRaises(ValueError):
                     source.controls(template, slot, {key:1})
             edits = {10:64, 36:64, 91:64}
@@ -110,6 +112,11 @@ class EDMSourceIsolationTest(unittest.TestCase):
                 self.assertEqual([int(line.split()[0]) for line in lines],
                                  sorted(int(line.split()[0]) for line in lines))
                 self.assertFalse(any(' parameter 129 ' in line for line in lines))
+                for control, value in ((207, 0), (208, 64), (209, 0), (210, 64), (227, 0)):
+                    matches = [line.split() for line in lines
+                               if f' parameter {control} ' in line]
+                    self.assertEqual(len(matches), 1)
+                    self.assertEqual(int(matches[0][3]), value)
 
 
 if __name__ == '__main__':

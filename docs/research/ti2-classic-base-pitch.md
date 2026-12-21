@@ -1,5 +1,12 @@
 # Functional classic base-pitch profile
 
+**Comparison scope correction:** the historical 512-source trials below used
+the 111-control isolation recipe, which omitted LFO1/2 user assignments. Their
+raw measurements and OFF/ON compatibility results remain valid, but they do
+not establish an all-LFO-off comparison. The profile remains opt-in. See the
+[isolation correction](ti2-source-isolation-lfo-correction.md); corrected-cohort
+results must be reported separately.
+
 `Engine::setTI2ClassicPitch(true)` enables a default-OFF, instance-only research
 profile for ordinary classic generators at 48 kHz with singleton unison. It
 requires the original raw oscillator resources and explicit classic keytracking.

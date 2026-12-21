@@ -55,7 +55,7 @@ def run(base,identity,source,out,note=69,edits=None):
     start,end=c.STEADY
     report=dict(scope=c.SCOPE,id=identity,name=name,source=source,source_mode=actual[c.SOURCE[source-1]['type']],note=note,edits=edits,keytracking_enabled=True,native_profile=native_profile,native_command=cmd,reference_command=command,
         original_edm_sha256=row['original_editbuffer_sha256'],upgraded_edm_sha256=row['matched_sha256'],staged_sha256=sha(staged),matched_sha256=sha(matched),reference_events_sha256=sha(events),native_events_sha256=sha(native_events),reference_audio_sha256=sha(target),native_audio_sha256=sha(native),reference_log=diagnostics,
-        verified_isolation_controls=111,verified_source_controls=len(c.controls(message,source,edits)),preserved_source_values={key:actual[int(key)] for key in row['selected_source_values'] if int(key) in c.controls(message,source,edits)},full_metrics=compare(x,y,rate),steady_metrics=compare(x[start:end],y[start:end],rate))
+        isolation_protocol=c.prior.isolation.ISOLATION_PROTOCOL,verified_isolation_controls=len(c.prior.isolation.OVERRIDES),verified_source_controls=len(c.controls(message,source,edits)),preserved_source_values={key:actual[int(key)] for key in row['selected_source_values'] if int(key) in c.controls(message,source,edits)},full_metrics=compare(x,y,rate),steady_metrics=compare(x[start:end],y[start:end],rate))
     (out/'result.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');return report
 
 def main():
