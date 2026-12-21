@@ -5,9 +5,11 @@
 #include <cstdint>
 
 namespace virion::ti2 {
-// This profile describes the independently verified SOURCE1 spectral consumer.
-// It does not select a renderer. The caller must establish source1, shape0,
-// coupled spectral, FM0, constant controls and the actual renderer profile.
+// This profile describes the verified coupled SOURCE1 consumer. Spectral and
+// Saw/Pulse endpoints share this scheduler/reset law; the latter have separate
+// opt-in engine eligibility. It does not select a renderer. The caller must
+// establish source1, a qualified endpoint, FM0, constant controls and the actual
+// renderer profile. Complete cold waveform/history behavior is separate.
 // Default construction is deliberately unsupported.
 struct ClassicSource1CycleProfile {
     unsigned sampleRate = 0, innerSteps = 0;

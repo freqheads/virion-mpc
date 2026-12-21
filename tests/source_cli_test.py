@@ -9,6 +9,22 @@ from osc_filter_ablation import encode,ablate
 from compare import read_wav
 
 class SourceCliTest(unittest.TestCase):
+    def test_classic_cycle_shapes_validation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base=Path(directory);events=base/'events.tsv';events.write_text('0 note_on 57 100\n')
+            command=[str(ROOT/'build/render-sequence'),str(base/'default.wav'),'init',str(events),'48000','512','37']
+            subprocess.run(command,capture_output=True,check=True)
+            expected=Path(command[1]).read_bytes();command[1]=str(base/'off.wav')
+            subprocess.run(command+['--ti2-classic-cycle-shapes','0'],capture_output=True,check=True)
+            self.assertEqual(Path(command[1]).read_bytes(),expected)
+            invalid=[['--ti2-classic-cycle-shapes','1'],['--ti2-classic-cycle-shapes'],
+                ['--ti2-classic-cycle-shapes','0','--ti2-classic-cycle-shapes','1']]
+            invalid += [['--ti2-classic-cycle-shapes',value]for value in ('-1','2','nan','','1x')]
+            for flags in invalid:
+                command[1]=str(base/'rejected.wav')
+                result=subprocess.run(command+flags,capture_output=True)
+                self.assertNotEqual(result.returncode,0);self.assertFalse(Path(command[1]).exists())
+
     def test_classic_cycle_profile_validation(self):
         with tempfile.TemporaryDirectory() as directory:
             base=Path(directory);events=base/'events.tsv';events.write_text('0 note_on 57 100\n')

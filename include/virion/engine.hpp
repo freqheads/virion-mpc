@@ -103,9 +103,18 @@ public:
     // mean. It supplies no phase initialization, history or drift clock.
     bool setTI2ClassicCyclePitch(bool enabled) noexcept {
         if(enabled==ti2ClassicCyclePitch_)return true;
-        if(activeVoices()||(enabled&&(!ti2ClassicPitch_||!ti2ClassicKeyfollow_||
+        if(activeVoices()||(!enabled&&ti2ClassicCycleShapes_)||(enabled&&(!ti2ClassicPitch_||!ti2ClassicKeyfollow_||
             !ti2OscillatorsLoaded_||!ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
         ti2ClassicCyclePitch_=enabled;return true;
+    }
+    // Separate opt-in extension for static SOURCE1 Saw/Pulse endpoints. The
+    // old spectral-only profile keeps its exact meaning when this is off.
+    // Both profiles correct mean period, not waveform/history initialization.
+    bool setTI2ClassicCycleShapes(bool enabled) noexcept {
+        if(enabled==ti2ClassicCycleShapes_)return true;
+        if(activeVoices()||(enabled&&(!ti2ClassicCyclePitch_||!ti2OscillatorsLoaded_||
+            !ti2Oscillators_.hasClassic||!ti2Oscillators_.hasClassicPitch||sampleRate_!=48000)))return false;
+        ti2ClassicCycleShapes_=enabled;return true;
     }
     // Static fine BASE for ordinary and advanced OSC2, default OFF. The evolving
     // lower-fine term is deliberately zero here; no original state initializer,
@@ -160,7 +169,8 @@ public:
     }
     // Setup only. Copy the resource so host lifetime cannot affect rendering.
     bool setTI2OscillatorTables(const ti2::OscillatorTables& tables) {
-        if(activeVoices()||sampleRate_!=48000||(ti2ClassicPitch_&&!tables.hasRawPitch)||!tables.valid()||
+        if(activeVoices()||sampleRate_!=48000||(ti2ClassicPitch_&&!tables.hasRawPitch)||
+           (ti2ClassicCycleShapes_&&(!tables.hasClassic||!tables.hasClassicPitch))||!tables.valid()||
             !oscillatorResourcesReady(patch_,tables)||
             !waveResourcesReady(patch_,wavetables_,classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,tables.hasClassic))return false;
         std::vector<ti2::ClassicSpectralVoice> classicVoices;
@@ -934,18 +944,24 @@ private:
                     double ratio=1;
                     bool cycleReady=false;
                     const auto zero=[](double value){return std::abs(value)<1e-12;};
-                    // This explicit experiment retains the qualified coupled,
-                    // two-internal-step source1 spectral endpoint. Other modes,
-                    // morphs, mixers and moving controls keep the existing path.
+                    const auto shape=patch_.classicShapes[0];
+                    const bool spectralCycle=(wave==Waveform::sine||wave==Waveform::classic)&&shape==0;
+                    const bool shapeCycle=ti2ClassicCycleShapes_&&patch_.classicWaveIds[0]==0&&
+                        patch_.ti2ClassicSourceGain&&patch_.ti2ClassicPulseWidth&&zero(c[detune])&&
+                        (((wave==Waveform::saw||wave==Waveform::classic)&&shape==64.0/127)||
+                         ((wave==Waveform::pulse||wave==Waveform::classic)&&shape==1&&c[pulse]>0&&c[pulse]<1));
+                    // The optional shape extension retains the same proven
+                    // scheduler/reset profile. Unsupported morphs and controls
+                    // keep the existing path; no phase or fine clock is added.
                     if(ti2ClassicCyclePitch_&&source==0&&patch_.classicWaveBlends[0]==0&&
                        !patch_.classicKeyFollowOverride[0]&&!patch_.classicKeyFollowOverride[1]&&
-                       (wave==Waveform::sine||wave==Waveform::classic)&&patch_.classicShapes[0]==0&&
+                       (spectralCycle||shapeCycle)&&
                        patch_.oscillator2==Waveform::sine&&!patch_.ti2HyperSaw[1]&&patch_.classicShapes[1]==0&&
                        patch_.classicWaveIds[1]==0&&patch_.ti2FineRaw==0&&
                        patch_.fmMode==FmMode::off&&patch_.ti2WaveFmAmount==0&&!patch_.oscillatorSync&&
                        zero(c[fmDepth])&&zero(c[oscMix])&&zero(mod.oscillatorMix)&&
                        zero(c[subLevel])&&zero(c[noiseLevel])&&zero(c[osc3Level])&&zero(c[ringLevel])&&
-                       zero(c[bend])&&zero(mod.pitch)&&zero(c[classicShape1])&&zero(mod.classic[0])&&
+                       zero(c[bend])&&zero(mod.pitch)&&zero(c[classicShape1]-shape)&&zero(mod.classic[0])&&
                        zero(c[classicPosition1]-patch_.classicWaveIds[0])&&
                        zero(c[pulse]-patch_.pulseWidth)&&zero(c[pulse2]-patch_.pulseWidth2)&&zero(mod.pulseWidth)&&
                        zero(c[osc1Transpose]-(int(input.coarse)-64)-(int(input.transpose)-64))) {
@@ -1040,6 +1056,7 @@ private:
     bool ti2ClassicKeyfollow_=false;
     bool ti2ClassicPitch_=false;
     bool ti2ClassicCyclePitch_=false;
+    bool ti2ClassicCycleShapes_=false;
     bool ti2FineBase_=false;
     bool ti2HighFinePitch_=false;
     bool ti2ResidentWave_=false;
