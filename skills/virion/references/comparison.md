@@ -19,6 +19,13 @@ Keep these cohorts separate:
 
 A byte-identical default bank is a compatibility result, not parity with the reference. Retain all default-OFF profile and candidate metrics separately; do not make per-preset switches based on reference scores. Publish scalar reports/provenance only; keep firmware, tables, snapshots and audio private.
 
+The optional `--ti2-fine-base 1` comparison profile requires classic-pitch and
+keytracking enabled and deliberately zeroes the evolving lower-fine operand.
+It is a recovered static-component trial, not a phase/drift initializer or a
+complete lifecycle model. Keep its results separate from the existing
+high-fine-only profile and unchanged application defaults; see
+`docs/research/ti2-fine-state-components.md`.
+
 When the user selects functional generator matching, bitwise equality is a
 separate diagnostic rather than the acceptance requirement. Establish correct
 pitch/control tracking, waveform shape and harmonic balance, absolute level,

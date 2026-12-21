@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
     try {
         std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath;
         bool explicitTempo=false;double requestedTempo=120;
-        int filterEnvelopeOverride=-1,sectionGainOverride=-1,classicKeyfollowOverride=-1,highFineOverride=-1,residentWaveOverride=-1,classicPitchOverride=-1;
+        int filterEnvelopeOverride=-1,sectionGainOverride=-1,classicKeyfollowOverride=-1,highFineOverride=-1,residentWaveOverride=-1,classicPitchOverride=-1,fineBaseOverride=-1;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
             if(flag=="--tempo"&&!explicitTempo) {
@@ -44,6 +44,7 @@ int main(int argc, char** argv) {
             else if(flag=="--ti2-section-gain" && sectionGainOverride<0)sectionGainOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-classic-keyfollow" && classicKeyfollowOverride<0)classicKeyfollowOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-classic-pitch" && classicPitchOverride<0)classicPitchOverride=int(integer(argv[argc-1],0,1));
+            else if(flag=="--ti2-fine-base" && fineBaseOverride<0)fineBaseOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-high-fine-pitch" && highFineOverride<0)highFineOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-resident-wave" && residentWaveOverride<0)residentWaveOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-filter-envelope" && filterEnvelopeOverride<0)filterEnvelopeOverride=int(integer(argv[argc-1],0,1));
@@ -51,7 +52,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-fine-base 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -166,6 +167,8 @@ int main(int argc, char** argv) {
             throw std::runtime_error("Cannot change TI2 classic keyfollow while voices are active");
         if(classicPitchOverride>=0&&!engine.setTI2ClassicPitch(classicPitchOverride!=0))
             throw std::runtime_error("Classic pitch profile requires 48k raw oscillator tables, keyfollow enabled, and inactive voices");
+        if(fineBaseOverride>=0&&!engine.setTI2FineBase(fineBaseOverride!=0))
+            throw std::runtime_error("Static OSC2 fine base requires classic pitch, keytracking, 48k raw tables and inactive voices; it omits evolving fine state");
         if(highFineOverride>=0&&!engine.setTI2HighFinePitch(highFineOverride!=0))throw std::runtime_error("High-fine profile requires 48k raw oscillator tables, keyfollow enabled, and inactive voices");
         if(residentWaveOverride>=0&&!engine.setTI2ResidentWave(residentWaveOverride!=0))throw std::runtime_error("Resident-wave profile requires installed TI2 wave identity 0 and inactive voices");
         if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter resources are missing or incompatible");
