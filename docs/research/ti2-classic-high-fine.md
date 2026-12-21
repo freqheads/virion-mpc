@@ -50,3 +50,10 @@ helper tests pass. Eight actual-resource ASan/UBSan renders reproduce optimized
 audio; four actual-resource block1/37 comparisons reproduce block256 audio.
 This is a tested opt-in pitch improvement, not complete generator parity or
 an MPC build/deployment claim.
+
+Integration with GitHub main's DSP Lab migration and source-directory
+organization passes native/CLI/comparison, source-packet and firmware-tool
+checks. All44 DSP headers remain byte-identical; the merged renderer reproduces
+all512 candidate WAVs and the pinned shared metric reproduces all512 frozen
+comparison dictionaries exactly. Historical paths in old receipts remain
+unchanged; current native tools now live under `scripts/`.

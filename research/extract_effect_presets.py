@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from dsp_lab.firmware import sign_extend
 
 from inspect_firmware import chunks, unpack, dsp_stream
 from reconstruct_dsp import reconstruct
@@ -53,7 +54,7 @@ def digest(data):
 
 
 def signed(value):
-    return value - 0x1000000 if value & 0x800000 else value
+    return sign_extend(value, 24)
 
 
 def delay_index(raw):

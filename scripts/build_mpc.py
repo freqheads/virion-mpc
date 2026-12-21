@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build, verify and optionally package the real Virion standalone MPC plugin.
 
-Usage: .venv/bin/python tools/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --package
+Usage: .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --package
 Requires a C++17 compiler, Pillow and the SDK's Zig toolchain.
 """
 import argparse
@@ -64,16 +64,16 @@ def main():
         if result.returncode:raise subprocess.CalledProcessError(result.returncode,command)
         return result.stdout
     log.write_text('Virion MPC build and validation\n')
-    run([compiler,*flags,ROOT/'tools/dump_mpc_fields.cpp','-o',ROOT/'build/dump-mpc-fields'])
+    run([compiler,*flags,ROOT/'scripts/dump_mpc_fields.cpp','-o',ROOT/'build/dump-mpc-fields'])
     fields=subprocess.check_output([str(ROOT/'build/dump-mpc-fields')],text=True)
     (ROOT/'build/mpc-fields.json').write_text(fields)
     catalog=subprocess.check_output([str(ROOT/'build/dump-mpc-fields'),'--presets',str(ROOT/'presets/ti-edm')],text=True)
     (ROOT/'build/mpc-presets.json').write_text(catalog)
-    run([sys.executable,ROOT/'tools/configure_mpc.py',ROOT/'build/mpc-fields.json'])
-    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tools/render_mpc_preview.cpp','-o',ROOT/'build/render-mpc-preview'])
+    run([sys.executable,ROOT/'scripts/configure_mpc.py',ROOT/'build/mpc-fields.json'])
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'mpc-skin/scripts/render_mpc_preview.cpp','-o',ROOT/'build/render-mpc-preview'])
     preview=subprocess.check_output([str(ROOT/'build/render-mpc-preview')],env=env,text=True)
     (PROJECT/'build/preview-values.json').write_text(preview)
-    run([sys.executable,ROOT/'tools/build_mpc_skin.py','--sdk',sdk])
+    run([sys.executable,ROOT/'mpc-skin/scripts/build_mpc_skin.py','--sdk',sdk])
     run([sys.executable,sdk/'tools/build.py',PROJECT,'--target',args.target])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
@@ -95,7 +95,7 @@ def main():
     run([ROOT/'build/mpc-filter-visual-test'])
     run([compiler,*flags,ROOT/'tests/ti_filter_controls_test.cpp','-o',ROOT/'build/ti-filter-controls-test'])
     run([ROOT/'build/ti-filter-controls-test'])
-    run([sys.executable,ROOT/'tests/mpc_skin_test.py'])
+    run([sys.executable,ROOT/'mpc-skin/tests/mpc_skin_test.py'])
     native=PROJECT/'build/native'/('virion.dylib' if platform.system()=='Darwin' else 'virion.dll' if platform.system()=='Windows' else 'virion.so')
     host=sdk/'.sdk-tools'/('host_sim.exe' if platform.system()=='Windows' else 'host_sim')
     run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-host.wav'])
@@ -106,10 +106,10 @@ def main():
     if args.package:
         run([sys.executable,sdk/'tools/package.py',PROJECT])
         exporter=ROOT/'build/export-mpc-presets';states=ROOT/'build/mpc-preset-states'
-        run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tools/export_mpc_presets.cpp','-o',exporter])
+        run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'scripts/export_mpc_presets.cpp','-o',exporter])
         run([exporter,states])
         version=json.loads((PROJECT/'plugin.json').read_text())['version']
-        run([sys.executable,ROOT/'tools/package_mpc_presets.py','--states',states,
+        run([sys.executable,ROOT/'scripts/package_mpc_presets.py','--states',states,
              '--plugin-folder','/media/Samsung USB/VST2 Plugins/FreqHeads - VST - Virion',
              '--out',PROJECT/'dist'/f'virion-{version}-category-presets.zip'])
     print(f'Validation log: {log}')

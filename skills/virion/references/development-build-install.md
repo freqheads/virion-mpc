@@ -20,15 +20,15 @@ make comparison-suite
 
 `comparison-suite` writes local fixtures. Use the same configured Python environment for required analysis/MIDI packages; `comparison/requirements.txt` defines legacy comparison dependencies. C++ code targets C++17 with warnings treated as errors. On macOS where libc++ discovery fails, use the compiler/SDK include setup documented in `comparison/README.md`, not a guessed compiler downgrade.
 
-Run checks appropriate to the change: DSP audible/lifecycle/allocation tests for audio behavior, importer/preset compatibility for schema changes, and sanitizers for memory/undefined-behavior concerns. Existing evidence does not replace tests of the final combined code. New Patch/FX fields need semantic `samePatch` equality/mutation coverage, serialization, and native MPC snapshot bindings; preserve stable parameter IDs/order and append fields through `tools/configure_mpc.py`. Keep noneditable native metadata in snapshots as well as editable controls. Do not copy another branch's complete Engine/Patch over local changes.
+Run checks appropriate to the change: DSP audible/lifecycle/allocation tests for audio behavior, importer/preset compatibility for schema changes, and sanitizers for memory/undefined-behavior concerns. Existing evidence does not replace tests of the final combined code. New Patch/FX fields need semantic `samePatch` equality/mutation coverage, serialization, and native MPC snapshot bindings; preserve stable parameter IDs/order and append fields through `scripts/configure_mpc.py`. Keep noneditable native metadata in snapshots as well as editable controls. Do not copy another branch's complete Engine/Patch over local changes.
 
 ## Build MPC artifacts
 
-Use Virion's wrapper rather than a guessed SDK project path. The following commands and flags are defined by `tools/build_mpc.py`; substitute the current interpreter and SDK path:
+Use Virion's wrapper rather than a guessed SDK project path. The following commands and flags are defined by `scripts/build_mpc.py`; substitute the current interpreter and SDK path:
 
 ```sh
-python tools/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --target native
-python tools/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --target all --package
+python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --target native
+python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --target all --package
 ```
 
 The build interpreter needs Pillow. The SDK needs its compiler/toolchain; first-run downloads may require network permission. `--package` requires `--target all`. The wrapper regenerates schema and skins, compiles native and requested ARM libraries, runs adapter/resource/rate/visual/skin and host tests, and writes `build/mpc-validation.txt`. Coordinate before regeneration during shared UI work.

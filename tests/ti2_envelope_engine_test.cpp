@@ -37,7 +37,8 @@ int main(int argc,char** argv){
     for(unsigned frame=0;frame<100000;++frame)last=env.process();
     check(last==127.0/128,"positive sustain slope reaches its firmware target");
     env.start();for(int i=0;i<137;++i)env.process();env.stop();
-    for(int i=0;i<2048;++i)env.process();check(!env.active(),"note-off during attack retires");
+    for(int i=0;i<2048;++i) { env.process(); }
+    check(!env.active(),"note-off during attack retires");
 
     Patch patch;patch.oscillator1=patch.oscillator2=Waveform::sine;
     patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;

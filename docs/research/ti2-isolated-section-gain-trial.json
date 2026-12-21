@@ -1,0 +1,19 @@
+{
+  "conditions": 512,
+  "changed": 290,
+  "exact": 222,
+  "raw_spectral_improve": 24,
+  "raw_spectral_regress": 266,
+  "raw_spectral_median_before": 13.137891714450932,
+  "raw_spectral_median_after": 13.851333839060832,
+  "absolute_level_median_before": 0.5915497128273906,
+  "absolute_level_median_after": 0.057145078879926814,
+  "native_clips_before": 0,
+  "native_clips_after": 0,
+  "silent_before": 24,
+  "silent_after": 24,
+  "decision": "Existingsectiongainprofile staysOFF; substantiallevelimprovement but mostchangedrawspectralmetricsworsen, componentgainisnotfullsourceparity; no defaultDSPchange",
+  "scope": "Corrected116isolatedsourcecohort onimprovedfinebuild; distinctfromearlier111andfullpatchcohorts",
+  "comparison_sha256": "bb9bac96f4aa68f1247faaf2db70d93dc996fb3989eaecc5838b5a7f41f8c6f0",
+  "policy_sha256": "fa824ee9e4a746c7c637dc498f0d1471ef4ed74639d1b5ee39103e597920dc5d"
+}

@@ -280,5 +280,15 @@
     "LowerfineDoperandlifecycle and unsaturatedclassic attenuation unsupported",
     "Residualfilter/VCA/mixer/output remain",
     "No normalization/fittedgain,pitch,phase,delay; all512conditionsretained"
-  ]
+  ],
+  "upstream_integration": {
+    "main_parent": "d4690b1407f246d929353de8932a16bdc2015c38",
+    "shared_pin": "69c7bc282a66d4b912612fa9d1f7cc004d540882",
+    "all_dsp_headers_byte_identical": 44,
+    "merged_renderer_sha256": "a52824e404dae71d098a52d8d9466bcaf6509eef9795676c76689d284de0573b",
+    "merged_candidate_pcm_exact": 512,
+    "shared69_metrics_exact": 512,
+    "native_cli_comparison_packet_firmware_checks": "PASS",
+    "scope": "Directoryreorganization+DSP-Labcompatibility wrappers preserved; no newaudibleDSPdelta"
+  }
 }

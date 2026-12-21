@@ -1,5 +1,5 @@
 #define VIRION_ADAPTER_TEST
-#include "../mpc/Virion/src/Virion.cpp"
+#include "../../mpc/Virion/src/Virion.cpp"
 #include <iostream>
 #include <iomanip>
 int main() {

@@ -28,7 +28,7 @@ Personal `.syx`, `.sysex`, `.mid` and `.midi` files are loaded from the drive-ro
 
 ## Resource diagnosis
 
-Inspect `tools/build_mpc.py`, current Content and loader diagnostics. Original-resource oscillator tables and waves are a dependency pair; a valid-looking single file is insufficient. Current build flags map to these Content names:
+Inspect `scripts/build_mpc.py`, current Content and loader diagnostics. Original-resource oscillator tables and waves are a dependency pair; a valid-looking single file is insufficient. Current build flags map to these Content names:
 
 | Build flag | Destination under Content |
 | --- | --- |

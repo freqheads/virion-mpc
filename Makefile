@@ -19,14 +19,14 @@ build/patch-update-test: tests/patch_update_test.cpp tests/allocation_probe.cpp 
 build/engine-test: tests/engine_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-build/benchmark: tools/benchmark.cpp tools/patch_files.hpp $(HEADERS) | build
+build/benchmark: scripts/benchmark.cpp scripts/patch_files.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-build/wave-tool: tools/wave_tool.cpp $(HEADERS) | build
+build/wave-tool: scripts/wave_tool.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-build/wavetable-test: tests/wavetable_test.cpp $(HEADERS) | build
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+build/wavetable-test: tests/wavetable_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/arpeggiator-test: tests/arpeggiator_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
@@ -46,13 +46,13 @@ build/features-test: tests/features_test.cpp tests/allocation_probe.cpp tests/al
 build/preset-test: tests/preset_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-build/render-demo: tools/render_demo.cpp tools/patch_files.hpp $(HEADERS) | build
+build/render-demo: scripts/render_demo.cpp scripts/patch_files.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-build/render-sequence: tools/render_sequence.cpp tools/patch_files.hpp $(HEADERS) | build
+build/render-sequence: scripts/render_sequence.cpp scripts/patch_files.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-build/preset-tool: tools/preset_tool.cpp tools/patch_files.hpp $(HEADERS) | build
+build/preset-tool: scripts/preset_tool.cpp scripts/patch_files.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build

@@ -5,6 +5,8 @@ A pass covers only the recorded fixture. It never proves every note, controller,
 voice schedule or hardware behavior is equivalent. Silent or clipped cases are
 inconclusive even when their decoded PCM agrees.
 """
+
+from dsp_lab.provenance import sha256 as digest
 import argparse
 import hashlib
 import json
@@ -14,10 +16,6 @@ import re
 import numpy as np
 
 from compare import read_wav, stats
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def pcm_difference(reference, candidate):

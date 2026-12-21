@@ -9,6 +9,27 @@ Virion aims to recreate the Virus TI DSP for native CPU platforms on x86 and ARM
 
 **An experimental standalone MPC plugin and native skin are now available in [mpc/Virion](mpc/Virion/README.md).** The adapter exposes all 322 serializable native engine fields plus eight performance macros across 26 pages. It builds for ARM32 and ARM64; MPC XL hardware validation remains pending. There is no VST3 wrapper yet. The portable native engine renders a complete subtractive signal path: 16 voices, dual oscillators plus sub/noise, two routable multimode filters, four ADSR envelopes per voice, two LFOs, 32 modulation slots, and stereo distortion/chorus/delay/reverb. It also has sustain, pitch bend, sample-accurate events, control smoothing, native preset save/load and Virus TI SysEx/MIDI bank import. Native SysEx playback maps a subset with approximations; full Virus sound compatibility and reduced MPC CPU usage have not been demonstrated.
 
+## Signal chain
+
+```mermaid
+flowchart LR
+    M[MIDI and patch controls] --> V[Oscillators, sub and noise]
+    V --> F[Two routable filters]
+    F --> A[Voice amplitude and pan]
+    A --> S[Voice sum and main gain]
+    S --> X[Stereo effects]
+    X --> O[Output guard]
+    E[Envelopes, LFOs and modulation matrix] -.-> V
+    E -.-> F
+    E -.-> A
+```
+
+The filters support serial, parallel and split routing. Oscillator modes,
+unison and effects depend on the patch; the native effects include distortion,
+chorus, delay and reverb, with additional profile-dependent modes. Resource-backed
+TI2 profiles can add an output high-pass before effects. This describes the
+current native implementation, not complete Virus TI signal-path equivalence.
+
 ## Build the synth prototype
 
 Requires Make, a C++17 compiler and Python 3 for CLI tests; no firmware or plugin SDK is needed:
@@ -79,7 +100,7 @@ The full check compares all 130 generated lookup entries with the supplied image
 | Path | Contents |
 | --- | --- |
 | `include/virion/` | Portable voice engine, DSP, effects, patch schema, native preset I/O and factory patches |
-| `tests/`, `tools/` | Signal/lifecycle/preset checks, WAV renderer and preset CLI |
+| `tests/`, `scripts/` | Signal/lifecycle/preset checks, WAV renderer and preset CLI |
 | `docs/engine.md` | Build, controls, CPU implications and host integration contract |
 | `research/` | Reproducible parsers, native reference components, validation, upstream source manifest |
 | `docs/research/` | Findings, initial inspection, loader metadata, validation results |
@@ -142,3 +163,10 @@ records completed audits, tested corrections and remaining runtime proof gaps.
 The [new 100-agent five-domain campaign](docs/research/ti2-five-domain-campaign.md)
 adds clean JIT cutoff validation, reference-fault checks and MPC ADSR editor
 reconciliation, with separate modulation/effects audits and explicit parity limits.
+
+## DSP experiments
+
+Development measurements use [FreqHeads DSP Lab](https://github.com/freqheads/dsp-lab).
+See [experiment setup and usage](docs/DSP_LAB.md) for the pinned installation,
+existing commands, and contribution guidance. Released plugins install normally
+without DSP Lab.

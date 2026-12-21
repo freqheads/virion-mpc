@@ -14,7 +14,10 @@ static std::vector<float> run(double rate,size_t block,double frequency=440) {
     const size_t frames=size_t(rate);std::vector<float> l(frames),r(frames);
     for(size_t i=0;i<frames;) {const size_t n=std::min(block,frames-i);adapter->render(l.data()+i,r.data()+i,n,source);i+=n;}
     check(source.frames==48000,"one second must consume exactly 48000 native frames");
-    for(size_t i=0;i<frames;++i)check(l[i]==-r[i],"stereo channels remain aligned");return l;
+    for(size_t i=0;i<frames;++i) {
+        check(l[i]==-r[i],"stereo channels remain aligned");
+    }
+    return l;
 }
 int main(){
     for(const double rate:{8000.,44100.,48000.,96000.,192000.}) {
