@@ -159,7 +159,7 @@ def build(c):
                         if p['kind']=='bool':kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(cell-100)//2} 20 100 48','Yes','Show','Always'))
                         elif choice:
                             kids.extend([c.label('value',None,f'4 20 {cell-25} 48',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'),c.label('arrow','v',f'{cell-20} 20 16 48',12,'fff4f3ef')])
-                        else:kids.extend([ui.entry('knob','Knob',ui.knob_filmstrip_data('knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',127),f'{(cell-48)//2} 13 48 48','No','Show','Always'),c.label('value',None,f'0 58 {cell} 14',12,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])])
+                        else:kids.extend([ui.entry('knob','Knob',ui.knob_filmstrip_data('knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',127),f'{(cell-48)//2} 13 48 48','No','Show','Always'),c.label('value',None,f'0 58 {cell} 14',11,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])])
                         conditions=([(selector,[state],len(cases))] if selector else [])+mpc_effects.field_gates(key)
                         # Additional handles are ANDed by the native host. Expand
                         # allowed alternatives into disjoint native controls.
@@ -182,7 +182,7 @@ def build(c):
             kids=[c.label('name',caption,'4 0 104 20',12)]
             if p['kind']=='choice' or p.get('menuChoices'):kids.extend([c.label('value',None,'4 24 90 40',17,'fff4f3ef','Value'),c.label('arrow','v','94 24 18 40',16,'fff4f3ef')])
             elif p['kind']=='bool':kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),'6 22 100 48','Yes','Show','Always'))
-            else:kids.extend([c.label('value',None,'4 20 104 24',17,'fff4f3ef','Value',unit=p['unit']),ui.entry('fader','Knob',ui.knob_filmstrip_data('chip-fader.png',127,'Horizontal'),'6 22 100 48','No','Show','Always')])
+            else:kids.extend([c.label('value',None,'4 20 104 24',15,'fff4f3ef','Value',unit=p['unit']),ui.entry('fader','Knob',ui.knob_filmstrip_data('chip-fader.png',127,'Horizontal'),'6 22 100 48','No','Show','Always')])
             overlay='menu overlay' if p['kind']=='choice' else 'knob overlay'
             actions=[ui.action('Mouse Down','Show Overlay','Data','menu overlay')] if p['kind']=='choice' or p.get('menuChoices') else ui.control_actions(overlay)
             custom(index,'Arp setting',kids,f'{x} {y} 112 72',actions);add(index,x,y,112,72,'chip');mapq(13+n%4-4*(n//4),index)
@@ -197,7 +197,7 @@ def build(c):
             for state in (0,1):c.children.append(ui.entry(f'Step {step+1} velocity display {state}','Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',f'step-velocity-{"on" if state else "off"}.png'),('numFrames',128),('handleName',f'Parameter {velocity}')),f'{x} {y+48} 72 112','No','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/Parameter {enabled}']))
             c.children.append(ui.entry(f'Step {step+1} length velocity','XYPad',ui.obj(('version',1),('xPositionHandle',f'Parameter {length}'),('yPositionHandle',f'Parameter {velocity}'),('image','puck-red.png')),f'{x} {y+48} 72 112','No','Show','Always'))
             add(length,x,y+48,72,112,'step.length');add(velocity,x,y+48,72,112,'step.velocity')
-            readout=ui.label_data('Value','ffb8bac0',12,'horizontallyCentred verticallyCentred');readout=ui.Obj([(k,f'WithPrefix[L ]/Parameter {length}' if k=='handleName' else v) for k,v in readout])
+            readout=ui.label_data('Value','ffb8bac0',11,'horizontallyCentred verticallyCentred');readout=ui.Obj([(k,f'WithPrefix[L ]/Parameter {length}' if k=='handleName' else v) for k,v in readout])
             c.children.append(ui.entry(f'Step {step+1} length readout','Label',readout,f'{x} {y+160} 72 18','No','Show','Always'))
         return True
     if kind=='modlist':
@@ -212,7 +212,7 @@ def build(c):
                     actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
                     style='dropdown'
                 else:
-                    kids=[ui.entry('amount','Knob',ui.knob_filmstrip_data('fader-268.png',127,'Horizontal'),'10 18 268 40','No','Show','Always'),c.label('value',None,'282 16 80 40',23,'fff4f3ef','Value',align='right')];actions=ui.control_actions('knob bipolar');style='amount'
+                    kids=[ui.entry('amount','Knob',ui.knob_filmstrip_data('fader-268.png',127,'Horizontal'),'10 18 268 40','No','Show','Always'),c.label('value',None,'282 16 80 40',21,'fff4f3ef','Value',align='right')];actions=ui.control_actions('knob bipolar');style='amount'
                 custom(index,'Mod list control',kids,f'{x} {y} {w} 72',actions);add(index,x,y,w,72,style);mapq(13+col-4*row,index)
             c.rects.append(f'92 {y-8} 1142 88')
         d.text((28,570),'PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES',font=c.font(14),fill=MUTED)
@@ -245,15 +245,15 @@ def render(c):
                 d.text((x+(w-20)/2,y+44),c.value(p),font=c.font(slot['value_size']),fill=WHITE,anchor='mm');d.text((x+w-12,y+44),'v',font=c.font(12),fill=WHITE,anchor='mm')
             else:
                 paste(im,'knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',x+(w-48)//2,y+13,c.norm(p))
-                d.text((x+w/2,y+66),c.value(p),font=c.font(12),fill=WHITE,anchor='mm')
+                d.text((x+w/2,y+66),c.value(p),font=c.font(11),fill=WHITE,anchor='mm')
         elif style=='chip':
             d.text((x+4,y),theme.title(p).replace('ARP ','').upper(),font=c.font(12),fill=MUTED)
             if p['kind']=='choice' or p.get('menuChoices'):d.text((x+4,y+28),c.value(p),font=c.font(17),fill=WHITE);d.text((x+96,y+28),'v',font=c.font(16),fill=WHITE)
             elif p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+6,y+22)
-            else:d.text((x+4,y+20),c.value(p),font=c.font(17),fill=WHITE);paste(im,'chip-fader.png',x+6,y+22,c.norm(p),48)
+            else:d.text((x+4,y+20),c.value(p),font=c.font(15),fill=WHITE);paste(im,'chip-fader.png',x+6,y+22,c.norm(p),48)
         elif style=='dropdown':d.text((x+14,y+24),c.value(p),font=c.font(24),fill=WHITE);d.text((x+w-30,y+22),'v',font=c.font(20),fill=WHITE)
-        elif style=='amount':paste(im,'fader-268.png',x+10,y+18,c.norm(p),40);d.text((x+w-8,y+24),c.value(p),font=c.font(23),fill=WHITE,anchor='ra')
+        elif style=='amount':paste(im,'fader-268.png',x+10,y+18,c.norm(p),40);d.text((x+w-8,y+24),c.value(p),font=c.font(21),fill=WHITE,anchor='ra')
     if page['kind']=='arpgrid':
         for step in range(32):
             x=28+76*(step%16);y=208+194*(step//16);on=params[byid[f'arpStep{step}.enabled']]['default']>=.5;length=params[byid[f'arpStep{step}.length']];velocity=params[byid[f'arpStep{step}.velocity']]
-            paste(im,f'step-{step+1:02d}-{"on" if on else "off"}.png',x,y);paste(im,f'step-velocity-{"on" if on else "off"}.png',x,y+48,c.norm(velocity),112,128);paste(im,'puck-red.png',x+round(c.norm(length)*48),y+48+round((1-c.norm(velocity))*88));d.text((x+36,y+169),'L '+c.value(length),font=c.font(12),fill=MUTED,anchor='mm')
+            paste(im,f'step-{step+1:02d}-{"on" if on else "off"}.png',x,y);paste(im,f'step-velocity-{"on" if on else "off"}.png',x,y+48,c.norm(velocity),112,128);paste(im,'puck-red.png',x+round(c.norm(length)*48),y+48+round((1-c.norm(velocity))*88));d.text((x+36,y+169),'L '+c.value(length),font=c.font(11),fill=MUTED,anchor='mm')
