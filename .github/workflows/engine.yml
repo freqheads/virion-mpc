@@ -40,7 +40,7 @@ jobs:
               extra+=(tests/allocation_probe.cpp)
             fi
             echo "Sanitizer: $source"
-            g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude "$source" "${extra[@]}" -o "$binary"
+            g++ -std=c++17 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude -I"$(python -c 'from dsp_lab.cpp import get_include; print(get_include())')" "$source" "${extra[@]}" -o "$binary"
             "$binary"
           }
           export -f run_sanitizer

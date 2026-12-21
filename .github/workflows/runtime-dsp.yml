@@ -1,0 +1,26 @@
+name: Runtime DSP source parity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  parity:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-dsp-lab.txt
+      # Keep the frozen pre-extraction source available even in shallow CI.
+      - run: git fetch --depth=1 origin b497c618f3e2b26937074e81d3efc5cfb5d578a9
+      - run: python tests/runtime_reuse.py  --output build/runtime-reuse.json
+      # This second recipe catches accidental changes to contraction boundaries.
+      - run: python tests/runtime_reuse.py  --fp-contract off --output build/runtime-reuse-other-fp.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runtime-dsp-${{ matrix.os }}
+          path: build/runtime-reuse*.json

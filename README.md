@@ -170,3 +170,5 @@ Development measurements use [FreqHeads DSP Lab](https://github.com/freqheads/ds
 See [experiment setup and usage](docs/DSP_LAB.md) for the pinned installation,
 existing commands, and contribution guidance. Released plugins install normally
 without DSP Lab.
+
+Developer reference: [shared runtime DSP integration](docs/RUNTIME_DSP.md).

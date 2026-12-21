@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "objective": "Exact unfitted same-platform output against the immutable pre-extraction source; no gain/latency/polarity fitting.",
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "shared_runtime_commit": "95b79a7993f613fc8de7bf5129b38e9eeb21dcbd",
+  "reference_commit": "b497c618f3e2b26937074e81d3efc5cfb5d578a9",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "probe_sha256": "7e85ab3f80c3fe71e09d6b01391e692b9600611d79f43cc0738b3272ec41b133",
+  "runtime_headers_sha256": {
+    "runtime.hpp": "9d054e53a91e65c103f33d16b4d51533dac43d192ee991e5437588d7069929d8",
+    "runtime_delay.hpp": "9b47dd4c97ddd1450793c0f3ee9efd68cc42d7ceb38e9699efec9f474010f12a",
+    "runtime_dynamics.hpp": "4a6236ea2270d8d3efb7a0e2ca9a3331b9d6ebc6808f059201d87b0d88783726",
+    "runtime_fft.hpp": "06a4bcf5fad1c013d0f884504b33635d832bdf175ba21d457b9438898593a7d7",
+    "runtime_filters.hpp": "8b4cf3475cfc4d3ae8c75e83544634b512351cc62f4ee7fb6042dfbfe0a32e62",
+    "runtime_limiter.hpp": "3933995d31e9b3f1060db6bc4a16b49eb1e33f7223dad1a05dd4304784f2f9ae",
+    "runtime_smoothing.hpp": "604a824ec3980adf16dd5854e87f898e5eea53d26c53f58ade0cafb61301ad13"
+  },
+  "rates_hz": [
+    8000,
+    44100,
+    48000,
+    96000,
+    192000
+  ],
+  "callback_frames": [
+    1,
+    37,
+    128,
+    511
+  ],
+  "normal_contraction": "compiler-default",
+  "alternate_contraction": "off",
+  "comparisons": [
+    {
+      "recipe": "normal",
+      "profile": 0,
+      "equal": true,
+      "bytes": 15360480,
+      "reference_sha256": "3b9324307993b66337c01337245364fd2dd7ff705dfb17f29be7dadd70405782",
+      "candidate_sha256": "3b9324307993b66337c01337245364fd2dd7ff705dfb17f29be7dadd70405782",
+      "first_differing_byte": null
+    },
+    {
+      "recipe": "alternate",
+      "profile": 0,
+      "equal": true,
+      "bytes": 15360480,
+      "reference_sha256": "c8db0b44d0be6d12bb64101365202cfdaea6c98ef0ef0c87afa26ec0a32e6c0e",
+      "candidate_sha256": "c8db0b44d0be6d12bb64101365202cfdaea6c98ef0ef0c87afa26ec0a32e6c0e",
+      "first_differing_byte": null
+    }
+  ],
+  "additional_checks": [
+    "Full make test suite, including effects, synthesis, CLI and resource tests",
+    "Native MPC wrapper build"
+  ],
+  "hardware_execution": false,
+  "listening_acceptance": false,
+  "limitations": "These deterministic source/adapter cohorts do not establish universal cross-platform, commercial-reference, hardware, CPU or perceptual equivalence."
+}

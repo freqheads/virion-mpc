@@ -49,7 +49,8 @@ def main():
     log=ROOT/'build/mpc-validation.txt'
     compiler=shutil.which('c++') or shutil.which('g++')
     if not compiler:parser.error('a C++17 compiler is required')
-    flags=['-std=c++17','-O2','-Wall','-Wextra','-Werror','-pedantic']
+    from dsp_lab.cpp import include_flags
+    flags=include_flags()+['-std=c++17','-O2','-Wall','-Wextra','-Werror','-pedantic']
     if platform.system()=='Darwin':
         sdkroot=Path(subprocess.check_output(['xcrun','--show-sdk-path'],text=True).strip())
         include=sdkroot/'usr/include/c++/v1'
@@ -75,7 +76,7 @@ def main():
     preview=subprocess.check_output([str(ROOT/'build/render-mpc-preview')],env=env,text=True)
     (PROJECT/'build/preview-values.json').write_text(preview)
     run([sys.executable,ROOT/'mpc-skin/scripts/build_mpc_skin.py','--sdk',sdk])
-    run([sys.executable,sdk/'tools/build.py',PROJECT,'--target',args.target])
+    run([sys.executable,'-m','dsp_lab.cpp',sdk,PROJECT,'--target',args.target])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)

@@ -84,3 +84,7 @@ checkouts keep their own directory layout.
 Skin generators, preview support, editable artwork and bundled fonts are grouped
 under [`mpc-skin/`](../mpc-skin/README.md). SDK-required project inputs and
 generated package skin folders retain their native layout.
+
+## Reusable runtime DSP
+
+See [runtime integration](RUNTIME_DSP.md) for shared blocks, per-plugin settings, build dependencies and the exact-output regression command. Prefer parameterized shared mechanisms before adding local copies. Sound-specific design and acceptance remain in this plugin.

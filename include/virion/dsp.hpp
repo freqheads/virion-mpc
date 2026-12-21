@@ -1,4 +1,5 @@
 #pragma once
+#include <dsp_lab/runtime_smoothing.hpp>
 
 #include <algorithm>
 #include <array>
@@ -242,8 +243,9 @@ public:
     // Read-only setup guard; does not advance a control or alter smoothing.
     bool settledAt(double value) const noexcept { return current_==value && target_==value; }
     double next() {
-        current_ += coefficient_ * (target_ - current_);
-        if (std::abs(target_ - current_) < 1e-12) current_ = target_;
+        // Preserve double delta arithmetic and the absolute settling threshold.
+        current_=dsp_lab::runtime::smooth<double,dsp_lab::runtime::SmoothingForm::delta,
+            dsp_lab::runtime::Settle::absoluteTolerance>(current_,target_,coefficient_,1e-12);
         return current_;
     }
 private:

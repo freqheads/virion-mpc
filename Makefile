@@ -1,11 +1,19 @@
 CXX ?= c++
 CXXFLAGS ?= -O2 -std=c++17 -Wall -Wextra -Werror -pedantic
-CPPFLAGS += -Iinclude
+# Override DSP_LAB_INCLUDE for a CMake-only header installation.
+DSP_LAB_INCLUDE ?= $(shell "$(PYTHON)" -c 'from dsp_lab.cpp import get_include; print(get_include())')
+CPPFLAGS += -Iinclude -I"$(DSP_LAB_INCLUDE)"
 PYTHON ?= python3
 
 .PHONY: all test demo clean comparison-test comparison-suite source-packet-test phase-consistency-test
 all test: build/ti2-fine-runtime-test build/ti2-source-history-test build/ti2-classic-cycle-shapes-test
-HEADERS := $(wildcard include/virion/*.hpp)
+# Keep shared-header edits/pin upgrades visible to incremental make builds.
+# Escape spaces in each dependency path, preserving the list separators.
+dsp_lab_empty :=
+dsp_lab_space := $(dsp_lab_empty) $(dsp_lab_empty)
+dsp_lab_dependency_dir := $(subst $(dsp_lab_space),\$(dsp_lab_space),$(DSP_LAB_INCLUDE))/dsp_lab
+DSP_LAB_RUNTIME_HEADERS := runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_limiter.hpp runtime_smoothing.hpp
+HEADERS := $(wildcard include/virion/*.hpp) $(addprefix $(dsp_lab_dependency_dir)/,$(DSP_LAB_RUNTIME_HEADERS))
 all: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/virus-import-test build/sysex-test build/wave-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/benchmark build/triangle-test build/engine-test build/features-test build/preset-test build/render-demo build/preset-tool build/render-sequence build/classic-shape-test
 
 build:
