@@ -1,0 +1,5787 @@
+{
+  "status": "EXPERIMENTAL_DEFAULT_OFF_MEASUREMENTS_NOT_FULL_PARITY",
+  "source_revision": "30988917145023b48692e43e14924c9527467db3",
+  "renderer_sha256": "140caf6b9cb835b269653fe104f9020b60842918c952411c65c229c56eeb2b64",
+  "timing600": {
+    "conditions": 600,
+    "disabled_byte_identical": 600,
+    "enabled_changed": 41,
+    "enabled_unchanged": 559,
+    "changed_primaries": 33,
+    "changed_contrasts": 8,
+    "spectral_improved": 29,
+    "spectral_regressed": 12,
+    "baseline_spectral_median": 5.6084151791656085,
+    "candidate_spectral_median": 5.6084151791656085,
+    "new_clipped_cells": [],
+    "new_silent_cells": [],
+    "render_failures": 0,
+    "scope_compatibility_failures": 0
+  },
+  "single_note512": {
+    "planned": 512,
+    "changed": 33,
+    "unchanged": 479,
+    "spectral_improved": 20,
+    "spectral_regressed": 13,
+    "baseline_spectral_median": 10.42355665060333,
+    "candidate_spectral_median": 10.412705369960765,
+    "new_clipped_cells": [],
+    "new_silent_cells": [],
+    "promotion": "defaultOFF; spectral score is not acceptance"
+  },
+  "fixed_phase_sine_pilot_hz": {
+    "reference": 220.0370427479536,
+    "native": 220.03704307054835
+  },
+  "csv_sha256": "ae64b7527c531e24e3605ed7af3256db5743e24e5e0653f98745150f33b2ab8d",
+  "off_summary_sha256": "20450a2eeeb1e7e681be5bf010a5812f0fdf4202ce3fcc57109a6157be1d3629",
+  "on_summary_sha256": "85e417762e23768b1eda6adeb92af39ea298b841e890d0f200be766c24fd5695",
+  "case_plan_sha256": "cd3911500f7a0ac4f9656f89f1925fa9203b2318bed82f7b9811963b7eebd677",
+  "reference_policy": "These are native counterfactual replays of600freshly captured original conditions; no new original execution here.",
+  "measurement_policy": "Offset0,raw audio,no fitting/normalization/alignment; conditional components are not asserted fundamentals; first57/81 off-carrier rows retained.",
+  "eligibility_qualification": "Instantaneous compatibility sampled every16frames is not a stationarity detector; evidence is bounded stable-control fixtures, not arbitrary modulated transitions.",
+  "promotion": "DefaultOFF retained. Original adaptive renderer/cold lifecycle, autonomous fine state, other sources and full sonic equivalence remain unproved.",
+  "changed_condition_rates": [
+    {
+      "key": "w015-primary-bank02-patch055-osc1-released",
+      "preset": "bank02-patch055",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.7624115482132,
+            "median": 439.7624135866007,
+            "max": 439.7624159070286
+          },
+          "baseline_rate_hz": {
+            "min": 439.68486632321526,
+            "median": 439.6848678274176,
+            "max": 439.6848692996617
+          },
+          "candidate_rate_hz": {
+            "min": 439.7624118519279,
+            "median": 439.7624135377881,
+            "max": 439.7624151351325
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.3734768011737,
+            "median": 440.3734802659412,
+            "max": 440.3734843744869
+          },
+          "baseline_rate_hz": {
+            "min": 440.3114279733316,
+            "median": 440.3114318577948,
+            "max": 440.3114355450262
+          },
+          "candidate_rate_hz": {
+            "min": 440.37347522811405,
+            "median": 440.37347989228607,
+            "max": 440.3734833322828
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.4935945295442,
+            "median": 439.493596389965,
+            "max": 439.49359824635906
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159302590884,
+            "median": 439.41593169831094,
+            "max": 439.41593294820956
+          },
+          "candidate_rate_hz": {
+            "min": 439.4935950616383,
+            "median": 439.4935965182864,
+            "max": 439.4935979015632
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.7624115482132,
+            "median": 439.7624135866007,
+            "max": 439.7624159070286
+          },
+          "baseline_rate_hz": {
+            "min": 439.68486632321526,
+            "median": 439.6848678274176,
+            "max": 439.6848692996617
+          },
+          "candidate_rate_hz": {
+            "min": 439.7624118519279,
+            "median": 439.7624135377881,
+            "max": 439.7624151351325
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.3734768011737,
+            "median": 440.3734802659412,
+            "max": 440.3734843744869
+          },
+          "baseline_rate_hz": {
+            "min": 440.3114279733316,
+            "median": 440.3114318577948,
+            "max": 440.3114355450262
+          },
+          "candidate_rate_hz": {
+            "min": 440.37347522811405,
+            "median": 440.37347989228607,
+            "max": 440.3734833322828
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.4935945295442,
+            "median": 439.493596389965,
+            "max": 439.49359824635906
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159302590884,
+            "median": 439.41593169831094,
+            "max": 439.41593294820956
+          },
+          "candidate_rate_hz": {
+            "min": 439.4935950616383,
+            "median": 439.4935965182864,
+            "max": 439.4935979015632
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w018-primary-bank01-patch117-osc1-released",
+      "preset": "bank01-patch117",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85371969465862,
+            "median": 219.85373001537522,
+            "max": 219.85373775412597
+          },
+          "baseline_rate_hz": {
+            "min": 219.81810810057982,
+            "median": 219.81811519038763,
+            "max": 219.81812198204034
+          },
+          "candidate_rate_hz": {
+            "min": 219.8537221487743,
+            "median": 219.85372867268242,
+            "max": 219.85373600059035
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21423773830432,
+            "median": 220.21424823998052,
+            "max": 220.21425848921334
+          },
+          "baseline_rate_hz": {
+            "min": 220.1785951308729,
+            "median": 220.1786054082223,
+            "max": 220.17861337123696
+          },
+          "candidate_rate_hz": {
+            "min": 220.2142379110588,
+            "median": 220.21424901884308,
+            "max": 220.21425724090244
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.70095302303778,
+            "median": 219.7009627857933,
+            "max": 219.70097175970713
+          },
+          "baseline_rate_hz": {
+            "min": 219.65789200355607,
+            "median": 219.65789797457847,
+            "max": 219.65790392402397
+          },
+          "candidate_rate_hz": {
+            "min": 219.70095587411382,
+            "median": 219.70096221011306,
+            "max": 219.70096832343245
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85371969465862,
+            "median": 219.85373001537522,
+            "max": 219.85373775412597
+          },
+          "baseline_rate_hz": {
+            "min": 219.81810810057982,
+            "median": 219.81811519038763,
+            "max": 219.81812198204034
+          },
+          "candidate_rate_hz": {
+            "min": 219.8537221487743,
+            "median": 219.85372867268242,
+            "max": 219.85373600059035
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21423773830432,
+            "median": 220.21424823998052,
+            "max": 220.21425848921334
+          },
+          "baseline_rate_hz": {
+            "min": 220.1785951308729,
+            "median": 220.1786054082223,
+            "max": 220.17861337123696
+          },
+          "candidate_rate_hz": {
+            "min": 220.2142379110588,
+            "median": 220.21424901884308,
+            "max": 220.21425724090244
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.70095302303778,
+            "median": 219.7009627857933,
+            "max": 219.70097175970713
+          },
+          "baseline_rate_hz": {
+            "min": 219.65789200355607,
+            "median": 219.65789797457847,
+            "max": 219.65790392402397
+          },
+          "candidate_rate_hz": {
+            "min": 219.70095587411382,
+            "median": 219.70096221011306,
+            "max": 219.70096832343245
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w018-primary-bank02-patch059-osc1-released",
+      "preset": "bank02-patch059",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 879.6104130143335,
+            "median": 879.6104195686121,
+            "max": 879.6104255150025
+          },
+          "baseline_rate_hz": {
+            "min": 879.4670102022292,
+            "median": 879.4670105287223,
+            "max": 879.4670109010488
+          },
+          "candidate_rate_hz": {
+            "min": 879.6104131894456,
+            "median": 879.6104190230883,
+            "max": 879.6104261458888
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.6614869588625,
+            "median": 880.6614875775626,
+            "max": 880.6614882931996
+          },
+          "baseline_rate_hz": {
+            "min": 880.5227275889989,
+            "median": 880.5227279449398,
+            "max": 880.5227282730984
+          },
+          "candidate_rate_hz": {
+            "min": 880.6614870540179,
+            "median": 880.6614875808959,
+            "max": 880.6614880939867
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 879.1704170103831,
+            "median": 879.1704177849253,
+            "max": 879.1704184339688
+          },
+          "baseline_rate_hz": {
+            "min": 879.0206900642837,
+            "median": 879.0206909816084,
+            "max": 879.0206920275803
+          },
+          "candidate_rate_hz": {
+            "min": 879.1704172272919,
+            "median": 879.17041777966,
+            "max": 879.1704184002058
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 879.6104130143335,
+            "median": 879.6104195686121,
+            "max": 879.6104255150025
+          },
+          "baseline_rate_hz": {
+            "min": 879.4670102022292,
+            "median": 879.4670105287223,
+            "max": 879.4670109010488
+          },
+          "candidate_rate_hz": {
+            "min": 879.6104131894456,
+            "median": 879.6104190230883,
+            "max": 879.6104261458888
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.6614869588625,
+            "median": 880.6614875775626,
+            "max": 880.6614882931996
+          },
+          "baseline_rate_hz": {
+            "min": 880.5227275889989,
+            "median": 880.5227279449398,
+            "max": 880.5227282730984
+          },
+          "candidate_rate_hz": {
+            "min": 880.6614870540179,
+            "median": 880.6614875808959,
+            "max": 880.6614880939867
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 879.1704170103831,
+            "median": 879.1704177849253,
+            "max": 879.1704184339688
+          },
+          "baseline_rate_hz": {
+            "min": 879.0206900642837,
+            "median": 879.0206909816084,
+            "max": 879.0206920275803
+          },
+          "candidate_rate_hz": {
+            "min": 879.1704172272919,
+            "median": 879.17041777966,
+            "max": 879.1704184002058
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w026-primary-bank01-patch121-osc1-released",
+      "preset": "bank01-patch121",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 16.309395758043532,
+            "median": 16.374275516672878,
+            "max": 16.442166700960936
+          },
+          "baseline_rate_hz": {
+            "min": 16.307437494426466,
+            "median": 16.382077022454215,
+            "max": 16.439753047651205
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404513,
+            "median": 16.384255873293316,
+            "max": 16.441807621166753
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 16.309395758044374,
+            "median": 16.374275516672668,
+            "max": 16.442166700961362
+          },
+          "baseline_rate_hz": {
+            "min": 16.30743749442816,
+            "median": 16.38207702245485,
+            "max": 16.439753047650782
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404936,
+            "median": 16.384255873293103,
+            "max": 16.44180762116718
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 16.309395758044378,
+            "median": 16.374275516672668,
+            "max": 16.442166700961362
+          },
+          "baseline_rate_hz": {
+            "min": 16.30743749442816,
+            "median": 16.38207702245485,
+            "max": 16.439753047650782
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404936,
+            "median": 16.384255873293526,
+            "max": 16.441807621167175
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 16.309395758043532,
+            "median": 16.374275516672878,
+            "max": 16.442166700960936
+          },
+          "baseline_rate_hz": {
+            "min": 16.307437494426466,
+            "median": 16.382077022454215,
+            "max": 16.439753047651205
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404513,
+            "median": 16.384255873293316,
+            "max": 16.441807621166753
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 16.309395758044374,
+            "median": 16.374275516672668,
+            "max": 16.442166700961362
+          },
+          "baseline_rate_hz": {
+            "min": 16.30743749442816,
+            "median": 16.38207702245485,
+            "max": 16.439753047650782
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404936,
+            "median": 16.384255873293103,
+            "max": 16.44180762116718
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 16.309395758044378,
+            "median": 16.374275516672668,
+            "max": 16.442166700961362
+          },
+          "baseline_rate_hz": {
+            "min": 16.30743749442816,
+            "median": 16.38207702245485,
+            "max": 16.439753047650782
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404936,
+            "median": 16.384255873293526,
+            "max": 16.441807621167175
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w027-primary-bank01-patch009-osc1-released",
+      "preset": "bank01-patch009",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.7623013477966,
+            "median": 439.7624170081875,
+            "max": 439.7625234773556
+          },
+          "baseline_rate_hz": {
+            "min": 439.68187805172903,
+            "median": 439.6820138090594,
+            "max": 439.682154725124
+          },
+          "candidate_rate_hz": {
+            "min": 439.76228609087764,
+            "median": 439.7624153382386,
+            "max": 439.7625207681676
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.37333544950917,
+            "median": 440.3734558212853,
+            "max": 440.37362324391097
+          },
+          "baseline_rate_hz": {
+            "min": 440.3110252280805,
+            "median": 440.3114157588107,
+            "max": 440.31182015752296
+          },
+          "candidate_rate_hz": {
+            "min": 440.37338161152684,
+            "median": 440.3735250169241,
+            "max": 440.3736547772535
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.49347903473046,
+            "median": 439.4936010030824,
+            "max": 439.4937140691382
+          },
+          "baseline_rate_hz": {
+            "min": 439.4186824945559,
+            "median": 439.4187887196948,
+            "max": 439.41890064064233
+          },
+          "candidate_rate_hz": {
+            "min": 439.4934758754677,
+            "median": 439.49358247694005,
+            "max": 439.49371724446826
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.7623013477966,
+            "median": 439.7624170081875,
+            "max": 439.7625234773556
+          },
+          "baseline_rate_hz": {
+            "min": 439.68187805172903,
+            "median": 439.6820138090594,
+            "max": 439.682154725124
+          },
+          "candidate_rate_hz": {
+            "min": 439.76228609087764,
+            "median": 439.7624153382386,
+            "max": 439.7625207681676
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.37333544950917,
+            "median": 440.3734558212853,
+            "max": 440.37362324391097
+          },
+          "baseline_rate_hz": {
+            "min": 440.3110252280805,
+            "median": 440.3114157588107,
+            "max": 440.31182015752296
+          },
+          "candidate_rate_hz": {
+            "min": 440.37338161152684,
+            "median": 440.3735250169241,
+            "max": 440.3736547772535
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.49347903473046,
+            "median": 439.4936010030824,
+            "max": 439.4937140691382
+          },
+          "baseline_rate_hz": {
+            "min": 439.4186824945559,
+            "median": 439.4187887196948,
+            "max": 439.41890064064233
+          },
+          "candidate_rate_hz": {
+            "min": 439.4934758754677,
+            "median": 439.49358247694005,
+            "max": 439.49371724446826
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w027-primary-bank01-patch070-osc1-released",
+      "preset": "bank01-patch070",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.80520612692334,
+            "median": 439.8052099700783,
+            "max": 439.8052132829712
+          },
+          "baseline_rate_hz": {
+            "min": 439.73346510288764,
+            "median": 439.7335106672682,
+            "max": 439.7335381123694
+          },
+          "candidate_rate_hz": {
+            "min": 439.80516946504065,
+            "median": 439.80521946532986,
+            "max": 439.8052317831498
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.3282858498892,
+            "median": 440.3308024593233,
+            "max": 440.3332025440187
+          },
+          "baseline_rate_hz": {
+            "min": 440.2598950900006,
+            "median": 440.25993513250216,
+            "max": 440.25995770573496
+          },
+          "candidate_rate_hz": {
+            "min": 440.32997525285884,
+            "median": 440.33032998035657,
+            "max": 440.3321407786386
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.5851905914644,
+            "median": 439.58520889542416,
+            "max": 439.58522571412453
+          },
+          "baseline_rate_hz": {
+            "min": 439.5103103489156,
+            "median": 439.51035396520035,
+            "max": 439.51036990244245
+          },
+          "candidate_rate_hz": {
+            "min": 439.58516465246856,
+            "median": 439.5852093423728,
+            "max": 439.58524757473674
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.80520612692334,
+            "median": 439.8052099700783,
+            "max": 439.8052132829712
+          },
+          "baseline_rate_hz": {
+            "min": 439.73346510288764,
+            "median": 439.7335106672682,
+            "max": 439.7335381123694
+          },
+          "candidate_rate_hz": {
+            "min": 439.80516946504065,
+            "median": 439.80521946532986,
+            "max": 439.8052317831498
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.3282858498892,
+            "median": 440.3308024593233,
+            "max": 440.3332025440187
+          },
+          "baseline_rate_hz": {
+            "min": 440.2598950900006,
+            "median": 440.25993513250216,
+            "max": 440.25995770573496
+          },
+          "candidate_rate_hz": {
+            "min": 440.32997525285884,
+            "median": 440.33032998035657,
+            "max": 440.3321407786386
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.5851905914644,
+            "median": 439.58520889542416,
+            "max": 439.58522571412453
+          },
+          "baseline_rate_hz": {
+            "min": 439.5103103489156,
+            "median": 439.51035396520035,
+            "max": 439.51036990244245
+          },
+          "candidate_rate_hz": {
+            "min": 439.58516465246856,
+            "median": 439.5852093423728,
+            "max": 439.58524757473674
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w032-primary-bank01-patch125-osc1-released",
+      "preset": "bank01-patch125",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 16.309395758043532,
+            "median": 16.374275516672878,
+            "max": 16.442166700960936
+          },
+          "baseline_rate_hz": {
+            "min": 16.307437494426466,
+            "median": 16.382077022454215,
+            "max": 16.439753047651205
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404513,
+            "median": 16.384255873293316,
+            "max": 16.441807621166753
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 16.309395758044374,
+            "median": 16.374275516672668,
+            "max": 16.442166700961362
+          },
+          "baseline_rate_hz": {
+            "min": 16.30743749442816,
+            "median": 16.38207702245485,
+            "max": 16.439753047650782
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404936,
+            "median": 16.384255873293103,
+            "max": 16.44180762116718
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 16.309395758044378,
+            "median": 16.374275516672668,
+            "max": 16.442166700961362
+          },
+          "baseline_rate_hz": {
+            "min": 16.30743749442816,
+            "median": 16.38207702245485,
+            "max": 16.439753047650782
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404936,
+            "median": 16.384255873293526,
+            "max": 16.441807621167175
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 16.309395758043532,
+            "median": 16.374275516672878,
+            "max": 16.442166700960936
+          },
+          "baseline_rate_hz": {
+            "min": 16.307437494426466,
+            "median": 16.382077022454215,
+            "max": 16.439753047651205
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404513,
+            "median": 16.384255873293316,
+            "max": 16.441807621166753
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 16.309395758044374,
+            "median": 16.374275516672668,
+            "max": 16.442166700961362
+          },
+          "baseline_rate_hz": {
+            "min": 16.30743749442816,
+            "median": 16.38207702245485,
+            "max": 16.439753047650782
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404936,
+            "median": 16.384255873293103,
+            "max": 16.44180762116718
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 16.309395758044378,
+            "median": 16.374275516672668,
+            "max": 16.442166700961362
+          },
+          "baseline_rate_hz": {
+            "min": 16.30743749442816,
+            "median": 16.38207702245485,
+            "max": 16.439753047650782
+          },
+          "candidate_rate_hz": {
+            "min": 16.309516587404936,
+            "median": 16.384255873293526,
+            "max": 16.441807621167175
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w034-primary-bank02-patch071-osc1-released",
+      "preset": "bank02-patch071",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 440.28166938165924,
+            "median": 440.28184276271276,
+            "max": 440.282148989981
+          },
+          "baseline_rate_hz": {
+            "min": 440.2111177255622,
+            "median": 440.2112974639895,
+            "max": 440.21154742012135
+          },
+          "candidate_rate_hz": {
+            "min": 440.2789902616774,
+            "median": 440.2814397838457,
+            "max": 440.2849373820599
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.28166938165924,
+            "median": 440.2818427627195,
+            "max": 440.282148989981
+          },
+          "baseline_rate_hz": {
+            "min": 440.21111772554866,
+            "median": 440.21129746398276,
+            "max": 440.21154742010776
+          },
+          "candidate_rate_hz": {
+            "min": 440.2789902616503,
+            "median": 440.281439783839,
+            "max": 440.28493738201917
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 440.28166938163207,
+            "median": 440.2818427627195,
+            "max": 440.282148989981
+          },
+          "baseline_rate_hz": {
+            "min": 440.21111772554866,
+            "median": 440.21129746398276,
+            "max": 440.21154742013493
+          },
+          "candidate_rate_hz": {
+            "min": 440.2789902616774,
+            "median": 440.281439783839,
+            "max": 440.28493738204634
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 440.28166938165924,
+            "median": 440.28184276271276,
+            "max": 440.282148989981
+          },
+          "baseline_rate_hz": {
+            "min": 440.2111177255622,
+            "median": 440.2112974639895,
+            "max": 440.21154742012135
+          },
+          "candidate_rate_hz": {
+            "min": 440.2789902616774,
+            "median": 440.2814397838457,
+            "max": 440.2849373820599
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.28166938165924,
+            "median": 440.2818427627195,
+            "max": 440.282148989981
+          },
+          "baseline_rate_hz": {
+            "min": 440.21111772554866,
+            "median": 440.21129746398276,
+            "max": 440.21154742010776
+          },
+          "candidate_rate_hz": {
+            "min": 440.2789902616503,
+            "median": 440.281439783839,
+            "max": 440.28493738201917
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 440.28166938163207,
+            "median": 440.2818427627195,
+            "max": 440.282148989981
+          },
+          "baseline_rate_hz": {
+            "min": 440.21111772554866,
+            "median": 440.21129746398276,
+            "max": 440.21154742013493
+          },
+          "candidate_rate_hz": {
+            "min": 440.2789902616774,
+            "median": 440.281439783839,
+            "max": 440.28493738204634
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w036-contrast-bank01-patch077-osc1-shift17",
+      "preset": "bank01-patch077",
+      "source": 1,
+      "pattern": "shift17",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.8811993881112,
+            "median": 219.88120689874938,
+            "max": 219.88121395129943
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099638524233,
+            "median": 219.84100299156512,
+            "max": 219.8410101327294
+          },
+          "candidate_rate_hz": {
+            "min": 219.8811998076798,
+            "median": 219.8812064353183,
+            "max": 219.88121356416403
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672654984735,
+            "median": 220.18673945351918,
+            "max": 220.18675247353588
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570690150474,
+            "median": 220.15571690668503,
+            "max": 220.15572543441877
+          },
+          "candidate_rate_hz": {
+            "min": 220.1867304708691,
+            "median": 220.1867412182824,
+            "max": 220.18675039376862
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7467922922729,
+            "median": 219.74679844412225,
+            "max": 219.74680378123026
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939041911754,
+            "median": 219.70939636957775,
+            "max": 219.70940213858117
+          },
+          "candidate_rate_hz": {
+            "min": 219.74679141191262,
+            "median": 219.74679847759356,
+            "max": 219.74680458436526
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.8811993881112,
+            "median": 219.88120689874938,
+            "max": 219.88121395129943
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099638524233,
+            "median": 219.84100299156512,
+            "max": 219.8410101327294
+          },
+          "candidate_rate_hz": {
+            "min": 219.8811998076798,
+            "median": 219.8812064353183,
+            "max": 219.88121356416403
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672654984735,
+            "median": 220.18673945351918,
+            "max": 220.18675247353588
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570690150474,
+            "median": 220.15571690668503,
+            "max": 220.15572543441877
+          },
+          "candidate_rate_hz": {
+            "min": 220.1867304708691,
+            "median": 220.1867412182824,
+            "max": 220.18675039376862
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7467922922729,
+            "median": 219.74679844412225,
+            "max": 219.74680378123026
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939041911754,
+            "median": 219.70939636957775,
+            "max": 219.70940213858117
+          },
+          "candidate_rate_hz": {
+            "min": 219.74679141191262,
+            "median": 219.74679847759356,
+            "max": 219.74680458436526
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w036-primary-bank01-patch077-osc1-released",
+      "preset": "bank01-patch077",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.88119938810442,
+            "median": 219.88120689874597,
+            "max": 219.88121395130622
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099638523554,
+            "median": 219.84100299157194,
+            "max": 219.84101013273616
+          },
+          "candidate_rate_hz": {
+            "min": 219.88119980767303,
+            "median": 219.88120643531488,
+            "max": 219.8812135641708
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672654984735,
+            "median": 220.1867394535056,
+            "max": 220.18675247352232
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570690151833,
+            "median": 220.1557169066782,
+            "max": 220.15572543441877
+          },
+          "candidate_rate_hz": {
+            "min": 220.18673047088268,
+            "median": 220.18674121828244,
+            "max": 220.18675039376862
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7467922922729,
+            "median": 219.74679844412225,
+            "max": 219.7468037812167
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939041911754,
+            "median": 219.70939636957775,
+            "max": 219.70940213858117
+          },
+          "candidate_rate_hz": {
+            "min": 219.74679141192618,
+            "median": 219.74679847758676,
+            "max": 219.74680458437882
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.88119938810442,
+            "median": 219.88120689874597,
+            "max": 219.88121395130622
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099638523554,
+            "median": 219.84100299157194,
+            "max": 219.84101013273616
+          },
+          "candidate_rate_hz": {
+            "min": 219.88119980767303,
+            "median": 219.88120643531488,
+            "max": 219.8812135641708
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672654984735,
+            "median": 220.1867394535056,
+            "max": 220.18675247352232
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570690151833,
+            "median": 220.1557169066782,
+            "max": 220.15572543441877
+          },
+          "candidate_rate_hz": {
+            "min": 220.18673047088268,
+            "median": 220.18674121828244,
+            "max": 220.18675039376862
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7467922922729,
+            "median": 219.74679844412225,
+            "max": 219.7468037812167
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939041911754,
+            "median": 219.70939636957775,
+            "max": 219.70940213858117
+          },
+          "candidate_rate_hz": {
+            "min": 219.74679141192618,
+            "median": 219.74679847758676,
+            "max": 219.74680458437882
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w043-primary-bank01-patch021-osc1-released",
+      "preset": "bank01-patch021",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 880.7715165754363,
+            "median": 880.7715174525742,
+            "max": 880.7715193386516
+          },
+          "baseline_rate_hz": {
+            "min": 880.6343073137598,
+            "median": 880.6343078699992,
+            "max": 880.634308293449
+          },
+          "candidate_rate_hz": {
+            "min": 880.7715151327336,
+            "median": 880.7715180626672,
+            "max": 880.7715197804214
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.7715165522582,
+            "median": 880.7715174448256,
+            "max": 880.7715193026902
+          },
+          "baseline_rate_hz": {
+            "min": 880.6343073137056,
+            "median": 880.6343078700264,
+            "max": 880.6343082934761
+          },
+          "candidate_rate_hz": {
+            "min": 880.7715151326794,
+            "median": 880.7715180626399,
+            "max": 880.7715197804214
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 880.7715165754906,
+            "median": 880.7715174525879,
+            "max": 880.7715193385702
+          },
+          "baseline_rate_hz": {
+            "min": 880.6343073137598,
+            "median": 880.6343078700264,
+            "max": 880.6343082934219
+          },
+          "candidate_rate_hz": {
+            "min": 880.7715151326794,
+            "median": 880.7715180626672,
+            "max": 880.7715197804214
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 880.7715161855851,
+            "median": 880.7715178488409,
+            "max": 880.7715189315933
+          },
+          "baseline_rate_hz": {
+            "min": 880.6343073099313,
+            "median": 880.6343078499997,
+            "max": 880.6343083308028
+          },
+          "candidate_rate_hz": {
+            "min": 880.7715153012488,
+            "median": 880.7715180001467,
+            "max": 880.7715198371709
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.7715161747831,
+            "median": 880.7715178516955,
+            "max": 880.7715189436807
+          },
+          "baseline_rate_hz": {
+            "min": 880.6343073099041,
+            "median": 880.6343078499726,
+            "max": 880.6343083307756
+          },
+          "candidate_rate_hz": {
+            "min": 880.7715153012216,
+            "median": 880.7715180001331,
+            "max": 880.7715198371438
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 880.7715161856394,
+            "median": 880.7715178488679,
+            "max": 880.7715189316747
+          },
+          "baseline_rate_hz": {
+            "min": 880.6343073099041,
+            "median": 880.634307850027,
+            "max": 880.6343083308299
+          },
+          "candidate_rate_hz": {
+            "min": 880.7715153012758,
+            "median": 880.7715180001602,
+            "max": 880.7715198371981
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w049-contrast-bank02-patch009-osc1-first_note57",
+      "preset": "bank02-patch009",
+      "source": 1,
+      "pattern": "first_note57",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 1760.2962670119784,
+            "median": 1760.296340250623,
+            "max": 1760.2964192744232
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0265739787415,
+            "median": 1760.0269492154512,
+            "max": 1760.0272711830341
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2962140146485,
+            "median": 1760.2963535763158,
+            "max": 1760.2964367311802
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 1760.2963440985548,
+            "median": 1760.2963448367282,
+            "max": 1760.296345539402
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695101991,
+            "median": 1760.0011846007503,
+            "max": 1760.0012001584923
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417762849,
+            "median": 1760.2963447059742,
+            "max": 1760.2963484710353
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 1760.296344098446,
+            "median": 1760.296344836674,
+            "max": 1760.2963455395104
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695101991,
+            "median": 1760.0011846007505,
+            "max": 1760.0012001583837
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417761764,
+            "median": 1760.2963447059742,
+            "max": 1760.296348471144
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 1760.2962670119784,
+            "median": 1760.296340250623,
+            "max": 1760.2964192744232
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0265739787415,
+            "median": 1760.0269492154512,
+            "max": 1760.0272711830341
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2962140146485,
+            "median": 1760.2963535763158,
+            "max": 1760.2964367311802
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 1760.2963440985548,
+            "median": 1760.2963448367282,
+            "max": 1760.296345539402
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695101991,
+            "median": 1760.0011846007503,
+            "max": 1760.0012001584923
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417762849,
+            "median": 1760.2963447059742,
+            "max": 1760.2963484710353
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 1760.296344098446,
+            "median": 1760.296344836674,
+            "max": 1760.2963455395104
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695101991,
+            "median": 1760.0011846007505,
+            "max": 1760.0012001583837
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417761764,
+            "median": 1760.2963447059742,
+            "max": 1760.296348471144
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w049-primary-bank02-patch009-osc1-released",
+      "preset": "bank02-patch009",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 1760.2963440983917,
+            "median": 1760.2963448367555,
+            "max": 1760.2963455395104
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695100907,
+            "median": 1760.001184600696,
+            "max": 1760.0012001585465
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417763935,
+            "median": 1760.2963447058928,
+            "max": 1760.296348471144
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 1760.2963440985548,
+            "median": 1760.2963448367282,
+            "max": 1760.296345539402
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695101991,
+            "median": 1760.0011846007503,
+            "max": 1760.0012001584923
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417762849,
+            "median": 1760.2963447059742,
+            "max": 1760.2963484710353
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 1760.296344098446,
+            "median": 1760.296344836674,
+            "max": 1760.2963455395104
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695101991,
+            "median": 1760.0011846007505,
+            "max": 1760.0012001583837
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417761764,
+            "median": 1760.2963447059742,
+            "max": 1760.296348471144
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 1760.2963440983917,
+            "median": 1760.2963448367555,
+            "max": 1760.2963455395104
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695100907,
+            "median": 1760.001184600696,
+            "max": 1760.0012001585465
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417763935,
+            "median": 1760.2963447058928,
+            "max": 1760.296348471144
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 1760.2963440985548,
+            "median": 1760.2963448367282,
+            "max": 1760.296345539402
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695101991,
+            "median": 1760.0011846007503,
+            "max": 1760.0012001584923
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417762849,
+            "median": 1760.2963447059742,
+            "max": 1760.2963484710353
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 1760.296344098446,
+            "median": 1760.296344836674,
+            "max": 1760.2963455395104
+          },
+          "baseline_rate_hz": {
+            "min": 1760.0011695101991,
+            "median": 1760.0011846007505,
+            "max": 1760.0012001583837
+          },
+          "candidate_rate_hz": {
+            "min": 1760.2963417761764,
+            "median": 1760.2963447059742,
+            "max": 1760.296348471144
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w051-primary-bank01-patch025-osc1-released",
+      "preset": "bank01-patch025",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 879.5248259921128,
+            "median": 879.5248269659038,
+            "max": 879.524828150144
+          },
+          "baseline_rate_hz": {
+            "min": 879.3668740870963,
+            "median": 879.3668747401246,
+            "max": 879.366875235475
+          },
+          "candidate_rate_hz": {
+            "min": 879.524825702304,
+            "median": 879.5248271343849,
+            "max": 879.5248281510767
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.7469578577104,
+            "median": 880.7469619625515,
+            "max": 880.7469637619598
+          },
+          "baseline_rate_hz": {
+            "min": 880.6200024631001,
+            "median": 880.6200027315442,
+            "max": 880.6200031076827
+          },
+          "candidate_rate_hz": {
+            "min": 880.746959393496,
+            "median": 880.7469610276074,
+            "max": 880.7469615959665
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 878.9871912816303,
+            "median": 878.9871930587192,
+            "max": 878.9871949800881
+          },
+          "baseline_rate_hz": {
+            "min": 878.8347238320681,
+            "median": 878.8347244131241,
+            "max": 878.8347249537946
+          },
+          "candidate_rate_hz": {
+            "min": 878.9871909304835,
+            "median": 878.9871932360074,
+            "max": 878.9871950957719
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 879.5248259921128,
+            "median": 879.5248269659038,
+            "max": 879.524828150144
+          },
+          "baseline_rate_hz": {
+            "min": 879.3668740870963,
+            "median": 879.3668747401246,
+            "max": 879.366875235475
+          },
+          "candidate_rate_hz": {
+            "min": 879.524825702304,
+            "median": 879.5248271343849,
+            "max": 879.5248281510767
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.7469578577104,
+            "median": 880.7469619625515,
+            "max": 880.7469637619598
+          },
+          "baseline_rate_hz": {
+            "min": 880.6200024631001,
+            "median": 880.6200027315442,
+            "max": 880.6200031076827
+          },
+          "candidate_rate_hz": {
+            "min": 880.746959393496,
+            "median": 880.7469610276074,
+            "max": 880.7469615959665
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 878.9871912816303,
+            "median": 878.9871930587192,
+            "max": 878.9871949800881
+          },
+          "baseline_rate_hz": {
+            "min": 878.8347238320681,
+            "median": 878.8347244131241,
+            "max": 878.8347249537946
+          },
+          "candidate_rate_hz": {
+            "min": 878.9871909304835,
+            "median": 878.9871932360074,
+            "max": 878.9871950957719
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w056-contrast-bank02-patch089-osc1-shift17",
+      "preset": "bank02-patch089",
+      "source": 1,
+      "pattern": "shift17",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 110.18945985549192,
+            "median": 110.18963402056086,
+            "max": 110.18977279893818
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518525,
+            "median": 110.17512234073746,
+            "max": 110.17529070236988
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351293,
+            "median": 110.18961426544195,
+            "max": 110.18977441007996
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 110.18945985549871,
+            "median": 110.18963402055917,
+            "max": 110.1897727989314
+          },
+          "baseline_rate_hz": {
+            "min": 110.17497475184572,
+            "median": 110.17512234074086,
+            "max": 110.17529070237666
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847350614,
+            "median": 110.18961426544364,
+            "max": 110.18977441007317
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 110.18945985548514,
+            "median": 110.18963402055577,
+            "max": 110.18977279893818
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518525,
+            "median": 110.17512234074086,
+            "max": 110.17529070237666
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351293,
+            "median": 110.18961426544365,
+            "max": 110.18977441006639
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 110.18945985549192,
+            "median": 110.18963402056086,
+            "max": 110.18977279893818
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518525,
+            "median": 110.17512234073746,
+            "max": 110.17529070236988
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351293,
+            "median": 110.18961426544195,
+            "max": 110.18977441007996
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 110.18945985549871,
+            "median": 110.18963402055917,
+            "max": 110.1897727989314
+          },
+          "baseline_rate_hz": {
+            "min": 110.17497475184572,
+            "median": 110.17512234074086,
+            "max": 110.17529070237666
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847350614,
+            "median": 110.18961426544364,
+            "max": 110.18977441007317
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 110.18945985548514,
+            "median": 110.18963402055577,
+            "max": 110.18977279893818
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518525,
+            "median": 110.17512234074086,
+            "max": 110.17529070237666
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351293,
+            "median": 110.18961426544365,
+            "max": 110.18977441006639
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w056-primary-bank02-patch089-osc1-released",
+      "preset": "bank02-patch089",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 110.18945985549192,
+            "median": 110.18963402055917,
+            "max": 110.18977279893818
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518525,
+            "median": 110.17512234074086,
+            "max": 110.17529070237327
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351293,
+            "median": 110.18961426544533,
+            "max": 110.18977441007657
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 110.18945985549871,
+            "median": 110.18963402056595,
+            "max": 110.18977279893818
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518525,
+            "median": 110.17512234073746,
+            "max": 110.17529070236988
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351293,
+            "median": 110.18961426544703,
+            "max": 110.18977441007996
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 110.18945985549871,
+            "median": 110.18963402055917,
+            "max": 110.18977279894496
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518593,
+            "median": 110.17512234074425,
+            "max": 110.17529070237666
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351971,
+            "median": 110.18961426545042,
+            "max": 110.18977441007995
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 110.18945985549192,
+            "median": 110.18963402055917,
+            "max": 110.18977279893818
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518525,
+            "median": 110.17512234074086,
+            "max": 110.17529070237327
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351293,
+            "median": 110.18961426544533,
+            "max": 110.18977441007657
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 110.18945985549871,
+            "median": 110.18963402056595,
+            "max": 110.18977279893818
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518525,
+            "median": 110.17512234073746,
+            "max": 110.17529070236988
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351293,
+            "median": 110.18961426544703,
+            "max": 110.18977441007996
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 110.18945985549871,
+            "median": 110.18963402055917,
+            "max": 110.18977279894496
+          },
+          "baseline_rate_hz": {
+            "min": 110.1749747518593,
+            "median": 110.17512234074425,
+            "max": 110.17529070237666
+          },
+          "candidate_rate_hz": {
+            "min": 110.18945847351971,
+            "median": 110.18961426545042,
+            "max": 110.18977441007995
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w057-primary-bank01-patch088-osc1-released",
+      "preset": "bank01-patch088",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.76240982756184,
+            "median": 439.7624136120774,
+            "max": 439.7624176736221
+          },
+          "baseline_rate_hz": {
+            "min": 439.68479492241244,
+            "median": 439.68487588198303,
+            "max": 439.6849201313642
+          },
+          "candidate_rate_hz": {
+            "min": 439.7624104178185,
+            "median": 439.76241317192444,
+            "max": 439.7624182752779
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.373427123308,
+            "median": 440.3734748947477,
+            "max": 440.37354243898136
+          },
+          "baseline_rate_hz": {
+            "min": 440.31103374055556,
+            "median": 440.31142031706963,
+            "max": 440.3118112640659
+          },
+          "candidate_rate_hz": {
+            "min": 440.3729422311197,
+            "median": 440.37349145441317,
+            "max": 440.3737843608387
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.49358871813297,
+            "median": 439.49359654530326,
+            "max": 439.4936040623365
+          },
+          "baseline_rate_hz": {
+            "min": 439.41592263257644,
+            "median": 439.41593216034937,
+            "max": 439.4159369333101
+          },
+          "candidate_rate_hz": {
+            "min": 439.4935910608396,
+            "median": 439.4935964466924,
+            "max": 439.4936011492673
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.76240982756184,
+            "median": 439.7624136120774,
+            "max": 439.7624176736221
+          },
+          "baseline_rate_hz": {
+            "min": 439.68479492241244,
+            "median": 439.68487588198303,
+            "max": 439.6849201313642
+          },
+          "candidate_rate_hz": {
+            "min": 439.7624104178185,
+            "median": 439.76241317192444,
+            "max": 439.7624182752779
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.373427123308,
+            "median": 440.3734748947477,
+            "max": 440.37354243898136
+          },
+          "baseline_rate_hz": {
+            "min": 440.31103374055556,
+            "median": 440.31142031706963,
+            "max": 440.3118112640659
+          },
+          "candidate_rate_hz": {
+            "min": 440.3729422311197,
+            "median": 440.37349145441317,
+            "max": 440.3737843608387
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.49358871813297,
+            "median": 439.49359654530326,
+            "max": 439.4936040623365
+          },
+          "baseline_rate_hz": {
+            "min": 439.41592263257644,
+            "median": 439.41593216034937,
+            "max": 439.4159369333101
+          },
+          "candidate_rate_hz": {
+            "min": 439.4935910608396,
+            "median": 439.4935964466924,
+            "max": 439.4936011492673
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w058-primary-bank02-patch016-osc1-released",
+      "preset": "bank02-patch016",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.8199762706394,
+            "median": 219.82007695584576,
+            "max": 219.82032909869966
+          },
+          "baseline_rate_hz": {
+            "min": 219.7836448119577,
+            "median": 219.78373881732753,
+            "max": 219.78398855359904
+          },
+          "candidate_rate_hz": {
+            "min": 219.8199060048008,
+            "median": 219.82009162952392,
+            "max": 219.8203354021319
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.24775435840584,
+            "median": 220.24783998594694,
+            "max": 220.24804962749138
+          },
+          "baseline_rate_hz": {
+            "min": 220.21103687316338,
+            "median": 220.21290833827652,
+            "max": 220.21478017700895
+          },
+          "candidate_rate_hz": {
+            "min": 220.24753739544198,
+            "median": 220.2478586347081,
+            "max": 220.24828469233742
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.63664685162175,
+            "median": 219.63675997655253,
+            "max": 219.6370202652022
+          },
+          "baseline_rate_hz": {
+            "min": 219.5947919029202,
+            "median": 219.59489268932387,
+            "max": 219.59516722724527
+          },
+          "candidate_rate_hz": {
+            "min": 219.6354207310974,
+            "median": 219.63672073389705,
+            "max": 219.63822401080117
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.8199762706394,
+            "median": 219.82007695584576,
+            "max": 219.82032909869966
+          },
+          "baseline_rate_hz": {
+            "min": 219.7836448119577,
+            "median": 219.78373881732753,
+            "max": 219.78398855359904
+          },
+          "candidate_rate_hz": {
+            "min": 219.8199060048008,
+            "median": 219.82009162952392,
+            "max": 219.8203354021319
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.24775435840584,
+            "median": 220.24783998594694,
+            "max": 220.24804962749138
+          },
+          "baseline_rate_hz": {
+            "min": 220.21103687316338,
+            "median": 220.21290833827652,
+            "max": 220.21478017700895
+          },
+          "candidate_rate_hz": {
+            "min": 220.24753739544198,
+            "median": 220.2478586347081,
+            "max": 220.24828469233742
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.63664685162175,
+            "median": 219.63675997655253,
+            "max": 219.6370202652022
+          },
+          "baseline_rate_hz": {
+            "min": 219.5947919029202,
+            "median": 219.59489268932387,
+            "max": 219.59516722724527
+          },
+          "candidate_rate_hz": {
+            "min": 219.6354207310974,
+            "median": 219.63672073389705,
+            "max": 219.63822401080117
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w059-primary-bank01-patch089-osc1-released",
+      "preset": "bank01-patch089",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85358428195283,
+            "median": 219.85371888329496,
+            "max": 219.8538696151552
+          },
+          "baseline_rate_hz": {
+            "min": 219.818064646555,
+            "median": 219.81811276623003,
+            "max": 219.81819392847595
+          },
+          "candidate_rate_hz": {
+            "min": 219.85341872337497,
+            "median": 219.8536279474098,
+            "max": 219.85415945932385
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21363647267907,
+            "median": 220.2142733024192,
+            "max": 220.2148004537519
+          },
+          "baseline_rate_hz": {
+            "min": 220.17708424914915,
+            "median": 220.1785473390329,
+            "max": 220.17948050230947
+          },
+          "candidate_rate_hz": {
+            "min": 220.21214839427162,
+            "median": 220.2142720331353,
+            "max": 220.21630142752238
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.69874527227356,
+            "median": 219.70129082663976,
+            "max": 219.70315970840286
+          },
+          "baseline_rate_hz": {
+            "min": 219.6577914213984,
+            "median": 219.65789416996915,
+            "max": 219.6579823937114
+          },
+          "candidate_rate_hz": {
+            "min": 219.70087714195628,
+            "median": 219.70096737269841,
+            "max": 219.7010299735288
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85358428195283,
+            "median": 219.85371888329496,
+            "max": 219.8538696151552
+          },
+          "baseline_rate_hz": {
+            "min": 219.818064646555,
+            "median": 219.81811276623003,
+            "max": 219.81819392847595
+          },
+          "candidate_rate_hz": {
+            "min": 219.85341872337497,
+            "median": 219.8536279474098,
+            "max": 219.85415945932385
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21363647267907,
+            "median": 220.2142733024192,
+            "max": 220.2148004537519
+          },
+          "baseline_rate_hz": {
+            "min": 220.17708424914915,
+            "median": 220.1785473390329,
+            "max": 220.17948050230947
+          },
+          "candidate_rate_hz": {
+            "min": 220.21214839427162,
+            "median": 220.2142720331353,
+            "max": 220.21630142752238
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.69874527227356,
+            "median": 219.70129082663976,
+            "max": 219.70315970840286
+          },
+          "baseline_rate_hz": {
+            "min": 219.6577914213984,
+            "median": 219.65789416996915,
+            "max": 219.6579823937114
+          },
+          "candidate_rate_hz": {
+            "min": 219.70087714195628,
+            "median": 219.70096737269841,
+            "max": 219.7010299735288
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w061-primary-bank02-patch095-osc1-released",
+      "preset": "bank02-patch095",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.76241146785804,
+            "median": 439.7624135723196,
+            "max": 439.7624159143515
+          },
+          "baseline_rate_hz": {
+            "min": 439.68486601101034,
+            "median": 439.6848677971914,
+            "max": 439.6848696810247
+          },
+          "candidate_rate_hz": {
+            "min": 439.76241161644,
+            "median": 439.76241356067135,
+            "max": 439.76241546347603
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.37347682292193,
+            "median": 440.37348022590356,
+            "max": 440.37348432694483
+          },
+          "baseline_rate_hz": {
+            "min": 440.31142844049623,
+            "median": 440.3114318625529,
+            "max": 440.31143545530745
+          },
+          "candidate_rate_hz": {
+            "min": 440.37347562907263,
+            "median": 440.3734798430379,
+            "max": 440.37348343282054
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.4935944760855,
+            "median": 439.49359635782525,
+            "max": 439.49359824454916
+          },
+          "baseline_rate_hz": {
+            "min": 439.41593009280564,
+            "median": 439.4159316513573,
+            "max": 439.41593324834025
+          },
+          "candidate_rate_hz": {
+            "min": 439.49359490348047,
+            "median": 439.4935964919413,
+            "max": 439.49359787310107
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.76241146785804,
+            "median": 439.7624135723196,
+            "max": 439.7624159143515
+          },
+          "baseline_rate_hz": {
+            "min": 439.68486601101034,
+            "median": 439.6848677971914,
+            "max": 439.6848696810247
+          },
+          "candidate_rate_hz": {
+            "min": 439.76241161644,
+            "median": 439.76241356067135,
+            "max": 439.76241546347603
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.37347682292193,
+            "median": 440.37348022590356,
+            "max": 440.37348432694483
+          },
+          "baseline_rate_hz": {
+            "min": 440.31142844049623,
+            "median": 440.3114318625529,
+            "max": 440.31143545530745
+          },
+          "candidate_rate_hz": {
+            "min": 440.37347562907263,
+            "median": 440.3734798430379,
+            "max": 440.37348343282054
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.4935944760855,
+            "median": 439.49359635782525,
+            "max": 439.49359824454916
+          },
+          "baseline_rate_hz": {
+            "min": 439.41593009280564,
+            "median": 439.4159316513573,
+            "max": 439.41593324834025
+          },
+          "candidate_rate_hz": {
+            "min": 439.49359490348047,
+            "median": 439.4935964919413,
+            "max": 439.49359787310107
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w063-primary-bank02-patch096-osc1-released",
+      "preset": "bank02-patch096",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 92.51414447158562,
+            "median": 92.51417355403566,
+            "max": 92.51420137159013
+          },
+          "baseline_rate_hz": {
+            "min": 92.49971035527072,
+            "median": 92.49973398418989,
+            "max": 92.49975627223809
+          },
+          "candidate_rate_hz": {
+            "min": 92.51414840232374,
+            "median": 92.51417301219468,
+            "max": 92.51419643952859
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 92.51414447158562,
+            "median": 92.5141735540331,
+            "max": 92.51420137158674
+          },
+          "baseline_rate_hz": {
+            "min": 92.49971035527072,
+            "median": 92.49973398419158,
+            "max": 92.49975627224148
+          },
+          "candidate_rate_hz": {
+            "min": 92.51414840232714,
+            "median": 92.51417301219382,
+            "max": 92.5141964395252
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 92.51414447157883,
+            "median": 92.51417355403821,
+            "max": 92.51420137159691
+          },
+          "baseline_rate_hz": {
+            "min": 92.49971035526734,
+            "median": 92.49973398419328,
+            "max": 92.49975627223809
+          },
+          "candidate_rate_hz": {
+            "min": 92.51414840232374,
+            "median": 92.51417301219043,
+            "max": 92.51419643952859
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 92.51414447158562,
+            "median": 92.51417355403566,
+            "max": 92.51420137159013
+          },
+          "baseline_rate_hz": {
+            "min": 92.49971035527072,
+            "median": 92.49973398418989,
+            "max": 92.49975627223809
+          },
+          "candidate_rate_hz": {
+            "min": 92.51414840232374,
+            "median": 92.51417301219468,
+            "max": 92.51419643952859
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 92.51414447158562,
+            "median": 92.5141735540331,
+            "max": 92.51420137158674
+          },
+          "baseline_rate_hz": {
+            "min": 92.49971035527072,
+            "median": 92.49973398419158,
+            "max": 92.49975627224148
+          },
+          "candidate_rate_hz": {
+            "min": 92.51414840232714,
+            "median": 92.51417301219382,
+            "max": 92.5141964395252
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 92.51414447157883,
+            "median": 92.51417355403821,
+            "max": 92.51420137159691
+          },
+          "baseline_rate_hz": {
+            "min": 92.49971035526734,
+            "median": 92.49973398419328,
+            "max": 92.49975627223809
+          },
+          "candidate_rate_hz": {
+            "min": 92.51414840232374,
+            "median": 92.51417301219043,
+            "max": 92.51419643952859
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w072-contrast-bank01-patch096-osc1-shift63",
+      "preset": "bank01-patch096",
+      "source": 1,
+      "pattern": "shift63",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.88119921868557,
+            "median": 219.8812066005832,
+            "max": 219.881214576069
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099696102658,
+            "median": 219.8410031084909,
+            "max": 219.84100996476562
+          },
+          "candidate_rate_hz": {
+            "min": 219.88119998052224,
+            "median": 219.8812062676904,
+            "max": 219.8812138036641
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672986399898,
+            "median": 220.18674040445927,
+            "max": 220.1867516816338
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570622020488,
+            "median": 220.1557165163708,
+            "max": 220.15572548542644
+          },
+          "candidate_rate_hz": {
+            "min": 220.1867297750625,
+            "median": 220.1867414019269,
+            "max": 220.18674981184083
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7467920646575,
+            "median": 219.74679825526877,
+            "max": 219.74680458546115
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939099812477,
+            "median": 219.7093961957633,
+            "max": 219.70940155616486
+          },
+          "candidate_rate_hz": {
+            "min": 219.74679259307402,
+            "median": 219.7467983734124,
+            "max": 219.7468040950688
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.88119921868557,
+            "median": 219.8812066005832,
+            "max": 219.881214576069
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099696102658,
+            "median": 219.8410031084909,
+            "max": 219.84100996476562
+          },
+          "candidate_rate_hz": {
+            "min": 219.88119998052224,
+            "median": 219.8812062676904,
+            "max": 219.8812138036641
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672986399898,
+            "median": 220.18674040445927,
+            "max": 220.1867516816338
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570622020488,
+            "median": 220.1557165163708,
+            "max": 220.15572548542644
+          },
+          "candidate_rate_hz": {
+            "min": 220.1867297750625,
+            "median": 220.1867414019269,
+            "max": 220.18674981184083
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7467920646575,
+            "median": 219.74679825526877,
+            "max": 219.74680458546115
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939099812477,
+            "median": 219.7093961957633,
+            "max": 219.70940155616486
+          },
+          "candidate_rate_hz": {
+            "min": 219.74679259307402,
+            "median": 219.7467983734124,
+            "max": 219.7468040950688
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w072-primary-bank01-patch096-osc1-released",
+      "preset": "bank01-patch096",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.88119945951516,
+            "median": 219.8812068686198,
+            "max": 219.88121394989835
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099696101978,
+            "median": 219.84100310848748,
+            "max": 219.84100996476562
+          },
+          "candidate_rate_hz": {
+            "min": 219.88119998052224,
+            "median": 219.8812062676904,
+            "max": 219.8812138036641
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672650780303,
+            "median": 220.18673941145448,
+            "max": 220.1867524418593
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570622020488,
+            "median": 220.1557165163776,
+            "max": 220.15572548542644
+          },
+          "candidate_rate_hz": {
+            "min": 220.1867297750625,
+            "median": 220.18674140193366,
+            "max": 220.1867498118544
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.74679230847258,
+            "median": 219.74679844311657,
+            "max": 219.7468038830454
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939099812477,
+            "median": 219.7093961957769,
+            "max": 219.70940155617842
+          },
+          "candidate_rate_hz": {
+            "min": 219.74679259307402,
+            "median": 219.7467983734124,
+            "max": 219.74680409508235
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.88119945951516,
+            "median": 219.8812068686198,
+            "max": 219.88121394989835
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099696101978,
+            "median": 219.84100310848748,
+            "max": 219.84100996476562
+          },
+          "candidate_rate_hz": {
+            "min": 219.88119998052224,
+            "median": 219.8812062676904,
+            "max": 219.8812138036641
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672650780303,
+            "median": 220.18673941145448,
+            "max": 220.1867524418593
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570622020488,
+            "median": 220.1557165163776,
+            "max": 220.15572548542644
+          },
+          "candidate_rate_hz": {
+            "min": 220.1867297750625,
+            "median": 220.18674140193366,
+            "max": 220.1867498118544
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.74679230847258,
+            "median": 219.74679844311657,
+            "max": 219.7468038830454
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939099812477,
+            "median": 219.7093961957769,
+            "max": 219.70940155617842
+          },
+          "candidate_rate_hz": {
+            "min": 219.74679259307402,
+            "median": 219.7467983734124,
+            "max": 219.74680409508235
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w073-primary-bank02-patch106-osc1-released",
+      "preset": "bank02-patch106",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 440.0740121386141,
+            "median": 440.0740824003001,
+            "max": 440.07416025963107
+          },
+          "baseline_rate_hz": {
+            "min": 440.00814667640674,
+            "median": 440.0081638456618,
+            "max": 440.00817815956236
+          },
+          "candidate_rate_hz": {
+            "min": 440.0740518763424,
+            "median": 440.0740861135614,
+            "max": 440.0741146146444
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.0740121386548,
+            "median": 440.0740824002594,
+            "max": 440.0741602596582
+          },
+          "baseline_rate_hz": {
+            "min": 440.00814667640674,
+            "median": 440.0081638456346,
+            "max": 440.0081781595488
+          },
+          "candidate_rate_hz": {
+            "min": 440.0740518763424,
+            "median": 440.0740861135546,
+            "max": 440.0741146146444
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 440.0740121386548,
+            "median": 440.0740824003001,
+            "max": 440.07416025963107
+          },
+          "baseline_rate_hz": {
+            "min": 440.00814667640674,
+            "median": 440.0081638456346,
+            "max": 440.00817815957595
+          },
+          "candidate_rate_hz": {
+            "min": 440.0740518763696,
+            "median": 440.07408611354106,
+            "max": 440.0741146146715
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 440.0740121386141,
+            "median": 440.0740824003001,
+            "max": 440.07416025963107
+          },
+          "baseline_rate_hz": {
+            "min": 440.00814667640674,
+            "median": 440.0081638456618,
+            "max": 440.00817815956236
+          },
+          "candidate_rate_hz": {
+            "min": 440.0740518763424,
+            "median": 440.0740861135614,
+            "max": 440.0741146146444
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.0740121386548,
+            "median": 440.0740824002594,
+            "max": 440.0741602596582
+          },
+          "baseline_rate_hz": {
+            "min": 440.00814667640674,
+            "median": 440.0081638456346,
+            "max": 440.0081781595488
+          },
+          "candidate_rate_hz": {
+            "min": 440.0740518763424,
+            "median": 440.0740861135546,
+            "max": 440.0741146146444
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 440.0740121386548,
+            "median": 440.0740824003001,
+            "max": 440.07416025963107
+          },
+          "baseline_rate_hz": {
+            "min": 440.00814667640674,
+            "median": 440.0081638456346,
+            "max": 440.00817815957595
+          },
+          "candidate_rate_hz": {
+            "min": 440.0740518763696,
+            "median": 440.07408611354106,
+            "max": 440.0741146146715
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w076-primary-bank02-patch033-osc1-released",
+      "preset": "bank02-patch033",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85372200475086,
+            "median": 219.85372945596626,
+            "max": 219.85373611789825
+          },
+          "baseline_rate_hz": {
+            "min": 219.81810908169277,
+            "median": 219.81811490687443,
+            "max": 219.81812134030335
+          },
+          "candidate_rate_hz": {
+            "min": 219.85372203277367,
+            "median": 219.85372852091712,
+            "max": 219.85373620605816
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21423706023268,
+            "median": 220.21424778207944,
+            "max": 220.2142582940432
+          },
+          "baseline_rate_hz": {
+            "min": 220.1785941244157,
+            "median": 220.17860524478647,
+            "max": 220.1786146255584
+          },
+          "candidate_rate_hz": {
+            "min": 220.21423743435412,
+            "median": 220.21424866535426,
+            "max": 220.21425816568112
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7009569628805,
+            "median": 219.70096253973122,
+            "max": 219.70096855145422
+          },
+          "baseline_rate_hz": {
+            "min": 219.65789237751727,
+            "median": 219.65789787315427,
+            "max": 219.6579033545967
+          },
+          "candidate_rate_hz": {
+            "min": 219.70095612132405,
+            "median": 219.70096247715148,
+            "max": 219.70096833131572
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85372200475086,
+            "median": 219.85372945596626,
+            "max": 219.85373611789825
+          },
+          "baseline_rate_hz": {
+            "min": 219.81810908169277,
+            "median": 219.81811490687443,
+            "max": 219.81812134030335
+          },
+          "candidate_rate_hz": {
+            "min": 219.85372203277367,
+            "median": 219.85372852091712,
+            "max": 219.85373620605816
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21423706023268,
+            "median": 220.21424778207944,
+            "max": 220.2142582940432
+          },
+          "baseline_rate_hz": {
+            "min": 220.1785941244157,
+            "median": 220.17860524478647,
+            "max": 220.1786146255584
+          },
+          "candidate_rate_hz": {
+            "min": 220.21423743435412,
+            "median": 220.21424866535426,
+            "max": 220.21425816568112
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7009569628805,
+            "median": 219.70096253973122,
+            "max": 219.70096855145422
+          },
+          "baseline_rate_hz": {
+            "min": 219.65789237751727,
+            "median": 219.65789787315427,
+            "max": 219.6579033545967
+          },
+          "candidate_rate_hz": {
+            "min": 219.70095612132405,
+            "median": 219.70096247715148,
+            "max": 219.70096833131572
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w077-contrast-bank01-patch045-osc1-shift63",
+      "preset": "bank01-patch045",
+      "source": 1,
+      "pattern": "shift63",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.88119914714378,
+            "median": 219.88120659686268,
+            "max": 219.88121464322992
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099681492546,
+            "median": 219.8410027500851,
+            "max": 219.84101027609137
+          },
+          "candidate_rate_hz": {
+            "min": 219.8811994415288,
+            "median": 219.88120606287896,
+            "max": 219.88121394545524
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672993987207,
+            "median": 220.18674044546333,
+            "max": 220.18675172157256
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570568824396,
+            "median": 220.15571717923197,
+            "max": 220.15572577995886
+          },
+          "candidate_rate_hz": {
+            "min": 220.1867303806413,
+            "median": 220.18674109075954,
+            "max": 220.18675016188962
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.74679205852487,
+            "median": 219.74679825484247,
+            "max": 219.74680459983333
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939112093777,
+            "median": 219.70939625045798,
+            "max": 219.70940174524196
+          },
+          "candidate_rate_hz": {
+            "min": 219.7467923261288,
+            "median": 219.7467984157969,
+            "max": 219.7468047786772
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.88119914714378,
+            "median": 219.88120659686268,
+            "max": 219.88121464322992
+          },
+          "baseline_rate_hz": {
+            "min": 219.84099681492546,
+            "median": 219.8410027500851,
+            "max": 219.84101027609137
+          },
+          "candidate_rate_hz": {
+            "min": 219.8811994415288,
+            "median": 219.88120606287896,
+            "max": 219.88121394545524
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.18672993987207,
+            "median": 220.18674044546333,
+            "max": 220.18675172157256
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570568824396,
+            "median": 220.15571717923197,
+            "max": 220.15572577995886
+          },
+          "candidate_rate_hz": {
+            "min": 220.1867303806413,
+            "median": 220.18674109075954,
+            "max": 220.18675016188962
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.74679205852487,
+            "median": 219.74679825484247,
+            "max": 219.74680459983333
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939112093777,
+            "median": 219.70939625045798,
+            "max": 219.70940174524196
+          },
+          "candidate_rate_hz": {
+            "min": 219.7467923261288,
+            "median": 219.7467984157969,
+            "max": 219.7468047786772
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w077-primary-bank01-patch045-osc1-released",
+      "preset": "bank01-patch045",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.8811994788066,
+            "median": 219.88120691504372,
+            "max": 219.8812139706554
+          },
+          "baseline_rate_hz": {
+            "min": 219.8409968149187,
+            "median": 219.84100275008848,
+            "max": 219.84101027609137
+          },
+          "candidate_rate_hz": {
+            "min": 219.88119944152203,
+            "median": 219.88120606287555,
+            "max": 219.88121394544848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.1867265109797,
+            "median": 220.18673942670875,
+            "max": 220.18675243527886
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570568825754,
+            "median": 220.15571717922518,
+            "max": 220.15572577995886
+          },
+          "candidate_rate_hz": {
+            "min": 220.18673038062772,
+            "median": 220.18674109075954,
+            "max": 220.18675016188962
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7467923153675,
+            "median": 219.7467984103996,
+            "max": 219.7468038495956
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939112092418,
+            "median": 219.709396250458,
+            "max": 219.70940174525552
+          },
+          "candidate_rate_hz": {
+            "min": 219.7467923261152,
+            "median": 219.74679841579012,
+            "max": 219.74680477869077
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.8811994788066,
+            "median": 219.88120691504372,
+            "max": 219.8812139706554
+          },
+          "baseline_rate_hz": {
+            "min": 219.8409968149187,
+            "median": 219.84100275008848,
+            "max": 219.84101027609137
+          },
+          "candidate_rate_hz": {
+            "min": 219.88119944152203,
+            "median": 219.88120606287555,
+            "max": 219.88121394544848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.1867265109797,
+            "median": 220.18673942670875,
+            "max": 220.18675243527886
+          },
+          "baseline_rate_hz": {
+            "min": 220.15570568825754,
+            "median": 220.15571717922518,
+            "max": 220.15572577995886
+          },
+          "candidate_rate_hz": {
+            "min": 220.18673038062772,
+            "median": 220.18674109075954,
+            "max": 220.18675016188962
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.7467923153675,
+            "median": 219.7467984103996,
+            "max": 219.7468038495956
+          },
+          "baseline_rate_hz": {
+            "min": 219.70939112092418,
+            "median": 219.709396250458,
+            "max": 219.70940174525552
+          },
+          "candidate_rate_hz": {
+            "min": 219.7467923261152,
+            "median": 219.74679841579012,
+            "max": 219.74680477869077
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w079-primary-bank01-patch047-osc1-released",
+      "preset": "bank01-patch047",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85358442227576,
+            "median": 219.8537189349695,
+            "max": 219.8538693639459
+          },
+          "baseline_rate_hz": {
+            "min": 219.81806575179206,
+            "median": 219.81811286334153,
+            "max": 219.81819856674437
+          },
+          "candidate_rate_hz": {
+            "min": 219.85342095185842,
+            "median": 219.85362722926112,
+            "max": 219.85415394359256
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21363630699022,
+            "median": 220.21427313269317,
+            "max": 220.21480046252367
+          },
+          "baseline_rate_hz": {
+            "min": 220.17708416463822,
+            "median": 220.17854679678487,
+            "max": 220.1794822367162
+          },
+          "candidate_rate_hz": {
+            "min": 220.21214632460604,
+            "median": 220.21427069111277,
+            "max": 220.21630019769967
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.6987454298037,
+            "median": 219.70129084018828,
+            "max": 219.7031596445732
+          },
+          "baseline_rate_hz": {
+            "min": 219.65779465602273,
+            "median": 219.657895555916,
+            "max": 219.65798061920128
+          },
+          "candidate_rate_hz": {
+            "min": 219.70087620391,
+            "median": 219.70096677919017,
+            "max": 219.7010305834271
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85358442227576,
+            "median": 219.8537189349695,
+            "max": 219.8538693639459
+          },
+          "baseline_rate_hz": {
+            "min": 219.81806575179206,
+            "median": 219.81811286334153,
+            "max": 219.81819856674437
+          },
+          "candidate_rate_hz": {
+            "min": 219.85342095185842,
+            "median": 219.85362722926112,
+            "max": 219.85415394359256
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21363630699022,
+            "median": 220.21427313269317,
+            "max": 220.21480046252367
+          },
+          "baseline_rate_hz": {
+            "min": 220.17708416463822,
+            "median": 220.17854679678487,
+            "max": 220.1794822367162
+          },
+          "candidate_rate_hz": {
+            "min": 220.21214632460604,
+            "median": 220.21427069111277,
+            "max": 220.21630019769967
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.6987454298037,
+            "median": 219.70129084018828,
+            "max": 219.7031596445732
+          },
+          "baseline_rate_hz": {
+            "min": 219.65779465602273,
+            "median": 219.657895555916,
+            "max": 219.65798061920128
+          },
+          "candidate_rate_hz": {
+            "min": 219.70087620391,
+            "median": 219.70096677919017,
+            "max": 219.7010305834271
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w081-primary-bank01-patch101-osc1-released",
+      "preset": "bank01-patch101",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 879.6104112030052,
+            "median": 879.6104188045547,
+            "max": 879.6104297317396
+          },
+          "baseline_rate_hz": {
+            "min": 879.4668587930246,
+            "median": 879.4670250965478,
+            "max": 879.467161494854
+          },
+          "candidate_rate_hz": {
+            "min": 879.6102408363885,
+            "median": 879.6104063114901,
+            "max": 879.6105980070544
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.6602008377588,
+            "median": 880.6614650402726,
+            "max": 880.6627754378343
+          },
+          "baseline_rate_hz": {
+            "min": 880.5227201579919,
+            "median": 880.5227284171933,
+            "max": 880.5227357190869
+          },
+          "candidate_rate_hz": {
+            "min": 880.6612023855228,
+            "median": 880.6615095457555,
+            "max": 880.6617407499224
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 879.1704018591402,
+            "median": 879.1704168674327,
+            "max": 879.170434209103
+          },
+          "baseline_rate_hz": {
+            "min": 879.0206783194297,
+            "median": 879.0206908154034,
+            "max": 879.020705794147
+          },
+          "candidate_rate_hz": {
+            "min": 879.1703578183706,
+            "median": 879.1704137745019,
+            "max": 879.170469607957
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 879.6104112030052,
+            "median": 879.6104188045547,
+            "max": 879.6104297317396
+          },
+          "baseline_rate_hz": {
+            "min": 879.4668587930246,
+            "median": 879.4670250965478,
+            "max": 879.467161494854
+          },
+          "candidate_rate_hz": {
+            "min": 879.6102408363885,
+            "median": 879.6104063114901,
+            "max": 879.6105980070544
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.6602008377588,
+            "median": 880.6614650402726,
+            "max": 880.6627754378343
+          },
+          "baseline_rate_hz": {
+            "min": 880.5227201579919,
+            "median": 880.5227284171933,
+            "max": 880.5227357190869
+          },
+          "candidate_rate_hz": {
+            "min": 880.6612023855228,
+            "median": 880.6615095457555,
+            "max": 880.6617407499224
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 879.1704018591402,
+            "median": 879.1704168674327,
+            "max": 879.170434209103
+          },
+          "baseline_rate_hz": {
+            "min": 879.0206783194297,
+            "median": 879.0206908154034,
+            "max": 879.020705794147
+          },
+          "candidate_rate_hz": {
+            "min": 879.1703578183706,
+            "median": 879.1704137745019,
+            "max": 879.170469607957
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w081-primary-bank02-patch113-osc1-released",
+      "preset": "bank02-patch113",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 220.51365666719093,
+            "median": 220.51367100015943,
+            "max": 220.51368648040065
+          },
+          "baseline_rate_hz": {
+            "min": 220.4875806942624,
+            "median": 220.487593741286,
+            "max": 220.48760874016935
+          },
+          "candidate_rate_hz": {
+            "min": 220.513657230239,
+            "median": 220.5136707662757,
+            "max": 220.51368614280386
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.51365666719093,
+            "median": 220.51367100015605,
+            "max": 220.5136864803871
+          },
+          "baseline_rate_hz": {
+            "min": 220.4875806942556,
+            "median": 220.4875937412792,
+            "max": 220.4876087401829
+          },
+          "candidate_rate_hz": {
+            "min": 220.51365723022545,
+            "median": 220.5136707662757,
+            "max": 220.51368614281066
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 220.51365666717737,
+            "median": 220.51367100016284,
+            "max": 220.51368648037354
+          },
+          "baseline_rate_hz": {
+            "min": 220.48758069426918,
+            "median": 220.4875937412792,
+            "max": 220.48760874016935
+          },
+          "candidate_rate_hz": {
+            "min": 220.51365723022545,
+            "median": 220.51367076626892,
+            "max": 220.51368614279707
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 220.51365666719093,
+            "median": 220.51367100015943,
+            "max": 220.51368648040065
+          },
+          "baseline_rate_hz": {
+            "min": 220.4875806942624,
+            "median": 220.487593741286,
+            "max": 220.48760874016935
+          },
+          "candidate_rate_hz": {
+            "min": 220.513657230239,
+            "median": 220.5136707662757,
+            "max": 220.51368614280386
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.51365666719093,
+            "median": 220.51367100015605,
+            "max": 220.5136864803871
+          },
+          "baseline_rate_hz": {
+            "min": 220.4875806942556,
+            "median": 220.4875937412792,
+            "max": 220.4876087401829
+          },
+          "candidate_rate_hz": {
+            "min": 220.51365723022545,
+            "median": 220.5136707662757,
+            "max": 220.51368614281066
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 220.51365666717737,
+            "median": 220.51367100016284,
+            "max": 220.51368648037354
+          },
+          "baseline_rate_hz": {
+            "min": 220.48758069426918,
+            "median": 220.4875937412792,
+            "max": 220.48760874016935
+          },
+          "candidate_rate_hz": {
+            "min": 220.51365723022545,
+            "median": 220.51367076626892,
+            "max": 220.51368614279707
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w083-contrast-bank02-patch038-osc1-first_gate_plus1",
+      "preset": "bank02-patch038",
+      "source": 1,
+      "pattern": "first_gate_plus1",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.76240982756184,
+            "median": 439.7624136120774,
+            "max": 439.7624176736221
+          },
+          "baseline_rate_hz": {
+            "min": 439.6847947701122,
+            "median": 439.68487584529555,
+            "max": 439.68491977891836
+          },
+          "candidate_rate_hz": {
+            "min": 439.76241049453176,
+            "median": 439.76241307004307,
+            "max": 439.7624184004781
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.373427123308,
+            "median": 440.3734748947477,
+            "max": 440.37354243898136
+          },
+          "baseline_rate_hz": {
+            "min": 440.31103364805995,
+            "median": 440.3114202560845,
+            "max": 440.3118114170854
+          },
+          "candidate_rate_hz": {
+            "min": 440.3729424805159,
+            "median": 440.37349138282946,
+            "max": 440.37378416965936
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.49358871813297,
+            "median": 439.49359654530326,
+            "max": 439.4936040623365
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159227347342,
+            "median": 439.4159319832696,
+            "max": 439.41593696601467
+          },
+          "candidate_rate_hz": {
+            "min": 439.49359113010274,
+            "median": 439.4935964947857,
+            "max": 439.49360129585443
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.76240982756184,
+            "median": 439.7624136120774,
+            "max": 439.7624176736221
+          },
+          "baseline_rate_hz": {
+            "min": 439.6847947701122,
+            "median": 439.68487584529555,
+            "max": 439.68491977891836
+          },
+          "candidate_rate_hz": {
+            "min": 439.76241049453176,
+            "median": 439.76241307004307,
+            "max": 439.7624184004781
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.373427123308,
+            "median": 440.3734748947477,
+            "max": 440.37354243898136
+          },
+          "baseline_rate_hz": {
+            "min": 440.31103364805995,
+            "median": 440.3114202560845,
+            "max": 440.3118114170854
+          },
+          "candidate_rate_hz": {
+            "min": 440.3729424805159,
+            "median": 440.37349138282946,
+            "max": 440.37378416965936
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.49358871813297,
+            "median": 439.49359654530326,
+            "max": 439.4936040623365
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159227347342,
+            "median": 439.4159319832696,
+            "max": 439.41593696601467
+          },
+          "candidate_rate_hz": {
+            "min": 439.49359113010274,
+            "median": 439.4935964947857,
+            "max": 439.49360129585443
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w083-primary-bank02-patch038-osc1-released",
+      "preset": "bank02-patch038",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.76240982756184,
+            "median": 439.7624136120774,
+            "max": 439.7624176736221
+          },
+          "baseline_rate_hz": {
+            "min": 439.6847947701122,
+            "median": 439.68487584529555,
+            "max": 439.68491977891836
+          },
+          "candidate_rate_hz": {
+            "min": 439.76241049453176,
+            "median": 439.76241307004307,
+            "max": 439.7624184004781
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.373427123308,
+            "median": 440.3734748947477,
+            "max": 440.37354243898136
+          },
+          "baseline_rate_hz": {
+            "min": 440.31103364805995,
+            "median": 440.3114202560845,
+            "max": 440.3118114170854
+          },
+          "candidate_rate_hz": {
+            "min": 440.3729424805159,
+            "median": 440.37349138282946,
+            "max": 440.37378416965936
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.49358871813297,
+            "median": 439.49359654530326,
+            "max": 439.4936040623365
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159227347342,
+            "median": 439.4159319832696,
+            "max": 439.41593696601467
+          },
+          "candidate_rate_hz": {
+            "min": 439.49359113010274,
+            "median": 439.4935964947857,
+            "max": 439.49360129585443
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.76240982756184,
+            "median": 439.7624136120774,
+            "max": 439.7624176736221
+          },
+          "baseline_rate_hz": {
+            "min": 439.6847947701122,
+            "median": 439.68487584529555,
+            "max": 439.68491977891836
+          },
+          "candidate_rate_hz": {
+            "min": 439.76241049453176,
+            "median": 439.76241307004307,
+            "max": 439.7624184004781
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.373427123308,
+            "median": 440.3734748947477,
+            "max": 440.37354243898136
+          },
+          "baseline_rate_hz": {
+            "min": 440.31103364805995,
+            "median": 440.3114202560845,
+            "max": 440.3118114170854
+          },
+          "candidate_rate_hz": {
+            "min": 440.3729424805159,
+            "median": 440.37349138282946,
+            "max": 440.37378416965936
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.49358871813297,
+            "median": 439.49359654530326,
+            "max": 439.4936040623365
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159227347342,
+            "median": 439.4159319832696,
+            "max": 439.41593696601467
+          },
+          "candidate_rate_hz": {
+            "min": 439.49359113010274,
+            "median": 439.4935964947857,
+            "max": 439.49360129585443
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w086-contrast-bank01-patch051-osc1-shift17",
+      "preset": "bank01-patch051",
+      "source": 1,
+      "pattern": "shift17",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85371972540037,
+            "median": 219.85372998836488,
+            "max": 219.85373767878818
+          },
+          "baseline_rate_hz": {
+            "min": 219.8181082063287,
+            "median": 219.81811511844245,
+            "max": 219.81812212746524
+          },
+          "candidate_rate_hz": {
+            "min": 219.8537206231307,
+            "median": 219.85372903337066,
+            "max": 219.85373703606848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21423777606194,
+            "median": 220.21424824614633,
+            "max": 220.21425840364347
+          },
+          "baseline_rate_hz": {
+            "min": 220.1785950020543,
+            "median": 220.17860539024832,
+            "max": 220.1786125924792
+          },
+          "candidate_rate_hz": {
+            "min": 220.21423793749875,
+            "median": 220.2142492001616,
+            "max": 220.2142570074156
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.70095303114417,
+            "median": 219.70096281787852,
+            "max": 219.70097184961568
+          },
+          "baseline_rate_hz": {
+            "min": 219.65789134769526,
+            "median": 219.65789794352753,
+            "max": 219.65790408585545
+          },
+          "candidate_rate_hz": {
+            "min": 219.70095608926698,
+            "median": 219.70096241821457,
+            "max": 219.70096854489213
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85371972540037,
+            "median": 219.85372998836488,
+            "max": 219.85373767878818
+          },
+          "baseline_rate_hz": {
+            "min": 219.8181082063287,
+            "median": 219.81811511844245,
+            "max": 219.81812212746524
+          },
+          "candidate_rate_hz": {
+            "min": 219.8537206231307,
+            "median": 219.85372903337066,
+            "max": 219.85373703606848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21423777606194,
+            "median": 220.21424824614633,
+            "max": 220.21425840364347
+          },
+          "baseline_rate_hz": {
+            "min": 220.1785950020543,
+            "median": 220.17860539024832,
+            "max": 220.1786125924792
+          },
+          "candidate_rate_hz": {
+            "min": 220.21423793749875,
+            "median": 220.2142492001616,
+            "max": 220.2142570074156
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.70095303114417,
+            "median": 219.70096281787852,
+            "max": 219.70097184961568
+          },
+          "baseline_rate_hz": {
+            "min": 219.65789134769526,
+            "median": 219.65789794352753,
+            "max": 219.65790408585545
+          },
+          "candidate_rate_hz": {
+            "min": 219.70095608926698,
+            "median": 219.70096241821457,
+            "max": 219.70096854489213
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w086-primary-bank01-patch051-osc1-released",
+      "preset": "bank01-patch051",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85371972540037,
+            "median": 219.85372998836488,
+            "max": 219.85373767878818
+          },
+          "baseline_rate_hz": {
+            "min": 219.8181082063219,
+            "median": 219.81811511844245,
+            "max": 219.81812212746524
+          },
+          "candidate_rate_hz": {
+            "min": 219.8537206231307,
+            "median": 219.85372903337068,
+            "max": 219.85373703606848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21423777604838,
+            "median": 220.21424824614633,
+            "max": 220.21425840364347
+          },
+          "baseline_rate_hz": {
+            "min": 220.1785950020543,
+            "median": 220.1786053902415,
+            "max": 220.17861259249275
+          },
+          "candidate_rate_hz": {
+            "min": 220.2142379375123,
+            "median": 220.21424920014803,
+            "max": 220.21425700742915
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.70095303111702,
+            "median": 219.70096281787852,
+            "max": 219.70097184961568
+          },
+          "baseline_rate_hz": {
+            "min": 219.65789134769526,
+            "median": 219.6578979435479,
+            "max": 219.65790408585545
+          },
+          "candidate_rate_hz": {
+            "min": 219.70095608926698,
+            "median": 219.70096241822137,
+            "max": 219.70096854487858
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 219.85371972540037,
+            "median": 219.85372998836488,
+            "max": 219.85373767878818
+          },
+          "baseline_rate_hz": {
+            "min": 219.8181082063219,
+            "median": 219.81811511844245,
+            "max": 219.81812212746524
+          },
+          "candidate_rate_hz": {
+            "min": 219.8537206231307,
+            "median": 219.85372903337068,
+            "max": 219.85373703606848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.21423777604838,
+            "median": 220.21424824614633,
+            "max": 220.21425840364347
+          },
+          "baseline_rate_hz": {
+            "min": 220.1785950020543,
+            "median": 220.1786053902415,
+            "max": 220.17861259249275
+          },
+          "candidate_rate_hz": {
+            "min": 220.2142379375123,
+            "median": 220.21424920014803,
+            "max": 220.21425700742915
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 219.70095303111702,
+            "median": 219.70096281787852,
+            "max": 219.70097184961568
+          },
+          "baseline_rate_hz": {
+            "min": 219.65789134769526,
+            "median": 219.6578979435479,
+            "max": 219.65790408585545
+          },
+          "candidate_rate_hz": {
+            "min": 219.70095608926698,
+            "median": 219.70096241822137,
+            "max": 219.70096854487858
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w087-contrast-bank01-patch104-osc1-shift63",
+      "preset": "bank01-patch104",
+      "source": 1,
+      "pattern": "shift63",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 220.30587077393366,
+            "median": 220.3059212318646,
+            "max": 220.3059613672488
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329152475,
+            "median": 220.2730269493788,
+            "max": 220.273145540238
+          },
+          "candidate_rate_hz": {
+            "min": 220.30586581168484,
+            "median": 220.30592234288747,
+            "max": 220.30596562516848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.30586997038475,
+            "median": 220.30592111434183,
+            "max": 220.30596131918938
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329151117,
+            "median": 220.27302694937202,
+            "max": 220.2731455402312
+          },
+          "candidate_rate_hz": {
+            "min": 220.3058658116916,
+            "median": 220.30592234289426,
+            "max": 220.30596562514813
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 220.30586997038475,
+            "median": 220.30592111433504,
+            "max": 220.3059613191758
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329151117,
+            "median": 220.27302694937202,
+            "max": 220.2731455402448
+          },
+          "candidate_rate_hz": {
+            "min": 220.30586581167805,
+            "median": 220.30592234288747,
+            "max": 220.3059656251617
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 220.30587077393366,
+            "median": 220.3059212318646,
+            "max": 220.3059613672488
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329152475,
+            "median": 220.2730269493788,
+            "max": 220.273145540238
+          },
+          "candidate_rate_hz": {
+            "min": 220.30586581168484,
+            "median": 220.30592234288747,
+            "max": 220.30596562516848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.30586997038475,
+            "median": 220.30592111434183,
+            "max": 220.30596131918938
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329151117,
+            "median": 220.27302694937202,
+            "max": 220.2731455402312
+          },
+          "candidate_rate_hz": {
+            "min": 220.3058658116916,
+            "median": 220.30592234289426,
+            "max": 220.30596562514813
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 220.30586997038475,
+            "median": 220.30592111433504,
+            "max": 220.3059613191758
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329151117,
+            "median": 220.27302694937202,
+            "max": 220.2731455402448
+          },
+          "candidate_rate_hz": {
+            "min": 220.30586581167805,
+            "median": 220.30592234288747,
+            "max": 220.3059656251617
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w087-primary-bank01-patch104-osc1-released",
+      "preset": "bank01-patch104",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 220.30587077392687,
+            "median": 220.3059212318612,
+            "max": 220.30596136724884
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329153152,
+            "median": 220.2730269493788,
+            "max": 220.273145540238
+          },
+          "candidate_rate_hz": {
+            "min": 220.30586581168484,
+            "median": 220.30592234288747,
+            "max": 220.30596562516848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.30586997039833,
+            "median": 220.30592111433504,
+            "max": 220.30596131918938
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329152475,
+            "median": 220.27302694937882,
+            "max": 220.27314554025835
+          },
+          "candidate_rate_hz": {
+            "min": 220.3058658116916,
+            "median": 220.30592234289426,
+            "max": 220.30596562517528
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 220.30586997039833,
+            "median": 220.30592111433504,
+            "max": 220.30596131918938
+          },
+          "baseline_rate_hz": {
+            "min": 220.2728932915383,
+            "median": 220.27302694937882,
+            "max": 220.2731455402448
+          },
+          "candidate_rate_hz": {
+            "min": 220.3058658116916,
+            "median": 220.30592234288747,
+            "max": 220.3059656251617
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 220.30587077392687,
+            "median": 220.3059212318612,
+            "max": 220.30596136724884
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329153152,
+            "median": 220.2730269493788,
+            "max": 220.273145540238
+          },
+          "candidate_rate_hz": {
+            "min": 220.30586581168484,
+            "median": 220.30592234288747,
+            "max": 220.30596562516848
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 220.30586997039833,
+            "median": 220.30592111433504,
+            "max": 220.30596131918938
+          },
+          "baseline_rate_hz": {
+            "min": 220.27289329152475,
+            "median": 220.27302694937882,
+            "max": 220.27314554025835
+          },
+          "candidate_rate_hz": {
+            "min": 220.3058658116916,
+            "median": 220.30592234289426,
+            "max": 220.30596562517528
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 220.30586997039833,
+            "median": 220.30592111433504,
+            "max": 220.30596131918938
+          },
+          "baseline_rate_hz": {
+            "min": 220.2728932915383,
+            "median": 220.27302694937882,
+            "max": 220.2731455402448
+          },
+          "candidate_rate_hz": {
+            "min": 220.3058658116916,
+            "median": 220.30592234288747,
+            "max": 220.3059656251617
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w090-primary-bank02-patch044-osc1-released",
+      "preset": "bank02-patch044",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.7624115170122,
+            "median": 439.762413590547,
+            "max": 439.7624159465156
+          },
+          "baseline_rate_hz": {
+            "min": 439.68486628772973,
+            "median": 439.6848678304275,
+            "max": 439.6848694155228
+          },
+          "candidate_rate_hz": {
+            "min": 439.7624117869268,
+            "median": 439.7624135221338,
+            "max": 439.7624151828432
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.3734767911832,
+            "median": 440.37348025420874,
+            "max": 440.3734843738328
+          },
+          "baseline_rate_hz": {
+            "min": 440.3114281246656,
+            "median": 440.3114318235133,
+            "max": 440.31143535297565
+          },
+          "candidate_rate_hz": {
+            "min": 440.37347560851583,
+            "median": 440.37347996706967,
+            "max": 440.3734833942966
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.4935945374666,
+            "median": 439.4935964039262,
+            "max": 439.4935982415253
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159302011673,
+            "median": 439.41593165402435,
+            "max": 439.4159330372013
+          },
+          "candidate_rate_hz": {
+            "min": 439.4935952797385,
+            "median": 439.49359653696513,
+            "max": 439.4935978894828
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.7624115170122,
+            "median": 439.762413590547,
+            "max": 439.7624159465156
+          },
+          "baseline_rate_hz": {
+            "min": 439.68486628772973,
+            "median": 439.6848678304275,
+            "max": 439.6848694155228
+          },
+          "candidate_rate_hz": {
+            "min": 439.7624117869268,
+            "median": 439.7624135221338,
+            "max": 439.7624151828432
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.3734767911832,
+            "median": 440.37348025420874,
+            "max": 440.3734843738328
+          },
+          "baseline_rate_hz": {
+            "min": 440.3114281246656,
+            "median": 440.3114318235133,
+            "max": 440.31143535297565
+          },
+          "candidate_rate_hz": {
+            "min": 440.37347560851583,
+            "median": 440.37347996706967,
+            "max": 440.3734833942966
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.4935945374666,
+            "median": 439.4935964039262,
+            "max": 439.4935982415253
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159302011673,
+            "median": 439.41593165402435,
+            "max": 439.4159330372013
+          },
+          "candidate_rate_hz": {
+            "min": 439.4935952797385,
+            "median": 439.49359653696513,
+            "max": 439.4935978894828
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w092-primary-bank02-patch046-osc1-released",
+      "preset": "bank02-patch046",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.7624114768472,
+            "median": 439.7624136137235,
+            "max": 439.7624159627083
+          },
+          "baseline_rate_hz": {
+            "min": 439.6848659624612,
+            "median": 439.68486796423645,
+            "max": 439.68486977790917
+          },
+          "candidate_rate_hz": {
+            "min": 439.7624116011789,
+            "median": 439.7624135839162,
+            "max": 439.76241554418465
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.37347674705563,
+            "median": 440.3734802728034,
+            "max": 440.37348445135
+          },
+          "baseline_rate_hz": {
+            "min": 440.3114280880831,
+            "median": 440.31143203293936,
+            "max": 440.31143538831617
+          },
+          "candidate_rate_hz": {
+            "min": 440.37347594550835,
+            "median": 440.3734799812848,
+            "max": 440.3734842622334
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.4935945381212,
+            "median": 439.49359641868045,
+            "max": 439.4935982189746
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159300706237,
+            "median": 439.4159318205583,
+            "max": 439.41593323416487
+          },
+          "candidate_rate_hz": {
+            "min": 439.4935953585585,
+            "median": 439.4935965303695,
+            "max": 439.49359792202785
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 439.7624114768472,
+            "median": 439.7624136137235,
+            "max": 439.7624159627083
+          },
+          "baseline_rate_hz": {
+            "min": 439.6848659624612,
+            "median": 439.68486796423645,
+            "max": 439.68486977790917
+          },
+          "candidate_rate_hz": {
+            "min": 439.7624116011789,
+            "median": 439.7624135839162,
+            "max": 439.76241554418465
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 440.37347674705563,
+            "median": 440.3734802728034,
+            "max": 440.37348445135
+          },
+          "baseline_rate_hz": {
+            "min": 440.3114280880831,
+            "median": 440.31143203293936,
+            "max": 440.31143538831617
+          },
+          "candidate_rate_hz": {
+            "min": 440.37347594550835,
+            "median": 440.3734799812848,
+            "max": 440.3734842622334
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 439.4935945381212,
+            "median": 439.49359641868045,
+            "max": 439.4935982189746
+          },
+          "baseline_rate_hz": {
+            "min": 439.4159300706237,
+            "median": 439.4159318205583,
+            "max": 439.41593323416487
+          },
+          "candidate_rate_hz": {
+            "min": 439.4935953585585,
+            "median": 439.4935965303695,
+            "max": 439.49359792202785
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w092-primary-bank02-patch120-osc1-released",
+      "preset": "bank02-patch120",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 261.66961194032183,
+            "median": 261.6696236285329,
+            "max": 261.66963546066756
+          },
+          "baseline_rate_hz": {
+            "min": 261.6290933604494,
+            "median": 261.62910437841674,
+            "max": 261.62911628707496
+          },
+          "candidate_rate_hz": {
+            "min": 261.6696123789975,
+            "median": 261.6696233478197,
+            "max": 261.66963505585
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 261.66961194032183,
+            "median": 261.6696236285329,
+            "max": 261.66963546066756
+          },
+          "baseline_rate_hz": {
+            "min": 261.6290933604766,
+            "median": 261.62910437842686,
+            "max": 261.62911628709537
+          },
+          "candidate_rate_hz": {
+            "min": 261.6696123789704,
+            "median": 261.66962334781635,
+            "max": 261.66963505585
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 261.6696119403083,
+            "median": 261.6696236285261,
+            "max": 261.66963546066756
+          },
+          "baseline_rate_hz": {
+            "min": 261.6290933604766,
+            "median": 261.62910437841333,
+            "max": 261.6291162870682
+          },
+          "candidate_rate_hz": {
+            "min": 261.66961237898397,
+            "median": 261.66962334780953,
+            "max": 261.66963505585
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 261.669612334509,
+            "median": 261.6696235601911,
+            "max": 261.6696353245112
+          },
+          "baseline_rate_hz": {
+            "min": 261.62909335895864,
+            "median": 261.62910431619173,
+            "max": 261.6291158649842
+          },
+          "candidate_rate_hz": {
+            "min": 261.6696126825075,
+            "median": 261.6696236415488,
+            "max": 261.66963502811404
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 261.669612334509,
+            "median": 261.6696235601877,
+            "max": 261.6696353245248
+          },
+          "baseline_rate_hz": {
+            "min": 261.6290933589518,
+            "median": 261.6291043161815,
+            "max": 261.6291158649842
+          },
+          "candidate_rate_hz": {
+            "min": 261.6696126824939,
+            "median": 261.6696236415624,
+            "max": 261.6696350281344
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 261.6696123344954,
+            "median": 261.66962356019445,
+            "max": 261.6696353245248
+          },
+          "baseline_rate_hz": {
+            "min": 261.6290933589518,
+            "median": 261.6291043161815,
+            "max": 261.6291158649842
+          },
+          "candidate_rate_hz": {
+            "min": 261.6696126824939,
+            "median": 261.66962364156916,
+            "max": 261.6696350281073
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w094-primary-bank01-patch108-osc1-released",
+      "preset": "bank01-patch108",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 880.9668434585849,
+            "median": 880.9670203201778,
+            "max": 880.967193141801
+          },
+          "baseline_rate_hz": {
+            "min": 880.8458226957869,
+            "median": 880.8460110803592,
+            "max": 880.8462205885717
+          },
+          "candidate_rate_hz": {
+            "min": 880.9670006273687,
+            "median": 880.9670243956846,
+            "max": 880.9670423515508
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.9668434584763,
+            "median": 880.9670203202456,
+            "max": 880.9671931418552
+          },
+          "baseline_rate_hz": {
+            "min": 880.8458226957869,
+            "median": 880.8460110803862,
+            "max": 880.8462205886531
+          },
+          "candidate_rate_hz": {
+            "min": 880.9670006273687,
+            "median": 880.9670243956982,
+            "max": 880.9670423515237
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 880.9668434585307,
+            "median": 880.9670203201914,
+            "max": 880.9671931418552
+          },
+          "baseline_rate_hz": {
+            "min": 880.8458226958411,
+            "median": 880.8460110803862,
+            "max": 880.8462205886531
+          },
+          "candidate_rate_hz": {
+            "min": 880.9670006274231,
+            "median": 880.9670243956439,
+            "max": 880.967042351578
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 880.9668434585849,
+            "median": 880.9670203201778,
+            "max": 880.967193141801
+          },
+          "baseline_rate_hz": {
+            "min": 880.8458226957869,
+            "median": 880.8460110803592,
+            "max": 880.8462205885717
+          },
+          "candidate_rate_hz": {
+            "min": 880.9670006273687,
+            "median": 880.9670243956846,
+            "max": 880.9670423515508
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 880.9668434584763,
+            "median": 880.9670203202456,
+            "max": 880.9671931418552
+          },
+          "baseline_rate_hz": {
+            "min": 880.8458226957869,
+            "median": 880.8460110803862,
+            "max": 880.8462205886531
+          },
+          "candidate_rate_hz": {
+            "min": 880.9670006273687,
+            "median": 880.9670243956982,
+            "max": 880.9670423515237
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 880.9668434585307,
+            "median": 880.9670203201914,
+            "max": 880.9671931418552
+          },
+          "baseline_rate_hz": {
+            "min": 880.8458226958411,
+            "median": 880.8460110803862,
+            "max": 880.8462205886531
+          },
+          "candidate_rate_hz": {
+            "min": 880.9670006274231,
+            "median": 880.9670243956439,
+            "max": 880.967042351578
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    },
+    {
+      "key": "w098-primary-bank02-patch123-osc1-released",
+      "preset": "bank02-patch123",
+      "source": 1,
+      "pattern": "released",
+      "conditional_component_rates": [
+        {
+          "channel": 0,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 130.85292759917488,
+            "median": 130.8529796489339,
+            "max": 130.8530315930846
+          },
+          "baseline_rate_hz": {
+            "min": 130.83166653445974,
+            "median": 130.83171689234518,
+            "max": 130.8317708043158
+          },
+          "candidate_rate_hz": {
+            "min": 130.85292817940643,
+            "median": 130.85297942541098,
+            "max": 130.85303097175148
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 130.85292759917488,
+            "median": 130.8529796489271,
+            "max": 130.8530315930846
+          },
+          "baseline_rate_hz": {
+            "min": 130.83166653445977,
+            "median": 130.8317168923401,
+            "max": 130.8317708043124
+          },
+          "candidate_rate_hz": {
+            "min": 130.8529281794166,
+            "median": 130.85297942541607,
+            "max": 130.8530309717413
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 0,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 130.85292759916808,
+            "median": 130.8529796489271,
+            "max": 130.8530315930846
+          },
+          "baseline_rate_hz": {
+            "min": 130.83166653445977,
+            "median": 130.83171689234348,
+            "max": 130.8317708043124
+          },
+          "candidate_rate_hz": {
+            "min": 130.8529281794166,
+            "median": 130.85297942541268,
+            "max": 130.8530309717413
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 0,
+          "reference_rate_hz": {
+            "min": 130.85292759917488,
+            "median": 130.8529796489339,
+            "max": 130.8530315930846
+          },
+          "baseline_rate_hz": {
+            "min": 130.83166653445974,
+            "median": 130.83171689234518,
+            "max": 130.8317708043158
+          },
+          "candidate_rate_hz": {
+            "min": 130.85292817940643,
+            "median": 130.85297942541098,
+            "max": 130.85303097175148
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 1,
+          "reference_rate_hz": {
+            "min": 130.85292759917488,
+            "median": 130.8529796489271,
+            "max": 130.8530315930846
+          },
+          "baseline_rate_hz": {
+            "min": 130.83166653445977,
+            "median": 130.8317168923401,
+            "max": 130.8317708043124
+          },
+          "candidate_rate_hz": {
+            "min": 130.8529281794166,
+            "median": 130.85297942541607,
+            "max": 130.8530309717413
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        },
+        {
+          "channel": 1,
+          "note_ordinal": 2,
+          "reference_rate_hz": {
+            "min": 130.85292759916808,
+            "median": 130.8529796489271,
+            "max": 130.8530315930846
+          },
+          "baseline_rate_hz": {
+            "min": 130.83166653445977,
+            "median": 130.83171689234348,
+            "max": 130.8317708043124
+          },
+          "candidate_rate_hz": {
+            "min": 130.8529281794166,
+            "median": 130.85297942541268,
+            "max": 130.8530309717413
+          },
+          "reference_valid_rows": 48,
+          "baseline_valid_rows": 48,
+          "candidate_valid_rows": 48
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,995 @@
+{
+  "status": "COMPLETE_100_ACTUAL_UNIQUE_INVESTIGATORS_ROOT_VERIFIED",
+  "actual_unique_investigators": 100,
+  "completed": 100,
+  "source_primary_conditions": 512,
+  "source_contrast_conditions": 88,
+  "source_capture_attempt_entries": 601,
+  "successful_source_captures": 600,
+  "interrupted_source_attempts": [
+    {
+      "investigator": 11,
+      "status": "INVALID_INTERRUPTED",
+      "outer_returncode": 124,
+      "reference_returncode": null,
+      "native_returncode": null
+    }
+  ],
+  "cohorts": "Main600 successful new original/native pairs,512reused-original single-note replays,mechanism probes,and native counterfactual replays remain separate.",
+  "frozen_capture_revision": "18c129fb3b92bedba2b8fc460df46e161edc2141",
+  "joint_dsp_revision": "30988917145023b48692e43e14924c9527467db3",
+  "joint_native_sha256": "140caf6b9cb835b269653fe104f9020b60842918c952411c65c229c56eeb2b64",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+  "original_freeze_sha256": "c3d70999acdefccd3e73ccccaad35c94391407ef8cf8decf915306b1d49326e9",
+  "resource_hashes": {
+    "envelope": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "oscillator": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2_waves": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "filter": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "wavetable": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "classic": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "arp": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d"
+  },
+  "phase_package_commit": "175932ecf546e1ef00920d29fcc5e63c9aa1ef68",
+  "root_final_ledger_sha256": "b662610883c296882d82c5c5d00cba4de7b04434a252b0ab840f6659e6e366ba",
+  "startup": {
+    "count": 600,
+    "primaries": 512,
+    "contrasts": 88,
+    "index_sha256": "e4e2f13e9f70ca6ea6a72071884b54503645420387f5d73e66b171c30ec5f9b0",
+    "snapshot_policy": "Ledger/analysis/package inputs preserved at startup job execution; final100identity completion is in this separate ledger."
+  },
+  "independent_review": {
+    "coverage_result_sha256": "322f7ae9b96a973c034db15ed63e04243ccef332ddf4d04c7851d2bf3575dfb7",
+    "mechanism_result_sha256": "bca0ae98db114a966acd377c1f59b8d7c4fd645b6d66b63fa677a73287698c12",
+    "stage1_assertions": 59732,
+    "final_assertions": 37103,
+    "publication_assertions": 697,
+    "errors": [],
+    "replay": {
+      "scope_eligible": 44,
+      "out_of_scope": 556,
+      "out_of_scope_unchanged": 556,
+      "baseline_clipped_cells": 0,
+      "candidate_clipped_cells": 0,
+      "new_clipped_cells": 0,
+      "baseline_silent_cells": 29,
+      "candidate_silent_cells": 29,
+      "new_silent_cells": 0,
+      "silence_removed_cells": 0,
+      "unchanged": 559,
+      "changed": 41,
+      "changed_spectral_improved": 29,
+      "changed_spectral_regressed": 12,
+      "changed_spectral_equal": 0
+    },
+    "mechanism_blocking_findings": [],
+    "mechanism_wav_hashes_verified": 2080,
+    "phase_projections_reproduced": 96,
+    "root_verified_all_claimed_artifact_hashes": true,
+    "qualification": "Instantaneous16-frame eligibility is not a stationarity detector. Stable bounded evidence, no full random-phase/source parity claim."
+  },
+  "software_validation": {
+    "native_cli_comparison_phase": "PASS",
+    "asan_ubsan": "PASS; macOS leak detection unsupported/disabled",
+    "mpc_fields": 455,
+    "mpc_editable": 400,
+    "mpc_snapshots": 256,
+    "mpc_rate_midi_blocks_noalloc": "PASS",
+    "skin_checks": 29,
+    "skin_failures": 0,
+    "hardware_tested": false,
+    "new_release_packaged": false
+  },
+  "same_identity_followups_add_zero_investigators": true,
+  "public_artifact_sha256": {
+    "ti2-functional-phase-round5-results.md": "ec12e78aced56c7221e092b2fc3aff81b9ce7c39ecdcfe3dc16f71d8f707d42f",
+    "ti2-functional-phase-round5-sources.json": "ea56c8bebb8ff1c0ad1ceb50f13af76e1d1b5eae8d65996ad37b29062991cbc5",
+    "ti2-functional-phase-round5-source-measurements.csv": "e56a7957fe46a3d7d21265848cd5dd7ae5cc02419a2168f7ec82bebbd5a02427",
+    "ti2-classic-cycle-round5-trial.json": "a2676106a8a44b1ee052d406fd9b5a2ec4d1239333e4be3e8527c4d271dd9680",
+    "ti2-classic-cycle-round5-trial.csv": "ae64b7527c531e24e3605ed7af3256db5743e24e5e0653f98745150f33b2ab8d"
+  },
+  "investigators": [
+    {
+      "investigator": 1,
+      "actual_identity": "/root/phase5_001_coordinator",
+      "status": "COMPLETE",
+      "assignment_sha256": "6df13a7176bd0d5868612751c0d9300ec854632c67ab9384f24d4ca8aaff16f3",
+      "result_sha256": "90788d97f13132c03343b912fa4bca0067329874eba310f34a30f40382c772de",
+      "assignment_prelaunch": false,
+      "receipt_qualification": "Root spawn-tool transcript predates inspection; on-disk receipt caveat explicit"
+    },
+    {
+      "investigator": 2,
+      "actual_identity": "/root/phase5_001_coordinator/r5_002_shared_phase_api",
+      "status": "COMPLETE",
+      "assignment_sha256": "98c72329e8eb71e1d1235fe506259969675ed3005959c2550c09da167dd31b18",
+      "result_sha256": "32be716a5bfb24ebecc14ba3c7678991ee7f170e2c8d294f8ca95d3d3e500ece",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 3,
+      "actual_identity": "/root/phase5_001_coordinator/r5_003_physical_clock_context",
+      "status": "COMPLETE",
+      "assignment_sha256": "9f39b8f1d7b1107a926d4dda8bee52ed05564d8de05dcc1cf5a95101d3b4e2d3",
+      "result_sha256": "3d0b6f178cd795eb65abe8029f89eb7ecdb5a916cedfdafe2ae8ee90c205439e",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 4,
+      "actual_identity": "/root/phase5_001_coordinator/r5_004_classic_gate_phase_interaction",
+      "status": "COMPLETE",
+      "assignment_sha256": "ff424e792069caa61c8b1766f7e50cd7e3b30b9159eea6a9bdce72adfc6eb894",
+      "result_sha256": "f172d9453a895fb66af68091a6b46ab6cc91e82d1a42af5a620c75008fe9515c",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 5,
+      "actual_identity": "/root/phase5_001_coordinator/r5_005_guarded_classic_phase_history",
+      "status": "COMPLETE",
+      "assignment_sha256": "dbaebbd2173edf3b682eddcb290041298f0a751dfac09a98323091b99f48b9da",
+      "result_sha256": "d7d805dfef4da1f330e83c3fa520e08b9f8cc53ed8eadada2655ae9c59f3f4a8",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 6,
+      "actual_identity": "/root/phase5_001_coordinator/r5_006_hypersaw_note_history",
+      "status": "COMPLETE",
+      "assignment_sha256": "775e27e6b555a6d7942afeec45d51bea98234b49c14dfc3d98ec2e3accfe6cde",
+      "result_sha256": "2beb7248892fb15d1966b17efa6786240a4d775f5b4ecb3c5548f69c3d9cc3bc",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 7,
+      "actual_identity": "/root/phase5_001_coordinator/r5_007_classic_state_semantics",
+      "status": "COMPLETE",
+      "assignment_sha256": "fba63643580e85a8c2669a7d722220583c47eecb750cca9bfbe74467d5cb310f",
+      "result_sha256": "a8ed3561e3b7c9e06c52ac2123c3f0b042123a3c1a7602d39699c936f4c16591",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 8,
+      "actual_identity": "/root/phase5_001_coordinator/r5_008_classic_reset_supplier",
+      "status": "COMPLETE",
+      "assignment_sha256": "2d515c0a4d70350b385b6fb99ab1eae4739e11a52d6ca3f1c0bbb8c4dc11561a",
+      "result_sha256": "bcf187e394da706d448065dc7b732e06002915b13d83c18cd16f4b15c3dc9a57",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 9,
+      "actual_identity": "/root/r5_009_fine_initializer_clock",
+      "status": "COMPLETE",
+      "assignment_sha256": "b1c058b4247b0e3bd3d9e5d4f653fd9b8cb5910350e873ab36aab67947213af0",
+      "result_sha256": "ebb8857267a9264310f2b60d924ecfb7cb5e909f271bfcaf37f8f9817d093cf6",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 10,
+      "actual_identity": "/root/r5_010_fixed_phase_global_grid",
+      "status": "COMPLETE",
+      "assignment_sha256": "464e34c62ba31a85fb4004629fca50483bd304dd031ca04131015143d78b8149",
+      "result_sha256": "272852776a432f2b284f82d80fe6013b0a2c0fc8a9f62c373b3ae9806627bb1c",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 11,
+      "actual_identity": "/root/phase5_001_coordinator/r5_011_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "93a1cfd6fd50fef1faebb3f4ac06c874987c207eb2329a3a238716184e150352",
+      "result_sha256": "91e2e7c6e5febd641efd6ee4382ceb5c8ce8edda27520dda41711a3491aa71dd",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 12,
+      "actual_identity": "/root/phase5_001_coordinator/r5_012_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "5088e984be28bcaaac334b31f189a0d071de829ff2aeceadc65f78c4c1435b8e",
+      "result_sha256": "a5a08d47d7c4a66846f052e9e2e860caa712d303355c574b0ed781d6310f384d",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 13,
+      "actual_identity": "/root/phase5_001_coordinator/r5_013_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "eca94a1fc970244ff859dadbdd67b50d5054c79d675f22e288071826cc18032a",
+      "result_sha256": "fb16b3a4563106332a2ae7a84989c0ec0c204af761e55ef636755ba7f8b684e9",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 14,
+      "actual_identity": "/root/phase5_001_coordinator/r5_014_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "2fdbf9cd8705691543d90acc1f82855ce5d10793b4cab8230a929a5a444cf825",
+      "result_sha256": "a82f2d53df6923287536387e3d137c75a34cf9f07ffed078504e9330a7c00976",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 15,
+      "actual_identity": "/root/r5_015_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "bf28f6bbd3732fe24f53e075e99c2554ab6490d3c9b2234d02dc76e5adb950bb",
+      "result_sha256": "aa7af3ae2659d2eb2e1b8368d20078d95c3ebbd874600c342f37ca7089cfd7ad",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 16,
+      "actual_identity": "/root/r5_016_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "81d4831a10414f1a89fdc9356a3bc98d8a2f352dfef5a73211cfa2b6ab6b5450",
+      "result_sha256": "cd4752a1a7fc0acbfeed57562a1184d34ea2acc52294cf8a3fd10cc8f13bb733",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 17,
+      "actual_identity": "/root/r5_017_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "d9630bf16aba16bfba60da8c9026949ce2512a83dc38428305b4bc715606c451",
+      "result_sha256": "9f700c149740767b0f6647368784a3c84e5be63d6951fa9ad3a31e7d0b723901",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 18,
+      "actual_identity": "/root/r5_018_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "c7df306d269849d9bcba5b21457f84cf71c54c1248ebe7b283351cfab2b5b889",
+      "result_sha256": "5b215a572dd8053a41a7de13e93d4b66c21481712508f1d181ebd74a30a8a1d5",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 19,
+      "actual_identity": "/root/r5_019_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "87d104ff0860fd2a63145218de69cc8ce1ed4f2d2667b220efcd24c868554833",
+      "result_sha256": "c6c088db0c040bf5364f4d80b00a838fe157581aed19b0322d34500e318a3cf3",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 20,
+      "actual_identity": "/root/r5_020_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "9570c7882b59c333eac0bf04cb348c1de249736df584290aa7bda6be6c6e5070",
+      "result_sha256": "30228f938283846eac75d3439c9874732080eb45a0c78ea37c91ecf3d51c99ac",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 21,
+      "actual_identity": "/root/r5_021_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "111b6899bfde0422caf7d738b0c82abdbef0917e994685da340afe5f17f96923",
+      "result_sha256": "b9b396d175eebfbbb86fb4163e8caa454c8bc8844c78a0ce75ed1463e8439b40",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 22,
+      "actual_identity": "/root/r5_022_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "ae2168972d9dda7fbf6f867ad32cea1a9d9ad4ec13ff2656af2240f056c2e9d5",
+      "result_sha256": "73de8230841512b161fb17682f1d0f01ed8177124462b2806991d16c9e4658d1",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 23,
+      "actual_identity": "/root/r5_023_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "47dee71089734910d0f690b5cfd0b247a562ff0e492069edac3e3cd9c3317d45",
+      "result_sha256": "e41691e9e56407826774807368163d331ef01abf2dfdf7264dd225648fa9d941",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 24,
+      "actual_identity": "/root/r5_024_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "86ef0f27654eaa1c04641db52ba6d193d33882ffcd50937c4b90f403ffaed61a",
+      "result_sha256": "47a3f077196f5882a4a7bb7dd068b7eee9c797db5a870fa889f963089be31925",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 25,
+      "actual_identity": "/root/r5_025_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "848f60d1203e2117c4465616bc3483a9140396b81564ffc912969b6cb4850d76",
+      "result_sha256": "dd40e71e5c258edf782a733614f70a233b9fa85937608125e6dd6cec221e8569",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 26,
+      "actual_identity": "/root/r5_026_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "febee514902e12bd5200c0fb44f0ce29998cf8624775ce72f4090b59ddd67fcf",
+      "result_sha256": "8a093ab609a2eb60f7fcfbeec0cb8b20d2b4de2dc5b57ede038483d1b9a8bc71",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 27,
+      "actual_identity": "/root/r5_027_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "21825547c06ac17941dce10fb91bb63285174084a026a5e01541d4a9bff034ac",
+      "result_sha256": "044f72e19c2a063ef90933a4b7e5d580a5789e9b11bbd026a1b270864fa8d6dd",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 28,
+      "actual_identity": "/root/r5_028_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "6b6b1c0aaff46f129c6d790dc6351b1c87cfe8586fc4a4ccd9392d9a023ff371",
+      "result_sha256": "63a556d81e46825912538960ffc37f0422b0727363b2b2f7781452c2e06071cc",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 29,
+      "actual_identity": "/root/r5_029_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "ddea1974f155e97184cc558df8e3dd7ab61fc3b1b7010b88cbf91a5bf77f492c",
+      "result_sha256": "110f819c3195d7601dfd91ad8b2e9b1fd054e208b9d5b881e038446e704831f5",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 30,
+      "actual_identity": "/root/r5_030_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "b4198ef3a3d4c2fc1036f7413ea475109102f344d8441ff45d50c8260f29425c",
+      "result_sha256": "a53c9a2bd26b9f48cb4ea1f99abba1c525359beb659da4a0c0738d629711d7d7",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 31,
+      "actual_identity": "/root/r5_031_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "4346eeeb100fc8ab630e0fafaf2045fc2da99922db5bd69896ef22a207bb0e5a",
+      "result_sha256": "ef64b7f8ac7e506cb16a1d983f0eda0c6572c0eed2bc132ccc82f2d939327b77",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 32,
+      "actual_identity": "/root/r5_032_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "19835c1b9d4f460a580ef70a18b7e06d56611985093acf9bdb093e78d73ee167",
+      "result_sha256": "839f44ae024fd78e2612b759ae4d663abf4f83bf729e95228ff4f31aecde5f5c",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 33,
+      "actual_identity": "/root/r5_033_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "ff204d9e3fabf2bace0163b6d21321ffc3134c56956686ca50fcca070321ab1e",
+      "result_sha256": "37e1169c82d6d73420217f076318e14246d9951cc97a7c2977e8901f315ab008",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 34,
+      "actual_identity": "/root/r5_034_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "0e0e934ca359cf0141bd5065be93700f988d2483cb6271e4ac2131f15baf8c32",
+      "result_sha256": "44c8b93c54f1a768eacc096f34b7c38a4de70a417181a753777668d20c4c1098",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 35,
+      "actual_identity": "/root/r5_035_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "cab40276d101dca7f7b3372b8dc8bab625eb16aad012e82f38ac1289cc18f660",
+      "result_sha256": "b726834c303c4650873166799a6bd1a3da3ac1dabdf2572763653f6cdfa2eb3c",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 36,
+      "actual_identity": "/root/r5_036_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "02bdb647dcede79d09d1bc9759bb587974ecce77ef73065c22d7d72852d46d5d",
+      "result_sha256": "1b66877b0ddf2d19b516222c70ef9f67d9c9e502b2976ece06e81c88880a8f57",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 37,
+      "actual_identity": "/root/r5_037_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "0c2756de99519e1ccd30552df80b8aef88472f19c628f8296c08ce97e9e1cd97",
+      "result_sha256": "7f2162a4d4cee198dc9509eee40358182f9b49c45c1ff6eb1bb27e6aa63f2f3c",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 38,
+      "actual_identity": "/root/r5_038_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "f178f979e8e2ac351f4917d3d34bf6aa38f05f2082ff25c79647e090b144ae97",
+      "result_sha256": "5e8bd4e124296d27f01c755c774a6e90ab262092659c9109c2c60223e1d01a6d",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 39,
+      "actual_identity": "/root/r5_039_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "0fe0bfbd4ba97d7d42d5f888f596e85e0e3f53363e3d48f534e5fb74ecbbb835",
+      "result_sha256": "bf0a0887980c43990aec9912dbb475eb85599c80bcfb27e1a383c2c8b20cf801",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 40,
+      "actual_identity": "/root/r5_040_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "3c36e497c81830f5fad3f67d4eb858182668710684f98e3c210ccefc8137602f",
+      "result_sha256": "df6dee537b280ebf6a12b5ffc83877b037112eea88974405e6474f439ba882df",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 41,
+      "actual_identity": "/root/r5_041_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "475d398d06566a566e8068cd2ed909f5c37bd7f554272606e343e875f8d1c503",
+      "result_sha256": "e43b7305d15f0199b27801b7dd159b3b7d372e78353a220188626861efbea0e9",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 42,
+      "actual_identity": "/root/r5_042_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "28b8e244af9e54d3b279d6296591d044f1d16dde1d8577361a41ed625c0fc45d",
+      "result_sha256": "81e41263744c9b6e544e0ad77bffab60da932d4882eaa3defaa4e46e04b7a71b",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 43,
+      "actual_identity": "/root/r5_043_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "a0adbe704369d854824ce67aedd88fbf3df93bcf4425485f06db53eb34f642d4",
+      "result_sha256": "f00d501eb929f147b27e0a4e5ed43bedbd973b8ab914ae33cdea6ab45794099d",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 44,
+      "actual_identity": "/root/r5_044_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "a1b25fd9652c22067c8c3da1e4214a0460993e8e5bb92ee3812400e1564305db",
+      "result_sha256": "06aeea97aff6c6f7975a5ca1e9b508952479dc841b0be8d50bcbc258ddf82242",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 45,
+      "actual_identity": "/root/r5_045_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "a350f62baaa28691faeb31d7e3e62f020b04951533623406faedf07859c1b13e",
+      "result_sha256": "c32f7affb012a35370b9b9287ce3edcd88c4a64d8d3256c6c96a36cdce40d00b",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 46,
+      "actual_identity": "/root/r5_046_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "38587e15f63f0982410d0c54a16ecf0d88f2127bf2f22e2e4a9a28f7c8781d5e",
+      "result_sha256": "05a335763803c81abf8a7076d17a65451dce4ebbc4d9b62d5d48f784c64f66db",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 47,
+      "actual_identity": "/root/r5_047_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "bd1e7dfecaf4e93a154f91fe2573750fe3899fe90265985cbfadde2502700c29",
+      "result_sha256": "e71e611b1d615c63833be9d3a72c55f7102ccca338f9c469c0ac222c5f053137",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 48,
+      "actual_identity": "/root/r5_048_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "ea5bcc8e5efa9477ba463282effd7ca4cf7a2b42ea8adda5604a22d69ed47cde",
+      "result_sha256": "106127dd5c9c4e8c28b2c0f2fddd0ed00b1f295801133b7e0992738e81cbd550",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 49,
+      "actual_identity": "/root/r5_049_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "e262e26e3c6cbedd5f83922f011bb9eb3fd96a1e8930cee8dc3318582e4797cf",
+      "result_sha256": "afa0f5fa254ed29fd9b2651e51f4230ecc453a146934519cb9038abdfb321cbf",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 50,
+      "actual_identity": "/root/r5_050_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "bcc90c5054b763b2b8800a4e717419915730acc9f6abecf21cf003968c6afab3",
+      "result_sha256": "b06709385b24283880f4e6df2f64bd570f8f77e3cee2b5363c35a4c83552d3d1",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 51,
+      "actual_identity": "/root/r5_051_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "78d08546b2a25d4f380207c033a52e8c234f17d431cf30f16a2a94d11cbc6fe4",
+      "result_sha256": "c76270272eec048584696c51f95b74e14c2379e7e95f66c24e33a1750376002f",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 52,
+      "actual_identity": "/root/r5_052_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "6ed76dc0728f15db30da16f31592937a862e27d7ed5cac05a992b4fcf03314d1",
+      "result_sha256": "61fae4aabb2c08c255bd6c845614e9c93d0abe724de4e31deca0c96d42ea4b5a",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 53,
+      "actual_identity": "/root/r5_053_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "7947f2dc82d1ab5ecb3dcffd4cf14e6de721bc824ddef8c6e039eadf092786e6",
+      "result_sha256": "52ad1369d2ce3417e2a89b69a01ba06185cc784c3d66f077a7f0ae9412942682",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 54,
+      "actual_identity": "/root/r5_054_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "13437e649392aadfbbf9e16970df7d13c40c21af17dd12aa628b36bb2aac52eb",
+      "result_sha256": "01960a2ee5caea27a19e87d3fcb328c848db664ae480f2edad514486050fcd09",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 55,
+      "actual_identity": "/root/r5_055_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "22c9f81c9d90a1dd48b297c202d07bf4915bc6afd08fec60b13f89d7696087b5",
+      "result_sha256": "82fa79d56a1645a6cb95b2f271a5567cb42dc42c3bebca79916a1ca12f2dd828",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 56,
+      "actual_identity": "/root/r5_056_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "25004e6cec2dac60aab18ad73b21b24861cc52764dbd7873e5198d058026a8b8",
+      "result_sha256": "aae6510822f983136ccef04125774ed98fddd614e5543ef3a27c01f60446a4c9",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 57,
+      "actual_identity": "/root/r5_057_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "9c1de4a8f875940c450f8c5331d4586c2690b0a919f0adad8357531a4885415e",
+      "result_sha256": "360d777dff120a1b40d2c5da6179f7a01cb681aed33ff8dfd4fe327891e48336",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 58,
+      "actual_identity": "/root/r5_058_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "4f44bb2f8646fa1ec0d46660a132db67c4983561bb4d9ae18da5424f20fe5c28",
+      "result_sha256": "e0adcdae8ce9c13aa2eedb8e0c382544f6b477e589d5053438d5e5c5270b0511",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 59,
+      "actual_identity": "/root/r5_059_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "2ccdacd066f340f4eb267d7b797e6f78c2da6c08897f4200ef0da3f43df67dba",
+      "result_sha256": "0fd5ca8b4f3897df800c6aee1b1273ecb2a3371d08776228bbd43681d4225526",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 60,
+      "actual_identity": "/root/r5_060_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "dd6204252baa4025aea8635227a7f5047860b585db31dab4144c9716f5e92b1b",
+      "result_sha256": "c585e35639a94316da77785bca5885135bf353a6c1acaf3eee3c4d02fb4cc299",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 61,
+      "actual_identity": "/root/r5_061_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "f0bb62844d6c0724674de36b88bbd1a903c143db0177a37b7ecc25175fa154ab",
+      "result_sha256": "ccd6ca091884ec196840a24a96bad76befc8ce1b81739f0281eb85bf435ac3f9",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 62,
+      "actual_identity": "/root/r5_062_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "2971cba886973f08495259af7d8c63f8c989b7c3c36a1ac33660c4c05a900bb2",
+      "result_sha256": "e85a26d7c5c16cd35b56c11ebf194fba6afec7024e8ac5ffe8782e01230d2910",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 63,
+      "actual_identity": "/root/r5_063_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "9064524ca037bae0037186c9697ef09b73e111f307de5054041ad4822237cfab",
+      "result_sha256": "f8ee819645b302aeead4f83dc3a179b838b758916e1ea00651aa4dc925a386ec",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 64,
+      "actual_identity": "/root/r5_064_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "a4cef0610c59a2679e14d03599eab07b746b22a44e2f0988e25a688f7aa2f4e0",
+      "result_sha256": "1b228aa65ca372fe5d2fd2bd50bc26e7a827f75917d382574b067c1ce73b5fdc",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 65,
+      "actual_identity": "/root/r5_065_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "f4f684b59766de7b6ec55f624f0478a03d85403e638a75b3141f31b214094ada",
+      "result_sha256": "da91e04b10188bc3af3ba2163e136b73e8eb98a67efa69e6f77177ce91cfd42c",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 66,
+      "actual_identity": "/root/r5_066_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "0c8fd4f630039b92704576f6f3343789b989ed517697dee0f1bb8f7c3faf2ebf",
+      "result_sha256": "0a298419a21748eef7f3523197c722723b25046052d692b5769453d888012afe",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 67,
+      "actual_identity": "/root/r5_067_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "4c2f229f0bdc331e03470a621eae11fc4b8ce45d98366e2df0ac4bf2de8c773f",
+      "result_sha256": "02a5345e8bd5c0ae8c4341943d53a47dcd47e83f1e6b228ac19a1b2372be1e90",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 68,
+      "actual_identity": "/root/r5_068_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "67bb01d0da5373833c91f9a626bed93035540216d0d6c1114b1b3017f4638efa",
+      "result_sha256": "b10ec4527fda4a8b1ad4027fac035f0b932cfd4464237586573cbfd3608be141",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 69,
+      "actual_identity": "/root/r5_069_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "d09c331bbb848c6027029a41de7747b1c889eff711a2106b2730a573da90ab88",
+      "result_sha256": "16b2f713d0ed3aae407ac7ccc000b2d636c9dd2f67ed2cc854f131653344339a",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 70,
+      "actual_identity": "/root/r5_070_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "54e2df595233aee3204e5714ded4b4f4a78f57e79bbaf03ea12922bb4ce814eb",
+      "result_sha256": "e00a28f29873018e6f9f5b89e81ddf3680e90ad72f199175679bbac08a6bcfc4",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 71,
+      "actual_identity": "/root/r5_071_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "b3a45b06b7407577d593f4e8b5a188990de91deabded76df9f39177e49df1f41",
+      "result_sha256": "9220dcc17a4327ff25216d8bc0815d714d7e45e4e7150727c705f8c3e7b65b30",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 72,
+      "actual_identity": "/root/r5_072_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "02512080ae6415c44de62717efb0423fb3e35ef571054f9c5ce8e9a17415e3a2",
+      "result_sha256": "9782492c8cc8739171a33f776a0911ad9bdced4871bb4df16a96539cb8c71c49",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 73,
+      "actual_identity": "/root/r5_073_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "1a9e2672b666cc8547e1e9a3ef4fb29b59decd4d1a6acfcd582cda22d53391b2",
+      "result_sha256": "c7c08eace28b7e84ef3119f8fb017cc922b6e8dfa07d1d0272c0c286c55f8538",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 74,
+      "actual_identity": "/root/r5_074_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "de2b15f98c1ab403d43bfd8ac71db1b004b357028ac26a2cb9a2fd64ad22eb0a",
+      "result_sha256": "d34a0cb1fbe4e2131436dba9e7af2cc0617810f76fee67aff0ed3ad42ac05d29",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 75,
+      "actual_identity": "/root/r5_075_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "8b5384ee094c843489a5da76c9ad32e233c478b7b207bb49d667df564e4b79ab",
+      "result_sha256": "c09f181e001344208624f22bd46034e9c4513a7ff3d6fd154a2269f2f065d972",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 76,
+      "actual_identity": "/root/r5_076_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "7a5cf548cbdd3c34030646314d46c676976112bb40ce244d27f2b41bfcb35d7f",
+      "result_sha256": "c4cd1d68eb038c4f6581e89d46f1d7a9a03ba892d58d5e39e440a54b863ca1a2",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 77,
+      "actual_identity": "/root/r5_077_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "b1a729d7cd26709d28ca62c8e34f24de17fb6e8455ec76156c782dc9339e511c",
+      "result_sha256": "6faac8c9aeb4c378b11108d5eeb6c274f080e89b7aa7ce1288ff055f0d7bcd39",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 78,
+      "actual_identity": "/root/r5_078_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "132262877b3927c4a8190793d45d286a9ac8f6f0e225149499f2ce69f73f671f",
+      "result_sha256": "15614e70c094172245c42e457c743a231eeb8248ae71ef16ff28ee98689813d9",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 79,
+      "actual_identity": "/root/r5_079_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "bd961e8764b098011e3c5a59b5ebf9da4c2013f64ad18547ed8f57fa6c6606c6",
+      "result_sha256": "f96a04d3c3a20842b4dc8b33789cbbae47fd11f3fcbca405b1c97b6f450b4497",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 80,
+      "actual_identity": "/root/r5_080_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "046af55f796db4f5e9cd5ebbcf1ed1eac2b8ce3de026eba5b88542f6ae32d1ed",
+      "result_sha256": "5c7d6bb8a01d244abb5afeb15e56e5d5cc2889aca59f4c2d56e9fe434a56078f",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 81,
+      "actual_identity": "/root/r5_081_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "c80ab346323b2c1bcbb9a28f17a48f785396f55cfdae87f4d595499f69821bf0",
+      "result_sha256": "4fad512909f0deb7e139926189c288dae8330742096fcb4877f2604116a0cc01",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 82,
+      "actual_identity": "/root/r5_082_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "cd16987ce7aa84ee7b47dbf7794399daf281ec1c59f0f1a90e2e7918e0b36b39",
+      "result_sha256": "2a28e19622abca4ee44c1ad899c9824929fc1b804bb123d25d0f94582d556963",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 83,
+      "actual_identity": "/root/r5_083_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "6c6aa882a8b25a47c171b8bd02f4ffe0d7f02c21b4bb7bd9f11e226d33ac69dc",
+      "result_sha256": "e0df40dfa793b65140418c99485be7beadcceb138c5642ac65f941774b50a759",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 84,
+      "actual_identity": "/root/r5_084_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "36aa3b9fdd2beb77df323f6eb5fcf88f264e95b1e451671a9408bb9dc0f96301",
+      "result_sha256": "b7f8d95fa909ddc28b9b25980ecb0aecf3fc4327c68ea4a2bf208533c3beb862",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 85,
+      "actual_identity": "/root/r5_085_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "292319bd9333914c932b6d1a9cdb255e48bf5db075f23e142a74394b67650326",
+      "result_sha256": "94c248f33fa12da0d6759b2eac7834ff46e8b36054c1adfd416ea4c11a9e6eb1",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 86,
+      "actual_identity": "/root/r5_086_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "5e91287456094efcf5f853c241457de9764e37ce3cb9a5d2ab4767eb76ec6f85",
+      "result_sha256": "50c5a86d26d508ecf2b8778c8de47d3086645b7bc16077ea0c67f1cacc067925",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 87,
+      "actual_identity": "/root/r5_087_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "367bda3a5748eed9ddc902d9766e9d8d89c033d1d97beea2f92a7b974c77cd87",
+      "result_sha256": "a49461182debcde42199d44d11feef3a6a1b6c0578d7bad512f27746180e6744",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 88,
+      "actual_identity": "/root/r5_088_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "82e1f16415c78b275c00130dd61ef2b506f8f6ab016debe0c2d19d31be46fa92",
+      "result_sha256": "9daf8917cf5f3ef77acd21ed03166723b9d96a98184e6a6ec9a3427973b00124",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 89,
+      "actual_identity": "/root/r5_089_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "3fda784dd1a2d7aa7d542565a3211491bcc9e932511acb2bec1179befba64a46",
+      "result_sha256": "919b1fb20f297c3eef12e91e27cc3f2f2a9cbdfdcbd6c682d3d59d82fa8f4dfe",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 90,
+      "actual_identity": "/root/r5_090_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "e64288927e2ff118b25c5e122e337ec71e7e2a5424a966adbdf8d8f3fd5a95a1",
+      "result_sha256": "2a154c61461fc9d146fd747e85698c9661284716ec0abecaa36a23bb0b214597",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 91,
+      "actual_identity": "/root/r5_091_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "4bafa78e15f19eb5464cca76cabc4b509161e1b8209df366fa559d4ec879883c",
+      "result_sha256": "939d1a03baf19aa0a2202d988e051a3e1af37eae0302fccada26d50eae66d99f",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 92,
+      "actual_identity": "/root/r5_092_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "7452418074e73282d9bf3fc7ea72533aaf9f3ae3b57abeeb9e459ae9a99a91ae",
+      "result_sha256": "37501520629f992bac0e3e57d678b32db153d542b6c3d6cdb37739ee1e76bc4e",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 93,
+      "actual_identity": "/root/r5_093_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "c7a246d631c8d8a2cf730c81864bd008c6ccba4f2494d9a7e67a4d963a3fc6c3",
+      "result_sha256": "0b7cd8bb21948609b8050f90c94aa45f9425dae55d75f05ae961ddf216bfbcc9",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 94,
+      "actual_identity": "/root/r5_094_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "2b0324e25ae6d67db7fb274244ec04acd929bfe75c13868f1ad8f39d5087fd48",
+      "result_sha256": "d1d8ca2eb96585e66b5443631b7e5674781209d9e848d646c4f7bb38e7a7de3e",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 95,
+      "actual_identity": "/root/r5_095_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "5af6ee594067320487cec0728b86088e2e88490e2493d8ea693e7064ea68b9da",
+      "result_sha256": "35ab85f6e5fc6c49bfe73f999952eb110f735f31601fe9ee5e63c81bd22e9720",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 96,
+      "actual_identity": "/root/r5_096_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "10f470112c26ce8fb9b48b8cc51470930e44e44d4bb8b2c9da677f3c7f120199",
+      "result_sha256": "6511a01fbbe6626dc37e83f7b2365296bc88007c5e19e9a7c839012adcf6b3b0",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 97,
+      "actual_identity": "/root/r5_097_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "ba984d6ba5325c162db510303f90def24899b21c67a27af43c852bc6a631b18b",
+      "result_sha256": "2e5fcfceaca91a18f4881271a6fd95a123770b7e3ff331c03afd4f1a13b1ae02",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 98,
+      "actual_identity": "/root/r5_098_source_shard",
+      "status": "COMPLETE",
+      "assignment_sha256": "4aef787131446e0ee39aac18f6c35feb940407197e099baafbed4be022c2964e",
+      "result_sha256": "34fa2b68b16a6c50e6d7d776e58cc23e4570fd2798c52d5c664a19c6ef938a21",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 99,
+      "actual_identity": "/root/r5_099_coverage_audit",
+      "status": "COMPLETE",
+      "assignment_sha256": "b8f0ce3357fa087f2204eb1c85c305b1603c6bab2ec0dc14ced57339d7c3c89a",
+      "result_sha256": "322f7ae9b96a973c034db15ed63e04243ccef332ddf4d04c7851d2bf3575dfb7",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    },
+    {
+      "investigator": 100,
+      "actual_identity": "/root/r5_100_cycle_review",
+      "status": "COMPLETE",
+      "assignment_sha256": "647f2a010408feaaf930d0a135fe7ab8c68838cab52f75b929f444aa091ce2d8",
+      "result_sha256": "bca0ae98db114a966acd377c1f59b8d7c4fd645b6d66b63fa677a73287698c12",
+      "assignment_prelaunch": true,
+      "receipt_qualification": null
+    }
+  ]
+}

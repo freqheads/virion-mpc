@@ -523,3 +523,16 @@ Use `--primary-analysis /path/to/same-source-released/phase.json` when that
 primary's analysis has a different filename. These event-relative descriptors
 include the residual processors and transport; they do not estimate pure
 generator latency or select an onset using a threshold.
+
+The separate `--ti2-classic-cycle-pitch 0|1` experiment supplies the recovered
+first-source spectral lookup-cycle mean. It requires Classic pitch and
+keytracking enabled at 48 kHz and remains default OFF. Its compatibility
+checks sample instantaneous source/mode/control values every16 frames,
+excluding spectral blends and KeyFollow overrides. They do not establish
+stationarity or exclude every moving-control transition. The audited scope
+uses stable controlled fixtures. It
+does not initialize random phase or an autonomous fine-state clock. Read the
+[bounded period report](../docs/research/ti2-classic-cycle-pitch-round5.md)
+before using its measurements. `run_edm_phase_candidate.py` replays an explicit
+frozen case list through DSP Lab while reusing hash-verified original captures;
+these native replays are not new original executions.
