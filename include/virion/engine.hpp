@@ -13,6 +13,7 @@
 #include "ti2_classic_controls.hpp"
 #include "ti2_classic_pitch.hpp"
 #include "ti2_classic_cycle.hpp"
+#include "ti2_fine_runtime.hpp"
 #include "ti2_wavetable_phase.hpp"
 #include "ti2_wavetable_pwm.hpp"
 #include "ti2_grain.hpp"
@@ -49,7 +50,7 @@ public:
         tailDecay_ = std::exp(-1.0 / (0.003 * sampleRate_));
         patch_ = sanitized(patch_, sampleRate_);
         if(ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch)pitchAllocation_.initialize(ti2Oscillators_);
-        refreshTI2Envelope(); refreshModulation(); panic(); setTargets(true);
+        refreshTI2Envelope(); refreshModulation(); panic(); setTargets(true); resetFineDriftLifetime();
     }
     // Setup only, while no notes/tails are sounding. Resource is copied, never
     // accessed through a host-owned pointer during rendering.
@@ -121,10 +122,25 @@ public:
     // random-phase lifecycle or drift clock is supplied by this profile.
     bool setTI2FineBase(bool enabled) noexcept {
         if(enabled==ti2FineBase_)return true;
-        if(activeVoices()||(enabled&&(!ti2ClassicPitch_||!ti2ClassicKeyfollow_||
+        if(activeVoices()||(!enabled&&ti2FineDrift_)||(enabled&&(!ti2ClassicPitch_||!ti2ClassicKeyfollow_||
             !ti2OscillatorsLoaded_||!ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
         ti2FineBase_=enabled;return true;
     }
+    // Experimental retained OSC2 fine evolution. No Patch/MPC state is added.
+    // Native lifetime/epoch and unknown phase/cache draws remain explicit
+    // approximations; the recovered pair arithmetic and relative64 cadence
+    // are independent of host block size. Configure only with inactive voices.
+    bool setTI2FineDrift(bool enabled) noexcept {
+        if (activeVoices()) return false;
+        if (enabled == ti2FineDrift_) return !enabled || fineRuntime_.running();
+        if (enabled && (!ti2FineBase_ || !fineDriftScopeSupported() || !fineDriftControlsSettled() ||
+            !ti2::fineDetuneCoefficient(ti2Oscillators_, patch_.ti2FineRaw, fineCoefficient_))) return false;
+        ti2FineDrift_ = enabled;
+        resetFineDriftLifetime();
+        return true;
+    }
+    bool ti2FineDriftEnabled() const noexcept { return ti2FineDrift_; }
+    const ti2::ExperimentalFineRuntime& ti2FineDriftRuntime() const noexcept { return fineRuntime_; }
     // Instance-only, default-OFF high-fine comparison profile. The executed
     // D-bypass branch is verified; lower fine values retain their old guard.
     bool setTI2HighFinePitch(bool enabled) noexcept {
@@ -169,7 +185,7 @@ public:
     }
     // Setup only. Copy the resource so host lifetime cannot affect rendering.
     bool setTI2OscillatorTables(const ti2::OscillatorTables& tables) {
-        if(activeVoices()||sampleRate_!=48000||(ti2ClassicPitch_&&!tables.hasRawPitch)||
+        if(ti2FineDrift_||activeVoices()||sampleRate_!=48000||(ti2ClassicPitch_&&!tables.hasRawPitch)||
            (ti2ClassicCycleShapes_&&(!tables.hasClassic||!tables.hasClassicPitch))||!tables.valid()||
             !oscillatorResourcesReady(patch_,tables)||
             !waveResourcesReady(patch_,wavetables_,classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,tables.hasClassic))return false;
@@ -256,7 +272,9 @@ public:
         }
         for (auto& voice : voices_) voice.tick = 0;
         if (arpChanged) allNotesOff();
-        setTargets(false); return true;
+        setTargets(false);
+        if(ti2FineDrift_)fineRuntime_.stopForUnsupportedScope();
+        return true;
     }
     const Patch& patch() const { return patch_; }
     double sampleRate() const { return sampleRate_; }
@@ -268,7 +286,11 @@ public:
     }
     void modWheel(double value) { controls_[wheel].target(bounded(value, 0.0, 1.0, 0.0)); }
     void aftertouch(double value) { controls_[pressure].target(bounded(value, 0.0, 1.0, 0.0)); }
-    void pitchBend(double semitones) { controls_[bend].target(bounded(semitones, -24.0, 24.0, 0.0)); }
+    void pitchBend(double semitones) {
+        const double value=bounded(semitones, -24.0, 24.0, 0.0);
+        if(ti2FineDrift_ && value!=0)fineRuntime_.stopForUnsupportedScope();
+        controls_[bend].target(value);
+    }
     void noteOn(int note, int velocity) {
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
         if (velocity == 0) { noteOff(note); return; }
@@ -297,6 +319,16 @@ private:
     void startVoice(int note, int velocity) {
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
         if (velocity == 0) { noteOff(note); return; }
+        if(ti2FineDrift_ && fineRuntime_.running()) {
+            if(activeVoices()!=0)fineRuntime_.stopForUnsupportedScope();
+            else {
+                // One separately observed initialization922 per accepted note.
+                // Cache/additive draws are not guessed or folded into this call.
+                fineRuntime_.deactivateSource();
+                (void)fineRuntime_.additionalServiceEvent();
+                (void)fineRuntime_.activateSource();
+            }
+        }
         Voice* selected = nullptr;
         for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
         if (!selected) for (auto& voice : voices_) if (voice.envelope.releasing() &&
@@ -351,6 +383,7 @@ public:
         std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         outputHighpass_={};analogDither_={};oscillatorRandom_={};voices_ = {}; lfos_ = {}; effects_.reset(); arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0);
+        resetFineDriftLifetime();
     }
     std::size_t activeVoices() const {
         std::size_t count = 0;
@@ -372,6 +405,17 @@ public:
                 arpeggiator_.tick(sampleRate_, tempo_, [this](bool on, int note, int velocity) {
                     if (on) startVoice(note, velocity); else stopVoice(note);
                 });
+            ti2::FineRuntimeFrame fineFrame;
+            if(ti2FineDrift_ && fineRuntime_.running()) {
+                // Frame-entry native amplitude activity approximates admitted
+                // source work. Fade-only tails do not advance the physical pair.
+                const auto active=activeVoices();
+                if(active>1)fineRuntime_.stopForUnsupportedScope();
+                else {
+                    if(!active)fineRuntime_.deactivateSource();
+                    (void)fineRuntime_.sourceFrame(fineCoefficient_,fineFrame);
+                }
+            }
             std::array<double, controlCount> c{};
             for (std::size_t j = 0; j < c.size(); ++j) c[j] = controls_[j].next();
             const std::array<double, 2> lfo{{lfos_[0].process(patch_.lfos[0].waveform, c[lfoRate1], sampleRate_),
@@ -388,7 +432,7 @@ public:
                     const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], sampleRate_),
                         voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], sampleRate_)}};
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure]);
-                    if (voice.tick == 0) updateVoice(voice, c, mod, filterEnv);
+                    if (voice.tick == 0 || fineFrame.sourceAdmission) updateVoice(voice, c, mod, filterEnv);
                     voice.tick = (voice.tick + 1) % 16;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
                     const double width = std::clamp(c[pulse] + mod.pulseWidth, minWidth, maxWidth);
@@ -982,7 +1026,10 @@ private:
                             if(std::isfinite(next)&&next>0){ratio=next;cycleReady=true;lane.source1CycleFraction=true;}
                         }
                     }
-                    if(!cycleReady&&!ti2::classicBasePitchRatio(ti2Oscillators_,input,source,ratio))return;
+                    if(!cycleReady&&!ti2::classicBasePitchRatio(ti2Oscillators_,input,source,ratio)) {
+                        if(source==1 && ti2FineDrift_ && fineRuntime_.running())fineRuntime_.stopForUnsupportedScope();
+                        return;
+                    }
                     increment*=ratio;
                     if(source==1&&(ti2HighFinePitch_||ti2FineBase_)&&!patch_.oscillatorSync&&patch_.fmMode==FmMode::off&&c[fmDepth]==0) {
                         ti2::RawPitchInputs fine;fine.note=unsigned(voice.note);fine.allocationWord=lane.allocationPhase;fine.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);fine.unisonDetune=patch_.ti2UnisonDetuneRaw;
@@ -992,9 +1039,12 @@ private:
                         fine.sourceOffset[1]=c[osc2Transpose]-(int(patch_.ti2CoarseRaw[1])-64)-(int(patch_.ti2TransposeRaw)-64);
                         ti2::HighFineGuards guards;guards.fineRaw=patch_.ti2FineRaw;guards.nativeDetune=c[detune];guards.rate=unsigned(sampleRate_);guards.lanes=unsigned(count);guards.fmRaw=patch_.ti2WaveFmAmount;guards.syncRaw=patch_.oscillatorSync;
                         double fineRatio=1;
-                        const bool ready=ti2FineBase_?ti2::classicFineBasePitchRatio(ti2Oscillators_,fine,guards,fineRatio):
+                        const bool ready=ti2FineDrift_&&fineRuntime_.running()?
+                            ti2::classicFinePitchRatioWithD(ti2Oscillators_,fine,guards,fineRuntime_.context().quarter(),fineRatio):
+                            ti2FineBase_?ti2::classicFineBasePitchRatio(ti2Oscillators_,fine,guards,fineRatio):
                             ti2::classicHighFinePitchRatio(ti2Oscillators_,fine,guards,fineRatio);
                         if(ready)increment*=fineRatio;
+                        else if(ti2FineDrift_ && fineRuntime_.running())fineRuntime_.stopForUnsupportedScope();
                     }
                 };
                 corrected(0,patch_.oscillator1,lane.dt1);corrected(1,patch_.oscillator2,lane.dt2);
@@ -1042,6 +1092,43 @@ private:
         default: break;
         }
     }
+    bool fineDriftScopeSupported() const noexcept {
+        const auto wave=patch_.oscillator2;
+        const bool ordinary=wave==Waveform::sine||wave==Waveform::saw||wave==Waveform::pulse||wave==Waveform::classic;
+        const auto expected1=(int(patch_.ti2CoarseRaw[0])-64)+(int(patch_.ti2TransposeRaw)-64);
+        const auto expected2=(int(patch_.ti2CoarseRaw[1])-64)+(int(patch_.ti2TransposeRaw)-64);
+        return sampleRate_==48000 && ti2OscillatorsLoaded_ && ti2ClassicPitch_ && ti2ClassicKeyfollow_ &&
+            patch_.ti2PitchControls && ordinary && !patch_.ti2HyperSaw[1] && !patch_.ti2ClassicCoupled &&
+            patch_.unison==UnisonCount::one && patch_.oscillatorMix==1 && patch_.subLevel==0 &&
+            patch_.noiseLevel==0 && patch_.oscillator3Level==0 && patch_.ringModLevel==0 &&
+            patch_.fmMode==FmMode::off && patch_.fmAmount==0 && patch_.ti2WaveFmAmount==0 && !patch_.oscillatorSync &&
+            !patch_.classicKeyFollowOverride[0] && !patch_.classicKeyFollowOverride[1] &&
+            patch_.classicWaveBlends[0]==0 && patch_.classicWaveBlends[1]==0 &&
+            patch_.oscillator1Semitones==expected1 && patch_.oscillator2Semitones==expected2 &&
+            std::abs(patch_.detuneCents-100.0*patch_.ti2FineRaw/127.0)<1e-10 && modulationCount_==0 &&
+            patch_.arpeggiator.mode==ArpMode::off;
+    }
+    bool fineDriftControlsSettled() const noexcept {
+        return controls_[bend].settledAt(0) && controls_[detune].settledAt(patch_.detuneCents) &&
+            controls_[osc1Transpose].settledAt(patch_.oscillator1Semitones) &&
+            controls_[osc2Transpose].settledAt(patch_.oscillator2Semitones) &&
+            controls_[oscMix].settledAt(1) && controls_[subLevel].settledAt(0) &&
+            controls_[noiseLevel].settledAt(0) && controls_[osc3Level].settledAt(0) &&
+            controls_[ringLevel].settledAt(0) && controls_[fmDepth].settledAt(0) &&
+            controls_[classicShape2].settledAt(patch_.classicShapes[1]) &&
+            controls_[classicPosition2].settledAt(patch_.classicWaveIds[1]+patch_.classicWaveBlends[1]) &&
+            controls_[pulse2].settledAt(patch_.pulseWidth2);
+    }
+    void resetFineDriftLifetime() noexcept {
+        fineRuntime_={};
+        if(ti2FineDrift_ && fineDriftScopeSupported() && fineDriftControlsSettled() &&
+            ti2::fineDetuneCoefficient(ti2Oscillators_,patch_.ti2FineRaw,fineCoefficient_)) {
+            (void)fineRuntime_.beginExperimentalLifetime(ti2::FineRuntimeScope{});
+        }
+    }
+    ti2::ExperimentalFineRuntime fineRuntime_{};
+    bool ti2FineDrift_=false;
+    int64_t fineCoefficient_=0;
     std::array<Voice, voiceCount> voices_{};
     std::array<Lfo, 2> lfos_{};
     std::array<Smoother, controlCount> controls_{};

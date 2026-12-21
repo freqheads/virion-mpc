@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "campaign": "ti2-retained-fine-drift-20",
+  "status": "complete_bounded_native_model",
+  "frozen_research_base": "ada7c43cb6059bd3741b880c418cf564db3b2e40",
+  "integrated_ui_main": "f1c528e78fb9dfd3702e5828d1378126b7f3321b",
+  "actual_investigators": 20,
+  "completed_investigators": 20,
+  "jobs_remaining": 0,
+  "agents": [
+    {
+      "investigator": 1,
+      "actual_identity": "/root/d20_001_evidence",
+      "assignment_sha256": "58196e7108226bd6d989e20f28c01915da14d2e6985c7617206714b8a11b5845",
+      "result_sha256": "1d6a8a7404a39e34129c50710851ba9bf85b96f8d9d98a6bb96a31394bc9919d",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 2,
+      "actual_identity": "/root/d20_002_supplier_clock",
+      "assignment_sha256": "58743fe4d5de37d54d3a2efdbf1038cbd58182ac3d8dc05fe9214e25a17036bc",
+      "result_sha256": "be5d5eea7fae05012a9685f93617d5d725da8bf275c0f5cb9c7c3532790f4d48",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 3,
+      "actual_identity": "/root/d20_003_admission_clock",
+      "assignment_sha256": "a97a517299e70798493e9d4ec35b2c74274a3cdda07e45e32113a33f1a0297c1",
+      "result_sha256": "2e30d900af69c12e63184d0c69e4fd12a7a1630d2e123ddad4692abd6c1bb247",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 4,
+      "actual_identity": "/root/d20_004_fine_sweep",
+      "assignment_sha256": "32dd00aec7b50f2d54a648dbf0ccb8fc0efcbcea1bd82fa2697b4e09575e9968",
+      "result_sha256": "624e1f6e72188b0c1352b6dfa9417270a9538620a07cec2cd00b8c56c5e9cf99",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 5,
+      "actual_identity": "/root/d20_005_idle_gaps",
+      "assignment_sha256": "3b3089fa4c645a1e7e7c860707e8f0f55cec546410f57a857e8e4bf03b4a86ea",
+      "result_sha256": "8ed941bbf1aebdc779b842c608a8833d911e6f21415fe20465ec79b871d0309e",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 6,
+      "actual_identity": "/root/d20_006_service_generator",
+      "assignment_sha256": "170139fc225b77f9dff0b72fd1ffa42bed84435af3e5e95213999d5bc8829cd4",
+      "result_sha256": "28becff74fe6aa196916a23ab069a16a81f370afa1c1a8ffef17322f45278732",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 7,
+      "actual_identity": "/root/d20_007_voice_persistence",
+      "assignment_sha256": "fb886b38a3a7880324689f8a33f69777f0a3235c2859d9b61360822437aff2e8",
+      "result_sha256": "f3cb079bb98d75cc400c2f517bb8af3315c8e0ae33a70b023e9c8c034482f051",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 8,
+      "actual_identity": "/root/d20_008_retirement_cache",
+      "assignment_sha256": "aed11e784eb8ec235d7776d563cddd30f9dcfed7509d898a1440cc53186443a3",
+      "result_sha256": "08134f2b9166abb6d45cb86efab2c319c550f8e8d2d527005eb1fbf480af84bb",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 9,
+      "actual_identity": "/root/d20_009_shared_sources",
+      "assignment_sha256": "e3c7cd98bacfcf09c3bec9f7f9c0a2679f9698efb7ac4740dc1942cc84a671dc",
+      "result_sha256": "92735745d8f502624ff546b12445d45fc995d794f1e539f889e663682d105bbc",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 10,
+      "actual_identity": "/root/d20_010_model_component",
+      "assignment_sha256": "e1bcb75aa53cdddcd11179e2afc79e9a2e49fc68fb167aee2f1f3fa28ebff6af",
+      "result_sha256": "be769707d6a681942f0ff8f09c4677e5e02aeb5ffe09fc273e40d8f173e4dba6",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 11,
+      "actual_identity": "/root/d20_011_classic_consumer",
+      "assignment_sha256": "9f090b1fa56d0a9ab78f391424686a08f3070398c2f81aa817acc183a997ed4f",
+      "result_sha256": "c8f3f014554b1c05ab18dc40a252538c942a1c7356fc01416cfd1c190f4860fd",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 12,
+      "actual_identity": "/root/d20_012_advanced_wave",
+      "assignment_sha256": "da8e7c50a994bca1f8ee33c58e069835d212b2c16559c0873a1df6f08526425d",
+      "result_sha256": "dafec31de49f8121eda94689ca25dd75d9f9ddd3c177a70f9dc90bb2bc5293f3",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 13,
+      "actual_identity": "/root/d20_013_grain_formant",
+      "assignment_sha256": "51eb96ea877a331bf7ed08750e358d8dc854ed8539e9aa0cb6e5821f7d8a082d",
+      "result_sha256": "fd1390c8f8db3dbb72d5c47cb72ae7e40b9e9a906f96ff04f76df71222bd60c3",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 14,
+      "actual_identity": "/root/d20_014_hypersaw",
+      "assignment_sha256": "320a50738342b07154890249ab8270b43da628674feee6a23e1700d61d24fcaa",
+      "result_sha256": "f1707bd7e6c3cbf61560469dd077716995263da0f8ff3a25eb0040e5880d4ca7",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 15,
+      "actual_identity": "/root/d20_015_block_rate",
+      "assignment_sha256": "5e70481f20765d57e3dcc57011db507391e5041380303b4075393d93ee72d9fd",
+      "result_sha256": "428a78d84909b0979eeecdff7b7ca11ffd21aa293afc0cf05d4993d281498bf6",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 16,
+      "actual_identity": "/root/d20_016_model_validation",
+      "assignment_sha256": "86189b6cb10cfe9ee6c67aeb175a1595c41a9f90f3c1ea43e08f3f715bf1c4e6",
+      "result_sha256": "9f383e872d3ca2e51617e5630ae78b2a259b383e927b7cb7d2fc466978336c64",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 17,
+      "actual_identity": "/root/d20_017_regression",
+      "assignment_sha256": "e3256e75bab74b69324e80ee7a0875dc317e65c52c6013e4e66e6b3ca6e523b7",
+      "result_sha256": "db69d574a51440ae4f9dc8bb1bf03717a24a532a7b54d60dc274306a3d9c783a",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 18,
+      "actual_identity": "/root/d20_018_realtime",
+      "assignment_sha256": "d282d4a8e9cfc7262bf921790c1ee31b9dead66361bdc29662785ecd335ec692",
+      "result_sha256": "d9513f65b85d3005cabbf269811b59813b6206f128fd64b74bc2e23491f68744",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 19,
+      "actual_identity": "/root/d20_019_independent_review",
+      "assignment_sha256": "352f6e01089f721053cf699193af469657a23c945d84d11d1fdde39976f7bb9c",
+      "result_sha256": "4e3bc323895cd4ddcb8102bd519af47763b634593d748858fe81a561a41cb6cc",
+      "jobs_remaining": 0
+    },
+    {
+      "investigator": 20,
+      "actual_identity": "/root/d20_020_final_audit",
+      "assignment_sha256": "fbdca85bf45a0c96e1c2aab978d95639923bff8b1f052ea15e6148b3f08cd348",
+      "result_sha256": "b5b55bd01ea962bb997c6be7ad8857fad1d101b4bc1259ee751384c920cd722c",
+      "jobs_remaining": 0
+    }
+  ],
+  "same_identity_amendments": [
+    {
+      "investigator": 17,
+      "result_sha256": "ac8aa0479b23e55745dc4b4ca5b56ad98af524bfa920d3eadf919cc88ce00750",
+      "new_identities": 0,
+      "jobs_remaining": 0
+    }
+  ],
+  "root_independent_audit": {
+    "unique_hash_pairs": 5135,
+    "historical_source_resolutions": 13,
+    "unresolved_mismatches": 0,
+    "audit_sha256": "5aa78607e69580d95e10516f68b56a23c79ce1d98545cf952df1c2560e28d398",
+    "final_ledger_sha256": "affa7cab5b3e44d7e267723e24c63fb1592451fbc9a99e898b0bd4d8595254f0"
+  },
+  "dsp_lab": {
+    "capture_and_provenance_commit": "69c7bc282a66d4b912612fa9d1f7cc004d540882",
+    "cpp_context_commit": "333e0b7dbccbe781d5378777154a42330b11c510",
+    "new_shared_infrastructure": false
+  },
+  "implementation": {
+    "default_enabled": false,
+    "api": "Engine::setTI2FineDrift(bool)",
+    "cli": "--ti2-fine-drift 0|1",
+    "required_profiles": [
+      "ti2-classic-keyfollow",
+      "ti2-classic-pitch",
+      "ti2-fine-base"
+    ],
+    "source_rate": 48000,
+    "scope": "isolated singleton ordinary Classic OSC2, no noise/FM/sync/modulation, constant settled controls",
+    "relative_quantum_source_frames": 64,
+    "fine_endpoint_operand": "current shared signal word0",
+    "committed_pitch_operand": "floor(new retained position/4)",
+    "high_coefficient_rule": ">0x300000 skips pair and supplies D0",
+    "zero_coefficient_rule": "advances pair; zero audible depth",
+    "patch_or_parameter_schema_changes": false,
+    "mpc_exposes_experimental_profile": false
+  },
+  "qualified_original_cadence_scope": {
+    "dsp": 0,
+    "physical_context": "0x50",
+    "model": "Classic Pulse",
+    "note": 69,
+    "sample_rate": 48000,
+    "block_size": 256,
+    "latency_fitting": false
+  },
+  "native_policy_limits": [
+    "fresh physical template and source/global epoch are explicit native policies",
+    "frame-entry native amplitude activity approximates source graph retirement",
+    "one initialization service per accepted singleton note; variable phase/cache additive draws are not guessed",
+    "other shared-region writers and statistical sequence equivalence remain unproved",
+    "wavetable/PWM, grain/formant, HyperSaw, overlapping contexts and unsupported controls excluded",
+    "no full-bank fidelity, absolute PCM phase, acoustic f0, listening or hardware equivalence claim"
+  ],
+  "validation": {
+    "native_cli_comparison_suite": "PASS",
+    "actual_resource_runtime_assertions": 540949,
+    "ASan_UBSan": "PASS",
+    "render_allocations": 0,
+    "independent_source_and_host_block_sizes": [
+      1,
+      37,
+      64,
+      256,
+      511,
+      "irregular"
+    ],
+    "host_rates_validated_via_fixed_48k_engine": [
+      44100,
+      48000
+    ],
+    "native_mpc_bindings": 455,
+    "editable_mpc_parameters": 400,
+    "actual_mpc_complete_edm_snapshots": 256,
+    "sdk_native_build": "PASS",
+    "matched_resource_host_checks": {
+      "passed": 19,
+      "warnings": 0,
+      "failures": 0
+    },
+    "no_hardware_install_or_cpu_benchmark": true,
+    "logs_sha256": {
+      "final-native-comparison.log": "1da9fb78afd83a171e10691bc2e7fb8e1e095fffd75db0b35be1e7726393e719",
+      "fine-runtime-final-san.log": "a60ca129f6a9892b64683eedd2362f1f1c3ab67bc57db3249003442d81ea3928",
+      "mpc-native-final-build.log": "4ddf21b8ee7190ae8ad1318c2abb64e204a0210f9ea148bee5ade712814f19b5",
+      "mpc-host-resources-final.log": "5db06ce0e95b09fd95ab38250aa3f65fb9f236820e512a67ffa4c41f59afc30e",
+      "mpc-adapter-post-review-legacy-fixture.log": "832b81b11496e1616b2e6d32d6dbcf92f8a7b104ae42d1183d8fd4f27523f374",
+      "mpc-native-resources-post-review.log": "b58100766bdd1bfa2bf51336b51eddf95521f2fc02310e0f4c621e47c02fdc9c"
+    }
+  },
+  "disabled_profile_edm_compatibility": {
+    "fixture": "all256 canonical isolatedOSC2 EDM endpoints; not full patch or original fidelity",
+    "note": 69,
+    "rate": 48000,
+    "frames": 48000,
+    "block": 256,
+    "note_on_frame": 17,
+    "note_off_frame": 32785,
+    "original_program_tempo_preserved": true,
+    "existing_profiles": [
+      "classic-keyfollow1",
+      "classic-pitch1",
+      "fine-base1"
+    ],
+    "candidate_flag": "fine-drift0",
+    "final_candidate_sha256": "ed3d665d248537c933fc34551472089a4a017ac4aca0b5f104ba65e1972af274",
+    "baseline_sha256": "eedace0e07c6cc2dc123ef25d54db5a769a1f76536e6281984d82f30d628f9f6",
+    "cases": 256,
+    "exact_wav_hashes": 256,
+    "mismatches": 0,
+    "render_failures": 0,
+    "clipped": 0,
+    "silent_pairs_included": 12,
+    "all256_csv_sha256": "8a2cc168bd85b2df4d5a2c967b0ddcfd96e8a7e3b2ab3759221c7481d73ea7b7",
+    "scope_warning": "OFF compatibility does not validate enabled drift or TI2 sonic parity"
+  },
+  "resource_sha256": {
+    "envelope": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "oscillator": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2_waves": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "filter": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "wavetable": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "classic": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "arp": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d"
+  },
+  "source_sha256": {
+    "Makefile": "6ad4d44b005b214984934e86330fcf3f3c723d871aac000d6e30c5e00bf5f843",
+    "include/virion/dsp.hpp": "a23648f39b74fd1be0ba73d643206b2f958c7575ca1e8ba7b61ae597a63beada",
+    "include/virion/engine.hpp": "2c9700c1f7a77d0348d0d0257d268ad58728f3e10ba76983d012d6caad7123e6",
+    "include/virion/ti2_classic_fine_state.hpp": "450417fdd877d8eb0e75849af855c1818a3b55fdbec2a713b44293dd2eee91c4",
+    "include/virion/ti2_classic_pitch.hpp": "7d830120da64e54dfcee045a16e25e39bab35247709a75485c867147af45a925",
+    "include/virion/ti2_raw_fine_pitch.hpp": "2473839a11180e6dfca34638e0a4dcda7f91ead17c701511335c5cda4ff85d5b",
+    "include/virion/ti2_fine_supplier.hpp": "ebe67436446e86915b8ef49dd58ddc40b25830c7391ead4e731d7cbbe110e258",
+    "include/virion/ti2_fine_runtime.hpp": "3cc7983269941872af74be33947ddc22298d27e962ed7f8f364f6d2bdecfdb08",
+    "scripts/render_sequence.cpp": "f4b955a8e287db60de8e5910d04d3ad685c639d2f45b7e9e1030ad3d82beae4a",
+    "tests/ti2_fine_runtime_test.cpp": "fda4cff229896d87cd1776f2854c63af6262ab22b2043118070d43d5c54823c1",
+    "skills/virion/references/comparison.md": "9fa0e2b5d052254e936792189f2297178f3ce69675b09c605340730b4a0be89f",
+    "docs/research/ti2-retained-fine-drift.md": "fb85cb57b373d671411bcb9c324a50af4a9858eb17e3c016bde2b13957aeddd7"
+  },
+  "retained_failures": [
+    "original observer setup timeouts/overwritten dynamic hooks were rejected and retained",
+    "early evidence schema and analysis mistakes remain beside corrected receipts",
+    "SDK build needed a writable task-local Zig cache and sibling include fixes",
+    "the generic adapter test requires its legacy fixture; supplying native resources invalidates its unavailable-wave test premise",
+    "host without resources produced the expected silence warning; matched-resource host passed19/19",
+    "malformed duplicate/missing CLI options reject safely but retain a legacy misleading argument diagnostic"
+  ]
+}

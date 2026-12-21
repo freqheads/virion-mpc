@@ -65,16 +65,17 @@ inline bool classicBasePitchRatio(const OscillatorTables& tables,
     return true;
 }
 
-// SOURCE2 interval adapter for the independently recovered high-fine branch.
+// SOURCE2 interval adapters for the independently recovered fine producer.
 // Apply AFTER the base correction, only to ordinary classic source2. Its generic
 // DDS increment already contains nativeDetune in cents; replace that interval
 // with the SOURCE-word difference (4096 units/semitone). No advanced clock
 // conversion is involved. The caller owns ordinary mode/FM/coupled guards.
-// Unsaturated attenuation and the lower-fine D-operand lifecycle are unproved
-// for this classic adapter and deliberately fall through unchanged.
+// Unsaturated attenuation deliberately falls through unchanged. The explicit-D
+// interface owns no evolving state, supplier calls, clock or lifecycle policy.
 namespace classic_fine_detail {
 inline bool intervalRatio(const OscillatorTables& tables, const RawPitchInputs& input,
-                          const HighFineGuards& guards, bool staticBase, double& ratio) {
+                          const HighFineGuards& guards, bool explicitD, int32_t suppliedD,
+                          double& ratio) {
     if (!classicBasePitchTablesSupported(tables) || input.unisonDetune > 127 ||
         input.allocationWord < -0x800000 || input.allocationWord > 0x7fffff)
         return false;
@@ -84,7 +85,7 @@ inline bool intervalRatio(const OscillatorTables& tables, const RawPitchInputs& 
         if (word < 0 || word > 0x7fffff) return false;
     RawPitchFrame base, high;
     if (!prepareRawPitch(tables, input, base) ||
-        !(staticBase ? prepareRawFinePitchWithD(tables, input, guards, 0, high) :
+        !(explicitD ? prepareRawFinePitchWithD(tables, input, guards, suppliedD, high) :
             prepareHighFine(tables, input, guards, high)) ||
         base.attenuation[1] != 0x7fffff || high.attenuation[1] != 0x7fffff)
         return false;
@@ -99,7 +100,7 @@ inline bool classicHighFinePitchRatio(const OscillatorTables& tables,
                                      const RawPitchInputs& input,
                                      const HighFineGuards& guards,
                                      double& ratio) {
-    return classic_fine_detail::intervalRatio(tables, input, guards, false, ratio);
+    return classic_fine_detail::intervalRatio(tables, input, guards, false, 0, ratio);
 }
 // Static BASE diagnostic, deliberately omitting the evolving lower-fine D
 // term. This is not an initializer or a substitute for its state/clock model.
@@ -107,6 +108,17 @@ inline bool classicFineBasePitchRatio(const OscillatorTables& tables,
                                      const RawPitchInputs& input,
                                      const HighFineGuards& guards,
                                      double& ratio) {
-    return classic_fine_detail::intervalRatio(tables, input, guards, true, ratio);
+    return classic_fine_detail::intervalRatio(tables, input, guards, true, 0, ratio);
+}
+// D is the freshly committed signed quarter from the separately owned retained
+// state, held between admissions. Raw0 remains identity; the recovered high
+// coefficient branch ignores D. Apply after the Classic base correction and
+// before any unsupported native KeyFollow override. The caller owns the scope,
+// admission cadence and source-specific eligibility; no state is advanced here.
+inline bool classicFinePitchRatioWithD(const OscillatorTables& tables,
+                                      const RawPitchInputs& input,
+                                      const HighFineGuards& guards,
+                                      int32_t suppliedD, double& ratio) {
+    return classic_fine_detail::intervalRatio(tables, input, guards, true, suppliedD, ratio);
 }
 } // namespace virion::ti2

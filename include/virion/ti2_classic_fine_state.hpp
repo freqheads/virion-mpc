@@ -1,5 +1,5 @@
 #pragma once
-#include "virion/ti2_filter.hpp"
+#include "ti2_filter.hpp"
 
 namespace virion::ti2 {
 // Explicit-state arithmetic. No random-service scheduling or sample clock is

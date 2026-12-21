@@ -84,3 +84,11 @@ python comparison/edm_source_probe.py --base /path/to/frozen-base --preset bank0
 Inspect the current harness before running it: the bank runner's note69 recipe is not a new57/81 bank, and flags alone do not prepare/freeze its required inventory/resources. For new generic mechanics extend DSP Lab first, retaining plugin-specific recipes here. Install dependencies into the interpreter actually invoking the harness, not an unrelated global Python.
 
 For a user-authorized multi-agent campaign, audit actual unique investigator identities, task/result receipts and hashes; plans, repeated runs and same-identity amendments do not add investigators. Coordinate shared resources and avoid concurrent production edits. Before paired CPU timings obtain explicit quiet coordination across active chats/builds/workers, freeze the final intended code, alternate trial order and report ranges and workload audio limitations. Never generalize standalone timing to MPC SRC/GUI/device behavior.
+
+The separate default-OFF `--ti2-fine-drift 1` profile adds retained lower-fine
+state to a guarded isolated Classic OSC2 path. It requires classic keyfollow,
+classic pitch, static fine-base and private raw oscillator resources. See
+[retained fine drift](../../../docs/research/ti2-retained-fine-drift.md) for its
+recovered relative cadence, explicit native lifetime/epoch choices, unsupported
+modes and unknown phase/cache draws. It does not change static fine-base or
+application/MPC defaults, and is not a complete random-phase initializer.

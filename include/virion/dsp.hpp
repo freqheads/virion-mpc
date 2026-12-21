@@ -239,6 +239,8 @@ public:
     }
     void reset(double value) { current_ = target_ = value; }
     void target(double value) { target_ = value; }
+    // Read-only setup guard; does not advance a control or alter smoothing.
+    bool settledAt(double value) const noexcept { return current_==value && target_==value; }
     double next() {
         current_ += coefficient_ * (target_ - current_);
         if (std::abs(target_ - current_) < 1e-12) current_ = target_;

@@ -5,6 +5,19 @@ struct HighFineGuards {
     unsigned rate = 48000, lanes = 1, fineRaw = 0, fmRaw = 0, syncRaw = 0;
     double nativeDetune = 0;
 };
+// Resource-derived low/high regime. Share the exact lookup with the runtime;
+// a raw-number cutoff would be valid only for one private resource cohort.
+inline bool fineDetuneCoefficient(const OscillatorTables& tables, unsigned raw,
+                                  int64_t& coefficient) noexcept {
+    if (raw > 127 || tables.fineDetuneCurve.front() != 0) return false;
+    for (unsigned i = 0; i < tables.fineDetuneCurve.size(); ++i)
+        if (tables.fineDetuneCurve[i] < 0 || tables.fineDetuneCurve[i] > 0x7fffff ||
+            (i && tables.fineDetuneCurve[i] < tables.fineDetuneCurve[i - 1])) return false;
+    const unsigned index = raw >> 4, fraction = raw & 15;
+    coefficient = (16 * int64_t(tables.fineDetuneCurve[index]) +
+        (int64_t(tables.fineDetuneCurve[index + 1]) - tables.fineDetuneCurve[index]) * fraction) >> 4;
+    return true;
+}
 namespace fine_pitch_detail {
 inline bool supported(const RawPitchInputs& input, const HighFineGuards& guards) {
     if (guards.rate != 48000 || guards.lanes != 1 || guards.fineRaw > 127 ||
@@ -21,9 +34,8 @@ inline bool prepare(const OscillatorTables& tables, const RawPitchInputs& input,
     RawPitchFrame result;
     if (!prepareRawPitch(tables, input, result)) return false;
     if (!guards.fineRaw) { output = result; return true; }
-    const unsigned i = guards.fineRaw >> 4, f = guards.fineRaw & 15;
-    const int64_t coefficient = (16 * int64_t(tables.fineDetuneCurve[i]) +
-        (int64_t(tables.fineDetuneCurve[i + 1]) - tables.fineDetuneCurve[i]) * f) >> 4;
+    int64_t coefficient = 0;
+    if (!fineDetuneCoefficient(tables, guards.fineRaw, coefficient)) return false;
     if (highOnly && coefficient <= 0x300000) return false;
     // The original high-coefficient supplier bypasses state evolution and
     // supplies zero. The lower branch consumes a separately produced quarter.

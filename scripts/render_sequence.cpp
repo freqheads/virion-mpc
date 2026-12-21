@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
     try {
         std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath;
         bool explicitTempo=false;double requestedTempo=120;
-        int filterEnvelopeOverride=-1,sectionGainOverride=-1,classicKeyfollowOverride=-1,highFineOverride=-1,residentWaveOverride=-1,classicPitchOverride=-1,fineBaseOverride=-1,classicCyclePitchOverride=-1,classicCycleShapesOverride=-1;
+        int filterEnvelopeOverride=-1,sectionGainOverride=-1,classicKeyfollowOverride=-1,highFineOverride=-1,residentWaveOverride=-1,classicPitchOverride=-1,fineBaseOverride=-1,classicCyclePitchOverride=-1,classicCycleShapesOverride=-1,fineDriftOverride=-1;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
             if(flag=="--tempo"&&!explicitTempo) {
@@ -46,6 +46,7 @@ int main(int argc, char** argv) {
             else if(flag=="--ti2-classic-pitch" && classicPitchOverride<0)classicPitchOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-classic-cycle-pitch" && classicCyclePitchOverride<0)classicCyclePitchOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-classic-cycle-shapes" && classicCycleShapesOverride<0)classicCycleShapesOverride=int(integer(argv[argc-1],0,1));
+            else if(flag=="--ti2-fine-drift" && fineDriftOverride<0)fineDriftOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-fine-base" && fineBaseOverride<0)fineBaseOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-high-fine-pitch" && highFineOverride<0)highFineOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-resident-wave" && residentWaveOverride<0)residentWaveOverride=int(integer(argv[argc-1],0,1));
@@ -54,7 +55,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -180,6 +181,9 @@ int main(int argc, char** argv) {
         if (!engine.setPatch(patch)) throw std::runtime_error("Required native oscillator/arp/filter resources are missing or incompatible");
         engine.setTempo(explicitTempo?requestedTempo:tempo);
         engine.prepare(static_cast<double>(rate));
+        if(fineDriftOverride>=0 && !engine.setTI2FineDrift(fineDriftOverride!=0))
+            throw std::runtime_error("Fine drift requires fine-base, classic-pitch/keyfollow, 48k raw tables, and isolated unmodulated ordinary OSC2; default OFF");
+        if(fineDriftOverride==1)std::cerr<<"Experimental retained fine drift: native source lifetime/epoch and omitted cache draws are not complete TI2 equivalence.\n";
         std::vector<float> left(blockSize), right(blockSize);
         const auto dataBytes = static_cast<std::uint32_t>(frames * 6);
         std::ofstream out(argv[1], std::ios::binary | std::ios::trunc);
@@ -197,6 +201,8 @@ int main(int argc, char** argv) {
             }
             if (!engine.renderEvents(left.data(), right.data(), count, blockEvents.data(), blockEvents.size()))
                 throw std::runtime_error("Invalid event block");
+            if(engine.ti2FineDriftEnabled() && !engine.ti2FineDriftRuntime().running())
+                throw std::runtime_error("Experimental fine drift invalidated by unsupported overlap, bend, or control change");
             for (std::size_t i = 0; i < count; ++i) for (const float sample : {left[i], right[i]}) {
                 if (!std::isfinite(sample)) throw std::runtime_error("Nonfinite engine output");
                 little(out, static_cast<std::uint32_t>(static_cast<std::int32_t>(std::lrint(sample * 8388607.0))), 3);
