@@ -41,6 +41,15 @@ class Engine {
 public:
     static constexpr std::size_t voiceCount = 16;
     explicit Engine(double sampleRate = 48000.0) { prepare(sampleRate); }
+    // Experimental portable-table lookup profile. Configuration survives
+    // prepare/panic, is not a Patch field, and never selects native TI2 kernels.
+    bool setWavetableBackend(WavetableBackend backend) noexcept {
+        if(!wavetableBackendAvailable(backend))return false;
+        if(backend==wavetableBackend_)return true;
+        if(activeVoices())return false;
+        wavetableBackend_=backend;return true;
+    }
+    WavetableBackend wavetableBackend() const noexcept {return wavetableBackend_;}
     // Allocates effect storage. The host must stop rendering before calling.
     void prepare(double sampleRate) {
         const double requested=bounded(sampleRate,8000.0,192000.0,48000.0);
@@ -692,7 +701,7 @@ private:
         const auto read=[&](unsigned id) {
             if(ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)return ti2::classicSpectralSample(ti2Oscillators_,id,ti2::oscillatorPhaseWord(phase))/8388608.0;
             if(id<2){Oscillator wave;wave.reset(phase+(id?.75:0));return wave.process(id?Waveform::triangle:Waveform::sine,increment,width,patch_.ti2ClassicPulseWidth);}
-            return classicWaves_&&classicWaves_->tables[id].ready()?classicWaves_->tables[id].sample(phase,increment,0):0.0;
+            return classicWaves_&&classicWaves_->tables[id].ready()?classicWaves_->tables[id].sample(phase,increment,0,true,wavetableBackend_):0.0;
         };
         const double a=read(first);return blend==0?a:a+blend*(read(std::min(first+1,63u))-a);
     }
@@ -727,7 +736,7 @@ private:
         }
         if (wave == Waveform::wavetable) {
             const auto read=[&](double p){return wavetables_->tables[patch_.wavetableIds[index]].sample(p,increment,
-                controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),patch_.wavetableInterpolation[index]);};
+                controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),patch_.wavetableInterpolation[index],wavetableBackend_);};
             const auto first=read(phase);
             if(!patch_.ti2WavePWM[index])return first;
             const auto offset=ti2::wavePWMWidth(int32_t(patch_.ti2WavePWMWidth[index])*66052,0);
@@ -1302,6 +1311,7 @@ private:
     unsigned wavePendingCount_=0;
     const WavetableLibrary* wavetables_ = nullptr;
     const ClassicWaveLibrary* classicWaves_ = nullptr;
+    WavetableBackend wavetableBackend_=WavetableBackend::scalar;
     std::array<ModSlot, 32> modulationRoutes_{};
     std::size_t modulationCount_ = 0;
     Patch patch_;

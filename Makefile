@@ -5,8 +5,9 @@ DSP_LAB_INCLUDE ?= $(shell "$(PYTHON)" -c 'from dsp_lab.cpp import get_include; 
 CPPFLAGS += -Iinclude -I"$(DSP_LAB_INCLUDE)"
 PYTHON ?= python3
 
-.PHONY: all test demo clean comparison-test comparison-suite source-packet-test phase-consistency-test
+.PHONY: all test demo clean comparison-test comparison-suite source-packet-test phase-consistency-test vital-test vital-prototype vital-source-check
 all test: build/ti2-fine-runtime-test build/ti2-source-history-test build/ti2-classic-cycle-shapes-test
+all test: build/vital-wavetable-default-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
 dsp_lab_empty :=
@@ -14,6 +15,16 @@ dsp_lab_space := $(dsp_lab_empty) $(dsp_lab_empty)
 dsp_lab_dependency_dir := $(subst $(dsp_lab_space),\$(dsp_lab_space),$(DSP_LAB_INCLUDE))/dsp_lab
 DSP_LAB_RUNTIME_HEADERS := runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_limiter.hpp runtime_smoothing.hpp
 HEADERS := $(wildcard include/virion/*.hpp) $(addprefix $(dsp_lab_dependency_dir)/,$(DSP_LAB_RUNTIME_HEADERS))
+# The external GPL-3.0 Vital dependency is explicit and opt-in. These flags are
+# passed only to the named prototype binaries, never to the default targets.
+VITAL_FRAMEWORK_INCLUDE ?=
+VITAL_CPPFLAGS = -DVIRION_ENABLE_VITAL=1 $(shell "$(PYTHON)" -c 'import shlex, sys; from pathlib import Path; from dsp_lab.cpp import vital_include_flags; print(shlex.join(vital_include_flags(Path(sys.argv[1]))))' "$(VITAL_FRAMEWORK_INCLUDE)")
+VITAL_CXXFLAGS ?= -ffp-contract=off
+vital_framework_dependency_dir := $(subst $(dsp_lab_space),\$(dsp_lab_space),$(VITAL_FRAMEWORK_INCLUDE))
+VITAL_HEADERS := $(dsp_lab_dependency_dir)/runtime_vital.hpp
+ifneq ($(strip $(VITAL_FRAMEWORK_INCLUDE)),)
+VITAL_HEADERS += $(vital_framework_dependency_dir)/poly_values.h
+endif
 all: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/virus-import-test build/sysex-test build/wave-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/benchmark build/triangle-test build/engine-test build/features-test build/preset-test build/render-demo build/preset-tool build/render-sequence build/classic-shape-test
 
 build:
@@ -55,6 +66,34 @@ build/wave-tool: scripts/wave_tool.cpp $(HEADERS) | build
 build/wavetable-test: tests/wavetable_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
+build/vital-wavetable-default-test: tests/vital_wavetable_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+vital-source-check:
+	@"$(PYTHON)" -c 'import sys; from pathlib import Path; from dsp_lab.cpp import vital_include_flags; vital_include_flags(Path(sys.argv[1]))' "$(VITAL_FRAMEWORK_INCLUDE)"
+
+build/vital-wavetable-test: tests/vital_wavetable_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) $(VITAL_HEADERS) | build vital-source-check
+	@test -f "$(VITAL_FRAMEWORK_INCLUDE)/poly_values.h" || { echo "Set VITAL_FRAMEWORK_INCLUDE to the pinned external Vital src/synthesis/framework directory" >&2; exit 2; }
+	$(CXX) $(CPPFLAGS) $(VITAL_CPPFLAGS) $(CXXFLAGS) $(VITAL_CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/render-sequence-vital: scripts/render_sequence.cpp scripts/patch_files.hpp $(HEADERS) $(VITAL_HEADERS) | build vital-source-check
+	@test -f "$(VITAL_FRAMEWORK_INCLUDE)/poly_values.h" || { echo "Set VITAL_FRAMEWORK_INCLUDE to the pinned external Vital src/synthesis/framework directory" >&2; exit 2; }
+	$(CXX) $(CPPFLAGS) $(VITAL_CPPFLAGS) $(CXXFLAGS) $(VITAL_CXXFLAGS) $< -o $@
+
+build/vital-wavetable-probe: tests/vital_wavetable_probe.cpp $(HEADERS) $(VITAL_HEADERS) | build vital-source-check
+	@test -f "$(VITAL_FRAMEWORK_INCLUDE)/poly_values.h" || { echo "Set VITAL_FRAMEWORK_INCLUDE to the pinned external Vital src/synthesis/framework directory" >&2; exit 2; }
+	$(CXX) $(CPPFLAGS) $(VITAL_CPPFLAGS) $(CXXFLAGS) $(VITAL_CXXFLAGS) $< -o $@
+
+build/vital-benchmark: scripts/benchmark.cpp scripts/patch_files.hpp $(HEADERS) $(VITAL_HEADERS) | build vital-source-check
+	@test -f "$(VITAL_FRAMEWORK_INCLUDE)/poly_values.h" || { echo "Set VITAL_FRAMEWORK_INCLUDE to the pinned external Vital src/synthesis/framework directory" >&2; exit 2; }
+	$(CXX) $(CPPFLAGS) $(VITAL_CPPFLAGS) $(CXXFLAGS) $(VITAL_CXXFLAGS) $< -o $@
+
+vital-test: build/vital-wavetable-default-test build/vital-wavetable-test
+	./build/vital-wavetable-default-test
+	./build/vital-wavetable-test
+
+vital-prototype: vital-test build/render-sequence-vital
+
 build/arpeggiator-test: tests/arpeggiator_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
@@ -86,6 +125,7 @@ build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test build/classic-shape-test build/wave-tool
+	./build/vital-wavetable-default-test
 	./build/ti2-classic-cycle-test
 	./build/ti2-fine-runtime-test
 	./build/ti2-source-history-test
