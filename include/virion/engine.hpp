@@ -202,7 +202,9 @@ public:
             !waveResourcesReady(patch_,wavetables_,classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,tables.hasClassic))return false;
         std::vector<ti2::ClassicSpectralVoice> classicVoices;
         if(tables.hasClassicPitch)classicVoices.resize(voiceCount*8);
-        ti2Oscillators_=tables;classicVoices_=std::move(classicVoices);ti2OscillatorsLoaded_=true;
+        std::vector<HyperSawLaneCoefficients> hyperSawCoefficients(voiceCount*8);
+        ti2Oscillators_=tables;classicVoices_=std::move(classicVoices);
+        hyperSawCoefficients_=std::move(hyperSawCoefficients);ti2OscillatorsLoaded_=true;
         if(tables.hasRawPitch)pitchAllocation_.initialize(tables);
         outputHighpass_={};if(tables.hasOutputHighpass)outputHighpassCoefficients_=ti2::outputHighpassCoefficients(tables);return true;
     }
@@ -423,6 +425,7 @@ public:
         // render calls, so a settled value vector is reusable only to its end.
         std::array<double,controlCount> c{};
         bool controlsSettled=false;
+        UnisonDetune detuneRatios;
         // The mix resource is immutable during render. Cache only its last
         // quantized coordinate; sources and all lane histories still advance.
         bool mixWeightsReady=false;
@@ -473,7 +476,7 @@ public:
                     const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], sampleRate_),
                         voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], sampleRate_)}};
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure]);
-                    if (voice.tick == 0 || fineFrame.sourceAdmission) updateVoice(voice, c, mod, filterEnv);
+                    if (voice.tick == 0 || fineFrame.sourceAdmission) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     voice.tick = (voice.tick + 1) % 16;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
                     const double width = std::clamp(c[pulse] + mod.pulseWidth, minWidth, maxWidth);
@@ -490,19 +493,22 @@ public:
                         return mixWeights;
                     }();
                     const auto count = static_cast<std::size_t>(patch_.unison);
+                    const auto firstLane=std::size_t(&voice-voices_.data())*voice.lanes.size();
+                    auto* hyperSawCoefficients=hyperSawCoefficients_.empty()?nullptr:hyperSawCoefficients_.data()+firstLane;
                     for (std::size_t index = 0; index < count; ++index) {
                         auto& lane = voice.lanes[index];
                         const double masterPhase = lane.osc1.phase();
-                        auto* classicVoice=classicVoices_.empty()?nullptr:&classicVoices_[std::size_t(&voice-voices_.data())*8+index];
+                        auto* classicVoice=classicVoices_.empty()?nullptr:&classicVoices_[firstLane+index];
+                        auto* hyperCache=hyperSawCoefficients?hyperSawCoefficients+index:nullptr;
                         double a=0;
                         const bool originalClassic=classicVoice&&recoveredClassicSample(lane,*classicVoice,voice.note,voice.frequency/sampleRate_,width,width2,c,mod,a);
                         if(!originalClassic)
-                            a = oscillatorSample(lane.osc1, lane.hyper[0], lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], patch_.oscillator1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction);
+                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], patch_.oscillator1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction);
                         double carrierStep = lane.dt2;
                         if (!nativeWavePhase(1,patch_.oscillator2)&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + c[fmDepth] * a;
                         else if (!nativeWavePhase(1,patch_.oscillator2)&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(c[fmDepth] * a / 12.0);
                         const double carrierPhase = lane.osc2.phase();
-                        double b = oscillatorSample(lane.osc2, lane.hyper[1], lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod, (nativeWavePhase(1,patch_.oscillator2)&&patch_.ti2WaveFmAmount?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch) + lane.syncCorrection;
+                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod, (nativeWavePhase(1,patch_.oscillator2)&&patch_.ti2WaveFmAmount?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch) + lane.syncCorrection;
                         lane.syncCorrection = 0.0;
                         if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
                             const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
@@ -524,7 +530,7 @@ public:
                             patch_.subWaveform == SubWaveform::triangle ? Waveform::triangle : Waveform::sine;
                         const double sub = lane.sub.process(subWave, lane.dtSub, 0.5);
                         const double thirdPhase=lane.osc3.phase();
-                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2]) : 0.0;
+                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2]) : 0.0;
                         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
                         const double subMix=nativeHyperSub?0:c[subLevel];
                         const auto audibleA=oscillatorLevel(0,patch_.oscillator1,a,masterPhase,lane.dt1,width,c,&mod);
@@ -617,6 +623,11 @@ public:
 private:
     enum Control : std::size_t { oscMix, detune, pulse, pulse2, subLevel, noiseLevel, cutoff1, cutoff2, q1, q2,
         gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, sourceSectionLevel, serialFirst, classicPosition1,classicPosition2,classicPosition3,classicFollow1,classicFollow2, bend, wheel, pressure, controlCount };
+    struct DecodedWaveLookup {
+        ti2::WaveControls controls{};
+        double increment=0,position=0;
+        unsigned id=100,sharpness=0;
+    };
     struct Lane {
         Oscillator osc1, osc2, osc3, sub;
         int32_t allocationPhase=0;
@@ -629,6 +640,7 @@ private:
         std::array<ti2::GrainVoice,3> grain;
         std::array<ti2::WaveControls,3> waveControls;
         std::array<unsigned,3> waveControlIds{{100,100,100}};
+        std::array<DecodedWaveLookup,3> decodedWave{};
         Filter filter1, filter2;
         Noise noise;
         double dt1 = 0.0, dt2 = 0.0, dt3 = 0.0, dtSub = 0.0;
@@ -649,6 +661,10 @@ private:
     struct Modulation { double pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
         std::array<double, 3> wavetable{}, classic{};
+    };
+    struct UnisonDetune {
+        double cents=std::numeric_limits<double>::quiet_NaN();
+        std::array<double,8> ratios{};
     };
     static bool oscillatorResourcesReady(const Patch& patch,const ti2::OscillatorTables& tables) {
         if(patch.ti2ClassicCoupled&&(patch.classicKeyFollowOverride[0]||patch.classicKeyFollowOverride[1]||!tables.hasClassicPitch||std::any_of(patch.classicWaveBlends.begin(),patch.classicWaveBlends.end(),[](double v){return v!=0;})))return false;
@@ -681,13 +697,24 @@ private:
         const double a=read(first);return blend==0?a:a+blend*(read(std::min(first+1,63u))-a);
     }
     double oscillatorAt(Waveform wave, double phase, double increment, double width, std::size_t index,
-                        const std::array<double, controlCount>& controls, const Modulation* mod = nullptr) const {
+                        const std::array<double, controlCount>& controls, const Modulation* mod = nullptr,
+                        DecodedWaveLookup* lookup=nullptr) const {
         if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
-            const auto& table=ti2Waves_.waves[patch_.wavetableIds[index]];
-            const auto step=int32_t(std::llround(std::abs(bounded(increment,-0.45,0.45,0.0))*16777216.0));
+            const unsigned id=patch_.wavetableIds[index],sharpness=patch_.wavetableSharpness[index];
+            const auto& table=ti2Waves_.waves[id];
             const double position=std::clamp(controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),0.0,1.0);
-            const auto c=ti2::waveControls(table,step,int32_t(std::llround(position*8388604.0)),
-                ti2::waveIndexSharpness(ti2Waves_,patch_.wavetableSharpness[index]));
+            // Ordinary decoded waves use current controls on every sample.
+            // Memoize only that pure lookup. The native path has a separate
+            // block-latched state, and sync-edge reads still use fresh inputs.
+            ti2::WaveControls c;
+            if(lookup && lookup->id==id && lookup->increment==increment &&
+               lookup->position==position && lookup->sharpness==sharpness)c=lookup->controls;
+            else {
+                const auto step=int32_t(std::llround(std::abs(bounded(increment,-0.45,0.45,0.0))*16777216.0));
+                c=ti2::waveControls(table,step,int32_t(std::llround(position*8388604.0)),
+                    ti2::waveIndexSharpness(ti2Waves_,sharpness));
+                if(lookup)*lookup={c,increment,position,id,sharpness};
+            }
             phase-=std::floor(phase);
             const auto bits=uint32_t(phase*16777216.0);
             const auto signedPhase=bits&0x800000u?int32_t(bits)-0x1000000:int32_t(bits);
@@ -712,10 +739,14 @@ private:
             const auto evaluate = [&](Waveform kind, double offset = 0.0) {
                 Oscillator copy; copy.reset(phase + offset); return copy.process(kind, increment, width,patch_.ti2ClassicPulseWidth);
             };
-            const double spectral=classicSpectralAt(index,phase,increment,width,controls);
             const double shape = std::clamp(controls[classicShape1 + index] + (mod ? mod->classic[index] : 0.0), 0.0, 1.0);
-            const double saw = evaluate(Waveform::saw);
-            return classicShapeSample(shape,spectral,saw,evaluate(Waveform::pulse));
+            const double raw=shape*127;
+            if(raw==0)return classicSpectralAt(index,phase,increment,width,controls);
+            if(std::abs(raw-64)<1e-5)return evaluate(Waveform::saw);
+            if(raw==127)return evaluate(Waveform::pulse);
+            const double saw=evaluate(Waveform::saw);
+            if(raw<=64)return classicShapeSample(shape,classicSpectralAt(index,phase,increment,width,controls),saw,0);
+            return classicShapeSample(shape,0,saw,evaluate(Waveform::pulse));
         }
         return Oscillator::raw(wave, phase, width);
     }
@@ -733,11 +764,21 @@ private:
                 const auto rawShape=std::clamp(controls[classicShape1+index]+(mod?mod->classic[index]:0.0),0.0,1.0)*127;
                 const auto shape=int32_t(std::clamp(std::llround(rawShape*65536.0),0LL,8388607LL));
                 const auto weights=ti2::classicAudibleWeights(shape);
-                const auto spectral=classicSpectralAt(index,phase,increment,width,controls);
+                const auto originalShape=rawShape/127;
+                const auto morphRaw=originalShape*127;
+                const bool lowerMix=shape<0x400000;
+                // The integer gain split and the continuous blend can land
+                // on different sides of the saw center. Keep both inputs
+                // when needed to preserve the original sync correction.
+                const auto spectral=lowerMix || morphRaw<64?classicSpectralAt(index,phase,increment,width,controls):0.0;
                 Oscillator saw;saw.reset(phase);const auto sawSample=saw.process(Waveform::saw,increment,width,patch_.ti2ClassicPulseWidth);
-                Oscillator pulse;pulse.reset(phase);const auto pulseSample=pulse.process(Waveform::pulse,increment,width,patch_.ti2ClassicPulseWidth);
-                const auto original=classicShapeSample(rawShape/127,spectral,sawSample,pulseSample);
-                const auto mixed=shape<0x400000?weights[0]*spectral-weights[1]*sawSample:weights[0]*pulseSample-weights[1]*sawSample;
+                double pulseSample=0;
+                if(!lowerMix || morphRaw>64) {
+                    Oscillator pulse;pulse.reset(phase);
+                    pulseSample=pulse.process(Waveform::pulse,increment,width,patch_.ti2ClassicPulseWidth);
+                }
+                const auto original=classicShapeSample(originalShape,spectral,sawSample,pulseSample);
+                const auto mixed=lowerMix?weights[0]*spectral-weights[1]*sawSample:weights[0]*pulseSample-weights[1]*sawSample;
                 return mixed+(value-original); // Retain any existing sync correction.
             }
         }
@@ -842,7 +883,8 @@ private:
         oscillator.reset(double(uint32_t(phase)&0xffffffu)/16777216.0);
         return ti2::grainMix(ti2Oscillators_,phase,first,second)/8388608.0;
     }
-    double oscillatorSample(Oscillator& oscillator, ti2::HyperSawVoice& hyper, ti2::WavetablePhase& phaseState, ti2::WavetablePWM& pwm, ti2::GrainVoice& grain, ti2::WaveControls& waveControl, unsigned& waveControlId, Waveform wave, double increment, double width, std::size_t index,
+    using HyperSawLaneCoefficients = std::array<ti2::HyperSawVoice::Coefficients,3>;
+    double oscillatorSample(Oscillator& oscillator, ti2::HyperSawVoice& hyper, HyperSawLaneCoefficients* hyperCache, ti2::WavetablePhase& phaseState, ti2::WavetablePWM& pwm, ti2::GrainVoice& grain, ti2::WaveControls& waveControl, unsigned& waveControlId, DecodedWaveLookup& decodedWave, Waveform wave, double increment, double width, std::size_t index,
                             const std::array<double, controlCount>& controls, const Modulation* mod = nullptr,int32_t fmInput=0,int32_t preparedPitch=ti2::unpreparedOscillatorPitch,bool fractionalClassic=false) {
         if(nativeWavePhase(index,wave)&&patch_.ti2GrainMode[index])return grainSample(oscillator,phaseState,grain,increment,index,controls,mod,fmInput,preparedPitch);
         grain.active=false;
@@ -878,7 +920,8 @@ private:
         if(ti2OscillatorsLoaded_ && patch_.ti2HyperSaw[index] && wave==Waveform::saw) {
             oscillator.advance(increment);
             return hyper.process(ti2Oscillators_,increment,patch_.hyperDensity[index],patch_.hyperSpread[index],
-                index==0?unsigned(std::clamp(std::llround(controls[subLevel]*127),0LL,127LL)):0,patch_.hyperSync[index],oscillatorRandom_,preparedPitch);
+                index==0?unsigned(std::clamp(std::llround(controls[subLevel]*127),0LL,127LL)):0,
+                patch_.hyperSync[index],oscillatorRandom_,preparedPitch,hyperCache?&(*hyperCache)[index]:nullptr);
         }
         if(wave==Waveform::sine&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic) {
             const auto sample=oscillatorAt(wave,oscillator.phase(),increment,width,index,controls,mod);
@@ -888,7 +931,7 @@ private:
         if (wave != Waveform::wavetable && wave != Waveform::classic) return oscillator.process(wave, increment, width,patch_.ti2ClassicPulseWidth);
         if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
             oscillator.advance24(increment);
-            return oscillatorAt(wave,oscillator.phase(),increment,width,index,controls,mod);
+            return oscillatorAt(wave,oscillator.phase(),increment,width,index,controls,mod,&decodedWave);
         }
         const double sample = oscillatorAt(wave, oscillator.phase(), increment, width, index, controls, mod);
         if(wave==Waveform::classic&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic&&!fractionalClassic)oscillator.advance24(increment);
@@ -972,7 +1015,8 @@ private:
     void configureTI2Filter(Filter& filter,double hz,double q,FilterMode mode,bool serial6) {
         configureTI2FilterModel(filter,ti2FilterTables_,hz,q,mode,serial6,sampleRate_,patch_.analogDriveRaw,analogFilterMode(mode)?analogDither_.next():0);
     }
-    void updateVoice(Voice& voice, const std::array<double, controlCount>& c, const Modulation& mod, double filterEnv) {
+    void updateVoice(Voice& voice, const std::array<double, controlCount>& c, const Modulation& mod, double filterEnv,
+                     UnisonDetune& detuneRatios) {
         const double base = voice.frequency * std::exp2((c[bend] + std::clamp(mod.pitch, -48.0, 48.0)) / 12.0) / sampleRate_;
         const double common = c[envAmount] * filterEnv + c[keyTrack] * (voice.note - 60.0) / 12.0 +
             c[velocityCutoff] * voice.velocity;
@@ -984,6 +1028,16 @@ private:
         const double hz1 = std::clamp(c[cutoff1] * std::exp2(std::clamp(common + env1*filterEnv+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, cutoffMaximum(0));
         const double hz2 = std::clamp(c[cutoff2] * std::exp2(std::clamp(common + env2*filterEnv+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, cutoffMaximum(1));
         const auto count = static_cast<std::size_t>(patch_.unison);
+        const auto lanePosition=[count](size_t index) {
+            return count>1?2.0*index/static_cast<double>(count-1)-1.0:0.0;
+        };
+        // One lane count applies throughout render. All held notes share
+        // these detune factors, even on the first control tick after an edit.
+        if(detuneRatios.cents!=c[unisonDetune]) {
+            detuneRatios.cents=c[unisonDetune];
+            for(size_t index=0;index<count;++index)
+                detuneRatios.ratios[index]=std::exp2(lanePosition(index)*c[unisonDetune]/1200.0);
+        }
         // Filter design inputs are voice-local, never unison-lane-local.
         // Build the coefficients once; each lane retains independent histories
         // and receives its original analog dither draw below.
@@ -1011,8 +1065,8 @@ private:
         for (std::size_t index = 0; index < count; ++index) {
             auto& lane = voice.lanes[index];
             lane.source1CycleFraction=false;
-            const double position = count > 1 ? 2.0 * index / static_cast<double>(count - 1) - 1.0 : 0.0;
-            const double frequency = base * std::exp2(position * c[unisonDetune] / 1200.0);
+            const double position=lanePosition(index);
+            const double frequency=base*detuneRatios.ratios[index];
             lane.dt1 = frequency * sourcePitch1;
             lane.dt2 = frequency * sourcePitch2;
             lane.dt3 = frequency * sourcePitch3;
@@ -1226,6 +1280,9 @@ private:
     ti2::OscillatorTables ti2Oscillators_;
     ti2::PitchAllocation pitchAllocation_;
     std::vector<ti2::ClassicSpectralVoice> classicVoices_;
+    // Pure setup coefficients are discardable and live off the audio stack.
+    // Replaced with the tables; lane histories remain in the Voice.
+    std::vector<HyperSawLaneCoefficients> hyperSawCoefficients_;
     bool ti2SectionGain_=false;
     bool ti2EffectSends_=false;
     std::array<double,3> classicFreePhase_{{0,.2718281828,.6180339887}},classicFreeFrequency_{{440,440,440}};
