@@ -1253,7 +1253,14 @@ void testNativeFilterLatestFrame() {
     std::array<float,98> firstSnapshot{};
     for(size_t slot=0;slot<firstSnapshot.size();++slot)firstSnapshot[slot]=plugin->getNormalised(kNativeFilterPreviewParameters[0][slot]);
     plain(kFilterBaseCutoffParameters[0],7000);process();host.resumeFilterCallback.store(true,std::memory_order_release);
-    check(wait([&]{return frames().size()>=2;}),"changed input cannot starve completion of consecutive preview snapshots");
+    unsigned movingCutoff=0;
+    check(wait([&]{
+        if(frames().size()>=2)return true;
+        // Keep actual motion alive until both snapshots commit. A single edit
+        // can legitimately settle to Detail if A's callbacks take over120ms.
+        plain(kFilterBaseCutoffParameters[0],float(7000+73*(movingCutoff++%13)));process();
+        return false;
+    }),"moving input cannot starve completion of consecutive preview snapshots");
     auto commits=frames();check(commits[0].value==.5f && commits[1].value==1.f,
                                "the first complete snapshots commit A then hidden B despite followup edits");
     unsigned firstPoints=0;
