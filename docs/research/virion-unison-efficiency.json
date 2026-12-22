@@ -1,0 +1,2500 @@
+{
+  "objective": "Same-sound high-Unison built-plugin callback efficiency",
+  "baseline_revision": "416294dcff84710fc4e20a4de40f6715dfcb50c5",
+  "candidate_source_revision": "876fc4a3a7db9a53ff72a850aeed9633b5b0ef62",
+  "source_commits": [
+    "a9c215e",
+    "876fc4a"
+  ],
+  "imported_source_commit": "2045af52639cd49ef8fd93a3fafcd0f8f644de60",
+  "dsp_lab": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev5",
+    "source_commit": "f6a2010e5830418435390678b2433a5cd073d9f7"
+  },
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "timer": "Unmodified MPC SDK Renderer::run processReplacing wall time; setup and PCM extraction excluded",
+  "pairing": "Three serial pairs per recipe; alternating AB/BA; no retry or outlier exclusion",
+  "pcm_policy": "Exact unfitted stereo float32; no gain, delay, phase or normalization fit",
+  "libraries": {
+    "baseline": "2acc43b1a5a3acf353e49fab82d04bf20d6f0367b280dc6571cb6406d7fb45ca",
+    "candidate": "66d46ea61235bb22f688800f90fb514b02da7af5239ddddb099b48e20ac16e8b"
+  },
+  "content_identical": true,
+  "content_hashes": {
+    ".gitignore": "560abd84473f85b1b9c2a5a21b571fc6fd874660dd42ada02b4411ad17241125",
+    "Presets/EDM-Soundbank-1.mid": "1a0897577b8a41bee1b59feecce6694cf8da8f18885a738e076c5434f4bedbf7",
+    "Presets/EDM-Soundbank-2.mid": "350de0ff6132babfcc68e1bf63820db38ccb455d0de254b1d574905493911052",
+    "README.txt": "86a955da7272a773d2e2c86da9b97feeab5fa4cc4561a5a2e078818ea73b4c67",
+    "SDK-LICENSE.txt": "b395c28b72e886a8fa4e7a7f317913750e53f5aad8937ef5dd348713a65a6ab9",
+    "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "ti2-effect-presets.tables": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b",
+    "ti2-envelope.tables": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "ti2-filter.tables": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796"
+  },
+  "preservation": {
+    "edm_programs": 256,
+    "edm_profiles": 2,
+    "arithmetic_policies": [
+      "compiler-default",
+      "contraction-OFF"
+    ],
+    "bank_bytes_exact_per_policy": 33562628,
+    "authored_contexts": 108,
+    "authored_bytes_exact_per_policy": 10622016,
+    "extra_source_timelines": 54,
+    "extra_source_bytes_exact_per_policy": 7949016,
+    "extra_source_sanitizers": "ASan+UBSan exact; zero processing allocations",
+    "sdk_workloads_exact": 42
+  },
+  "builds": {
+    "native": "PASS",
+    "arm32": "PASS",
+    "arm64": "PASS",
+    "validator_errors": 0,
+    "validator_warnings": 0,
+    "sdk_host_passed": 19,
+    "sdk_host_warnings": 0,
+    "native_bindings": 455,
+    "editable_bindings": 400,
+    "parameters": 5031,
+    "native_cli_comparison_suites": "PASS"
+  },
+  "performance": [
+    {
+      "suite": "generic32",
+      "trials": 192,
+      "pairs_per_workload": 3,
+      "workloads": [
+        {
+          "recipe": {
+            "id": "held-n1-u1-b32-r44100",
+            "mode": "held",
+            "notes": 1,
+            "unison": 1,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 2.709895845541539,
+                "median": 2.6858476643006166,
+                "minimum": 2.6844146343205653,
+                "maximum": 2.7594252380034354
+              },
+              "cpu_max_percent": {
+                "mean": 3.79939875,
+                "median": 3.8587499999999997,
+                "minimum": 3.6692578125,
+                "maximum": 3.8701884374999995
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 2.323766405796442,
+                "median": 2.3236929658018832,
+                "minimum": 2.31232523471516,
+                "maximum": 2.3352810168722815
+              },
+              "cpu_max_percent": {
+                "mean": 3.48555375,
+                "median": 3.6291543749999997,
+                "minimum": 3.1869140625,
+                "maximum": 3.6405928125
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -14.248866441873675,
+              "median": -13.483813818347624,
+              "minimum": -13.861100101608637,
+              "maximum": -15.370745156989319
+            },
+            "cpu_max_percent": {
+              "mean": -8.26038593606423,
+              "median": -5.949999999999999,
+              "minimum": -13.145539906103288,
+              "maximum": -5.9324146280667955
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n1-u8-b32-r44100",
+            "mode": "held",
+            "notes": 1,
+            "unison": 8,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 5.794185216346153,
+                "median": 5.787579950562418,
+                "minimum": 5.772265861529391,
+                "maximum": 5.822709836946651
+              },
+              "cpu_max_percent": {
+                "mean": 9.581735625,
+                "median": 8.4122128125,
+                "minimum": 8.0792578125,
+                "maximum": 12.25373625
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 3.877301199315149,
+                "median": 3.8722925283472587,
+                "minimum": 3.840091307601629,
+                "maximum": 3.9195197619965594
+              },
+              "cpu_max_percent": {
+                "mean": 6.245570625,
+                "median": 6.46561125,
+                "minimum": 5.397702187499999,
+                "maximum": 6.873398437500001
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -33.08289164839301,
+              "median": -33.093062015135324,
+              "minimum": -33.4734158176114,
+              "maximum": -32.68564170712821
+            },
+            "cpu_max_percent": {
+              "mean": -34.8179612814145,
+              "median": -23.14018446617847,
+              "minimum": -33.190618336887,
+              "maximum": -43.90773314139187
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n8-u1-b32-r44100",
+            "mode": "held",
+            "notes": 8,
+            "unison": 1,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 6.349733889581799,
+                "median": 6.34319109613113,
+                "minimum": 6.335847380034431,
+                "maximum": 6.370163192579835
+              },
+              "cpu_max_percent": {
+                "mean": 9.842109375,
+                "median": 9.9225,
+                "minimum": 9.5262890625,
+                "maximum": 10.0775390625
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 4.376087107333989,
+                "median": 4.3748710136973665,
+                "minimum": 4.362691909016679,
+                "maximum": 4.390698399287922
+              },
+              "cpu_max_percent": {
+                "mean": 7.9433746875,
+                "median": 8.125287187500001,
+                "minimum": 7.22358,
+                "maximum": 8.481256875
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -31.08235426190116,
+              "median": -31.03043961002989,
+              "minimum": -31.142724132458966,
+              "maximum": -31.07400443991224
+            },
+            "cpu_max_percent": {
+              "mean": -19.291948658109682,
+              "median": -18.112499999999976,
+              "minimum": -24.172151898734175,
+              "maximum": -15.839999999999998
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n8-u8-b32-r44100",
+            "mode": "held",
+            "notes": 8,
+            "unison": 8,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 31.648703680719326,
+                "median": 31.665370892484564,
+                "minimum": 31.4423338623684,
+                "maximum": 31.838406287305016
+              },
+              "cpu_max_percent": {
+                "mean": 46.054273125,
+                "median": 46.5002803125,
+                "minimum": 44.1516796875,
+                "maximum": 47.510859374999995
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 16.47755624625824,
+                "median": 16.478126914686236,
+                "minimum": 16.45884126542096,
+                "maximum": 16.495700558667515
+              },
+              "cpu_max_percent": {
+                "mean": 28.3013128125,
+                "median": 25.2082490625,
+                "minimum": 24.277876875,
+                "maximum": 35.417812500000004
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -47.936078480533425,
+              "median": -47.96168037748409,
+              "minimum": -47.6538817459742,
+              "maximum": -48.18930190847877
+            },
+            "cpu_max_percent": {
+              "mean": -38.547911209704935,
+              "median": -45.78903848946556,
+              "minimum": -45.01256340226297,
+              "maximum": -25.453226976069597
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n16-u1-b32-r44100",
+            "mode": "held",
+            "notes": 16,
+            "unison": 1,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 10.639660181875895,
+                "median": 10.633231665457176,
+                "minimum": 10.595672508730928,
+                "maximum": 10.69007637143958
+              },
+              "cpu_max_percent": {
+                "mean": 16.344195,
+                "median": 15.750866249999998,
+                "minimum": 15.584250937499998,
+                "maximum": 17.6974678125
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 6.742183235894375,
+                "median": 6.739028999795861,
+                "minimum": 6.7348423700562,
+                "maximum": 6.752678337831063
+              },
+              "cpu_max_percent": {
+                "mean": 10.4909765625,
+                "median": 10.163671875,
+                "minimum": 10.0603125,
+                "maximum": 11.2489453125
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -36.631592356874975,
+              "median": -36.6229457626877,
+              "minimum": -36.43780171096614,
+              "maximum": -36.83227225698751
+            },
+            "cpu_max_percent": {
+              "mean": -35.81221612627602,
+              "median": -35.47229902355369,
+              "minimum": -35.44564611833785,
+              "maximum": -36.43754331591612
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n16-u8-b32-r44100",
+            "mode": "held",
+            "notes": 16,
+            "unison": 8,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 61.74643491699936,
+                "median": 61.685094619920314,
+                "minimum": 61.59725630272594,
+                "maximum": 61.95695382835183
+              },
+              "cpu_max_percent": {
+                "mean": 91.191725625,
+                "median": 90.2615371875,
+                "minimum": 88.205788125,
+                "maximum": 95.1078515625
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 31.327941770001928,
+                "median": 31.290979234057705,
+                "minimum": 31.281054933894225,
+                "maximum": 31.41179114205385
+              },
+              "cpu_max_percent": {
+                "mean": 49.0823353125,
+                "median": 46.9653975,
+                "minimum": 45.9776953125,
+                "maximum": 54.303913125
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -49.26356183622019,
+              "median": -49.27303033761946,
+              "minimum": -49.216804754808685,
+              "maximum": -49.300620509719685
+            },
+            "cpu_max_percent": {
+              "mean": -46.17676661330313,
+              "median": -47.967430022337275,
+              "minimum": -47.87451448498692,
+              "maximum": -42.90280746241623
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n1-u1-b128-r44100",
+            "mode": "held",
+            "notes": 1,
+            "unison": 1,
+            "block": 128,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 2.597050126768869,
+                "median": 2.5962421368151314,
+                "minimum": 2.593939277939043,
+                "maximum": 2.6009689655524326
+              },
+              "cpu_max_percent": {
+                "mean": 3.346730625,
+                "median": 3.28166015625,
+                "minimum": 3.2012465625,
+                "maximum": 3.55728515625
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 2.209609218069666,
+                "median": 2.211531592434688,
+                "minimum": 2.1936069666182885,
+                "maximum": 2.2236890951560215
+              },
+              "cpu_max_percent": {
+                "mean": 2.994562265625,
+                "median": 3.062021484375,
+                "minimum": 2.858196796875,
+                "maximum": 3.063468515625
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -14.918499443106226,
+              "median": -14.817976294475233,
+              "minimum": -15.433372505112375,
+              "maximum": -14.50535840270123
+            },
+            "cpu_max_percent": {
+              "mean": -10.522757844456043,
+              "median": -6.69291338582677,
+              "minimum": -10.716130698695592,
+              "maximum": -13.881840193704598
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n1-u8-b128-r44100",
+            "mode": "held",
+            "notes": 1,
+            "unison": 8,
+            "block": 128,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 5.768089316037738,
+                "median": 5.7422978433418015,
+                "minimum": 5.673463849895688,
+                "maximum": 5.8885062548757245
+              },
+              "cpu_max_percent": {
+                "mean": 7.889283281249999,
+                "median": 7.724666249999999,
+                "minimum": 7.671573984374999,
+                "maximum": 8.271609609375
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 3.80688452898222,
+                "median": 3.7604521340937964,
+                "minimum": 3.7562390519548234,
+                "maximum": 3.9039624008980405
+              },
+              "cpu_max_percent": {
+                "mean": 5.019625078125,
+                "median": 5.0200959375,
+                "minimum": 4.80476390625,
+                "maximum": 5.234015390625
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -34.00094345977854,
+              "median": -34.51311240405192,
+              "minimum": -33.792844171838944,
+              "maximum": -33.70199110062026
+            },
+            "cpu_max_percent": {
+              "mean": -36.374130587313914,
+              "median": -35.012131592093056,
+              "minimum": -37.36925543524635,
+              "maximum": -36.72313324975113
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n8-u1-b128-r44100",
+            "mode": "held",
+            "notes": 8,
+            "unison": 1,
+            "block": 128,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 6.275696724192674,
+                "median": 6.279830199111032,
+                "minimum": 6.2613836759570125,
+                "maximum": 6.285876297509976
+              },
+              "cpu_max_percent": {
+                "mean": 8.689365234375,
+                "median": 8.814246328125,
+                "minimum": 8.0720915625,
+                "maximum": 9.1817578125
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 4.306400786579283,
+                "median": 4.292440687023761,
+                "minimum": 4.28673476948023,
+                "maximum": 4.340026903233858
+              },
+              "cpu_max_percent": {
+                "mean": 5.62447265625,
+                "median": 5.551259765625,
+                "minimum": 5.499580078125,
+                "maximum": 5.822578125
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -31.3797180482256,
+              "median": -31.647185498241736,
+              "minimum": -31.536941492009273,
+              "maximum": -30.955897032955082
+            },
+            "cpu_max_percent": {
+              "mean": -35.27176606641335,
+              "median": -37.019461914608364,
+              "minimum": -31.869205948133107,
+              "maximum": -36.585365853658544
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n8-u8-b128-r44100",
+            "mode": "held",
+            "notes": 8,
+            "unison": 8,
+            "block": 128,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 31.66485087865113,
+                "median": 31.512560032089073,
+                "minimum": 31.317745861869557,
+                "maximum": 32.16424674199476
+              },
+              "cpu_max_percent": {
+                "mean": 42.8501325,
+                "median": 43.594710468749994,
+                "minimum": 41.221751484375,
+                "maximum": 43.733935546875
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 16.487479029617198,
+                "median": 16.486428617675074,
+                "minimum": 16.47813836572479,
+                "maximum": 16.497870105451735
+              },
+              "cpu_max_percent": {
+                "mean": 23.08359375,
+                "median": 22.8596484375,
+                "minimum": 22.734755859375,
+                "maximum": 23.656376953124997
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -47.93129109370516,
+              "median": -47.682991794741426,
+              "minimum": -47.38402170321111,
+              "maximum": -48.70742586391261
+            },
+            "cpu_max_percent": {
+              "mean": -46.129469377953505,
+              "median": -47.56325207415591,
+              "minimum": -44.84767133683645,
+              "maximum": -45.90841949778435
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n16-u1-b128-r44100",
+            "mode": "held",
+            "notes": 16,
+            "unison": 1,
+            "block": 128,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 10.619601745849964,
+                "median": 10.551182473353599,
+                "minimum": 10.547283969747824,
+                "maximum": 10.760338794448469
+              },
+              "cpu_max_percent": {
+                "mean": 14.8827853125,
+                "median": 14.80623046875,
+                "minimum": 14.39995921875,
+                "maximum": 15.44216625
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 6.664440884433961,
+                "median": 6.6629838522768345,
+                "minimum": 6.6557977004717035,
+                "maximum": 6.674541100553343
+              },
+              "cpu_max_percent": {
+                "mean": 8.900402109375,
+                "median": 8.64201515625,
+                "minimum": 8.531455078125,
+                "maximum": 9.52773609375
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -37.24396597981314,
+              "median": -36.85083288907367,
+              "minimum": -36.89562431842974,
+              "maximum": -37.970901957130685
+            },
+            "cpu_max_percent": {
+              "mean": -40.19666398130744,
+              "median": -41.6325770796975,
+              "minimum": -40.75361639207769,
+              "maximum": -38.30052118659193
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n16-u8-b128-r44100",
+            "mode": "held",
+            "notes": 16,
+            "unison": 8,
+            "block": 128,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 61.27974135318399,
+                "median": 61.393136738479676,
+                "minimum": 60.90634108467893,
+                "maximum": 61.53974623639336
+              },
+              "cpu_max_percent": {
+                "mean": 81.43857421875,
+                "median": 81.72425953125,
+                "minimum": 78.79284984375,
+                "maximum": 83.79861328125
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 31.210378306649122,
+                "median": 31.323605093319127,
+                "minimum": 30.878483569484764,
+                "maximum": 31.429046257143472
+              },
+              "cpu_max_percent": {
+                "mean": 42.737666015625,
+                "median": 42.559669687500005,
+                "minimum": 42.26247703124999,
+                "maximum": 43.390851328125
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -49.06901103454562,
+              "median": -48.97865338474182,
+              "minimum": -49.30169335479538,
+              "maximum": -48.9288660105703
+            },
+            "cpu_max_percent": {
+              "mean": -47.52159351313239,
+              "median": -47.92284453647954,
+              "minimum": -46.36254797858117,
+              "maximum": -48.22008428409909
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n1-u1-b32-r48000",
+            "mode": "held",
+            "notes": 1,
+            "unison": 1,
+            "block": 32,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 1.3116452166666739,
+                "median": 1.306964150000014,
+                "minimum": 1.3061991000000157,
+                "maximum": 1.3217723999999917
+              },
+              "cpu_max_percent": {
+                "mean": 3.9937500000000004,
+                "median": 3.41865,
+                "minimum": 2.8750500000000003,
+                "maximum": 5.687550000000001
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 0.9489440833333451,
+                "median": 0.9465700000000105,
+                "minimum": 0.9464683000000138,
+                "maximum": 0.953793950000011
+              },
+              "cpu_max_percent": {
+                "mean": 1.8396000000000001,
+                "median": 1.78755,
+                "minimum": 1.7812500000000002,
+                "maximum": 1.95
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -27.652381049737883,
+              "median": -27.57490708524788,
+              "minimum": -27.540273148251103,
+              "maximum": -27.839774079106437
+            },
+            "cpu_max_percent": {
+              "mean": -53.93802816901408,
+              "median": -47.711816067746035,
+              "minimum": -38.04455574685658,
+              "maximum": -65.7145871245088
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n1-u8-b32-r48000",
+            "mode": "held",
+            "notes": 1,
+            "unison": 8,
+            "block": 32,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 4.382390133333323,
+                "median": 4.385602099999992,
+                "minimum": 4.368536849999985,
+                "maximum": 4.393031449999992
+              },
+              "cpu_max_percent": {
+                "mean": 7.572900000000001,
+                "median": 7.706250000000001,
+                "minimum": 7.18125,
+                "maximum": 7.831200000000001
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 2.4875748166667573,
+                "median": 2.4863494500000884,
+                "minimum": 2.486281700000089,
+                "maximum": 2.4900933000000944
+              },
+              "cpu_max_percent": {
+                "mean": 5.15205,
+                "median": 5.05635,
+                "minimum": 4.9374,
+                "maximum": 5.4624
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -43.237029543632524,
+              "median": -43.30654278918525,
+              "minimum": -43.08662636094972,
+              "maximum": -43.317198423423555
+            },
+            "cpu_max_percent": {
+              "mean": -31.96727805728321,
+              "median": -34.38637469586375,
+              "minimum": -31.24595300261097,
+              "maximum": -30.248237817958945
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n8-u1-b32-r48000",
+            "mode": "held",
+            "notes": 8,
+            "unison": 1,
+            "block": 32,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 4.960658816666646,
+                "median": 4.969717349999964,
+                "minimum": 4.937815049999977,
+                "maximum": 4.974444049999995
+              },
+              "cpu_max_percent": {
+                "mean": 19.7458,
+                "median": 14.9562,
+                "minimum": 8.5188,
+                "maximum": 35.7624
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 3.001660166666655,
+                "median": 3.01291279999999,
+                "minimum": 2.9620273499999947,
+                "maximum": 3.0300403499999806
+              },
+              "cpu_max_percent": {
+                "mean": 6.4958,
+                "median": 6.16245,
+                "minimum": 5.5812,
+                "maximum": 7.74375
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -39.490695135456946,
+              "median": -39.37456422949261,
+              "minimum": -40.01340025888559,
+              "maximum": -39.08785947647792
+            },
+            "cpu_max_percent": {
+              "mean": -67.10287757396509,
+              "median": -58.79668632406627,
+              "minimum": -34.48373010283139,
+              "maximum": -78.34667136433796
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n8-u8-b32-r48000",
+            "mode": "held",
+            "notes": 8,
+            "unison": 8,
+            "block": 32,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 30.268494300000153,
+                "median": 30.254663350000115,
+                "minimum": 30.239350900000233,
+                "maximum": 30.311468650000112
+              },
+              "cpu_max_percent": {
+                "mean": 48.477000000000004,
+                "median": 45.3312,
+                "minimum": 45.156150000000004,
+                "maximum": 54.94365
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 17.054388666666725,
+                "median": 15.263017200000046,
+                "minimum": 15.23907700000002,
+                "maximum": 20.661071800000112
+              },
+              "cpu_max_percent": {
+                "mean": 2131.6667,
+                "median": 26.400000000000002,
+                "minimum": 24.712500000000002,
+                "maximum": 6343.8876
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -43.656303159200625,
+              "median": -49.55152194744223,
+              "minimum": -49.60514512895876,
+              "maximum": -31.83744397683602
+            },
+            "cpu_max_percent": {
+              "mean": 4297.274377539864,
+              "median": -41.76196526895383,
+              "minimum": -45.273235207164475,
+              "maximum": 11446.17066758397
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n16-u1-b32-r48000",
+            "mode": "held",
+            "notes": 16,
+            "unison": 1,
+            "block": 32,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 9.290596183333303,
+                "median": 9.284820899999946,
+                "minimum": 9.16589319999998,
+                "maximum": 9.421074449999985
+              },
+              "cpu_max_percent": {
+                "mean": 37.76455000000001,
+                "median": 15.24375,
+                "minimum": 15.218700000000002,
+                "maximum": 82.83120000000001
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 5.392114849999926,
+                "median": 5.391215399999927,
+                "minimum": 5.3906193999999275,
+                "maximum": 5.394509749999923
+              },
+              "cpu_max_percent": {
+                "mean": 9.13125,
+                "median": 9.08745,
+                "minimum": 8.8875,
+                "maximum": 9.418800000000001
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -41.96158412661383,
+              "median": -41.9351707688841,
+              "minimum": -41.188280483129134,
+              "maximum": -42.73997325220233
+            },
+            "cpu_max_percent": {
+              "mean": -75.8205777640671,
+              "median": -40.385731857318575,
+              "minimum": -41.60145084665577,
+              "maximum": -88.62892243502448
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n16-u8-b32-r48000",
+            "mode": "held",
+            "notes": 16,
+            "unison": 8,
+            "block": 32,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 60.57118548333333,
+                "median": 60.54266054999976,
+                "minimum": 60.33354795000005,
+                "maximum": 60.83734795000017
+              },
+              "cpu_max_percent": {
+                "mean": 92.10415,
+                "median": 94.54364999999999,
+                "minimum": 85.91250000000001,
+                "maximum": 95.8563
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 30.322467483333366,
+                "median": 29.90766144999995,
+                "minimum": 29.879828300000096,
+                "maximum": 31.17991270000005
+              },
+              "cpu_max_percent": {
+                "mean": 48.51455,
+                "median": 46.425,
+                "minimum": 46.24995,
+                "maximum": 52.868700000000004
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -49.93912164443793,
+              "median": -50.6006819351779,
+              "minimum": -50.475598874506325,
+              "maximum": -48.74873124708593
+            },
+            "cpu_max_percent": {
+              "mean": -47.326423402202835,
+              "median": -50.89569738422411,
+              "minimum": -46.166215626364036,
+              "maximum": -44.845878674641106
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n1-u1-b128-r48000",
+            "mode": "held",
+            "notes": 1,
+            "unison": 1,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 1.2406422000000001,
+                "median": 1.2430963000000004,
+                "minimum": 1.23261875,
+                "maximum": 1.24621155
+              },
+              "cpu_max_percent": {
+                "mean": 1.8651125000000002,
+                "median": 1.8656250000000003,
+                "minimum": 1.8046875,
+                "maximum": 1.925025
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 0.8699968500000005,
+                "median": 0.8649777500000004,
+                "minimum": 0.8611228999999997,
+                "maximum": 0.8838899000000013
+              },
+              "cpu_max_percent": {
+                "mean": 2.0791749999999998,
+                "median": 1.51875,
+                "minimum": 1.4718749999999998,
+                "maximum": 3.2468999999999997
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -29.87528152758302,
+              "median": -30.417478517151075,
+              "minimum": -30.138747280941523,
+              "maximum": -29.07384785512529
+            },
+            "cpu_max_percent": {
+              "mean": 11.477189713757197,
+              "median": -18.592964824120617,
+              "minimum": -18.44155844155845,
+              "maximum": 68.66793937741068
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n1-u8-b128-r48000",
+            "mode": "held",
+            "notes": 1,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 4.298466166666668,
+                "median": 4.300027900000005,
+                "minimum": 4.275975149999998,
+                "maximum": 4.319395450000001
+              },
+              "cpu_max_percent": {
+                "mean": 5.8072875,
+                "median": 5.9562375,
+                "minimum": 5.3640375,
+                "maximum": 6.101587500000001
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 2.4000724499999904,
+                "median": 2.3920875999999844,
+                "minimum": 2.3903236999999837,
+                "maximum": 2.417806050000003
+              },
+              "cpu_max_percent": {
+                "mean": 3.600525,
+                "median": 3.5203125,
+                "minimum": 3.5125125,
+                "maximum": 3.7687500000000007
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -44.164444782377466,
+              "median": -44.370416759389364,
+              "minimum": -44.098746691734526,
+              "maximum": -44.024434021200754
+            },
+            "cpu_max_percent": {
+              "mean": -37.999883766732744,
+              "median": -40.89704280596601,
+              "minimum": -34.51737613691179,
+              "maximum": -38.23328764850131
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n8-u1-b128-r48000",
+            "mode": "held",
+            "notes": 8,
+            "unison": 1,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 4.919177433333335,
+                "median": 4.919487300000001,
+                "minimum": 4.913791500000003,
+                "maximum": 4.924253500000002
+              },
+              "cpu_max_percent": {
+                "mean": 6.8771,
+                "median": 6.86565,
+                "minimum": 6.709387500000001,
+                "maximum": 7.056262500000001
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 2.93147385,
+                "median": 2.9327019000000014,
+                "minimum": 2.9288147999999947,
+                "maximum": 2.932904850000004
+              },
+              "cpu_max_percent": {
+                "mean": 4.306775000000001,
+                "median": 4.4218875,
+                "minimum": 4.051575000000001,
+                "maximum": 4.446862500000001
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -40.40723495485761,
+              "median": -40.38602559254496,
+              "minimum": -40.39603023449422,
+              "maximum": -40.4396047035352
+            },
+            "cpu_max_percent": {
+              "mean": -37.37512905148972,
+              "median": -35.594044263835166,
+              "minimum": -39.61334026392126,
+              "maximum": -36.97991677605531
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n8-u8-b128-r48000",
+            "mode": "held",
+            "notes": 8,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 30.183614483333333,
+                "median": 30.20514695,
+                "minimum": 29.92442315,
+                "maximum": 30.42127335
+              },
+              "cpu_max_percent": {
+                "mean": 60.392700000000005,
+                "median": 44.22656250000001,
+                "minimum": 40.931250000000006,
+                "maximum": 96.0202875
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 15.52540366666667,
+                "median": 15.130216550000016,
+                "minimum": 15.052755150000007,
+                "maximum": 16.393239299999987
+              },
+              "cpu_max_percent": {
+                "mean": 182.95105000000004,
+                "median": 20.9844,
+                "minimum": 20.946862499999998,
+                "maximum": 506.9218875000001
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -48.56347083534537,
+              "median": -49.90848223633616,
+              "minimum": -49.69742582991109,
+              "maximum": -46.11258012972035
+            },
+            "cpu_max_percent": {
+              "mean": 202.93570249384447,
+              "median": -52.552496025437215,
+              "minimum": -48.824278515803954,
+              "maximum": 427.93206591888213
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n16-u1-b128-r48000",
+            "mode": "held",
+            "notes": 16,
+            "unison": 1,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 9.2695501,
+                "median": 9.232944950000004,
+                "minimum": 9.181808999999998,
+                "maximum": 9.393896349999997
+              },
+              "cpu_max_percent": {
+                "mean": 13.309875,
+                "median": 13.3515375,
+                "minimum": 13.179675000000001,
+                "maximum": 13.398412500000001
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 5.377539400000002,
+                "median": 5.302273449999998,
+                "minimum": 5.298180200000001,
+                "maximum": 5.532164550000005
+              },
+              "cpu_max_percent": {
+                "mean": 7.6364625,
+                "median": 7.646887500000001,
+                "minimum": 7.4906250000000005,
+                "maximum": 7.7718750000000005
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -41.98705069839364,
+              "median": -42.57224018215341,
+              "minimum": -42.29698962372227,
+              "maximum": -41.1089462361376
+            },
+            "cpu_max_percent": {
+              "mean": -42.62558814414109,
+              "median": -42.72653992096414,
+              "minimum": -43.16532843184676,
+              "maximum": -41.9940608635538
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "held-n16-u8-b128-r48000",
+            "mode": "held",
+            "notes": 16,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 60.69276678333329,
+                "median": 60.247051750000026,
+                "minimum": 60.08628684999994,
+                "maximum": 61.744961749999916
+              },
+              "cpu_max_percent": {
+                "mean": 83.0869875,
+                "median": 81.27656250000001,
+                "minimum": 79.9422,
+                "maximum": 88.04220000000001
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 30.488248733333347,
+                "median": 30.844603149999976,
+                "minimum": 29.742273950000037,
+                "maximum": 30.877869100000026
+              },
+              "cpu_max_percent": {
+                "mean": 44.29115,
+                "median": 42.69375,
+                "minimum": 41.590650000000004,
+                "maximum": 48.58905
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -49.76625659170697,
+              "median": -48.80313267777462,
+              "minimum": -50.500729019503275,
+              "maximum": -49.99127341754315
+            },
+            "cpu_max_percent": {
+              "mean": -46.69303662020482,
+              "median": -47.471019089912915,
+              "minimum": -47.974098786373155,
+              "maximum": -44.81163578374916
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "burst-n16-u8-b32-r44100",
+            "mode": "burst",
+            "notes": 16,
+            "unison": 8,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 68.51338361586093,
+                "median": 68.09691269072034,
+                "minimum": 67.95542195709372,
+                "maximum": 69.48781619976872
+              },
+              "cpu_max_percent": {
+                "mean": 140.6089453125,
+                "median": 94.2062821875,
+                "minimum": 86.0466796875,
+                "maximum": 241.5738740625
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 33.61330159220792,
+                "median": 34.001676352276824,
+                "minimum": 32.73133792883707,
+                "maximum": 34.10689049550986
+              },
+              "cpu_max_percent": {
+                "mean": 48.123344062499996,
+                "median": 46.839023437499996,
+                "minimum": 42.830884687499996,
+                "maximum": 54.7001240625
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -50.939072312250545,
+              "median": -50.0686962025662,
+              "minimum": -51.834103907848196,
+              "maximum": -50.91673280182407
+            },
+            "cpu_max_percent": {
+              "mean": -65.77504798464491,
+              "median": -50.28036098030524,
+              "minimum": -50.223663663663665,
+              "maximum": -77.35677159842707
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "burst-n16-u8-b128-r48000",
+            "mode": "burst",
+            "notes": 16,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 66.28816908333336,
+                "median": 66.32865435000005,
+                "minimum": 66.18576634999997,
+                "maximum": 66.35008655000007
+              },
+              "cpu_max_percent": {
+                "mean": 82.05102500000001,
+                "median": 79.8577875,
+                "minimum": 79.79531250000001,
+                "maximum": 86.499975
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 32.474731983333314,
+                "median": 32.47207929999999,
+                "minimum": 32.40467684999997,
+                "maximum": 32.547439799999985
+              },
+              "cpu_max_percent": {
+                "mean": 40.8385375,
+                "median": 40.923412500000005,
+                "minimum": 38.9374875,
+                "maximum": 42.654712499999995
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -51.00976172307896,
+              "median": -51.0436633786466,
+              "minimum": -51.039810163050284,
+              "maximum": -50.94589699521658
+            },
+            "cpu_max_percent": {
+              "mean": -50.22787649514433,
+              "median": -48.754637736488746,
+              "minimum": -51.20328966692122,
+              "maximum": -50.688179389647225
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "moving-fx-n8-u8-b32-r44100",
+            "mode": "moving-fx",
+            "notes": 8,
+            "unison": 8,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 34.91623655558333,
+                "median": 34.84110529095616,
+                "minimum": 34.82197485576927,
+                "maximum": 35.085629520024575
+              },
+              "cpu_max_percent": {
+                "mean": 105.35953968749999,
+                "median": 91.42715531249999,
+                "minimum": 48.463970624999995,
+                "maximum": 176.18749312499997
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 19.293135694280682,
+                "median": 19.220718825857233,
+                "minimum": 19.194568353932365,
+                "maximum": 19.464119903052445
+              },
+              "cpu_max_percent": {
+                "mean": 27.8745075,
+                "median": 28.946413125,
+                "minimum": 25.328834999999998,
+                "maximum": 29.348274375
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -44.74451545323952,
+              "median": -44.833211617869,
+              "minimum": -44.878001797901405,
+              "maximum": -44.52395419627969
+            },
+            "cpu_max_percent": {
+              "mean": -73.54344221446226,
+              "median": -68.339370260334,
+              "minimum": -47.73677296070703,
+              "maximum": -83.34258927551785
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "moving-fx-n8-u8-b128-r48000",
+            "mode": "moving-fx",
+            "notes": 8,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 32.20867230000002,
+                "median": 32.31358110000002,
+                "minimum": 31.872039950000033,
+                "maximum": 32.44039585
+              },
+              "cpu_max_percent": {
+                "mean": 42.1234375,
+                "median": 41.975025,
+                "minimum": 41.954662500000005,
+                "maximum": 42.440625
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 16.912378233333346,
+                "median": 16.882048650000005,
+                "minimum": 16.86223315000002,
+                "maximum": 16.992852900000013
+              },
+              "cpu_max_percent": {
+                "mean": 22.818225,
+                "median": 22.870312499999997,
+                "minimum": 22.706250000000004,
+                "maximum": 22.8781125
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -47.49122821392009,
+              "median": -47.75556259841471,
+              "minimum": -47.093963309367645,
+              "maximum": -47.61823197666063
+            },
+            "cpu_max_percent": {
+              "mean": -45.83009755554731,
+              "median": -45.51447557208127,
+              "minimum": -45.87907839802071,
+              "maximum": -46.09383697813121
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "moving-mix-n16-u8-b32-r44100",
+            "mode": "moving-mix",
+            "notes": 16,
+            "unison": 8,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 64.3024090513879,
+                "median": 64.77756546614194,
+                "minimum": 62.654480296058836,
+                "maximum": 65.47518139196293
+              },
+              "cpu_max_percent": {
+                "mean": 142.47515625,
+                "median": 97.0372265625,
+                "minimum": 96.34816406249999,
+                "maximum": 234.040078125
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 33.81014931354318,
+                "median": 34.586747719974724,
+                "minimum": 32.21022751258618,
+                "maximum": 34.63347270806864
+              },
+              "cpu_max_percent": {
+                "mean": 50.9599846875,
+                "median": 51.673899375,
+                "minimum": 47.64288375,
+                "maximum": 53.56317093749999
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -47.42008921232879,
+              "median": -46.60690399355531,
+              "minimum": -48.5907035532265,
+              "maximum": -47.104426483773146
+            },
+            "cpu_max_percent": {
+              "mean": -64.2323714331775,
+              "median": -46.74837564352921,
+              "minimum": -50.55133202217057,
+              "maximum": -77.11367584277934
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "moving-mix-n16-u8-b128-r48000",
+            "mode": "moving-mix",
+            "notes": 16,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 61.757361666666675,
+                "median": 61.16650204999997,
+                "minimum": 60.77107900000006,
+                "maximum": 63.334503950000006
+              },
+              "cpu_max_percent": {
+                "mean": 86.677075,
+                "median": 86.593725,
+                "minimum": 83.0203125,
+                "maximum": 90.41718750000001
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 30.63968618333331,
+                "median": 30.19585405000001,
+                "minimum": 30.025083499999955,
+                "maximum": 31.698120999999965
+              },
+              "cpu_max_percent": {
+                "mean": 42.9322875,
+                "median": 42.459375,
+                "minimum": 40.9078125,
+                "maximum": 45.429674999999996
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -50.386989734584176,
+              "median": -50.63334825765139,
+              "minimum": -50.59313740340215,
+              "maximum": -49.95126033508633
+            },
+            "cpu_max_percent": {
+              "mean": -50.4686937116879,
+              "median": -50.96714571408032,
+              "minimum": -50.72553780136639,
+              "maximum": -49.75548758359688
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "legacy-drive-n8-u8-b32-r44100",
+            "mode": "legacy-drive",
+            "notes": 8,
+            "unison": 8,
+            "block": 32,
+            "rate": 44100
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 32.68069965246289,
+                "median": 32.563747977934696,
+                "minimum": 32.5442007049393,
+                "maximum": 32.934150274514685
+              },
+              "cpu_max_percent": {
+                "mean": 52.897077187499995,
+                "median": 53.729648437499996,
+                "minimum": 47.9128584375,
+                "maximum": 57.0487246875
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 17.415708022723145,
+                "median": 17.408847333771728,
+                "minimum": 17.395893258799,
+                "maximum": 17.442383475598707
+              },
+              "cpu_max_percent": {
+                "mean": 26.9576409375,
+                "median": 26.281946249999997,
+                "minimum": 26.2762959375,
+                "maximum": 28.314680625
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -46.709500690231835,
+              "median": -46.53917802837677,
+              "minimum": -46.54687200181018,
+              "maximum": -47.03861089412686
+            },
+            "cpu_max_percent": {
+              "mean": -49.03756054054664,
+              "median": -51.084834882975315,
+              "minimum": -45.15815421078215,
+              "maximum": -50.367548477023085
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "legacy-drive-n8-u8-b128-r48000",
+            "mode": "legacy-drive",
+            "notes": 8,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 30.616774783333323,
+                "median": 30.44762305000002,
+                "minimum": 30.437233899999974,
+                "maximum": 30.965467399999973
+              },
+              "cpu_max_percent": {
+                "mean": 44.486975,
+                "median": 44.403112500000006,
+                "minimum": 43.257825,
+                "maximum": 45.7999875
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 15.420326350000016,
+                "median": 15.37990125000001,
+                "minimum": 15.299622750000022,
+                "maximum": 15.581455050000017
+              },
+              "cpu_max_percent": {
+                "mean": 21.880725,
+                "median": 21.4140375,
+                "minimum": 20.8343625,
+                "maximum": 23.393775
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -49.63438683817771,
+              "median": -49.48735004783895,
+              "minimum": -49.73385952131466,
+              "maximum": -49.68118889108055
+            },
+            "cpu_max_percent": {
+              "mean": -50.81543530437842,
+              "median": -51.773566548966585,
+              "minimum": -51.8367775078844,
+              "maximum": -48.92187470575182
+            }
+          }
+        }
+      ]
+    },
+    {
+      "suite": "sources10",
+      "trials": 60,
+      "pairs_per_workload": 3,
+      "workloads": [
+        {
+          "recipe": {
+            "id": "classic-n8-u1",
+            "mode": "classic",
+            "notes": 8,
+            "unison": 1,
+            "block": 128,
+            "rate": 48000,
+            "live": false
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 5.782624533333336,
+                "median": 5.781787349999997,
+                "minimum": 5.77276250000001,
+                "maximum": 5.793323750000002
+              },
+              "cpu_max_percent": {
+                "mean": 8.0067625,
+                "median": 8.012475,
+                "minimum": 7.9875,
+                "maximum": 8.0203125
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 3.624821583333333,
+                "median": 3.5981270999999975,
+                "minimum": 3.5919785500000017,
+                "maximum": 3.6843590999999996
+              },
+              "cpu_max_percent": {
+                "mean": 5.096875000000001,
+                "median": 5.1406125000000005,
+                "minimum": 4.979700000000001,
+                "maximum": 5.1703125000000005
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -37.3152871600356,
+              "median": -37.767910125577366,
+              "minimum": -37.777129234053966,
+              "maximum": -36.40336257748415
+            },
+            "cpu_max_percent": {
+              "mean": -36.34287266544999,
+              "median": -35.84238952383626,
+              "minimum": -37.656338028169,
+              "maximum": -35.53477498538865
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "classic-n8-u8",
+            "mode": "classic",
+            "notes": 8,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000,
+            "live": false
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 37.146854649999995,
+                "median": 37.14378059999998,
+                "minimum": 37.12696489999999,
+                "maximum": 37.16981845000002
+              },
+              "cpu_max_percent": {
+                "mean": 53.004675,
+                "median": 53.11559999999999,
+                "minimum": 52.490625,
+                "maximum": 53.407799999999995
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 20.70975516666667,
+                "median": 20.733428700000022,
+                "minimum": 20.625943649999982,
+                "maximum": 20.769893150000005
+              },
+              "cpu_max_percent": {
+                "mean": 30.0864625,
+                "median": 30.1062375,
+                "minimum": 29.903137500000003,
+                "maximum": 30.2500125
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -44.248967074614285,
+              "median": -44.1806182217218,
+              "minimum": -44.44484297179921,
+              "maximum": -44.12161797900846
+            },
+            "cpu_max_percent": {
+              "mean": -43.238096450926264,
+              "median": -43.3194061631611,
+              "minimum": -43.03146990534024,
+              "maximum": -43.360309730039425
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "classic-n16-u8",
+            "mode": "classic",
+            "notes": 16,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000,
+            "live": false
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 74.52130414999996,
+                "median": 74.06291505000002,
+                "minimum": 73.94384964999995,
+                "maximum": 75.55714774999994
+              },
+              "cpu_max_percent": {
+                "mean": 158.475,
+                "median": 132.9531375,
+                "minimum": 100.85625,
+                "maximum": 241.6156125
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 40.79768413333334,
+                "median": 40.80330389999999,
+                "minimum": 40.78627905000002,
+                "maximum": 40.803469450000016
+              },
+              "cpu_max_percent": {
+                "mean": 58.7750125,
+                "median": 59.3047125,
+                "minimum": 56.892187500000006,
+                "maximum": 60.1281375
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -45.25366323271282,
+              "median": -44.90724018565351,
+              "minimum": -44.84155309325304,
+              "maximum": -45.99654610440208
+            },
+            "cpu_max_percent": {
+              "mean": -62.91212336330651,
+              "median": -55.39427379064297,
+              "minimum": -43.5908161368284,
+              "maximum": -75.11413402558993
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "decoded-wt-n8-u8",
+            "mode": "decoded-wavetable",
+            "notes": 8,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000,
+            "live": false
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 56.95440008333333,
+                "median": 56.98512070000007,
+                "minimum": 56.85815904999992,
+                "maximum": 57.01992050000002
+              },
+              "cpu_max_percent": {
+                "mean": 78.9328,
+                "median": 77.49375,
+                "minimum": 75.973425,
+                "maximum": 83.331225
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 35.47757875000003,
+                "median": 35.46268600000002,
+                "minimum": 35.46095660000003,
+                "maximum": 35.50909365000003
+              },
+              "cpu_max_percent": {
+                "mean": 51.3140625,
+                "median": 50.801550000000006,
+                "minimum": 49.9000125,
+                "maximum": 53.240624999999994
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -37.70880090372176,
+              "median": -37.7685164752139,
+              "minimum": -37.632598043112196,
+              "maximum": -37.72510845573693
+            },
+            "cpu_max_percent": {
+              "mean": -34.99019102325016,
+              "median": -34.444326155335105,
+              "minimum": -34.31912211408134,
+              "maximum": -36.109633573729425
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "decoded-wt-n16-u8",
+            "mode": "decoded-wavetable",
+            "notes": 16,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000,
+            "live": false
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 113.44410213333339,
+                "median": 113.42047509999998,
+                "minimum": 113.3522109500001,
+                "maximum": 113.5596203500001
+              },
+              "cpu_max_percent": {
+                "mean": 148.3942625,
+                "median": 148.8234375,
+                "minimum": 147.0078,
+                "maximum": 149.35155
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 70.816321,
+                "median": 70.82120034999988,
+                "minimum": 70.71637255000012,
+                "maximum": 70.91139010000002
+              },
+              "cpu_max_percent": {
+                "mean": 100.54321250000001,
+                "median": 97.4359125,
+                "minimum": 95.5156125,
+                "maximum": 108.67811250000001
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -37.57602231558235,
+              "median": -37.5587165478203,
+              "minimum": -37.61359222080524,
+              "maximum": -37.55580559230008
+            },
+            "cpu_max_percent": {
+              "mean": -32.24588956058862,
+              "median": -34.529188320892004,
+              "minimum": -35.02684041254954,
+              "maximum": -27.233354792769138
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "hypersaw-n8-u8",
+            "mode": "hypersaw",
+            "notes": 8,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000,
+            "live": false
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 38.37502245000003,
+                "median": 38.244925250000016,
+                "minimum": 37.954161400000054,
+                "maximum": 38.925980700000025
+              },
+              "cpu_max_percent": {
+                "mean": 54.049475,
+                "median": 53.9687625,
+                "minimum": 53.36403750000001,
+                "maximum": 54.815625000000004
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 20.414834516666662,
+                "median": 20.41138825,
+                "minimum": 20.316460400000004,
+                "maximum": 20.51665489999998
+              },
+              "cpu_max_percent": {
+                "mean": 28.783337500000002,
+                "median": 28.89375,
+                "minimum": 28.276575000000005,
+                "maximum": 29.1796875
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -46.80176528035713,
+              "median": -46.62981267037516,
+              "minimum": -46.47105969254803,
+              "maximum": -47.29315862811397
+            },
+            "cpu_max_percent": {
+              "mean": -46.74631437215625,
+              "median": -46.462085359100094,
+              "minimum": -47.011927274056056,
+              "maximum": -46.76757311441765
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "hypersaw-n16-u8",
+            "mode": "hypersaw",
+            "notes": 16,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000,
+            "live": false
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 75.7947677666666,
+                "median": 75.77176594999996,
+                "minimum": 75.76623134999994,
+                "maximum": 75.8463059999999
+              },
+              "cpu_max_percent": {
+                "mean": 102.27498750000001,
+                "median": 103.1031,
+                "minimum": 98.66250000000001,
+                "maximum": 105.0593625
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 41.154189483333326,
+                "median": 41.184312449999986,
+                "minimum": 41.041264399999996,
+                "maximum": 41.23699159999999
+              },
+              "cpu_max_percent": {
+                "mean": 58.27343750000001,
+                "median": 58.2984375,
+                "minimum": 56.32815000000001,
+                "maximum": 60.19372500000001
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -45.703126091729615,
+              "median": -45.6468884766701,
+              "minimum": -45.831719924921366,
+              "maximum": -45.6308503673204
+            },
+            "cpu_max_percent": {
+              "mean": -43.02278697418564,
+              "median": -43.456173965671255,
+              "minimum": -42.90824781451919,
+              "maximum": -42.70503497486956
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "noisearpqr-n1-preset",
+            "mode": "NoiseArpQR",
+            "notes": 1,
+            "unison": 0,
+            "block": 128,
+            "rate": 48000,
+            "live": false
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 1.858681750000001,
+                "median": 1.8534093999999972,
+                "minimum": 1.8185301499999993,
+                "maximum": 1.9041057000000063
+              },
+              "cpu_max_percent": {
+                "mean": 4.2531125,
+                "median": 3.5734125000000008,
+                "minimum": 3.5031375000000002,
+                "maximum": 5.6827875
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 1.5026508833333325,
+                "median": 1.4887061999999982,
+                "minimum": 1.483285449999998,
+                "maximum": 1.5359610000000012
+              },
+              "cpu_max_percent": {
+                "mean": 3.0067500000000003,
+                "median": 2.8515375,
+                "minimum": 2.7874875,
+                "maximum": 3.381225
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -19.155020307627613,
+              "median": -19.67742259211589,
+              "minimum": -18.43492669065737,
+              "maximum": -19.33425754673198
+            },
+            "cpu_max_percent": {
+              "mean": -29.30471507631176,
+              "median": -20.20127818996549,
+              "minimum": -20.428829870366204,
+              "maximum": -40.50059059924377
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "noisearpqr-n8-u8",
+            "mode": "NoiseArpQR",
+            "notes": 8,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000,
+            "live": false
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 4.640735700000004,
+                "median": 4.643579600000008,
+                "minimum": 4.6329018500000005,
+                "maximum": 4.645725650000004
+              },
+              "cpu_max_percent": {
+                "mean": 9.526025,
+                "median": 9.499987500000001,
+                "minimum": 9.3577875,
+                "maximum": 9.7203
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 3.688144266666668,
+                "median": 3.684559400000003,
+                "minimum": 3.678036099999995,
+                "maximum": 3.7018373000000064
+              },
+              "cpu_max_percent": {
+                "mean": 8.2104125,
+                "median": 8.084362500000001,
+                "minimum": 7.790625000000001,
+                "maximum": 8.75625
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -20.52673314994722,
+              "median": -20.652606019718135,
+              "minimum": -20.610532683743454,
+              "maximum": -20.317350207711826
+            },
+            "cpu_max_percent": {
+              "mean": -13.810718531601584,
+              "median": -14.901335396493941,
+              "minimum": -16.747147763293402,
+              "maximum": -9.917903768402214
+            }
+          }
+        },
+        {
+          "recipe": {
+            "id": "live-classic-n8-u1-to-u8",
+            "mode": "classic",
+            "notes": 8,
+            "unison": 8,
+            "block": 128,
+            "rate": 48000,
+            "live": true
+          },
+          "variants": {
+            "baseline": {
+              "cpu_avg_percent": {
+                "mean": 25.52527708333335,
+                "median": 25.472495600000045,
+                "minimum": 25.430097850000006,
+                "maximum": 25.6732378
+              },
+              "cpu_max_percent": {
+                "mean": 52.855725,
+                "median": 52.798425,
+                "minimum": 52.326562499999994,
+                "maximum": 53.4421875
+              },
+              "edit_cpu_percent": {
+                "mean": 45.0354,
+                "median": 45.012488,
+                "minimum": 44.5578,
+                "maximum": 45.535912
+              },
+              "before_edit_cpu_avg_percent": {
+                "mean": 5.824069333333333,
+                "median": 5.822048,
+                "minimum": 5.82039,
+                "maximum": 5.82977
+              },
+              "after_edit_cpu_avg_percent": {
+                "mean": 37.312733,
+                "median": 37.223655,
+                "minimum": 37.16246,
+                "maximum": 37.552084
+              }
+            },
+            "candidate": {
+              "cpu_avg_percent": {
+                "mean": 14.202383650000003,
+                "median": 14.197644050000003,
+                "minimum": 14.181657350000002,
+                "maximum": 14.227849550000004
+              },
+              "cpu_max_percent": {
+                "mean": 28.9302,
+                "median": 28.731225,
+                "minimum": 27.943725000000004,
+                "maximum": 30.11565
+              },
+              "edit_cpu_percent": {
+                "mean": 24.796362333333335,
+                "median": 24.754687,
+                "minimum": 24.745313,
+                "maximum": 24.889087
+              },
+              "before_edit_cpu_avg_percent": {
+                "mean": 3.6226663333333335,
+                "median": 3.625852,
+                "minimum": 3.613089,
+                "maximum": 3.629058
+              },
+              "after_edit_cpu_avg_percent": {
+                "mean": 20.532098666666666,
+                "median": 20.522392,
+                "minimum": 20.495155,
+                "maximum": 20.578749
+              }
+            }
+          },
+          "relative_change_percent": {
+            "cpu_avg_percent": {
+              "mean": -44.359531911708785,
+              "median": -44.26284619713516,
+              "minimum": -44.23278497137203,
+              "maximum": -44.581008204582574
+            },
+            "cpu_max_percent": {
+              "mean": -45.26572097913708,
+              "median": -45.583177907295536,
+              "minimum": -46.59743796470481,
+              "maximum": -43.64817121305149
+            },
+            "edit_cpu_percent": {
+              "mean": -44.94028623408845,
+              "median": -45.00484621067824,
+              "minimum": -44.464688561823074,
+              "maximum": -45.341850186288134
+            },
+            "before_edit_cpu_avg_percent": {
+              "mean": -37.79836526671385,
+              "median": -37.72205244614953,
+              "minimum": -37.923592748939505,
+              "maximum": -37.749551011446414
+            },
+            "after_edit_cpu_avg_percent": {
+              "mean": -44.9729435078726,
+              "median": -44.86733771844812,
+              "minimum": -44.849843094348444,
+              "maximum": -45.19944885082809
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "receipts": {
+    "generic32": {
+      "verification_sha256": "fb1a9fd3d9988ec868b14f8c09986710fda46d5385213f04928f0b7a3cad08d1",
+      "summary_sha256": "566fd8064021464711c744a236c146c6886ceca15ce2fd2af80abe3f22bc6c9f",
+      "trials_sha256": "96fc04e405870620a448c831eebe4d131bc5abfdb083597bb5b328a476ac2ac5",
+      "plan_sha256": "ef848f378d14d3d78dc43b9568f08fe27775521ee47807d72ebef66b94ed0d5e"
+    },
+    "sources10": {
+      "verification_sha256": "61284bd863952d02f724377f6e0ce54b567075bf66228b2aa4df4b7e4fb602a1",
+      "summary_sha256": "ffb9137333c5f6e40be56bfbb0dbe78c9265e4e74723a691d99f4c610d7fb2ed",
+      "trials_sha256": "c69b6bc08ef9f3f70398c0f628e1ad943c998b7e26e50c46ba96caa691a83b92",
+      "plan_sha256": "ae0346c7e5b4f4ca6cbcb8f69cf9a71a07835bf39e95a8107461a70f5e64c83c"
+    }
+  },
+  "additional_receipts": {
+    "combined-preservation.json": "5a59e69e38a57af2dc429a87aab01e6f6d3c1d4a0cffbe0134e71a0a76b7527f",
+    "source-extra/result.json": "3e927f86dbbe3228a27398593046e75df696dbeb30c4b807016d0488d2ddc342",
+    "sdk-timing/quiet-ack.json": "c53aa778636a3fb5d3053165b06cf4ff28ec47622fa83b1443151003c9fa08ea"
+  },
+  "build_log_sha256": "9bb2aaf95330aa3bcb844871799b7459515f7c9de03bad923187be1241ffbadf",
+  "arm_artifacts_sha256": {
+    "arm32": "ec0221fb2c6794ba61e9e9adb3024eec7d80d827524853477dba145906ebe6c0",
+    "arm64": "c5158306238e661c952f28e7b50aaf543d4b4ef7f21a17e77d3f659d1a719670"
+  },
+  "limitations": [
+    "Desktop callback timing, not MPC hardware execution or full GUI CPU",
+    "Observed callback maxima are not worst-case execution time or overload guarantees",
+    "Generic authored stress and source/preset suites remain separate",
+    "Not an all-256 EDM CPU census, TI2 fidelity or independent listening claim",
+    "ARM targets cross-compiled only; no device install or restart"
+  ],
+  "interpretation": {
+    "all_average_trial_ranges_separated": true,
+    "average_medians_improve_cases": 42,
+    "maximum_medians_improve_cases": 42,
+    "individual_largest_maximum_regressions": [
+      {
+        "workload": "held-n8-u8-b32-r48000",
+        "baseline": {
+          "mean": 48.477000000000004,
+          "median": 45.3312,
+          "minimum": 45.156150000000004,
+          "maximum": 54.94365
+        },
+        "candidate": {
+          "mean": 2131.6667,
+          "median": 26.400000000000002,
+          "minimum": 24.712500000000002,
+          "maximum": 6343.8876
+        }
+      },
+      {
+        "workload": "held-n1-u1-b128-r48000",
+        "baseline": {
+          "mean": 1.8651125000000002,
+          "median": 1.8656250000000003,
+          "minimum": 1.8046875,
+          "maximum": 1.925025
+        },
+        "candidate": {
+          "mean": 2.0791749999999998,
+          "median": 1.51875,
+          "minimum": 1.4718749999999998,
+          "maximum": 3.2468999999999997
+        }
+      },
+      {
+        "workload": "held-n8-u8-b128-r48000",
+        "baseline": {
+          "mean": 60.392700000000005,
+          "median": 44.22656250000001,
+          "minimum": 40.931250000000006,
+          "maximum": 96.0202875
+        },
+        "candidate": {
+          "mean": 182.95105000000004,
+          "median": 20.9844,
+          "minimum": 20.946862499999998,
+          "maximum": 506.9218875000001
+        }
+      }
+    ],
+    "conclusion": "Lower sustained callback cost and typical peaks; isolated wall-time stalls remain, cause unestablished; no overload-elimination claim"
+  }
+}
