@@ -467,7 +467,7 @@ public:
                 if(frames>16 && (i&15u)==0) {
                     controlsSettled=true;
                     for(std::size_t j=0;j<c.size();++j)
-                        if(!controls_[j].settledAt(c[j])){controlsSettled=false;break;}
+                        if(!controls_[j].stationaryAt(c[j])){controlsSettled=false;break;}
                 }
             }
             const std::array<double, 2> lfo{{lfos_[0].process(patch_.lfos[0].waveform, c[lfoRate1], sampleRate_),
@@ -536,11 +536,15 @@ public:
                         }
                         const auto subWave = patch_.subWaveform == SubWaveform::square ? Waveform::pulse :
                             patch_.subWaveform == SubWaveform::triangle ? Waveform::triangle : Waveform::sine;
-                        const double sub = lane.sub.process(subWave, lane.dtSub, 0.5);
-                        const double thirdPhase=lane.osc3.phase();
-                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2]) : 0.0;
+                        // Preserve the inaudible sub's phase clock without
+                        // evaluating its stateless waveform until it contributes.
                         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
                         const double subMix=nativeHyperSub?0:c[subLevel];
+                        double sub=0;
+                        if(subMix!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
+                        else lane.sub.advance(lane.dtSub);
+                        const double thirdPhase=lane.osc3.phase();
+                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2]) : 0.0;
                         const auto audibleA=oscillatorLevel(0,patch_.oscillator1,a,masterPhase,lane.dt1,width,c,&mod);
                         const auto audibleB=oscillatorLevel(1,patch_.oscillator2,b,carrierPhase,carrierStep,width2,c,&mod);
                         const auto audibleThird=c[osc3Level]>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod):0.0;

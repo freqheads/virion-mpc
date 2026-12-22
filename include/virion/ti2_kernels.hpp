@@ -1,4 +1,5 @@
 #pragma once
+#include <dsp_lab/words.hpp>
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -12,18 +13,19 @@ namespace virion::ti2 {
 // Original portable scalar implementation. Preconditions: all operands signed 24-bit;
 // S1=1, S0=RM=SA=SM=DM=0. Coefficients are in instruction consumption order.
 inline int32_t quantize(int64_t sum) {
-    constexpr int64_t unit=int64_t{1}<<22, half=unit/2;
-    int64_t q=sum/unit, r=sum%unit;
-    if(r<0){r+=unit;--q;} // floor quotient, portable for negative sums
-    if(r>half || (r==half && q%2!=0))++q;
+    constexpr uint64_t mask=(uint64_t{1}<<22)-1,half=uint64_t{1}<<21;
+    const uint64_t r=uint64_t(sum)&mask;
+    auto q=dsp_lab::sign_extend(uint64_t(sum)>>22,42);
+    q+=int64_t(r>half || (r==half && (uint64_t(q)&1)));
     return static_cast<int32_t>(std::clamp(q,int64_t{-8388608},int64_t{8388607}));
 }
 struct Cascade {
     std::array<int32_t,10> c{};
     std::array<int32_t,2> hx{},hz{},hy{}; // previous, second previous
-    int32_t step(int32_t x) {
+    int32_t step(int32_t x) {return step(x,true);}
+    int32_t step(int32_t x,bool secondStage) {
         auto z=quantize(int64_t(c[0])*x+int64_t(c[1])*hx[0]+int64_t(c[2])*hx[1]+int64_t(c[3])*hz[0]+int64_t(c[4])*hz[1]);
-        auto y=quantize(int64_t(c[5])*z+int64_t(c[6])*hz[0]+int64_t(c[7])*hz[1]+int64_t(c[8])*hy[0]+int64_t(c[9])*hy[1]);
+        auto y=secondStage?quantize(int64_t(c[5])*z+int64_t(c[6])*hz[0]+int64_t(c[7])*hz[1]+int64_t(c[8])*hy[0]+int64_t(c[9])*hy[1]):z;
         hx={x,hx[0]}; hz={z,hz[0]}; hy={y,hy[0]};
         return y;
     }
