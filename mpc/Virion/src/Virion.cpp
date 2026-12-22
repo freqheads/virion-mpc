@@ -28,7 +28,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=114;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=115;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -592,7 +592,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.14";return true;}
+        if(index==kVisualFrameIndex){out="0.1.15";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
