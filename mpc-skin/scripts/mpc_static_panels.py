@@ -7,6 +7,11 @@ from PIL import Image,ImageDraw
 
 PANEL_SIZE=(1280,628)
 BITMAP_SIZE=(640,314)
+# The native Label checks its bound handle before displaying literal Text.
+# A valid UI-only constant keeps captions independent of parent remappings.
+STATIC_TEXT_HANDLE=("Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 "
+                    "coarseIncrement 0.1 defaultValue 0 displayString '0' "
+                    "name 'Caption' value 0")
 
 
 def _base_shapes():
@@ -144,7 +149,7 @@ def native_components(ui,panel_metadata,definitions=None):
     for index,record in enumerate(panel_metadata['static_text']):
         rect,justification=label_geometry(record)
         data=ui.label_data('Text',record['colour'],record['font_size'],justification,text=record['text'])
-        put(data,'handleName','Invalid')
+        put(data,'handleName',STATIC_TEXT_HANDLE)
         put(get(get(data,'textStyle'),'font'),'style','Bold' if record['bold'] else 'Regular')
         result.append(ui.entry(f'Static panel text {index}: '+record['text'],'Label',data,
             ' '.join(f'{value:g}' for value in rect),'No','Show','Always'))

@@ -17,6 +17,10 @@ import re
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'mpc/Virion'
 OSCILLATOR_TYPES=['Classic','Hypersaw','Wavetable','Wavetable PWM','Simple Grain Table','Complex Grain Table','Simple Formant Table','Complex Formant Table']
+UI_PAGES=[('Main',0),('Osc Mix',7),('Osc 1',1),('Osc 2',2),('Osc 3',4),('Osc More',0),
+          ('Filters',24),('Filter More',0),('Envelopes',0),('Envelope More',0),('LFOs',96),
+          *[(f'Mod {start+1:02d}-{start+4:02d}',0) for start in range(0,32,4)],
+          ('Effects 1',0),('Effects 2',0),('Effects More',0),('Arpeggiator',0)]
 
 
 def expression(key):
@@ -256,6 +260,10 @@ def generate_header(parameters):
     endpoints=[byid[f'visual.curve.{kind}.{channel}.end'] for kind,count in [('wave',3),('filter',2),('lfo',2)] for channel in range(count)]
     lines.append('inline constexpr std::array<int,7> kNativeCurveEndParameters{'+','.join(map(str,endpoints))+'};')
     lines.append('constexpr int kNativeCurveTimeIndex='+str(byid['visual.curve.time'])+';')
+    lines.append('constexpr int kUIPageIndex='+str(byid['ui.page'])+';')
+    lines.append('inline constexpr std::array<unsigned,23> kUIPageGraphMasks{'+','.join(str(mask) for _,mask in UI_PAGES)+'};')
+    lines.append('inline constexpr std::array<int,16> kUIQLinkParameters{'+','.join(str(byid[f'ui.qlink.{i}']) for i in range(16))+'};')
+    lines.append('constexpr int kUINavigationOpenIndex='+str(byid['ui.nav.open'])+';')
     choice_opens=[byid.get('ui.choice.'+p['id']+'.open',-1) for p in parameters]
     lines.append('inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{'+','.join(map(str,choice_opens))+'};')
     choice_panels=[]
@@ -459,6 +467,17 @@ def main():
     if 'visual.curve.time' not in existing:
         parameters.append(dict(id='visual.curve.time',name='UI native curve stage time',kind='float',min=0,max=1,
                                default=1,scale=1,unit='',readonly=True))
+    if 'ui.page' not in existing:
+        parameters.append(dict(id='ui.page',name='Virion Page',kind='choice',min=0,max=22,default=0,
+                               choices=[title for title,_ in UI_PAGES],scale=1,unit='',readonly=True))
+    for link in range(16):
+        identity=f'ui.qlink.{link}'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'Page Q-Link {link+1}',kind='float',min=0,max=1,default=0,
+                                   scale=1,unit='',readonly=True))
+    if 'ui.nav.open' not in existing:
+        parameters.append(dict(id='ui.nav.open',name='Page Picker',kind='bool',min=0,max=1,default=0,
+                               scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

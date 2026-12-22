@@ -40,7 +40,6 @@ def install(ui,definitions,tabs,params,label,out,font):
             align=('horizontallyCentred' if centered else 'left')+' verticallyCentred'
             child=label('caption',text,f'{padding} 0 {w-2*padding} {h}',
                         size,'fff4f3ef',align=align)
-            put(get(get(child,'componentData'),'data'),'handleName','Invalid')
             put(get(child,'bounds'),'acceptsHWFocus','No')
             put(get(child,'bounds'),'showWhenDataModelInvalid','Show')
             # Captions are painted first. The translucent native Button above

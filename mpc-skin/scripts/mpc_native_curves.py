@@ -10,6 +10,19 @@ TIME_KEYS = ('pitchEnvelopeDelayHandle', 'pitchEnvelopeAttackHandle',
 WRAPPER_BYTES = 18320
 
 
+def shield(ui, definitions, name, bounds):
+    """Intercept graph gestures without editing scalar levels or audio controls."""
+    key='NativeGraphReadOnlyShield'
+    if not any(next(value for field,value in item if field=='key')==key
+               for item in definitions):
+        definitions.append(ui.obj(('key',key),('value',
+            ui.component_definition([],[],'00000000',ignore_mouse=False))))
+    return ui.entry(name,key,ui.obj(('version',1),('handleName','Data')),
+        bounds,'No','Show','Always',remap=[('Data',FIXED_TIME)])
+FIXED_TIME = ("Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 "
+              "coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1")
+
+
 def native_y(value, height):
     """Native size-one Pitch handle centre, in logical widget pixels."""
     level = ctypes.c_float(min(1.0, max(0.0, float(value)))).value
@@ -28,7 +41,11 @@ def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour):
         raise ValueError('A native curve cell needs four levels and positive geometry')
     handle = lambda index: f'Parameter {index}'
     a, b, c, d = map(handle, levels)
-    time = handle(time_index)
+    # MPC comparison: native Fixed timing draws the expected slopes, while
+    # the VST-backed shared timing carrier collapses them. Keep that carrier's
+    # permanent schema identity; geometry uses an entirely native constant.
+    del time_index
+    time = FIXED_TIME
     data = ui.obj(
         ('version', 1), ('envelopeType', 'Pitch'),
         ('envelopeStyle', 'WithoutHeader'), ('envelopeName', ''),
@@ -74,6 +91,7 @@ def inventory(page_data):
         'native_wrapper_bytes_estimate': count * WRAPPER_BYTES,
         'curve_png_assets': 0,
         'graph_banks': 1,
+        'time_source': 'native Fixed value 1',
         'estimate_excludes': ['native child objects', 'listeners', 'renderer storage',
                              'page and clip containers', 'ordinary control widgets'],
         'hardware_qualified': False,

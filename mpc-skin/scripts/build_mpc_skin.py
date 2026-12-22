@@ -22,6 +22,7 @@ import mpc_source_panels
 import mpc_skin_theme as theme
 import mpc_control_theme
 import mpc_static_panels
+import mpc_navigation
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -135,80 +136,6 @@ def build_pages(parameters):
     return pages
 
 
-def group_shape_tabs(ui,tabs,qlinks,layout,define,label,params):
-    """Three native substates, with secondary settings in local More scenes."""
-    def get(node,key):return next(v for k,v in node if k==key)
-    def put(node,key,value):
-        for i,(k,_) in enumerate(node):
-            if k==key:node[i]=(k,value);return
-        node.append((key,value))
-    sections=['MAIN','OSC','SHAPE','MOD','FX','ARP']
-    details={'OSC COMMON':'OSC MIX','FILTER COMMON':'DUAL FILTERS','AMPLITUDE DETAIL':'FOUR ENVELOPES','FX FILTER BANK':'STEP 2 / 2'}
-    bytitle={page['title']:i for i,page in enumerate(layout)}
-    for detail,title in details.items():
-        parent=bytitle[title];extra=bytitle[detail]
-        root=get(tabs[parent],'componentDefinition');children=get(root,'componentsData')
-        handle=f"Parameter {next(i for i,p in enumerate(params) if p['id']==('ui.fx.details' if detail=='FX FILTER BANK' else 'ui.osc.details' if detail=='OSC COMMON' else 'ui.filter.details' if detail=='FILTER COMMON' else 'ui.envelope.details'))}"
-        for node in children:mpc_extra_panels.when(node,'IndexedEnabling/0/2/'+handle,ui)
-        # The detail scene keeps every original control and its background.
-        key='MoreScene'+str(parent)
-        definitions=get(tabs[extra],'componentDefinition')
-        define(key,get(definitions,'componentsData'),[])
-        # Preserve the scene artwork and make the scene opaque.
-        # define() appends to the shared native component definitions.
-        scene=ui.entry('More settings',key,ui.obj(('version',1),('handleName','Data')),
-                       '0 0 1280 628','Children','Hide','Always',
-                       remap=[('Data','Parameter 0')],invalidating=['IndexedEnabling/1/2/'+handle])
-        # A background Image is emitted first inside the scene, at native size.
-        scene_children=get(definitions,'componentsData')
-        native_background=next((node for node in scene_children if get(get(node,'componentData'),'name')=='Native panel background'),None)
-        if native_background is not None:put(get(native_background,'componentData'),'name','More background')
-        else:
-            scene_children.insert(0,ui.entry('More background','Image',
-                ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',layout[extra]['background'])),
-                '0 0 1280 628','No','Show','Always'))
-        children.append(scene)
-        for state,text in [(0,'MORE  >'),(1,'<  BACK')]:
-            button='ShapeDetails'+str(parent)+str(state)
-            define(button,[label('caption',text,'0 0 150 48',21,'fff4f3ef',align='horizontallyCentred verticallyCentred')],
-                [ui.action('Mouse Down','Toggle Switch',handle),ui.action('Enter Pressed','Toggle Switch',handle)])
-            children.append(ui.entry(text,button,ui.obj(('version',1),('handleName',handle)),
-                '744 12 150 48','Yes','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/'+handle]))
-        # Secondary controls stay available by touch and the data wheel.
-        put(tabs[parent],'qlinkBoundsData',[])
-        layout[parent]['qlink_rects']=[]
-        layout[extra]['is_more']=True
-        if detail=='OSC COMMON':
-            secondary=bytitle['OSC 2']
-            secondary_children=get(get(tabs[secondary],'componentDefinition'),'componentsData')
-            for node in secondary_children:mpc_extra_panels.when(node,'IndexedEnabling/0/2/'+handle,ui)
-            secondary_children.append(ui.entry('More settings',key,ui.obj(('version',1),('handleName','Data')),
-                '0 0 1280 628','Children','Hide','Always',remap=[('Data','Parameter 0')],invalidating=['IndexedEnabling/1/2/'+handle]))
-            for state,text in [(0,'MORE  >'),(1,'<  BACK')]:
-                secondary_children.append(ui.entry(text,'ShapeDetails'+str(parent)+str(state),ui.obj(('version',1),('handleName',handle)),
-                    '744 12 150 48','Yes','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/'+handle]))
-            put(tabs[secondary],'qlinkBoundsData',[])
-            layout[secondary]['qlink_rects']=[]
-            layout[secondary]['dropdowns'].extend(dict(record,conditions=list(record.get('conditions',[]))+['IndexedEnabling/1/2/'+handle])
-                for record in layout[extra].get('dropdowns',[]))
-    kept_tabs=[];kept_qlinks=[];counts={}
-    for tab,q,page in zip(tabs,qlinks,layout):
-        original=page['section'];section='SHAPE' if original in ('FILTER','ENV','LFO') else original
-        page['section']=section;page['function_key']=sections.index(section)
-        if page.get('is_more'):
-            page['subtab']=layout[bytitle[details[page['title']]]]['subtab']
-            continue
-        sub=counts.get(section,0);counts[section]=sub+1;page['subtab']=sub
-        put(tab,'fnKeyIndex',sections.index(section));put(tab,'fnKeySubIndex',sub)
-        if section=='OSC':put(tab,'tabName',page['title'])
-        if section=='SHAPE':
-            put(tab,'tabName',['FLT/ENV/LFO','ENVELOPE','LFO'][sub])
-            page['state_name']=['FILTER','ENVELOPE','LFO'][sub]
-        put(q,'Tab',sections.index(section)+1);put(q,'SubTab',sub+1)
-        kept_tabs.append(tab);kept_qlinks.append(q)
-    return kept_tabs,kept_qlinks,sections
-
-
 def make_assets(out):
     for size in (48,64,80,112,132):
         for bipolar in (False,True):
@@ -250,6 +177,9 @@ def build(sdk):
     definitions=[];tabs=[];qlinks=[];layout=[]
     def label(name,text,bounds,size=20,colour='ffb8bac0',kind='Text',align='left',unit=''):
         data=ui.label_data(kind,colour,size,align,text if kind=='Text' else None)
+        if kind=='Text':
+            data=ui.Obj([(key,mpc_static_panels.STATIC_TEXT_HANDLE if key=='handleName' else val)
+                         for key,val in data])
         if kind=='Text' and name in ('name','caption','osc','filter') and size>=19:
             style=next(v for k,v in data if k=='textStyle')
             native_font=next(v for k,v in style if k=='font')
@@ -388,6 +318,8 @@ def build(sdk):
         colour='ffd5d8dc' if 'grey' in file else 'ffff304a'
         return [mpc_native_curves.cell(ui,definitions,name,x-1,y,step,height,
             levels,byid[graphics.TIME_KEY],colour)]
+    def graph_shield(name,bounds):
+        return mpc_native_curves.shield(ui,definitions,name,bounds)
     for pi,page in enumerate(pages):
         section=page['section'];sub=subcounts.get(section,0);subcounts[section]=sub+1
         assert sub<8
@@ -445,9 +377,9 @@ def build(sdk):
                 rects.append(f'{panel_x+10} {y+126} 576 112')
         elif mpc_filter_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,control=control)):
             pass
-        elif mpc_source_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,definitions=definitions,line_segment=line_segment)):
+        elif mpc_source_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,definitions=definitions,line_segment=line_segment,graph_shield=graph_shield)):
             pass
-        elif mpc_extra_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,sub=sub,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,graph_image=graph_image,line_segment=line_segment)):
+        elif mpc_extra_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,sub=sub,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,graph_image=graph_image,line_segment=line_segment,graph_shield=graph_shield)):
             pass
         else:
             if page['kind']=='oscillators':
@@ -515,6 +447,7 @@ def build(sdk):
                     d.text((x+144,150),'STATIC SMALL-SIGNAL',font=font(11),fill=MUTED)
                     curves=[]
                     for point in range(0,graphics.FILTER_POINTS,3):curves.extend(line_segment(f'Filter {f+1} line {point}','filter-detail-red.png' if f==0 else 'filter-detail-grey.png',point*2,0,2,192,'filter',f,point))
+                    curves.append(graph_shield(f'Filter {f+1} readonly graph','0 0 576 192'))
                     curve_key=f'FilterResponse{f}';definitions.append(ui.obj(('key',curve_key),('value',ui.component_definition([],curves,'00000000',ignore_mouse=True))))
                     available=byid[f'visual.filter{f}.available']
                     children.append(ui.entry('Filter response curve',curve_key,ui.obj(('version',1),('handleName','Data')),f'{x+14} 144 576 192','No','Show','Always',remap=[('Data',f'Parameter {available}')],invalidating=[f'IndexedEnabling/1/2/Parameter {available}']))
@@ -573,10 +506,11 @@ def build(sdk):
         qlinks.append(ui.obj(('Tab',section_names.index(section)+1),('SubTab',sub+1),('Bank Direction',bank_direction),('Q-Links',ui.Obj(list(mapping.items())))))
         layout.append(dict(**page,slots=slots,**panel,function_key=section_names.index(section),subtab=sub,qlink_rects=rects,bank_direction=bank_direction))
     selector_count=mpc_control_theme.install(ui,definitions,tabs,layout,params,out,label)
-    tabs,qlinks,section_names=group_shape_tabs(ui,tabs,qlinks,layout,define,label,params)
+    mpc_navigation.write_header(PROJECT/'src/Navigation.hpp',layout,qlinks)
     mpc_choice_panels.install(ui,definitions,tabs,params,label,out,font)
     native_controls(ui,definitions,tabs)
-    replacements=[ui.obj(('key',f'Parameter {i}'),('value',p.get('menuChoices',p.get('choices',['Off','On'])))) for i,p in enumerate(params) if p['kind'] in ('choice','bool') or p.get('menuChoices')]
+    tabs,qlinks,section_names=mpc_navigation.install(ui,definitions,tabs,qlinks,layout,params,out,label)
+    replacements=[ui.obj(('key',f'Parameter {i}'),('value',p.get('menuChoices',p.get('choices',['Off','On'])))) for i,p in enumerate(params) if p['id']!='visual.frame' and (p['kind'] in ('choice','bool') or p.get('menuChoices'))]
     tui=ui.obj(('pageData',ui.obj(('version',1),('componentDefinitions',ui.obj(('version',2),('importFiles',[]),('localComponentDefinitions',definitions))),
         ('replacementStrings',replacements),('info',ui.obj(('version',1),('type','CompleteDescription'))),('tabs',tabs))))
     program={f'Q-Link {n}':n if n<=8 else 0 if n==9 else -1 for n in range(1,17)}
@@ -794,6 +728,9 @@ def render_previews(skins,out,pages,params,sections):
         mpc_source_panels.render(SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,font=font,norm=norm,value=value,actual=actual,line_preview=line_preview,skins=skins))
         mpc_extra_panels.render(SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,font=font,norm=norm,value=value,actual=actual,line_preview=line_preview))
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
+        nav_x=page['navigation_button_x']
+        d.rectangle((nav_x,12,nav_x+149,59),outline='#62666e',width=2)
+        d.text((nav_x+75,36),'PAGES',font=font(20),fill=WHITE,anchor='mm')
         d.text((1188,14),'MASTER',font=font(15),fill=WHITE,anchor='ra');paste(im,'knob-48-uni.png',1208,12,norm(params[0]))
         d.text((1188,34),value(params[0]),font=font(18),fill=WHITE,anchor='ra')
         content=im.convert('RGB')
@@ -810,7 +747,7 @@ def render_previews(skins,out,pages,params,sections):
         hd.text((26,78),'HOST FRAME SHOWN FOR SCALE — VERIFY ON MPC XL',font=font(14),fill=MUTED)
         for i,section in enumerate(sections):
             left=round(i*1280/len(sections));right=round((i+1)*1280/len(sections))-2
-            hd.rectangle((left,742,right,798),fill='#a21931' if section==page['section'] else '#26282d')
+            hd.rectangle((left,742,right,798),fill='#a21931' if len(sections)==1 or section==page['section'] else '#26282d')
             hd.text(((left+right)/2,770),'FLT/ENV/LFO' if section=='SHAPE' else section,font=font(20,True),fill=WHITE,anchor='mm')
         screen.save(out/f'{n:02d}-{page["section"].lower()}-screen.png')
     cards='\n'.join(f'<button data-group="{p["section"]}" onclick="show({n})">{html.escape(p["title"])}</button>' for n,p in enumerate(pages))

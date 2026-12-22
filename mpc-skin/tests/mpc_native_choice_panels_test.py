@@ -11,6 +11,7 @@ ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
 sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
 import mpc_choice_panels
+import mpc_static_panels
 
 
 class NativeChoicePanelTests(unittest.TestCase):
@@ -100,7 +101,7 @@ class NativeChoicePanelTests(unittest.TestCase):
                     child=definition['componentsData'][0];data=child['componentData']['data']
                     self.assertEqual(child['componentData']['type'],'Label')
                     self.assertEqual(data['type'],'Text')
-                    self.assertEqual(data['handleName'],'Invalid')
+                    self.assertEqual(data['handleName'],mpc_static_panels.STATIC_TEXT_HANDLE)
                     self.assertEqual(list(data),['version','textStyle','type','handleName','text'])
                     self.assertEqual(child['bounds']['showWhenDataModelInvalid'],'Show')
                     self.assertEqual(child['bounds']['acceptsHWFocus'],'No')

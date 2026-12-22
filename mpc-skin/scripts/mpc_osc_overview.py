@@ -38,6 +38,7 @@ def build(c):
         d.rounded_rectangle((x+4,150,x+396,474),radius=4,fill='#111317')
         for yy in (154,312,470):d.line((x+8,yy,x+392,yy),fill='#2f3337')
         for point in range(96):c.children.extend(c.line_segment(f'Overview source {osc+1} scope {point}','wave-overview.png',x+8+point*4,154,4,316,'wave',osc,point))
+        c.children.append(c.graph_shield(f'Overview source {osc+1} readonly waveform',f'{x+7} 154 385 316'))
     d.rounded_rectangle((24,488,1256,616),radius=6,fill='#212225')
     controls=[(0,'oscillatorMix','OSC 1/2 BAL'),(1,'oscillator12Level','OSC 1+2 VOL'),(2,'oscillator3Level','OSC 3'),(3,'subLevel','SUB'),(5,'noiseLevel','NOISE'),(6,'ringModLevel','RING MOD')]
     for col,key,title in controls:
