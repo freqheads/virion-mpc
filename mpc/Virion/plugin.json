@@ -1,7 +1,7 @@
 {
   "name": "Virion",
   "manufacturer": "FreqHeads",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "format": "vst2",
   "kind": "instrument",
   "uid": "FhVr",

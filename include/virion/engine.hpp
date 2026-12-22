@@ -210,6 +210,7 @@ public:
         if(activeVoices() || !library.valid() || (ti2ResidentWave_&&!library.has(0)) || !waveResourcesReady(patch_,wavetables_,classicWaves_,&library,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic))return false;
         ti2Waves_=library;ti2WavesLoaded_=true;waveWarmupFrames_={};waveReadThisFrame_={};wavePendingCount_=0;return true;
     }
+    const ti2::WaveLibrary* ti2WaveLibrary() const {return ti2WavesLoaded_?&ti2Waves_:nullptr;}
     bool setWavetables(const WavetableLibrary* library) {
         if (!waveResourcesReady(patch_, library, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
         wavetables_ = library; return true;

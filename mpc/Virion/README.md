@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.12-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.13-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -21,20 +21,20 @@ This instrument does **not** run on the MPC Sample.
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
 
-### 0.1.12 native-tab recovery
+### 0.1.13 native tabs and wavetable displays
 
-Use the MPC tabs to select an editing view. The host creates that view on
-demand. On an oscillator or LFO page, tap **Show Waveform**. On the filter
-page, tap **Show Response**. A requested plot follows knob edits until you
-request another plot or load a preset. The filter prepares a complete preview
-in a hidden layer before showing it, then restores the detailed curve when
-the edits settle.
+Use the MPC tabs to select an editing view. The host creates each view on
+demand. Oscillator and filter plots appear automatically and follow parameter
+edits. The display worker publishes changes through bounded host callbacks.
+The filter prepares a complete preview in a hidden layer before showing it,
+then restores the detailed curve when edits settle. Tap **Show Waveform** on
+the LFO page to start its plots.
 
 Selecting a preset inside Virion applies its complete sound state and updates
 the preset label and visible controls. Virion asks the MPC to refresh its own
 preset header after the selection settles. The MPC manages the refresh for
-selections made in its preset browser. After a preset load, use the plot
-button for the page you want to inspect.
+selections made in its preset browser. The oscillator and filter plots update
+automatically after a brief pause in preset browsing.
 
 The plugin imports the built-in SysEx banks when an instance opens. It retains
 compact preset overrides against a shared set of defaults. Preset changes
@@ -52,9 +52,12 @@ research. The standard build uses separate host-managed tabs.
 Oscillator, filter and LFO displays use the MPC's native envelope geometry
 renderer with scalar point handles. Curves are stroked directly; the skin has
 no Path widgets, curve-image atlases or graph display-string transport.
-The overview and source editor share one set of waveform samples. Retired
-second-bank and table-plane display parameters keep their identities but no
-longer trigger rendering work.
+The overview and analytic source editor share a four-period waveform preview.
+Wavetable editors draw two periods per slice in a perspective stack, with the
+current Position highlighted in red. Semitone and Detune change audio pitch
+while the displayed waveform keeps its fixed view. An oscillator without a
+chosen table starts on a multi-frame table when you explicitly switch it to
+Wavetable. If you choose a one-frame table, the graph shows one slice.
 
 Knobs, bars, panel backgrounds and captions use native MPC components. Tap an
 option to apply it and close the panel. Menus with a wheel cursor support
@@ -130,9 +133,9 @@ Spread and Table Detune. These controls use the existing native DSP fields.
 Advanced types require the original local oscillator/wave resources when
 explicitly selected. The resource requirement and new type aliases are saved
 in plugin state; existing parameter IDs, ranges and imported Patch metadata
-are retained. Grain/formant displays show the selected table reference rather
-than a live rendering of their changing phase/window history. Full TI phase,
-initialization and sound parity remain under validation.
+are retained. Grain/formant displays show the decoded source table before
+phase and window processing. Full TI phase, initialization and sound parity
+remain under validation.
 
 The overview mixer is one row: Osc 1/2 Bal, Osc 1+2 Vol, Osc 3, Sub, an
 icon-only square/triangle sub-wave switch, Noise, and Ring Mod. The switch
@@ -143,10 +146,10 @@ Mixer levels and tuning have Q-Link assignments. Unison remains in every step's 
 Rotaries and bars use the MPC's native rendering, with native full-resolution
 labels and simple panel fills. Buttons share small backgrounds and native
 captions; the frontmost button remains the touch target.
-All eight source types have a tall, read-only runtime waveform with their
-active knobs to its right. Table modes show the selected reference waveform
-instead of a large raster overview; grain/formant history is not represented.
-Use the knobs and selectors to edit the sound.
+All eight source types have a tall, read-only plot with their active knobs to
+its right. For table types, nine decoded slices span the table from first to
+last, with the current Position highlighted in red. A one-frame table shows
+its single wave. Use the knobs and selectors to edit the sound.
 Filter response plots have a labelled -60 to +42 dB range and a highlighted
 unity-gain line. Their static magnitude response
 matches the native state-variable filter DSP (including 24 dB cascades), and
@@ -172,8 +175,10 @@ without rebuilding the active page. Connected native geometry groups share endpo
 and source views share scalar samples. Only changed live curve values are published. Stale frames are rejected after preset/project loads;
 display settling uses wall time and does not require audio callbacks.
 Envelope graphs retain native draggable handles with a stronger line stroke. LFO displays show a one-second window so rate,
-sync and transport-tempo edits affect the trace. Oscillator displays use a 20 ms reference window with repeated waveform
-periods; tuning changes the visible cycle count. Arp XY editors use right for longer steps and up
+sync and transport-tempo edits affect the trace. The oscillator overview and
+analytic source traces use a 20 ms reference window with repeated waveform
+periods. Tuning changes the visible cycle count. Individual wavetable plots
+repeat two cycles per slice. Arp XY editors use right for longer steps and up
 for higher velocity. Popup open/page state uses shared plugin parameter handles
 so triggers, option panels and close buttons resolve the same state.
 The MPC function keys select the main tabs and their steps. **More / Back**
@@ -314,7 +319,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.12-mpc.zip` — installable package.
+- `dist/virion-0.1.13-mpc.zip` — installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 

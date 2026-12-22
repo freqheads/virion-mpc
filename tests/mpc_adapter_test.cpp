@@ -97,6 +97,9 @@ struct CachedHost {
         std::array<bool,kParamCount> result{};
         for(const int index:virion_native_graph::parameters())result[size_t(index)]=true;
         for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
+        for(const auto& source:kNativeTableParameters)for(const int index:source)result[size_t(index)]=true;
+        for(const int index:kNativeTableAvailableParameters)result[size_t(index)]=true;
+        for(const int index:kNativeTableSingleParameters)result[size_t(index)]=true;
         return result;
     }();
     inline static const auto filterGraphParameters=[] {
@@ -888,10 +891,15 @@ void testCachedHostRefresh() {
     };
     constexpr int wave=0,filter=3,lfo=5;
     const auto cycles=[](const auto& points){int count=0;for(size_t point=1;point<points.size();++point)if(points[point-1]>=.5f && points[point]<.5f)++count;return count;};
-    const int initialCycles=cycles(graph(wave));check(initialCycles>=2,"oscillator scope shows several periods at the C4 reference");
-    auto before=graph(wave);plugin->set(indexOf(*plugin,"oscillator1Semitones"),12);
-    check(changed(wave,before) && cycles(graph(wave))>initialCycles,"tuning changes the number of periods in the time window");
-    before=graph(wave);plugin->set(indexOf(*plugin,"pulseWidth"),80);
+    check(cycles(graph(wave))>=2,"oscillator scope shows several periods");
+    auto before=graph(wave);
+    const auto tuningTick=plugin->visualWorkerTick();
+    const auto tuningCallbacks=host.graphCallbacks.load();
+    plugin->set(indexOf(*plugin,"oscillator1Semitones"),12);
+    check(pump([&]{return plugin->visualsReady() && plugin->visualWorkerTick()>=tuningTick+4;}) &&
+          graph(wave)==before && host.graphCallbacks.load()==tuningCallbacks,
+          "tuning preserves the cached oscillator scope and its fixed number of periods");
+    plugin->set(indexOf(*plugin,"pulseWidth"),80);
     check(changed(wave,before),"oscillator edits reach cached normalized y points");
     plugin->set(kUIPageIndex,6);check(idlePump([&]{return plugin->visualsReady();}),"filter page refreshes on entry");
     before=graph(filter);plugin->set(indexOf(*plugin,"cutoffHz"),7000);
@@ -984,11 +992,11 @@ void testLazyGraphPages() {
         const int index=virion_native_graph::parameter(1,point);
         check(host.values[size_t(index)].load()==plugin->getNormalised(index),"the final visible source cache matches the latest preset");
     }
-    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.12","the visible runtime version comes from the loaded binary");
+    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.13","the visible runtime version comes from the loaded binary");
 }
 void testNativeGraphDemand() {
     CachedHost host;AEffect effect{};effect.user=&host;
-    auto plugin=std::make_unique<Virion>(true);
+    auto plugin=std::make_unique<Virion>(true,false);
     virion::Patch patch;patch.oscillator1=virion::Waveform::saw;
     patch.filter1Mode=virion::FilterMode::lowpass12;patch.filterCutoffLink=false;patch.cutoffHz=1800;
     loadPatchFixture(*plugin,valuesForPatch(patch));
@@ -1179,7 +1187,7 @@ void testNativeGraphDemand() {
 
 void testNativeFilterLatestFrame() {
     CachedHost host;AEffect effect{};effect.user=&host;
-    auto plugin=std::make_unique<Virion>(true);
+    auto plugin=std::make_unique<Virion>(true,false);
     virion::Patch patch;patch.oscillator1=virion::Waveform::saw;
     patch.filter1Mode=patch.filter2Mode=virion::FilterMode::lowpass12;
     patch.filterCutoffLink=true;patch.filter2OffsetSemitones=-12;patch.cutoffHz=200;
@@ -1326,6 +1334,126 @@ void testNativeFilterLatestFrame() {
     std::cout<<"PASS: native hidden A/B filter snapshots, complete selector commits, no visible-layer callbacks, motion fairness, canceled-frame ownership and final detailed endpoints\n";
 }
 
+void testAutomaticNativeOscillatorPlots(bool requireTables=false) {
+    using namespace virion;
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>(true);
+    const bool hasTables=plugin->nativeOscillatorsReady() || bool(std::ifstream(mpc::contentPath("ti-wavetables.vwt")));
+    check(!requireTables || hasTables,"automatic surface test requires a local wavetable resource");
+    Patch patch;
+    patch.oscillator1=hasTables?Waveform::wavetable:Waveform::classic;
+    patch.oscillator2=Waveform::saw;patch.oscillator3=Waveform::triangle;
+    patch.wavetableIds[0]=1;
+    patch.filter1Mode=FilterMode::lowpass12;patch.ti2ClassicFilters=false;patch.cutoffHz=900;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    effect.object=plugin.get();effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
+    effect.dispatcher=&virionDispatcher;plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+    plugin->internalSetSampleRate(48000);plugin->internalSetBlockSize(32);plugin->internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    const auto wait=[&](auto predicate) {
+        for(int tick=0;tick<3000;++tick) {
+            if(predicate())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    const auto callbacks=[&](int index){return host.parameterCallbacks[size_t(index)].load();};
+    const auto scopePublished=[&](int osc) {
+        for(int point=0;point<=virion_native_graph::segments(osc);++point)
+            if(callbacks(virion_native_graph::parameter(osc,point)))return true;
+        return false;
+    };
+    const auto cached=[&](int index){return host.values[size_t(index)].load();};
+    const auto& ids=kNativeTableParameters[0];
+    const auto surface=[&] {
+        std::array<float,kNativeTableParameters[0].size()> points{};
+        for(size_t slot=0;slot<ids.size();++slot)points[slot]=cached(ids[slot]);
+        return points;
+    };
+    const int filterRequest=kUIGraphRequestParameters[4];
+    const float filterRequestState=plugin->getNormalised(filterRequest);
+    check(wait([&]{return plugin->visualsReady() && scopePublished(1) && scopePublished(2) && scopePublished(3);}),
+          "native waveforms and the filter response publish before any graph request button is used");
+    check(cached(kNativeTableAvailableParameters[0])==(hasTables?1.f:0.f),
+          "the host sees whether the selected wavetable surface is available");
+    const auto wavePoints=[&](auto read) {
+        std::array<decltype(read(0)),3*(virion_visual::wavePoints+1)> result{};
+        size_t next=0;
+        for(int osc=0;osc<3;++osc)for(int point=0;point<=virion_native_graph::segments(osc);++point)
+            result[next++]=read(virion_native_graph::parameter(osc,point));
+        return result;
+    };
+    const auto tableCallbacks=[&] {
+        unsigned count=0;
+        for(const int index:ids)count+=callbacks(index);
+        return count;
+    };
+    const auto wavesBeforeTuning=wavePoints(cached);
+    const auto waveCallbacksBeforeTuning=wavePoints(callbacks);
+    const auto tableBeforeTuning=surface();
+    const auto tableCallbacksBeforeTuning=tableCallbacks();
+    const auto beforeTuningTick=plugin->visualWorkerTick();
+    for(const auto& edit:std::array<std::pair<const char*,float>,5>{{
+            {"oscillator1Semitones",12},{"oscillator2Semitones",-7},{"oscillator3Semitones",19},
+            {"detuneCents",34},{"oscillator3DetuneCents",-28}}}) {
+        const int index=indexOf(*plugin,edit.first);
+        effect.setParameter(&effect,plugin->hostParameter(index),plugin->param(index).toNormalised(edit.second));
+    }
+    check(wait([&]{return plugin->visualsReady() && plugin->visualWorkerTick()>=beforeTuningTick+5;}) &&
+          wavePoints(cached)==wavesBeforeTuning && wavePoints(callbacks)==waveCallbacksBeforeTuning &&
+          surface()==tableBeforeTuning && tableCallbacks()==tableCallbacksBeforeTuning,
+          "semitone and detune edits leave all native waveform and surface geometry unchanged and quiet");
+    if(hasTables) {
+        const auto before=surface();
+        const auto activeOffset=size_t(kNativeTableLayers*kNativeTablePoints);
+        check(std::any_of(before.begin(),before.begin()+activeOffset,
+              [](float point){return std::abs(point-.5f)>1e-4f;}),
+              "the automatic surface publishes non-flat table rows");
+        check(std::all_of(ids.begin(),ids.end(),[&](int index){
+              return plugin->hostParameter(index)<kNativeMpcParameterLimit && cached(index)==plugin->getNormalised(index);}),
+              "all surface levels reach the host under the MPC parameter limit");
+        const auto otherScope=callbacks(virion_native_graph::parameter(1,0));
+        effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.82f);
+        check(wait([&]{return plugin->visualsReady() && surface()!=before;}),
+              "the surface highlight follows Position while the audio callback is idle");
+        const auto after=surface();
+        check(std::equal(before.begin(),before.begin()+activeOffset,after.begin()),
+              "moving Position leaves the underlying table surface unchanged");
+        check(callbacks(virion_native_graph::parameter(1,0))==otherScope,
+              "moving Position does not publish an untouched oscillator waveform");
+        effect.setParameter(&effect,plugin->hostParameter(kWavetableIdParameters[0]),0.f);
+        check(wait([&]{return plugin->visualsReady() && cached(kNativeTableSingleParameters[0])==1.f;}),
+              "the first one-frame table presents a single trace instead of a false surface");
+        const auto single=surface();
+        effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.12f);
+        check(wait([&]{return plugin->visualsReady();}) && surface()==single,
+              "moving Position does not invent another waveform in a one-frame table");
+    }
+    const auto filterCallbacks=[&] {
+        unsigned count=0;
+        for(const int point:virion_native_graph::nativeFilterPoints)
+            count+=callbacks(virion_native_graph::parameter(3,point));
+        return count;
+    };
+    const auto initialFilterCallbacks=filterCallbacks();
+    plugin->setProgram(17);
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && filterCallbacks()>initialFilterCallbacks;}) &&
+          plugin->getNormalised(filterRequest)==filterRequestState,
+          "a preset refreshes the filter response without requiring a new manual request");
+    check(wait([&]{return plugin->visualsReady();}),"automatic oscillator plots settle");
+    const auto settledTick=plugin->visualWorkerTick();
+    const auto settledCallbacks=host.notificationCallbacks.load();
+    check(wait([&]{return plugin->visualWorkerTick()>=settledTick+5;}) &&
+          host.notificationCallbacks.load()==settledCallbacks,
+          "settled automatic plots do not repeat host callbacks");
+    check(host.highParameterCallbacks.load()==0 && host.audioCallbacks.load()==0 && host.maxTickNotifications.load()<=16,
+          "automatic oscillator plots retain low handles and a bounded off-audio callback queue");
+    std::cout<<"PASS: automatic native oscillator plots"<<(hasTables?", full cached surface and live Position highlight":" with no optional table resource")<<"\n";
+}
+
 void testPageQLinkProxies() {
     CachedHost host;AEffect effect{};effect.user=&host;
     auto subject=std::make_unique<Virion>(false),reference=std::make_unique<Virion>(false);
@@ -1440,6 +1568,9 @@ void testFactoryPresetApply() {
     transient[size_t(kNativeFilterPreviewIndex)]=true;
     transient[size_t(kNativeFilterFrameIndex)]=true;
     for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank)transient[size_t(index)]=true;
+    for(const auto& source:kNativeTableParameters)for(const int index:source)transient[size_t(index)]=true;
+    for(const int index:kNativeTableAvailableParameters)transient[size_t(index)]=true;
+    for(const int index:kNativeTableSingleParameters)transient[size_t(index)]=true;
     const auto state=[&](Virion& plugin) {
         auto bytes=plugin.internalSaveState();size_t position=12;
         for(int index=0;index<kParamCount;++index) {
@@ -1646,7 +1777,7 @@ void testNativePresetHeaderRefresh() {
 
 void testNativeParameterAliases() {
     CachedHost host;AEffect effect{};effect.user=&host;
-    auto plugin=std::make_unique<Virion>(true);
+    auto plugin=std::make_unique<Virion>(true,false);
     effect.object=plugin.get();effect.getParameter=&virionGetParameter;
     effect.setParameter=&virionSetParameter;effect.dispatcher=&virionDispatcher;
     plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
@@ -2554,6 +2685,194 @@ void testWavetableControls() {
     }
 }
 
+struct OscillatorTypeDuringReadback {
+    AEffect& effect;
+    int trigger,physicalType;
+    float normal;
+    bool delivered=false;
+    inline static OscillatorTypeDuringReadback* active=nullptr;
+    static void observe(int index) {
+        auto* probe=active;
+        if(probe && index==probe->trigger && !probe->delivered) {
+            probe->delivered=true;
+            probe->effect.setParameter(&probe->effect,probe->physicalType,probe->normal);
+        }
+    }
+};
+
+void testHeldWavetablePosition(bool requireResources=false) {
+    using namespace virion;
+    const bool hasSampled=bool(std::ifstream(mpc::contentPath("ti-wavetables.vwt")));
+    auto edited=std::make_unique<Virion>(true),reference=std::make_unique<Virion>(true);
+    const bool hasNative=edited->nativeOscillatorsReady();
+    if(!hasSampled && !hasNative) {
+        check(!requireResources,"held wavetable Position test requires a local wavetable resource");
+        return;
+    }
+
+    constexpr int frames=32;
+    using Audio=std::array<std::array<float,frames>,2>;
+    Audio actual{},expected{};
+    AEffect effect{};effect.object=edited.get();effect.setParameter=&virionSetParameter;
+    AEffect twinEffect{};twinEffect.object=reference.get();twinEffect.setParameter=&virionSetParameter;
+    const auto process=[&](Virion& plugin,Audio& audio,double rate,bool start,bool held) {
+        float* outputs[]{audio[0].data(),audio[1].data()};
+        const auto note=mpc::MidiEvent::noteOn(0,60,100,0);
+        mpc::ProcessContext ctx;ctx.outputs=outputs;ctx.numOutputs=2;ctx.numFrames=frames;ctx.sampleRate=rate;
+        if(start){ctx.midi=&note;ctx.numMidiEvents=1;}
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        plugin.process(ctx);
+        allocation_probe::trackAllocations=false;
+        check(!allocation_probe::allocations,"wavetable Position edits allocate no audio-thread memory");
+        check(plugin.ready(),"held wavetable Position fixture has its playback resources");
+        if(held)check(plugin.activeVoices()==1,"wavetable Position preserves the existing note without retriggering");
+    };
+    const auto delta=[&] {
+        double peak=0;
+        for(size_t channel=0;channel<actual.size();++channel)for(size_t sample=0;sample<actual[channel].size();++sample)
+            peak=std::max(peak,std::abs(double(actual[channel][sample])-expected[channel][sample]));
+        return peak;
+    };
+    unsigned checked=0,longestResponse=0;
+    for(const double rate:{44100.,48000.})for(size_t osc=0;osc<3;++osc)for(int path=0;path<=6;++path) {
+        // Ordinary sampled/decoded and imported TI phase at both host rates.
+        // The other five native modes share the same 48 kHz backend.
+        if((path && !hasNative) || (path>1 && rate!=48000))continue;
+        const bool liveType=osc==1 && path<=1;
+        Patch patch;
+        patch.oscillator1=osc==0?Waveform::wavetable:liveType?Waveform::classic:Waveform::sine;
+        patch.oscillator2=osc==1?(liveType?Waveform::saw:Waveform::wavetable):Waveform::sine;
+        patch.oscillator3=osc==2?Waveform::wavetable:Waveform::sine;
+        patch.oscillatorMix=osc==1?1:0;
+        patch.oscillator12Level=osc==2?0:1;
+        patch.oscillator3Level=osc==2?1:0;
+        patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+        patch.ti2ClassicFilters=false;patch.ti2WavePhase=path!=0;patch.ti2OscInitPhase=1;
+        if(path==2)patch.ti2WavePWM[osc]=true;
+        if(path>=3)patch.ti2GrainMode[osc]=uint8_t(path+1);
+        patch.amplitude={0,0,1,0};patch.gain=.05;
+        patch.wavetableIds[osc]=liveType?0:1; // ID 1 has multiple frames in both actual resource formats.
+        const auto values=valuesForPatch(patch);
+        for(auto* plugin:{edited.get(),reference.get()}) {
+            loadPatchFixture(*plugin,values);
+            plugin->prepare(rate,frames);
+            process(*plugin,actual,rate,false,false);
+        }
+        process(*edited,actual,rate,true,true);
+        process(*reference,expected,rate,true,true);
+        for(int block=0;block<8;++block) {
+            process(*edited,actual,rate,false,true);
+            process(*reference,expected,rate,false,true);
+        }
+        check(actual==expected && energy(actual[0].data(),frames)>1e-12,
+            "wavetable Position test starts with synchronized audible notes");
+        if(liveType) {
+            const int type=kOscillatorTypeParameters[osc];
+            const int physicalType=edited->hostParameter(type);
+            check(physicalType<kNativeMpcParameterLimit && edited->canonicalHostParameter(physicalType)==type &&
+                  edited->audiblePatch().oscillator2==Waveform::saw,
+                "held OSC2 Type switch starts in Classic mode through the native alias");
+            const auto choice=std::find_if(kChoicePanelBindings.begin(),kChoicePanelBindings.end(),
+                [&](const ChoicePanelBinding& binding){return binding.target==type;});
+            check(choice!=kChoicePanelBindings.end(),"held OSC2 Type test uses the real popup option target");
+            for(auto* target:{&effect,&twinEffect}) {
+                auto& plugin=*static_cast<Virion*>(target->object);
+                target->setParameter(target,plugin.hostParameter(choice->open),1.f);
+            }
+            const float selection=edited->param(type).toNormalised(2);
+            if(rate==48000 && path==0) {
+                // Drive the same host touch in the window after the first
+                // source edit drain but before the final Type readback.
+                edited->set(kClassicShapeParameters[0],75);
+                reference->set(kClassicShapeParameters[0],75);
+                OscillatorTypeDuringReadback probe{effect,kClassicUIShapeParameters[0],physicalType,selection};
+                OscillatorTypeDuringReadback::active=&probe;
+                edited->setParameterObserver(&OscillatorTypeDuringReadback::observe);
+                process(*edited,actual,rate,false,true);
+                edited->setParameterObserver(nullptr);
+                OscillatorTypeDuringReadback::active=nullptr;
+                process(*reference,expected,rate,false,true);
+                check(probe.delivered && edited->getInt(type)==2,
+                    "a Type touch arriving inside the callback survives the old Type readback");
+            } else {
+                effect.setParameter(&effect,physicalType,selection);
+            }
+            twinEffect.setParameter(&twinEffect,physicalType,selection);
+            process(*edited,actual,rate,false,true);
+            process(*reference,expected,rate,false,true);
+            check(edited->audiblePatch().oscillator2==Waveform::wavetable &&
+                  edited->audiblePatch().wavetableIds[osc]==1 && !edited->getBool(choice->open) && actual==expected,
+                "touching Wavetable applies to held OSC2 and starts from a usable multi-frame table");
+        }
+        const int index=kWavetablePositionParameters[osc],physical=edited->hostParameter(index);
+        check(physical<kNativeMpcParameterLimit && edited->canonicalHostParameter(physical)==index,
+            "wavetable Position is bound to its physical MPC parameter");
+        effect.setParameter(&effect,physical,1.f);
+        unsigned firstResponse=0;
+        for(unsigned block=1;block<=8;++block) {
+            process(*edited,actual,rate,false,true);
+            process(*reference,expected,rate,false,true);
+            check(edited->audiblePatch().wavetablePositions[osc]==1 && reference->audiblePatch().wavetablePositions[osc]==0,
+                "wavetable Position reaches the intended oscillator's audible patch on the next callback");
+            if(!firstResponse && delta()>1e-8)firstResponse=block;
+        }
+        if(!firstResponse)std::cerr<<"Held Position: OSC "<<osc+1<<" at "<<rate<<" Hz, wavetable path "<<path<<'\n';
+        check(firstResponse!=0,"wavetable Position changes audio within eight callback blocks while the note is held");
+        longestResponse=std::max(longestResponse,firstResponse*unsigned(frames));
+
+        effect.setParameter(&effect,physical,0.f);
+        for(int block=0;block<160;++block) {
+            process(*edited,actual,rate,false,true);
+            process(*reference,expected,rate,false,true);
+        }
+        check(edited->audiblePatch().wavetablePositions[osc]==0 && delta()<1e-7,
+            "returning Position to its starting value settles to the original sound on the same note");
+        if(liveType && rate==48000 && path==0) {
+            const int type=kOscillatorTypeParameters[osc],table=kWavetableIdParameters[osc];
+            const auto set=[&](AEffect& instance,Virion& plugin,int parameter,float value) {
+                instance.setParameter(&instance,plugin.hostParameter(parameter),plugin.param(parameter).toNormalised(value));
+            };
+            set(effect,*edited,table,0);process(*edited,actual,rate,false,true);
+            check(edited->audiblePatch().wavetableIds[osc]==0,"the first single-frame table can still be chosen explicitly");
+            set(effect,*edited,type,0);process(*edited,actual,rate,false,true);
+            auto savedClassic=edited->internalSaveState();
+            auto oldClassic=parameterPrefixState(*edited,5031);
+            set(effect,*edited,type,2);process(*edited,actual,rate,false,true);
+            check(edited->audiblePatch().oscillator2==Waveform::wavetable && edited->audiblePatch().wavetableIds[osc]==0,
+                "leaving and returning to Wavetable preserves an explicitly selected single-frame table");
+
+            auto restored=std::make_unique<Virion>(true);
+            AEffect savedEffect{};savedEffect.object=restored.get();savedEffect.setParameter=&virionSetParameter;
+            restored->internalSetSampleRate(rate);restored->internalSetBlockSize(frames);restored->internalResume();
+            float* savedOutputs[]{actual[0].data(),actual[1].data()};
+            const auto renderRestored=[&]{mpc::detail::processReplacing(&savedEffect,nullptr,savedOutputs,frames);};
+            const auto restore=[&](std::vector<uint8_t>& state) {
+                check(virionDispatcher(&savedEffect,effSetChunk,1,VstIntPtr(state.size()),state.data(),0)==1,
+                    "the saved state restores through the native chunk path");
+                renderRestored();
+            };
+            restore(savedClassic);
+            check(restored->getInt(type)==0,"the saved source remains Classic until explicitly switched again");
+            set(savedEffect,*restored,type,2);renderRestored();
+            check(restored->audiblePatch().oscillator2==Waveform::wavetable && restored->audiblePatch().wavetableIds[osc]==0,
+                "a formerly chosen single-frame table survives Classic state save and restore");
+            auto oldWavetable=parameterPrefixState(*restored,5031);
+            restore(oldWavetable);
+            check(restored->audiblePatch().oscillator2==Waveform::wavetable && restored->audiblePatch().wavetableIds[osc]==0,
+                "loading a pre-selection-marker wavetable project preserves its original sound");
+            set(savedEffect,*restored,type,0);renderRestored();
+            check(restored->getBool(kWavetableChosenParameters[osc]),"leaving a restored Wavetable remembers its selected table");
+            restore(oldClassic);
+            set(savedEffect,*restored,type,2);renderRestored();
+            check(restored->audiblePatch().oscillator2==Waveform::wavetable && restored->audiblePatch().wavetableIds[osc]==1,
+                "an old Classic project does not inherit a later session's authored table marker");
+        }
+        ++checked;
+    }
+    std::cout<<"PASS: held wavetable Position across "<<checked<<" source/rate/phase cases using the physical MPC input"
+        <<" (first audible change within "<<longestResponse<<" output samples)\n";
+}
+
 void testSourcePhaseRouting(const virion::ti2::WaveLibrary& library,const virion::ti2::OscillatorTables& tables) {
     using namespace virion;
     using Audio=std::array<std::vector<float>,2>;
@@ -2704,12 +3023,14 @@ int main(int argc,char** argv) {
         return 0;
     }
     if(argc==2 && std::string(argv[1])=="--held-note-live-edit-test"){testHeldNoteLiveEdits(true);return 0;}
+    if(argc==2 && std::string(argv[1])=="--held-wavetable-position-test"){testHeldWavetablePosition(true);return 0;}
     if(argc==2 && (std::string(argv[1])=="--runtime-graph-test" || std::string(argv[1])=="--native-graph-test")){testNativeGraphScalars();testGraphInputDirtyGating();testCachedHostRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--choice-restore-test"){testChoiceRestoreDuringAudio();return 0;}
     if(argc==2 && std::string(argv[1])=="--choice-wheel-test"){testChoiceWheel();return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-test"){testLazyGraphPages();testPageQLinkProxies();return 0;}
     if(argc==2 && (std::string(argv[1])=="--native-tab-graphs-test" || std::string(argv[1])=="--native-graph-demand-test")){testNativeGraphDemand();return 0;}
     if(argc==2 && (std::string(argv[1])=="--native-filter-latest-frame-test" || std::string(argv[1])=="--native-filter-frame-test")){testNativeFilterLatestFrame();return 0;}
+    if(argc==2 && std::string(argv[1])=="--native-wavetable-surface-test"){testAutomaticNativeOscillatorPlots(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-echo-test"){testImportedQLinkMirrorEcho();return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-preset-test"){testFactoryPresetApply();testPresetNotificationCoalescing();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-preset-header-test"){testNativePresetHeaderRefresh();return 0;}
@@ -2839,6 +3160,7 @@ int main(int argc,char** argv) {
     testFilterReadoutsAndOffset();
     testClassicControls();
     testHeldNoteLiveEdits();
+    testHeldWavetablePosition();
     testLegacyClassicControls();
     testOscillatorTypes();
     testWavetableControls();
@@ -2861,5 +3183,6 @@ int main(int argc,char** argv) {
     testCachedHostRefresh();
     testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testPageQLinkProxies();testImportedQLinkMirrorEcho();
+    testAutomaticNativeOscillatorPlots();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

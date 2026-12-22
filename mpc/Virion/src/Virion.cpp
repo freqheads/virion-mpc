@@ -28,13 +28,15 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=112;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=113;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
-    explicit Virion(bool nativeTabs=kUISkinUsesNativeTabs):mpc::Plugin(makeInfo()),nativeTabs_(nativeTabs) {
+    explicit Virion(bool nativeTabs=kUISkinUsesNativeTabs,bool automaticGraphs=true):
+        mpc::Plugin(makeInfo()),nativeTabs_(nativeTabs),automaticGraphs_(nativeTabs && automaticGraphs) {
         for(auto& pending:pendingHostUpdates_)pending.store(false);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
+        for(auto& requested:pendingOscillatorType_)requested.store(-1);
         declareParameters(*this);
         for(int index=0;index<kParamCount;++index)visualObserved_[size_t(index)].store(getNormalised(index));
         // File I/O and wavetable preparation happen only at construction.
@@ -82,8 +84,9 @@ public:
         if(index==kNativeFilterFrameIndex)return true;
         // Native plot scalars are outputs while a plot is armed. A delayed
         // host echo must not overwrite the worker's current frame.
+        if(automaticGraphs_ && kNativeTableVisualParameters[size_t(index)])return true;
         if(kWorkerVisualParameters[size_t(index)])
-            return nativeGraphDemand_.load(std::memory_order_acquire)!=0;
+            return automaticGraphs_ || nativeGraphDemand_.load(std::memory_order_acquire)!=0;
         const auto request=std::find(kUIGraphRequestParameters.begin(),kUIGraphRequestParameters.end(),index);
         if(request==kUIGraphRequestParameters.end())return false;
         // The native Toggle Switch action writes an exact 0 or 1. Chunk
@@ -103,11 +106,12 @@ public:
         return true;
     }
     void parameterChanged(int index,float plain) override {
-        const bool filterFrameReadback=nativeTabs_ && index==kNativeFilterFrameIndex;
-        if(filterFrameReadback || std::find(kUIGraphRequestParameters.begin(),kUIGraphRequestParameters.end(),index)!=kUIGraphRequestParameters.end()) {
-            // A saved chunk can contain an earlier layer. Keep the last
-            // published selector so the worker always fills a hidden layer.
-            if(filterFrameReadback)
+        const bool graphReadback=nativeTabs_ && (index==kNativeFilterFrameIndex ||
+            (automaticGraphs_ && (kWorkerVisualParameters[size_t(index)] || kNativeTableVisualParameters[size_t(index)])));
+        if(graphReadback || std::find(kUIGraphRequestParameters.begin(),kUIGraphRequestParameters.end(),index)!=kUIGraphRequestParameters.end()) {
+            // A saved chunk can contain older geometry. The display worker
+            // keeps its current output until it can publish a coherent frame.
+            if(graphReadback)
                 values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
 #ifdef VIRION_ADAPTER_TEST
             if(parameterObserver_)parameterObserver_(index);
@@ -150,6 +154,13 @@ public:
         const bool navigationEdit=index==kUINavigationOpenIndex && !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load();
         if(pageEdit){uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);writeChoiceUI(kUINavigationOpenIndex,0);}
         bool displayEdit=false,choicePreviewEdit=false;
+        for(size_t osc=0;osc<3;++osc)if(index==kOscillatorTypeParameters[osc] && !loadingBrowser_ &&
+            oscillatorTypePublishingThread_.load(std::memory_order_acquire)!=std::this_thread::get_id()) {
+            // Store the gesture itself. The SDK value can be mirrored while
+            // this request waits for the next callback.
+            pendingOscillatorType_[osc].store(int(std::lround(plain)),std::memory_order_release);
+            displayEdit=true;
+        }
         if(!loadingBrowser_ && index!=publishingParameter_.load()) {
             const int panel=kChoicePanelForControl[size_t(index)];
             if(panel>=0 && !choiceRestoreInProgress()) {
@@ -196,7 +207,6 @@ public:
             if(index==kFilterGraphOffsetIndex)pendingFilterOffset_.store(true);
             for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
             for(size_t osc=0;osc<3;++osc)if(index==kSourceTypeParameters[osc]){pendingSourceType_[osc].store(true);displayEdit=true;}
-            for(size_t osc=0;osc<3;++osc)if(index==kOscillatorTypeParameters[osc]){pendingOscillatorType_[osc].store(true);displayEdit=true;}
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableSharpnessParameters[osc])pendingNativeWavetableControl_[osc].store(true);
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableNativeOptInParameters[osc])pendingWavetableOptInState_[osc].store(true);
             if(index==kTI2WaveFMAmountIndex)pendingNativeWavetableControl_[1].store(true);
@@ -208,6 +218,7 @@ public:
             }
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableIdParameters[osc] || index==kWavetablePositionParameters[osc] || index==kWavetableInterpolateParameters[osc] || (index==kWavetableOpenParameters[osc] && getBool(index))) {
                 pendingWavetableSelection_[osc].store(true);
+                if(index==kWavetableIdParameters[osc] && !choiceRestoreInProgress())pendingWavetableChoice_[osc].store(true);
                 if(index==kWavetableOpenParameters[osc])choicePreviewEdit=true;else displayEdit=true;
             }
             for(const int row:kBrowserRows)if(index==row)browserRowsDirty_.store(true,std::memory_order_release);
@@ -220,9 +231,10 @@ public:
         const float normal=param(index).toNormalised(plain);
         const bool changed=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel)!=normal;
         if(changed && kSharedKnobInputs[size_t(index)] && !loadingBrowser_ && !choiceRestoreInProgress())syncSharedKnobs(!nativeTabs_);
-        const bool browserOpened=nativeTabs_ && index==kUIBrowserOpenIndex && changed && getBool(index);
+        const bool browserChanged=nativeTabs_ && index==kUIBrowserOpenIndex && changed;
+        const bool browserOpened=browserChanged && getBool(index);
         if(browserOpened)nativeGraphDemand_.store(0,std::memory_order_release);
-        const bool graphBindingChanged=browserOpened || (!nativeTabs_ &&
+        const bool graphBindingChanged=(automaticGraphs_?browserChanged:browserOpened) || (!nativeTabs_ &&
             (pageEdit || (navigationEdit && changed) || (changed && kWorkerVisualParameters[size_t(index)])));
         if(graphBindingChanged || ((changed || displayEdit) && kGraphInputParameters[size_t(index)]) || choicePreviewEdit) {
             // Bulk loads also restore derived display values. Cancel any frame
@@ -253,10 +265,11 @@ public:
         engine_.panic();engine_.setSourcePhaseRoutingMask(0);outputRate_.reset();
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
+        for(auto& chosen:pendingWavetableChoice_)chosen.store(false);
         for(size_t osc=0;osc<3;++osc) {
             // Older chunks contain source.type but no new algorithm/provenance
             // IDs. Do not inherit a previous explicit native selection.
-            if(pendingSourceType_[osc].load() && !pendingOscillatorType_[osc].load()) {
+            if(pendingSourceType_[osc].load() && pendingOscillatorType_[osc].load()<0) {
                 publishParameter(kOscillatorNativeRequiredParameters[osc],0);
                 publishParameter(kWavetableNativeOptInParameters[osc],0);
             } else if(pendingSourceType_[osc].load() && !pendingWavetableOptInState_[osc].load()) {
@@ -275,7 +288,7 @@ public:
             sourceTypes_[osc]=getInt(kSourceTypeParameters[osc]);sourceShapes_[osc]=getInt(kSourceShapeParameters[osc]);sourceModes_[osc]=mode;
             publishSourceCache(osc);
         }
-        for(size_t osc=0;osc<3;++osc){pendingWavetableOptInState_[osc].store(false);pendingNativeWavetableControl_[osc].store(false);pendingOscillatorType_[osc].store(false);pendingSourceType_[osc].store(false);pendingClassicShape_[osc].store(false);pendingClassicWidth_[osc].store(false);pendingClassicDual_[osc].store(false);}
+        for(size_t osc=0;osc<3;++osc){pendingWavetableOptInState_[osc].store(false);pendingNativeWavetableControl_[osc].store(false);pendingOscillatorType_[osc].store(-1);pendingSourceType_[osc].store(false);pendingClassicShape_[osc].store(false);pendingClassicWidth_[osc].store(false);pendingClassicDual_[osc].store(false);}
         pendingWavetableFMMode_.store(false);
         for(auto& pending:pendingClassicFollow_)pending.store(false);
         pendingFilterOffset_.store(false);
@@ -294,6 +307,7 @@ public:
         if(ctx.numOutputs<2)return;
         processChoiceCommands();
         processBrowser();
+        for(size_t osc=0;osc<3;++osc)if(pendingWavetableChoice_[osc].exchange(false))rememberWavetableChoice(osc);
         bool sourceChanged=syncOscillatorTypes(true);
         sourceChanged=syncSourceModes() || sourceChanged;
         syncClassicControls(true);
@@ -485,7 +499,18 @@ public:
     int currentProgram()const {return committedProgram_.load(std::memory_order_acquire);}
     bool internalLoadState(const uint8_t* data,size_t size) {
         ChoiceRestoreScope scope(*this);
-        return mpc::Plugin::internalLoadState(data,size);
+        // Chunks from before the selection markers leave those IDs absent.
+        std::array<float,3> priorChoices{};
+        for(size_t osc=0;osc<3;++osc) {
+            const int index=kWavetableChosenParameters[osc];
+            priorChoices[osc]=getNormalised(index);
+            setNormalised(index,0);
+        }
+        const bool restored=mpc::Plugin::internalLoadState(data,size);
+        for(size_t osc=0;osc<3;++osc)
+            if(restored)pendingWavetableChoice_[osc].store(false);
+            else setNormalised(kWavetableChosenParameters[osc],priorChoices[osc]);
+        return restored;
     }
     void saveExtraState(std::vector<uint8_t>& out) override {
         out.clear();const auto edits=displaySourceEdits();if(!edits.any())return;
@@ -567,7 +592,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.12";return true;}
+        if(index==kVisualFrameIndex){out="0.1.13";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -867,7 +892,7 @@ private:
     static bool canonicalExtraTarget(int index) {
         for(const auto& binding:kChoicePanelBindings)if(index==binding.target || index==binding.open)return true;
         for(const auto* group:{&kOscillatorModeParameters,&kClassicShapeParameters,&kClassicWaveParameters,&kClassicBlendParameters,
-            &kClassicWidthParameters,&kHyperEnabledParameters,&kWavePWMEnabledParameters,&kGrainModeParameters,
+            &kClassicWidthParameters,&kHyperEnabledParameters,&kWavePWMEnabledParameters,&kGrainModeParameters,&kWavetableChosenParameters,
             &kOscillatorNativeRequiredParameters,&kOscillatorTypeParameters,&kSourceTypeParameters,&kSourceShapeParameters,&kWavetableNativeOptInParameters})
             if(std::find(group->begin(),group->end(),index)!=group->end())return true;
         for(const auto* group:{&kClassicKeyFollowParameters,&kClassicKeyFollowOverrideParameters})
@@ -899,7 +924,29 @@ private:
     // Aliases preserve stored raw 0..127 shape values while putting pure saw
     // exactly at the middle of the visible control. Width aliases share the
     // existing OSC1/3 duty parameter and retain the inactive spectral choice.
+    void rememberWavetableChoice(size_t osc) {
+        const int index=kWavetableChosenParameters[osc];
+        if(!getBool(index))set(index,1);
+    }
+    int firstScanningWavetable(bool nativeOnly) const {
+        const auto* decoded=engine_.ti2WaveLibrary();
+        for(unsigned id=0;id<waves_.tables.size();++id) {
+            if(decoded && decoded->has(id)) {
+                if(decoded->waves[id].frames>1)return int(id);
+            } else if(!nativeOnly && waves_.tables[id].frameCount()>1)return int(id);
+        }
+        return -1;
+    }
+    void publishOscillatorType(size_t osc,int type) {
+        if(pendingOscillatorType_[osc].load(std::memory_order_acquire)>=0)return;
+        const int index=kOscillatorTypeParameters[osc];
+        if(getNormalised(index)==param(index).toNormalised(float(type)))return;
+        const auto previous=oscillatorTypePublishingThread_.exchange(std::this_thread::get_id(),std::memory_order_acq_rel);
+        publishParameter(index,float(type));
+        oscillatorTypePublishingThread_.store(previous,std::memory_order_release);
+    }
     void activateClassic(size_t osc) {
+        if(nativeOscillatorType(osc)>=2)rememberWavetableChoice(osc);
         const int mode=getInt(kOscillatorModeParameters[osc]);
         if(mode>=0 && mode<4) {
             // Preserve the audible legacy endpoint before its first Classic
@@ -917,7 +964,7 @@ private:
         publishParameter(kWavePWMEnabledParameters[osc],0);
         publishParameter(kGrainModeParameters[osc],0);
         publishParameter(kOscillatorNativeRequiredParameters[osc],0);
-        publishParameter(kOscillatorTypeParameters[osc],0);
+        publishOscillatorType(osc,0);
         publishParameter(kSourceTypeParameters[osc],0);
         publishParameter(kOscillatorModeParameters[osc],5);
         publishParameter(kSourceShapeParameters[osc],4);
@@ -932,16 +979,24 @@ private:
         }
         return mode==1 && getBool(kHyperEnabledParameters[osc])?1:0;
     }
-    void activateOscillatorType(size_t osc,int type) {
+    void activateOscillatorType(size_t osc,int type,bool explicitType=false) {
         if(type==0){activateClassic(osc);return;}
+        const int previous=nativeOscillatorType(osc);
         const bool retainedNative=type==2 && (getBool(kWavetableNativeOptInParameters[osc]) ||
-            (nativeOscillatorType(osc)==2 && getBool(kOscillatorNativeRequiredParameters[osc])));
+            (previous==2 && getBool(kOscillatorNativeRequiredParameters[osc])));
+        if(previous>=2 && type==1)rememberWavetableChoice(osc);
+        if(explicitType && previous<2 && type==2 && getInt(kWavetableIdParameters[osc])==0 &&
+            !getBool(kWavetableChosenParameters[osc]) && !pendingWavetableChoice_[osc].load()) {
+            // A single-frame factory default cannot respond to Position.
+            const int scanning=firstScanningWavetable(retainedNative);
+            if(scanning>=0)publishParameter(kWavetableIdParameters[osc],float(scanning));
+        }
         publishParameter(kHyperEnabledParameters[osc],type==1?1.f:0.f);
         publishParameter(kWavePWMEnabledParameters[osc],type==3?1.f:0.f);
         publishParameter(kGrainModeParameters[osc],type>=4?float(type):0.f);
         publishParameter(kOscillatorModeParameters[osc],type==1?1.f:4.f);
         publishParameter(kOscillatorNativeRequiredParameters[osc],type==2 && !retainedNative?0.f:1.f);
-        publishParameter(kOscillatorTypeParameters[osc],float(type));
+        publishOscillatorType(osc,type);
         const int legacy=type==1?0:type>=4?(type%2?3:2):1;
         publishParameter(kSourceTypeParameters[osc],float(legacy));
         if(type==1)publishParameter(kSourceShapeParameters[osc],1);
@@ -953,12 +1008,13 @@ private:
     bool syncOscillatorTypes(bool applyEdits) {
         bool changed=false;
         for(size_t osc=0;osc<3;++osc) {
-            if(applyEdits && pendingOscillatorType_[osc].exchange(false)) {
-                activateOscillatorType(osc,getInt(kOscillatorTypeParameters[osc]));
+            const int requested=applyEdits?pendingOscillatorType_[osc].exchange(-1,std::memory_order_acq_rel):-1;
+            if(requested>=0) {
+                activateOscillatorType(osc,requested,true);
                 pendingSourceType_[osc].store(false);
                 changed=true;
             }
-            publishParameter(kOscillatorTypeParameters[osc],float(nativeOscillatorType(osc)));
+            publishOscillatorType(osc,nativeOscillatorType(osc));
         }
         return changed;
     }
@@ -1111,7 +1167,7 @@ private:
     }
     struct DisplaySourceEdit {
         bool algorithmPending=false,shapePending=false,dualPending=false,widthPending=false;
-        bool legacyPending=false,tablePending=false,nativePending=false;
+        bool legacyPending=false,tablePending=false,wavetableChoice=false,nativePending=false;
         bool legacyChanged=false;
         uint32_t cache=0;
         int algorithm=0;
@@ -1125,7 +1181,7 @@ private:
         bool any()const {
             if(offset || fm || follow[0] || follow[1])return true;
             for(const auto command:choices)if(command>=2)return true;
-            for(const auto& e:sources)if(e.algorithmPending || e.shapePending || e.dualPending || e.widthPending || e.legacyPending || e.legacyChanged || e.tablePending || e.nativePending)return true;
+            for(const auto& e:sources)if(e.algorithmPending || e.shapePending || e.dualPending || e.widthPending || e.legacyPending || e.legacyChanged || e.tablePending || e.wavetableChoice || e.nativePending)return true;
             return false;
         }
     };
@@ -1133,18 +1189,19 @@ private:
         PendingUIEdits result;
         for(size_t osc=0;osc<3;++osc) {
             auto& edit=result.sources[osc];
-            edit.algorithmPending=pendingOscillatorType_[osc].load(std::memory_order_acquire);
+            edit.algorithm=pendingOscillatorType_[osc].load(std::memory_order_acquire);
+            edit.algorithmPending=edit.algorithm>=0;
             edit.shapePending=pendingClassicShape_[osc].load(std::memory_order_acquire);
             edit.dualPending=pendingClassicDual_[osc].load(std::memory_order_acquire);
             edit.widthPending=pendingClassicWidth_[osc].load(std::memory_order_acquire);
             edit.legacyPending=pendingSourceType_[osc].load(std::memory_order_acquire);
             edit.tablePending=pendingWavetableSelection_[osc].load(std::memory_order_acquire);
+            edit.wavetableChoice=pendingWavetableChoice_[osc].load(std::memory_order_acquire);
             edit.nativePending=pendingNativeWavetableControl_[osc].load(std::memory_order_acquire);
             edit.cache=sourceCache_[osc].load(std::memory_order_acquire);
             edit.legacyChanged=uint32_t(getInt(kSourceTypeParameters[osc]))!=(edit.cache&255) ||
                 uint32_t(getInt(kSourceShapeParameters[osc]))!=((edit.cache>>8)&255) ||
                 uint32_t(getInt(kOscillatorModeParameters[osc]))!=((edit.cache>>16)&255);
-            edit.algorithm=getInt(kOscillatorTypeParameters[osc]);
             edit.shape=get(kClassicUIShapeParameters[osc]);edit.dual=get(kClassicDualParameters[osc]);edit.width=get(kClassicUIWidthParameters[osc]);
         }
         for(size_t osc=0;osc<2;++osc)result.follow[osc]=pendingClassicFollow_[osc].load(std::memory_order_acquire);
@@ -1171,12 +1228,16 @@ private:
             assign(binding.open,0);
             for(size_t osc=0;osc<3;++osc) {
                 auto& edit=edits.sources[osc];
-                if(target==kOscillatorTypeParameters[osc])edit.algorithmPending=true;
+                if(target==kOscillatorTypeParameters[osc]) {
+                    edit.algorithmPending=true;
+                    edit.algorithm=integer(target);
+                }
                 if(target==kSourceTypeParameters[osc])edit.legacyPending=true;
                 if(target==kClassicUIShapeParameters[osc])edit.shapePending=true;
                 if(target==kClassicDualParameters[osc])edit.dualPending=true;
                 if(target==kClassicUIWidthParameters[osc])edit.widthPending=true;
                 if(target==kWavetableIdParameters[osc] || target==kWavetablePositionParameters[osc] || target==kWavetableInterpolateParameters[osc])edit.tablePending=true;
+                if(target==kWavetableIdParameters[osc])edit.wavetableChoice=true;
                 if(target==kWavetableSharpnessParameters[osc])edit.nativePending=true;
             }
             for(size_t osc=0;osc<2;++osc)if(target==kClassicKeyFollowParameters[osc])edits.follow[osc]=true;
@@ -1189,8 +1250,9 @@ private:
             }
         }
         for(size_t osc=0;osc<3;++osc) {
-            auto& edit=edits.sources[osc];edit.algorithm=integer(kOscillatorTypeParameters[osc]);
+            auto& edit=edits.sources[osc];
             edit.shape=values[size_t(kClassicUIShapeParameters[osc])];edit.dual=values[size_t(kClassicDualParameters[osc])];edit.width=values[size_t(kClassicUIWidthParameters[osc])];
+            if(edit.wavetableChoice)assign(kWavetableChosenParameters[osc],1);
         }
         std::array<uint32_t,3> cache{};for(size_t osc=0;osc<3;++osc)cache[osc]=edits.sources[osc].cache;
         const auto remember=[&](size_t osc){cache[osc]=uint32_t(integer(kSourceTypeParameters[osc]))|(uint32_t(integer(kSourceShapeParameters[osc]))<<8)|(uint32_t(integer(kOscillatorModeParameters[osc]))<<16);};
@@ -1200,6 +1262,7 @@ private:
             return mode==1 && values[size_t(kHyperEnabledParameters[osc])]>=.5f?1:0;
         };
         const auto classic=[&](size_t osc) {
+            if(native(osc)>=2)assign(kWavetableChosenParameters[osc],1);
             const int mode=integer(kOscillatorModeParameters[osc]);
             if(mode>=0 && mode<4) {
                 const float raw=mode==1?64.f:mode==2?127.f:0.f;
@@ -1211,10 +1274,17 @@ private:
             assign(kSourceTypeParameters[osc],0);assign(kOscillatorModeParameters[osc],5);assign(kSourceShapeParameters[osc],4);
             remember(osc);
         };
-        const auto activate=[&](size_t osc,int type) {
+        const auto activate=[&](size_t osc,int type,bool explicitType) {
             if(type==0){classic(osc);return;}
+            const int previous=native(osc);
             const bool retained=type==2 && (values[size_t(kWavetableNativeOptInParameters[osc])]>=.5f ||
-                (native(osc)==2 && values[size_t(kOscillatorNativeRequiredParameters[osc])]>=.5f));
+                (previous==2 && values[size_t(kOscillatorNativeRequiredParameters[osc])]>=.5f));
+            if(previous>=2 && type==1)assign(kWavetableChosenParameters[osc],1);
+            if(explicitType && previous<2 && type==2 && integer(kWavetableIdParameters[osc])==0 &&
+                values[size_t(kWavetableChosenParameters[osc])]<.5f) {
+                const int scanning=firstScanningWavetable(retained);
+                if(scanning>=0)assign(kWavetableIdParameters[osc],float(scanning));
+            }
             assign(kHyperEnabledParameters[osc],type==1?1.f:0.f);assign(kWavePWMEnabledParameters[osc],type==3?1.f:0.f);
             assign(kGrainModeParameters[osc],type>=4?float(type):0.f);assign(kOscillatorModeParameters[osc],type==1?1.f:4.f);
             assign(kOscillatorNativeRequiredParameters[osc],type==2 && !retained?0.f:1.f);assign(kOscillatorTypeParameters[osc],float(type));
@@ -1224,7 +1294,7 @@ private:
         };
         for(size_t osc=0;osc<3;++osc) {
             const auto& edit=edits.sources[osc];
-            if(edit.algorithmPending)activate(osc,edit.algorithm);
+            if(edit.algorithmPending)activate(osc,edit.algorithm,true);
             assign(kOscillatorTypeParameters[osc],float(native(osc)));
         }
         for(size_t osc=0;osc<3;++osc) {
@@ -1264,7 +1334,7 @@ private:
             assign(kClassicKeyFollowOverrideParameters[osc],1);
         }
         if(edits.offset)assign(kFilterOffsetIndex,values[kFilterGraphOffsetIndex]);
-        for(size_t osc=0;osc<3;++osc)if(edits.sources[osc].tablePending && integer(kSourceTypeParameters[osc])<2 && native(osc)<2)activate(osc,2);
+        for(size_t osc=0;osc<3;++osc)if(edits.sources[osc].tablePending && integer(kSourceTypeParameters[osc])<2 && native(osc)<2)activate(osc,2,false);
         for(size_t osc=0;osc<3;++osc)assign(kOscillatorTypeParameters[osc],float(native(osc)));
         if(edits.fm)assign(kTI2WaveFMModeIndex,float(integer(kWavetableFMModeUIIndex)));
         for(size_t osc=0;osc<3;++osc)if(edits.sources[osc].nativePending && native(osc)>=2) {
@@ -1274,18 +1344,48 @@ private:
         assign(kWavetableFMModeUIIndex,float(std::min(integer(kTI2WaveFMModeIndex),1)));
         if(arpChoiceChanged)assign(kArpPatternIndex,0);
     }
-    void computeVisualFrame(const virion::Patch& patch,unsigned graphs,double rate,double tempo) {
+    void computeVisualFrame(const virion::Patch& patch,unsigned graphs,double rate,double tempo,unsigned nativeRequired) {
 #ifdef VIRION_ADAPTER_TEST
         visualComputeCount_.fetch_add(1,std::memory_order_release);
 #endif
         for(int osc=0;osc<3;++osc)if(graphs&(1u<<osc)) {
-            const double semitones=osc==0?patch.oscillator1Semitones:osc==1?patch.oscillator2Semitones:patch.oscillator3Semitones;
-            const double cents=osc==1?patch.detuneCents:osc==2?patch.oscillator3DetuneCents:0;
-            const double frequency=261.625565*std::exp2(semitones/12+cents/1200);
-            const double window=std::min(.020,12/frequency),cycles=window*frequency;
-            visualWindows_[size_t(osc)]=float(window*1000);
+            constexpr int cycles=virion_native_graph::scopePeriods;
+            visualWindows_[size_t(osc)]=float(cycles*1000/261.625565);
+            const auto source=osc==0?patch.oscillator1:osc==1?patch.oscillator2:patch.oscillator3;
+            const unsigned id=patch.wavetableIds[size_t(osc)];
+            const auto* decoded=engine_.ti2WaveLibrary();
+            const bool hasDecoded=decoded && decoded->has(id);
+            const bool nativeOnly=(nativeRequired&(1u<<osc))!=0;
+            const auto* sampled=(!nativeOnly && waves_.tables[id].ready())?&waves_.tables[id]:nullptr;
+            const virion_native_graph::TableSource table{hasDecoded && (!nativeOnly || oscillatorsReady_)?decoded:nullptr,sampled,id};
+            const bool tableMode=source==virion::Waveform::wavetable;
+            const double position=patch.wavetablePositions[size_t(osc)];
+            if(automaticGraphs_) {
+                auto& surface=visualTables_[size_t(osc)];
+                surface.available=tableMode && table.frames()>0;
+                surface.single=surface.available && table.frames()==1;
+                if(surface.available) {
+                    const bool newReference=id!=surface.identity || table.decoded!=surface.decoded;
+                    const int first=surface.single || !newReference?kNativeTableLayers:0;
+                    for(int layer=first;layer<=kNativeTableLayers;++layer) {
+                        const bool active=layer==kNativeTableLayers;
+                        const double sourcePosition=active?position:double(layer)/(kNativeTableLayers-1);
+                        const double depth=surface.single?.5:sourcePosition;
+                        auto* row=surface.points.data()+size_t(layer)*kNativeTablePoints;
+                        virion_native_graph::curve(row,kNativeTablePoints-1,[&](int point,int count){
+                            const double phase=double(point)/count;
+                            return virion_native_graph::tableProjection(
+                                table.sample(patch,size_t(osc),phase,sourcePosition,!active),depth);
+                        },false);
+                    }
+                    surface.identity=id;
+                    surface.decoded=table.decoded;
+                }
+            }
             virion_native_graph::curve(visualBuffer_.data()+virion_native_graph::offset(osc),96,[&](int point,int count){
-                return virion_visual::wave(patch,osc,std::fmod(double(point)/count*cycles,1.0),waves_,classic_,oscillatorVisualTables_.get());
+                const double phase=std::fmod(double(point)/count*cycles,1.0);
+                if(automaticGraphs_ && tableMode)return table.sample(patch,size_t(osc),phase,position);
+                return virion_visual::wave(patch,osc,phase,waves_,classic_,oscillatorVisualTables_.get());
             },true,true);
         }
         for(int filter=0;filter<2;++filter)if(graphs&(1u<<(filter+3))) {
@@ -1325,24 +1425,36 @@ private:
         constexpr size_t firstPreviewValue=curveTimeValue+1;
         constexpr size_t previewBankSize=2*virion_native_graph::nativeFilterPreviewPoints.size();
         constexpr size_t filterFrameValue=firstPreviewValue+2*previewBankSize;
-        constexpr size_t valueCount=filterFrameValue+1;
+        constexpr size_t firstTableValue=filterFrameValue+1;
+        constexpr size_t tableSize=(kNativeTableLayers+1)*kNativeTablePoints;
+        constexpr size_t tableStride=tableSize+2;
+        constexpr size_t valueCount=firstTableValue+3*tableStride;
         std::array<float,valueCount> notified{};notified.fill(std::numeric_limits<float>::quiet_NaN());
         std::array<int,valueCount> queue{};
         std::array<virion_native_graph::Inputs,virion_native_graph::graphCount> cachedInputs{};
-        unsigned cachedGraphs=0;
+        unsigned cachedGraphs=0,cachedNativeRequired=0,workGraphs=0,nextSourceGraph=0;
         size_t cursor=0,count=0;
         uint64_t observedEpoch=visualEpoch_.load(std::memory_order_acquire),frameEpoch=observedEpoch,frameRevision=0;
         uint64_t observedFilterRevision=~uint64_t(0);
         auto nextFrame=Clock::now()+std::chrono::milliseconds(50);
         auto filterDetailDue=Clock::time_point{};
         auto presetHeaderDue=Clock::time_point{};
+        auto automaticPlotsDue=Clock::time_point{};
         int observedPresetHeader=-1,filterLayer=0;
-        bool pending=false,filterFrame=false,previewFrame=false;
+        int observedProgram=currentProgram();
+        unsigned observedNativeDemand=0;
+        bool pending=false,filterFrame=false,previewFrame=false,preferFilter=true;
         const auto parameterFor=[](size_t value) {
             if(value<pointCount)return virion_native_graph::parameters()[value];
             if(value<pointCount+3)return kScopeWindowParameters[value-pointCount];
             if(value==curveTimeValue)return kNativeCurveTimeIndex;
             if(value==filterFrameValue)return kNativeFilterFrameIndex;
+            if(value>=firstTableValue) {
+                const size_t source=(value-firstTableValue)/tableStride,point=(value-firstTableValue)%tableStride;
+                if(point==tableSize)return kNativeTableSingleParameters[source];
+                if(point==tableSize+1)return kNativeTableAvailableParameters[source];
+                return kNativeTableParameters[source][point];
+            }
             const size_t preview=value-firstPreviewValue;
             return kNativeFilterPreviewParameters[preview/previewBankSize][preview%previewBankSize];
         };
@@ -1362,12 +1474,28 @@ private:
 #endif
             const auto now=Clock::now();
             const auto epoch=visualEpoch_.load(std::memory_order_acquire);
-            const unsigned nativeDemand=nativeTabs_?nativeGraphDemand_.load(std::memory_order_acquire):0;
-            const bool filterRequested=nativeDemand==virion_native_graph::nativeFilterMask;
+            const int program=currentProgram();
+            if(automaticGraphs_ && program!=observedProgram) {
+                observedProgram=program;
+                // Leave the host's own preset browser a quiet interval.
+                automaticPlotsDue=now+std::chrono::milliseconds(120);
+            }
+            const unsigned manualDemand=nativeTabs_?nativeGraphDemand_.load(std::memory_order_acquire):0;
+            const unsigned nativeDemand=automaticGraphs_?
+                (getBool(kUIBrowserOpenIndex) || now<automaticPlotsDue?0:virion_native_graph::nativeAutomaticMask|manualDemand):manualDemand;
+            if(automaticGraphs_ && nativeDemand!=observedNativeDemand) {
+                observedNativeDemand=nativeDemand;
+                if(pending)cachedGraphs&=~workGraphs;
+                pending=false;cursor=count=0;
+                visualDirty_.store(true,std::memory_order_release);
+                visualTransferState_.store(0,std::memory_order_release);
+            }
+            const bool filterRequested=(nativeDemand&virion_native_graph::nativeFilterMask)==virion_native_graph::nativeFilterMask;
             if(epoch!=observedEpoch) {
+                if(automaticGraphs_ && pending)cachedGraphs&=~workGraphs;
                 observedEpoch=epoch;pending=false;cursor=count=0;
                 observedFilterRevision=~uint64_t(0);
-                if(nativeTabs_)notified.fill(std::numeric_limits<float>::quiet_NaN());
+                if(nativeTabs_ && !automaticGraphs_)notified.fill(std::numeric_limits<float>::quiet_NaN());
                 nextFrame=now+std::chrono::milliseconds(filterRequested?0:50);
                 visualDirty_.store(true,std::memory_order_release);
                 visualTransferState_.store(0,std::memory_order_release);
@@ -1393,7 +1521,7 @@ private:
             }
             const bool showDetail=filterRequested && !pending && visibleFilterLayer()!=0 && now>=filterDetailDue;
             const bool changed=visualDirty_.load(std::memory_order_acquire) ||
-                (filterRequested?frameRevision!=revision:visualPublishedRevision_.load(std::memory_order_acquire)!=revision);
+                (filterRequested && !automaticGraphs_?frameRevision!=revision:visualPublishedRevision_.load(std::memory_order_acquire)!=revision);
             // Finish preview snapshots even when input is continuous. Detail
             // refinement can be superseded while it is still hidden.
             const bool replaceFilterFrame=pending && filterFrame && !previewFrame && frameRevision!=revision;
@@ -1404,13 +1532,10 @@ private:
                 frameEpoch=visualEpoch_.load(std::memory_order_acquire);
                 frameRevision=visualRevision_.load(std::memory_order_acquire);
                 visualDirty_.exchange(false,std::memory_order_acq_rel);
-                // Native MPC tabs are independent roots and do not set ui.page.
-                // Only an explicit request can start native plot publication.
-                const unsigned graphs=nativeTabs_?nativeGraphDemand_.load(std::memory_order_acquire):
+                // The host creates native pages on demand and keeps their
+                // scalars cached. Select graph work by changed inputs.
+                unsigned graphs=nativeTabs_?nativeDemand:
                     (getBool(kUINavigationOpenIndex)?0:kUIPageGraphMasks[size_t(uiPage())]);
-                filterFrame=nativeTabs_ && graphs==virion_native_graph::nativeFilterMask;
-                previewFrame=filterFrame && (!showDetail || frameRevision!=observedFilterRevision);
-                filterLayer=previewFrame?(visibleFilterLayer()==1?2:1):0;
                 auto frameInputs=cachedInputs;
                 if(graphs) {
                     std::array<float,kParamCount> values{};
@@ -1420,18 +1545,54 @@ private:
                     const double rate=visualRate_.load(),tempo=visualTempo_.load();
                     const auto patch=virion_filter_ui::settled(makePatch(values),rate,filtersReady_);
                     unsigned recalculate=graphs;
+                    unsigned nativeRequired=0;
+                    for(size_t osc=0;osc<3;++osc)
+                        if(values[size_t(kOscillatorNativeRequiredParameters[osc])]!=0)nativeRequired|=1u<<osc;
                     if(nativeTabs_) {
                         for(int graph=0;graph<virion_native_graph::graphCount;++graph)if(graphs&(1u<<graph)) {
                             frameInputs[size_t(graph)]=virion_native_graph::inputs(patch,graph,rate,tempo);
-                            if((cachedGraphs&(1u<<graph)) && frameInputs[size_t(graph)]==cachedInputs[size_t(graph)])recalculate&=~(1u<<graph);
+                            if((cachedGraphs&(1u<<graph)) && ((nativeRequired^cachedNativeRequired)&(1u<<graph))==0 &&
+                                frameInputs[size_t(graph)]==cachedInputs[size_t(graph)])recalculate&=~(1u<<graph);
+                        }
+                        if(automaticGraphs_) {
+                            const unsigned other=recalculate&~virion_native_graph::nativeFilterMask;
+                            const bool filters=(recalculate&virion_native_graph::nativeFilterMask)!=0 || showDetail;
+                            // Filter layers switch only when their full snapshot
+                            // has transferred. Alternate them with oscillator
+                            // updates so neither can starve the other.
+                            const bool selectFilter=filters && (!other || preferFilter);
+                            graphs=selectFilter?virion_native_graph::nativeFilterMask:0;
+                            if(!selectFilter && other) {
+                                for(unsigned step=0;step<virion_native_graph::graphCount;++step) {
+                                    const unsigned graph=(nextSourceGraph+step)%virion_native_graph::graphCount;
+                                    if(!(other&(1u<<graph)))continue;
+                                    graphs=1u<<graph;
+                                    nextSourceGraph=(graph+1)%virion_native_graph::graphCount;
+                                    break;
+                                }
+                            }
+                            if(filters && other) {
+                                preferFilter=!selectFilter;
+                            }
+                            if((other&~graphs) || (filters && !selectFilter))visualDirty_.store(true,std::memory_order_release);
+                            recalculate&=graphs;
                         }
                     }
-                    if(recalculate)computeVisualFrame(patch,recalculate,rate,tempo);
+                    if(recalculate)computeVisualFrame(patch,recalculate,rate,tempo,nativeRequired);
                     // A restore may interrupt the frame after it wrote to
                     // visualBuffer_. Discard affected cache keys on that path.
                     if(frameEpoch!=visualEpoch_.load(std::memory_order_acquire) || choiceRestoreInProgress())cachedGraphs&=~recalculate;
-                    else if(nativeTabs_){cachedInputs=frameInputs;cachedGraphs|=graphs;}
+                    else if(nativeTabs_) {
+                        for(size_t graph=0;graph<cachedInputs.size();++graph)
+                            if(graphs&(1u<<graph))cachedInputs[graph]=frameInputs[graph];
+                        cachedGraphs|=graphs;
+                        cachedNativeRequired=(cachedNativeRequired&~graphs)|(nativeRequired&graphs);
+                    }
                 }
+                filterFrame=nativeTabs_ && graphs==virion_native_graph::nativeFilterMask;
+                previewFrame=filterFrame && (!showDetail || frameRevision!=observedFilterRevision);
+                filterLayer=previewFrame?(visibleFilterLayer()==1?2:1):0;
+                workGraphs=graphs;
                 if(frameEpoch==visualEpoch_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
                     const auto stage=[&](size_t value,float plain) {
                         const int index=parameterFor(value);
@@ -1453,6 +1614,16 @@ private:
                         }
                         if(visibleFilterLayer()!=filterLayer)queue[count++]=filterFrameValue;
                     } else {
+                        if(automaticGraphs_)for(size_t osc=0;osc<3;++osc)if(graphs&(1u<<osc)) {
+                            const auto& table=visualTables_[osc];
+                            const size_t base=firstTableValue+osc*tableStride;
+                            if(table.available) {
+                                const size_t first=table.single?size_t(kNativeTableLayers)*kNativeTablePoints:0;
+                                for(size_t point=first;point<table.points.size();++point)stage(base+point,table.points[point]);
+                            }
+                            stage(base+tableSize,table.single?1.f:0.f);
+                            stage(base+tableSize+1,table.available?1.f:0.f);
+                        }
                         for(int graph=0;graph<virion_native_graph::graphCount;++graph)if(graphs&(1u<<graph)) {
                             for(int point=0;point<=virion_native_graph::segments(graph) && frameEpoch==visualEpoch_.load(std::memory_order_acquire);++point) {
                                 const size_t position=size_t(virion_native_graph::offset(graph)+point);
@@ -1561,7 +1732,8 @@ private:
     VirionPresetLibrary presetLibrary_;
     std::array<int,3> sourceTypes_{},sourceShapes_{},sourceModes_{};
     std::array<std::atomic<uint32_t>,3> sourceCache_{};
-    std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingNativeWavetableControl_{},pendingSourceType_{},pendingOscillatorType_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
+    std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingWavetableChoice_{},pendingNativeWavetableControl_{},pendingSourceType_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
+    std::array<std::atomic<int>,3> pendingOscillatorType_{};
     std::array<std::atomic<bool>,3> pendingWavetableOptInState_{};
     std::atomic<bool> pendingWavetableFMMode_{false};
     std::array<std::atomic<bool>,2> pendingClassicFollow_{};
@@ -1571,6 +1743,7 @@ private:
     std::atomic<unsigned> choiceRestoreDepth_{0};
     std::atomic_flag choiceCommandGate_=ATOMIC_FLAG_INIT;
     static_assert(std::atomic<std::thread::id>::is_always_lock_free,"choice command ownership must remain lock-free");
+    std::atomic<std::thread::id> oscillatorTypePublishingThread_{};
     std::atomic<std::thread::id> applyingChoiceThread_{};
     std::atomic<int> applyingChoiceTarget_{-1};
     std::array<std::atomic<float>,kArpStepParameters.size()> processedArpNormals_{};
@@ -1602,6 +1775,9 @@ private:
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kNativeFilterPreviewIndex]=true;result[kNativeFilterFrameIndex]=true;
         for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
+        for(const auto& source:kNativeTableParameters)for(const int index:source)result[size_t(index)]=true;
+        for(const int index:kNativeTableAvailableParameters)result[size_t(index)]=true;
+        for(const int index:kNativeTableSingleParameters)result[size_t(index)]=true;
         result[kUIPageIndex]=true;result[kUINavigationOpenIndex]=true;
         for(const int index:kUIQLinkParameters)result[size_t(index)]=true;
         for(const int index:kUIGraphRequestParameters)result[size_t(index)]=true;
@@ -1685,11 +1861,25 @@ private:
         for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
         return result;
     }();
+    inline static constexpr auto kNativeTableVisualParameters=[] {
+        std::array<bool,kParamCount> result{};
+        for(const auto& source:kNativeTableParameters)for(const int index:source)result[size_t(index)]=true;
+        for(const int index:kNativeTableAvailableParameters)result[size_t(index)]=true;
+        for(const int index:kNativeTableSingleParameters)result[size_t(index)]=true;
+        return result;
+    }();
     int hostUpdateCursor_=0;
     std::atomic<bool> hostReady_{false};
     std::atomic<double> visualTempo_{120};
     std::atomic<int> resourceStatus_{0};
     std::array<float,virion_native_graph::pointCount> visualBuffer_{};
+    struct TableSurface {
+        std::array<float,(kNativeTableLayers+1)*kNativeTablePoints> points{};
+        const virion::ti2::WaveLibrary* decoded=nullptr;
+        unsigned identity=virion::WavetableLibrary::tableCount;
+        bool available=false,single=false;
+    };
+    std::array<TableSurface,3> visualTables_{};
     std::array<float,3> visualWindows_{};
     // Worker-owned transfer: 0 idle, 1 delivering notifications, 5 computing.
     std::atomic<uint64_t> visualEpoch_{0},visualFrameEpoch_{0};
@@ -1704,6 +1894,7 @@ private:
     std::atomic<bool> stopVisuals_{false},visualDirty_{true};
     std::atomic<double> visualRate_{48000};
     const bool nativeTabs_;
+    const bool automaticGraphs_;
     std::thread visualThread_;
 };
 
@@ -1749,8 +1940,7 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
     }
     if(opcode==effSetChunk && effect && effect->object) {
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
-        Virion::ChoiceRestoreScope scope(plugin);
-        return mpc::detail::dispatcher(effect,opcode,index,value,ptr,opt);
+        return plugin.internalLoadState(static_cast<const uint8_t*>(ptr),size_t(value))?1:0;
     }
     return mpc::detail::dispatcher(effect,opcode,index,value,ptr,opt);
 }

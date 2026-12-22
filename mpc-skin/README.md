@@ -50,20 +50,20 @@ stages use native Fixed constants; the retained VST timing carrier is legacy
 state only. Adjacent cells share an endpoint handle and one pixel column. The existing four ADSR
 editors remain independent native controls.
 
-The display worker publishes scalar points for the requested plot through
-bounded host callbacks, including while audio is idle. The source overview and
-individual pages share waveform samples. Filter previews alternate between two
-hidden staging layers so the worker can publish a complete frame before it
-shows that frame. The detailed curve returns after edits settle. Preset changes
-cancel outstanding plot work. Literal Text labels use a native Fixed binding
-so the renderer can resolve their caption.
+The display worker publishes changed source and filter scalar points
+automatically through bounded host callbacks, including while audio is idle.
+The source overview and analytic editors share waveform samples. Filter previews
+alternate between two hidden staging layers so the worker can publish a complete
+frame before showing it. The detailed curve returns after edits settle. Preset
+changes cancel outstanding plot work and refresh the automatic plots. Literal
+Text labels use a native Fixed binding so the renderer can resolve their caption.
 
-The MPC builds each native tab on demand and owns its parameter cache. Since
-the host supplies no tab-open notification, **Show Waveform** or **Show Response**
-selects the plot that receives live updates. The native skin maps canonical
-parameters 4096 and above through retired low-numbered graph slots. The mapping
-applies to skin and Q-Link handles. Saved projects and presets retain canonical
-parameter IDs.
+The MPC builds each native tab on demand and owns its parameter cache.
+Oscillator and filter updates run independently of tab changes because the
+host supplies no tab-open notification. **Show Waveform** enables the LFO
+plots on demand. The native skin maps canonical parameters 4096 and above
+through retired low-numbered graph slots. The mapping applies to skin and
+Q-Link handles. Saved projects and presets retain canonical parameter IDs.
 
 The research **PAGES** picker supplies explicit page events, normalized Q-Link
 proxies and controls shared across modes. Its single native root still creates
@@ -88,10 +88,13 @@ and OSC3. The overview uses tall, read-only waveform panels with type/table
 labels above a single mixer row. Timing and C4 captions are omitted.
 Each individual source displays enabled controls only. One, two or three
 compact columns, with up to four parameters down each column, sit beside a
-464-pixel-tall waveform view. All source types use a full-height read-only runtime
-waveform. Table/grain/formant modes show their selected reference wave;
-their phase/window history is not represented. The overview keeps its
-three-source layout and single mixer row, with larger 80px native knobs.
+464-pixel-tall read-only plot. The table, grain and formant editors share one
+perspective layout. Its nine reference traces sample the decoded table from
+first to last and the red trace follows the current Position. Each trace uses
+25 points per wave cycle and repeats the cycle twice. One-frame tables show only the active trace
+in the center. Grain and formant plots show the source table before phase and
+window processing. The overview keeps its three-source layout and single
+mixer row, with larger 80px native knobs.
 The bottom status bar is omitted; OSC panels use that space for taller waveforms
 and more vertical separation between controls.
 The old four-choice type handles keep their stored ranges; appended algorithm
@@ -101,8 +104,9 @@ second dropdown beside Type. Classic Shape and Wave Type / PW stay adjacent.
 Native tabs use a fixed waveform width for each oscillator. The single-root
 research view uses layout aliases to choose among three widths as the active
 controls change. Keep the source grid, curve bindings and geometry tests aligned.
-Oscillator traces fit their sampled minimum and maximum to the plot height;
-silent or constant traces remain centered.
+Analytic oscillator traces fit their sampled minimum and maximum to the plot
+height. Silent or constant traces remain centered. The wavetable surface
+projects each slice's amplitude and position onto a common depth axis.
 
 Each filter panel has a 576 × 192 response graph and two rows of controls.
 The graph's dB grid follows the native scalar curve's pixel centres.

@@ -6,13 +6,14 @@
 #include <cmath>
 
 // Scalar geometry bindings for the MPC's native PitchEnvelope renderer.
-// Existing bank-zero IDs carry individual normalized y values; the retained
-// second bank, table layers and frame selector are legacy state only.
+// Bank-zero IDs carry normalized y values for the scope and table surfaces.
 namespace virion_native_graph {
 constexpr int graphCount=7;
 constexpr int levels=512;
 constexpr int pointCount=3*97+2*289+2*97;
+constexpr int scopePeriods=4;
 constexpr unsigned nativeFilterMask=(1u<<3)|(1u<<4);
+constexpr unsigned nativeAutomaticMask=(1u<<5)-1;
 // Use alternate bins on most of the log axis and preserve the original
 // spacing near the upper edge, where high-Q responses can narrow sharply.
 // The skin uses the same breakpoint and retains the original Y parameter IDs.
@@ -59,7 +60,7 @@ inline constexpr auto kParameters=[] {
     return result;
 }();
 constexpr const std::array<int,pointCount>& parameters(){return kParameters;}
-using Inputs=std::array<double,8>;
+using Inputs=std::array<double,9>;
 
 // Match the static render inputs so edits only recalculate requested graphs
 // whose waveform, small-signal response or LFO curve has changed.
@@ -67,14 +68,14 @@ inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tem
     if(graph<3) {
         const size_t osc=size_t(graph);
         const auto wave=osc==0?patch.oscillator1:osc==1?patch.oscillator2:patch.oscillator3;
-        Inputs key{double(wave),osc==0?patch.oscillator1Semitones:osc==1?patch.oscillator2Semitones:patch.oscillator3Semitones,
-                   osc==0?0:osc==1?patch.detuneCents:patch.oscillator3DetuneCents};
-        if(wave==virion::Waveform::pulse || wave==virion::Waveform::classic)key[3]=osc==1?patch.pulseWidth2:patch.pulseWidth;
+        Inputs key{double(wave)};
+        if(wave==virion::Waveform::pulse || wave==virion::Waveform::classic)key[1]=osc==1?patch.pulseWidth2:patch.pulseWidth;
         if(wave==virion::Waveform::classic) {
-            key[4]=patch.classicWaveIds[osc];key[5]=patch.classicWaveBlends[osc];
-            key[6]=patch.classicShapes[osc];key[7]=patch.ti2ClassicSourceGain;
+            key[2]=patch.classicWaveIds[osc];key[3]=patch.classicWaveBlends[osc];
+            key[4]=patch.classicShapes[osc];key[5]=patch.ti2ClassicSourceGain;
         } else if(wave==virion::Waveform::wavetable) {
-            key[4]=patch.wavetableIds[osc];key[5]=patch.wavetablePositions[osc];key[6]=patch.wavetableInterpolation[osc];
+            key[2]=patch.wavetableIds[osc];key[3]=patch.wavetablePositions[osc];key[4]=patch.wavetableInterpolation[osc];
+            key[5]=patch.wavetableSharpness[osc];key[6]=patch.ti2WavePWM[osc]?1+patch.ti2WavePWMWidth[osc]:0;
         }
         return key;
     }
@@ -87,6 +88,44 @@ inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tem
     }
     const auto& lfo=patch.lfos[size_t(graph-5)];
     return {double(lfo.waveform),lfo.tempoSync?tempo/60/lfo.beatsPerCycle:lfo.rateHz,rate};
+}
+
+// Use the same immutable source tables as the oscillator. The display is a
+// static single-cycle view of the table, without voice grain windows or drift.
+struct TableSource {
+    const virion::ti2::WaveLibrary* decoded=nullptr;
+    const virion::Wavetable* sampled=nullptr;
+    unsigned id=0;
+    size_t frames() const {
+        return decoded?decoded->waves[id].frames:sampled?sampled->frameCount():0;
+    }
+    double sample(const virion::Patch& patch,size_t osc,double phase,double position,bool reference=false) const {
+        constexpr double increment=1e-6;
+        if(decoded) {
+            const auto& table=decoded->waves[id];
+            const auto control=virion::ti2::waveControls(table,17,
+                int32_t(std::llround(position*8388604.0)),
+                virion::ti2::waveIndexSharpness(*decoded,reference?0:patch.wavetableSharpness[osc]));
+            const auto phaseWord=virion::ti2::oscillatorPhaseWord(phase);
+            const auto first=virion::ti2::waveSample(table,phaseWord,control);
+            if(reference || !patch.ti2WavePWM[osc])return first/8388608.0;
+            const auto offset=virion::ti2::wavePWMWidth(int32_t(patch.ti2WavePWMWidth[osc])*66052,0);
+            const auto shifted=virion::ti2::OscillatorRandom::wrap(int64_t(phaseWord)+offset);
+            return virion::ti2::wavePWMMix(first,virion::ti2::waveSample(table,shifted,control))/8388608.0;
+        }
+        if(!sampled)return 0;
+        const auto read=[&](double p){return sampled->sample(p,increment,position,reference || patch.wavetableInterpolation[osc]);};
+        const double first=read(phase);
+        if(reference || !patch.ti2WavePWM[osc])return first;
+        const auto offset=virion::ti2::wavePWMWidth(int32_t(patch.ti2WavePWMWidth[osc])*66052,0);
+        return std::clamp(first-read(phase+offset/16777216.0),-1.0,1.0)*0.7071067811865476;
+    }
+};
+
+inline double tableProjection(double sample,double position) {
+    const double center=.76-.52*position;
+    const double amplitude=.11+.06*position;
+    return center+amplitude*std::clamp(sample,-1.0,1.0);
 }
 // Keep the source control count aligned with mpc_source_grid.controls().
 constexpr int sourceControlCount(int oscillator,int algorithm) {

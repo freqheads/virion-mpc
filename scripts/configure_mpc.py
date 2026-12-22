@@ -170,6 +170,7 @@ def generate_header(parameters):
            f'constexpr int kTI2FilterEnvelopeIndex={byid["ti2FilterEnvelope"]};',
            'inline constexpr std::array<int,4> kRawAmpParameters{'+','.join(str(byid['ti2Amplitude'+str(i)]) for i in [0,1,2,4])+'};',
            'inline constexpr std::array<int,3> kWavetableIdParameters{'+','.join(str(byid[f'wavetable{i}.id']) for i in range(3))+'};',
+           'inline constexpr std::array<int,3> kWavetableChosenParameters{'+','.join(str(byid[f'ui.osc{i+1}.tableChosen']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetablePositionParameters{'+','.join(str(byid[f'wavetable{i}.position']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetableInterpolateParameters{'+','.join(str(byid[f'wavetable{i}.interpolate']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kWavetableSharpnessParameters{'+','.join(str(byid[f'wavetable{i}.sharpness']) for i in range(3))+'};',
@@ -275,6 +276,18 @@ def generate_header(parameters):
                  for point in graphics.NATIVE_FILTER_PREVIEW_POINTS for channel in range(2)]
         lines.append('    {{'+','.join(map(str,indices))+'}},')
     lines.append('}};')
+    lines.append(f'constexpr int kNativeTableLayers={graphics.NATIVE_TABLE_LAYERS};')
+    lines.append(f'constexpr int kNativeTablePoints={graphics.NATIVE_TABLE_POINTS};')
+    table_count=(graphics.NATIVE_TABLE_LAYERS+1)*graphics.NATIVE_TABLE_POINTS
+    lines.append(f'inline constexpr std::array<std::array<int,{table_count}>,3> kNativeTableParameters{{{{')
+    for osc in range(3):
+        indices=[byid[graphics.native_table_key(osc,layer,point)] for layer in range(graphics.NATIVE_TABLE_LAYERS+1)
+                 for point in range(graphics.NATIVE_TABLE_POINTS)]
+        lines.append('    {{'+','.join(map(str,indices))+'}},')
+    lines.append('}};')
+    for name,key_for in [('Available',graphics.native_table_available_key),('Single',graphics.native_table_single_key)]:
+        indices=','.join(str(byid[key_for(osc)]) for osc in range(3))
+        lines.append(f'inline constexpr std::array<int,3> kNativeTable{name}Parameters{{'+indices+'};')
     lines.append('constexpr int kUIPageIndex='+str(byid['ui.page'])+';')
     lines.append('inline constexpr std::array<unsigned,23> kUIPageGraphMasks{'+','.join(str(mask) for _,mask in UI_PAGES)+'};')
     lines.append('inline constexpr std::array<int,6> kUIGraphRequestParameters{'+','.join(str(byid[f'ui.graphRequest.{name}']) for name in UI_GRAPH_REQUEST_PAGES)+'};')
@@ -547,6 +560,22 @@ def main():
                 if identity not in existing:
                     parameters.append(dict(id=identity,name=f'Filter {channel+1} Preview {chr(65+bank)} point {point}',
                                            kind='float',min=0,max=1,default=.5,scale=1,unit='',readonly=True))
+    for osc in range(3):
+        for layer in range(graphics.NATIVE_TABLE_LAYERS+1):
+            for point in range(graphics.NATIVE_TABLE_POINTS):
+                identity=graphics.native_table_key(osc,layer,point)
+                if identity not in existing:
+                    parameters.append(dict(id=identity,name=identity,kind='float',min=0,max=1,
+                                           default=.5,scale=1,unit='',readonly=True))
+        for identity in (graphics.native_table_available_key(osc),graphics.native_table_single_key(osc)):
+            if identity not in existing:
+                parameters.append(dict(id=identity,name=identity,kind='bool',min=0,max=1,
+                                       default=0,scale=1,unit='',readonly=True))
+    for osc in range(3):
+        identity=f'ui.osc{osc+1}.tableChosen'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'Osc {osc+1} Wavetable Chosen',kind='bool',
+                                   min=0,max=1,default=0,scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

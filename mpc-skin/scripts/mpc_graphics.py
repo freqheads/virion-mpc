@@ -25,6 +25,8 @@ VALUE_COUNT=LEGACY_COUNT+2*(FILTER_POINTS-96)
 FILTER_DB_MIN=-60
 FILTER_DB_MAX=42
 NATIVE_MPC_PARAMETER_LIMIT=4096
+NATIVE_TABLE_LAYERS=9
+NATIVE_TABLE_POINTS=25
 
 
 def key(bank,kind,channel,point,layer=None):
@@ -46,6 +48,26 @@ def end_key(kind,channel):
 
 def native_filter_preview_key(bank,channel,point):
     return f'visual.filter.preview.{bank}.{channel}.{point}'
+
+
+def native_table_key(osc,layer,point):
+    # Revive the bank-zero table handles that became idle with the old atlas.
+    index=layer*NATIVE_TABLE_POINTS+point
+    rear=TABLE_LAYERS*TABLE_REAR_SEGMENTS
+    if index<rear:
+        legacy_layer,legacy_point=divmod(index,TABLE_REAR_SEGMENTS)
+        return key(0,'table',osc,legacy_point,legacy_layer)
+    if index<rear+TABLE_FRONT_SEGMENTS:
+        return key(0,'table',osc,index-rear,TABLE_LAYERS)
+    return f'visual.table.surface.{osc}.{layer}.{point}'
+
+
+def native_table_available_key(osc):
+    return f'visual.table.surface.{osc}.available'
+
+
+def native_table_single_key(osc):
+    return f'visual.table.surface.{osc}.single'
 
 
 TIME_KEY='visual.curve.time'

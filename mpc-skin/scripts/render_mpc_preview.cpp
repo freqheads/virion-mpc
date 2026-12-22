@@ -32,12 +32,24 @@ int main() {
     std::cout<<"],\"values\":[";
     for(int i=0;i<plugin->numParams();++i){if(i)std::cout<<',';std::cout<<std::setprecision(10)<<plugin->get(i);}
     std::cout<<"],\"table_values\":[";
-    for(size_t osc=0;osc<3;++osc)plugin->set(kWavetableIdParameters[osc],float(5+osc*20));
-    if(!capturePage(1))return 4;
+    plugin=std::make_unique<Virion>(true);plugin->prepare(48000,128);
+    const auto captureAutomatic=[&] {
+        for(int n=0;n<400;++n) {
+            plugin->process(ctx);
+            if(plugin->visualsReady())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        return false;
+    };
+    for(size_t osc=0;osc<3;++osc) {
+        plugin->set(kWavetableIdParameters[osc],float(5+osc*20));
+        plugin->set(kWavetablePositionParameters[osc],58.f);
+    }
+    if(!captureAutomatic())return 4;
     for(int i=0;i<plugin->numParams();++i){if(i)std::cout<<',';std::cout<<std::setprecision(10)<<plugin->get(i);}
     std::cout<<"],\"grain_values\":[";
     for(size_t osc=0;osc<3;++osc)plugin->set(kOscillatorTypeParameters[osc],float(osc<2?4+osc:7));
-    if(!capturePage(1))return 5;
+    if(!captureAutomatic())return 5;
     for(int i=0;i<plugin->numParams();++i){if(i)std::cout<<',';std::cout<<std::setprecision(10)<<plugin->get(i);}
     std::cout<<"]}\n";
 }

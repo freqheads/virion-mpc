@@ -119,6 +119,8 @@ def main():
         shutil.copytree(PROJECT/'Content',native_fixture/'Content')
         native_env=env.copy();native_env['MPC_PLUGIN_FOLDER']=str(native_fixture)
         run([ROOT/'build/mpc-native-resources-test'],environment=native_env)
+        for test in ('--held-wavetable-position-test','--native-wavetable-surface-test'):
+            run([ROOT/'build/mpc-adapter-test',test],environment=native_env)
 
     run([compiler,*flags,ROOT/'tests/mpc_filter_visual_test.cpp','-o',ROOT/'build/mpc-filter-visual-test'])
     run([ROOT/'build/mpc-filter-visual-test'])

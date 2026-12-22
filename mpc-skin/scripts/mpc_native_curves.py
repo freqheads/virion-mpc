@@ -19,8 +19,15 @@ def shield(ui, definitions, name, bounds):
             ui.component_definition([],[],'00000000',ignore_mouse=False))))
     return ui.entry(name,key,ui.obj(('version',1),('handleName','Data')),
         bounds,'No','Show','Always',remap=[('Data',FIXED_TIME)])
-FIXED_TIME = ("Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 "
-              "coarseIncrement 0.1 defaultValue 1 displayString '1' name 'Const' value 1")
+
+
+def fixed(value):
+    """Native constant handle for curve timing and static guide geometry."""
+    return ("Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 "
+            f"coarseIncrement 0.1 defaultValue {value:g} displayString '{value:g}' name 'Const' value {value:g}")
+
+
+FIXED_TIME = fixed(1)
 
 
 def native_y(value, height):
@@ -30,7 +37,7 @@ def native_y(value, height):
     return height - 1 - math.ceil(scaled) + .5
 
 
-def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour):
+def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour, *, line_width=4):
     """Draw three intervals from four readonly normalized-y parameters.
 
     Pitch's first three stages are straight lines. Clip its hold/release
@@ -39,7 +46,7 @@ def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour):
     """
     if len(levels) != 4 or step < 1 or height < 2:
         raise ValueError('A native curve cell needs four levels and positive geometry')
-    handle = lambda index: f'Parameter {index}'
+    handle = lambda level: f'Parameter {level}' if isinstance(level, int) else level
     a, b, c, d = map(handle, levels)
     # MPC comparison: native Fixed timing draws the expected slopes, while
     # the VST-backed shared timing carrier collapses them. Keep that carrier's
@@ -51,7 +58,7 @@ def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour):
         ('envelopeStyle', 'WithoutHeader'), ('envelopeName', ''),
         ('backgroundColour', '00000000'), ('scaleColour', '00000000'),
         ('lineColour', colour), ('fillColour', '00000000'),
-        ('highlightColour', '00000000'), ('lineWidth', 4),
+        ('highlightColour', '00000000'), ('lineWidth', line_width),
         ('handleWidth', 1), ('handleHeight', 1), ('handleShape', 'Circle'),
         ('handleLineWidth', 0), ('handleLineColour', '00000000'),
         ('handleFillColour', '00000000'), ('handleTextColour', '00000000'),
@@ -67,8 +74,8 @@ def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour):
         ('forceHideShapeHandles', True), ('forceCurveShape', .5), ('curveType', 'Quadratic'))
     envelope = ui.entry(name + ' native envelope', 'Envelope', data,
         f'0 0 {5 * step + 1} {height}', 'No', 'Show', 'Always')
-    # Each generated cell is parameter-specific; no mutable definition is
-    # shared between unrelated source, filter or LFO bindings.
+    # Cells refer either to permanent parameter IDs or to handles remapped by
+    # a parent component, as in the reusable wavetable surface.
     key = f'NativeCurveCell{len(definitions)}'
     definitions.append(ui.obj(('key', key), ('value',
         ui.component_definition([], [envelope], '00000000', ignore_mouse=True))))
