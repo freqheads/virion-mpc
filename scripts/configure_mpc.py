@@ -278,6 +278,8 @@ def generate_header(parameters):
     lines.append('}};')
     lines.append(f'constexpr int kNativeTableLayers={graphics.NATIVE_TABLE_LAYERS};')
     lines.append(f'constexpr int kNativeTablePoints={graphics.NATIVE_TABLE_POINTS};')
+    lines.append(f'constexpr int kNativeTableReferenceLayers={graphics.NATIVE_TABLE_REFERENCE_LAYERS};')
+    lines.append(f'constexpr int kNativeTableReferencePoints={graphics.NATIVE_TABLE_REFERENCE_POINTS};')
     table_count=(graphics.NATIVE_TABLE_LAYERS+1)*graphics.NATIVE_TABLE_POINTS
     lines.append(f'inline constexpr std::array<std::array<int,{table_count}>,3> kNativeTableParameters{{{{')
     for osc in range(3):

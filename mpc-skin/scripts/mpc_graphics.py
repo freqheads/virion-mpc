@@ -27,6 +27,8 @@ FILTER_DB_MAX=42
 NATIVE_MPC_PARAMETER_LIMIT=4096
 NATIVE_TABLE_LAYERS=9
 NATIVE_TABLE_POINTS=25
+NATIVE_TABLE_REFERENCE_LAYERS=17
+NATIVE_TABLE_REFERENCE_POINTS=7
 
 
 def key(bank,kind,channel,point,layer=None):
@@ -64,6 +66,15 @@ def native_table_key(osc,layer,point):
 
 def native_table_available_key(osc):
     return f'visual.table.surface.{osc}.available'
+
+def native_table_reference_key(osc,layer,point):
+    # Pack the display-only references into the old reference bank.
+    index=layer*NATIVE_TABLE_REFERENCE_POINTS+point
+    storage_layer,storage_point=divmod(index,NATIVE_TABLE_POINTS)
+    return native_table_key(osc,storage_layer,storage_point)
+
+def native_table_focus_depth_key(osc):
+    return native_table_reference_key(osc,NATIVE_TABLE_REFERENCE_LAYERS,0)
 
 
 def native_table_single_key(osc):

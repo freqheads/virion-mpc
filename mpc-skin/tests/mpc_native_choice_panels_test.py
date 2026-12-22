@@ -11,6 +11,7 @@ ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
 sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
 import mpc_choice_panels
+import mpc_graphics
 import mpc_static_panels
 
 
@@ -19,6 +20,9 @@ class NativeChoicePanelTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tui=json.loads((PROJECT/'skins/TUI.json').read_text())['pageData']
         cls.params=json.loads((PROJECT/'parameters.json').read_text())
+        layout=json.loads((PROJECT/'skin-layout.json').read_text())
+        cls.native_tables=any(page.get('native_source_viewport') for page in layout)
+        cls.aliases=mpc_graphics.native_mpc_parameter_aliases(cls.params) if cls.native_tables else {}
         cls.byid={parameter['id']:index for index,parameter in enumerate(cls.params)}
         cls.definitions={item['key']:item['value'] for item in cls.tui['componentDefinitions']['localComponentDefinitions']}
         cls.panels={int(key.removeprefix('ChoicePanel')):value
@@ -50,7 +54,8 @@ class NativeChoicePanelTests(unittest.TestCase):
                 with self.subTest(parameter=parameter['id'],button=name):
                     self.assertEqual((data['buttonId'],data['numButtonsInGroup']),(button_id,group))
                     self.assertEqual(data['gestureBehaviour'],'Instant')
-                    self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {target}'}])
+                    host_index=self.aliases.get(target,target)
+                    self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {host_index}'}])
                     self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
                     self.assertEqual(tuple(map(int,node['bounds']['bounds'].split()[2:])),size)
                     if name=='Close':self.assertEqual(node['bounds']['bounds'],'1176 12 64 64')
@@ -79,6 +84,12 @@ class NativeChoicePanelTests(unittest.TestCase):
         checked=0
         for index,panel in self.panels.items():
             nodes=panel['componentsData']
+            inline_options=self.native_tables and self.params[index]['id'] in {f'wavetable{i}.id' for i in range(3)}
+            if inline_options:
+                choices=self.params[index]['menuChoices']
+                self.assertEqual(len(nodes),4+3*len(choices)+2*math.ceil(len(choices)/mpc_choice_panels.PAGE_SIZE))
+                self.assertEqual(sum(node['componentData']['name'].endswith(' browse marker') for node in nodes),len(choices))
+                self.assertFalse(any(node['componentData']['name'].endswith(' browse highlight') for node in nodes))
             for button in (node for node in nodes if node['componentData']['type']=='Button'):
                 name=button['componentData']['name']
                 matches=[node for node in nodes if node['componentData']['name']==name+' caption']
@@ -86,19 +97,26 @@ class NativeChoicePanelTests(unittest.TestCase):
                     self.assertEqual(len(matches),1)
                     caption=matches[0];checked+=1
                     self.assertLess(nodes.index(caption),nodes.index(button))
-                    self.assertEqual(caption['bounds']['bounds'],button['bounds']['bounds'])
                     self.assertEqual(caption['bounds'].get('additionalInvalidatingHandles',[]),
                                      button['bounds'].get('additionalInvalidatingHandles',[]))
                     self.assertEqual(caption['bounds']['showWhenDataModelInvalid'],'Show')
                     self.assertEqual(caption['bounds']['acceptsHWFocus'],'No')
-                    definition=self.definitions[caption['componentData']['type']]
-                    self.assertTrue(definition['ignoreMousePresses'])
-                    self.assertEqual(definition['actions'],[])
-                    for state in ('focussed','unfocussed'):
-                        self.assertEqual(definition['backgroundData'][state]['colour'],'00000000')
-                        self.assertEqual(definition['backgroundData'][state]['image'],'')
-                    self.assertEqual(len(definition['componentsData']),1)
-                    child=definition['componentsData'][0];data=child['componentData']['data']
+                    if inline_options and name!='Close':
+                        x,y,w,h=map(int,button['bounds']['bounds'].split())
+                        padding=0 if name.startswith('Option page ') else 18
+                        self.assertEqual(caption['bounds']['bounds'],f'{x+padding} {y} {w-2*padding} {h}')
+                        child=caption
+                    else:
+                        self.assertEqual(caption['bounds']['bounds'],button['bounds']['bounds'])
+                        definition=self.definitions[caption['componentData']['type']]
+                        self.assertTrue(definition['ignoreMousePresses'])
+                        self.assertEqual(definition['actions'],[])
+                        for state in ('focussed','unfocussed'):
+                            self.assertEqual(definition['backgroundData'][state]['colour'],'00000000')
+                            self.assertEqual(definition['backgroundData'][state]['image'],'')
+                        self.assertEqual(len(definition['componentsData']),1)
+                        child=definition['componentsData'][0]
+                    data=child['componentData']['data']
                     self.assertEqual(child['componentData']['type'],'Label')
                     self.assertEqual(data['type'],'Text')
                     self.assertEqual(data['handleName'],mpc_static_panels.STATIC_TEXT_HANDLE)

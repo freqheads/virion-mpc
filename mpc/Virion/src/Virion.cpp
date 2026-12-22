@@ -28,7 +28,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=115;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=116;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -217,8 +217,10 @@ public:
                 if(index==kClassicDualParameters[osc]){pendingClassicDual_[osc].store(true);displayEdit=true;}
             }
             for(size_t osc=0;osc<3;++osc)if(index==kWavetableIdParameters[osc] || index==kWavetablePositionParameters[osc] || index==kWavetableInterpolateParameters[osc] || (index==kWavetableOpenParameters[osc] && getBool(index))) {
-                pendingWavetableSelection_[osc].store(true);
-                if(index==kWavetableIdParameters[osc] && !choiceRestoreInProgress())pendingWavetableChoice_[osc].store(true);
+                if(index==kWavetableIdParameters[osc]) {
+                    pendingWavetableSelection_[osc].store(true);
+                    if(!choiceRestoreInProgress())pendingWavetableChoice_[osc].store(true);
+                }
                 if(index==kWavetableOpenParameters[osc])choicePreviewEdit=true;else displayEdit=true;
             }
             for(const int row:kBrowserRows)if(index==row)browserRowsDirty_.store(true,std::memory_order_release);
@@ -308,8 +310,8 @@ public:
         processChoiceCommands();
         processBrowser();
         for(size_t osc=0;osc<3;++osc)if(pendingWavetableChoice_[osc].exchange(false))rememberWavetableChoice(osc);
-        bool sourceChanged=syncOscillatorTypes(true);
-        sourceChanged=syncSourceModes() || sourceChanged;
+        const unsigned explicitTypeEdits=syncOscillatorTypes(true);
+        const bool sourceChanged=syncSourceModes() || explicitTypeEdits!=0;
         syncClassicControls(true);
         for(size_t osc=0;osc<2;++osc)if(pendingClassicFollow_[osc].exchange(false)) {
             if(std::abs(get(kClassicKeyFollowParameters[osc])-32)<=1.00005f)publishParameter(kClassicKeyFollowParameters[osc],32);
@@ -318,7 +320,8 @@ public:
         std::array<bool,3> selectedTables{};bool changed=syncFilterOffset() || sourceChanged;
         for(size_t osc=0;osc<3;++osc) {
             selectedTables[osc]=pendingWavetableSelection_[osc].exchange(false);changed=changed || selectedTables[osc];
-            if(selectedTables[osc] && sourceTypes_[osc]<2 && nativeOscillatorType(osc)<2)activateOscillatorType(osc,2);
+            if(selectedTables[osc] && !(explicitTypeEdits&(1u<<osc)) &&
+                sourceTypes_[osc]<2 && nativeOscillatorType(osc)<2)activateOscillatorType(osc,2);
         }
         syncOscillatorTypes(false);
         changed=syncWavetableControls(true) || changed;
@@ -592,7 +595,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.15";return true;}
+        if(index==kVisualFrameIndex){out="0.1.16";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -1005,14 +1008,14 @@ private:
         sourceTypes_[osc]=legacy;sourceShapes_[osc]=getInt(kSourceShapeParameters[osc]);sourceModes_[osc]=getInt(kOscillatorModeParameters[osc]);
         publishSourceCache(osc);
     }
-    bool syncOscillatorTypes(bool applyEdits) {
-        bool changed=false;
+    unsigned syncOscillatorTypes(bool applyEdits) {
+        unsigned changed=0;
         for(size_t osc=0;osc<3;++osc) {
             const int requested=applyEdits?pendingOscillatorType_[osc].exchange(-1,std::memory_order_acq_rel):-1;
             if(requested>=0) {
                 activateOscillatorType(osc,requested,true);
                 pendingSourceType_[osc].store(false);
-                changed=true;
+                changed|=1u<<osc;
             }
             publishOscillatorType(osc,nativeOscillatorType(osc));
         }
@@ -1236,8 +1239,7 @@ private:
                 if(target==kClassicUIShapeParameters[osc])edit.shapePending=true;
                 if(target==kClassicDualParameters[osc])edit.dualPending=true;
                 if(target==kClassicUIWidthParameters[osc])edit.widthPending=true;
-                if(target==kWavetableIdParameters[osc] || target==kWavetablePositionParameters[osc] || target==kWavetableInterpolateParameters[osc])edit.tablePending=true;
-                if(target==kWavetableIdParameters[osc])edit.wavetableChoice=true;
+                if(target==kWavetableIdParameters[osc]){edit.tablePending=true;edit.wavetableChoice=true;}
                 if(target==kWavetableSharpnessParameters[osc])edit.nativePending=true;
             }
             for(size_t osc=0;osc<2;++osc)if(target==kClassicKeyFollowParameters[osc])edits.follow[osc]=true;
@@ -1334,7 +1336,8 @@ private:
             assign(kClassicKeyFollowOverrideParameters[osc],1);
         }
         if(edits.offset)assign(kFilterOffsetIndex,values[kFilterGraphOffsetIndex]);
-        for(size_t osc=0;osc<3;++osc)if(edits.sources[osc].tablePending && integer(kSourceTypeParameters[osc])<2 && native(osc)<2)activate(osc,2,false);
+        for(size_t osc=0;osc<3;++osc)if(edits.sources[osc].tablePending && !edits.sources[osc].algorithmPending &&
+            integer(kSourceTypeParameters[osc])<2 && native(osc)<2)activate(osc,2,false);
         for(size_t osc=0;osc<3;++osc)assign(kOscillatorTypeParameters[osc],float(native(osc)));
         if(edits.fm)assign(kTI2WaveFMModeIndex,float(integer(kWavetableFMModeUIIndex)));
         for(size_t osc=0;osc<3;++osc)if(edits.sources[osc].nativePending && native(osc)>=2) {
@@ -1366,20 +1369,27 @@ private:
                 surface.single=surface.available && table.frames()==1;
                 if(surface.available) {
                     const bool newReference=id!=surface.identity || table.decoded!=surface.decoded;
-                    const int first=surface.single || !newReference?kNativeTableLayers:0;
-                    for(int layer=first;layer<=kNativeTableLayers;++layer) {
-                        const bool active=layer==kNativeTableLayers;
-                        const double sourcePosition=active?position:double(layer)/(kNativeTableLayers-1);
-                        const double depth=surface.single?.5:sourcePosition;
-                        auto* row=surface.points.data()+size_t(layer)*kNativeTablePoints;
-                        virion_native_graph::curve(row,kNativeTablePoints-1,[&](int point,int count){
-                            const double phase=double(point)/count;
-                            return virion_native_graph::tableProjection(
-                                table.sample(patch,size_t(osc),phase,sourcePosition,!active),depth);
-                        },false);
+                    if(!surface.single && newReference) {
+                        for(int layer=0;layer<kNativeTableReferenceLayers;++layer) {
+                            const double depth=double(layer)/(kNativeTableReferenceLayers-1);
+                            auto* row=surface.points.data()+size_t(layer)*kNativeTableReferencePoints;
+                            virion_native_graph::curve(row,kNativeTableReferencePoints-1,[&](int point,int count){
+                                return virion_native_graph::tableProjection(
+                                    table.sample(patch,size_t(osc),double(point)/count,depth,true),depth);
+                            },false);
+                        }
                     }
+                    auto* active=surface.points.data()+virion_native_graph::tableActiveStart;
+                    virion_native_graph::curve(active,kNativeTablePoints-1,[&](int point,int count){
+                        return virion_native_graph::tableProjection(
+                            table.sample(patch,size_t(osc),double(point)/count,position),surface.single?.5:position);
+                    },false);
+                    surface.points[virion_native_graph::tableFocusDepth]=surface.single?.5f:float(std::round(2*position)*.5);
                     surface.identity=id;
                     surface.decoded=table.decoded;
+                    // Both native oscillator views use the surface for table
+                    // modes. The Classic/HyperSaw scope is hidden there.
+                    continue;
                 }
             }
             virion_native_graph::curve(visualBuffer_.data()+virion_native_graph::offset(osc),96,[&](int point,int count){
@@ -1618,13 +1628,17 @@ private:
                             const auto& table=visualTables_[osc];
                             const size_t base=firstTableValue+osc*tableStride;
                             if(table.available) {
-                                const size_t first=table.single?size_t(kNativeTableLayers)*kNativeTablePoints:0;
-                                for(size_t point=first;point<table.points.size();++point)stage(base+point,table.points[point]);
+                                for(size_t point=virion_native_graph::tableActiveStart;point<table.points.size();++point)
+                                    stage(base+point,table.points[point]);
+                                if(!table.single)for(size_t point=0;point<virion_native_graph::tableReferenceSize;++point)
+                                    stage(base+point,table.points[point]);
+                                stage(base+virion_native_graph::tableFocusDepth,table.points[virion_native_graph::tableFocusDepth]);
                             }
                             stage(base+tableSize,table.single?1.f:0.f);
                             stage(base+tableSize+1,table.available?1.f:0.f);
                         }
                         for(int graph=0;graph<virion_native_graph::graphCount;++graph)if(graphs&(1u<<graph)) {
+                            if(automaticGraphs_ && graph<3 && visualTables_[size_t(graph)].available)continue;
                             for(int point=0;point<=virion_native_graph::segments(graph) && frameEpoch==visualEpoch_.load(std::memory_order_acquire);++point) {
                                 const size_t position=size_t(virion_native_graph::offset(graph)+point);
                                 stage(position,visualBuffer_[position]);

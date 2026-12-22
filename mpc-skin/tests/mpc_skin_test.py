@@ -1423,10 +1423,15 @@ class MpcSkinTests(unittest.TestCase):
                     key=mpc_graphics.native_filter_preview_key(bank,channel,point)
                     self.assertIn(aliases[byid[key]],used,key)
         for osc in range(3):
-            for layer in range(mpc_graphics.NATIVE_TABLE_LAYERS+1):
-                for point in range(mpc_graphics.NATIVE_TABLE_POINTS):
-                    index=byid[mpc_graphics.native_table_key(osc,layer,point)]
-                    self.assertIn(aliases.get(index,index),used)
+            keys=[mpc_graphics.native_table_reference_key(osc,layer,point)
+                  for layer in range(mpc_graphics.NATIVE_TABLE_REFERENCE_LAYERS)
+                  for point in range(mpc_graphics.NATIVE_TABLE_REFERENCE_POINTS)]
+            keys.append(mpc_graphics.native_table_focus_depth_key(osc))
+            keys.extend(mpc_graphics.native_table_key(osc,mpc_graphics.NATIVE_TABLE_LAYERS,point)
+                        for point in range(mpc_graphics.NATIVE_TABLE_POINTS))
+            for key in keys:
+                index=byid[key]
+                self.assertIn(aliases.get(index,index),used,key)
 
     def test_native_tab_oscillator_knobs_bind_directly_in_every_mode(self):
         self._require_native_tabs()
@@ -1592,196 +1597,94 @@ class MpcSkinTests(unittest.TestCase):
                         self.assertTrue(layer_samples.isdisjoint(bound_samples))
                         bound_samples.update(layer_samples)
 
-    def test_native_tab_wavetable_surface_reuses_readonly_geometry(self):
+    def test_native_wavetable_stacks_share_readonly_samples_across_depth_views(self):
         self._require_native_tabs()
-        byid={parameter['id']:index for index,parameter in enumerate(self.params)}
-        points=mpc_graphics.NATIVE_TABLE_POINTS
-        active=mpc_graphics.NATIVE_TABLE_LAYERS
-        periods=mpc_native_table_surface.TABLE_PERIODS
-        projection=mpc_native_table_surface.DETAIL
-        self.assertEqual((points,active),(25,9))
-        self.assertEqual(periods,2)
-        raw_defs={item['key']:item['value'] for item in self.native_tui['componentDefinitions']['localComponentDefinitions']}
-        self.assertEqual(projection.depth_geometry(0),(144,(11,)*8))
-        self.assertEqual(projection.depth_geometry(active-1),(0,(15,)*8))
-        all_samples=set()
-        for osc in range(3):
-            with self.subTest(oscillator=osc+1):
-                page=next(page for page in self.layout if page.get('source_ids')==[osc])
-                children=self._page_tab(page)['componentDefinition']['componentsData']
-                root_widgets={node['componentData']['name']:node for node in children}
-                surface=root_widgets['Wavetable surface']
-                surface_key=surface['componentData']['type']
-                self.assertEqual(surface_key,f'{mpc_native_table_surface.TABLE_COMPONENT}{osc}')
-                self.assertEqual(surface['handle remapping']['map'],
-                                 [{'key':'Data','value':mpc_native_curves.FIXED_TIME}])
-                widgets={node['componentData']['name']:node for node in self.defs[surface_key]['componentsData']}
-                raw_widgets={node['componentData']['name']:node for node in raw_defs[surface_key]['componentsData']}
-                raw_tab=next(tab for tab in self.native_tui['tabs']
-                             if tab['fnKeyIndex']==page['function_key'] and tab['fnKeySubIndex']==page['subtab'])
-                raw_root_widgets={node['componentData']['name']:node for node in raw_tab['componentDefinition']['componentsData']}
-                mode=byid[f'source{osc}.algorithm']
-                available=byid[mpc_graphics.native_table_available_key(osc)]
-                single_frame=byid[mpc_graphics.native_table_single_key(osc)]
-                position=byid[f'wavetable{osc}.position']
-                def check_gates(name,conditions,*,root=False):
-                    gates=conditions
-                    if root:
-                        gates=[('RangedEnabling/2/7/8',mode),*conditions]
-                        if osc==1:gates.append(('IndexedEnabling/0/2',byid['ui.osc.details']))
-                    node=(root_widgets if root else widgets)[name]
-                    raw_node=(raw_root_widgets if root else raw_widgets)[name]
-                    self.assertEqual(node['bounds']['additionalInvalidatingHandles'],
-                                     [f'{prefix}/Parameter {index}' for prefix,index in gates])
-                    self.assertEqual(raw_node['bounds']['additionalInvalidatingHandles'],
-                                     [f'{prefix}/Parameter {self.native_aliases.get(index,index)}' for prefix,index in gates])
-                multi=[('IndexedEnabling/0/2',single_frame)]
-                one=[('IndexedEnabling/1/2',single_frame)]
-                check_gates('Wavetable surface',[('IndexedEnabling/1/2',available)],root=True)
-                check_gates('Wavetable unavailable',[('IndexedEnabling/0/2',available)],root=True)
-                check_gates('Wavetable phase guides',multi)
-                check_gates('Wavetable reference slices',multi)
-                check_gates('Wavetable one-frame trace',one)
-                check_gates('One wavetable frame',one)
-                self.assertEqual(widgets['One wavetable frame']['componentData']['data']['text'],'ONE FRAME')
-                self.assertEqual(widgets['Read-only wavetable surface']['componentData']['type'],'NativeGraphReadOnlyShield')
-                names=['Wavetable reference slices']
-                for depth in range(active):
-                    name=f'Wavetable active depth {depth}'
-                    check_gates(name,multi+[(f'IndexedEnabling/{depth}/{active}',position)])
-                    names.append(name)
-                names.append('Wavetable one-frame trace')
-                guides=self._native_leaves([widgets['Wavetable phase guides']])
-                self.assertEqual([node['componentData']['type'] for node in guides],
-                                 ['Envelope','Envelope','Envelope','Separator','Envelope'])
-                for node in guides:
-                    if node['componentData']['type']=='Envelope':
-                        data=node['componentData']['data']
-                        self.assertTrue(all(data[key].startswith('Fixed/') for key in mpc_native_curves.LEVEL_KEYS))
-                origin,top,span,height=map(int,surface['bounds']['bounds'].split())
-                bounds=f'0 0 {span} {height}'
-                for name in names:
-                    widget=widgets[name]
-                    definition=self.defs[widget['componentData']['type']]
-                    self.assertTrue(definition['ignoreMousePresses'])
-                    self.assertEqual(definition['actions'],[])
-                    self.assertTrue(all(cell['componentData']['type'].startswith('NativeCurveCell')
-                                        for cell in definition['componentsData']))
-                    self.assertEqual(widget['bounds']['bounds'],bounds)
-                    self.assertEqual(widget['handle remapping']['map'],
-                                     [{'key':'Data','value':mpc_native_curves.FIXED_TIME}])
-                curves=self._native_leaves([widgets[name] for name in names],(origin,top))
-                cells_per_period=(points-1)//3
-                cells_per_trace=periods*cells_per_period
-                self.assertEqual(len(curves),(2*active+1)*cells_per_trace)
-                samples=set()
-                for trace in range(2*active+1):
-                    layer=min(trace,active)
-                    depth=trace%active if trace<2*active else active//2
-                    left,steps=projection.depth_geometry(depth)
-                    self.assertLess(left+periods*3*sum(steps),span)
-                    offset=left
-                    first_period=[]
-                    for period in range(periods):
-                        for cell,step in enumerate(steps):
-                            index=trace*cells_per_trace+period*cells_per_period+cell
-                            curve=curves[index]
-                            data=curve['componentData']['data']
-                            point=3*cell
-                            expected=[byid[mpc_graphics.native_table_key(osc,layer,i)] for i in range(point,point+4)]
-                            self._assert_native_curve(curve,expected,line_width=4 if layer==active else 2)
-                            self.assertEqual(data['lineColour'],mpc_native_table_surface.TABLE_COLOURS[layer])
-                            clip=curve['_native_curve_cell']
-                            clip_key=clip['componentData']['type']
-                            raw=raw_defs[clip_key]['componentsData'][0]['componentData']['data']
-                            physical=[f'Parameter {self.native_aliases.get(index,index)}' for index in expected]
-                            self.assertEqual([raw[key] for key in mpc_native_curves.LEVEL_KEYS],physical+[physical[-1]])
-                            self.assertEqual(clip['bounds']['bounds'],f'{origin+offset} {top} {3*step+1} {height}')
-                            if period==0:first_period.append(clip_key)
-                            else:self.assertEqual(clip_key,first_period[cell])
-                            offset+=3*step
-                            samples.update(expected)
-                self.assertEqual(len(samples),(active+1)*points)
-                self.assertTrue(all_samples.isdisjoint(samples))
-                all_samples.update(samples)
-                analytic=[node for node in children if node['componentData']['name'].startswith(f'Source {osc+1} scope ')]
-                self.assertEqual(len(analytic),32)
-                for node in analytic:
-                    self.assertIn(f'RangedEnabling/0/1/8/Parameter {mode}',node['bounds']['additionalInvalidatingHandles'])
-
-    def test_native_tab_overview_wavetable_surfaces_share_source_points(self):
-        self._require_native_tabs()
-        projection=mpc_native_table_surface.OVERVIEW
-        active=mpc_graphics.NATIVE_TABLE_LAYERS
-        self.assertEqual((projection.reference_layers,projection.point_stride,projection.span),((0,2,4,6,8),2,385))
-        self.assertEqual((projection.intervals,mpc_native_table_surface.TABLE_PERIODS),(12,2))
-        page=next(page for page in self.layout if page['title']=='OSC MIX')
-        self.assertTrue(page['native_overview_table_surface'])
-        children=self._page_tab(page)['componentDefinition']['componentsData']
-        byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        byid={p['id']:index for index,p in enumerate(self.params)}
+        reference_layers=mpc_graphics.NATIVE_TABLE_REFERENCE_LAYERS
+        reference_points=mpc_graphics.NATIVE_TABLE_REFERENCE_POINTS
+        active_layer=mpc_graphics.NATIVE_TABLE_LAYERS
+        active_points=mpc_graphics.NATIVE_TABLE_POINTS
+        self.assertEqual((reference_layers,reference_points,active_points),(17,7,25))
+        self.assertEqual(mpc_native_table_surface.TABLE_PERIODS,2)
+        self.assertLessEqual(reference_layers*reference_points,active_layer*active_points)
         raw_defs={item['key']:item['value'] for item in self.native_tui['componentDefinitions']['localComponentDefinitions']}
         more=f'IndexedEnabling/0/2/Parameter {byid["ui.osc.details"]}'
-        windows=[node for node in children if node['componentData']['type'].startswith('NativeWavetableSurfaceOverview')]
-        self.assertEqual(len(windows),3)
-        for osc,window in enumerate(windows):
-            with self.subTest(oscillator=osc+1):
-                origin=32+416*osc
-                mode=byid[f'source{osc}.algorithm']
-                available=byid[mpc_graphics.native_table_available_key(osc)]
-                single=byid[mpc_graphics.native_table_single_key(osc)]
-                position=byid[f'wavetable{osc}.position']
-                self.assertEqual(window['componentData']['name'],f'Overview source {osc+1} wavetable surface')
-                self.assertEqual(window['bounds']['bounds'],f'{origin} 154 385 316')
-                self.assertEqual(window['bounds']['additionalInvalidatingHandles'],
-                    [f'RangedEnabling/2/7/8/Parameter {mode}',f'IndexedEnabling/1/2/Parameter {available}',more])
-                self.assertEqual(window['handle remapping']['map'],
-                    [{'key':'Data','value':mpc_native_curves.FIXED_TIME}])
-                plotted={item['componentData']['name']:item for item in
-                         self.defs[window['componentData']['type']]['componentsData']}
-                multi=f'IndexedEnabling/0/2/Parameter {single}'
-                references=plotted['Wavetable reference slices']
-                self.assertEqual(references['bounds']['additionalInvalidatingHandles'],[multi])
-                views=[(references,[(layer,layer) for layer in projection.reference_layers])]
-                for depth in range(active):
-                    variant=plotted[f'Wavetable active depth {depth}']
-                    self.assertEqual(variant['bounds']['additionalInvalidatingHandles'],
-                                     [multi,f'IndexedEnabling/{depth}/{active}/Parameter {position}'])
-                    views.append((variant,[(active,depth)]))
-                single_trace=plotted['Wavetable one-frame trace']
-                self.assertEqual(single_trace['bounds']['additionalInvalidatingHandles'],
-                                 [f'IndexedEnabling/1/2/Parameter {single}'])
-                views.append((single_trace,[(active,active//2)]))
-                cells_per_period=projection.intervals//3
-                for group,rows in views:
-                    curves=self._native_leaves([group],(origin,154))
-                    self.assertEqual(len(curves),len(rows)*2*cells_per_period)
-                    for row,(layer,depth) in enumerate(rows):
-                        left,steps=projection.depth_geometry(depth)
-                        self.assertLess(left+2*3*sum(steps),projection.span)
-                        for cell,step in enumerate(steps):
-                            point=3*cell
-                            expected=[byid[mpc_graphics.native_table_key(osc,layer,i*projection.point_stride)]
-                                      for i in range(point,point+4)]
-                            index=row*2*cells_per_period+cell
-                            first=curves[index];second=curves[index+cells_per_period]
-                            width=3*step+1
-                            x=origin+left+3*sum(steps[:cell])
-                            for curve,offset in ((first,0),(second,3*sum(steps))):
-                                self._assert_native_curve(curve,expected,line_width=4 if layer==active else 2)
-                                clip=curve['_native_curve_cell']
-                                self.assertEqual(clip['bounds']['bounds'],f'{x+offset} 154 {width} 316')
-                                key=clip['componentData']['type']
-                                raw=raw_defs[key]['componentsData'][0]['componentData']['data']
-                                physical=[f'Parameter {self.native_aliases.get(i,i)}' for i in expected]
-                                self.assertEqual([raw[key] for key in mpc_native_curves.LEVEL_KEYS],physical+[physical[-1]])
-                            self.assertEqual(first['_native_curve_cell']['componentData']['type'],
-                                             second['_native_curve_cell']['componentData']['type'])
-                flat=[node for node in children
-                      if node['componentData']['name'].startswith(f'Overview source {osc+1} scope ')]
-                self.assertEqual(len(flat),32)
-                for node in flat:
-                    self.assertEqual(node['bounds']['additionalInvalidatingHandles'],
-                                     [f'RangedEnabling/0/1/8/Parameter {mode}',more])
+        for osc in range(3):
+            detail=next(page for page in self.layout if page.get('source_ids')==[osc])
+            overview=next(page for page in self.layout if page['title']=='OSC MIX')
+            self.assertTrue(overview['native_overview_table_surface'])
+            for overview_mode,page,projection in (
+                (False,detail,mpc_native_table_surface.DETAIL),
+                (True,overview,mpc_native_table_surface.OVERVIEW),
+            ):
+                with self.subTest(oscillator=osc+1,overview=overview_mode):
+                    children=self._page_tab(page)['componentDefinition']['componentsData']
+                    prefix=f'Overview source {osc+1} ' if overview_mode else ''
+                    name=f'{prefix}wavetable surface' if overview_mode else 'Wavetable surface'
+                    surface=next(node for node in children if node['componentData']['name']==name)
+                    key=f'{mpc_native_table_surface.TABLE_COMPONENT}{projection.suffix}{osc}'
+                    self.assertEqual(surface['componentData']['type'],key)
+                    self.assertEqual(surface['handle remapping']['map'],
+                                     [{'key':'Data','value':mpc_native_curves.FIXED_TIME}])
+                    x,y,width,height=map(int,surface['bounds']['bounds'].split())
+                    self.assertEqual((width,height),(projection.span,projection.height))
+                    if overview_mode:self.assertEqual((x,y,width,height),(32+416*osc,154,385,316))
+                    mode=byid[f'source{osc}.algorithm']
+                    available=byid[mpc_graphics.native_table_available_key(osc)]
+                    single=byid[mpc_graphics.native_table_single_key(osc)]
+                    mode_gate=f'RangedEnabling/2/7/8/Parameter {mode}'
+                    page_gate=[more] if overview_mode or osc==1 else []
+                    self.assertEqual(surface['bounds']['additionalInvalidatingHandles'],
+                                     [mode_gate,f'IndexedEnabling/1/2/Parameter {available}',*page_gate])
+                    leafs=self.defs[key]['componentsData']
+                    references=next(node for node in leafs if node['componentData']['name']=='Wavetable reference slices')
+                    self.assertEqual(references['bounds']['additionalInvalidatingHandles'],[f'IndexedEnabling/0/2/Parameter {single}'])
+                    labels=[node for node in leafs if node['componentData']['name']=='One wavetable frame']
+                    self.assertEqual(len(labels),1)
+                    self.assertEqual(labels[0]['componentData']['data']['text'],'ONE FRAME')
+                    self.assertEqual(labels[0]['bounds']['additionalInvalidatingHandles'],[f'IndexedEnabling/1/2/Parameter {single}'])
+                    self.assertTrue(any(node['componentData']['type']=='NativeGraphReadOnlyShield' for node in leafs))
+                    focus=byid[mpc_graphics.native_table_focus_depth_key(osc)]
+                    views=[(references,list(range(reference_layers)),None)]
+                    for index,depth in enumerate(mpc_native_table_surface.FOCUS_DEPTHS):
+                        group=next(node for node in leafs if node['componentData']['name']==f'Wavetable focus {index}')
+                        self.assertEqual(group['bounds']['additionalInvalidatingHandles'],
+                                         [f'IndexedEnabling/{index}/3/Parameter {focus}'])
+                        views.append((group,[None],depth))
+                    total_cells=0
+                    for group,rows,depth in views:
+                        curves=self._native_leaves([group],(x,y))
+                        expected_cells=0
+                        for row in rows:
+                            points,left,steps,colour=mpc_native_table_surface._trace(projection,row,depth)
+                            period_width=3*sum(steps)
+                            cells=len(steps)
+                            self.assertLess(left+2*period_width,width)
+                            for cell,step in enumerate(steps):
+                                expected=[byid[mpc_graphics.native_table_reference_key(osc,row,point) if row is not None
+                                               else mpc_graphics.native_table_key(osc,active_layer,point)]
+                                          for point in points[3*cell:3*cell+4]]
+                                pair=[curves[expected_cells+period*cells+cell] for period in range(2)]
+                                first_key=pair[0]['_native_curve_cell']['componentData']['type']
+                                for period,curve in enumerate(pair):
+                                    self._assert_native_curve(curve,expected,line_width=2 if row is not None else 4)
+                                    self.assertEqual(curve['componentData']['data']['lineColour'],colour)
+                                    clip=curve['_native_curve_cell']
+                                    self.assertEqual(clip['componentData']['type'],first_key)
+                                    self.assertEqual(clip['bounds']['bounds'],
+                                        f'{x+left+period*period_width+3*sum(steps[:cell])} {y} {3*step+1} {height}')
+                                    raw=raw_defs[first_key]['componentsData'][0]['componentData']['data']
+                                    physical=[f'Parameter {self.native_aliases.get(i,i)}' for i in expected]
+                                    self.assertEqual([raw[key] for key in mpc_native_curves.LEVEL_KEYS],physical+[physical[-1]])
+                            expected_cells+=2*cells
+                        self.assertEqual(len(curves),expected_cells)
+                        total_cells+=expected_cells
+                    self.assertEqual(total_cells,92 if overview_mode else 116)
+                    flat_name=f'Overview source {osc+1} scope ' if overview_mode else f'Source {osc+1} scope '
+                    flat=[node for node in children if node['componentData']['name'].startswith(flat_name)]
+                    self.assertEqual(len(flat),32)
+                    for node in flat:
+                        self.assertIn(f'RangedEnabling/0/1/8/Parameter {mode}',node['bounds']['additionalInvalidatingHandles'])
 
     def test_native_tab_source_and_filter_dropdowns_target_canonical_parameters(self):
         self._require_native_tabs()

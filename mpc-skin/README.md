@@ -89,10 +89,11 @@ labels above a single mixer row. Timing and C4 captions are omitted.
 Each individual source displays enabled controls only. One, two or three
 compact columns, with up to four parameters down each column, sit beside a
 464-pixel-tall read-only plot. The table, grain and formant editors share one
-perspective layout. Its nine reference traces sample the decoded table from
-first to last and the red trace follows the current Position. Each trace uses
-25 points per wave cycle and repeats the cycle twice. One-frame tables show only the active trace
-in the center. Grain and formant plots show the source table before phase and
+perspective layout. Its 17 reference traces sample the decoded table from
+first to last at seven points per cycle. The red trace follows Position at
+25 points per cycle in the individual editor and 13 in OSC Mix. Each trace
+shows two periods. One-frame tables show only the centered red trace.
+Grain and formant plots show the source table before phase and
 window processing. The overview keeps its three-source layout and single
 mixer row, with larger 80px native knobs.
 The bottom status bar is omitted; OSC panels use that space for taller waveforms

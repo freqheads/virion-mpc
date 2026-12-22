@@ -12,6 +12,10 @@ constexpr int graphCount=7;
 constexpr int levels=512;
 constexpr int pointCount=3*97+2*289+2*97;
 constexpr int scopePeriods=4;
+constexpr size_t tableActiveStart=kNativeTableLayers*kNativeTablePoints;
+constexpr size_t tableReferenceSize=kNativeTableReferenceLayers*kNativeTableReferencePoints;
+constexpr size_t tableFocusDepth=tableReferenceSize;
+static_assert(tableFocusDepth<tableActiveStart);
 constexpr unsigned nativeFilterMask=(1u<<3)|(1u<<4);
 constexpr unsigned nativeAutomaticMask=(1u<<5)-1;
 // Use alternate bins on most of the log axis and preserve the original

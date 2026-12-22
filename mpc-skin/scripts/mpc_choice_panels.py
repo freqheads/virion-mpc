@@ -30,14 +30,21 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
         value=ui.component_definition(list(actions),children,background,ignore_mouse=ignore_mouse)
         definitions.append(ui.obj(('key',key),('value',value)));defs[key]=value
     captions={}
-    def caption(name,text,x,y,w,h,invalidating=None,centered=False,font_size=None):
+    def caption(name,text,x,y,w,h,invalidating=None,centered=False,font_size=None,*,inline=False):
         size=font_size if font_size is not None else 23 if w>200 else 21
+        padding=0 if centered else 18
+        align=('horizontallyCentred' if centered else 'left')+' verticallyCentred'
+        if inline:
+            node=label(name,text,f'{x+padding} {y} {w-2*padding} {h}',size,'fff4f3ef',align=align)
+            if invalidating:
+                bounds=get(node,'bounds')
+                put(bounds,'version',2)
+                put(bounds,'additionalInvalidatingHandles',invalidating)
+            return node
         signature=(text,w,h,centered,size)
         if signature not in captions:
             token=hashlib.sha256(repr(signature).encode()).hexdigest()[:16]
             key='ChoiceCaption'+token;captions[signature]=key
-            padding=0 if centered else 18
-            align=('horizontallyCentred' if centered else 'left')+' verticallyCentred'
             child=label('caption',text,f'{padding} 0 {w-2*padding} {h}',
                         size,'fff4f3ef',align=align)
             put(get(child,'bounds'),'acceptsHWFocus','No')
@@ -50,8 +57,9 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
     for style,size in [('row',(592,72)),('page',(100,48)),('close',(64,64))]:
         for on in (False,True):button_art(size,on).save(out/f'choice-{style}-{"on" if on else "off"}.png')
     byid={p['id']:i for i,p in enumerate(params)}
+    native_table_ids={f'wavetable{osc}.id' for osc in range(3)} if native_tabs else set()
     direct_source_ids=({f'source{osc}.algorithm' for osc in range(3)} |
-                       {f'wavetable{osc}.id' for osc in range(3)} |
+                       native_table_ids |
                        {'source1.wavetable.fmMode'}) if native_tabs else set()
     def open_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.open']}"
     def cursor_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.cursor']}"
@@ -159,6 +167,10 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
     for index in sorted(set().union(*tab_choices)):
         p=params[index];choices=p.get('menuChoices',p.get('choices',['Off','On']))
         if len(choices)<2:raise ValueError('Selection requires at least two labels')
+        # The 100-option overlays are mounted with their tabs even while
+        # hidden. Direct labels and one cursor marker avoid two components
+        # per option without changing the real parameter or wheel binding.
+        compact=p['id'] in native_table_ids
         count=math.ceil(len(choices)/PAGE_SIZE);opened=open_handle(index)
         page_handle=f"Parameter {byid['ui.choice.'+p['id']+'.page']}"
         title={'filter1Mode':'FILTER 1 MODE','filter2Mode':'FILTER 2 MODE'}.get(p['id'],theme.title(p))
@@ -172,12 +184,13 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
             data=ui.button_data('choice-row-on.png','choice-row-off.png',option,len(choices))
             name=f'Option {option} | {text}'
             browsing=list(invalidating or [])+[f'IndexedEnabling/{option}/{len(choices)}/{cursor_handle(index)}']
-            children.append(ui.entry(name+' browse highlight',highlight,ui.obj(('version',1),('handleName','Data')),
-                f'{x} {y} 592 72','No','Show','Always',remap=[('Data',cursor_handle(index))],invalidating=browsing))
+            if not compact:
+                children.append(ui.entry(name+' browse highlight',highlight,ui.obj(('version',1),('handleName','Data')),
+                    f'{x} {y} 592 72','No','Show','Always',remap=[('Data',cursor_handle(index))],invalidating=browsing))
             children.append(ui.entry(name+' browse marker','Separator',
                 ui.obj(('version',1),('colour','fff4f3ef'),('separatorType',0)),
                 f'{x+4} {y+6} 3 60','No','Show','Always',invalidating=browsing))
-            children.append(caption(name+' caption',text,x,y,592,72,invalidating))
+            children.append(caption(name+' caption',text,x,y,592,72,invalidating,inline=compact))
             children.append(ui.entry(name,'Button',data,f'{x} {y} 592 72','No','Hide','Always',remap=[('Data',f'Parameter {index}')],invalidating=invalidating))
         if count>1:
             width=min(100,(1200-12*(count-1))//count)
@@ -185,7 +198,7 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
                 x=40+(width+12)*page
                 name=f'Option page {page+1}'
                 prefix='choice-page' if width==100 else f'choice-page-{width}'
-                children.append(caption(name+' caption',str(page+1),x,560,width,48,centered=True))
+                children.append(caption(name+' caption',str(page+1),x,560,width,48,centered=True,inline=compact))
                 children.append(ui.entry(name,'Button',ui.button_data(prefix+'-on.png',prefix+'-off.png',page,count),f'{x} 560 {width} 48','No','Show','Always',remap=[('Data',page_handle)]))
         panel=f'ChoicePanel{index}';define(panel,children,
             [ui.action('Enter Pressed','Toggle Switch',confirm_handle(index))],background='ff141517')

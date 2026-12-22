@@ -992,7 +992,7 @@ void testLazyGraphPages() {
         const int index=virion_native_graph::parameter(1,point);
         check(host.values[size_t(index)].load()==plugin->getNormalised(index),"the final visible source cache matches the latest preset");
     }
-    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.15","the visible runtime version comes from the loaded binary");
+    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.16","the visible runtime version comes from the loaded binary");
 }
 void testNativeGraphDemand() {
     CachedHost host;AEffect effect{};effect.user=&host;
@@ -1378,6 +1378,8 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false) {
           "native waveforms and the filter response publish before any graph request button is used");
     check(cached(kNativeTableAvailableParameters[0])==(hasTables?1.f:0.f),
           "the host sees whether the selected wavetable surface is available");
+    check(scopePublished(0)==!hasTables,
+          "only the visible graph representation publishes oscillator 1 geometry");
     const auto wavePoints=[&](auto read) {
         std::array<decltype(read(0)),3*(virion_visual::wavePoints+1)> result{};
         size_t next=0;
@@ -1407,22 +1409,29 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false) {
           "semitone and detune edits leave all native waveform and surface geometry unchanged and quiet");
     if(hasTables) {
         const auto before=surface();
-        const auto activeOffset=size_t(kNativeTableLayers*kNativeTablePoints);
-        check(std::any_of(before.begin(),before.begin()+activeOffset,
+        const auto beforeCallbacks=tableCallbacks();
+        const auto beforeScopeCallbacks=wavePoints(callbacks);
+        const auto activeOffset=virion_native_graph::tableActiveStart;
+        const auto referenceEnd=virion_native_graph::tableReferenceSize;
+        check(std::any_of(before.begin(),before.begin()+referenceEnd,
               [](float point){return std::abs(point-.5f)>1e-4f;}),
               "the automatic surface publishes non-flat table rows");
+        check(std::none_of(ids.begin()+virion_native_graph::tableFocusDepth+1,ids.begin()+activeOffset,
+              [&](int index){return callbacks(index)!=0;}),
+              "unused reference slots generate no host traffic");
         check(std::all_of(ids.begin(),ids.end(),[&](int index){
               return plugin->hostParameter(index)<kNativeMpcParameterLimit && cached(index)==plugin->getNormalised(index);}),
               "all surface levels reach the host under the MPC parameter limit");
-        const auto otherScope=callbacks(virion_native_graph::parameter(1,0));
         effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.82f);
         check(wait([&]{return plugin->visualsReady() && surface()!=before;}),
               "the surface highlight follows Position while the audio callback is idle");
         const auto after=surface();
-        check(std::equal(before.begin(),before.begin()+activeOffset,after.begin()),
+        check(std::equal(before.begin(),before.begin()+referenceEnd,after.begin()),
               "moving Position leaves the underlying table surface unchanged");
-        check(callbacks(virion_native_graph::parameter(1,0))==otherScope,
-              "moving Position does not publish an untouched oscillator waveform");
+        check(wavePoints(callbacks)==beforeScopeCallbacks &&
+              tableCallbacks()>beforeCallbacks &&
+              tableCallbacks()-beforeCallbacks<=unsigned(kNativeTablePoints+1),
+              "moving Position publishes only the visible wavetable highlight");
         effect.setParameter(&effect,plugin->hostParameter(kWavetableIdParameters[0]),0.f);
         check(wait([&]{return plugin->visualsReady() && cached(kNativeTableSingleParameters[0])==1.f;}),
               "the first one-frame table presents a single trace instead of a false surface");
@@ -1430,6 +1439,14 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false) {
         effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.12f);
         check(wait([&]{return plugin->visualsReady();}) && surface()==single,
               "moving Position does not invent another waveform in a one-frame table");
+        const int type=kOscillatorTypeParameters[0];
+        effect.setParameter(&effect,plugin->hostParameter(type),0.f);
+        mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+        check(plugin->audiblePatch().oscillator1==Waveform::classic,
+              "wavetable edits queued while audio was idle cannot override a later Type selection");
+        check(wait([&]{return plugin->visualsReady() &&
+              cached(kNativeTableAvailableParameters[0])==0.f && scopePublished(0);}),
+              "the ordinary scope publishes again after switching back to Classic");
     }
     const auto filterCallbacks=[&] {
         unsigned count=0;
