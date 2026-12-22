@@ -4,10 +4,28 @@
 #include <cstring>
 #include <istream>
 #include <limits>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
+#if defined(VIRION_ENABLE_VITAL) && VIRION_ENABLE_VITAL
+#if !defined(DSP_LAB_ENABLE_VITAL) || !DSP_LAB_ENABLE_VITAL
+#error "VIRION_ENABLE_VITAL requires DSP_LAB_ENABLE_VITAL=1 and the external Vital headers"
+#endif
+#include <dsp_lab/runtime_vital.hpp>
+#endif
+
 namespace virion {
+// Instance-local experimental processing choice; never serialized in a Patch.
+enum class WavetableBackend { scalar, vitalFloat4 };
+inline constexpr bool wavetableBackendAvailable(WavetableBackend backend) noexcept {
+    if(backend==WavetableBackend::scalar)return true;
+#if defined(VIRION_ENABLE_VITAL) && VIRION_ENABLE_VITAL
+    return backend==WavetableBackend::vitalFloat4;
+#else
+    return false;
+#endif
+}
 namespace wave_detail {
 inline void fft(std::vector<std::complex<double>>& values, bool inverse) {
     const auto size = values.size();
@@ -62,7 +80,11 @@ public:
     }
     bool ready()const{return !frames_.empty();}
     std::size_t frameCount()const{return frames_.size();}
-    double sample(double phase,double increment,double position,bool interpolate=true)const {
+    // An unavailable/invalid explicit backend is a caller setup error, rather
+    // than silently running a scalar benchmark under the Vital profile name.
+    double sample(double phase,double increment,double position,bool interpolate=true,
+                  WavetableBackend backend=WavetableBackend::scalar)const {
+        if(!wavetableBackendAvailable(backend))throw std::invalid_argument("Unavailable wavetable backend");
         if(frames_.empty())return 0;
         phase=std::isfinite(phase)?phase-std::floor(phase):0;
         position=bounded(position,0,1,0)*static_cast<double>(frames_.size()-1);
@@ -74,6 +96,26 @@ public:
         const double mip=std::clamp(std::log2(std::max(1.0,static_cast<double>(size_)*step/.45)),
                                     0.0,static_cast<double>(frames_[first].levels.size()-1));
         const auto lo=static_cast<std::size_t>(mip),hi=std::min(lo+1,frames_[first].levels.size()-1);
+#if defined(VIRION_ENABLE_VITAL) && VIRION_ENABLE_VITAL
+        if(backend==WavetableBackend::vitalFloat4) {
+            const double coordinate=phase*size_;const auto index=static_cast<std::size_t>(coordinate);
+            const std::array<const std::vector<float>*,4> corners{{
+                &frames_[first].levels[lo],&frames_[first].levels[hi],
+                &frames_[second].levels[lo],&frames_[second].levels[hi]}};
+            const std::array<float,4> from{{(*corners[0])[index],(*corners[1])[index],
+                                          (*corners[2])[index],(*corners[3])[index]}};
+            const std::array<float,4> to{{(*corners[0])[index+1],(*corners[1])[index+1],
+                                        (*corners[2])[index+1],(*corners[3])[index+1]}};
+            const float t=static_cast<float>(coordinate-index);
+            const auto values=dsp_lab::runtime::vitalInterpolate4(from,to,{{t,t,t,t}});
+            // Only the four corner lookups use float arithmetic. Keep the
+            // existing double-precision mip and frame blend order afterward.
+            const double firstLo=values[0],firstHi=values[1],secondLo=values[2],secondHi=values[3];
+            const double a=firstLo+(mip-lo)*(firstHi-firstLo);
+            const double b=secondLo+(mip-lo)*(secondHi-secondLo);
+            return a+fraction*(b-a);
+        }
+#endif
         const auto frameSample=[&](const Frame& frame) {
             const auto lookup=[&](std::size_t level) {
                 const double coordinate=phase*size_;const auto index=static_cast<std::size_t>(coordinate);

@@ -27,11 +27,20 @@ int main(int argc, char** argv) {
     try {
         std::string effectPath,envelopePath,filterPath,wavePath,oscillatorPath;
         bool explicitTempo=false;double requestedTempo=120;
+        bool explicitWavetableBackend=false;
+        auto wavetableBackend=virion::WavetableBackend::scalar;
         int effectSendsOverride=-1;
         int filterEnvelopeOverride=-1,sectionGainOverride=-1,classicKeyfollowOverride=-1,highFineOverride=-1,residentWaveOverride=-1,classicPitchOverride=-1,fineBaseOverride=-1,classicCyclePitchOverride=-1,classicCycleShapesOverride=-1,fineDriftOverride=-1;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
-            if(flag=="--tempo"&&!explicitTempo) {
+            if(flag=="--wavetable-backend"&&!explicitWavetableBackend) {
+                const std::string value(argv[argc-1]);
+                if(value=="scalar")wavetableBackend=virion::WavetableBackend::scalar;
+                else if(value=="vital-float4")wavetableBackend=virion::WavetableBackend::vitalFloat4;
+                else throw std::runtime_error("Wavetable backend must be scalar or vital-float4");
+                explicitWavetableBackend=true;
+            }
+            else if(flag=="--tempo"&&!explicitTempo) {
                 std::size_t used=0;const std::string value(argv[argc-1]);requestedTempo=std::stod(value,&used);
                 if(used!=value.size()||!std::isfinite(requestedTempo)||requestedTempo<20||requestedTempo>300)
                     throw std::runtime_error("Tempo must be a finite value from 20 to 300 BPM");
@@ -57,7 +66,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -113,6 +122,10 @@ int main(int argc, char** argv) {
         // not depend on arbitrary preroll. No output fade or gain override is applied.
         virion::ArpPatternLibrary arpPatterns; virion::WavetableLibrary wavetables; virion::ClassicWaveLibrary classicWaves;
         virion::Engine engine(static_cast<double>(rate));
+        if(explicitWavetableBackend&&!engine.setWavetableBackend(wavetableBackend))
+            throw std::runtime_error("Requested wavetable backend is unavailable in this build");
+        if(wavetableBackend==virion::WavetableBackend::vitalFloat4)
+            std::cerr<<"Experimental Vital float4 portable wavetable lookups enabled; native TI2 kernels are unchanged.\n";
         if (argc >= 8 && std::string(argv[7]) != "-") {
             std::ifstream library(argv[7]); std::string error;
             if (!virion::loadArpPatterns(library, arpPatterns, &error) || !engine.setArpPatterns(&arpPatterns))

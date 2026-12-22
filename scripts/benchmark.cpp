@@ -21,10 +21,18 @@ int main(int argc, char** argv) {
             return result;
         };
         std::string envelopePath,filterPath,wavePath,oscillatorPath;
+        std::string wavetableBackend="scalar";bool explicitWavetableBackend=false;
         int firstNote=48;bool explicitFirstNote=false;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
-            if(flag=="--first-note"&&!explicitFirstNote){firstNote=number(argv[argc-1],0,127);explicitFirstNote=true;}
+            if(flag=="--wavetable-backend"&&!explicitWavetableBackend) {
+                wavetableBackend=argv[argc-1];explicitWavetableBackend=true;
+                if(wavetableBackend!="scalar"&&wavetableBackend!="vital-float4")
+                    throw std::runtime_error("Wavetable backend must be scalar or vital-float4");
+                if(wavetableBackend=="vital-float4"&&!virion::wavetableBackendAvailable(virion::WavetableBackend::vitalFloat4))
+                    throw std::runtime_error("Vital wavetable backend is not compiled in");
+            }
+            else if(flag=="--first-note"&&!explicitFirstNote){firstNote=number(argv[argc-1],0,127);explicitFirstNote=true;}
             else if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
             else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
             else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
@@ -33,7 +41,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 7 || argc > 11) throw std::runtime_error(
-            "Usage: benchmark factory-name|preset|bank rate block voices seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--first-note midi-note]");
+            "Usage: benchmark factory-name|preset|bank rate block voices seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--first-note midi-note] [--wavetable-backend scalar|vital-float4]");
         const int rate = number(argv[2], 8000, 192000), block = number(argv[3], 1, 65536);
         const int voices = number(argv[4], 0, 16), seconds = number(argv[5], 1, 600), trials = number(argv[6], 1, 30);
         if(voices&&firstNote+voices-1>127)throw std::runtime_error("Requested note range exceeds MIDI127");
@@ -90,6 +98,7 @@ int main(int argc, char** argv) {
         std::vector<float> left(static_cast<std::size_t>(block)), right(static_cast<std::size_t>(block));
         std::cout << "{\"engine\":\"virion\",\"rate\":" << rate << ",\"block\":" << block
                   << ",\"unison_lanes_per_note\":" << static_cast<int>(patch.unison) << ",\"voices\":" << voices << ",\"audio_seconds\":" << seconds << ",\"first_note\":" << firstNote
+                  << ",\"wavetable_backend\":\"" << wavetableBackend << '"'
                   << ",\"ti2_oscillator_resource\":" << (!oscillatorPath.empty()?"true":"false")
                   << ",\"ti2_oscillator_resource_version\":" << (oscillatorPath.empty()?0:oscillatorTables.hasRawPitch?9:oscillatorTables.hasClassicPitch?8:oscillatorTables.hasOutputHighpass?7:oscillatorTables.hasMix?6:oscillatorTables.hasGrain?5:oscillatorTables.hasPitchWarp?4:oscillatorTables.hasClassic?3:oscillatorTables.hasSubMix?2:1)
                   << ",\"ti2_wave_resource\":" << (!wavePath.empty()?"true":"false")
@@ -98,6 +107,8 @@ int main(int argc, char** argv) {
                   << ",\"trials\":[";
         for (int trial = 0; trial < trials; ++trial) {
             virion::Engine engine(static_cast<double>(rate));
+            if(!engine.setWavetableBackend(wavetableBackend=="scalar"?virion::WavetableBackend::scalar:virion::WavetableBackend::vitalFloat4))
+                throw std::runtime_error("Wavetable backend selection failed");
             if (haveArp) engine.setArpPatterns(&arpPatterns);
             if (haveWaves) engine.setWavetables(&wavetables);
             if (haveClassic) engine.setClassicWaveforms(&classicWaves);
