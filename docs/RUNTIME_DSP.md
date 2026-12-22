@@ -10,6 +10,22 @@ This extraction shares processing mechanisms while retaining this plugin's sound
 | Control smoothing | Double delta smoothing; absolute settling tolerance `1e-12` | Keep the existing milliseconds-to-coefficient calculation and sample cadence. |
 | Voice/oscillator paths | Specialized voice kernels remain local | No changes to oscillator/envelope tables, firmware/resource semantics, voice allocation or native-rate adaptation. |
 
+## Optional Vital interpolation prototype
+
+The [Vital prototype](VITAL_PROTOTYPE.md) adds a default-OFF instance profile
+for portable wavetable corner interpolation through
+`dsp_lab::runtime::vitalInterpolate4`. It batches four independent float32
+corner lookups, while Virion retains phase/frame/mip selection and the final
+double blending. Native TI2 resource kernels are outside this profile.
+
+This optional API is supplied by the focused DSP Lab development branch and
+requires a separately supplied, pinned GPL-3.0-or-later Vital header. Default
+builds still use the existing runtime pin, include no Vital header and preserve
+scalar arithmetic. The profile is absent from patches and saved state. See the
+prototype guide for explicit build flags, setup guards, arithmetic limits and
+functional tests; do not infer MPC performance or TI2 sonic parity from this
+integration.
+
 ## Build dependency
 
 Install `requirements-dsp-lab.txt` with the Python used by the build before compiling. The pin selects immutable shared source; no sibling-checkout include fallback or copied shared headers are used. Native binaries embed the code and need no Python/DSP Lab installation on a DAW or MPC. Rebuild after upgrading the pin. Retain the existing floating-point flags and denormal behavior.
@@ -44,3 +60,9 @@ Recorded local results and scope: [runtime-reuse.json](validation/runtime-reuse.
 `requirements-dsp-lab-phase.txt` remains an optional frozen research environment.
 Use the normal runtime pin for current native builds; keep historical captures
 and their tooling environments separate.
+
+
+The Vital prototype upgrades the immutable shared requirement to
+`5cadfefc7606fae06ba8289c9ea5ab11b5a030d7`. Its existing scalar runtime headers
+are unchanged from the prior pin. Optional build/licensing and measured limits
+are recorded in [VITAL_PROTOTYPE.md](VITAL_PROTOTYPE.md).
