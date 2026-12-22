@@ -53,8 +53,9 @@ Oscillator, filter and LFO displays use the MPC's native envelope geometry
 renderer with scalar point handles. Curves are stroked directly; the skin has
 no Path widgets, curve-image atlases or graph display-string transport.
 The overview and analytic source editor share a four-period waveform preview.
-Wavetable editors draw two periods per slice in a perspective stack, with the
-current Position highlighted in red. Semitone and Detune change audio pitch
+Table-based sources on the overview and individual oscillator pages draw two
+periods per slice in a perspective stack, with the current Position
+highlighted in red. Semitone and Detune change audio pitch
 while the displayed waveform keeps its fixed view. An oscillator without a
 chosen table starts on a multi-frame table when you explicitly switch it to
 Wavetable. If you choose a one-frame table, the graph shows one slice.
@@ -175,10 +176,9 @@ without rebuilding the active page. Connected native geometry groups share endpo
 and source views share scalar samples. Only changed live curve values are published. Stale frames are rejected after preset/project loads;
 display settling uses wall time and does not require audio callbacks.
 Envelope graphs retain native draggable handles with a stronger line stroke. LFO displays show a one-second window so rate,
-sync and transport-tempo edits affect the trace. The oscillator overview and
-analytic source traces use a 20 ms reference window with repeated waveform
-periods. Tuning changes the visible cycle count. Individual wavetable plots
-repeat two cycles per slice. Arp XY editors use right for longer steps and up
+sync and transport-tempo edits affect the trace. Analytic oscillator traces
+show four fixed periods. The wavetable plots on the oscillator overview and
+individual pages show two periods per slice. Arp XY editors use right for longer steps and up
 for higher velocity. Popup open/page state uses shared plugin parameter handles
 so triggers, option panels and close buttons resolve the same state.
 The MPC function keys select the main tabs and their steps. **More / Back**

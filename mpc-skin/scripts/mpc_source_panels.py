@@ -1,29 +1,16 @@
 """Full-page source editors and a separate oscillator mixer."""
 from PIL import Image, ImageDraw
-from itertools import accumulate
 import math
 import mpc_extra_panels
-import mpc_graphics as graphics
-import mpc_native_curves
 import mpc_osc_overview
 import mpc_source_grid
+import mpc_native_table_surface
 
 PLOT_LEFT, PLOT_TOP = 40, 142
 PLOT_WIDTHS, PLOT_HEIGHT = mpc_source_grid.PLOT_WIDTHS, 464
 SCOPE_LEFT, SCOPE_TOP, SCOPE_HEIGHT = 44, 154, 416
 CAPTION_TOP = 440
 CONTROL_WIDTH, CONTROL_HEIGHT = mpc_source_grid.WIDTH, mpc_source_grid.HEIGHT
-TABLE_REFERENCE_COMPONENT = 'NativeWavetableReferenceSlices'
-TABLE_GUIDE_COMPONENT = 'NativeWavetableGuide'
-TABLE_COMPONENT = 'NativeWavetableSurface'
-TABLE_PERIODS = 2
-TABLE_FRONT_STEP = 15
-TABLE_REAR_STEP = 11
-TABLE_REAR_OFFSET = 144
-TABLE_GUIDE_COLOUR = 'ff343c49'
-TABLE_COLOURS = ('ff566172', 'ff606c7f', 'ff6a7689', 'ff737f92', 'ff7c889a',
-                 'ff8591a2', 'ff8f9aab', 'ff99a4b3', 'ffa3adbc', 'ffff304a')
-
 
 def source_keys(osc):
     keys=[f'oscillator{osc+1}',f'oscillator{osc+1}Semitones',
@@ -65,119 +52,6 @@ def mode_ranges(modes):
         if ranges and ranges[-1][1]+1==mode:ranges[-1]=(ranges[-1][0],mode)
         else:ranges.append((mode,mode))
     return ranges
-
-
-def table_left(plot_width):
-    front_width=TABLE_PERIODS*(graphics.NATIVE_TABLE_POINTS-1)*TABLE_FRONT_STEP
-    return PLOT_LEFT+(plot_width-1-front_width)//2
-
-
-def table_depth_geometry(depth):
-    intervals=graphics.NATIVE_TABLE_LAYERS-1
-    x=TABLE_REAR_OFFSET*(intervals-depth)//intervals
-    # Alternate integer cell widths where a depth projects onto half-pixel
-    # spacing. The left and right edges still advance evenly with depth.
-    doubled_step=2*TABLE_REAR_STEP+2*(TABLE_FRONT_STEP-TABLE_REAR_STEP)*depth//intervals
-    step,half=divmod(doubled_step,2)
-    cells=(graphics.NATIVE_TABLE_POINTS-1)//3
-    return x,tuple(step+half*(cell%2) for cell in range(cells))
-
-
-def table_depth_guides():
-    """Draw the depth axis at each half-cycle boundary."""
-    rear_x,rear_steps=table_depth_geometry(0)
-    front_x,front_steps=table_depth_geometry(graphics.NATIVE_TABLE_LAYERS-1)
-    for half_cycle in range(2*TABLE_PERIODS+1):
-        yield sorted(((rear_x+half_cycle*3*sum(rear_steps)//2,.76),
-                      (front_x+half_cycle*3*sum(front_steps)//2,.24)))
-
-
-def add_table_surface(c,osc,width,mode_gate):
-    ui=c.ui
-    active=graphics.NATIVE_TABLE_LAYERS
-    span=1+TABLE_PERIODS*(graphics.NATIVE_TABLE_POINTS-1)*TABLE_FRONT_STEP
-    plot_left=table_left(width)
-    root_bounds=f'{plot_left} {SCOPE_TOP} {span} {SCOPE_HEIGHT}'
-    bounds=f'0 0 {span} {SCOPE_HEIGHT}'
-    available=c.byid[graphics.native_table_available_key(osc)]
-    single=c.byid[graphics.native_table_single_key(osc)]
-    position=c.byid[f'wavetable{osc}.position']
-    visible=[mode_gate,f'IndexedEnabling/1/2/Parameter {available}']
-    multiple=f'IndexedEnabling/0/2/Parameter {single}'
-    one_frame=f'IndexedEnabling/1/2/Parameter {single}'
-    plot=[]
-
-    def define_group(key,nodes):
-        c.definitions.append(ui.obj(('key',key),('value',
-            ui.component_definition([],nodes,'00000000',ignore_mouse=True))))
-
-    def group_entry(name,key,area,gates):
-        return ui.entry(name,key,ui.obj(('version',1),('handleName','Data')),
-            area,'No','Show','Always',remap=[('Data',mpc_native_curves.FIXED_TIME)],invalidating=gates)
-
-    # MPC builds the Envelope handles reliably from direct Parameter IDs.
-    # Reuse each cell's native definition in both periods; bind its levels
-    # once to this oscillator's display parameters.
-    active_cells={}
-    def curve_slice(depth,layer):
-        x,steps=table_depth_geometry(depth)
-        focused=layer==active
-        offsets=tuple(accumulate((3*step for step in steps),initial=0))
-        first_period=[];second_period=[]
-        for cell,step in enumerate(steps):
-            point=3*cell
-            levels=[c.byid[graphics.native_table_key(osc,layer,i)] for i in range(point,point+4)]
-            name=f'Wavetable {"active" if focused else layer} slice {point}'
-            left=x+offsets[cell]
-            key=active_cells.get((point,step)) if focused else None
-            if key is None:
-                first=mpc_native_curves.cell(ui,c.definitions,name,left,0,step,SCOPE_HEIGHT,
-                    levels,c.byid[graphics.TIME_KEY],TABLE_COLOURS[layer],line_width=4 if focused else 2)
-                key=next(value for field,value in c.definitions[-1] if field=='key')
-                if focused:active_cells[point,step]=key
-            else:
-                first=mpc_native_curves.place_cell(ui,name,key,left,0,step,SCOPE_HEIGHT)
-            first_period.append(first)
-            second_period.append(mpc_native_curves.place_cell(ui,name,key,left+offsets[-1],0,step,SCOPE_HEIGHT))
-        return first_period+second_period
-
-    if not any(('key',TABLE_GUIDE_COMPONENT) in definition for definition in c.definitions):
-        guides=[]
-        for index,((left,level1),(right,level2)) in enumerate(table_depth_guides()):
-            name=f'Wavetable phase guide {index}'
-            if left==right:
-                ys=[round(mpc_native_curves.native_y(level,SCOPE_HEIGHT)) for level in (level1,level2)]
-                guides.append(ui.entry(name,'Separator',
-                    ui.obj(('version',1),('colour',TABLE_GUIDE_COLOUR),('separatorType',0)),
-                    f'{left} {min(ys)} 1 {abs(ys[1]-ys[0])+1}','No','Show','Always'))
-            else:
-                levels=[mpc_native_curves.fixed(level1+(level2-level1)*third/3) for third in range(4)]
-                guides.append(mpc_native_curves.cell(ui,c.definitions,name,left,0,
-                    (right-left)//3,SCOPE_HEIGHT,levels,c.byid[graphics.TIME_KEY],
-                    TABLE_GUIDE_COLOUR,line_width=1))
-        define_group(TABLE_GUIDE_COMPONENT,guides)
-    plot.append(group_entry('Wavetable phase guides',TABLE_GUIDE_COMPONENT,bounds,[multiple]))
-    reference_key=f'{TABLE_REFERENCE_COMPONENT}{osc}'
-    define_group(reference_key,[entry for depth in range(active) for entry in curve_slice(depth,depth)])
-    plot.append(group_entry('Wavetable reference slices',reference_key,bounds,[multiple]))
-    for depth in range(active):
-        active_key=f'NativeWavetableActiveDepth{osc}_{depth}'
-        define_group(active_key,curve_slice(depth,active))
-        plot.append(group_entry(f'Wavetable active depth {depth}',active_key,bounds,
-            [multiple,f'IndexedEnabling/{depth}/{active}/Parameter {position}']))
-    plot.append(group_entry('Wavetable one-frame trace',f'NativeWavetableActiveDepth{osc}_{active//2}',bounds,[one_frame]))
-    caption=c.label('One wavetable frame','ONE FRAME',f'0 {SCOPE_HEIGHT-24} 168 24',14,'ffaeb0b7')
-    mpc_extra_panels.when(caption,one_frame,ui)
-    plot.extend([caption,c.graph_shield('Read-only wavetable surface',bounds)])
-    surface_key=f'{TABLE_COMPONENT}{osc}'
-    define_group(surface_key,plot)
-    c.children.append(group_entry('Wavetable surface',surface_key,root_bounds,visible))
-    unavailable=c.label('Wavetable unavailable','WAVETABLE UNAVAILABLE',
-        f'{PLOT_LEFT} {SCOPE_TOP+(SCOPE_HEIGHT-36)//2} {width} 36',18,'ffaeb0b7',
-        align='horizontallyCentred verticallyCentred')
-    mpc_extra_panels.when(unavailable,mode_gate,ui)
-    mpc_extra_panels.when(unavailable,f'IndexedEnabling/0/2/Parameter {available}',ui)
-    c.children.append(unavailable)
 
 
 def assets(out,font):
@@ -249,7 +123,7 @@ def build(c,*,native_tabs=False):
                 if layout_gate:mpc_extra_panels.when(caption,layout_gate,ui)
                 mpc_extra_panels.when(caption,f'RangedEnabling/{minimum}/{maximum}/8/Parameter {family}',ui)
                 c.children.append(caption)
-            if native_tabs:add_table_surface(c,osc,width,table_gate)
+            if native_tabs:mpc_native_table_surface.build(c,osc,PLOT_LEFT,SCOPE_TOP,width,table_gate,mpc_native_table_surface.DETAIL)
         control_layouts=[source_control_layout(osc,selected) for selected in range(8)]
         if native_tabs:
             # Native tabs can mount directly onto the sound parameters. Reuse
@@ -304,45 +178,12 @@ def build(c,*,native_tabs=False):
             fine=b['detuneCents' if osc==1 else 'oscillator3DetuneCents']
             c.mapping['Q-Link 14']=fine
         c.mapping['Q-Link 1']=family
-    if c.page['mixer']:mpc_osc_overview.build(c)
+    if c.page['mixer']:mpc_osc_overview.build(c,native_tables=native_tabs)
     unison=b['unison']
     c.children.append(c.control(unison,496,12,232,48,'unisonHeader','UNISON'))
     c.slots.append(dict(index=unison,x=496,y=12,w=232,h=48,style='unisonHeader',caption='UNISON'))
     c.mapping['Q-Link 8']=unison
     return True
-
-
-def render_table_surface(c,osc,width):
-    draw=c.draw
-    available=c.params[c.byid[graphics.native_table_available_key(osc)]]['default']
-    if available<.5:
-        draw.text((PLOT_LEFT+width/2,SCOPE_TOP+SCOPE_HEIGHT/2),'WAVETABLE UNAVAILABLE',
-                  font=c.font(18),fill='#aeb0b7',anchor='mm')
-        return
-    left=table_left(width)
-    active=graphics.NATIVE_TABLE_LAYERS
-    single=c.params[c.byid[graphics.native_table_single_key(osc)]]['default']>=.5
-    position=c.norm(c.params[c.byid[f'wavetable{osc}.position']])
-    selected_depth=min(active-1,max(0,int(position*(active-1)+.5)))
-    if single:
-        draw.text((left,SCOPE_TOP+SCOPE_HEIGHT-24),'ONE FRAME',font=c.font(14),fill='#aeb0b7')
-        selected_depth=active//2
-    else:
-        for guide in table_depth_guides():
-            draw.line([(left+x,SCOPE_TOP+mpc_native_curves.native_y(level,SCOPE_HEIGHT))
-                       for x,level in guide],fill='#'+TABLE_GUIDE_COLOUR[2:])
-    for layer in range(active if single else 0,active+1):
-        x,steps=table_depth_geometry(selected_depth if layer==active else layer)
-        offsets=tuple(accumulate((step for step in steps for _ in range(3)),initial=0))
-        period_width=offsets[-1]
-        points=[]
-        for period in range(TABLE_PERIODS):
-            for point,offset in enumerate(offsets):
-                value=c.params[c.byid[graphics.native_table_key(osc,layer,point)]]['default']
-                points.append((left+x+period*period_width+offset,
-                               SCOPE_TOP+mpc_native_curves.native_y(value,SCOPE_HEIGHT)))
-        draw.line(points,fill='#'+TABLE_COLOURS[layer][2:],
-                  width=4 if layer==active else 2)
 
 
 def render(c):
@@ -357,7 +198,7 @@ def render(c):
         if family>=2:
             d.text((660,110),'WAVETABLE',font=c.font(14),fill='#aeb0b7',anchor='lm');d.text((808,110),c.value(params[b[f'wavetable{osc}.id']]),font=c.font(20),fill='#f4f3ef',anchor='lm');d.text((1204,110),'v',font=c.font(19),fill='#f4f3ef',anchor='lm')
         if family>=2 and c.page.get('native_source_viewport',False):
-            render_table_surface(c,osc,width)
+            mpc_native_table_surface.render(c,osc,PLOT_LEFT,SCOPE_TOP,width,mpc_native_table_surface.DETAIL)
         else:
             for point in range(96):c.line_preview(im,f'wave-source-{geometry["wave_step"]}.png',SCOPE_LEFT+point*geometry['wave_step'],SCOPE_TOP,SCOPE_HEIGHT,'wave',osc,point)
             d.text((PLOT_LEFT+12,PLOT_TOP+CAPTION_TOP+8),'REFERENCE WAVE' if family>=2 else 'WAVEFORM PREVIEW',font=c.font(14),fill='#aeb0b7')

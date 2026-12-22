@@ -2,6 +2,7 @@
 from PIL import ImageDraw, ImageEnhance
 import mpc_extra_panels
 import mpc_skin_theme as theme
+import mpc_native_table_surface
 
 
 def assets(out):
@@ -17,8 +18,9 @@ def assets(out):
             im.save(out/("sub-"+name+suffix))
 
 
-def build(c):
+def build(c,*,native_tables=False):
     ui=c.ui;b=c.byid;d=c.draw
+    if native_tables:c.page['native_overview_table_surface']=True
     def value_label(name,index,bounds,size=18,gate=None):
         node=c.label(name,None,bounds,size,'fff4f3ef','Value')
         remap=next(v for k,v in node if k=='handle remapping')
@@ -31,15 +33,24 @@ def build(c):
         d.text((x+12,102),f'OSC {osc+1}',font=c.font(20,True),fill='#f4f3ef')
         value_label(f'Overview source {osc+1} type',b[f'source{osc}.algorithm'],f'{x+108} 98 280 28')
         # All table families share the same caption, binding and geometry.
-        table_gate=f'RangedEnabling/2/7/8/Parameter {b[f"source{osc}.algorithm"]}'
+        mode=b[f'source{osc}.algorithm']
+        table_gate=f'RangedEnabling/2/7/8/Parameter {mode}'
         caption=c.label(f'Overview source {osc+1} wavetable caption','WAVETABLE',f'{x+12} 128 110 20',12,'ffaeb0b7')
         mpc_extra_panels.when(caption,table_gate,ui)
         c.children.append(caption)
         value_label(f'Overview source {osc+1} wavetable',b[f'wavetable{osc}.id'],f'{x+128} 128 260 20',16,table_gate)
         d.rounded_rectangle((x+4,150,x+396,474),radius=4,fill='#111317')
         for yy in (154,312,470):d.line((x+8,yy,x+392,yy),fill='#2f3337')
-        for point in range(96):c.children.extend(c.line_segment(f'Overview source {osc+1} scope {point}','wave-overview.png',x+8+point*4,154,4,316,'wave',osc,point))
-        c.children.append(c.graph_shield(f'Overview source {osc+1} readonly waveform',f'{x+7} 154 385 316'))
+        wave_nodes=[]
+        for point in range(96):
+            wave_nodes.extend(c.line_segment(f'Overview source {osc+1} scope {point}',
+                'wave-overview.png',x+8+point*4,154,4,316,'wave',osc,point))
+        wave_nodes.append(c.graph_shield(f'Overview source {osc+1} readonly waveform',f'{x+7} 154 385 316'))
+        if native_tables:
+            for node in wave_nodes:mpc_extra_panels.when(node,f'RangedEnabling/0/1/8/Parameter {mode}',ui)
+        c.children.extend(wave_nodes)
+        if native_tables:
+            mpc_native_table_surface.build(c,osc,x+8,154,385,table_gate,mpc_native_table_surface.OVERVIEW)
     d.rounded_rectangle((24,488,1256,616),radius=6,fill='#212225')
     controls=[(0,'oscillatorMix','OSC 1/2 BAL'),(1,'oscillator12Level','OSC 1+2 VOL'),(2,'oscillator3Level','OSC 3'),(3,'subLevel','SUB'),(5,'noiseLevel','NOISE'),(6,'ringModLevel','RING MOD')]
     for col,key,title in controls:
@@ -70,7 +81,10 @@ def render(c):
         if family>=2:
             d.text((x+12,138),'WAVETABLE',font=c.font(12),fill='#aeb0b7',anchor='lm')
             d.text((x+128,138),c.value(params[b[f'wavetable{osc}.id']]),font=c.font(16),fill='#f4f3ef',anchor='lm')
-        for point in range(96):c.line_preview(im,'wave-overview.png',x+8+point*4,154,316,'wave',osc,point)
+        if family>=2 and c.page.get('native_overview_table_surface',False):
+            mpc_native_table_surface.render(c,osc,x+8,154,385,mpc_native_table_surface.OVERVIEW)
+        else:
+            for point in range(96):c.line_preview(im,'wave-overview.png',x+8+point*4,154,316,'wave',osc,point)
     selected=round(params[b['subWaveform']]['default'])
     enabled=round(params[b['source0.algorithm']]['default'])==0 and round(params[b['source1.algorithm']]['default'])!=1
     for option,name,xx in [(1,'square',748),(2,'triangle',820)]:

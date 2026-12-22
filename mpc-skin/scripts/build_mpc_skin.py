@@ -663,6 +663,9 @@ def render_previews(skins,out,pages,params,sections):
     for key,title in [('table_values','WAVETABLE'),('grain_values','GRAIN / FORMANT')]:
         if actual.get(key):
             for source in sources:pages.append(dict(source,preview_values=key,title=source['title']+' — '+title))
+    overview=next((p for p in pages if p['title']=='OSC MIX' and p.get('native_source_viewport')),None)
+    if overview is not None and actual.get('table_values'):
+        pages.append(dict(overview,preview_values='table_values',title='OSC MIX — WAVETABLES'))
     for n,page in enumerate(pages):
         sample=actual.get(page.get('preview_values','values'),[])
         params=[dict(p,default=sample[i] if i<len(sample) else p['default']) for i,p in enumerate(json.loads((PROJECT/'parameters.json').read_text()))]

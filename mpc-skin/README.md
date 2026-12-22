@@ -105,8 +105,9 @@ Native tabs use a fixed waveform width for each oscillator. The single-root
 research view uses layout aliases to choose among three widths as the active
 controls change. Keep the source grid, curve bindings and geometry tests aligned.
 Analytic oscillator traces fit their sampled minimum and maximum to the plot
-height. Silent or constant traces remain centered. The wavetable surface
-projects each slice's amplitude and position onto a common depth axis.
+height. Silent or constant traces remain centered. The wavetable surfaces in
+the overview and individual editors project each slice's amplitude and
+position onto a common depth axis. Both views bind the same scalar samples.
 
 Each filter panel has a 576 × 192 response graph and two rows of controls.
 The graph's dB grid follows the native scalar curve's pixel centres.

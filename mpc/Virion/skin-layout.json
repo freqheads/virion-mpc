@@ -711,6 +711,7 @@
     "source_ids": [],
     "mixer": true,
     "native_source_viewport": true,
+    "native_overview_table_surface": true,
     "slots": [
       {
         "index": 153,
