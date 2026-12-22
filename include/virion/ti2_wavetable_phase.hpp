@@ -7,13 +7,13 @@ inline int64_t phaseAccumulator(int64_t value) {
     return bits&(uint64_t{1}<<55)?int64_t(bits)-(int64_t{1}<<56):int64_t(bits);
 }
 inline int32_t phaseWord(int64_t accumulator) {
-    return OscillatorRandom::wrap(filterFloor(accumulator,int64_t{1}<<24));
+    return int32_t(dsp_lab::sign_extend((uint64_t(accumulator)>>24)&0xffffffu,24));
 }
 inline int32_t phaseRound(int64_t accumulator) {
-    constexpr int64_t unit=int64_t{1}<<24;
-    auto word=filterFloor(accumulator,unit);const auto fraction=accumulator-word*unit;
-    if(fraction>unit/2||(fraction==unit/2&&word%2))++word;
-    return OscillatorRandom::wrap(word);
+    const auto bits=uint64_t(accumulator),fraction=bits&0xffffffu;
+    auto word=bits>>24;
+    word+=uint64_t(fraction>0x800000u||(fraction==0x800000u&&(word&1)));
+    return int32_t(dsp_lab::sign_extend(word&0xffffffu,24));
 }
 struct WavetablePhase {
     int32_t phase=0,previousAmount=-8388608;

@@ -1,0 +1,907 @@
+{
+  "baseline": "0ebf7c9121da9c200a5f19a47b52dbe31a369a66",
+  "actual_investigators": 100,
+  "coordinator_counted": false,
+  "agents": [
+    {
+      "number": 1,
+      "actual_agent_id": "/root/performance100_coordinator/investigator001",
+      "question": "Measure the third Classic spectral evaluation in native FM and audit memo keys, signed-word rounding, and sync queries.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "c727935f287444fd56234a4172ba59f3ff36d45027668af61affdff367c93453",
+      "report_sha256": "11b85432a2e215cf60b34127fb7e3a280170af7265ef9d8b6a3177bc1a5b68d0"
+    },
+    {
+      "number": 2,
+      "actual_agent_id": "/root/performance100_coordinator/investigator002",
+      "question": "Classic component selection at shape endpoints and pure blend, preserve phase/sync/RNG.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "d86832531ab481a4cc985b1645a3b69538cf8ff306978300b1becb0c8e36849b",
+      "report_sha256": "9dacf9430092a17c2a116d6d138da3b4cbc16989f896411dfe3430ff7fb5150a"
+    },
+    {
+      "number": 3,
+      "actual_agent_id": "/root/performance100_coordinator/investigator003",
+      "question": "Classic polyBLEP branch and division reuse across two endpoints, no altered discontinuities.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "37bd41a3976ec797bc32eb8ca21fcddd1930906a02dc11be69b2f82fd610c090",
+      "report_sha256": "8abd51db89510ee4550f1c163e4d8e1c17398a44b1d87eb11c7405c2fac3267f"
+    },
+    {
+      "number": 4,
+      "actual_agent_id": "/root/performance100_coordinator/investigator004",
+      "question": "Classic spectral adjacent-table interpolation and integer-position fast path.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "5d71f07fdad4cd6a8f1884676ceec2131177c2c96fee26e6984dd2aff5593a8c",
+      "report_sha256": "c1069fe71419ce34e3f9214d2b641719efcc6c8e92f676f72c8aa827680da64d"
+    },
+    {
+      "number": 5,
+      "actual_agent_id": "/root/performance100_coordinator/investigator005",
+      "question": "Classic PWM/narrow endpoints and wrap/fmod arithmetic; exact simplification domain.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "cd1c0619ec79080d9824733bda884cdede47fb21ba22a46021f1898296f00892",
+      "report_sha256": "0880daf14df62ea5c8cac66aed4d88e40255899575cc5dd4034680dbbb30ceea"
+    },
+    {
+      "number": 6,
+      "actual_agent_id": "/root/performance100_coordinator/investigator006",
+      "question": "Classic third oscillator sub/mix disabled-path computation and state contract.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "c593c7ec6cc821e71c1ef00b8067f76055dd6af9a21f58a0b2c6f81718a7b2dd",
+      "report_sha256": "3cefee2868a1050ff19d61d8c6035b81820415faba15feb0b56d327c86919c00"
+    },
+    {
+      "number": 7,
+      "actual_agent_id": "/root/performance100_coordinator/investigator007",
+      "question": "Classic source-specific FM math and zero-depth path remaining after existing caches.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "9ae4316e3e4c9349d21db61733d4ed66a742d2a59d3caba723d20b6080ac1998",
+      "report_sha256": "b2ce39732bdf54ff741e072967b5fb210a22f1198f48552fab00a168a666de12"
+    },
+    {
+      "number": 8,
+      "actual_agent_id": "/root/performance100_coordinator/investigator008",
+      "question": "Classic source level and section gain per-lane constants; safe hoisting sites.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "06bcf414a086fe67abd9b00e9b5104e94d32b54d4a42757964dbb7818a29b3b3",
+      "report_sha256": "c7b90ced913c03b522da2331ae9252492516d61dabecff0687bb02614e37d5f8"
+    },
+    {
+      "number": 9,
+      "actual_agent_id": "/root/performance100_coordinator/investigator009",
+      "question": "Classic fine/cycle default-OFF branches and invariant guard work in sample loop.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "e33ec9fb15a98d397b0d90da563305f65d932c71c66573490ff8a87a79f4edd1",
+      "report_sha256": "5b45d26ba21b0159945df99ffaab02b9e84b6fc07210806c1ec5ede1864a8f1d"
+    },
+    {
+      "number": 10,
+      "actual_agent_id": "/root/performance100_coordinator/investigator010",
+      "question": "Classic source profile dispatch specialization at render boundary, avoiding per-lane repeats.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "d4856c1f5013845a90a25a37bffd3952a71fbb9b8e5071c707dec636c3854388",
+      "report_sha256": "1f4d0808ca1e073d96360b413b46d358e38a8b1fe77dbf2ae75e7ffc3135ddca"
+    },
+    {
+      "number": 11,
+      "actual_agent_id": "/root/performance100_coordinator/investigator011",
+      "question": "Advanced decoded wavetable lookup/interpolation remaining cost after decoded lookup cache.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "1b31bd382f289b5ebbf850bf01bb9ea3661955231762578ead0ad29311289c6b",
+      "report_sha256": "4441789e24b40266f68c19acbef4597ce42a5496b849e7269c556f85d3b13513"
+    },
+    {
+      "number": 12,
+      "actual_agent_id": "/root/performance100_coordinator/investigator012",
+      "question": "Wavetable PWM phase controls and constant-position interpolation hoist.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "d838c3a7f2860ba54207a24c05bcf3b4b27eb772f06744fd0b329d7558bba144",
+      "report_sha256": "166443cd220fe6d40ddeeacd9999dbb108a0db5e18e699d52ad35ec57551ce74"
+    },
+    {
+      "number": 13,
+      "actual_agent_id": "/root/performance100_coordinator/investigator013",
+      "question": "Audit fixed-word wavetable phase quotient, rounding, 24-bit wrap and 56-bit accumulator operations using independent integer oracles, ARM64 code generation, and complete phase/RNG state comparisons.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "af79e8782dfa6669b5f40949dbd1085284400904f3c77dc3fa184d82e836e5e1",
+      "report_sha256": "19709b83d9d084534f5a62cc0236c7d423d31b97d06dff937622fcdaf3be8914"
+    },
+    {
+      "number": 14,
+      "actual_agent_id": "/root/performance100_coordinator/investigator014",
+      "question": "Prove convex bounds for a trusted wave sampler without redundant output clamps, while retaining the full-range public fallback; verify all 100 waves and ARM64 code generation.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "25601c314285f9d8be5491a76e74a1848cdbea5a5c4034fc8edf4e35c53d85ff",
+      "report_sha256": "dea19413d44d4164fe74ca61088dce11f6a85f6a42aae0df0acc1db4e282a852"
+    },
+    {
+      "number": 15,
+      "actual_agent_id": "/root/performance100_coordinator/investigator015",
+      "question": "HyperSaw cached coefficient path: remaining invariant scatter/mix operations.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "9fc004d262daa63a9fba354538a664df7908097e7fa0ee807fca413197c195ba",
+      "report_sha256": "f4f74f43522d2498b70e10f81d84611a75798662900b6e923618f0cbf7c74056"
+    },
+    {
+      "number": 16,
+      "actual_agent_id": "/root/performance100_coordinator/investigator016",
+      "question": "Advanced wave phase routing and source mask dispatch; exact boundary specialization.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "47ea88ab093231cdcecb006121f3489bc4cce21efd0e586eb747d985d932d8e8",
+      "report_sha256": "21dfc2d923268e001bcaa0b37fea0da55c18e717fe8cad8fabc19d95232c7e9f"
+    },
+    {
+      "number": 17,
+      "actual_agent_id": "/root/performance100_coordinator/investigator017",
+      "question": "Wavetable source FM path conversion/clamp costs with no FM.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "0d7222994a2cb7aeb1a20db197026ae775e1fc4b51a8264754783b9f0ccc643a",
+      "report_sha256": "e0f86bd7d28b71504dbf8116209f55a2afd3b302a82a265ea1f242aa797195b7"
+    },
+    {
+      "number": 18,
+      "actual_agent_id": "/root/performance100_coordinator/investigator018",
+      "question": "Prototype three render-entry native phase eligibility values, replacing only render-level uses; check ARM64 cost and exact source/mask-transition output without changing inner helpers or ticks.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "dcb38f2356f7f865d4a2548ca047f1ef0e615d7642c6c2d71e4466216a0877c7",
+      "report_sha256": "18dac9804eed2ea24e194c2a52db8012d4977de042164f4b77c7a8ad8ba2a00b"
+    },
+    {
+      "number": 19,
+      "actual_agent_id": "/root/performance100_coordinator/investigator019",
+      "question": "Advanced source oscillator-control ID/prepare conversion at smoothed settled controls.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "4f323fb241a04d8e71255665bfb12a17e6ee5286b272cece62576dc47469ec79",
+      "report_sha256": "13e9d4b0ee46c151b353f07633dd7eec691c48e9aaefb59c80e566a684123492"
+    },
+    {
+      "number": 20,
+      "actual_agent_id": "/root/performance100_coordinator/investigator020",
+      "question": "Advanced resource checks and output selection inside processing; safe validated fast path.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "6e349ce382b97b6e071c8c27ef31877d58d085e315ffe57dd844a970909348d3",
+      "report_sha256": "9cb7b2da06a7ace26981c97b36e57069b22dfc42ebe4f73bf7a851b55f00629e"
+    },
+    {
+      "number": 21,
+      "actual_agent_id": "/root/performance100_coordinator/investigator021",
+      "question": "Filter clean coefficient update equality/comparison cost and settled cutoff.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "6e24ad70249d470a1ec1fd7e920282e347a28f7c3c6850355575b06812f21172",
+      "report_sha256": "dd7a64b6a768fb4bec578df2bc8728c2e126b994841fdff683fbcf67570fb113"
+    },
+    {
+      "number": 22,
+      "actual_agent_id": "/root/performance100_coordinator/investigator022",
+      "question": "Prototype an Engine-local two-entry coefficient-design cache with exact keys, generation invalidation, unchanged analog dither, and lifecycle/state comparisons.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "175e2d987d2d27b41cc66d026f6d3213f73867b6bd13412e932fb8ae2d13f44f",
+      "report_sha256": "5d5ddddfbe1c14fbc73718cf2f1bed64e644ec40301e3650399876b3ccec07f2"
+    },
+    {
+      "number": 23,
+      "actual_agent_id": "/root/performance100_coordinator/investigator023",
+      "question": "Compare the two-entry filter cache with 32 Engine-owned entries indexed by physical voice, using exact hit/miss counts, state comparisons, and memory/traversal checks.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "11bca844bbeaa0eae2f12f816a10cbdeb8494ad98116d1bbe98fee6f516c3b90",
+      "report_sha256": "ce7dbf9e80d586cf6492477dfcb867baabd70bbb4b3893972c748025e832dc0b"
+    },
+    {
+      "number": 24,
+      "actual_agent_id": "/root/performance100_coordinator/investigator024",
+      "question": "Prototype a hybrid filter cache with 32 physical-voice entries and two integer last-index hints, preserving common-cutoff sharing and settled keytracking reuse.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "fbbdea44833f3243c5fca285d4f7a12a517b7efca361738194fbd62fd85c07e0",
+      "report_sha256": "c723d6cb9068d2804b1b29509f2aee30be8f808293ff3f3aaafef374fe4c0d65"
+    },
+    {
+      "number": 25,
+      "actual_agent_id": "/root/performance100_coordinator/investigator025",
+      "question": "Filter per-lane configure repetition and coefficient sharing across matching lanes.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "e70ea6b592306f108e54217282f7a251edab12072759dce287b1e8c7876e39b0",
+      "report_sha256": "a3f7f343f908be8974d6cc59fbd60e28c560c0d29b7b7269bd50c7df1320b924"
+    },
+    {
+      "number": 26,
+      "actual_agent_id": "/root/performance100_coordinator/investigator026",
+      "question": "Filter bypass routing still needed state advancement; prove exact safe restrictions.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "58f2220206631a98d9d83c6ea4b85af2a098a68b269b9dde0841206886105fb7",
+      "report_sha256": "9688924127bea03cf1ca0f52703423368b293830ad91747689544ac8f3d1753d"
+    },
+    {
+      "number": 27,
+      "actual_agent_id": "/root/performance100_coordinator/investigator027",
+      "question": "Filter modulation cutoffs pow/exp evaluation repeated across lanes/voices.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "0eba22adc93bc03215808580b6ec6fed480ccca139b36076778ede23b8030994",
+      "report_sha256": "73cbb6557db682b23bb3cb00843b6179175de9d3d9afbd4e548a9b622dcf5a72"
+    },
+    {
+      "number": 28,
+      "actual_agent_id": "/root/performance100_coordinator/investigator028",
+      "question": "Filter resonance/drive constant math hoisting and branch preparation.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "1b258b5147fab83022486aa215e9c6976d6778ddca1ea3e6a58efdc83d63fa49",
+      "report_sha256": "15f8d55dc8b225a51483fd4142b288890ff631569d32849e55626ff3aafe80e0"
+    },
+    {
+      "number": 29,
+      "actual_agent_id": "/root/performance100_coordinator/investigator029",
+      "question": "Filter serial/parallel mix algebra and stereo lane scales preserve association.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "2eb737412b3dfbb9d31f07306b7563ce66721800a0eecb06ca549d5d5336d7ed",
+      "report_sha256": "00aec0b3449d35123c07dc61cb22e6f4161d26051b2b948a92179cc5407a94f4"
+    },
+    {
+      "number": 30,
+      "actual_agent_id": "/root/performance100_coordinator/investigator030",
+      "question": "Filter denormal/nonfinite guards frequency and ARM execution policies.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "13aee03cad01e202d43aafd664b12490d4287500ba709ac3220438a95a5787a2",
+      "report_sha256": "f49ef38429e063ce771a3a592dd70350f2ffdf516b74bb577002ce88361d061c"
+    },
+    {
+      "number": 31,
+      "actual_agent_id": "/root/performance100_coordinator/investigator031",
+      "question": "Generic Envelope process attack/decay/release coefficient divisions and prepared rates.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "b2205cd74c55492226116560bffb029d5106aab2fa983b5a0fda40e384baceb5",
+      "report_sha256": "aee68924f200c3fae11e55f90d38e72cb440704a053beb92bcd8c13b819ecfbc"
+    },
+    {
+      "number": 32,
+      "actual_agent_id": "/root/performance100_coordinator/investigator032",
+      "question": "Recovered envelope interpolation cadence and redundant work when idle/sustain.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "92a5607c28e11e19db09b17f86d6227fb747288082fe9e4b4ff00f6a17b1e5d7",
+      "report_sha256": "1fe3b53aac6a73030ad40136cc596c2434cffeaee1d6d64d32b6562c3b659187"
+    },
+    {
+      "number": 33,
+      "actual_agent_id": "/root/performance100_coordinator/investigator033",
+      "question": "LFO waveform/rate math and source unused-depth skipping with preserved phases/RNG.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "542a294ec0a364f8ad87d43aa3263120dbb2bb92f999a6b242a10dc07cceebf9",
+      "report_sha256": "4ada00d9dbc7427308c0576956ce0431d97f7d5c347f3c0c37129936483fea74"
+    },
+    {
+      "number": 34,
+      "actual_agent_id": "/root/performance100_coordinator/investigator034",
+      "question": "Prototype an exact fixed-word serial/parallel filter bridge with an unchanged public float contract, guarded fixed-kernel eligibility, and state/RNG/mixed-backend negative controls.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "02643d3a0342657c2942fe2f5605eb5b83d1263796c7bdb0f9cdfeed23220556",
+      "report_sha256": "56aec6ec210b91d3e0c40097bc77ac5f4b116e9806364a8f79b231512dfe2848"
+    },
+    {
+      "number": 35,
+      "actual_agent_id": "/root/performance100_coordinator/investigator035",
+      "question": "Control smoother settled processing loops and invariant vector preparation.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "306be5e856c463b40df2f5860431a043cd647a9be998c34482f3440894b4d2da",
+      "report_sha256": "c761d62fc07cc7025e4c237e1026082172319f10179080c808e5af56a8331e96"
+    },
+    {
+      "number": 36,
+      "actual_agent_id": "/root/performance100_coordinator/investigator036",
+      "question": "Modulation source values computed but unused, preserve control/event semantics.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "b7d058967f985e95261faac5cb909e1a0935cb4dbb80cebb13ff9abd35f1abcf",
+      "report_sha256": "f83d1cc55f40bdf1681eb4a4989b221d0c85f45cd6d87fb35f542a1706734424"
+    },
+    {
+      "number": 37,
+      "actual_agent_id": "/root/performance100_coordinator/investigator037",
+      "question": "Velocity/keytrack/mod wheel constant voice contributions prepared at events.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "d28a6f3c0e2f6c086c3e198e84a161deb053a0a7349db744d87916dcbc2cee53",
+      "report_sha256": "e8360623e895b314dc45a49ace99a17ca060a7062de942e9ad27196042efa295"
+    },
+    {
+      "number": 38,
+      "actual_agent_id": "/root/performance100_coordinator/investigator038",
+      "question": "Envelope active-state and voice retirement scans repeated per sample.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "c5fddf9bf3691347419f40e67d8c1dae92c9a526474a4643265dc488d38f11d0",
+      "report_sha256": "43c0b20e9246d403891aabf4b20e5c4fabf36534dec133647b358e058e0c3775"
+    },
+    {
+      "number": 39,
+      "actual_agent_id": "/root/performance100_coordinator/investigator039",
+      "question": "Pitch modulation exp2/pow work across lane/source and settled inputs.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "2cb2288f64ea6c964d698e1e22e9051ee3e4d1c2c65f1fb8f8c6b2407abd8ff4",
+      "report_sha256": "d849c126990021e917bc4cc25dd60cd0ab5211238ee60f56a77bd57478896d8d"
+    },
+    {
+      "number": 40,
+      "actual_agent_id": "/root/performance100_coordinator/investigator040",
+      "question": "Control-rate coefficient refresh cadence and exact block segmentation opportunity.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "544372940ce1ea0a36c56cc3a9ea6fadc57155da18a42fc1a6b566a7faf66152",
+      "report_sha256": "4a2845dc597a4ded1bda98e4f23928d40c51cf9fe89a44629561fc92c29225a0"
+    },
+    {
+      "number": 41,
+      "actual_agent_id": "/root/performance100_coordinator/investigator041",
+      "question": "Extended effects bypass modes: remaining wet path work while disabled and tails.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "85222efaf196b60b1f9737b86a3b96b9af4f0e0f093e7d90a0c0198a75261fb8",
+      "report_sha256": "8dc34bff4c9ad24fdaf68345cfa97487f13bb51327931af757825f1823a3f5b7"
+    },
+    {
+      "number": 42,
+      "actual_agent_id": "/root/performance100_coordinator/investigator042",
+      "question": "Delay fractional read indexing/tap mode constant state and pointer cache.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "8071503f6eb6ba9e5e148e586708134fe26998caac53a78a8779ef9663e51117",
+      "report_sha256": "07a9c4efdec0de12e3afbbe8a89d1fe80604268cbe804e581041d09c2030f5df"
+    },
+    {
+      "number": 43,
+      "actual_agent_id": "/root/performance100_coordinator/investigator043",
+      "question": "Chorus/phaser sinusoid generation and shared stereo phase math.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "72f08be60554870f7513ac5b9adb07fa2f7332422f8c1e55eefc1ac83d364545",
+      "report_sha256": "739bfa3ea124248f77ada6bb165aa90b36b1f99a8bf4f556650092e52ea51efd"
+    },
+    {
+      "number": 44,
+      "actual_agent_id": "/root/performance100_coordinator/investigator044",
+      "question": "Reverb predelay and multi-line interpolation exact arithmetic opportunities.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "c5fb64ed5d4fec0cbd18c9d9c6ba17bf263996bd917402b3f0602fe4d4e8a44c",
+      "report_sha256": "aa44a92fec219c9d3a9f2449dadfd82612588d2b60d489dd8be45a09066dc223"
+    },
+    {
+      "number": 45,
+      "actual_agent_id": "/root/performance100_coordinator/investigator045",
+      "question": "Distortion oversampling/algorithm branches and settled mode specialization.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "510270ca8dfce80fa1b7b73d8ec242fbdee424d0aadfc2d5d7e4c5a62f9a7ce1",
+      "report_sha256": "bcd1d7b955ed662d5def014b69f8981551234573c2e1f5b9e585ac63aaaa2523"
+    },
+    {
+      "number": 46,
+      "actual_agent_id": "/root/performance100_coordinator/investigator046",
+      "question": "EQ biquad zero-gain branches and coefficient dirty checks.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "9931dc656bba8dd8de8fc320fe1c84bb0bf0c435cbc949727afe8d2d4ddcb150",
+      "report_sha256": "eae1bf4a940d90811a2197f86d00188fafb1dc43add4bda0de78b85354ac9dc4"
+    },
+    {
+      "number": 47,
+      "actual_agent_id": "/root/performance100_coordinator/investigator047",
+      "question": "Effects master smoothing/mix per-frame constants and shared DSP blocks.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "be7da541126b635bcb7d6c73115b56216d0ce54e8c06e2e4a4ef17de92b2bf56",
+      "report_sha256": "05a178d2627db98aed4a3e214f9e2dcd24b050deddf6b442b84d70e08cccc325"
+    },
+    {
+      "number": 48,
+      "actual_agent_id": "/root/performance100_coordinator/investigator048",
+      "question": "Atomizer mode-off and buffer lifetime/phase invariants for skipping.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "ba0a7fce8967783444411fd0a9162f27f9db027fc4b0451e966581020abfc6bc",
+      "report_sha256": "9b5392e7f58ea738901a1e158d3281360ae5141ba057333f2054007937effd4c"
+    },
+    {
+      "number": 49,
+      "actual_agent_id": "/root/performance100_coordinator/investigator049",
+      "question": "Effects allocation/state footprint versus cache cost, no broad zero skips.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "a491c64549000deb8b9d97c0710fcd5fb32ebc5c584489f4fa8e681aaf9c4d7e",
+      "report_sha256": "d4d5025a31adbd11f1d9087330b215dcf2a1dfd186eee5f990b497037d285e8e"
+    },
+    {
+      "number": 50,
+      "actual_agent_id": "/root/performance100_coordinator/investigator050",
+      "question": "Legacy effects versus expanded dispatch and true inactive-tail short circuit.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "d63092545fb0614964ed984b98c8c254780e7694308e51669ee4a94c80925b13",
+      "report_sha256": "2e470883ba33201c29bebc35afb40a8007990115743dea2502cd63a76b2bb0e3"
+    },
+    {
+      "number": 51,
+      "actual_agent_id": "/root/performance100_coordinator/investigator051",
+      "question": "Voice accumulation loop active-voice roster and ordering-preserving compaction.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "2f1795199a51d8192c4e040adf95aac6540c190c5f51793c1c710b6e30947dcb",
+      "report_sha256": "ac640a3caa060e10b8fc7b3e854fb5cc1b9fe5fa0ac31230a2ff5cbfd26dbae2"
+    },
+    {
+      "number": 52,
+      "actual_agent_id": "/root/performance100_coordinator/investigator052",
+      "question": "Unison lane iteration inactive count and state ownership after prior caches.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "f4769e65b2563595be70ce5cfdb6b1f349d7bb86762e7865aaa4a1ba073f0254",
+      "report_sha256": "165b16251609cdebfeeb3d355f246c796d72d0f3579e47c277b95301b3d05d98"
+    },
+    {
+      "number": 53,
+      "actual_agent_id": "/root/performance100_coordinator/investigator053",
+      "question": "Unison pan coefficient multiplication/association and precombined gains.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "d5f76e62f827169bd013387fb7469592505c725c83400cebb97464623bc666e0",
+      "report_sha256": "44fd84160b65fa2e83cbd36c1ddd47f2c3794d920530f234b8741352acdf2207"
+    },
+    {
+      "number": 54,
+      "actual_agent_id": "/root/performance100_coordinator/investigator054",
+      "question": "Voice filter/env amplitude same across lanes; safe final multiply placement.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "2d9a58fa11dc192e949be4bf3c509782ffd12fd2e2f657f3636938b7224cadc0",
+      "report_sha256": "b51186bbe4c1a8b3503dda4a463530b53b08ef1097f41e43fb00f07857335460"
+    },
+    {
+      "number": 55,
+      "actual_agent_id": "/root/performance100_coordinator/investigator055",
+      "question": "Noise RNG update and color filtering unused source work with exact sequence.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "0898194dbdc387205241a84ce9697163fd8a004dbbb5613abf540a1f9eaf175b",
+      "report_sha256": "40404631a8e83aab0863a5dec9835109fd226ad3cff88aa166bc15b3f3819679"
+    },
+    {
+      "number": 56,
+      "actual_agent_id": "/root/performance100_coordinator/investigator056",
+      "question": "Tail fading and stolen voice processing exact skip/prepare opportunities.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "a6030b08ec4ce9436743d2dfa96db5b672b89245890fea724abd263ab33538d6",
+      "report_sha256": "833d754f76bea40d0c9510f26886cfc7afc1c38b09c0487b658b3f1d56eaadef"
+    },
+    {
+      "number": 57,
+      "actual_agent_id": "/root/performance100_coordinator/investigator057",
+      "question": "Voice structure layout hot/cold separation; measured size and cache lines.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "eb35360344f766e4c02fc3e55b50e08715a40c86f8676081e3a610bb84728f14",
+      "report_sha256": "7ad802221c264b7c247c0b478ef82346676f7724743ee7a44f30963036f29118"
+    },
+    {
+      "number": 58,
+      "actual_agent_id": "/root/performance100_coordinator/investigator058",
+      "question": "Mix output master level/pan/soft limit fixed parameters branch preparation.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "b9032393526cc0c6b59cd945fd0b2f1753ae398975ac2cb652a46266ed3f7e75",
+      "report_sha256": "b97a33ad5c36121598ca8b315dbed80c800dd7b16e766866477c3322a2613c72"
+    },
+    {
+      "number": 59,
+      "actual_agent_id": "/root/performance100_coordinator/investigator059",
+      "question": "Voice scheduling control tick common phase redundant checks.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "078b3f3555b1f9488a86fb62969902c47cfa3f9340fe543b9eaa7c5b31fff78e",
+      "report_sha256": "d9f0bd51b20c3e0535154a87f3551f63f9675c3d07296d83dbfabfdad1b25f28"
+    },
+    {
+      "number": 60,
+      "actual_agent_id": "/root/performance100_coordinator/investigator060",
+      "question": "Shared lane/source input state copy and per-sample array initialization.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "d08bceb660c8def70c7097709ba656a93b70a9df09a8a55d1f0d0e02d4089ab5",
+      "report_sha256": "034e14fe2cbaa25b124d0cf67c446a3b26121173621b24591e1400f0602d5651"
+    },
+    {
+      "number": 61,
+      "actual_agent_id": "/root/performance100_coordinator/investigator061",
+      "question": "MPC host SRC fixed48k conversion hot path read-only observation; no wrapper edits.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "bf5ab77c0f2ece0c752de756709c349b19f1ab3fb12f5fb95d3b8b2a8914c907",
+      "report_sha256": "868ea8e40ee56d86ae0f45d51c66a7bbb80fa3d7bd69396531f4c61f605b736c"
+    },
+    {
+      "number": 62,
+      "actual_agent_id": "/root/performance100_coordinator/investigator062",
+      "question": "Prototype SRC chunk sizes derived from the 192-frame input capacity, with ceil/history bounds, MIDI segmentation, and exact callback-partition/audio/state comparisons.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "8323c22c81c3b33fb1f06263c97c0c9465fefea31166cd9fe6bd635ee2018afc",
+      "report_sha256": "836d79df351900bea3e78321e60d40a32ebaa3850dd58b7fc17188b849844e14"
+    },
+    {
+      "number": 63,
+      "actual_agent_id": "/root/performance100_coordinator/investigator063",
+      "question": "Adapt the existing 32-workload SDK runner from 5,031 to 5,118 parameters, auditing all 463 canonical descriptors while retaining unchanged recipes and DSP Lab transport.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "3e36cbce366a920d99dc4d082ae58c7a30ba1c27a39f684e8495a6d903751a7a",
+      "report_sha256": "bd75fcec60a29852dd6dc1c37ab683f19350e41b5552774ac8d4455c57ed9559"
+    },
+    {
+      "number": 64,
+      "actual_agent_id": "/root/performance100_coordinator/investigator064",
+      "question": "RenderEvents segmentation and per-frame event checks.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "e8d17707f1c1faf6e397ce6388533266acbe1a16d34281557dca5a5f2dac7dbf",
+      "report_sha256": "977c182a7c9d15065863c55b98ae97f6142722e0a40da5e6a628b3d70bd1e08f"
+    },
+    {
+      "number": 65,
+      "actual_agent_id": "/root/performance100_coordinator/investigator065",
+      "question": "Block length1/37/128/511 behavior overhead; exact batching opportunity.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "bffdafe03a1ffbf18c577628535d99aa3a6be28eea58c984a806673ab08b9db1",
+      "report_sha256": "8b817833f77b7f3476d44c0b05b619708ddd6db80d69a1d7680d7b964cf50011"
+    },
+    {
+      "number": 66,
+      "actual_agent_id": "/root/performance100_coordinator/investigator066",
+      "question": "Cache false sharing/alignment and per-instance mutable state layout.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "954fb6b7d057b7b0ec180a9b0407a0aee66545530e169779f8f10e5123273b21",
+      "report_sha256": "58d9768796b0f893b5ac6d59bfc58e9eebef7e483b584445a423d0c5d46a6d39"
+    },
+    {
+      "number": 67,
+      "actual_agent_id": "/root/performance100_coordinator/investigator067",
+      "question": "Float/double output conversions and clipping meter/output peak scans.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "1e8934371f220bb21af9bdbed5114e111c74cefd0dbb08e08f4b5f106473584d",
+      "report_sha256": "7053d5973e054a7aace19723011188dd183ef9df140ff4349c143a54af3ec0d4"
+    },
+    {
+      "number": 68,
+      "actual_agent_id": "/root/performance100_coordinator/investigator068",
+      "question": "Resource table layout and decoded-wave memory locality.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "eefba6873fd0bbc2b1038deda43e23855533904f37554fcd2e4a1d5d1dcfc47b",
+      "report_sha256": "15d5d3f67af8898fe48d23b4eac1737f45a0f3b1ea964fc02284f5fa2e9ebfc5"
+    },
+    {
+      "number": 69,
+      "actual_agent_id": "/root/performance100_coordinator/investigator069",
+      "question": "Header inlining code size and branch prediction specialization boundaries.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "39c13d0749d63cb0baf044972bc5b606a407753d4a636c2abd220382958e983f",
+      "report_sha256": "f3c82b4cb8f6a5a99a45fd4d52eb56539ef7ae5f57c03282fc06713d958c073e"
+    },
+    {
+      "number": 70,
+      "actual_agent_id": "/root/performance100_coordinator/investigator070",
+      "question": "ARM32 double math cost and bounded float-intermediate candidates.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "9790ad7ebda2424e203c2d40ef66fe25b5a82d6e02bdf8d143b71f9044e39e5d",
+      "report_sha256": "9400334c9c4df7d9097bfdbc4dc77e3d470d4aa9bdbf18af1b8ab62f7f3c2c26"
+    },
+    {
+      "number": 71,
+      "actual_agent_id": "/root/performance100_coordinator/investigator071",
+      "question": "Exp2/pow approximation for pitch declared0.05cent bound and audio gates.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "b5300a1880b1778ed776475da1035db1679b7919abbe8ce5eff4428f64e210b2",
+      "report_sha256": "425b6d0da68e69a6674a47785bbd90189a66754d3ff9f571c84389be64dccd0e"
+    },
+    {
+      "number": 72,
+      "actual_agent_id": "/root/performance100_coordinator/investigator072",
+      "question": "Investigate measured Classic regressions using source and assembly evidence: gate component memoization when no gain/native-FM consumer exists and eliminate readiness-protected value initialization.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "4f70db98a91faeaa4d64b473acf038c58a2f5b2751dfd445022b19cd815a2f82",
+      "report_sha256": "2f4bc4218acebff45e0e7f90bd35cd3894b6daacd24d99eb8129e6c707d974ef"
+    },
+    {
+      "number": 73,
+      "actual_agent_id": "/root/performance100_coordinator/investigator073",
+      "question": "Tanh/softLimit common block candidate error bounds over real signal domain.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "e24ffba15d9e635cec41324216fc22969a8587b54c066b37cf6f9c96e9154bbd",
+      "report_sha256": "fa798c4f1f6073f9ac30389094fedb4caa5346ba2e631030c42f4471edeef1a7"
+    },
+    {
+      "number": 74,
+      "actual_agent_id": "/root/performance100_coordinator/investigator074",
+      "question": "Reciprocal reuse versus division and compiler common-subexpression proof.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "9dd398cfbcd26ea5aa1d40784388dc984e099ca3db808c1bce7c16bdaa2d4a2f",
+      "report_sha256": "1ee81b268d8c22e39b3efdbc9b47bf8f1034bc0b2a32bbaff4c8374013b50ae7"
+    },
+    {
+      "number": 75,
+      "actual_agent_id": "/root/performance100_coordinator/investigator075",
+      "question": "SIMD stereo biquad/shared DSP block feasibility without association change.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "cb90794d693f0c1ca0c3b4490047d64ebbed722ff8c336f5cb8f41eaa68595ac",
+      "report_sha256": "312d5de75d0f672d9092b6d34000877add5f6a739ad811ae208725e0374caa47"
+    },
+    {
+      "number": 76,
+      "actual_agent_id": "/root/performance100_coordinator/investigator076",
+      "question": "SIMD across independent unison lanes versus across time state constraints.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "2b32b485e09a42b705f6446f3b15108ba6bde60001b38cba41e993eefff0f0be",
+      "report_sha256": "499f874cfef2bea227cce3bbbc6a53590ffe4a827d18c42cdc0f7d8dc6ad47d9"
+    },
+    {
+      "number": 77,
+      "actual_agent_id": "/root/performance100_coordinator/investigator077",
+      "question": "Shared smoother exact settled fast path versus per-call delta function overhead.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "dbe21d8e8d8f13f4157c3d18a1b1d7d0b034e40de32350df74a728987988f851",
+      "report_sha256": "a5ed6866e7d578e0913768466bec8da5826d8a1d6507660895babe7051b7e302"
+    },
+    {
+      "number": 78,
+      "actual_agent_id": "/root/performance100_coordinator/investigator078",
+      "question": "Integer TI2 arithmetic saturation/conversion compiler lowering and no-overflow bounds.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "d41cdfafeeadd9c34f066dfcb515eac411c409434a1d18aa08c3491db6bffd9e",
+      "report_sha256": "b72eb89726ae11d73fb3a81e2d5b81238c869d8c31c1a6a6815cf000a60b6751"
+    },
+    {
+      "number": 79,
+      "actual_agent_id": "/root/performance100_coordinator/investigator079",
+      "question": "Table interpolation SIMD/gather feasibility and alignment constraints.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "e702dffe989dbfeeb582b2158f58ca77022aa7c7bb7640e30ddf0ee211f7ebb5",
+      "report_sha256": "537039423e345ce9e74b341801b8a81432a5f0feaee08cec1e469c93348bb920"
+    },
+    {
+      "number": 80,
+      "actual_agent_id": "/root/performance100_coordinator/investigator080",
+      "question": "Prepare reusable DSP Lab building-block need versus plugin-specific optimization boundary.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "cdb7d755fceb0738be87784fb5f4a7d95604cafee7c7dafed8f9905ada97481f",
+      "report_sha256": "4f6db2fa3bfeeab8d28ca741310cc4fa365fe474aa8430d864b8a3935960cda6"
+    },
+    {
+      "number": 81,
+      "actual_agent_id": "/root/performance100_coordinator/investigator081",
+      "question": "Dynamic setPatch changed-field dirty detection and repeated sanitization work.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "7fb2f11c9a42dc718faff6d038bbe2dd8e326e186de70d55227d0dfec02edecc",
+      "report_sha256": "c33983b5c417aab0c87ccdce0a2ccabe304d990c7df2e79336c680411667fd49"
+    },
+    {
+      "number": 82,
+      "actual_agent_id": "/root/performance100_coordinator/investigator082",
+      "question": "Prove sanitizer idempotence across imported patches, all 455 fields, nonfinite mutations and dependent groups before removing only the second setPatch sanitizer pass; retain exact event/audio/allocation gates.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "8d8d0be10c28e247cb732e9e89a68f1eaa8d89716dfa93d5af8e5f52bfeb1b0d",
+      "report_sha256": "5d7baab095fb411fc743e04e3260da1a9a6719fd8d71ea69e58197778e9d4ec8"
+    },
+    {
+      "number": 83,
+      "actual_agent_id": "/root/performance100_coordinator/investigator083",
+      "question": "NoteOn voice startup stack/copies and large temporary objects.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "76fdd28464aae480bae765ce3fd308bd92464ca99d725ca3d711d70be4356c43",
+      "report_sha256": "6206627af328b3859a5fa5f9abef8fd6ab57bd20d7c0d22551334027220aedc0"
+    },
+    {
+      "number": 84,
+      "actual_agent_id": "/root/performance100_coordinator/investigator084",
+      "question": "Panic/reset/tail state zeroing CPU spikes and lazy reset semantics.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "8c0950bbd43d3db5d21a031f779d6435fbbdbc229bb377b3c88dc4c10a399242",
+      "report_sha256": "260003654cf941713eda9ef4c2d2be1a2a8efbf93085760c111aa8d59d696b5a"
+    },
+    {
+      "number": 85,
+      "actual_agent_id": "/root/performance100_coordinator/investigator085",
+      "question": "Dense same-frame MIDI events and redundant target refresh batching.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "4b2f887ad57b72af740b81b262911c8dd0fa960d933492d27a929e91db6b4900",
+      "report_sha256": "d2bdff42f745c2b9e89d07493072ffd1919900b0604e547aebfc10b2ab57a547"
+    },
+    {
+      "number": 86,
+      "actual_agent_id": "/root/performance100_coordinator/investigator086",
+      "question": "Held Unison1to8 edit: attributable setup costs outside prior candidates.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "c2e5e0eace9f08153984c14eff8c5e60453720a53ece28e6cbdd3384dd1d4b81",
+      "report_sha256": "05d01170f194a44ac671c0749870cdf243ddcee1327f600cf7b25cd554ed3070"
+    },
+    {
+      "number": 87,
+      "actual_agent_id": "/root/performance100_coordinator/investigator087",
+      "question": "Effects enable/disable edit tails and exact state equivalence requirements.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "ad5d2b0c04dfc5903c924670d832b93f71bbb1c2e7302222ffe8426a32c23647",
+      "report_sha256": "83def7a78539d071afa5eaf4a630929ab3e0d2249773f7c5140bfea590f7f4ac"
+    },
+    {
+      "number": 88,
+      "actual_agent_id": "/root/performance100_coordinator/investigator088",
+      "question": "Sample-rate/resource setter repeated load and unchanged identity costs.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "cd86609f275ab99e73cf9c550890fdebd3380e726fe29803d095e9a25af652eb",
+      "report_sha256": "341284d12865fc04907744349903435ea68a68d72eef69c9101bd76688cd08d4"
+    },
+    {
+      "number": 89,
+      "actual_agent_id": "/root/performance100_coordinator/investigator089",
+      "question": "Dynamic route changes and safe compiled-plan invalidation strategy.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "e0cffcebbba71cc87fcfca16c2864715343c3fc58ec82b259e12b2c520095c51",
+      "report_sha256": "49be8d52313c71796482ac4570393becb82ba98110b1d4ac63a2ad4e660c374d"
+    },
+    {
+      "number": 90,
+      "actual_agent_id": "/root/performance100_coordinator/investigator090",
+      "question": "Silence/retirement burst CPU: negative controls prevent unsafe skipping.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "c3865ac5674d43297bde1c62e68be84b1aa62f96b570afba9c103441c608ac6b",
+      "report_sha256": "0558bc674af2203a7322ac0504b743eea3eced0f591145e62935c6543d49b916"
+    },
+    {
+      "number": 91,
+      "actual_agent_id": "/root/performance100_coordinator/investigator091",
+      "question": "Independent review shortlist exact candidate source mutation guards and old-cache rediscovery.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "f443a41e870ecaa7f8c0942101f84445718505a4e2040712c68003eff11afae0",
+      "report_sha256": "60719852cfd4407b9b83199585bfbeebb28b114ab7b4f2988d805ca6141e89d9"
+    },
+    {
+      "number": 92,
+      "actual_agent_id": "/root/performance100_coordinator/investigator092",
+      "question": "Independently compare oscillator, RNG, envelope, clock and lifecycle projections against the frozen baseline; characterize approximate generic filter histories separately and test deliberate corruptions.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "3469a8d236475818675fbf97c88a07706b69112d28658ff73af8a80370ee7538",
+      "report_sha256": "701398642443861b2fc6d7930d53e0aee69824ff982afe7c5a22d16b23895446"
+    },
+    {
+      "number": 93,
+      "actual_agent_id": "/root/performance100_coordinator/investigator093",
+      "question": "Independently review the final Classic memo applicability guards and readiness-based safety after removing value initializers, including all consumers and absence of whole-struct uninitialized copies.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "9d6d199eb5adafe3674f38a57b3cd6345e53bcd50142a706226370000c3d1d7e",
+      "report_sha256": "d6297b2749a3373fc752c020680a3ccddc3762f8dfd580c8630551d79586bfe0"
+    },
+    {
+      "number": 94,
+      "actual_agent_id": "/root/performance100_coordinator/investigator094",
+      "question": "Independently verify the KeyFollow factor hoist against the baseline using exact PCM, prepared increments and phases across Unison counts, source families, HyperSaw exclusion, fine profiles and held edits.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "e8e85ba011bb5e93ab9ad4a566d4d58c6177e301711a6d5e4897ec4addcf6221",
+      "report_sha256": "704fa86d1b04f298be464fab7b21bc5c5b6e594bf86f366e82880f86d86593a4"
+    },
+    {
+      "number": 95,
+      "actual_agent_id": "/root/performance100_coordinator/investigator095",
+      "question": "Independent validation effects candidate tails/automation/reset tradeoffs.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "2a8dbbd3b2a63bf511fa50f4ee0b53b74b0bcfd7349b98474e4d17d875e373fe",
+      "report_sha256": "2cf00e2be90ca51f7e3a94ebe598d201139f9fd9a010dc6b2e4d76ac94ad1783"
+    },
+    {
+      "number": 96,
+      "actual_agent_id": "/root/performance100_coordinator/investigator096",
+      "question": "Whole-engine approximate acceptance cohort completeness and weakest gates.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "38880bd1637d35a4bc9924936853580294be3928627b7662e7be26d3a1ae407c",
+      "report_sha256": "a26900b041144f13e3670c24d53da0fc84cc650c9c5bd075c517e51894a64d09"
+    },
+    {
+      "number": 97,
+      "actual_agent_id": "/root/performance100_coordinator/investigator097",
+      "question": "Review final sound acceptance: exact SDK PCM/descriptors, approximate reciprocal gates, frame/event/latency/resource consistency, negative controls, and the limits of listening/hardware/parity claims.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "2f1027d627e75ea3f63b113d643ffd3733a9bd848eb5ddc2dd48f137e7615f56",
+      "report_sha256": "c028896fa6eaece498cae1f836263f1f9d844f9c4426b7a023a7fcf545dc2b06"
+    },
+    {
+      "number": 98,
+      "actual_agent_id": "/root/performance100_coordinator/investigator098",
+      "question": "Review final raw CPU measurements and outliers: 45 workloads, three paired trials each, per-case means and medians, retained maxima, frozen inputs, and platform/measurement limits.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "9e24b5e9a9e6bf4eaac0223ddc39334952606b17c159bdce0f5f73b9f5f169b7",
+      "report_sha256": "3745ae7a47152cd7ffa33aa1ec35264bfcef5f0cda7dd9fb0601c46116d9f0e0"
+    },
+    {
+      "number": 99,
+      "actual_agent_id": "/root/performance100_coordinator/investigator099",
+      "question": "Independently review final source, binary, SDK adapter, resource and trial provenance, keeping the pilot and final timing cohorts separate.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "6b0a3a3c6d53637e544ae63bf223ed6b17b55665eaa64e771ab3cd20a45aa846",
+      "report_sha256": "ce5209e050193eadf8c3876e8b5aa025561a33990f445fdc2438534a25892c3a"
+    },
+    {
+      "number": 100,
+      "actual_agent_id": "/root/performance100_coordinator/investigator100",
+      "question": "Independently audit exact completion of 100 actual investigator identities and report hashes, excluding the coordinator and recording final promotion limits.",
+      "status": "complete",
+      "terminal": true,
+      "result_sha256": "de9dd6bb16a286f57ea53ebd0d948756cbd846ce5e99385f096edd8c510f12a3",
+      "report_sha256": "7990d0ae8e55331c8cfcf596a8ee19035072583432ab8673fb63e7cdcbcf9780"
+    }
+  ]
+}

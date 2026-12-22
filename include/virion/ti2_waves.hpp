@@ -67,7 +67,8 @@ inline bool loadWaveLibrary(std::istream& input,WaveLibrary& output,std::string*
 // Ordinary SR rounding: nearest with ties to even, then signed-word limiting.
 inline int32_t waveRound(int64_t accumulator) {
     constexpr int64_t unit=int64_t{1}<<24;
-    auto q=filterFloor(accumulator,unit);const auto r=accumulator-q*unit;
+    auto q=dsp_lab::sign_extend(uint64_t(accumulator)>>24,40);
+    const auto r=uint64_t(accumulator)&0xffffffu;
     if(r>unit/2||(r==unit/2&&q%2))++q;
     return int32_t(std::clamp(q,int64_t{-8388608},int64_t{8388607}));
 }
@@ -92,24 +93,45 @@ inline WaveControls waveControls(const WaveTable& wave,int32_t increment,int32_t
         int32_t(std::min(int64_t{32767},int64_t(selected->ceiling>>8)*32768/std::max(increment,1))*256):32768;
     return {selected->scale,blend,ratio,selected->center+frame*wave.stride};
 }
-// Native scalar sample kernel from $59121-$591DA. The source tables are in
-// external alias memory, so the firmware's X/Y reads name the same sample data.
-// Controls must select existing frames/bands. Phase is a signed 24-bit word.
-inline int32_t waveSample(const WaveTable& wave,int32_t phase,const WaveControls& c) {
+namespace wave_detail {
+template<bool Saturate> inline int32_t rounded(int64_t accumulator) {
+    if constexpr(Saturate)return waveRound(accumulator);
+    auto q=dsp_lab::sign_extend(uint64_t(accumulator)>>24,40);
+    const auto r=uint64_t(accumulator)&0xffffffu;
+    if(r>0x800000u||(r==0x800000u&&q%2))++q;
+    return int32_t(q);
+}
+// One body preserves the public saturated kernel and its trusted specialization.
+template<bool Saturate> inline int32_t sample(const WaveTable& wave,int32_t phase,const WaveControls& c) {
     const int64_t coordinate=int64_t(c.center)*(int64_t{1}<<24)+2*int64_t(phase)*c.scale;
-    const auto index=uint32_t(filterFloor(coordinate,int64_t{1}<<24));
+    const auto index=uint32_t(uint64_t(coordinate)>>24);
     const auto fraction=uint32_t(coordinate)&0xffffffu;
     int32_t weight=int32_t(fraction>>1);
     const auto interpolate=[&](uint32_t start,bool rounded) {
         const auto accumulator=int64_t(wave.samples[start])*(int64_t{1}<<24)+
             2*int64_t(weight)*(int64_t(wave.samples[start+1])-wave.samples[start]);
-        return rounded?waveRound(accumulator):filterWord(accumulator);
+        if(rounded)return wave_detail::rounded<Saturate>(accumulator);
+        if constexpr(Saturate)return filterWord(accumulator);
+        return int32_t(dsp_lab::sign_extend(uint64_t(accumulator)>>24,40));
     };
     if(!c.blend&&c.ratio==32768)return interpolate(index,false);
     weight=filterWord(512*int64_t(c.ratio)*weight);
     const auto a=interpolate(index,true);
     if(!c.blend)return a;
     const auto b=interpolate(index+wave.stride,true);
-    return waveRound(2*(int64_t(a)*(0x7fffff-c.blend)+int64_t(b)*c.blend));
+    return rounded<Saturate>(2*(int64_t(a)*(0x7fffff-c.blend)+int64_t(b)*c.blend));
+}
+} // namespace wave_detail
+// Native scalar sample kernel from $59121-$591DA. Controls must select existing
+// frames/bands; phase is signed24. Keep saturation for general caller controls.
+inline int32_t waveSample(const WaveTable& wave,int32_t phase,const WaveControls& c) {
+    return wave_detail::sample<true>(wave,phase,c);
+}
+// Engine-only trusted route: immutable validated signed24 data, signed24 phase,
+// safe indices, ratio>=0 and blend in [0,0x7fffff] from waveControls(). Both
+// interpolations are convex; final mix weights sum to less than one. Therefore
+// their outputs fit signed24 without clamping. The weight clamp remains needed.
+inline int32_t waveSampleBounded(const WaveTable& wave,int32_t phase,const WaveControls& c) {
+    return wave_detail::sample<false>(wave,phase,c);
 }
 } // namespace virion::ti2

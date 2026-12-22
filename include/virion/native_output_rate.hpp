@@ -18,6 +18,11 @@ public:
         if(!std::isfinite(hostRate)||hostRate<8000||hostRate>192000)
             throw std::invalid_argument("Unsupported output sample rate");
         rate_=hostRate;active_=enabled&&hostRate!=48000;
+        // 192 native input frames at 48 kHz permit floor(hostRate / 250)
+        // event-free host frames. Integer product correction prevents a
+        // rounded quotient just below a 250-Hz boundary rounding upward.
+        maxHostChunk_=std::max(size_t(1),size_t(std::floor(hostRate/250.)));
+        if(double(maxHostChunk_*250)>hostRate)--maxHostChunk_;
         latency_=active_?int(std::ceil((half+2)*hostRate/48000)):0;
         if(active_) {
             constexpr double pi=3.14159265358979323846;
@@ -43,11 +48,18 @@ public:
     template<class Render> void render(float* left,float* right,size_t count,Render&& source) {
         if(!active_){source(left,right,count);hostFrames_+=count;nativeFrames_+=count;return;}
         while(count) {
-            const size_t chunk=std::min(count,size_t(32));
+            size_t chunk=std::min(count,maxHostChunk_);
             // Multiply before dividing: integer-rate boundary coincidences stay
             // exact, rather than accumulating a rounded per-block ratio.
-            const auto target=uint64_t(std::ceil((static_cast<long double>(hostFrames_+chunk)*48000)/rate_));
-            const size_t needed=size_t(target-nativeFrames_);
+            auto target=uint64_t(std::ceil((static_cast<long double>(hostFrames_+chunk)*48000)/rate_));
+            size_t needed=size_t(target-nativeFrames_);
+            // Guard rounded absolute-clock boundaries without changing the
+            // absolute target formula or the per-output FIR calculation.
+            while(needed>input_[0].size()&&chunk>1) {
+                --chunk;
+                target=uint64_t(std::ceil((static_cast<long double>(hostFrames_+chunk)*48000)/rate_));
+                needed=size_t(target-nativeFrames_);
+            }
             source(input_[0].data(),input_[1].data(),needed);
             for(size_t i=0;i<needed;++i)for(size_t ch=0;ch<2;++ch)
                 history_[ch][size_t(nativeFrames_+i)%historySize]=input_[ch][i];
@@ -73,6 +85,7 @@ public:
 private:
     static constexpr int half=128,taps=2*half+1;
     static constexpr size_t phases=256,historySize=1024;
+    size_t maxHostChunk_=192;
     double rate_=48000;bool active_=false;int latency_=0;
     uint64_t hostFrames_=0,nativeFrames_=0;
     std::array<std::array<float,taps>,phases+1> coefficients_{};
