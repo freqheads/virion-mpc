@@ -114,6 +114,8 @@ def visible(record,params):
     for gate in record['conditions']:
         match=re.fullmatch(r'IndexedEnabling/(\d+)/(\d+)/Parameter (\d+)',gate)
         if match and round(params[int(match[3])]['default'])!=int(match[1]):return False
+        ranged=re.fullmatch(r'RangedEnabling/(\d+)/(\d+)/(\d+)/Parameter (\d+)',gate)
+        if ranged and not int(ranged[1])<=round(params[int(ranged[4])]['default'])<=int(ranged[2]):return False
     return True
 
 

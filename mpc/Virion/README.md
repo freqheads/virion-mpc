@@ -2,8 +2,9 @@
 
 A real VST2 instrument and native MPC touchscreen skin for MPC OS 3.11 / Open MPC.
 This build wraps the current native Virion engine. It is **not a complete Virus TI
-implementation**, and this revised skin has not yet been tested on an MPC XL. The separate full-TI
-coverage inventory remains incomplete.
+implementation**. Native oscillator controls and live oscillator and filter
+traces were checked on an MPC XL during the repair. Full hardware acceptance
+of the latest build, including the filter frame update, is pending.
 
 ## Install
 
@@ -20,33 +21,33 @@ This instrument does **not** run on the MPC Sample.
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
 
-### 0.1.12 native drawing and page refresh candidate
+### 0.1.12 native-tab recovery
 
-**Hardware acceptance failed.** This candidate locked an MPC XL during loading,
-before any controls were touched, and required a hard reboot. Do not load
-0.1.12 on an MPC while the recovery is being investigated. The desktop and
-cross-build checks below do not qualify it for hardware use.
+Use the MPC tabs to select an editing view. The host creates that view on
+demand. On an oscillator or LFO page, tap **Show Waveform**. On the filter
+page, tap **Show Response**. A requested plot follows knob edits until you
+request another plot or load a preset. The filter prepares a complete preview
+in a hidden layer before showing it, then restores the detailed curve when
+the edits settle.
 
-The unified native root eagerly constructs every page. Native MPC tabs
-construct their selected page on demand. Isolated, small frontend probes are
-being used to investigate page buttons that defer construction; the lockup's
-failing thread and definitive cause have not been captured.
+Selecting a preset inside Virion applies its complete sound state and updates
+the preset label and visible controls. Virion asks the MPC to refresh its own
+preset header after the selection settles. The MPC manages the refresh for
+selections made in its preset browser. After a preset load, use the plot
+button for the page you want to inspect.
 
-Use **PAGES** to select an editing view. Each page keeps its existing control
-layout and hardware Q-Link assignments. Presets apply their complete sound
-state immediately; graph calculation and publication follow the visible view.
-Opening another view refreshes it from the current sound. A newer preset or
-page selection cancels obsolete queued graph work.
+The plugin imports the built-in SysEx banks when an instance opens. It retains
+compact preset overrides against a shared set of defaults. Preset changes
+reuse those values and restore defaults for parameters the new preset omits.
 
-Built-in SysEx banks are imported once when the plugin opens. Preset changes
-use in-memory snapshots. Factory selection retains graph caches while applying
-sound controls, instead of resetting thousands of derived display parameters.
-Browser rows and host notification scans run only when their inputs change.
+The MPC XL exposes parameter handles 0–4095 to the skin. Native pages use
+aliases in retired graph slots for controls above that range. Presets and
+saved projects continue to use the original parameter IDs.
 
-Native constant handles supply graph timing and literal-caption bindings.
-Small clipped curves and plugin-driven levels with native timing drew the
-expected slopes in a dedicated MPC comparison. The complete new navigator,
-Q-Links, plots, responsiveness and playback still need device acceptance.
+The earlier 0.1.12 single-root **PAGES** candidate (`6279399`) locked an MPC XL
+during loading and required a hard reboot. The failing thread and cause were
+never established. The single-root build remains available for isolated
+research. The standard build uses separate host-managed tabs.
 
 Oscillator, filter and LFO displays use the MPC's native envelope geometry
 renderer with scalar point handles. Curves are stroked directly; the skin has
@@ -56,11 +57,13 @@ second-bank and table-plane display parameters keep their identities but no
 longer trigger rendering work.
 
 Knobs, bars, panel backgrounds and captions use native MPC components. Tap an
-option to apply it and close the panel. Turn the wheel to browse across pages,
-then press it to apply. The larger × cancels. Change-only UI notifications
-prevent repeated cursor/page updates when a host echoes parameter messages.
+option to apply it and close the panel. Menus with a wheel cursor support
+browsing across pages and pressing the wheel to apply. Oscillator Type,
+Wavetable and FM Mode selectors use direct touch selection, with page buttons
+on longer lists. The larger × cancels. Change-only UI notifications prevent
+repeated cursor/page updates when a host echoes parameter messages.
 
-The skin references about 2.3 MB of decoded PNG artwork, below the build's
+The native skin references about 2.1 MB of decoded PNG artwork, below the build's
 10,000,000-byte limit. Native geometry objects, child widgets and total host
 RAM are separate from this asset budget. All older parameter identities and
 ranges, 455 native fields and 400 editable native bindings are preserved.
@@ -94,14 +97,14 @@ All actual content is laid out at **1280 × 628**, within the MPC's 1280 × 800 
 MPC owns the header and function-key area. The preview gallery's host framing is
 illustrative; only the plugin content is generated by this skin.
 
-Choose **Osc Mix**, **Osc 1**, **Osc 2**, or **Osc 3** in the PAGES picker.
+Choose **Osc Mix**, **Osc 1**, **Osc 2**, or **Osc 3** in the MPC's OSC tab.
 The overview shows three tall oscillator waveforms side by side, with their
 mix controls underneath. Its source summaries are read-only. Each individual
 editor shows only the controls used by its selected type.
-The controls pack down one, two or three compact columns on the right, with
-up to four parameters per column. The waveform expands into the available
-space on the left. The Wavetable
-selector appears only for table-based types.
+The controls occupy one, two or three compact columns on the right, with
+up to four parameters per column. The native tabs keep the waveform viewport
+fixed for each oscillator as its type changes. The Wavetable selector appears
+only for table-based types.
 
 The oscillator Type menu contains **Classic**, **Hypersaw**, **Wavetable**,
 **Wavetable PWM**, **Simple Grain Table**, **Complex Grain Table**,
@@ -139,14 +142,13 @@ OSC1/2 gain field; the broader oscillator section gain is available in More.
 Mixer levels and tuning have Q-Link assignments. Unison remains in every step's header.
 Rotaries and bars use the MPC's native rendering, with native full-resolution
 labels and simple panel fills. Buttons share small backgrounds and native
-captions; the frontmost button remains the touch target. Source visualizations
-are 776, 872 or 1064 × 464 pixels according to the active control count.
+captions; the frontmost button remains the touch target.
 All eight source types have a tall, read-only runtime waveform with their
 active knobs to its right. Table modes show the selected reference waveform
 instead of a large raster overview; grain/formant history is not represented.
 Use the knobs and selectors to edit the sound.
-Filter response plots use 288 connected segments per filter, a labelled -60 to
-+42 dB range and a highlighted unity-gain line. Their static magnitude response
+Filter response plots have a labelled -60 to +42 dB range and a highlighted
+unity-gain line. Their static magnitude response
 matches the native state-variable filter DSP (including 24 dB cascades), and
 includes macro cutoff/resonance offsets before envelopes, key tracking and
 modulation. Effective cutoff/Q readouts include the settled clamp and link rules.
@@ -174,8 +176,8 @@ sync and transport-tempo edits affect the trace. Oscillator displays use a 20 ms
 periods; tuning changes the visible cycle count. Arp XY editors use right for longer steps and up
 for higher velocity. Popup open/page state uses shared plugin parameter handles
 so triggers, option panels and close buttons resolve the same state.
-Navigation now lives inside Virion's 1280 × 628 area. The **PAGES** picker
-replaces the old MPC function-key sub-tabs and includes all More views.
+The MPC function keys select the main tabs and their steps. **More / Back**
+buttons give access to secondary controls within their parent tab.
 
 There are **23 editing views in six groups**:
 
@@ -188,7 +190,7 @@ There are **23 editing views in six groups**:
 | FX | 3 | Effects 1: Reverb, Delay, Chorus; Effects 2: Distortion & Analog Coloration, Atomizer, EQ; More: filter bank |
 | ARP | 1 | All 32 steps with individual enable, length and velocity controls |
 
-Choose **Effects 1** or **Effects 2** in the PAGES picker.
+Choose **Effects 1** or **Effects 2** in the MPC's FX tab.
 These steps group the editors; they do not change the DSP processing order.
 Both pages expose the **Expanded FX** switch. It defaults off so existing patches
 retain their legacy effect path. Turn it on to hear the additional algorithms.
@@ -227,7 +229,7 @@ showed blank pages on the MPC XL. Touch behavior still needs hardware verificati
 Previous / Next controls. The original program indices remain stable. Browser controls, arp steps and the extra delay control
 use touch; Q-Links cover the principal controls on those pages.
 
-## Presets and user SysEx
+## Presets and user files
 
 Both EDM banks are included: **256 factory presets**. Category filtering uses
 the category metadata in each Virus preset. Imported TI sounds are approximate
@@ -243,13 +245,16 @@ regeneration. The states have been exported and reloaded by the native plugin,
 and their XML/base64 validated. Loading them through the MPC file browser still
 needs hardware confirmation. This folder pack is not a registered MPC expansion.
 
-Place personal `.syx`, `.sysex`, `.mid` or `.midi` files directly in **Virion/**
+Place personal `.virion`, `.syx`, `.sysex`, `.mid` or `.midi` files directly in **Virion/**
 at the root of the same drive as the plugin, for example
 `Samsung USB/Virion/My Bank.syx`. The plugin creates this fixed directory when
 loaded from the standard `VST2 Plugins` folder. Subdirectories are not scanned.
 Reopen the plugin instance after adding files, preserving your project first.
-Imported presets appear alongside factory programs and under **User Files**;
-their original categories also participate in category filtering. Files over
+Imported presets appear alongside factory programs and under **User Files**.
+SysEx and MIDI imports keep their original category tags. A `.virion` file uses
+its filename as the preset name and appears under **Uncategorized** as well.
+Version 3 `.virion` files store only values that differ from the format's fixed
+defaults. Older Virion formats still load. Files over
 8 MiB or invalid files are skipped; the library is limited to 8192 programs.
 
 ### Performance macros
@@ -300,7 +305,7 @@ From the repository root, install Pillow into a local virtual environment, then:
 .venv/bin/python scripts/build_mpc.py --sdk /path/to/mpc-plugin-builder-sdk --package
 ```
 
-This regenerates direct parameter bindings and skins, cross-compiles both ARM
+This regenerates direct parameter bindings and the native-tab skin, cross-compiles both ARM
 libraries, checks the package, tests every native binding and realtime parameter
 edit, checks skin geometry/assets/Q-Links, and runs the native host simulator.
 The SDK's Zig compiler must be installed or available for its normal first-run

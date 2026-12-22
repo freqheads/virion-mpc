@@ -150,33 +150,37 @@ def build(c):
             else:d.text((x+panel_width-18,112),'3-BAND',font=c.font(16),fill=MUTED,anchor='rm')
             columns=3 if title in ('CHORUS','FILTER BANK') else 2
             cell=(panel_width-16)//columns
+            positions={}
             for state,items in cases.items():
                 for i,item in enumerate(items):
                     for key in item if isinstance(item,tuple) else [item]:
-                        index=byid['effects.'+key];p=c.params[index];xx=x+8+(i%columns)*cell;yy=150+(i//columns)*72
-                        caption=fx_caption(key);options=p.get('menuChoices',p.get('choices',[]))
-                        size=min(16,max(10,int((cell-16)/max(1,max(map(len,options),default=1))/.6)))
-                        kids=[c.label('name',caption,f'0 0 {cell} 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
-                        choice=p['kind']=='choice' or p.get('menuChoices')
-                        if p['kind']=='bool':kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(cell-100)//2} 20 100 48','Yes','Show','Always'))
-                        elif choice:
-                            kids.extend([c.label('value',None,f'4 20 {cell-25} 48',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'),c.label('arrow','v',f'{cell-20} 20 16 48',12,'fff4f3ef')])
-                        else:kids.extend([ui.entry('knob','Knob',ui.knob_filmstrip_data('knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',127),f'{(cell-48)//2} 13 48 48','No','Show','Always'),c.label('value',None,f'0 58 {cell} 14',11,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])])
-                        conditions=([(selector,[state],len(cases))] if selector else [])+mpc_effects.field_gates(key)
-                        # Additional handles are ANDed by the native host. Expand
-                        # allowed alternatives into disjoint native controls.
-                        choices=[[(k,[v],count) for v in values] for k,values,count in conditions]
-                        for gates in product(*choices):
-                            actions=[ui.action('Mouse Down','Show Overlay','Data','menu overlay')] if choice else ui.control_actions('knob bipolar' if p['min']<0 else 'knob overlay')
-                            definition=f'EffectControl-{index}-{cell}'
-                            if definition not in effect_definitions:
-                                c.define(definition,kids,actions);effect_definitions.add(definition)
-                            c.children.append(ui.entry(f'Effect control {serial}',definition,ui.obj(('version',1),('handleName','Data')),f'{xx} {yy} {cell} 72','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')]))
-                            serial+=1
-                            for gate,values,count in gates:when(c.children[-1],f'IndexedEnabling/{values[0]}/{count}/Parameter {byid["effects."+gate]}',ui)
-                            add(index,xx,yy,cell,72,'fxmini');c.slots[-1].update(caption=caption,value_size=size,fx_conditions=list(gates))
-                        if not selector and i<3:
-                            mapq(1+i,index);c.rects.append(f'{xx} {yy} {cell} 72')
+                        positions.setdefault((i,key),[]).append(state)
+            for (i,key),states in positions.items():
+                index=byid['effects.'+key];p=c.params[index];xx=x+8+(i%columns)*cell;yy=150+(i//columns)*72
+                caption=fx_caption(key);options=p.get('menuChoices',p.get('choices',[]))
+                size=min(16,max(10,int((cell-16)/max(1,max(map(len,options),default=1))/.6)))
+                kids=[c.label('name',caption,f'0 0 {cell} 15',11,'ffb8bac0',align='horizontallyCentred verticallyCentred')]
+                choice=p['kind']=='choice' or p.get('menuChoices')
+                if p['kind']=='bool':kids.append(ui.entry('toggle','Button',ui.button_data('chip-on.png','chip-off.png',1,1),f'{(cell-100)//2} 20 100 48','Yes','Show','Always'))
+                elif choice:
+                    kids.extend([c.label('value',None,f'4 20 {cell-25} 48',size,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred'),c.label('arrow','v',f'{cell-20} 20 16 48',12,'fff4f3ef')])
+                else:kids.extend([ui.entry('knob','Knob',ui.knob_filmstrip_data('knob-48-bi.png' if p['min']<0 else 'knob-48-uni.png',127),f'{(cell-48)//2} 13 48 48','No','Show','Always'),c.label('value',None,f'0 58 {cell} 14',11,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])])
+                conditions=([(selector,states,len(cases))] if selector else [])+mpc_effects.field_gates(key)
+                # Reuse one widget for contiguous mode ranges. Separate
+                # widgets are needed only for disjoint alternatives.
+                choices=[[(gate,allowed,count) for allowed in mpc_effects.mode_ranges(values)]
+                         for gate,values,count in conditions if len(set(values))<count]
+                for gates in product(*choices):
+                    actions=[ui.action('Mouse Down','Show Overlay','Data','menu overlay')] if choice else ui.control_actions('knob bipolar' if p['min']<0 else 'knob overlay')
+                    definition=f'EffectControl-{index}-{cell}'
+                    if definition not in effect_definitions:
+                        c.define(definition,kids,actions);effect_definitions.add(definition)
+                    c.children.append(ui.entry(f'Effect control {serial}',definition,ui.obj(('version',1),('handleName','Data')),f'{xx} {yy} {cell} 72','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')]))
+                    serial+=1
+                    for gate,values,count in gates:when(c.children[-1],mpc_effects.visibility_handle(gate,values,count,byid),ui)
+                    add(index,xx,yy,cell,72,'fxmini');c.slots[-1].update(caption=caption,value_size=size,fx_conditions=list(gates))
+                if not selector and i<3:
+                    mapq(1+i,index);c.rects.append(f'{xx} {yy} {cell} 72')
         return True
     if kind=='arpgrid':
         for n,index in enumerate(page['params'][:10]):

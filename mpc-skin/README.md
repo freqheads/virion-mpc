@@ -1,7 +1,6 @@
-> Hardware status: the 0.1.12 single-root navigator locked an MPC XL during
-> loading and is not hardware-qualified. The eager page tree is being replaced
-> through isolated on-demand frontend research. Do not reuse that navigator as
-> a validated MPC design. No backtrace has established the lockup's cause.
+The 0.1.12 single-root navigator (`6279399`) locked an MPC XL during loading.
+No backtrace established the cause. The standard build now uses MPC tabs and
+keeps the single-root navigator available for isolated research.
 
 # MPC skin development
 
@@ -14,7 +13,18 @@ artwork belong under this directory as well. General build, test and comparison
 commands live in the repository's `scripts/` directory. SDK-required project
 inputs and generated `skins/` / `Plugin Skins/` outputs keep their package layout.
 
-Run skin checks with `python -m unittest discover -s mpc-skin/tests -p "*_test.py" -v`.
+The standard `scripts/build_mpc.py` wrapper generates the native-tab skin and
+runs its focused checks. The following commands generate and check that skin
+directly from the repository root.
+
+```sh
+python mpc-skin/scripts/build_mpc_skin.py --sdk /path/to/mpc-plugin-builder-sdk --native-tabs
+python mpc-skin/tests/mpc_skin_test.py --sdk /path/to/mpc-plugin-builder-sdk --native-tabs
+```
+
+For single-root research, use the same commands without `--native-tabs` in a
+separate checkout. Both variants generate the skin and navigation bindings in
+the same paths within their checkout.
 
 ## Shared controls
 
@@ -25,13 +35,12 @@ and focus. `mpc_static_panels` turns fixed panel captions, fills and grids into
 native Labels, backgrounds and Separators. All selectors use explicit option
 panels, including filter modes; shared translucent button images sit above
 native captions so the native Button remains the touch target.
-Tapping an option applies it and closes the panel. The data wheel edits a
-separate browse cursor; crossing ten-option boundaries follows the cursor to
-the next page. Pressing the wheel confirms that staged option, while the larger
-× cancels. Focusable selector wrappers retain the original target-bound
-children so native value labels and touch behavior keep their actual binding.
-Wheel confirmation enters the normal input-mapping callback; browsing and
-page notifications remain independent of audio rendering.
+Tapping an option applies it and closes the panel. In menus with a wheel
+cursor, turning the wheel browses across ten-option pages and pressing it
+confirms the highlighted option. The larger × cancels. The native oscillator
+Type, Wavetable and FM Mode menus use direct touch selection, with page
+buttons on longer lists. Wheel browsing and confirmation use normal input
+mapping independently of audio rendering.
 
 Live oscillator, filter and LFO curves use native `Envelope` / `Pitch`
 geometry. Each clipped cell shows three straight intervals from four shared
@@ -41,47 +50,45 @@ stages use native Fixed constants; the retained VST timing carrier is legacy
 state only. Adjacent cells share an endpoint handle and one pixel column. The existing four ADSR
 editors remain independent native controls.
 
-There are no live Path widgets, curve PNGs, display-string paths or frame-bank
-visibility swaps. The source overview shares source samples. The display
-worker coalesces relevant input changes and publishes only the active page's
-curve scalars with bounded host callbacks, including while audio is idle.
-A plugin-owned PAGES picker writes the active page explicitly. Hidden curves
-retain cached values and refresh on entry; preset/page epochs cancel stale work.
-Sixteen normalized Q-Link aliases retain each original page's hardware mapping.
-Literal Text labels require a valid native Fixed binding on the MPC; Invalid
-clears them before the native renderer checks their literal text.
+The display worker publishes scalar points for the requested plot through
+bounded host callbacks, including while audio is idle. The source overview and
+individual pages share waveform samples. Filter previews alternate between two
+hidden staging layers so the worker can publish a complete frame before it
+shows that frame. The detailed curve returns after edits settle. Preset changes
+cancel outstanding plot work. Literal Text labels use a native Fixed binding
+so the renderer can resolve their caption.
 
-The page controls and native widget objects are instantiated with the skin;
-lazy refresh concerns graph computation and notifications. The host still owns
-its parameter caches. Q-Link target ordinals follow the original page maps;
-the single native tab uses fixed RowTopDown banking without group rectangles.
-The proxy fields are UI state, outside the canonical sound patch. Explicit SDK
-program/chunk bulk loads keep their setters inert. Ordinary proxy setters are
-live control edits; untagged scalar state replays are not a supported bulk-load
-contract. Tests cover synchronous echoes and bounded crossing-callback races;
-VST2 float writes carry no origin token for arbitrary delayed replays.
- Old display IDs remain
-loadable; unused bank/table/frame parameters trigger no drawing work.
+The MPC builds each native tab on demand and owns its parameter cache. Since
+the host supplies no tab-open notification, **Show Waveform** or **Show Response**
+selects the plot that receives live updates. The native skin maps canonical
+parameters 4096 and above through retired low-numbered graph slots. The mapping
+applies to skin and Q-Link handles. Saved projects and presets retain canonical
+parameter IDs.
 
-This replaces the failed 0.1.10 Path and 0.1.11 VST-timed native candidates.
-A device comparison confirmed fixed native timing with plugin y levels and
-narrow clipping; the complete new page/navigation candidate remains unqualified. The recovered native
-geometry contract and local checks do not establish hardware acceptance;
-check clipping, joins, interaction, playback and responsiveness on the device.
+The research **PAGES** picker supplies explicit page events, normalized Q-Link
+proxies and controls shared across modes. Its single native root still creates
+the page objects eagerly. The runtime scopes graph work and UI notifications
+to the selected page. Its proxy fields are UI state outside the sound patch.
+SDK program and chunk loads keep the proxies' setters inert. Tests cover
+synchronous host echoes and bounded races between callbacks.
+
+Device checks confirmed that fixed native timing and plugin y values drew
+diagonals in clipped cells. The native repair also restored oscillator Type
+selection, knobs and the requested oscillator and filter traces. Full acceptance
+of the latest native-tab build, including filter frame transitions and overall
+responsiveness, is still pending.
 
 The release assembly reuses the SDK's skin walker to keep only referenced
 images and enforces a decoded PNG budget below 10,000,000 bytes. Native widget
-drawing buffers are separate from this asset budget. Set `MPC_PLUGIN_SDK` to
-the SDK checkout when running the complete skin test suite. Gallery images
+drawing buffers are separate from this asset budget. Gallery images
 are layout previews; the MPC supplies the actual native control theme.
 
-The PAGES picker provides the three-source OSC Mix overview plus OSC1, OSC2,
+The MPC OSC tab provides the three-source OSC Mix overview plus OSC1, OSC2,
 and OSC3. The overview uses tall, read-only waveform panels with type/table
 labels above a single mixer row. Timing and C4 captions are omitted.
 Each individual source displays enabled controls only. One, two or three
-compact columns, with up to four parameters down each column, leave room for
-waveform views of 1064, 872 or 776 pixels wide,
-all 464 pixels tall. All source types use a full-height read-only runtime
+compact columns, with up to four parameters down each column, sit beside a
+464-pixel-tall waveform view. All source types use a full-height read-only runtime
 waveform. Table/grain/formant modes show their selected reference wave;
 their phase/window history is not represented. The overview keeps its
 three-source layout and single mixer row, with larger 80px native knobs.
@@ -91,9 +98,9 @@ The old four-choice type handles keep their stored ranges; appended algorithm
 aliases drive the eight-type editors. The six table-based modes expose a
 second dropdown beside Type. Classic Shape and Wave Type / PW stay adjacent.
 
-Source waveform geometry follows three appended read-only layout aliases,
-so each plot exists once per distinct width rather than once per algorithm.
-Keep the source grid, native curve scalar bindings and geometry tests aligned.
+Native tabs use a fixed waveform width for each oscillator. The single-root
+research view uses layout aliases to choose among three widths as the active
+controls change. Keep the source grid, curve bindings and geometry tests aligned.
 Oscillator traces fit their sampled minimum and maximum to the plot height;
 silent or constant traces remain centered.
 

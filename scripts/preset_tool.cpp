@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
         if (!cli::distinct(argv[2], argv[4])) { std::cerr << "Output must differ from source bank\n"; return 1; }
         std::ofstream output(argv[4], std::ios::binary);
         bool success = false;
-        if (action == "convert-virus") success = virion::savePreset(output, converted.patch);
+        if (action == "convert-virus") success = virion::saveSparsePreset(output, converted.patch);
         else {
             std::vector<std::uint8_t> bytes;
             if (virion::encodeVirusSingle(converted.source, bytes, &error)) {
@@ -59,7 +59,7 @@ int main(int argc, char** argv) {
             std::cerr << "Unknown factory patch\n"; return 1;
         }
         std::ofstream output(argv[3]);
-        const bool saved = virion::savePreset(output, virion::presets::make(name)); output.close();
+        const bool saved = virion::saveSparsePreset(output, virion::presets::make(name)); output.close();
         if (!saved || !output) { std::cerr << "Preset write failed\n"; return 1; }
         return 0;
     }

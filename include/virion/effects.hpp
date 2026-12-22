@@ -40,13 +40,14 @@ public:
         }
     }
     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value); }
+    void setTI2SendCurve(const std::array<std::int32_t,33>* sustain){extended_.setTI2SendCurve(sustain);}
     void reset() {
         extended_.reset();
         for (auto& line : chorus_) line.reset();
         for (auto& line : delay_) line.reset();
         for (auto& channel : comb_) for (auto& line : channel) line.reset();
         for (auto& channel : allpass_) for (auto& line : channel) line.reset();
-        damping_ = {}; phase_ = 0.0;
+        damping_ = {}; phase_ = 0.0; normalizationValid_=false;
     }
     Stereo process(Stereo input) {
         if (expanded_) return extended_.process(input);
@@ -54,7 +55,13 @@ public:
         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
         Stereo result = input;
         if (c[distortionMix] > 0.0) {
-            const double normal = std::tanh(c[drive]);
+            // The observed smoothed drive changes only while this control moves.
+            // Retain the original tanh expression and do not skip smoother steps.
+            if(!normalizationValid_ || normalizationDrive_!=c[drive] ||
+               std::signbit(normalizationDrive_)!=std::signbit(c[drive])) {
+                normalizationDrive_=c[drive];normalization_=std::tanh(c[drive]);normalizationValid_=true;
+            }
+            const double normal=normalization_;
             result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, c[distortionMix]);
             result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, c[distortionMix]);
         }
@@ -110,5 +117,6 @@ private:
     std::array<std::array<double, 4>, 2> damping_{}, combLength_{};
     std::array<std::array<double, 2>, 2> allpassLength_{};
     double rate_ = 48000.0, phase_ = 0.0;
+    double normalizationDrive_=0,normalization_=0;bool normalizationValid_=false;
 };
 } // namespace virion

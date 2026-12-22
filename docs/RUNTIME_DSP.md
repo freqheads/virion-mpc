@@ -18,10 +18,10 @@ for portable wavetable corner interpolation through
 corner lookups, while Virion retains phase/frame/mip selection and the final
 double blending. Native TI2 resource kernels are outside this profile.
 
-This optional API is supplied by the focused DSP Lab development branch and
-requires a separately supplied, pinned GPL-3.0-or-later Vital header. Default
-builds still use the existing runtime pin, include no Vital header and preserve
-scalar arithmetic. The profile is absent from patches and saved state. See the
+This optional API is supplied by the immutable DSP Lab revision in
+`requirements-dsp-lab.txt` and requires a separately supplied, pinned
+GPL-3.0-or-later Vital header. Default builds use the same shared dependency
+without including Vital and preserve scalar arithmetic. The profile is absent from patches and saved state. See the
 prototype guide for explicit build flags, setup guards, arithmetic limits and
 functional tests; do not infer MPC performance or TI2 sonic parity from this
 integration.
@@ -63,6 +63,8 @@ and their tooling environments separate.
 
 
 The Vital prototype upgrades the immutable shared requirement to
-`5cadfefc7606fae06ba8289c9ea5ab11b5a030d7`. Its existing scalar runtime headers
-are unchanged from the prior pin. Optional build/licensing and measured limits
+`f6a2010e5830418435390678b2433a5cd073d9f7`. The existing scalar audio processing
+kernels retain their behavior; newer shared FIR/block helpers remain available. Optional build/licensing and measured limits
 are recorded in [VITAL_PROTOTYPE.md](VITAL_PROTOTYPE.md).
+
+Further adoption prioritizes reducing Virion-owned DSP maintenance while preserving sound behavior and TI2 similarity. A CPU gain is not required; target resource use must remain acceptable. See the maintenance policy in [VITAL_PROTOTYPE.md](VITAL_PROTOTYPE.md#maintenance-benefit-and-adoption).

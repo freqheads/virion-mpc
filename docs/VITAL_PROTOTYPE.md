@@ -36,9 +36,9 @@ does not establish complete-engine efficiency or MPC performance.
 ## Build the optional target
 
 `requirements-dsp-lab.txt` pins the shared adapter at published commit
-`5cadfefc7606fae06ba8289c9ea5ab11b5a030d7`. Install that requirement into the
+`f6a2010e5830418435390678b2433a5cd073d9f7`. Install that requirement into the
 chosen build environment. The new adapter is an explicit prototype; the
-existing shared scalar runtime headers are unchanged from the prior pin.
+existing shared scalar audio kernels retain their behavior.
 No editable installation or sibling-checkout include fallback is required.
 
 Supply the external Vital framework directory explicitly. The reviewed source
@@ -133,6 +133,8 @@ cohorts and actual target measurements justify another decision.
 
 ## Initial measured result
 
+These figures describe prototype commit `56a87906dde3c75008359d137a815617e0918917`, before later main-branch setup and note-on optimizations. They remain acquisition-time evidence, rather than a fresh benchmark of the combined main branch.
+
 The declared [protocol](research/vital-wavetable-protocol.md) was run on an Arm64
 Mac using Apple Clang, with original procedural resources only. The
 [validation receipt](validation/vital-wavetable-prototype.json) retains cohort
@@ -159,3 +161,30 @@ Neither case met the predeclared 5% CPU-reduction screening criterion. The
 backend remains experimental and default OFF. These results do not justify
 replacing the scalar implementation or establish a TI2 match or MPC speedup.
 No device installation or listening acceptance was performed.
+
+
+## Maintenance benefit and adoption
+
+The purpose of further Vital reuse is to reduce Virion-owned DSP maintenance
+while preserving Virion's sound and similarity to TI2. CPU improvement is a
+useful measurement rather than a requirement for adopting a maintained
+component. Processing cost, memory, polyphony and latency must remain acceptable
+for the target MPC workload.
+
+This first stage establishes the dependency, build and verification boundary
+and retains the scalar implementation as a reference. Substantial maintenance
+reduction comes from delegating complete DSP components and removing redundant
+Virion implementations after sound and lifecycle validation. Review the amount
+of owned algorithm code and compatibility scaffolding together.
+
+For each replacement, retain Virion's parameter/state contract, event timing,
+reset behavior and TI2-specific control laws. Compare both the previous Virion
+implementation and the applicable TI2 reference cohort, with declared sonic
+thresholds. A close match to the existing scalar implementation alone does not
+establish a TI2 match. Default-backend changes remain separate reviewed changes.
+
+The original CPU screening threshold and all recorded trial results above are
+preserved. The current integration remains optional while larger component
+reuse and target qualification are evaluated under this maintenance objective.
+
+The [main integration receipt](validation/vital-main-merge.json) records conflict-resolution checks against the newer main branch, independently of the original timing study.

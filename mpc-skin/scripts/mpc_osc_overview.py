@@ -19,22 +19,23 @@ def assets(out):
 
 def build(c):
     ui=c.ui;b=c.byid;d=c.draw
-    def value_label(name,index,bounds,size=18,family=None,osc=None):
+    def value_label(name,index,bounds,size=18,gate=None):
         node=c.label(name,None,bounds,size,'fff4f3ef','Value')
         remap=next(v for k,v in node if k=='handle remapping')
         remap[:]=ui.obj(('version',1),('map',[ui.obj(('key','Data'),('value',f'Parameter {index}'))]))
-        if family is not None:mpc_extra_panels.when(node,f'IndexedEnabling/{family}/8/Parameter {b[f"source{osc}.algorithm"]}',ui)
+        if gate is not None:mpc_extra_panels.when(node,gate,ui)
         c.children.append(node)
     for osc in range(3):
         x=24+416*osc
         d.rounded_rectangle((x,88,x+400,476),radius=6,fill='#212225')
         d.text((x+12,102),f'OSC {osc+1}',font=c.font(20,True),fill='#f4f3ef')
         value_label(f'Overview source {osc+1} type',b[f'source{osc}.algorithm'],f'{x+108} 98 280 28')
-        for family in range(2,8):
-            caption=c.label(f'Overview source {osc+1} wavetable caption','WAVETABLE',f'{x+12} 128 110 20',12,'ffaeb0b7')
-            mpc_extra_panels.when(caption,f'IndexedEnabling/{family}/8/Parameter {b[f"source{osc}.algorithm"]}',ui)
-            c.children.append(caption)
-            value_label(f'Overview source {osc+1} wavetable',b[f'wavetable{osc}.id'],f'{x+128} 128 260 20',16,family,osc)
+        # All table families share the same caption, binding and geometry.
+        table_gate=f'RangedEnabling/2/7/8/Parameter {b[f"source{osc}.algorithm"]}'
+        caption=c.label(f'Overview source {osc+1} wavetable caption','WAVETABLE',f'{x+12} 128 110 20',12,'ffaeb0b7')
+        mpc_extra_panels.when(caption,table_gate,ui)
+        c.children.append(caption)
+        value_label(f'Overview source {osc+1} wavetable',b[f'wavetable{osc}.id'],f'{x+128} 128 260 20',16,table_gate)
         d.rounded_rectangle((x+4,150,x+396,474),radius=4,fill='#111317')
         for yy in (154,312,470):d.line((x+8,yy,x+392,yy),fill='#2f3337')
         for point in range(96):c.children.extend(c.line_segment(f'Overview source {osc+1} scope {point}','wave-overview.png',x+8+point*4,154,4,316,'wave',osc,point))
@@ -52,8 +53,11 @@ def build(c):
     c.define('SubWaveSwitch',buttons,[])
     for name,xx in [('square',748),('triangle',820)]:
         c.children.append(ui.entry('Disabled sub '+name,'Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image','sub-'+name+'-disabled.png')),f'{xx} 530 64 48','No','Show','Always'))
-    for second_type in (0,2,3,4,5,6,7):
-        gates=[f'IndexedEnabling/0/8/Parameter {b["source0.algorithm"]}',f'IndexedEnabling/{second_type}/8/Parameter {b["source1.algorithm"]}']
+    # OSC2 HyperSaw alone disables the Classic sub-shape choices. Its allowed
+    # families are two disjoint ranges; each needs only one native switch.
+    for second_gate in (f'IndexedEnabling/0/8/Parameter {b["source1.algorithm"]}',
+                        f'RangedEnabling/2/7/8/Parameter {b["source1.algorithm"]}'):
+        gates=[f'IndexedEnabling/0/8/Parameter {b["source0.algorithm"]}',second_gate]
         c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),'732 500 168 110','Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))
     c.slots.append(dict(index=b['subWaveform'],x=732,y=500,w=168,h=110,style='subWaveSwitch',caption=None,source=None,family=None))
 

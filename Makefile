@@ -124,7 +124,7 @@ build/preset-tool: scripts/preset_tool.cpp scripts/patch_files.hpp $(HEADERS) | 
 build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
-test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test build/classic-shape-test
+test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test build/classic-shape-test build/wave-tool
 	./build/vital-wavetable-default-test
 	./build/ti2-classic-cycle-test
 	./build/ti2-fine-runtime-test
@@ -141,6 +141,7 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test
 	./build/effects-test
+	./build/ti2-effect-send-test
 	./build/ti2-classic-test
 	./build/ti2-oscillator-engine-test
 	./build/ti2-filter-test
@@ -238,4 +239,8 @@ build/ti2-classic-pitch-test: tests/ti2_classic_pitch_test.cpp $(HEADERS) | buil
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/classic-shape-test: tests/classic_shape_test.cpp mpc/Virion/src/Visuals.hpp mpc/Virion/src/FilterVisualResponse.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+all test: build/ti2-effect-send-test
+build/ti2-effect-send-test: tests/ti2_effect_send_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@

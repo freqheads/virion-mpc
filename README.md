@@ -47,6 +47,13 @@ Factory patches: `init`, `pluck`, `pad`, `bass`, `brass`, `motion`.
 ./build/render-demo build/my-patch.wav build/my-patch.virion
 ```
 
+New `.virion` files use the sparse `VirionPatch 3` format: they store only
+settings that differ from the format's frozen defaults. Older v1/v2 presets
+remain readable. On MPC, copy `.virion` files into the `Virion/` folder at the
+root of the plugin's drive, alongside supported `.syx`, `.sysex`, `.mid` and
+`.midi` banks. The filename supplies a native preset's browser label; native
+presets appear in the User and Uncategorized filters.
+
 ## Import native Virus TI patches
 
 ```sh

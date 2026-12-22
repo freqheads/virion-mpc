@@ -66,5 +66,23 @@ def field_gates(key):
     return []
 
 
+def mode_ranges(values):
+    """Split allowed values into disjoint contiguous ranges."""
+    ranges=[]
+    for value in sorted(set(values)):
+        if ranges and value==ranges[-1][-1]+1:
+            ranges[-1].append(value)
+        else:
+            ranges.append([value])
+    return ranges
+
+
+def visibility_handle(key,values,count,byid):
+    parameter=f'Parameter {byid["effects."+key]}'
+    if len(values)==1:
+        return f'IndexedEnabling/{values[0]}/{count}/{parameter}'
+    return f'RangedEnabling/{values[0]}/{values[-1]}/{count}/{parameter}'
+
+
 def visible(slot,params,byid):
     return all(round(params[byid['effects.'+key]]['default']) in values for key,values,_ in slot.get('fx_conditions',[]))

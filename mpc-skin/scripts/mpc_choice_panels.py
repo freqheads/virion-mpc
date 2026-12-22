@@ -18,7 +18,7 @@ def button_art(size,selected):
     return image
 
 
-def install(ui,definitions,tabs,params,label,out,font):
+def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
     def get(node,key,default=None):return next((v for k,v in node if k==key),default)
     def put(node,key,value):
         for pos,(k,_) in enumerate(node):
@@ -50,6 +50,9 @@ def install(ui,definitions,tabs,params,label,out,font):
     for style,size in [('row',(592,72)),('page',(100,48)),('close',(64,64))]:
         for on in (False,True):button_art(size,on).save(out/f'choice-{style}-{"on" if on else "off"}.png')
     byid={p['id']:i for i,p in enumerate(params)}
+    direct_source_ids=({f'source{osc}.algorithm' for osc in range(3)} |
+                       {f'wavetable{osc}.id' for osc in range(3)} |
+                       {'source1.wavetable.fmMode'}) if native_tabs else set()
     def open_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.open']}"
     def cursor_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.cursor']}"
     def confirm_handle(index):return f"Parameter {byid['ui.choice.'+params[index]['id']+'.confirm']}"
@@ -141,7 +144,11 @@ def install(ui,definitions,tabs,params,label,out,font):
         for position,node in enumerate(children):
             key=get(get(node,'componentData'),'type')
             if key in triggers:
-                children[position]=wheel_selector(node,triggers[key])
+                # Native source selectors keep their real parameter/focus and
+                # direct open action. Explicit option panels still provide
+                # labels, cursor browsing, Enter confirmation and tap-to-close.
+                if params[triggers[key]]['id'] not in direct_source_ids:
+                    children[position]=wheel_selector(node,triggers[key])
             elif key in sources and key not in transformed:
                 if key in stack:raise ValueError('Recursive selector parent: '+key)
                 transformed.add(key)

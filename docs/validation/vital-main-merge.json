@@ -1,0 +1,44 @@
+{
+  "schema": "virion-vital-main-merge-validation-v1",
+  "reference_main": "1d5f3a0a628d187253ea6d9575488b9a3202b91b",
+  "shared_dependency_pin": "f6a2010e5830418435390678b2433a5cd073d9f7",
+  "shared_tests": {
+    "run": 105,
+    "passed": 105
+  },
+  "shared_ctest": {
+    "default": "7/7",
+    "Vital": "8/8",
+    "Vital_and_CMSIS_NEON": "9/9"
+  },
+  "consumer_make_test": "passed",
+  "consumer_default_and_Vital_tests": "passed",
+  "combined_CLI_flags": "passed in both orders",
+  "scalar_comparisons": [
+    {
+      "fp_contract": "compiler-default",
+      "equal": true,
+      "bytes": 5242880,
+      "reference_sha256": "ae04d29d98940228e656f410d4210fa7eae96915b99253ebd3ffd95b3891fcbb",
+      "candidate_sha256": "ae04d29d98940228e656f410d4210fa7eae96915b99253ebd3ffd95b3891fcbb"
+    },
+    {
+      "fp_contract": "off",
+      "equal": true,
+      "bytes": 5242880,
+      "reference_sha256": "ae04d29d98940228e656f410d4210fa7eae96915b99253ebd3ffd95b3891fcbb",
+      "candidate_sha256": "ae04d29d98940228e656f410d4210fa7eae96915b99253ebd3ffd95b3891fcbb"
+    }
+  ],
+  "source_sha256": {
+    "include/virion/engine.hpp": "21fda1f00e38bbcaa2d2efe9bfbc66ef2ec5aed6741087ca2472fcc230f3bee2",
+    "include/virion/wavetable.hpp": "128a162209094e6d5e6ead6186158fa0049d5be0203bf58be949f9cef56c4ee5",
+    "scripts/render_sequence.cpp": "130d32d3c22c55f2a3a13551c6ece465cdae97adf389773a820b30836e41ed1b",
+    "tests/vital_wavetable_probe.cpp": "cd5c216058ea96b406aa6fc7c1496fb167c50f81b6768ed0cdd06ee308c08834"
+  },
+  "policy": "Maintenance reduction and sound compatibility are primary; CPU improvement is not required, and target runtime cost must remain acceptable.",
+  "historical_evidence": "vital-wavetable-prototype.json remains the unchanged acquisition-time record for the earlier prototype. New main includes setup/note-on optimizations; no new CPU timing is claimed.",
+  "default_backend": "scalar",
+  "device_changes": false,
+  "TI2_fidelity_verdict": "not established by source-compatibility checks"
+}

@@ -3,6 +3,8 @@ import math
 
 WIDTH, HEIGHT = 128, 110
 PLOT_WIDTHS = (776,872,1064)
+GRID_X = (1112, 976, 840)
+GRID_Y = (142, 260, 378, 496)
 
 
 def controls(osc,algorithm):
@@ -37,13 +39,47 @@ def plot_geometry(osc,algorithm):
         wave_step={1:11,2:9,3:8}[columns],
         table_step={1:15,2:12,3:11}[columns],
         table_left={1:52,2:52,3:36}[columns],
-        control_left={1:1120,2:952,3:840}[columns],
-        control_step={1:0,2:144,3:136}[columns],
     )
 
 
 def layout(osc,algorithm):
     active=controls(osc,algorithm);geometry=plot_geometry(osc,algorithm)
-    ys={1:(319,),2:(242,362),3:(142,319,496)}.get(len(active),(142,260,378,496))
-    return [(key,caption,style,geometry['control_left']+geometry['control_step']*(position//4),ys[position%4])
-            for position,(key,caption,style) in enumerate(active)]
+    # Anchor the right edge so that all modes can reuse the same native slots
+    # while the waveform still expands when the mode needs fewer columns.
+    columns = geometry['columns']
+    positions = [(x, y) for x in reversed(GRID_X[:columns]) for y in GRID_Y]
+    if osc == 1 and algorithm >= 2:
+        positions.remove((GRID_X[0], GRID_Y[-1]))
+        fm = next(control for control in active if control[2] == 'sourceFMMode')
+        active.remove(fm)
+        return [(*control, *pos) for control, pos in zip(active, positions)] + [(*fm, GRID_X[0], GRID_Y[-1])]
+    return [(*control, *pos) for control, pos in zip(active, positions)]
+
+
+def shared_knobs(osc):
+    """Physical slots with their continuous target and caption in each mode."""
+    slots = {}
+    for mode in range(8):
+        for key, title, style, x, y in layout(osc, mode):
+            if style == 'sourceFMMode':
+                continue
+            if style == 'classicShape':
+                title = ''
+            slots.setdefault((x, y), [None] * 8)[mode] = (key, title)
+    return slots
+
+
+def shared_id(osc,x,y):
+    return f'ui.osc{osc+1}.knob.{GRID_X.index(x)*len(GRID_Y)+GRID_Y.index(y)+1}'
+
+
+def knob_routes():
+    for osc in range(3):
+        for (x,y), targets in sorted(shared_knobs(osc).items()):
+            # Only the Classic wave/width knob has an additional caption and
+            # input meaning change without an oscillator type change.
+            region = f'source{osc}.classic.pulseRegion' if any(
+                entry and entry[0] == f'source{osc}.classic.waveOrWidth' for entry in targets) else None
+            yield shared_id(osc,x,y), f'source{osc}.algorithm', region, targets
+    yield 'ui.filter2.cutoffOrOffset', 'filterCutoffLink', None, [
+        ('cutoff2Hz','CUTOFF'), ('filter1.graph.offset','OFFSET')]

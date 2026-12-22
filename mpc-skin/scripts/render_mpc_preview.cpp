@@ -3,9 +3,19 @@
 #include <iostream>
 #include <iomanip>
 int main() {
-    auto plugin=std::make_unique<Virion>();plugin->prepare(48000,128);
+    // Capture canonical graph samples by visiting the logical preview pages.
+    auto plugin=std::make_unique<Virion>(false);plugin->prepare(48000,128);
     std::array<float,128> l{},r{};float* outputs[]{l.data(),r.data()};
     mpc::ProcessContext ctx;ctx.outputs=outputs;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=48000;
+    const auto capturePage=[&](int page) {
+        plugin->set(kUIPageIndex,float(page));
+        for(int n=0;n<400;++n) {
+            plugin->process(ctx);
+            if(plugin->visualsReady())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        return false;
+    };
     for(int program=0;program<plugin->numPrograms();++program) {
         plugin->setProgram(program);plugin->reset();plugin->process(ctx);
         if(!plugin->ready()){std::cerr<<"EDM preset resource failure: "<<plugin->programName(program)<<'\n';return 1;}
@@ -16,16 +26,18 @@ int main() {
         if(!plugin->ready() || plugin->getInt(kOscillatorModeParameters[osc])!=4){std::cerr<<"Wavetable selection failure\n";return 3;}
     }
     plugin->setProgram(0);plugin->reset();
-    for(int n=0;n<400;++n){std::this_thread::sleep_for(std::chrono::milliseconds(5));plugin->process(ctx);if(plugin->visualsReady())break;}
-    if(!plugin->visualsReady()){std::cerr<<"Visual frame did not settle\n";return 2;}
+    for(const int page:{1,6,10})if(!capturePage(page)){std::cerr<<"Visual frame did not settle\n";return 2;}
     std::cout<<"{\"presets_checked\":"<<plugin->numPrograms()<<",\"program\":"<<std::quoted(plugin->programName(0))<<",\"browser_count\":"<<std::quoted(plugin->displayText(kBrowserCountIndex))<<",\"program_names\":[";
     for(int i=0;i<plugin->numPrograms();++i){if(i)std::cout<<',';std::cout<<std::quoted(plugin->programName(i));}
     std::cout<<"],\"values\":[";
     for(int i=0;i<plugin->numParams();++i){if(i)std::cout<<',';std::cout<<std::setprecision(10)<<plugin->get(i);}
     std::cout<<"],\"table_values\":[";
     for(size_t osc=0;osc<3;++osc)plugin->set(kWavetableIdParameters[osc],float(5+osc*20));
-    for(int n=0;n<400;++n){std::this_thread::sleep_for(std::chrono::milliseconds(5));plugin->process(ctx);if(plugin->visualsReady())break;}
-    if(!plugin->visualsReady())return 4;
+    if(!capturePage(1))return 4;
+    for(int i=0;i<plugin->numParams();++i){if(i)std::cout<<',';std::cout<<std::setprecision(10)<<plugin->get(i);}
+    std::cout<<"],\"grain_values\":[";
+    for(size_t osc=0;osc<3;++osc)plugin->set(kOscillatorTypeParameters[osc],float(osc<2?4+osc:7));
+    if(!capturePage(1))return 5;
     for(int i=0;i<plugin->numParams();++i){if(i)std::cout<<',';std::cout<<std::setprecision(10)<<plugin->get(i);}
     std::cout<<"]}\n";
 }

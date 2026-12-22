@@ -35,7 +35,7 @@ int main(int argc,char** argv){
             patch.oscillatorMix=0;patch.wavetableIds[0]=static_cast<std::uint8_t>(id);patch.classicWaveIds[0]=static_cast<std::uint8_t>(kind=="classic"?id:0);
             patch.wavetablePositions[0]=position;patch.classicShapes[0]=position;
             patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;patch.amplitude={.005,.1,1,.1};patch.gain=.12;
-            std::ofstream output(argv[5]);if(!virion::savePreset(output,patch))throw std::runtime_error("Cannot save wave probe");
+            std::ofstream output(argv[5]);if(!virion::saveSparsePreset(output,patch))throw std::runtime_error("Cannot save wave probe");
             output.close();if(!output)throw std::runtime_error("Wave probe write failed");return 0;
         }
         throw std::runtime_error("Usage: wave-tool inspect RESOURCE | preset wavetable|classic ID POSITION_OR_SHAPE OUTPUT.virion");

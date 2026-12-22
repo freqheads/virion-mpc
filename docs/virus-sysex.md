@@ -1,7 +1,7 @@
 # Native Virus TI SysEx patches
 
-Virion loads native Access Virus single-patch dumps directly from `.syx` banks
-and Standard MIDI Files (`.mid`). It preserves every original parameter for
+Virion loads native Access Virus single-patch dumps directly from `.syx`/`.sysex`
+banks and Standard MIDI Files (`.mid`/`.midi`). It preserves every original parameter for
 lossless SysEx export and translates a documented subset to the native engine.
 
 **File compatibility is not sound compatibility.** Translated playback uses
@@ -26,12 +26,20 @@ order then event order. `extract-virus` exports one original single as raw SysEx
 all parameters, names, device, bank and program are preserved. Unedited standard
 dumps round-trip byte-for-byte. Interleaved real-time transport bytes are removed.
 
-`convert-virus` saves mapped native controls only. Keep the source bank or an
-extracted `.syx` for unmapped parameters and future improvements. Native `.virion`
-settings do not store the SysEx payload, patch metadata or host tempo. Direct
+`convert-virus` saves mapped native controls as sparse `VirionPatch 3` files,
+omitting settings equal to the format's frozen defaults. Native preset loading
+identifies the header and still accepts legacy v1/v2 files. Keep the source bank
+or an extracted `.syx` for unmapped parameters and future improvements. Native
+`.virion` settings do not store the SysEx payload, patch metadata or host tempo. Direct
 rendering uses the imported tempo, caps gain at 0.12 and prints warnings. Tools
 overwrite outputs but reject paths that refer to the source bank, including
 symlink/hardlink aliases. Parsing/translation performs allocation outside audio.
+
+The MPC user library accepts `.virion`, `.syx`, `.sysex`, `.mid` and `.midi`
+files in the `Virion/` folder at the root of the plugin's drive. A native file's
+filename supplies its browser label, and native presets appear in the User and
+Uncategorized filters. SysEx/MIDI banks retain their imported patch names,
+categories and lossless original export behavior.
 
 ## Supported formats and validation
 

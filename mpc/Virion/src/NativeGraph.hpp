@@ -12,6 +12,27 @@ namespace virion_native_graph {
 constexpr int graphCount=7;
 constexpr int levels=512;
 constexpr int pointCount=3*97+2*289+2*97;
+constexpr unsigned nativeFilterMask=(1u<<3)|(1u<<4);
+// Use alternate bins on most of the log axis and preserve the original
+// spacing near the upper edge, where high-Q responses can narrow sharply.
+// The skin uses the same breakpoint and retains the original Y parameter IDs.
+constexpr int nativeFilterDenseStart=264;
+constexpr int nativeFilterSegments=nativeFilterDenseStart/2+virion_visual::filterPoints-nativeFilterDenseStart;
+static_assert(nativeFilterDenseStart%6==0 && (virion_visual::filterPoints-nativeFilterDenseStart)%3==0);
+inline constexpr auto nativeFilterPoints=[] {
+    std::array<int,nativeFilterSegments+1> points{};
+    size_t index=0;
+    for(int point=0;point<nativeFilterDenseStart;point+=2)points[index++]=point;
+    for(int point=nativeFilterDenseStart;point<=virion_visual::filterPoints;++point)points[index++]=point;
+    return points;
+}();
+constexpr int nativeFilterPreviewStride=6;
+inline constexpr auto nativeFilterPreviewPoints=[] {
+    std::array<int,virion_visual::filterPoints/nativeFilterPreviewStride+1> points{};
+    for(size_t index=0;index<points.size();++index)points[index]=int(index)*nativeFilterPreviewStride;
+    return points;
+}();
+static_assert(virion_visual::filterPoints%nativeFilterPreviewStride==0 && nativeFilterPreviewStride%2==0);
 enum class Kind { source,overview,filter,lfo,unused };
 struct Point {Kind kind=Kind::unused;int channel=0,point=0;};
 struct Geometry {int step=0,height=0;};
@@ -38,6 +59,35 @@ inline constexpr auto kParameters=[] {
     return result;
 }();
 constexpr const std::array<int,pointCount>& parameters(){return kParameters;}
+using Inputs=std::array<double,8>;
+
+// Match the static render inputs so edits only recalculate requested graphs
+// whose waveform, small-signal response or LFO curve has changed.
+inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tempo) {
+    if(graph<3) {
+        const size_t osc=size_t(graph);
+        const auto wave=osc==0?patch.oscillator1:osc==1?patch.oscillator2:patch.oscillator3;
+        Inputs key{double(wave),osc==0?patch.oscillator1Semitones:osc==1?patch.oscillator2Semitones:patch.oscillator3Semitones,
+                   osc==0?0:osc==1?patch.detuneCents:patch.oscillator3DetuneCents};
+        if(wave==virion::Waveform::pulse || wave==virion::Waveform::classic)key[3]=osc==1?patch.pulseWidth2:patch.pulseWidth;
+        if(wave==virion::Waveform::classic) {
+            key[4]=patch.classicWaveIds[osc];key[5]=patch.classicWaveBlends[osc];
+            key[6]=patch.classicShapes[osc];key[7]=patch.ti2ClassicSourceGain;
+        } else if(wave==virion::Waveform::wavetable) {
+            key[4]=patch.wavetableIds[osc];key[5]=patch.wavetablePositions[osc];key[6]=patch.wavetableInterpolation[osc];
+        }
+        return key;
+    }
+    if(graph<5) {
+        const bool second=graph==4;
+        const auto mode=second?patch.filter2Mode:patch.filter1Mode;
+        return {double(mode),second?patch.cutoff2Hz:patch.cutoffHz,second?patch.resonance2Q:patch.resonanceQ,rate,
+                double(!second && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6)),
+                double(patch.ti2ClassicFilters),double(virion::analogFilterMode(mode)?patch.analogDriveRaw:0)};
+    }
+    const auto& lfo=patch.lfos[size_t(graph-5)];
+    return {double(lfo.waveform),lfo.tempoSync?tempo/60/lfo.beatsPerCycle:lfo.rateHz,rate};
+}
 // Keep the source control count aligned with mpc_source_grid.controls().
 constexpr int sourceControlCount(int oscillator,int algorithm) {
     int count=algorithm==0?2+(oscillator<2):algorithm==1?3:

@@ -38,6 +38,22 @@ def source_control_layout(osc,algorithm):
     return mpc_source_grid.layout(osc,algorithm)
 
 
+def source_plot_geometry(osc,algorithm,*,fixed=False):
+    if fixed:
+        return max((mpc_source_grid.plot_geometry(osc,mode) for mode in range(8)),
+                   key=lambda geometry:geometry['columns'])
+    return mpc_source_grid.plot_geometry(osc,algorithm)
+
+
+def mode_ranges(modes):
+    """Disjoint ranges let native visibility follow the canonical algorithm."""
+    ranges=[]
+    for mode in modes:
+        if ranges and ranges[-1][1]+1==mode:ranges[-1]=(ranges[-1][0],mode)
+        else:ranges.append((mode,mode))
+    return ranges
+
+
 def assets(out,font):
     mpc_osc_overview.assets(out)
     for name,points in [
@@ -48,20 +64,10 @@ def assets(out,font):
         icon.save(out/('classic-shape-'+name+'.png'))
 
 
-def build(c):
+def build(c,*,native_tabs=False):
     if c.page['kind']!='sources':return False
+    if native_tabs:c.page['native_source_viewport']=True
     ui=c.ui;b=c.byid;d=c.draw
-    def conditions(osc,mode=None,family=None):
-        handles=[]
-        if mode is not None:handles.append(f'IndexedEnabling/{mode}/6/Parameter {b[f"oscillator{osc+1}"]}')
-        if family is not None:handles.append(f'IndexedEnabling/{family}/8/Parameter {b[f"source{osc}.algorithm"]}')
-        return handles
-    def add(index,x,y,w,h,style,mode=None,osc=None,caption=None,family=None,region=None):
-        node=c.control(index,x,y,w,h,style,caption)
-        for handle in conditions(osc,mode,family):mpc_extra_panels.when(node,handle,ui)
-        if region is not None:mpc_extra_panels.when(node,f'IndexedEnabling/{region}/2/Parameter {b[f"source{osc}.classic.pulseRegion"]}',ui)
-        c.children.append(node)
-        c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,source=osc,mode=mode,family=family,caption=caption,region=region))
     def backdrop(width):
         key=f'SourcePlotWidth{width}'
         if not any(next(value for name,value in definition if name=='key')==key for definition in c.definitions):
@@ -81,35 +87,72 @@ def build(c):
         c.slots.append(dict(index=family,targets=[mode,b[f'source{osc}.waveform'],b[f'source{osc}.type']],x=28,y=92,w=592,h=36,style='source.mode',source=osc))
         table_selector=f'SourceTableSelector{osc}'
         c.define(table_selector,[c.label('caption','WAVETABLE','12 0 140 36',14,'ffaeb0b7'),c.label('value',None,'160 0 380 36',20,'fff4f3ef','Value'),c.label('arrow','v','556 0 24 36',19,'fff4f3ef')],menu_actions)
+        node=ui.entry(f'Source {osc+1} wavetable',table_selector,ui.obj(('version',1),('handleName','Data')),'648 92 592 36','Yes','Show','Always',remap=[('Data',f'Parameter {b[f"wavetable{osc}.id"]}')])
+        table_gate=f'RangedEnabling/2/7/8/Parameter {family}'
+        mpc_extra_panels.when(node,table_gate,ui)
+        c.children.append(node)
         for selected in range(2,8):
-            node=ui.entry(f'Source {osc+1} wavetable',table_selector,ui.obj(('version',1),('handleName','Data')),'648 92 592 36','Yes','Show','Always',remap=[('Data',f'Parameter {b[f"wavetable{osc}.id"]}')])
-            for handle in conditions(osc,family=selected):mpc_extra_panels.when(node,handle,ui)
-            c.children.append(node)
             c.slots.append(dict(index=b[f'wavetable{osc}.id'],x=648,y=92,w=592,h=36,style='source.tableSelector',source=osc,family=selected,caption='WAVETABLE'))
-        layouts={mpc_source_grid.plot_geometry(osc,selected)['columns']:mpc_source_grid.plot_geometry(osc,selected) for selected in range(8)}
+        if native_tabs:
+            geometry=source_plot_geometry(osc,0,fixed=True)
+            layouts={geometry['columns']:geometry}
+        else:
+            layouts={mpc_source_grid.plot_geometry(osc,selected)['columns']:mpc_source_grid.plot_geometry(osc,selected) for selected in range(8)}
         for columns,geometry in sorted(layouts.items()):
             width=geometry['width']
-            layout_gate=f'IndexedEnabling/{columns-1}/3/Parameter {b[f"source{osc}.ui.layout"]}'
+            layout_gate=None if native_tabs else f'IndexedEnabling/{columns-1}/3/Parameter {b[f"source{osc}.ui.layout"]}'
             node=ui.entry('Source waveform backdrop',backdrop(width),ui.obj(('version',1),('handleName','Data')),f'{PLOT_LEFT} {PLOT_TOP} {width} {PLOT_HEIGHT}','No','Show','Always',remap=[('Data','Parameter 0')])
-            mpc_extra_panels.when(node,layout_gate,ui)
+            if layout_gate:mpc_extra_panels.when(node,layout_gate,ui)
             c.children.append(node)
             for point in range(0,96,3):
                 segments=c.line_segment(f'Source {osc+1} scope {point}',f'wave-source-{geometry["wave_step"]}.png',SCOPE_LEFT+point*geometry['wave_step'],SCOPE_TOP,geometry['wave_step'],SCOPE_HEIGHT,'wave',osc,point)
                 for segment in segments:
-                    mpc_extra_panels.when(segment,layout_gate,ui)
+                    if layout_gate:mpc_extra_panels.when(segment,layout_gate,ui)
                 c.children.extend(segments)
             shield=c.graph_shield(f'Source {osc+1} readonly waveform',
                 f'{SCOPE_LEFT-1} {SCOPE_TOP} {96*geometry["wave_step"]+1} {SCOPE_HEIGHT}')
-            mpc_extra_panels.when(shield,layout_gate,ui)
+            if layout_gate:mpc_extra_panels.when(shield,layout_gate,ui)
             c.children.append(shield)
             for name,text,minimum,maximum in [('Waveform caption','WAVEFORM PREVIEW',0,1),('Reference wave caption','REFERENCE WAVE',2,7)]:
                 caption=c.label(name,text,f'{PLOT_LEFT+12} {PLOT_TOP+CAPTION_TOP} {width-24} 24',14,'ffaeb0b7')
-                mpc_extra_panels.when(caption,layout_gate,ui)
+                if layout_gate:mpc_extra_panels.when(caption,layout_gate,ui)
                 mpc_extra_panels.when(caption,f'RangedEnabling/{minimum}/{maximum}/8/Parameter {family}',ui)
                 c.children.append(caption)
-        for selected in range(8):
-            for param,title,style,xx,yy in source_control_layout(osc,selected):
-                add(b[param],xx,yy,CONTROL_WIDTH,CONTROL_HEIGHT,style,osc=osc,caption=title,family=selected)
+        control_layouts=[source_control_layout(osc,selected) for selected in range(8)]
+        if native_tabs:
+            # Native tabs can mount directly onto the sound parameters. Reuse
+            # each control definition and only vary its placement or mode gate.
+            placements={}
+            for selected,controls in enumerate(control_layouts):
+                for placement in controls:
+                    placements.setdefault(placement,[]).append(selected)
+            for (param,title,style,xx,yy),modes in placements.items():
+                for minimum,maximum in mode_ranges(modes):
+                    node=c.control(b[param],xx,yy,CONTROL_WIDTH,CONTROL_HEIGHT,style,title)
+                    if (minimum,maximum)!=(0,7):
+                        gate=(f'IndexedEnabling/{minimum}/8/Parameter {family}' if minimum==maximum
+                              else f'RangedEnabling/{minimum}/{maximum}/8/Parameter {family}')
+                        mpc_extra_panels.when(node,gate,ui)
+                    c.children.append(node)
+        else:
+            for (xx,yy),targets in mpc_source_grid.shared_knobs(osc).items():
+                identity=mpc_source_grid.shared_id(osc,xx,yy)
+                caption=b[identity+'.caption']
+                node=c.control(b[identity],xx,yy,CONTROL_WIDTH,CONTROL_HEIGHT,'sharedKnob',caption)
+                if not all(targets):mpc_extra_panels.when(node,f'NonZero/Parameter {caption}',ui)
+                c.children.append(node)
+            if osc==1:
+                param,title,style,xx,yy=control_layouts[2][-1]
+                node=c.control(b[param],xx,yy,CONTROL_WIDTH,CONTROL_HEIGHT,style,title)
+                mpc_extra_panels.when(node,table_gate,ui)
+                c.children.append(node)
+        for selected,controls in enumerate(control_layouts):
+            for param,title,style,xx,yy in controls:
+                slot=dict(index=b[param],x=xx,y=yy,w=CONTROL_WIDTH,h=CONTROL_HEIGHT,
+                          style=style,source=osc,caption=title,family=selected)
+                if not native_tabs:
+                    slot['component_index']=b[param] if style=='sourceFMMode' else b[mpc_source_grid.shared_id(osc,xx,yy)]
+                c.slots.append(slot)
                 targets=[]
                 if param==f'source{osc}.classic.shape':targets=[b[f'classic{osc}.shape']]
                 elif param==f'source{osc}.classic.waveOrWidth':targets=[b[f'classic{osc}.id'],b[f'classic{osc}.blend'],b['pulseWidth2' if osc==1 else 'pulseWidth']]
@@ -122,7 +165,7 @@ def build(c):
         center=shape_x+CONTROL_WIDTH//2
         for name,xx,yy in [('spectral',center-56,shape_y+84),('sawtooth',center-12,shape_y+2),('pulse',center+32,shape_y+84)]:
             node=ui.entry('Classic '+name+' endpoint','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',f'classic-shape-{name}.png')),f'{xx} {yy} 24 16','No','Show','Always')
-            for handle in conditions(osc,family=0):mpc_extra_panels.when(node,handle,ui)
+            mpc_extra_panels.when(node,f'IndexedEnabling/0/8/Parameter {family}',ui)
             c.children.append(node)
         c.mapping['Q-Link 13']=coarse
         if osc:
@@ -130,7 +173,10 @@ def build(c):
             c.mapping['Q-Link 14']=fine
         c.mapping['Q-Link 1']=family
     if c.page['mixer']:mpc_osc_overview.build(c)
-    add(b['unison'],496,12,232,48,'unisonHeader',caption='UNISON');c.mapping['Q-Link 8']=b['unison']
+    unison=b['unison']
+    c.children.append(c.control(unison,496,12,232,48,'unisonHeader','UNISON'))
+    c.slots.append(dict(index=unison,x=496,y=12,w=232,h=48,style='unisonHeader',caption='UNISON'))
+    c.mapping['Q-Link 8']=unison
     return True
 
 
@@ -139,7 +185,7 @@ def render(c):
     d=c.draw;im=c.image;b=c.byid;params=c.params
     for osc in c.page['source_ids']:
         family=round(params[b[f'source{osc}.algorithm']]['default'])
-        geometry=mpc_source_grid.plot_geometry(osc,family);width=geometry['width']
+        geometry=source_plot_geometry(osc,family,fixed=c.page.get('native_source_viewport',False));width=geometry['width']
         d.rectangle((PLOT_LEFT,PLOT_TOP,PLOT_LEFT+width-1,PLOT_TOP+PLOT_HEIGHT-1),fill='#111317')
         for row in (12,220,428):d.line((PLOT_LEFT+4,PLOT_TOP+row,PLOT_LEFT+width-4,PLOT_TOP+row),fill='#2f3337')
         d.text((40,110),f'OSC {osc+1}',font=c.font(20,True),fill='#f4f3ef',anchor='lm');d.text((160,110),'TYPE',font=c.font(14),fill='#aeb0b7',anchor='lm');d.text((248,110),c.value(params[b[f'source{osc}.algorithm']]),font=c.font(20),fill='#f4f3ef',anchor='lm');d.text((584,110),'v',font=c.font(19),fill='#f4f3ef',anchor='lm')

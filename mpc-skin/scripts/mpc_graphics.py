@@ -9,6 +9,9 @@ TABLE_REAR_SEGMENTS=32
 TABLE_FRONT_SEGMENTS=64
 TABLE_COUNT=3*(TABLE_LAYERS*TABLE_REAR_SEGMENTS+TABLE_FRONT_SEGMENTS)
 FILTER_POINTS=288
+NATIVE_FILTER_DENSE_START=264
+NATIVE_FILTER_POINTS=(*range(0,NATIVE_FILTER_DENSE_START,2),*range(NATIVE_FILTER_DENSE_START,FILTER_POINTS+1))
+NATIVE_FILTER_PREVIEW_POINTS=tuple(range(0,FILTER_POINTS+1,6))
 FILTER_LEVELS=128
 FILTER_FRAMES=FILTER_LEVELS*FILTER_LEVELS
 FILTER_BANDS=4
@@ -21,6 +24,7 @@ LEGACY_COUNT=PRIMARY_COUNT+TABLE_COUNT
 VALUE_COUNT=LEGACY_COUNT+2*(FILTER_POINTS-96)
 FILTER_DB_MIN=-60
 FILTER_DB_MAX=42
+NATIVE_MPC_PARAMETER_LIMIT=4096
 
 
 def key(bank,kind,channel,point,layer=None):
@@ -40,11 +44,19 @@ def end_key(kind,channel):
     return f'visual.curve.{kind}.{channel}.end'
 
 
+def native_filter_preview_key(bank,channel,point):
+    return f'visual.filter.preview.{bank}.{channel}.{point}'
+
+
 TIME_KEY='visual.curve.time'
 
 
 def curve_points(kind):
     return FILTER_POINTS if kind=='filter' else 96
+
+
+def filter_sample_points(native_tabs):
+    return NATIVE_FILTER_POINTS if native_tabs else range(FILTER_POINTS+1)
 
 
 def bank_keys(bank):
@@ -53,6 +65,19 @@ def bank_keys(bank):
     keys += [key(bank,'filter',channel,point) for channel in range(2) for point in range(96,FILTER_POINTS)]
     assert len(keys)==VALUE_COUNT
     return keys
+
+
+def native_mpc_parameter_aliases(parameters):
+    """Map high native handles to retired graph slots the MPC can address."""
+    retired=set(bank_keys(1))
+    slots=[index for index,parameter in enumerate(parameters[:NATIVE_MPC_PARAMETER_LIMIT])
+           if parameter['id'] in retired]
+    high=range(NATIVE_MPC_PARAMETER_LIMIT,len(parameters))
+    if len(high)>len(slots):
+        raise ValueError('The native MPC parameter aliases exceed the retired graph slots')
+    # Canonical IDs only append. Taking slots in schema order keeps existing
+    # aliases stable while preserving every original parameter in chunks.
+    return dict(zip(high,slots))
 
 
 def make_atlas(path,step,height,colour,bands=1):
