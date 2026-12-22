@@ -440,6 +440,8 @@ public:
     }
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
     void render(float* left, float* right, std::size_t frames) {
+        // Routing may change between event segments, never within this call.
+        const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
         const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && patch_.ti2ParallelMix &&
             patch_.ti2ClassicFilters && patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
@@ -549,10 +551,10 @@ public:
                         if(!originalClassic)
                             a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], patch_.oscillator1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,&classicA);
                         double carrierStep = lane.dt2;
-                        if (!nativeWavePhase(1,patch_.oscillator2)&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + c[fmDepth] * a;
-                        else if (!nativeWavePhase(1,patch_.oscillator2)&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(c[fmDepth] * a / 12.0);
+                        if (!nativeSecondPhase&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + c[fmDepth] * a;
+                        else if (!nativeSecondPhase&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(c[fmDepth] * a / 12.0);
                         const double carrierPhase = lane.osc2.phase();
-                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod, (nativeWavePhase(1,patch_.oscillator2)&&patch_.ti2WaveFmAmount?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,&classicA)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,&classicB) + lane.syncCorrection;
+                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&patch_.ti2WaveFmAmount?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,&classicA)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,&classicB) + lane.syncCorrection;
                         lane.syncCorrection = 0.0;
                         if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
                             const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
@@ -565,7 +567,7 @@ public:
                             b += 0.5 * jump * (1.0 - fraction) * (1.0 - fraction);
                             lane.syncCorrection = -0.5 * jump * fraction * fraction;
                             lane.osc2.reset((1.0 - fraction) * step);
-                            if(nativeWavePhase(1,patch_.oscillator2)) {
+                            if(nativeSecondPhase) {
                                 lane.wavePhase[1].phase=ti2::oscillatorPhaseWord(lane.osc2.phase());
                                 lane.wavePhase[1].cursor=lane.wavePhase[1].blockFrames;lane.wavePhase[1].needsInitialization=false;
                             }
@@ -781,10 +783,10 @@ private:
             phase-=std::floor(phase);
             const auto bits=uint32_t(phase*16777216.0);
             const auto signedPhase=bits&0x800000u?int32_t(bits)-0x1000000:int32_t(bits);
-            const auto first=ti2::waveSample(table,signedPhase,c);
+            const auto first=ti2::waveSampleBounded(table,signedPhase,c);
             if(patch_.ti2WavePWM[index]) {
                 const auto offset=ti2::wavePWMWidth(int32_t(patch_.ti2WavePWMWidth[index])*66052,0);
-                return ti2::wavePWMMix(first,ti2::waveSample(table,ti2::OscillatorRandom::wrap(int64_t(signedPhase)+offset),c))/8388608.0;
+                return ti2::wavePWMMix(first,ti2::waveSampleBounded(table,ti2::OscillatorRandom::wrap(int64_t(signedPhase)+offset),c))/8388608.0;
             }
             return first/8388608.0;
         }
@@ -935,7 +937,7 @@ private:
         }
         // The opt-in profile reads firmware-resident identity zero immediately.
         // Streamed identities retain shared warm state; eviction is unproved.
-        return cold&&patch_.ti2WaveBootstrap&&!(ti2ResidentWave_&&identity==0)?0:ti2::waveSample(ti2Waves_.waves[identity],phase,control);
+        return cold&&patch_.ti2WaveBootstrap&&!(ti2ResidentWave_&&identity==0)?0:ti2::waveSampleBounded(ti2Waves_.waves[identity],phase,control);
     }
     double grainSample(Oscillator& oscillator,ti2::WavetablePhase& phaseState,ti2::GrainVoice& grain,
                        double increment,std::size_t index,const std::array<double,controlCount>& controls,

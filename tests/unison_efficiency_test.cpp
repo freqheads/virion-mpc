@@ -95,5 +95,20 @@ void preparedEnvelopes(){
         }
     }
 }
+void boundedWaveSamples(){
+    virion::ti2::WaveTable wave;wave.frames=2;wave.stride=16;
+    wave.bands.push_back({8388607,4,4,false});wave.samples.resize(32);
+    for(std::size_t i=0;i<wave.samples.size();++i)wave.samples[i]=i%2?8388607:-8388608;
+    assert(wave.valid());
+    for(int32_t phase:{-8388608,-1,0,1,1048576,8388607})
+      for(int32_t ratio:{0,1,32768,65536,8388352})
+       for(int32_t blend:{0,4194304,8388607}){
+        const virion::ti2::WaveControls c{4,blend,ratio,4};
+        assert(virion::ti2::waveSample(wave,phase,c)==virion::ti2::waveSampleBounded(wave,phase,c));
+    }
+    // General public controls can extrapolate: their output must still clamp.
+    const virion::ti2::WaveControls extrapolating{4,0,-32768,4};
+    assert(virion::ti2::waveSample(wave,1048576,extrapolating)==-8388608);
 }
-int main(){words();identityHistory();stationaryControls();preparedEnvelopes();std::cout<<"PASS: exact unison filter/wave rounding, histories, controls and prepared envelope rates\n";}
+}
+int main(){words();identityHistory();stationaryControls();preparedEnvelopes();boundedWaveSamples();std::cout<<"PASS: unison filter/wave rounding, bounded sampling, histories, controls and prepared envelope rates\n";}
