@@ -40,6 +40,7 @@ public:
         }
     }
     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value); }
+    void setTI2SendCurve(const std::array<std::int32_t,33>* sustain){extended_.setTI2SendCurve(sustain);}
     void reset() {
         extended_.reset();
         for (auto& line : chorus_) line.reset();

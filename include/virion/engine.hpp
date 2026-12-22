@@ -74,6 +74,7 @@ public:
         // Nonzero coefficients are required to leave attack/release stages.
         if(tables.attack.back()==0 || tables.decay[32]==0)return false;
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
+        if(ti2EffectSends_)effects_.setTI2SendCurve(&ti2Tables_.sustain);
         if(ti2SectionGain_)setTargets(false);
         return true;
     }
@@ -84,6 +85,13 @@ public:
         if(enabled&&!ti2TablesLoaded_)return false;
         if(enabled==ti2SectionGain_)return true;
         ti2SectionGain_=enabled;setTargets(false);return true;
+    }
+    // Experimental expanded Classic Delay/Reverb-mode1 return Send curve.
+    // Default OFF; other topology, ramps and Tape modes remain independent.
+    bool setTI2EffectSends(bool enabled){
+        if(activeVoices()||(enabled&&!ti2TablesLoaded_))return false;
+        ti2EffectSends_=enabled;
+        effects_.setTI2SendCurve(enabled?&ti2Tables_.sustain:nullptr);return true;
     }
     // Instance-only comparison profile. Isolated pitch is verified; complete
     // preset gain/phase composition still has a known clipping regression.
@@ -1218,6 +1226,7 @@ private:
     ti2::PitchAllocation pitchAllocation_;
     std::vector<ti2::ClassicSpectralVoice> classicVoices_;
     bool ti2SectionGain_=false;
+    bool ti2EffectSends_=false;
     std::array<double,3> classicFreePhase_{{0,.2718281828,.6180339887}},classicFreeFrequency_{{440,440,440}};
     bool ti2ClassicKeyfollow_=false;
     bool ti2ClassicPitch_=false;

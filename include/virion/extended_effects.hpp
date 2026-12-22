@@ -3,6 +3,7 @@
 #include "effects_common.hpp"
 #include "patch.hpp"
 #include "ti2_effect_presets.hpp"
+#include "ti2_effect_send.hpp"
 #include <complex>
 
 namespace virion {
@@ -43,6 +44,11 @@ public:
     }
     void setPresets(const ti2::EffectPresets& presets){presets_=presets;hasPresets_=true;configureReverb();}
     bool hasPresets()const{return hasPresets_;}
+    // Setup/comparison profile only. No borrowed resource pointer or Patch ID.
+    void setTI2SendCurve(const std::array<std::int32_t,33>* sustain){
+        sendCurve_=sustain!=nullptr;if(sustain)sendSustain_=*sustain;
+        configureSendWeights();
+    }
     void setSettings(const EffectsSettings& value,double tempo){
         const auto next=sanitized(value);
         if(next.atomizerMode!=settings_.atomizerMode || next.atomizerBeats!=settings_.atomizerBeats){atomizerAnchored_=false;atomizerPhase_=0;}
@@ -165,6 +171,8 @@ private:
         for(unsigned c=0;c<2;++c){delayLow_[c]+=.08*(wet[c]-delayLow_[c]);
             wet[c]=s.delayColor<0?blend(wet[c],delayLow_[c],-s.delayColor):blend(wet[c],wet[c]-delayLow_[c],s.delayColor);}
         if(s.delayMode==0&&s.delayType==0)return x;
+        if(sendCurve_&&s.delayType==0)
+            return {x[0]*delaySend_[0]+wet[0]*delaySend_[1],x[1]*delaySend_[0]+wet[1]*delaySend_[1]};
         return {blend(x[0],wet[0],s.delayMix),blend(x[1],wet[1],s.delayMix)};
     }
     // Exact settings-only coefficient work. No delay, filter, RNG or phase
@@ -185,6 +193,12 @@ private:
         distortionBiasDenominator_=1+std::abs(distortionBias_);
         atomizerLength_=std::clamp(rate_*60*s.atomizerBeats/tempo_*std::exp2(-(s.atomizerMode-1)/4.),16.,rate_*8.);
         atomizerStep_=std::exp2(s.atomizerTranspose/12);
+        configureSendWeights();
+    }
+    void configureSendWeights(){
+        if(!sendCurve_)return;
+        delaySend_=ti2::effectSendWeights(sendSustain_,settings_.delayMix,true);
+        reverbSend_=ti2::effectSendWeights(sendSustain_,settings_.reverbMix,false);
     }
     void configureReverb(){
         const auto& s=settings_;const double scale[4]{.45,.65,.85,1.15};
@@ -201,6 +215,8 @@ private:
             for(unsigned i=0;i<2;++i){const double past=diffuser_[c][i].read(diffuserLengths_[c][i]),v=past-.5*wet[c];diffuser_[c][i].write(wet[c]+.5*v);wet[c]=v;}
             wet[c]*=1+.4*s.reverbColor;reverbLast_[c]=finite(wet[c]);}
         if(!s.reverbMode)return x;
+        if(sendCurve_&&s.reverbMode==1)
+            return {x[0]*reverbSend_[0]+wet[0]*reverbSend_[1],x[1]*reverbSend_[0]+wet[1]*reverbSend_[1]};
         return {blend(x[0],wet[0],s.reverbMix),blend(x[1],wet[1],s.reverbMix)};
     }
     std::array<double,2> atomizer(std::array<double,2> x){
@@ -219,6 +235,8 @@ private:
     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;
     double bitSteps_=0,distortionPole_=0,distortionBias_=0,distortionK_=0,distortionBiasTanh_=0,distortionBiasDenominator_=1;
     double atomizerLength_=0,atomizerStep_=1;
+    bool sendCurve_=false;std::array<std::int32_t,33> sendSustain_{};
+    std::array<double,2> delaySend_{},reverbSend_{};
     std::uint64_t sample_=0,atomizerWrites_=0,atomizerStart_=0;double atomizerPhase_=0;std::uint32_t noise_=0x68127531;
     std::array<DelayLine,2> chorus_,delay_,comb_,predelay_,atomizer_;
     std::array<std::array<DelayLine,4>,2> reverb_,diffuser_;
