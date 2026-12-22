@@ -22,6 +22,13 @@ struct EnvelopeSettings {
     double attack = 0.01, decay = 0.15, sustain = 0.65, release = 0.25;
 };
 
+// Engine-owned coefficients for sanitized role settings and sample rate.
+struct EnvelopeRates { double attack = 0.0, decay = 0.0; };
+inline EnvelopeRates prepareEnvelopeRates(const EnvelopeSettings& settings, double sampleRate) {
+    return {1.0 / std::max(1.0, settings.attack * sampleRate),
+        (1.0 - settings.sustain) / std::max(1.0, settings.decay * sampleRate)};
+}
+
 class Envelope {
 public:
     enum class Stage { idle, attack, decay, sustain, release };
@@ -40,16 +47,27 @@ public:
         stage_ = Stage::release;
     }
     double process(const EnvelopeSettings& settings, double sampleRate) {
+        return processStage(settings,sampleRate,nullptr);
+    }
+    double process(const EnvelopeSettings& settings, const EnvelopeRates& rates) {
+        return processStage(settings,0.0,&rates);
+    }
+    bool active() const { return ti2Enabled_?ti2Envelope_.active():stage_ != Stage::idle; }
+    bool releasing() const { return ti2Enabled_?ti2Envelope_.releasing():stage_ == Stage::release; }
+    double level() const { return ti2Enabled_?ti2Envelope_.level():level_; }
+private:
+    // Both entry points share the same stage transitions and retirement rule.
+    double processStage(const EnvelopeSettings& settings,double sampleRate,const EnvelopeRates* rates) {
         if(ti2Enabled_)return ti2Envelope_.process();
         switch (stage_) {
         case Stage::idle: return 0.0;
         case Stage::attack:
-            level_ = std::min(1.0, level_ + 1.0 / std::max(1.0, settings.attack * sampleRate));
+            level_ = std::min(1.0, level_ + (rates?rates->attack:1.0/std::max(1.0,settings.attack*sampleRate)));
             if (level_ >= 1.0) stage_ = Stage::decay;
             break;
         case Stage::decay:
             level_ = std::max(settings.sustain, level_ -
-                (1.0 - settings.sustain) / std::max(1.0, settings.decay * sampleRate));
+                (rates?rates->decay:(1.0-settings.sustain)/std::max(1.0,settings.decay*sampleRate)));
             if (level_ <= settings.sustain) stage_ = Stage::sustain;
             break;
         case Stage::sustain: level_ = settings.sustain; break;
@@ -60,10 +78,6 @@ public:
         }
         return level_;
     }
-    bool active() const { return ti2Enabled_?ti2Envelope_.active():stage_ != Stage::idle; }
-    bool releasing() const { return ti2Enabled_?ti2Envelope_.releasing():stage_ == Stage::release; }
-    double level() const { return ti2Enabled_?ti2Envelope_.level():level_; }
-private:
     bool ti2Enabled_=false;
     ti2::AudibleEnvelope ti2Envelope_;
     Stage stage_ = Stage::idle;
@@ -108,12 +122,12 @@ public:
             // Linear BLEP corrections can overlap: narrow TI duties must not be
             // widened to one phase step. The default preserves older presets.
             const double width = narrowPulse?bounded(pulseWidth,0.0,1.0,0.5):std::clamp(pulseWidth, dt, 1.0 - dt);
+            if(narrowPulse && (width==0.0 || width==1.0)){advance(step);return 0.0;}
             double shifted = phase_ - width;
             if (shifted < 0.0) shifted += 1.0;
             value = (phase_ < width ? 1.0 : -1.0) + blep(phase_, dt) - blep(shifted, dt);
             // Remove the pulse's analytic DC offset for asymmetric widths.
             value -= 2.0 * width - 1.0;
-            if(narrowPulse && (width==0.0 || width==1.0))value=0.0;
         } else if (waveform == Waveform::triangle) {
             double shifted = phase_ + 0.5;
             if (shifted >= 1.0) shifted -= 1.0;

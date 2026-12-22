@@ -66,5 +66,24 @@ void stationaryControls(){
     s.reset(-0.0);s.target(0.0);assert(!s.stationaryAt(-0.0));
     const auto zero=s.next();assert(!std::signbit(zero)&&s.stationaryAt(zero));
 }
+void preparedEnvelopes(){
+    for(double rate:{1000.,8000.,44100.,48000.,96000.,192000.})
+      for(auto settings:{virion::EnvelopeSettings{0,0,0,0},virion::EnvelopeSettings{.001,.003,1,.005},
+                         virion::EnvelopeSettings{.02,.07,.65,.1},virion::EnvelopeSettings{.7,.4,.2,.2}}){
+        virion::Envelope direct,prepared;
+        auto rates=virion::prepareEnvelopeRates(settings,rate);
+        direct.start();prepared.start();
+        for(unsigned frame=0;frame<5000;++frame){
+            if(frame==73 || frame==611){
+                settings.attack=.003;settings.decay=.02;settings.sustain=.4;
+                rates=virion::prepareEnvelopeRates(settings,rate);
+            }
+            if(frame==417 || frame==1500){direct.stop(settings.release,rate);prepared.stop(settings.release,rate);}
+            if(frame==543){direct.start();prepared.start();}
+            const auto a=direct.process(settings,rate),b=prepared.process(settings,rates);
+            assert(sameBits(a,b)&&direct.active()==prepared.active()&&direct.releasing()==prepared.releasing());
+        }
+    }
 }
-int main(){words();identityHistory();stationaryControls();std::cout<<"PASS: exact unison filter rounding, identity histories and stationary controls\n";}
+}
+int main(){words();identityHistory();stationaryControls();preparedEnvelopes();std::cout<<"PASS: exact unison filter/wave rounding, histories, controls and prepared envelope rates\n";}

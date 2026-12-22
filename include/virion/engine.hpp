@@ -56,11 +56,13 @@ public:
         if(ti2OscillatorsLoaded_ && requested!=48000)throw std::invalid_argument("TI2 oscillator adapter requires 48000 Hz");
         if((ti2TablesLoaded_ || ti2FiltersLoaded_) && requested!=48000 && requested!=44100)
             throw std::invalid_argument("TI2 envelopes require 44100 or 48000 Hz");
+        invalidateFilterDesignCache();
         sampleRate_ = requested;
         effects_.prepare(sampleRate_);
         for (auto& control : controls_) control.prepare(sampleRate_);
         tailDecay_ = std::exp(-1.0 / (0.003 * sampleRate_));
         patch_ = sanitized(patch_, sampleRate_);
+        refreshEnvelopeRates();
         if(ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch)pitchAllocation_.initialize(ti2Oscillators_);
         refreshTI2Envelope(); refreshModulation(); panic(); setTargets(true); resetFineDriftLifetime();
     }
@@ -190,6 +192,7 @@ public:
         if(tables.hasParallelMix && (!valid(tables.balanceCurve)||!valid(tables.parallelProfile)||
             int64_t(tables.parallelProfile[0])*2+tables.parallelProfile[1]<=0))return false;
         ti2FilterTables_=tables;ti2FiltersLoaded_=true;
+        ++filterTableGeneration_;invalidateFilterDesignCache();
         for(auto& voice:voices_)for(auto& lane:voice.lanes){lane.filter1={};lane.filter2={};}
         setTargets(false);
         return true;
@@ -284,13 +287,15 @@ public:
             controls_[classicShape1+source].reset(shape);
             controls_[classicPosition1+source].reset(position);
         }
-        patch_ = sanitized(patch, sampleRate_);
+        patch_ = patch;
+        refreshEnvelopeRates();
         refreshTI2Envelope();
         if(ti2TablesLoaded_ && envelopeReset)panic();
         else if(ti2TablesLoaded_ && patch_.ti2Amplitude && amplitudeControlsChanged)
             for(auto& voice:voices_)if(voice.envelope.active())voice.envelope.updateTI2(ti2Amplitude_);
         refreshModulation();
         if(classicChanged)std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
+        if(modesChanged)invalidateFilterDesignCache();
         if (modesChanged) for (auto& voice : voices_) {
             for (auto& lane : voice.lanes) { lane.filter1 = {}; lane.filter2 = {}; }
             voice.tick = 0;
@@ -327,6 +332,12 @@ public:
         if (patch_.arpeggiator.mode == ArpMode::off || patch_.arpeggiator.mode == ArpMode::matrix) stopVoice(note);
     }
 private:
+    void refreshEnvelopeRates() {
+        envelopeRates_[0]=prepareEnvelopeRates(patch_.amplitude,sampleRate_);
+        envelopeRates_[1]=prepareEnvelopeRates(patch_.filterEnvelope,sampleRate_);
+        for(std::size_t i=0;i<2;++i)
+            envelopeRates_[i+2]=prepareEnvelopeRates(patch_.modulationEnvelopes[i],sampleRate_);
+    }
     void refreshTI2Envelope() {
         if(ti2TablesLoaded_) {
             const auto scale=sampleRate_==44100?0x4406f7:0x3e8000;
@@ -340,6 +351,7 @@ private:
     bool ti2FiltersLoaded_=false;
     ti2::EnvelopeTables ti2Tables_{};
     ti2::EnvelopeParameters ti2Amplitude_{},ti2FilterEnvelope_{};
+    std::array<EnvelopeRates,4> envelopeRates_{};
     bool ti2TablesLoaded_=false;
     void startVoice(int note, int velocity) {
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
@@ -411,6 +423,7 @@ public:
         for (auto& voice : voices_) { voice.held = false; release(voice); }
     }
     void panic() {
+        invalidateFilterDesignCache();
         std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         outputHighpass_={};analogDither_={};oscillatorRandom_={};
         // Reset one voice at a time: a temporary for the full array exceeds
@@ -483,15 +496,18 @@ public:
             // All lanes and voices use this frame's identical section balance.
             const double subMix=nativeHyperSub?0:c[subLevel];
             const double inputDenominator=std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+c[ringLevel]);
+            // One division per frame. Multiplication can differ by a double
+            // rounding bit; the private reciprocal trial screens raw audio.
+            const double inputReciprocal=1.0/inputDenominator;
             Stereo sum{};
             for (auto& voice : voices_) {
                 if (!voice.envelope.active() && voice.fade == 0.0) continue;
                 Stereo sample{};
                 if (voice.envelope.active()) {
-                    const double amp = voice.envelope.process(patch_.amplitude, sampleRate_);
-                    const double filterEnv = voice.filterEnvelope.process(patch_.filterEnvelope, sampleRate_);
-                    const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], sampleRate_),
-                        voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], sampleRate_)}};
+                    const double amp = voice.envelope.process(patch_.amplitude, envelopeRates_[0]);
+                    const double filterEnv = voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
+                    const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], envelopeRates_[2]),
+                        voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], envelopeRates_[3])}};
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure]);
                     if (voice.tick == 0 || fineFrame.sourceAdmission) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     voice.tick = (voice.tick + 1) % 16;
@@ -574,7 +590,7 @@ public:
                             c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
                                 c[sectionLevel]*c[osc3Level]*audibleThird+c[sectionLevel]*c[ringLevel]*a*b+c[noiseLevel]*noiseSample:
                             c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample);
-                        const double input=inputDenominator==1.0?mixed:mixed/inputDenominator;
+                        const double input=mixed*inputReciprocal;
                         const double first = lane.filter1.process(input, patch_.filter1Mode);
                         double filtered = 0.0;
                         if (patch_.filterRouting == FilterRouting::parallel || patch_.filterRouting == FilterRouting::split) {
@@ -1091,8 +1107,45 @@ private:
         }
         return result;
     }
-    void configureTI2Filter(Filter& filter,double hz,double q,FilterMode mode,bool serial6) {
-        configureTI2FilterModel(filter,ti2FilterTables_,hz,q,mode,serial6,sampleRate_,patch_.analogDriveRaw,analogFilterMode(mode)?analogDither_.next():0);
+    // Engine-owned physical designs plus last-filter indices; never Voice/Lane histories.
+    struct FilterDesignKey {
+        double hz=0,q=0,rate=0;
+        FilterMode mode=FilterMode::bypass;
+        unsigned drive=0;
+        bool serial6=false,recovered=false;
+        std::uint64_t generation=0;
+        bool equals(const FilterDesignKey& other) const noexcept {
+            return hz==other.hz && q==other.q && rate==other.rate &&
+                mode==other.mode && drive==other.drive && serial6==other.serial6 &&
+                recovered==other.recovered && generation==other.generation;
+        }
+    };
+    struct FilterDesignEntry {FilterDesignKey key{};Filter model{};bool ready=false;};
+    std::array<FilterDesignEntry,2*voiceCount> filterDesignCache_{};
+    std::array<std::uint8_t,2> filterDesignLastIndices_{{2*voiceCount,2*voiceCount}};
+    std::uint64_t filterTableGeneration_=0;
+    void invalidateFilterDesignCache() noexcept {
+        for(auto& entry:filterDesignCache_)entry.ready=false;
+        filterDesignLastIndices_.fill(2*voiceCount);
+    }
+    const Filter& filterDesign(std::size_t slot,double hz,double q,FilterMode mode,bool serial6) {
+        const FilterDesignKey key{hz,q,sampleRate_,mode,patch_.analogDriveRaw,serial6,
+            ti2FiltersLoaded_ && patch_.ti2ClassicFilters,filterTableGeneration_};
+        const auto filterSlot=slot%2;
+        const auto lastIndex=filterDesignLastIndices_[filterSlot];
+        if(lastIndex<filterDesignCache_.size()) {
+            const auto& last=filterDesignCache_[lastIndex];
+            if(last.ready && last.key.equals(key)) return last.model;
+        }
+        auto& entry=filterDesignCache_[slot];
+        if(!entry.ready || !entry.key.equals(key)) {
+            if(analogFilterMode(mode)||key.recovered)
+                configureTI2FilterModel(entry.model,ti2FilterTables_,hz,q,mode,serial6,sampleRate_,patch_.analogDriveRaw);
+            else entry.model.configure(hz,q,sampleRate_,serial6);
+            entry.key=key;entry.ready=true;
+        }
+        filterDesignLastIndices_[filterSlot]=static_cast<std::uint8_t>(slot);
+        return entry.model;
     }
     void updateVoice(Voice& voice, const std::array<double, controlCount>& c, const Modulation& mod, double filterEnv,
                      UnisonDetune& detuneRatios) {
@@ -1117,19 +1170,12 @@ private:
             for(size_t index=0;index<count;++index)
                 detuneRatios.ratios[index]=std::exp2(lanePosition(index)*c[unisonDetune]/1200.0);
         }
-        // Filter design inputs are voice-local, never unison-lane-local.
-        // Build the coefficients once; each lane retains independent histories
-        // and receives its original analog dither draw below.
-        std::optional<std::array<Filter,2>> filterTemplates;
-        if(count>1) {
-            auto& models=filterTemplates.emplace();
-            if(analogFilterMode(patch_.filter1Mode)||(ti2FiltersLoaded_ && patch_.ti2ClassicFilters))
-                configureTI2FilterModel(models[0],ti2FilterTables_,hz1,q1,patch_.filter1Mode,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6,sampleRate_,patch_.analogDriveRaw);
-            else models[0].configure(hz1,q1,sampleRate_,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6);
-            if(analogFilterMode(patch_.filter2Mode)||(ti2FiltersLoaded_ && patch_.ti2ClassicFilters))
-                configureTI2FilterModel(models[1],ti2FilterTables_,hz2,q2,patch_.filter2Mode,false,sampleRate_,patch_.analogDriveRaw);
-            else models[1].configure(hz2,q2,sampleRate_);
-        }
+        // Reuse exact designs across control ticks and voices. Cache only
+        // coefficients; every lane receives its original configuration tick.
+        const auto cacheBase=std::size_t(&voice-voices_.data())*2;
+        const std::array<const Filter*,2> filterTemplates{{
+            &filterDesign(cacheBase,hz1,q1,patch_.filter1Mode,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6),
+            &filterDesign(cacheBase+1,hz2,q2,patch_.filter2Mode,false)}};
         // Prepared sources overwrite these generic increments below. Keep the
         // relative correction here for fine/detune and resource fallthroughs.
         const auto sourceKeyfollow=[&](unsigned source) {
@@ -1261,25 +1307,18 @@ private:
             };
             follow(0,patch_.oscillator1,lane.dt1);follow(1,patch_.oscillator2,lane.dt2);
             lane.dtSub = lane.dt1 * 0.5;
-            if(filterTemplates) {
-                const auto applyTemplate=[&](Filter& target,const Filter& model,FilterMode mode) {
-                    if(analogFilterMode(mode))target.configureAnalog(model.analogCoefficients(),analogDither_.next());
-                    else if(ti2FiltersLoaded_ && patch_.ti2ClassicFilters) {
-                        std::array<int32_t,10> coefficients{};
-                        (void)model.recoveredCoefficients(coefficients);
-                        target.configureTI2(coefficients);
-                    } else target.copyGenericConfigurationFrom(model);
-                };
-                applyTemplate(lane.filter1,(*filterTemplates)[0],patch_.filter1Mode);
-                applyTemplate(lane.filter2,(*filterTemplates)[1],patch_.filter2Mode);
-            } else {
-            if(analogFilterMode(patch_.filter1Mode)||(ti2FiltersLoaded_ && patch_.ti2ClassicFilters))
-                configureTI2Filter(lane.filter1,hz1,q1,patch_.filter1Mode,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6);
-            else lane.filter1.configure(hz1,q1,sampleRate_,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6);
-            if(analogFilterMode(patch_.filter2Mode)||(ti2FiltersLoaded_ && patch_.ti2ClassicFilters))
-                configureTI2Filter(lane.filter2,hz2,q2,patch_.filter2Mode,false);
-            else lane.filter2.configure(hz2,q2,sampleRate_);
-            }
+            const auto applyTemplate=[&](Filter& target,const Filter& model,FilterMode mode) {
+                // Do not cache this draw or injection; order is lane1/lane2
+                // for every original control tick, including cache hits.
+                if(analogFilterMode(mode))target.configureAnalog(model.analogCoefficients(),analogDither_.next());
+                else if(ti2FiltersLoaded_ && patch_.ti2ClassicFilters) {
+                    std::array<int32_t,10> coefficients{};
+                    (void)model.recoveredCoefficients(coefficients);
+                    target.configureTI2(coefficients);
+                } else target.copyGenericConfigurationFrom(model);
+            };
+            applyTemplate(lane.filter1,*filterTemplates[0],patch_.filter1Mode);
+            applyTemplate(lane.filter2,*filterTemplates[1],patch_.filter2Mode);
             const double panPosition = std::clamp(c[pan] + mod.pan + position * c[unisonSpread], -1.0, 1.0);
             lane.panLeft = std::sqrt(1.0 - panPosition); lane.panRight = std::sqrt(1.0 + panPosition);
             if(patch_.ti2UnisonMix) {
