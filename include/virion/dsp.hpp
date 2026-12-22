@@ -150,6 +150,10 @@ public:
         a1_ = 1.0 / (1.0 + g * (g + k_));
         a2_ = g * a1_; a3_ = g * a2_;
     }
+    // Copy only coefficients; integrator history remains lane-local.
+    void copyCoefficientsFrom(const FilterStage& other) noexcept {
+        k_=other.k_;a1_=other.a1_;a2_=other.a2_;a3_=other.a3_;
+    }
     double process(double input, FilterMode mode = FilterMode::lowpass12) {
         // Topology-preserving state-variable lowpass, two integrator states.
         const double v3 = input - state2_;
@@ -190,7 +194,13 @@ public:
     void configure(double cutoff, double q, double rate,bool cascade=false) {
         cascade_=cascade;
         recoveredEnabled_=false;
-        for (auto& stage : stages_) stage.configure(cutoff, q, rate);
+        stages_[0].configure(cutoff,q,rate);
+        stages_[1].copyCoefficientsFrom(stages_[0]);
+    }
+    // A generic configuration template never owns another lane's history.
+    void copyGenericConfigurationFrom(const Filter& other) noexcept {
+        cascade_=other.cascade_;recoveredEnabled_=false;
+        for(unsigned i=0;i<2;++i)stages_[i].copyCoefficientsFrom(other.stages_[i]);
     }
     double process(double input, FilterMode mode = FilterMode::lowpass12) {
         if (mode == FilterMode::bypass) return input;
