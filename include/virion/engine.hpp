@@ -430,6 +430,10 @@ public:
         const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && patch_.ti2ParallelMix &&
             patch_.ti2ClassicFilters && patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
+        const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
+        const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
+        const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
+            patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
         // A render call has no Engine control writes. Event delivery splits
         // render calls, so a settled value vector is reusable only to its end.
         std::array<double,controlCount> c{};
@@ -475,6 +479,9 @@ public:
                 lfos_[1].process(patch_.lfos[1].waveform, c[lfoRate2], sampleRate_)}};
             const auto parallelWeights=useParallelMix?ti2::parallelMixWeights(ti2FilterTables_,
                 int32_t(std::llround(c[balance]*127*65536))):std::array<double,2>{0,0};
+            // All lanes and voices use this frame's identical section balance.
+            const double subMix=nativeHyperSub?0:c[subLevel];
+            const double inputDenominator=std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+c[ringLevel]);
             Stereo sum{};
             for (auto& voice : voices_) {
                 if (!voice.envelope.active() && voice.fade == 0.0) continue;
@@ -491,7 +498,6 @@ public:
                     const double width = std::clamp(c[pulse] + mod.pulseWidth, minWidth, maxWidth);
                     const double width2 = std::clamp(c[pulse2] + mod.pulseWidth, minWidth, maxWidth);
                     const double mix = std::clamp(c[oscMix] + mod.oscillatorMix, 0.0, 1.0);
-                    const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
                     const auto weights=[&]() {
                         if(!originalMix)return std::array<double,2>{1-mix,mix};
                         const auto coordinate=int32_t(std::llround(mix*127*65536));
@@ -535,12 +541,8 @@ public:
                                 lane.wavePhase[1].cursor=lane.wavePhase[1].blockFrames;lane.wavePhase[1].needsInitialization=false;
                             }
                         }
-                        const auto subWave = patch_.subWaveform == SubWaveform::square ? Waveform::pulse :
-                            patch_.subWaveform == SubWaveform::triangle ? Waveform::triangle : Waveform::sine;
                         // Preserve the inaudible sub's phase clock without
                         // evaluating its stateless waveform until it contributes.
-                        const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
-                        const double subMix=nativeHyperSub?0:c[subLevel];
                         double sub=0;
                         if(subMix!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
                         else lane.sub.advance(lane.dtSub);
@@ -555,11 +557,11 @@ public:
                         const auto noiseSample=lane.noise.next();
                         // Experimental recovered gain applies only to OSC1/2
                         // and sub. OSC3/ring retain their existing gain paths.
-                        const double input = (ti2SectionGain_?
+                        const double mixed = (ti2SectionGain_?
                             c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
                                 c[sectionLevel]*c[osc3Level]*audibleThird+c[sectionLevel]*c[ringLevel]*a*b+c[noiseLevel]*noiseSample:
-                            c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample) /
-                            std::max(1.0, c[mainLevel] + subMix + c[noiseLevel] + c[osc3Level] + c[ringLevel]);
+                            c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample);
+                        const double input=inputDenominator==1.0?mixed:mixed/inputDenominator;
                         const double first = lane.filter1.process(input, patch_.filter1Mode);
                         double filtered = 0.0;
                         if (patch_.filterRouting == FilterRouting::parallel || patch_.filterRouting == FilterRouting::split) {
