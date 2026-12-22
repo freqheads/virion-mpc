@@ -240,8 +240,8 @@ public:
             patch.filter2Mode != patch_.filter2Mode || patch.filterRouting != patch_.filterRouting ||
             patch.ti2ClassicFilters!=patch_.ti2ClassicFilters || patch.ti2Serial6!=patch_.ti2Serial6;
         const bool classicChanged=patch.ti2ClassicCoupled!=patch_.ti2ClassicCoupled || (patch.ti2ClassicCoupled&&patch.classicShapes[0]!=patch_.classicShapes[0]);
-        const bool envelopeChanged=patch.ti2Amplitude!=patch_.ti2Amplitude ||
-            patch.ti2AmplitudeControls!=patch_.ti2AmplitudeControls ||
+        const bool amplitudeControlsChanged=patch.ti2AmplitudeControls!=patch_.ti2AmplitudeControls;
+        const bool envelopeReset=patch.ti2Amplitude!=patch_.ti2Amplitude ||
             patch.ti2FilterEnvelope!=patch_.ti2FilterEnvelope ||
             (patch.ti2FilterEnvelope && (patch.ti2FilterEnvelopeControls!=patch_.ti2FilterEnvelopeControls ||
                 patch.filterEnvelopeSlope!=patch_.filterEnvelopeSlope));
@@ -263,7 +263,9 @@ public:
         }
         patch_ = sanitized(patch, sampleRate_);
         refreshTI2Envelope();
-        if(ti2TablesLoaded_ && envelopeChanged)panic();
+        if(ti2TablesLoaded_ && envelopeReset)panic();
+        else if(ti2TablesLoaded_ && patch_.ti2Amplitude && amplitudeControlsChanged)
+            for(auto& voice:voices_)if(voice.envelope.active())voice.envelope.updateTI2(ti2Amplitude_);
         refreshModulation();
         if(classicChanged)std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         if (modesChanged) for (auto& voice : voices_) {

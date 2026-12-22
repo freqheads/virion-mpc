@@ -64,6 +64,34 @@ def dump_tui(ui,tui):
     return re.sub(r'^ +',lambda m:' '*(len(m[0])//2),ui.dump_json(tui),flags=re.M)
 
 
+def bind_native_mpc_parameters(tui,qlinks,parameters):
+    aliases=graphics.native_mpc_parameter_aliases(parameters)
+    reserved=set(aliases.values())
+    parameter_handle=re.compile(r'\bParameter (\d+)\b')
+
+    def host_index(index):
+        if index in reserved:
+            raise ValueError(f'Native skin already uses retired alias slot {index}')
+        return aliases.get(index,index)
+
+    def replace(match):
+        return f'Parameter {host_index(int(match[1]))}'
+
+    def rewrite(value):
+        if isinstance(value,str):
+            return parameter_handle.sub(replace,value)
+        if isinstance(value,list):
+            # SDK objects preserve ordered and duplicate keys as pairs.
+            for position,item in enumerate(value):
+                value[position]=(item[0],rewrite(item[1])) if isinstance(item,tuple) else rewrite(item)
+        return value
+
+    rewrite(tui)
+    for mapping in qlinks:
+        links=mpc_navigation.get(mapping,'Q-Links')
+        links[:]=[(key,host_index(index)) for key,index in links]
+
+
 def native_controls(ui,definitions,tabs):
     """Use host-drawn rotaries and bars while retaining each slot's binding."""
     def get(obj,key):return next(v for k,v in obj if k==key)
@@ -164,7 +192,7 @@ def make_assets(out):
         im=Image.new('RGBA',(128,48));d=ImageDraw.Draw(im);d.rounded_rectangle((0,0,127,47),radius=6,fill='#a21931' if selected else '#292c31',outline=RED if selected else EDGE,width=2);im.save(out/f'graph-select-{"on" if selected else "off"}.png')
 
 
-def build(sdk):
+def build(sdk, *, native_tabs=False):
     sys.path.insert(0,str(sdk/'tools'));import gen_ui as ui
     params=json.loads((PROJECT/'parameters.json').read_text());pages=build_pages(params)
     out=PROJECT/'skins';out.mkdir(exist_ok=True)
@@ -209,7 +237,15 @@ def build(sdk):
             bipolar=p['min']<0 or (style in ('sourceRow','mixer','mixerMain') and p['id']=='oscillatorMix')
             overlay='menu overlay' if p['kind'] in ('choice','bool') else 'knob bipolar' if bipolar else 'knob overlay'
             children=[]
-            if style=='mixerSelect':
+            if style=='sharedKnob':
+                def shared_label(name,index,y,size):
+                    data=ui.label_data('Value','fff4f3ef',size,'horizontallyCentred verticallyCentred')
+                    data=ui.Obj([(k,f'Parameter {index}' if k=='handleName' else v) for k,v in data])
+                    return ui.entry(name,'Label',data,f'0 {y} {w} 22','No','Show','Always')
+                children=[shared_label('name',caption,0,14),
+                          ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-64-uni.png',127),f'{(w-64)//2} 22 64 64','No','Show','Always'),
+                          shared_label('value',byid[p['id']+'.readout'],88 if w==136 else 82,14 if w==136 else 16)]
+            elif style=='mixerSelect':
                 children=[label('name',title,'12 0 112 48',16,'fff4f3ef'),label('value',None,'132 0 108 48',20,'fff4f3ef','Value'),label('arrow','v','248 0 24 48',18,'fff4f3ef')]
             elif style in ('sourceFMMode','filterSelect'):
                 body=key+'Body'
@@ -308,13 +344,18 @@ def build(sdk):
     byid={p['id']:i for i,p in enumerate(params)}
     def graph_image(name,file,bounds,index):
         return ui.entry(name,'Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',file),('numFrames',128),('handleName',f'Parameter {index}')),bounds,'No','Show','Always')
-    def line_segment(name,file,x,y,step,height,kind,channel,point,layer=None):
+    def line_segment(name,file,x,y,step,height,kind,channel,point,layer=None,*,sample_stride=1,preview_bank=None):
         # The former per-segment call sites now emit one direct native curve
         # cell for each three intervals. Legacy table-plane transport is retired.
-        if kind=='table' or point%3:return []
-        count=graphics.curve_points(kind)
-        levels=[byid[graphics.key(0,kind,channel,index)] if index<count
-                else byid[graphics.end_key(kind,channel)] for index in range(point,point+4)]
+        cell_span=3*sample_stride
+        if kind=='table' or point%cell_span:return []
+        points=range(point,point+cell_span+1,sample_stride)
+        if preview_bank is None:
+            count=graphics.curve_points(kind)
+            levels=[byid[graphics.key(0,kind,channel,index)] if index<count
+                    else byid[graphics.end_key(kind,channel)] for index in points]
+        else:
+            levels=[byid[graphics.native_filter_preview_key(preview_bank,channel,index)] for index in points]
         colour='ffd5d8dc' if 'grey' in file else 'ffff304a'
         return [mpc_native_curves.cell(ui,definitions,name,x-1,y,step,height,
             levels,byid[graphics.TIME_KEY],colour)]
@@ -377,7 +418,7 @@ def build(sdk):
                 rects.append(f'{panel_x+10} {y+126} 576 112')
         elif mpc_filter_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,control=control)):
             pass
-        elif mpc_source_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,definitions=definitions,line_segment=line_segment,graph_shield=graph_shield)):
+        elif mpc_source_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,definitions=definitions,line_segment=line_segment,graph_shield=graph_shield),native_tabs=native_tabs):
             pass
         elif mpc_extra_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,sub=sub,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,graph_image=graph_image,line_segment=line_segment,graph_shield=graph_shield)):
             pass
@@ -420,13 +461,24 @@ def build(sdk):
                     if row<4:mapping[f'Q-Link {13+osc-4*row}']=index
                 rects=[] if page.get('table3d') else [f'{28+420*osc} 276 376 286' for osc in range(3)]+['24 92 1232 48']
             if page['kind']=='filterpanels':
-                def filter_control(index,f,position,title,style='filtermini',link_state=None,filter_modes=None,targets=None):
+                filter_layers=[(None,'','curve',graphics.filter_sample_points(native_tabs))]
+                if native_tabs:
+                    page['native_filter_curve']=True
+                    filter_layers.extend((bank,f'Preview{letter}',f'preview {letter}',graphics.NATIVE_FILTER_PREVIEW_POINTS)
+                                         for bank,letter in enumerate('AB'))
+                shared_filter_controls=set()
+                def filter_control(index,f,position,title,style='filtermini',link_state=None,filter_modes=None,targets=None,component_index=None,caption_parameter=None):
                     xx=24+628*f+14+144*(position%4);yy=(380,496)[position//4]
-                    node=control(index,xx,yy,136,110,style,title)
-                    if link_state is not None:mpc_extra_panels.when(node,f'IndexedEnabling/{link_state}/2/Parameter {byid["filterCutoffLink"]}',ui)
-                    if filter_modes is not None:mpc_extra_panels.when(node,f'RangedEnabling/7/10/11/Parameter {byid["filter1Mode"]}',ui)
-                    children.append(node)
+                    shared=component_index is not None
+                    if shared:style='sharedKnob'
+                    if not shared or component_index not in shared_filter_controls:
+                        node=control(component_index if shared else index,xx,yy,136,110,style,caption_parameter if shared else title)
+                        if link_state is not None and not shared:mpc_extra_panels.when(node,f'IndexedEnabling/{link_state}/2/Parameter {byid["filterCutoffLink"]}',ui)
+                        if filter_modes is not None:mpc_extra_panels.when(node,f'RangedEnabling/7/10/11/Parameter {byid["filter1Mode"]}',ui)
+                        children.append(node)
+                        if shared:shared_filter_controls.add(component_index)
                     slot=dict(index=index,x=xx,y=yy,w=136,h=110,style=style,caption=title,filter=f,link_state=link_state,filter_modes=filter_modes)
+                    if shared:slot.update(component_index=component_index,caption_parameter=caption_parameter)
                     if targets:slot['targets']=targets
                     slots.append(slot)
                 for f in range(2):
@@ -445,12 +497,25 @@ def build(sdk):
                     for freq in (20,100,1000,10000,18000):
                         xx=x+14+round(math.log(freq/20)/math.log(900)*576);d.line((xx,144,xx,335),fill=EDGE);d.text((xx,340),str(freq//1000)+'k' if freq>=1000 else str(freq),font=font(12),fill=MUTED,anchor='ma')
                     d.text((x+144,150),'STATIC SMALL-SIGNAL',font=font(11),fill=MUTED)
-                    curves=[]
-                    for point in range(0,graphics.FILTER_POINTS,3):curves.extend(line_segment(f'Filter {f+1} line {point}','filter-detail-red.png' if f==0 else 'filter-detail-grey.png',point*2,0,2,192,'filter',f,point))
-                    curves.append(graph_shield(f'Filter {f+1} readonly graph','0 0 576 192'))
-                    curve_key=f'FilterResponse{f}';definitions.append(ui.obj(('key',curve_key),('value',ui.component_definition([],curves,'00000000',ignore_mouse=True))))
                     available=byid[f'visual.filter{f}.available']
-                    children.append(ui.entry('Filter response curve',curve_key,ui.obj(('version',1),('handleName','Data')),f'{x+14} 144 576 192','No','Show','Always',remap=[('Data',f'Parameter {available}')],invalidating=[f'IndexedEnabling/1/2/Parameter {available}']))
+                    for layer,(bank,suffix,caption,points) in enumerate(filter_layers):
+                        curves=[]
+                        layer_name=f'Filter {f+1}'+(f' {caption}' if suffix else '')
+                        for cell in range(0,len(points)-1,3):
+                            point=points[cell]
+                            stride=points[cell+1]-point
+                            curves.extend(line_segment(f'{layer_name} line {point}',
+                                'filter-detail-red.png' if f==0 else 'filter-detail-grey.png',
+                                point*2,0,2*stride,192,'filter',f,point,sample_stride=stride,preview_bank=bank))
+                        curves.append(graph_shield(f'{layer_name} readonly graph','0 0 576 192'))
+                        curve_key=f'FilterResponse{suffix}{f}'
+                        definitions.append(ui.obj(('key',curve_key),('value',
+                            ui.component_definition([],curves,'00000000',ignore_mouse=True))))
+                        gates=[f'IndexedEnabling/1/2/Parameter {available}']
+                        if native_tabs:gates.append(f'IndexedEnabling/{layer}/3/Parameter {byid["visual.filter.frame"]}')
+                        children.append(ui.entry(f'Filter response {caption}',curve_key,
+                            ui.obj(('version',1),('handleName','Data')),f'{x+14} 144 576 192',
+                            'No','Show','Always',remap=[('Data',f'Parameter {available}')],invalidating=gates))
                     unavailable=label('Unavailable filter model','ANALOG MODEL UNAVAILABLE',f'{x+56} 216 500 48',21,'ffb8bac0')
                     mpc_extra_panels.when(unavailable,f'IndexedEnabling/0/2/Parameter {available}',ui);children.append(unavailable)
                     d.text((x+16,360),'CONTROL',font=font(12),fill=MUTED)
@@ -458,8 +523,14 @@ def build(sdk):
                         readout=label('Effective '+key,None,f'{x+104+290*col} 356 {width} 24',13,'ffb8bac0','Value',unit='Hz' if key=='cutoff' else 'Q')
                         remap=next(v for k,v in readout if k=='handle remapping');remap[:]=ui.obj(('version',1),('map',[ui.obj(('key','Data'),('value',f'Parameter {byid[f"visual.filter{f}.{key}"]}'))]));children.append(readout)
                     cutoff=byid['cutoff2Hz' if f else 'cutoffHz'];reso=byid['resonance2Q' if f else 'resonanceQ']
-                    filter_control(cutoff,f,0,'CUTOFF',link_state=0 if f else None)
-                    if f:filter_control(byid['filter1.graph.offset'],f,0,'OFFSET',link_state=1,targets=[byid['filter2OffsetSemitones']])
+                    if f:
+                        binding={} if native_tabs else dict(
+                            component_index=byid['ui.filter2.cutoffOrOffset'],
+                            caption_parameter=byid['ui.filter2.cutoffOrOffset.caption'])
+                        filter_control(cutoff,f,0,'CUTOFF',link_state=0,**binding)
+                        filter_control(byid['filter1.graph.offset'],f,0,'OFFSET',link_state=1,
+                                       targets=[byid['filter2OffsetSemitones']],**binding)
+                    else:filter_control(cutoff,f,0,'CUTOFF')
                     filter_control(reso,f,1,'RESONANCE')
                     filter_control(byid[f'filter{f+1}EnvelopeOctaves'],f,2,'ENV AMOUNT')
                     filter_control(byid[f'filter{f+1}EnvelopePositive'],f,3,'ENV POLARITY','filterSelect')
@@ -506,13 +577,21 @@ def build(sdk):
         qlinks.append(ui.obj(('Tab',section_names.index(section)+1),('SubTab',sub+1),('Bank Direction',bank_direction),('Q-Links',ui.Obj(list(mapping.items())))))
         layout.append(dict(**page,slots=slots,**panel,function_key=section_names.index(section),subtab=sub,qlink_rects=rects,bank_direction=bank_direction))
     selector_count=mpc_control_theme.install(ui,definitions,tabs,layout,params,out,label)
-    mpc_navigation.write_header(PROJECT/'src/Navigation.hpp',layout,qlinks)
-    mpc_choice_panels.install(ui,definitions,tabs,params,label,out,font)
+    mpc_navigation.write_header(PROJECT/'src/Navigation.hpp',layout,qlinks,native_tabs=native_tabs)
+    mpc_choice_panels.install(ui,definitions,tabs,params,label,out,font,native_tabs=native_tabs)
     native_controls(ui,definitions,tabs)
-    tabs,qlinks,section_names=mpc_navigation.install(ui,definitions,tabs,qlinks,layout,params,out,label)
-    replacements=[ui.obj(('key',f'Parameter {i}'),('value',p.get('menuChoices',p.get('choices',['Off','On'])))) for i,p in enumerate(params) if p['id']!='visual.frame' and (p['kind'] in ('choice','bool') or p.get('menuChoices'))]
+    if native_tabs:
+        tabs,qlinks,section_names=mpc_navigation.install_native(ui,definitions,tabs,qlinks,layout,params,label)
+    else:
+        tabs,qlinks,section_names=mpc_navigation.install(ui,definitions,tabs,qlinks,layout,params,out,label)
+    replacements=[
+        ui.obj(('key',f'Parameter {i}'),('value',p.get('menuChoices',p.get('choices',['Off','On']))))
+        for i,p in enumerate(params)
+        if p['id'] not in ('visual.frame','visual.filter.preview','visual.filter.frame')
+        and (p['kind'] in ('choice','bool') or p.get('menuChoices'))]
     tui=ui.obj(('pageData',ui.obj(('version',1),('componentDefinitions',ui.obj(('version',2),('importFiles',[]),('localComponentDefinitions',definitions))),
         ('replacementStrings',replacements),('info',ui.obj(('version',1),('type','CompleteDescription'))),('tabs',tabs))))
+    if native_tabs:bind_native_mpc_parameters(tui,qlinks,params)
     program={f'Q-Link {n}':n if n<=8 else 0 if n==9 else -1 for n in range(1,17)}
     q=ui.obj(('version',4),('info',ui.obj(('version',1),('type','CompleteDescription'))),('Screen Mode Q-Links',ui.obj(('version',4),('map',qlinks))),('Program Mode Q-Links',ui.Obj(list(program.items()))))
     (out/'TUI.json').write_text(dump_tui(ui,tui)+'\n');(out/'Q-Links.json').write_text(ui.dump_json(q)+'\n')
@@ -565,22 +644,23 @@ def render_previews(skins,out,pages,params,sections):
             fh=fh or asset.width;frame=min(frames-1,max(0,round(pos*(frames-1))));asset=asset.crop((0,frame*fh,asset.width,(frame+1)*fh))
         if size is not None and asset.size!=size:asset=asset.resize(size,Image.Resampling.LANCZOS)
         im.paste(asset,(x,y),asset)
-    def line_preview(im,file,x,y,height,kind,channel,point,layer=None):
+    def line_preview(im,file,x,y,height,kind,channel,point,layer=None,*,sample_stride=1):
         if kind=='table':return
         # Layout previews use the recovered native handle-centre rounding.
         # The MPC's native clipping/antialiasing remains a device acceptance item.
         p=params[byid[graphics.key(0,kind,channel,point)]]
-        next_key=graphics.key(0,kind,channel,point+1) if point+1<graphics.curve_points(kind) else graphics.end_key(kind,channel)
+        next_point=point+sample_stride
+        next_key=graphics.key(0,kind,channel,next_point) if next_point<graphics.curve_points(kind) else graphics.end_key(kind,channel)
         q=params[byid[next_key]]
         y0=y+mpc_native_curves.native_y(norm(p),height)
         y1=y+mpc_native_curves.native_y(norm(q),height)
         match=re.search(r'-(\d+)\.png$',file)
         step=int(match[1]) if match else 2 if file.startswith('filter-detail-') else 4 if file in ('wave-overview.png','wave-line.png','table-line-red.png') else 8 if file in ('table-selected-wide.png','table-line-grey.png') else 6
         colour='#d5d8dc' if 'grey' in file else '#727c85' if kind=='table' and layer!=5 else '#ff304a'
-        ImageDraw.Draw(im).line([(x-.5,y0),(x+step-.5,y1)],fill=colour,width=4)
+        ImageDraw.Draw(im).line([(x-.5,y0),(x+step*sample_stride-.5,y1)],fill=colour,width=4)
     pages=list(pages)
     sources=[p for p in pages if p['kind']=='sources' and p['source_ids']]
-    for key,title in [('table_values','WAVETABLE'),('grain_values','GRAIN TABLE')]:
+    for key,title in [('table_values','WAVETABLE'),('grain_values','GRAIN / FORMANT')]:
         if actual.get(key):
             for source in sources:pages.append(dict(source,preview_values=key,title=source['title']+' — '+title))
     for n,page in enumerate(pages):
@@ -611,7 +691,7 @@ def render_previews(skins,out,pages,params,sections):
                 diameter=80 if overview else 64
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(16 if overview else 14),fill=WHITE,anchor='mm')
                 if p['kind']=='bool':paste(im,'chip-on.png' if p['default'] else 'chip-off.png',x+(w-100)//2,y+26)
-                else:paste(im,f'knob-{diameter}-{"bi" if p["min"]<0 or p["id"]=="oscillatorMix" else "uni"}.png',x+(w-diameter)//2,y+(20 if overview else 22),norm(p))
+                else:paste(im,f'knob-{diameter}-{"bi" if "component_index" not in slot and (p["min"]<0 or p["id"]=="oscillatorMix") else "uni"}.png',x+(w-diameter)//2,y+(20 if overview else 22),norm(p))
                 d.text((x+w/2,y+(113 if overview else 93)),value(p),font=font(18 if overview or p['kind']=='bool' else 16),fill=WHITE,anchor='mm')
             elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
                 paste(im,f'source-menu-{w}.png',x,y+24)
@@ -627,8 +707,8 @@ def render_previews(skins,out,pages,params,sections):
                 paste(im,'knob-80-uni.png',x+28,y+22,norm(p))
                 d.text((x+124,y+46),value(p),font=font(23),fill=WHITE)
                 d.text((x+144,y+112),theme.MACRO_HINTS[slot['index']-1],font=font(16),fill=MUTED,anchor='mm')
-            elif style=='filtermini':
-                d.text((x+68,y+10),slot.get('caption') or (slot.get('caption') or theme.title(p)),font=font(14),fill=WHITE,anchor='mm');paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+36,y+22,norm(p));d.text((x+68,y+99),value(p),font=font(14),fill=WHITE,anchor='mm')
+            elif style in ('filtermini','sharedKnob'):
+                d.text((x+68,y+10),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm');paste(im,f'knob-64-{"bi" if "component_index" not in slot and p["min"]<0 else "uni"}.png',x+36,y+22,norm(p));d.text((x+68,y+99),value(p),font=font(14),fill=WHITE,anchor='mm')
             elif style=='classicShape':
                 paste(im,'knob-64-uni.png',x+(w-64)//2,y+22,norm(p))
                 d.text((x+w/2,y+91),value(p),font=font(16),fill=WHITE,anchor='mm')
@@ -699,10 +779,13 @@ def render_previews(skins,out,pages,params,sections):
                 else:
                     for point in range(96):line_preview(im,'wave-line.png',x+4+point*4,142,112,'wave',osc,point)
         if page['kind']=='filterpanels':
+            filter_points=graphics.filter_sample_points(page.get('native_filter_curve',False))
             for f in range(2):
                 x=24+628*f;d.text((x+14,98),f'FILTER {f+1}  >',font=font(21),fill=WHITE);d.text((x+200,98),value(params[byid[f'filter{f+1}Mode']]),font=font(21),fill=WHITE)
                 if params[byid[f'visual.filter{f}.available']]['default']:
-                    for point in range(graphics.FILTER_POINTS):line_preview(im,'filter-detail-red.png' if f==0 else 'filter-detail-grey.png',x+14+point*2,144,192,'filter',f,point)
+                    for point,next_point in zip(filter_points,filter_points[1:]):
+                        line_preview(im,'filter-detail-red.png' if f==0 else 'filter-detail-grey.png',
+                                     x+14+point*2,144,192,'filter',f,point,sample_stride=next_point-point)
                 else:d.text((x+56,230),'ANALOG MODEL UNAVAILABLE',font=font(21),fill=MUTED)
                 d.text((x+104,359),value(params[byid[f'visual.filter{f}.cutoff']]),font=font(13),fill=MUTED)
                 d.text((x+394,359),value(params[byid[f'visual.filter{f}.q']]),font=font(13),fill=MUTED)
@@ -728,9 +811,10 @@ def render_previews(skins,out,pages,params,sections):
         mpc_source_panels.render(SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,font=font,norm=norm,value=value,actual=actual,line_preview=line_preview,skins=skins))
         mpc_extra_panels.render(SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,font=font,norm=norm,value=value,actual=actual,line_preview=line_preview))
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
-        nav_x=page['navigation_button_x']
-        d.rectangle((nav_x,12,nav_x+149,59),outline='#62666e',width=2)
-        d.text((nav_x+75,36),'PAGES',font=font(20),fill=WHITE,anchor='mm')
+        if 'navigation_button_x' in page:
+            nav_x=page['navigation_button_x']
+            d.rectangle((nav_x,12,nav_x+149,59),outline='#62666e',width=2)
+            d.text((nav_x+75,36),'PAGES',font=font(20),fill=WHITE,anchor='mm')
         d.text((1188,14),'MASTER',font=font(15),fill=WHITE,anchor='ra');paste(im,'knob-48-uni.png',1208,12,norm(params[0]))
         d.text((1188,34),value(params[0]),font=font(18),fill=WHITE,anchor='ra')
         content=im.convert('RGB')
@@ -758,9 +842,11 @@ def render_previews(skins,out,pages,params,sections):
     names=json.dumps(files)
     (out/'index.html').write_text(f'''<!doctype html><meta charset="utf-8"><title>Virion MPC skin previews</title>
 <style>body{{background:#111214;color:#eee;font:16px system-ui;margin:20px}}button{{background:#26282d;color:#eee;border:1px solid #555;padding:12px;margin:3px;cursor:pointer}}button.active{{background:#a21931}}img{{width:100%;max-width:1280px;display:block;margin:20px auto}}nav{{max-width:1280px;margin:auto}}p{{max-width:1280px;margin:12px auto}}</style>
-<p>Actual skin content: 1280 × 628. Full-screen previews: 1280 × 800 with illustrative host framing. Oscillator and wavetable controls bind to the native engine. Grain panels are a skin design with stored UI controls; grain synthesis is not implemented. Sampled modes need user libraries.</p><nav>{cards}</nav><img id="screen" alt="Virion skin page"><script>const files={names};function show(n){{document.getElementById('screen').src=files[n];document.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===n));}}show(0);</script>''')
+<p>1280 × 628 editor with illustrative MPC framing.</p><nav>{cards}</nav><img id="screen" alt="Virion skin page"><script>const files={names};function show(n){{document.getElementById('screen').src=files[n];document.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===n));}}show(0);</script>''')
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--sdk',type=Path,required=True)
-    build(parser.parse_args().sdk.resolve())
+    parser.add_argument('--native-tabs',action='store_true',help='Generate separate native MPC tabs for the recovery build')
+    args=parser.parse_args()
+    build(args.sdk.resolve(),native_tabs=args.native_tabs)

@@ -29,6 +29,9 @@ public:
         ti2Enabled_=parameters!=nullptr;
         if(parameters)ti2Envelope_.configure(*parameters);
     }
+    void updateTI2(const ti2::EnvelopeParameters& parameters) {
+        if(ti2Enabled_)ti2Envelope_.update(parameters);
+    }
     void start() { if(ti2Enabled_){ti2Envelope_.start();return;} level_ = 0.0; stage_ = Stage::attack; }
     void stop(double seconds, double sampleRate) {
         if(ti2Enabled_){ti2Envelope_.stop();return;}

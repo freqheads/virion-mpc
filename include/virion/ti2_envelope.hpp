@@ -28,8 +28,18 @@ inline EnvelopeParameters filterEnvelopeParameters(const EnvelopeTables& tables,
 class AudibleEnvelope {
 public:
     void configure(EnvelopeParameters parameters) { parameters_=parameters; }
-    void start() { state_={}; slopeFinished_=false; stage_=0; remaining_=0; output_=increment_=0; }
-    void stop() { if(stage_<4)stage_=3; }
+    // Live AMP edits preserve the current stage and unfinished output ramp.
+    // A sustain edit has no later target lookup in stage 2, so schedule its
+    // new level for the next ordinary 16-sample interpolation boundary.
+    void update(EnvelopeParameters parameters) {
+        if(stage_==2) {
+            if(parameters.sustain!=parameters_.sustain)sustainRetarget_=true;
+            if(parameters.sustain!=parameters_.sustain || parameters.slope!=parameters_.slope)slopeFinished_=false;
+        }
+        parameters_=parameters;
+    }
+    void start() { state_={}; slopeFinished_=sustainRetarget_=false; stage_=0; remaining_=0; output_=increment_=0; }
+    void stop() { if(stage_<4){stage_=3;sustainRetarget_=false;} }
     double process() {
         if(stage_==5)return 0;
         if(!remaining_) {
@@ -39,6 +49,10 @@ public:
             case 0: stepEnvelope(state_,parameters_.attack,parameters_.attackTarget,2);break;
             case 1: stepEnvelope(state_,parameters_.decay,parameters_.sustain,2);break;
             case 2:
+                if(sustainRetarget_) {
+                    state_.level48=std::int64_t(parameters_.sustain)*(std::int64_t{1}<<24);
+                    sustainRetarget_=false;
+                }
                 if(!slopeFinished_ && parameters_.slope)
                     stepEnvelope(state_,parameters_.slope,parameters_.slope<0?0x100:0x7f0000,2);
                 break;
@@ -65,7 +79,7 @@ private:
     EnvelopeParameters parameters_{};
     EnvelopeState state_{};
     unsigned stage_=5,remaining_=0;
-    bool slopeFinished_=false;
+    bool slopeFinished_=false,sustainRetarget_=false;
     double output_=0,increment_=0;
 };
 } // namespace virion::ti2

@@ -30,16 +30,30 @@ the same engine as the tests and sets output gain to 0.12 for listening headroom
 
 Both tools overwrite their requested output files. Factory patches are `init`,
 `pluck`, `pad`, `bass`, `brass` and `motion`. Native `.virion` files start with
-`VirionPatch 2` and store every patch setting as a named numeric field. Enum values
-follow their declaration order in `dsp.hpp` and `patch.hpp`. Loading rejects unknown
-versions/fields, duplicates, missing fields, invalid enums/bools, nonfinite numbers,
-and lines longer than 255 bytes. Failure leaves the destination patch unchanged.
-Older files may omit the later independent tuning/second-width controls. Missing
-legacy tuning defaults to zero; missing second width inherits the first width.
-Finite continuous values are clamped to supported ranges. Serialization supports
-CRLF and uses a fixed decimal locale. It stores settings, not sounding voices,
-effect buffers, pedal, bend, host tempo or controller positions. These are native
-Virion presets. Native Virus SysEx/MIDI banks also load through the separate [SysEx importer](virus-sysex.md), with partial playback mapping and lossless original export.
+`VirionPatch 3` and store only named numeric settings that differ from the
+format's frozen defaults. A default patch needs only the header. The reader
+identifies native presets by their contents and restores omitted v3 settings
+from those defaults. Legacy v1/v2 presets remain readable, and the internal
+`savePreset` writer retains its complete v2 representation; CLI file writers use
+`saveSparsePreset` for v3.
+
+Enum values follow their declaration order in `dsp.hpp` and `patch.hpp`. Loading
+rejects unknown versions/fields, duplicates, invalid enums/bools, nonfinite
+numbers and lines longer than 255 bytes. Legacy missing-field checks still
+apply, with their existing exceptions for later controls. Failure leaves the
+destination patch unchanged. Missing legacy tuning defaults to zero; missing
+legacy second width inherits the first width. Finite continuous values are
+clamped to supported ranges. Serialization supports CRLF and uses a fixed
+decimal locale. It stores settings, not sounding voices, effect buffers, pedal,
+bend, host tempo or controller positions. Native Virus SysEx/MIDI banks also
+load through the separate [SysEx importer](virus-sysex.md), with partial playback
+mapping and lossless original export.
+
+For MPC, place `.virion` presets in the `Virion/` directory at the root of the
+plugin's drive. This directory also accepts `.syx`, `.sysex`, `.mid` and `.midi`
+banks. The native preset's filename supplies its browser label; it appears in
+the User and Uncategorized filters. Native files carry no Virus category or
+original SysEx payload.
 
 ## Voice signal path
 

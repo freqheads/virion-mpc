@@ -1,8 +1,10 @@
 #pragma once
 #include "patch.hpp"
+#include "preset_defaults_v3.hpp"
 #include <iomanip>
 #include <istream>
 #include <locale>
+#include <map>
 #include <ostream>
 #include <set>
 #include <sstream>
@@ -159,9 +161,30 @@ template<class T> bool assign(T& target, double value) {
     }
     return true;
 }
+
+inline bool readPresetField(const char* line, std::string& key, double& value) {
+    std::istringstream row(line);
+    row.imbue(std::locale::classic());
+    std::string extra;
+    return (row >> key >> value) && !(row >> extra);
 }
 
-inline bool savePreset(std::ostream& output, Patch patch) {
+inline const std::map<std::string,double>& sparsePresetDefaults() {
+    static const auto defaults=[] {
+        std::map<std::string,double> values;
+        std::istringstream input(presetV3Defaults);
+        input.imbue(std::locale::classic());
+        std::string key;
+        double value;
+        while(input>>key>>value) values.emplace(key,value);
+        return values;
+    }();
+    return defaults;
+}
+}
+
+namespace detail {
+inline bool writePreset(std::ostream& output, Patch patch, bool sparse) {
     if (static_cast<int>(patch.unison) < 1 || static_cast<int>(patch.unison) > 8) return false;
     bool discreteValid = true;
     detail::visitPatch(patch, [&discreteValid](const auto& name, auto& field) {
@@ -175,16 +198,63 @@ inline bool savePreset(std::ostream& output, Patch patch) {
     });
     if (!valid) return false;
     std::ostringstream text;
-    text.imbue(std::locale::classic()); text << "VirionPatch 2\n" << std::setprecision(17);
-    detail::visitPatch(patch, [&text](const auto& name, auto& field) { text << name << ' ' << static_cast<double>(field) << '\n'; });
+    text.imbue(std::locale::classic()); text << (sparse?"VirionPatch 3\n":"VirionPatch 2\n") << std::setprecision(17);
+    const auto* defaults=sparse?&sparsePresetDefaults():nullptr;
+    detail::visitPatch(patch, [&](const auto& name, auto& field) {
+        const double value=static_cast<double>(field);
+        if(defaults) {
+            const auto entry=defaults->find(name);
+            if(entry==defaults->end()){valid=false;return;}
+            if(entry->second==value && std::signbit(entry->second)==std::signbit(value))return;
+        }
+        text << name << ' ' << value << '\n';
+    });
+    if(!valid)return false;
     output << text.str(); return static_cast<bool>(output);
 }
+
+inline bool readSparsePreset(std::istream& input, Patch& destination, std::string* error) {
+    const auto fail=[error](const char* reason){if(error)*error=reason;return false;};
+    const auto& defaults=sparsePresetDefaults();
+    std::map<std::string,double> overrides;
+    char line[256]{};
+    while(input.getline(line,sizeof(line))) {
+        std::string key;
+        double value=0;
+        if(!readPresetField(line,key,value))return fail("Malformed preset field");
+        if(defaults.find(key)==defaults.end())return fail("Unknown preset field");
+        if(!overrides.emplace(std::move(key),value).second)return fail("Duplicate preset field");
+    }
+    if(input.bad() || (!input.eof() && input.fail()))return fail("Preset read failed or line too long");
+    Patch candidate;
+    size_t resolved=0;
+    bool valid=true;
+    visitPatch(candidate,[&](const auto& name,auto& field) {
+        const auto base=defaults.find(name);
+        if(base==defaults.end())return;
+        const auto override=overrides.find(name);
+        const double value=override==overrides.end()?base->second:override->second;
+        resolved+=override!=overrides.end();
+        if(!validDiscreteField(name,value) || !assign(field,value))valid=false;
+    });
+    if(!valid || resolved!=overrides.size())return fail("Unknown field or invalid value");
+    candidate.ti2FilterEnvelopeControls[3]=candidate.filterEnvelopeSlope;
+    destination=sanitized(candidate,192000.0);
+    if(error)error->clear();
+    return true;
+}
+} // namespace detail
+
+// Keep the complete writer for existing projects and reproducible fixtures.
+inline bool savePreset(std::ostream& output, Patch patch) {return detail::writePreset(output,patch,false);}
+inline bool saveSparsePreset(std::ostream& output, Patch patch) {return detail::writePreset(output,patch,true);}
 
 inline bool loadPreset(std::istream& input, Patch& destination, std::string* error = nullptr) {
     const auto fail = [error](const char* reason) { if (error) *error = reason; return false; };
     char line[256]{};
     if (!input.getline(line, sizeof(line))) return fail("Missing preset header");
     std::string header(line); if (!header.empty() && header.back() == '\r') header.pop_back();
+    if (header == "VirionPatch 3") return detail::readSparsePreset(input,destination,error);
     if (header != "VirionPatch 1" && header != "VirionPatch 2") return fail("Unsupported preset format or version");
     const bool advanced = header == "VirionPatch 2";
     Patch candidate;
@@ -193,9 +263,8 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     std::set<std::string> seen;
     bool legacyFilterSlope=false;std::uint8_t legacySlope=64;
     while (input.getline(line, sizeof(line))) {
-        std::istringstream row(line); row.imbue(std::locale::classic());
-        std::string key, extra; double value = 0;
-        if (!(row >> key >> value) || (row >> extra)) return fail("Malformed preset field");
+        std::string key; double value = 0;
+        if (!detail::readPresetField(line,key,value)) return fail("Malformed preset field");
         if (!seen.insert(key).second) return fail("Duplicate preset field");
         // Oscillator-branch presets stored raw57 in slot3 before the MPC
         // control became canonical. Accept that legacy name without creating

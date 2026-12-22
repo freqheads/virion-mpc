@@ -11,6 +11,7 @@ PRESET = ROOT / "build/preset-tool"
 RENDER = ROOT / "build/render-demo"
 SEQUENCE = ROOT / "build/render-sequence"
 BENCHMARK = ROOT / "build/benchmark"
+WAVE = ROOT / "build/wave-tool"
 
 
 def run(*args, success=True):
@@ -19,9 +20,22 @@ def run(*args, success=True):
     return result
 
 
+def preset_setting(text, key, value):
+    lines = [line for line in text.splitlines() if line.split(maxsplit=1)[:1] != [key]]
+    return "\n".join([*lines, f"{key} {value}"]) + "\n"
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="virion-cli-") as folder:
         work = pathlib.Path(folder)
+        default = work / "default.virion"
+        run(PRESET, "save", "init", default)
+        assert default.read_text() == "VirionPatch 3\n"
+        run(PRESET, "validate", default)
+        wave_preset = work / "wave.virion"
+        run(WAVE, "preset", "classic", 0, .25, wave_preset)
+        assert wave_preset.read_text().startswith("VirionPatch 3\n")
+        run(PRESET, "validate", wave_preset)
         parameters = bytearray(512)
         values = {10: 64, 17: 64, 20: 76, 22: 127, 25: 64, 33: 64, 36: 64, 40: 90, 41: 64,
                   44: 50, 45: 20, 46: 64, 47: 64, 48: 64, 53: 2, 55: 50, 58: 60,
@@ -51,7 +65,11 @@ def main():
             assert extracted.read_bytes() == message
         native = work / "converted.virion"
         run(PRESET, "convert-virus", syx, 0, native)
+        assert native.read_text().startswith("VirionPatch 3\n")
+        assert "effects.expanded " not in native.read_text()
         run(PRESET, "validate", native)
+        content_native = work / "native-preset.data"
+        content_native.write_bytes(native.read_bytes())
         direct, converted = work / "direct.wav", work / "converted.wav"
         assert "Approximate playback" in run(RENDER, direct, midi, 0).stderr
         run(RENDER, converted, native)
@@ -72,6 +90,9 @@ def main():
         run(SEQUENCE,sequence_direct,midi,events,48000,24000,256,'-','-','-',0)
         run(SEQUENCE,sequence_native,native,events,48000,24000,256)
         assert sequence_direct.read_bytes()==sequence_native.read_bytes()
+        sequence_header=work/'sequence-header.wav'
+        run(SEQUENCE,sequence_header,content_native,events,48000,24000,256)
+        assert sequence_header.read_bytes()==sequence_native.read_bytes()
         # Recovered effect data is optional; enabling the new chain is explicit.
         effect_resource=work/'effects.tables'
         effect_lines=['VirionEffectPresets 1']
@@ -84,7 +105,7 @@ def main():
         run(SEQUENCE,with_effects,native,events,48000,24000,37,'--ti2-effects',effect_resource)
         assert with_effects.read_bytes()==sequence_native.read_bytes()  # OFF preserves PCM
         expanded=work/'expanded.virion'
-        expanded.write_text(native.read_text().replace('effects.expanded 0','effects.expanded 1'))
+        expanded.write_text(preset_setting(native.read_text(),'effects.expanded',1))
         run(SEQUENCE,with_effects,expanded,events,48000,24000,256,'--ti2-effects',effect_resource)
         other_block=work/'effects-small-block.wav'
         run(SEQUENCE,other_block,expanded,events,48000,24000,37,'--ti2-effects',effect_resource)
@@ -132,7 +153,7 @@ def main():
         assert recovered.read_bytes()==recovered_native.read_bytes()
         assert recovered.read_bytes()!=sequence_direct.read_bytes()
         section_preset=work/'section.virion'
-        section_preset.write_text('\n'.join('oscillatorSectionGain 0.5' if line.startswith('oscillatorSectionGain ') else line for line in native.read_text().splitlines())+'\n')
+        section_preset.write_text(preset_setting(native.read_text(),'oscillatorSectionGain',.5))
         section_default=work/'section-default.wav';section_enabled=work/'section-enabled.wav';section_other=work/'section-other.wav'
         run(SEQUENCE,section_default,section_preset,events,48000,24000,256,'--ti2-envelopes',resource)
         run(SEQUENCE,section_other,section_preset,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-section-gain',0)
@@ -208,7 +229,7 @@ def main():
         damaged[265] ^= 1
         syx.write_bytes(damaged)
         run(PRESET, "list-virus", syx, success=False)
-    print("PASS: SysEx/MIDI CLI, lossless extraction, conversion/render equivalence, output guards")
+    print("PASS: sparse native CLI presets, SysEx/MIDI lossless extraction, conversion/render equivalence, output guards")
 
 
 if __name__ == "__main__":

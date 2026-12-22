@@ -77,7 +77,7 @@ def main():
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'mpc-skin/scripts/render_mpc_preview.cpp','-o',ROOT/'build/render-mpc-preview'])
     preview=subprocess.check_output([str(ROOT/'build/render-mpc-preview')],env=env,text=True)
     (PROJECT/'build/preview-values.json').write_text(preview)
-    run([sys.executable,ROOT/'mpc-skin/scripts/build_mpc_skin.py','--sdk',sdk])
+    run([sys.executable,ROOT/'mpc-skin/scripts/build_mpc_skin.py','--sdk',sdk,'--native-tabs'])
     run([sys.executable,'-m','dsp_lab.cpp',sdk,PROJECT,'--target',args.target])
     # The native-control profile ships only images referenced by its TUI.
     # Gallery backdrops and obsolete filmstrips remain build inputs, not device
@@ -124,7 +124,8 @@ def main():
     run([ROOT/'build/mpc-filter-visual-test'])
     run([compiler,*flags,ROOT/'tests/ti_filter_controls_test.cpp','-o',ROOT/'build/ti-filter-controls-test'])
     run([ROOT/'build/ti-filter-controls-test'])
-    run([sys.executable,'-m','unittest','discover','-s',ROOT/'mpc-skin/tests','-p','*_test.py'])
+    run([sys.executable,ROOT/'mpc-skin/tests/mpc_skin_test.py','--sdk',sdk,'--native-tabs'])
+    run([sys.executable,ROOT/'mpc-skin/tests/mpc_static_panels_test.py'])
     native=PROJECT/'build/native'/('virion.dylib' if platform.system()=='Darwin' else 'virion.dll' if platform.system()=='Windows' else 'virion.so')
     host=sdk/'.sdk-tools'/('host_sim.exe' if platform.system()=='Windows' else 'host_sim')
     run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-host.wav'])

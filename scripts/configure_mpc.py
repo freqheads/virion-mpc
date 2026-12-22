@@ -9,6 +9,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'mpc-skin/scripts'))
 import mpc_graphics as graphics
 import mpc_effects
+import mpc_source_grid
 import argparse
 import json
 from pathlib import Path
@@ -21,6 +22,7 @@ UI_PAGES=[('Main',0),('Osc Mix',7),('Osc 1',1),('Osc 2',2),('Osc 3',4),('Osc Mor
           ('Filters',24),('Filter More',0),('Envelopes',0),('Envelope More',0),('LFOs',96),
           *[(f'Mod {start+1:02d}-{start+4:02d}',0) for start in range(0,32,4)],
           ('Effects 1',0),('Effects 2',0),('Effects More',0),('Arpeggiator',0)]
+UI_GRAPH_REQUEST_PAGES={'oscMix':1,'osc1':2,'osc2':3,'osc3':4,'filters':6,'lfos':10}
 
 
 def expression(key):
@@ -255,15 +257,46 @@ def generate_header(parameters):
         for bank in (0,1):
             keys=graphics.bank_keys(bank)
             lines.append(f'inline constexpr std::array<int,{len(keys)}> kVisualBank{bank}{{'+','.join(str(byid[k]) for k in keys)+'};')
+    native_aliases=graphics.native_mpc_parameter_aliases(parameters)
+    lines.append(f'inline constexpr int kNativeMpcParameterLimit={graphics.NATIVE_MPC_PARAMETER_LIMIT};')
+    lines.append(f'inline constexpr std::array<int,{len(native_aliases)}> kNativeMpcParameterAliases{{'+
+                 ','.join(map(str,native_aliases.values()))+'};')
     if all(f'source{osc}.ui.layout' in byid for osc in range(3)):
         lines.append('inline constexpr std::array<int,3> kSourceLayoutParameters{'+','.join(str(byid[f'source{osc}.ui.layout']) for osc in range(3))+'};')
     endpoints=[byid[f'visual.curve.{kind}.{channel}.end'] for kind,count in [('wave',3),('filter',2),('lfo',2)] for channel in range(count)]
     lines.append('inline constexpr std::array<int,7> kNativeCurveEndParameters{'+','.join(map(str,endpoints))+'};')
     lines.append('constexpr int kNativeCurveTimeIndex='+str(byid['visual.curve.time'])+';')
+    lines.append('constexpr int kNativeFilterPreviewIndex='+str(byid['visual.filter.preview'])+';')
+    lines.append('constexpr int kNativeFilterFrameIndex='+str(byid['visual.filter.frame'])+';')
+    preview_size=2*len(graphics.NATIVE_FILTER_PREVIEW_POINTS)
+    lines.append(f'inline constexpr std::array<std::array<int,{preview_size}>,2> kNativeFilterPreviewParameters{{{{')
+    for bank in range(2):
+        indices=[byid[graphics.native_filter_preview_key(bank,channel,point)]
+                 for point in graphics.NATIVE_FILTER_PREVIEW_POINTS for channel in range(2)]
+        lines.append('    {{'+','.join(map(str,indices))+'}},')
+    lines.append('}};')
     lines.append('constexpr int kUIPageIndex='+str(byid['ui.page'])+';')
     lines.append('inline constexpr std::array<unsigned,23> kUIPageGraphMasks{'+','.join(str(mask) for _,mask in UI_PAGES)+'};')
+    lines.append('inline constexpr std::array<int,6> kUIGraphRequestParameters{'+','.join(str(byid[f'ui.graphRequest.{name}']) for name in UI_GRAPH_REQUEST_PAGES)+'};')
+    lines.append('inline constexpr std::array<unsigned,6> kUIGraphRequestMasks{'+','.join(str(UI_PAGES[page][1]) for page in UI_GRAPH_REQUEST_PAGES.values())+'};')
     lines.append('inline constexpr std::array<int,16> kUIQLinkParameters{'+','.join(str(byid[f'ui.qlink.{i}']) for i in range(16))+'};')
     lines.append('constexpr int kUINavigationOpenIndex='+str(byid['ui.nav.open'])+';')
+    lines.append('constexpr int kUIBrowserOpenIndex='+str(byid['ui.presets.open'])+';')
+    knob_routes=list(mpc_source_grid.knob_routes())
+    lines.append('struct SharedKnobMode { int target,caption; };')
+    lines.append('struct SharedKnobBinding { int knob,caption,readout,selector,shape,wave,pulseCaption; std::array<SharedKnobMode,8> modes; };')
+    lines.append(f'inline constexpr std::array<SharedKnobBinding,{len(knob_routes)}> kSharedKnobs{{{{')
+    for identity,selector,region,targets in knob_routes:
+        caption=byid[identity+'.caption'];choices=parameters[caption]['choices']
+        modes=[f'{{{byid[t[0]]},{choices.index(t[1],1)}}}' if t else '{-1,0}' for t in targets]
+        modes+=['{-1,0}']*(8-len(modes))
+        wave=byid[region.replace('pulseRegion','waveOrWidth')] if region else -1
+        # Watch the live Shape value so an edit cannot use an old Wave Width
+        # label in the interval before the audio block updates pulseRegion.
+        shape=byid[region.replace('pulseRegion','shape')] if region else -1
+        pulse=choices.index('PULSE WIDTH',1) if region else 0
+        lines.append(f'    {{{byid[identity]},{caption},{byid[identity+".readout"]},{byid[selector]},{shape},{wave},{pulse},{{{{'+','.join(modes)+'}}},')
+    lines.append('}};')
     choice_opens=[byid.get('ui.choice.'+p['id']+'.open',-1) for p in parameters]
     lines.append('inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{'+','.join(map(str,choice_opens))+'};')
     choice_panels=[]
@@ -478,6 +511,42 @@ def main():
     if 'ui.nav.open' not in existing:
         parameters.append(dict(id='ui.nav.open',name='Page Picker',kind='bool',min=0,max=1,default=0,
                                scale=1,unit='',readonly=True))
+    for identity,selector,region,targets in mpc_source_grid.knob_routes():
+        # Zero hides an unused slot. A blank but active caption is used for
+        # Classic Shape, which keeps its waveform icons around the knob.
+        choices=['']+list(dict.fromkeys(t[1] for t in targets if t))
+        if region and 'PULSE WIDTH' not in choices:choices.append('PULSE WIDTH')
+        label_id=identity+'.caption'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name='Editor '+identity[3:],kind='float',min=0,max=1,default=0,
+                                   scale=1,unit='',readonly=True))
+        caption=dict(id=label_id,name='Caption '+identity[3:],kind='choice',min=0,max=len(choices)-1,default=0,
+                     choices=choices,scale=1,unit='',readonly=True)
+        if label_id in existing:
+            next(p for p in parameters if p['id']==label_id).update(caption)
+        else:parameters.append(caption)
+        if identity+'.readout' not in existing:
+            parameters.append(dict(id=identity+'.readout',name='Value '+identity[3:],kind='float',min=0,max=1,default=0,
+                                   scale=1,unit='',readonly=True))
+    for name,page in UI_GRAPH_REQUEST_PAGES.items():
+        identity=f'ui.graphRequest.{name}'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=UI_PAGES[page][0]+' Plot',kind='bool',min=0,max=1,
+                                   default=0,scale=1,unit='',readonly=True))
+    if 'visual.filter.preview' not in existing:
+        parameters.append(dict(id='visual.filter.preview',name='Filter Plot Preview',kind='bool',
+                               min=0,max=1,default=0,scale=1,unit='',readonly=True))
+    if 'visual.filter.frame' not in existing:
+        parameters.append(dict(id='visual.filter.frame',name='Filter Plot Frame',kind='choice',
+                               choices=['Detail','Preview A','Preview B'],min=0,max=2,default=0,
+                               scale=1,unit='',readonly=True))
+    for bank in range(2):
+        for point in graphics.NATIVE_FILTER_PREVIEW_POINTS:
+            for channel in range(2):
+                identity=graphics.native_filter_preview_key(bank,channel,point)
+                if identity not in existing:
+                    parameters.append(dict(id=identity,name=f'Filter {channel+1} Preview {chr(65+bank)} point {point}',
+                                           kind='float',min=0,max=1,default=.5,scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

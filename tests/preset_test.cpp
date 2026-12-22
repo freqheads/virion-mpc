@@ -18,6 +18,26 @@ void rejected(const std::string& text) {
 }
 }
 int main() {
+    std::ostringstream sparseDefault;
+    check(virion::saveSparsePreset(sparseDefault,virion::Patch{}) && sparseDefault.str()=="VirionPatch 3\n",
+          "a default patch needs only the sparse version header");
+    auto sparsePatch=virion::Patch{};
+    sparsePatch.pulseWidth=.25;
+    sparsePatch.effects.expanded=true;
+    sparsePatch.filterEnvelopeSlope=48;
+    std::ostringstream sparse;
+    check(virion::saveSparsePreset(sparse,sparsePatch) &&
+          sparse.str().find("pulseWidth2 ")==std::string::npos && sparse.str().find("effects.delayMix ")==std::string::npos,
+          "sparse saves omit defaults in independent and grouped controls");
+    std::istringstream sparseInput(sparse.str());
+    auto sparseLoaded=virion::presets::make("motion");
+    check(virion::loadPreset(sparseInput,sparseLoaded) && saved(sparseLoaded)==saved(sparsePatch) &&
+          sparseLoaded.ti2FilterEnvelopeControls[3]==48,"sparse load reconstructs defaults and normalizes filter slope");
+    rejected("VirionPatch 3\nunknown 1\n");
+    rejected("VirionPatch 3\ngain 0.25\ngain 0.5\n");
+    rejected("VirionPatch 3\neffects.expanded 2\n");
+    rejected("VirionPatch 3\ngain 0.5 extra\n");
+
     // Both branches published earlier schemas: retain the independent controls
     // from main and accept files written before those fields existed.
     for (const bool advanced : {false, true}) {

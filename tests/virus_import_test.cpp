@@ -158,6 +158,9 @@ int main() {
             check(converted.source.parameters==patch.parameters,"source parameters retained unchanged");
             std::ostringstream document;check(savePreset(document,converted.patch),"imported patch serializes");
             std::istringstream serialized(document.str());Patch loaded;check(loadPreset(serialized,loaded),"imported patch reloads");
+            std::ostringstream compact;check(saveSparsePreset(compact,converted.patch),"imported patch saves in the sparse format");
+            std::istringstream sparseInput(compact.str());Patch sparse;
+            check(loadPreset(sparseInput,sparse) && samePatch(loaded,sparse),"sparse import preserves the full converted patch");
             engine.panic();check(engine.setPatch(loaded),"all 256 imported patches bind resources");
             engine.prepare(48000);engine.setTempo(converted.tempo);engine.noteOn(60,100);engine.render(left.data(),right.data(),left.size());
             for(unsigned i=0;i<left.size();++i) check(std::isfinite(left[i])&&std::isfinite(right[i]),"imported bank patch renders finite audio");

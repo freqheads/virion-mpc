@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <vector>
 namespace {
@@ -14,9 +15,163 @@ virion::ti2::EnvelopeTables tables(){
     for(unsigned i=0;i<33;++i)t.sustain[i]=static_cast<int>(i*200000);
     return t;
 }
+void advance(virion::ti2::AudibleEnvelope& envelope,unsigned frames){
+    for(unsigned i=0;i<frames;++i)envelope.process();
+}
+void testLiveAmplitudeEnvelopes(){
+    using namespace virion;
+    const ti2::EnvelopeParameters initial{16384,-16384,0x200000,0,-16384};
+    // configureTI2 copies coefficients without touching a running envelope. It
+    // is the independent existing-path oracle for live A/D/R parameter copies.
+    for(unsigned stage=0;stage<4;++stage){
+        Envelope subject;subject.configureTI2(&initial);subject.start();
+        const unsigned prefix=stage==0?37:stage==1?2069:22037;
+        for(unsigned i=0;i<prefix;++i)subject.process({},48000);
+        if(stage==3){subject.stop(0,48000);for(unsigned i=0;i<37;++i)subject.process({},48000);}
+        auto oracle=subject,unchanged=subject,noOp=subject;
+        noOp.updateTI2(initial);
+        auto changed=initial;
+        if(stage==0)changed.attack=32768;
+        else if(stage==1)changed.decay=-32768;
+        else changed.release=-32768;
+        const double level=subject.level();
+        subject.updateTI2(changed);oracle.configureTI2(&changed);
+        check(subject.active() && subject.level()==level,"live AMP coefficient copy preserves level and stage");
+        if(stage==2){subject.stop(0,48000);oracle.stop(0,48000);unchanged.stop(0,48000);noOp.stop(0,48000);}
+        const unsigned remaining=16-((prefix+(stage==3?37:0))%16);
+        bool difference=false;
+        for(unsigned i=0;i<2048;++i){
+            const double actual=subject.process({},48000),expected=oracle.process({},48000);
+            const double previous=unchanged.process({},48000);
+            check(noOp.process({},48000)==previous,"no-op AMP updates preserve exact unedited envelope output");
+            check(actual==expected,"live AMP A/D/R edits equal the state-preserving configure oracle");
+            if(i<remaining)check(actual==previous,"live AMP A/D/R edits finish the existing 16-sample ramp");
+            difference=difference || actual!=previous;
+        }
+        check(difference,"live AMP A/D/R coefficients change the current or next release trajectory");
+    }
+    const ti2::EnvelopeParameters held{262144,-524288,0x400000,0,-16384};
+    for(const int target:{0x600000,0x100000,0,0x7fffff}){
+        ti2::AudibleEnvelope subject;subject.configure(held);subject.start();advance(subject,517);
+        check(subject.level()==.5,"live sustain test starts on a held off-grid level");
+        auto changed=held;changed.sustain=target;subject.update(changed);
+        for(unsigned i=0;i<11;++i)check(subject.process()==.5,"sustain edit waits for the unfinished control ramp");
+        const double destination=double(target)/8388608;
+        for(unsigned i=1;i<=16;++i)
+            check(subject.process()==.5+(destination-.5)*i/16,"held sustain moves up/down/to zero over one 16-sample ramp");
+        for(unsigned i=0;i<32;++i)check(subject.process()==destination,"held sustain retains its edited value");
+        check(subject.active(),"zero sustain does not reset or retire a held AMP voice");
+    }
+    for(const int slope:{-524288,0,524288}){
+        auto parameters=held;parameters.slope=slope;
+        ti2::AudibleEnvelope subject;subject.configure(parameters);subject.start();advance(subject,4101);
+        const double endpoint=slope<0?256.0/8388608:slope>0?127.0/128:.5;
+        check(subject.level()==endpoint,"slope edit test reaches its completed or neutral sustain");
+        parameters.sustain=0x200000;parameters.slope=0;subject.update(parameters);advance(subject,4101);
+        check(subject.level()==.25,"neutral slope accepts a new sustain after either completed slope");
+        parameters.slope=524288;subject.update(parameters);advance(subject,4101);
+        check(subject.level()==127.0/128,"positive slope resumes after a completed or neutral sustain");
+        parameters.slope=-524288;subject.update(parameters);advance(subject,4101);
+        check(subject.level()==256.0/8388608,"negative slope resumes after a completed positive slope");
+    }
+    {
+        ti2::AudibleEnvelope subject;subject.configure(held);subject.start();advance(subject,517);
+        auto oracle=subject;auto changed=held;changed.sustain=0x600000;
+        subject.update(changed);oracle.configure(changed);subject.stop();oracle.stop();
+        for(unsigned i=0;i<4096;++i)
+            check(subject.process()==oracle.process(),"note-off cancels a pending AMP sustain retarget");
+    }
+    {
+        ti2::AudibleEnvelope subject;subject.configure(held);auto changed=held;changed.sustain=0x600000;
+        subject.update(changed);
+        for(unsigned i=0;i<32;++i)check(subject.process()==0 && !subject.active(),"updating an idle AMP envelope never revives it");
+        auto terminal=held;terminal.release=-2097152;
+        subject.configure(terminal);subject.start();advance(subject,512);subject.stop();subject.process();
+        check(subject.active() && subject.releasing(),"terminal release retains only its final interpolation ramp");
+        changed.release=-1;subject.update(changed);
+        for(unsigned i=0;i<15;++i)check(std::isfinite(subject.process()),"terminal release finishes its original finite ramp");
+        check(subject.level()==0,"terminal release reaches zero despite a slower live release edit");
+        for(unsigned i=0;i<32;++i)check(subject.process()==0 && !subject.active(),"terminal AMP release edits never revive the voice");
+    }
+}
+virion::ti2::EnvelopeTables varyingTables(){
+    auto result=tables();
+    for(unsigned i=0;i<result.attack.size();++i)result.attack[i]=65536-int(i)*1800;
+    for(unsigned i=0;i<result.decay.size();++i)result.decay[i]=32768-int(i)*800;
+    return result;
+}
+void renderPrefix(virion::Engine& engine,unsigned frames){
+    std::array<float,37> left{},right{};
+    for(unsigned i=0;i<frames;){const auto count=std::min(37u,frames-i);engine.render(left.data(),right.data(),count);i+=count;}
+}
+void testLiveAmplitudeEngine(){
+    using namespace virion;
+    const auto resource=varyingTables();
+    Patch base;base.oscillator1=base.oscillator2=Waveform::sine;
+    base.filter1Mode=base.filter2Mode=FilterMode::bypass;
+    base.amplitudeVelocityAmount=0;base.ti2Amplitude=true;base.ti2AmplitudeControls={64,64,64,64,64};
+    for(const double rate:{44100.,48000.}){
+    const auto coefficient=ti2::attackCoefficient(resource,64,rate==44100?0x4406f7:0x3e8000);
+    const unsigned attackFrames=unsigned((0x7f0000+4*coefficient-1)/(4*coefficient))*16;
+    for(const unsigned control:{0u,1u,2u,4u}){
+        auto subject=std::make_unique<Engine>(),partitioned=std::make_unique<Engine>(),unchanged=std::make_unique<Engine>();
+        for(auto* engine:{subject.get(),partitioned.get(),unchanged.get()}){
+            engine->prepare(rate);
+            check(engine->setTI2EnvelopeTables(resource)&&engine->setPatch(base),"varying live AMP fixture installs");
+            engine->noteOn(69,100);
+        }
+        const unsigned prefix=control==0?37:control==1?attackFrames+37:8197;
+        for(auto* engine:{subject.get(),partitioned.get(),unchanged.get()}){
+            renderPrefix(*engine,prefix);
+            if(control==4){engine->noteOff(69);renderPrefix(*engine,37);}
+        }
+        auto edited=base;edited.ti2AmplitudeControls[control]=0;
+        constexpr unsigned frames=4096;
+        std::vector<float> left(frames),right(frames),splitLeft(frames),splitRight(frames),oldLeft(frames),oldRight(frames);
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        const bool installed=subject->setPatch(edited)&&partitioned->setPatch(edited);
+        const bool retained=subject->activeVoices()==1 && partitioned->activeVoices()==1;
+        subject->render(left.data(),right.data(),frames);unchanged->render(oldLeft.data(),oldRight.data(),frames);
+        for(unsigned i=0;i<frames;){const auto count=std::min(37u,frames-i);partitioned->render(splitLeft.data()+i,splitRight.data()+i,count);i+=count;}
+        allocation_probe::trackAllocations=false;
+        check(installed && retained,"each live raw AMP ADSR edit preserves the existing voice");
+        check(!allocation_probe::allocations,"live raw AMP updates and rendering remain allocation-free");
+        check(left==splitLeft && right==splitRight,"live raw AMP updates are exact across nonaligned host blocks");
+        const unsigned remaining=16-((prefix+(control==4?37:0))%16);
+        double difference=0,energy=0;
+        for(unsigned i=0;i<frames;++i){
+            check(std::isfinite(left[i]) && std::isfinite(right[i]),"live raw AMP edits produce finite audio");
+            if(i<remaining)check(left[i]==oldLeft[i] && right[i]==oldRight[i],"live raw AMP edits retain oscillator phase and unfinished amplitude ramp");
+            difference+=std::abs(left[i]-oldLeft[i])+std::abs(right[i]-oldRight[i]);energy+=std::abs(left[i])+std::abs(right[i]);
+        }
+        check(energy>0 && difference>1e-6,"varying raw AMP coefficients reach held-note or release audio");
+    }
+    }
+    {
+        auto subject=std::make_unique<Engine>(),reference=std::make_unique<Engine>();auto legacy=base;legacy.ti2Amplitude=false;
+        for(auto* engine:{subject.get(),reference.get()}){
+            check(engine->setTI2EnvelopeTables(resource)&&engine->setPatch(legacy),"inactive AMP fixture installs");
+            engine->noteOn(69,100);renderPrefix(*engine,517);
+        }
+        auto edited=legacy;edited.ti2AmplitudeControls={127,0,0,127,0};
+        check(subject->setPatch(edited)&&subject->activeVoices()==1,"inactive raw AMP changes preserve a legacy held voice");
+        std::array<float,4096> left{},right{},expectedLeft{},expectedRight{};
+        subject->render(left.data(),right.data(),left.size());reference->render(expectedLeft.data(),expectedRight.data(),expectedLeft.size());
+        check(left==expectedLeft && right==expectedRight,"inactive raw AMP edits preserve exact legacy PCM");
+        edited.ti2Amplitude=true;check(subject->setPatch(edited)&&subject->activeVoices()==0,"enabling TI2 AMP retains its existing mode reset");
+        subject->noteOn(69,100);renderPrefix(*subject,37);edited.ti2Amplitude=false;
+        check(subject->setPatch(edited)&&subject->activeVoices()==0,"disabling TI2 AMP retains its existing mode reset");
+        subject->noteOn(69,100);renderPrefix(*subject,37);edited.ti2FilterEnvelope=true;
+        check(subject->setPatch(edited)&&subject->activeVoices()==0,"filter envelope mode changes retain their existing reset");
+        subject->noteOn(69,100);renderPrefix(*subject,37);edited.ti2FilterEnvelopeControls[0]=127;
+        check(subject->setPatch(edited)&&subject->activeVoices()==0,"active raw filter envelope changes retain their existing reset");
+    }
+}
 }
 int main(int argc,char** argv){
     using namespace virion;
+    testLiveAmplitudeEnvelopes();testLiveAmplitudeEngine();
+    std::cout<<"PASS: live AMP stage/ramp/slope updates, terminal states, two-rate Engine audio and unchanged filter reset policy\n";
     // A linear attack at Q23/128 per tick reaches the observed 127/128 target at 127*16 samples.
     ti2::AudibleEnvelope env;env.configure({16384,-16384,0x200000,0,-524288});env.start();
     double last=0;
