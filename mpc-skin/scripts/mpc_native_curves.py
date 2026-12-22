@@ -37,6 +37,12 @@ def native_y(value, height):
     return height - 1 - math.ceil(scaled) + .5
 
 
+def place_cell(ui, name, key, x, y, step, height):
+    return ui.entry(name, key, ui.obj(('version', 1), ('handleName', 'Data')),
+        f'{x} {y} {3 * step + 1} {height}', 'No', 'Show', 'Always',
+        remap=[('Data', FIXED_TIME)])
+
+
 def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour, *, line_width=4):
     """Draw three intervals from four readonly normalized-y parameters.
 
@@ -74,14 +80,11 @@ def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour, 
         ('forceHideShapeHandles', True), ('forceCurveShape', .5), ('curveType', 'Quadratic'))
     envelope = ui.entry(name + ' native envelope', 'Envelope', data,
         f'0 0 {5 * step + 1} {height}', 'No', 'Show', 'Always')
-    # Cells refer either to permanent parameter IDs or to handles remapped by
-    # a parent component, as in the reusable wavetable surface.
+    # Cells refer directly to numeric parameter IDs or native constants.
     key = f'NativeCurveCell{len(definitions)}'
     definitions.append(ui.obj(('key', key), ('value',
         ui.component_definition([], [envelope], '00000000', ignore_mouse=True))))
-    return ui.entry(name, key, ui.obj(('version', 1), ('handleName', 'Data')),
-        f'{x} {y} {3 * step + 1} {height}', 'No', 'Show', 'Always',
-        remap=[('Data', time)])
+    return place_cell(ui, name, key, x, y, step, height)
 
 
 def inventory(page_data):
