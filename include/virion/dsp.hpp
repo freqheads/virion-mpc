@@ -190,6 +190,8 @@ public:
     void configureAnalog(ti2::AnalogCoefficients coefficients,int32_t noise=0) {analogCoefficients_=coefficients;analogNoise_=noise;injectAnalogNoise_=true;}
     void configureTI2(const std::array<int32_t,10>& coefficients) {
         recovered_.c=coefficients;recoveredEnabled_=true;
+        // Exact identity second section: keep its complete histories advancing.
+        cascade_=coefficients[5]!=4194304 || coefficients[6] || coefficients[7] || coefficients[8] || coefficients[9];
     }
     void configure(double cutoff, double q, double rate,bool cascade=false) {
         cascade_=cascade;
@@ -219,7 +221,7 @@ public:
             // linear gain; TI2 oscillator-to-filter signal scaling is unproved.
             constexpr double unit=1048576.0;
             const auto word=static_cast<int32_t>(std::llround(bounded(input*unit,-8388608,8388607,0)));
-            return recovered_.step(word)/unit;
+            return recovered_.step(word,cascade_)/unit;
         }
         const double first = stages_[0].process(input, mode);
         if (cascade_ || mode == FilterMode::lowpass24 || mode == FilterMode::highpass24)
@@ -261,6 +263,14 @@ public:
     void target(double value) { target_ = value; }
     // Read-only setup guard; does not advance a control or alter smoothing.
     bool settledAt(double value) const noexcept { return current_==value && target_==value; }
+    // Reuse only the exact current fixed point; do not snap it to target.
+    // Fine-runtime admission continues to use the stricter settledAt guard.
+    bool stationaryAt(double value) const noexcept {
+        if(current_!=value || std::signbit(current_)!=std::signbit(value))return false;
+        const auto next=dsp_lab::runtime::smooth<double,dsp_lab::runtime::SmoothingForm::delta,
+            dsp_lab::runtime::Settle::absoluteTolerance>(current_,target_,coefficient_,1e-12);
+        return next==value && std::signbit(next)==std::signbit(value);
+    }
     double next() {
         // Preserve double delta arithmetic and the absolute settling threshold.
         current_=dsp_lab::runtime::smooth<double,dsp_lab::runtime::SmoothingForm::delta,

@@ -46,7 +46,7 @@ inline int64_t filterFloor(int64_t value,int64_t divisor) {
     const auto q=value/divisor;return q-(value%divisor<0);
 }
 inline int32_t filterWord(int64_t accumulator) {
-    return int32_t(std::clamp(filterFloor(accumulator,int64_t{1}<<24),int64_t{-8388608},int64_t{8388607}));
+    return int32_t(std::clamp(dsp_lab::sign_extend(uint64_t(accumulator)>>24,40),int64_t{-8388608},int64_t{8388607}));
 }
 // Original port of helper $1BD/$1C7 and parallel profile control at $9C3-$9CE.
 // A1 transfer limits expanded raw127 to signed Q23 before lookup interpolation.
