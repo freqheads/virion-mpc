@@ -218,25 +218,28 @@ public:
         cascade_=other.cascade_;recoveredEnabled_=false;
         for(unsigned i=0;i<2;++i)stages_[i].copyCoefficientsFrom(other.stages_[i]);
     }
-    double process(double input, FilterMode mode = FilterMode::lowpass12) {
-        if (mode == FilterMode::bypass) return input;
+    // Word API requires signed24 input and wordKernel(mode). No bypass,
+    // generic fallback, input clamp or new history/noise ownership here.
+    bool wordKernel(FilterMode mode) const noexcept {
+        return mode!=FilterMode::bypass && (analogFilterMode(mode)||recoveredEnabled_);
+    }
+    static int32_t inputWord(double input) {
+        return static_cast<int32_t>(std::llround(bounded(input*1048576.0,-8388608,8388607,0)));
+    }
+    int32_t processWord(int32_t word,FilterMode mode) {
         if(analogFilterMode(mode)) {
-            constexpr double unit=1048576.0;
-            const auto word=static_cast<int32_t>(std::llround(bounded(input*unit,-8388608,8388607,0)));
             const auto feedback=int32_t(std::clamp(int64_t(analog_.value[4])+(injectAnalogNoise_?analogNoise_:0),int64_t{-8388608},int64_t{8388607}));
             injectAnalogNoise_=false;
             auto output=analog_.step(word,analogCoefficients_,unsigned(mode)-unsigned(FilterMode::analog1)+1,feedback);
-            // Mode-specific post gain at P:$5018C, outside the ladder feedback.
+            // Mode-specific post gain stays outside the ladder feedback.
             if(mode==FilterMode::analog1)output=ti2::filterWord(2*int64_t(output)*analogCoefficients_.onePoleGain);
-            return output/unit;
+            return output;
         }
-        if(recoveredEnabled_) {
-            // Native float/Q23 adapter with three guard bits. This preserves
-            // linear gain; TI2 oscillator-to-filter signal scaling is unproved.
-            constexpr double unit=1048576.0;
-            const auto word=static_cast<int32_t>(std::llround(bounded(input*unit,-8388608,8388607,0)));
-            return recovered_.step(word,cascade_)/unit;
-        }
+        return recovered_.step(word,cascade_);
+    }
+    double process(double input, FilterMode mode = FilterMode::lowpass12) {
+        if (mode == FilterMode::bypass) return input;
+        if(wordKernel(mode))return processWord(inputWord(input),mode)/1048576.0;
         const double first = stages_[0].process(input, mode);
         if (cascade_ || mode == FilterMode::lowpass24 || mode == FilterMode::highpass24)
             return stages_[1].process(first, mode);

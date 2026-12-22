@@ -442,6 +442,7 @@ public:
     void render(float* left, float* right, std::size_t frames) {
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
+        const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
         const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && patch_.ti2ParallelMix &&
             patch_.ti2ClassicFilters && patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
@@ -593,14 +594,21 @@ public:
                                 c[sectionLevel]*c[osc3Level]*audibleThird+c[sectionLevel]*c[ringLevel]*a*b+c[noiseLevel]*noiseSample:
                             c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample);
                         const double input=mixed*inputReciprocal;
-                        const double first = lane.filter1.process(input, patch_.filter1Mode);
+                        double first,second;
+                        if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
+                            const auto word=Filter::inputWord(input);
+                            const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
+                            first=firstWord/1048576.0;
+                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
+                        } else {
+                            first=lane.filter1.process(input,patch_.filter1Mode);
+                            second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
+                        }
                         double filtered = 0.0;
-                        if (patch_.filterRouting == FilterRouting::parallel || patch_.filterRouting == FilterRouting::split) {
-                            const double second = lane.filter2.process(input, patch_.filter2Mode);
+                        if (parallelFilters) {
                             if(useParallelMix)filtered=parallelWeights[0]*first+parallelWeights[1]*second;
                             else filtered = first + c[balance] * (second - first);
                         } else {
-                            const double second = lane.filter2.process(first, patch_.filter2Mode);
                             // Serial balance0 selects F1; keep F2 history running.
                             // Other serial balance coordinates remain approximate.
                             const double tapMix = c[serialFirst];
@@ -1189,6 +1197,17 @@ private:
         const double sourcePitch1=std::exp2((c[osc1Transpose]+sourceKeyfollow(0)) / 12.0);
         const double sourcePitch2=std::exp2((c[osc2Transpose]+sourceKeyfollow(1)) / 12.0 + c[detune] / 1200.0);
         const double sourcePitch3=std::exp2(c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
+        const auto follows=[&](unsigned source,Waveform wave) {
+            if(!patch_.classicKeyFollowOverride[source] || (wave==Waveform::saw && patch_.ti2HyperSaw[source]))return false;
+            return wave==Waveform::sine || wave==Waveform::saw || wave==Waveform::pulse ||
+                wave==Waveform::triangle || wave==Waveform::classic;
+        };
+        const std::array<bool,2> followEnabled{{follows(0,patch_.oscillator1),follows(1,patch_.oscillator2)}};
+        std::array<double,2> followFactor{{1,1}};
+        for(unsigned source=0;source<2;++source)if(followEnabled[source]) {
+            const double correction=(c[classicFollow1+source]-1)*(voice.note-60)-sourceKeyfollow(source);
+            followFactor[source]=std::exp2(correction/12);
+        }
         for (std::size_t index = 0; index < count; ++index) {
             auto& lane = voice.lanes[index];
             lane.source1CycleFraction=false;
@@ -1301,13 +1320,10 @@ private:
                 };
                 corrected(0,patch_.oscillator1,lane.dt1);corrected(1,patch_.oscillator2,lane.dt2);
             }
-            const auto follow=[&](unsigned source,Waveform wave,double& increment) {
-                const bool classic=wave==Waveform::sine || wave==Waveform::saw || wave==Waveform::pulse || wave==Waveform::triangle || wave==Waveform::classic;
-                if(!classic || (wave==Waveform::saw && patch_.ti2HyperSaw[source]) || !patch_.classicKeyFollowOverride[source])return;
-                const double correction=(c[classicFollow1+source]-1)*(voice.note-60)-sourceKeyfollow(source);
-                increment*=std::exp2(correction/12);
-            };
-            follow(0,patch_.oscillator1,lane.dt1);follow(1,patch_.oscillator2,lane.dt2);
+            // Apply after prepared/classic pitch exactly as before; only the
+            // identical per-source exponential is shared across lanes.
+            if(followEnabled[0])lane.dt1*=followFactor[0];
+            if(followEnabled[1])lane.dt2*=followFactor[1];
             lane.dtSub = lane.dt1 * 0.5;
             const auto applyTemplate=[&](Filter& target,const Filter& model,FilterMode mode) {
                 // Do not cache this draw or injection; order is lane1/lane2

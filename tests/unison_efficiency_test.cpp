@@ -110,5 +110,26 @@ void boundedWaveSamples(){
     const virion::ti2::WaveControls extrapolating{4,0,-32768,4};
     assert(virion::ti2::waveSample(wave,1048576,extrapolating)==-8388608);
 }
+void wordFilterInputs(){
+    virion::Filter floated,worded,generic;
+    generic.configure(1400,.8,48000);
+    assert(!generic.wordKernel(virion::FilterMode::lowpass12));
+    const std::array<int32_t,10> c{{2097152,1048576,0,0,0,4194304,0,0,0,0}};
+    floated.configureTI2(c);worded.configureTI2(c);
+    assert(floated.wordKernel(virion::FilterMode::lowpass12));
+    assert(!floated.wordKernel(virion::FilterMode::bypass));
+    uint32_t state=123;
+    for(unsigned i=0;i<8192;++i){
+        state=state*1664525u+1013904223u;
+        const auto source=int32_t(state&0xffffffu)-8388608;
+        const double input=source/1048576.0;
+        assert(virion::Filter::inputWord(input)==source);
+        const double a=floated.process(input,virion::FilterMode::lowpass12);
+        const double b=worded.processWord(virion::Filter::inputWord(input),virion::FilterMode::lowpass12)/1048576.0;
+        assert(sameBits(a,b));
+    }
+    floated.configure(700,2,48000);
+    assert(!floated.wordKernel(virion::FilterMode::lowpass12));
 }
-int main(){words();identityHistory();stationaryControls();preparedEnvelopes();boundedWaveSamples();std::cout<<"PASS: unison filter/wave rounding, bounded sampling, histories, controls and prepared envelope rates\n";}
+}
+int main(){words();identityHistory();stationaryControls();preparedEnvelopes();boundedWaveSamples();wordFilterInputs();std::cout<<"PASS: unison filter/wave rounding, word bridge, bounded sampling, histories and prepared controls\n";}
