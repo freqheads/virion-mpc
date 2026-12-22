@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.13-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.14-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -21,7 +21,14 @@ This instrument does **not** run on the MPC Sample.
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
 
-### 0.1.13 native tabs and wavetable displays
+### 0.1.14 wavetable overview and Unison
+
+The OSC Mix overview shows a perspective wavetable for every table-based
+oscillator. The Unison renderer reuses unchanged wavetable lookup controls,
+HyperSaw block coefficients, and detune factors across lanes or notes where
+their inputs match. Classic shapes evaluate the waves needed for the mix.
+
+### Native tabs and wavetable displays
 
 Use the MPC tabs to select an editing view. The host creates each view on
 demand. Oscillator and filter plots appear automatically and follow parameter
@@ -319,7 +326,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.13-mpc.zip` — installable package.
+- `dist/virion-0.1.14-mpc.zip` — installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
