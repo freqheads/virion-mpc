@@ -1,5 +1,6 @@
 #include "virion/dsp.hpp"
 #include "virion/ti2_waves.hpp"
+#include "virion/ti2_wavetable_phase.hpp"
 #include <cassert>
 #include <cstring>
 #include <iostream>
@@ -23,6 +24,13 @@ int32_t referenceWaveRound(int64_t sum){
     if(r>half||(r==half&&q%2))++q;
     return int32_t(std::clamp(q,int64_t{-8388608},int64_t{8388607}));
 }
+int32_t referencePhaseRound(int64_t sum){
+    constexpr int64_t unit=int64_t{1}<<24;
+    auto q=sum/unit,r=sum%unit;
+    if(r<0){r+=unit;--q;}
+    if(r>unit/2||(r==unit/2&&q%2))++q;
+    return virion::ti2::OscillatorRandom::wrap(q);
+}
 void words(){
     const auto check=[](int64_t value){
         assert(virion::ti2::quantize(value)==referenceQuantize(value));
@@ -31,6 +39,8 @@ void words(){
         assert(virion::ti2::filterWord(value)==std::clamp(q,int64_t{-8388608},int64_t{8388607}));
         assert(virion::ti2::waveRound(value)==referenceWaveRound(value));
         assert(uint32_t(uint64_t(value)>>24)==uint32_t(q));
+        assert(virion::ti2::phaseWord(value)==virion::ti2::OscillatorRandom::wrap(q));
+        assert(virion::ti2::phaseRound(value)==referencePhaseRound(value));
     };
     for(auto x:{std::numeric_limits<int64_t>::min(),std::numeric_limits<int64_t>::max(),int64_t{0},int64_t{-1}})check(x);
     for(int64_t q=-100;q<=100;++q)for(int64_t r:{0LL,2097151LL,2097152LL,2097153LL,4194303LL})check(q*4194304+r);
