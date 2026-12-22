@@ -1,4 +1,5 @@
 #include "virion/dsp.hpp"
+#include "virion/ti2_waves.hpp"
 #include <cassert>
 #include <cstring>
 #include <iostream>
@@ -15,15 +16,25 @@ int32_t referenceQuantize(int64_t sum){
 bool sameBits(double a,double b){
     uint64_t x=0,y=0;std::memcpy(&x,&a,sizeof(x));std::memcpy(&y,&b,sizeof(y));return x==y;
 }
+int32_t referenceWaveRound(int64_t sum){
+    constexpr int64_t unit=int64_t{1}<<24,half=unit/2;
+    auto q=sum/unit,r=sum%unit;
+    if(r<0){r+=unit;--q;}
+    if(r>half||(r==half&&q%2))++q;
+    return int32_t(std::clamp(q,int64_t{-8388608},int64_t{8388607}));
+}
 void words(){
     const auto check=[](int64_t value){
         assert(virion::ti2::quantize(value)==referenceQuantize(value));
         constexpr int64_t unit=int64_t{1}<<24;
         const auto q=value/unit-(value%unit<0);
         assert(virion::ti2::filterWord(value)==std::clamp(q,int64_t{-8388608},int64_t{8388607}));
+        assert(virion::ti2::waveRound(value)==referenceWaveRound(value));
+        assert(uint32_t(uint64_t(value)>>24)==uint32_t(q));
     };
     for(auto x:{std::numeric_limits<int64_t>::min(),std::numeric_limits<int64_t>::max(),int64_t{0},int64_t{-1}})check(x);
     for(int64_t q=-100;q<=100;++q)for(int64_t r:{0LL,2097151LL,2097152LL,2097153LL,4194303LL})check(q*4194304+r);
+    for(int64_t q=-100;q<=100;++q)for(int64_t r:{0LL,8388607LL,8388608LL,8388609LL,16777215LL})check(q*16777216+r);
     uint64_t random=0x123456789abcdefu;
     for(unsigned i=0;i<100000;++i){
         random^=random<<13;random^=random>>7;random^=random<<17;

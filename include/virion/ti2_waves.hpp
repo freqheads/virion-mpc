@@ -67,7 +67,8 @@ inline bool loadWaveLibrary(std::istream& input,WaveLibrary& output,std::string*
 // Ordinary SR rounding: nearest with ties to even, then signed-word limiting.
 inline int32_t waveRound(int64_t accumulator) {
     constexpr int64_t unit=int64_t{1}<<24;
-    auto q=filterFloor(accumulator,unit);const auto r=accumulator-q*unit;
+    auto q=dsp_lab::sign_extend(uint64_t(accumulator)>>24,40);
+    const auto r=uint64_t(accumulator)&0xffffffu;
     if(r>unit/2||(r==unit/2&&q%2))++q;
     return int32_t(std::clamp(q,int64_t{-8388608},int64_t{8388607}));
 }
@@ -97,7 +98,7 @@ inline WaveControls waveControls(const WaveTable& wave,int32_t increment,int32_t
 // Controls must select existing frames/bands. Phase is a signed 24-bit word.
 inline int32_t waveSample(const WaveTable& wave,int32_t phase,const WaveControls& c) {
     const int64_t coordinate=int64_t(c.center)*(int64_t{1}<<24)+2*int64_t(phase)*c.scale;
-    const auto index=uint32_t(filterFloor(coordinate,int64_t{1}<<24));
+    const auto index=uint32_t(uint64_t(coordinate)>>24);
     const auto fraction=uint32_t(coordinate)&0xffffffu;
     int32_t weight=int32_t(fraction>>1);
     const auto interpolate=[&](uint32_t start,bool rounded) {
