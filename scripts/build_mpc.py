@@ -23,6 +23,7 @@ def main():
     parser.add_argument('--sdk',type=Path,required=True)
     parser.add_argument('--target',choices=['native','all'],default='all')
     parser.add_argument('--package',action='store_true')
+    parser.add_argument('--dense-wavetable-paths',action='store_true',help='generate local 100-slice Path references from the installed wavetable resources')
     parser.add_argument('--ti2-oscillators',type=Path,help='private extracted 48 kHz oscillator tables')
     parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
     parser.add_argument('--ti2-envelopes',type=Path,help='private extracted envelope tables')
@@ -30,6 +31,7 @@ def main():
     parser.add_argument('--ti2-arp',type=Path,help='private extracted arpeggiator patterns')
     args=parser.parse_args();sdk=args.sdk.resolve()
     if args.package and args.target!='all':parser.error('--package requires --target all')
+    if args.dense_wavetable_paths and args.target!='all':parser.error('--dense-wavetable-paths requires --target all')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
     (ROOT/'build').mkdir(exist_ok=True)
     (PROJECT/'build').mkdir(exist_ok=True)
@@ -84,6 +86,15 @@ def main():
     # resources. Reuse the SDK's JSON walker for its native skin format.
     runtime_skins=PROJECT/'build/FreqHeads - VST - Virion/Plugin Skins'
     if runtime_skins.is_dir():
+        profile=runtime_skins.parent/'Content/virion-wavetable-paths.profile'
+        profile.unlink(missing_ok=True)
+        if args.dense_wavetable_paths:
+            samples=ROOT/'build/dense-wavetable-samples.json'
+            with samples.open('w') as file:
+                subprocess.run([str(ROOT/'build/render-mpc-preview'),'--dense-table-samples'],env=env,stdout=file,check=True)
+            run([sys.executable,ROOT/'mpc-skin/scripts/mpc_dense_skin.py','--sdk',sdk,
+                 '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json','--samples',samples])
+            profile.write_text('VIRION_WAVETABLE_PATHS_1\n')
         spec=importlib.util.spec_from_file_location('virion_sdk_validation',sdk/'tools/validate.py')
         sdk_validation=importlib.util.module_from_spec(spec);spec.loader.exec_module(sdk_validation)
         tui=json.loads((runtime_skins/'TUI.json').read_text())
@@ -121,6 +132,9 @@ def main():
         run([ROOT/'build/mpc-native-resources-test'],environment=native_env)
         for test in ('--held-wavetable-position-test','--native-wavetable-surface-test'):
             run([ROOT/'build/mpc-adapter-test',test],environment=native_env)
+        if args.dense_wavetable_paths:
+            dense_env=env.copy();dense_env['MPC_PLUGIN_FOLDER']=str(runtime_skins.parent)
+            run([ROOT/'build/mpc-adapter-test','--native-wavetable-path-test'],environment=dense_env)
 
     run([compiler,*flags,ROOT/'tests/mpc_filter_visual_test.cpp','-o',ROOT/'build/mpc-filter-visual-test'])
     run([ROOT/'build/mpc-filter-visual-test'])

@@ -28,7 +28,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=116;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=117;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -577,6 +577,7 @@ public:
     }
 #ifdef VIRION_ADAPTER_TEST
     const virion::Patch& audiblePatch() const {return engine_.patch();}
+    virion_native_graph::TableSource previewTableReference(unsigned id) const {return tableSource(id,false);}
     size_t activeVoices() const {return engine_.activeVoices();}
     unsigned sourcePhaseRoutingMask() const {return engine_.sourcePhaseRoutingMask();}
     void setParameterObserver(void (*observer)(int)) {parameterObserver_=observer;}
@@ -595,7 +596,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.16";return true;}
+        if(index==kVisualFrameIndex){out="0.1.17";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -1347,7 +1348,13 @@ private:
         assign(kWavetableFMModeUIIndex,float(std::min(integer(kTI2WaveFMModeIndex),1)));
         if(arpChoiceChanged)assign(kArpPatternIndex,0);
     }
-    void computeVisualFrame(const virion::Patch& patch,unsigned graphs,double rate,double tempo,unsigned nativeRequired) {
+    virion_native_graph::TableSource tableSource(unsigned id,bool nativeOnly) const {
+        const auto* decoded=engine_.ti2WaveLibrary();
+        const bool hasDecoded=decoded && decoded->has(id);
+        const auto* sampled=(!nativeOnly && waves_.tables[id].ready())?&waves_.tables[id]:nullptr;
+        return {hasDecoded && (!nativeOnly || oscillatorsReady_)?decoded:nullptr,sampled,id};
+    }
+    void computeVisualFrame(const virion::Patch& patch,unsigned graphs,double rate,double tempo,unsigned nativeRequired,bool previewFilter) {
 #ifdef VIRION_ADAPTER_TEST
         visualComputeCount_.fetch_add(1,std::memory_order_release);
 #endif
@@ -1356,11 +1363,8 @@ private:
             visualWindows_[size_t(osc)]=float(cycles*1000/261.625565);
             const auto source=osc==0?patch.oscillator1:osc==1?patch.oscillator2:patch.oscillator3;
             const unsigned id=patch.wavetableIds[size_t(osc)];
-            const auto* decoded=engine_.ti2WaveLibrary();
-            const bool hasDecoded=decoded && decoded->has(id);
             const bool nativeOnly=(nativeRequired&(1u<<osc))!=0;
-            const auto* sampled=(!nativeOnly && waves_.tables[id].ready())?&waves_.tables[id]:nullptr;
-            const virion_native_graph::TableSource table{hasDecoded && (!nativeOnly || oscillatorsReady_)?decoded:nullptr,sampled,id};
+            const auto table=tableSource(id,nativeOnly);
             const bool tableMode=source==virion::Waveform::wavetable;
             const double position=patch.wavetablePositions[size_t(osc)];
             if(automaticGraphs_) {
@@ -1369,7 +1373,7 @@ private:
                 surface.single=surface.available && table.frames()==1;
                 if(surface.available) {
                     const bool newReference=id!=surface.identity || table.decoded!=surface.decoded;
-                    if(!surface.single && newReference) {
+                    if(!denseTablePaths_ && !surface.single && newReference) {
                         for(int layer=0;layer<kNativeTableReferenceLayers;++layer) {
                             const double depth=double(layer)/(kNativeTableReferenceLayers-1);
                             auto* row=surface.points.data()+size_t(layer)*kNativeTableReferencePoints;
@@ -1392,7 +1396,13 @@ private:
                     continue;
                 }
             }
-            virion_native_graph::curve(visualBuffer_.data()+virion_native_graph::offset(osc),96,[&](int point,int count){
+            auto* output=visualBuffer_.data()+virion_native_graph::offset(osc);
+            if(source==virion::Waveform::saw && patch.ti2HyperSaw[size_t(osc)] && oscillatorVisualTables_) {
+                virion_native_graph::hyperSawScope(output,*oscillatorVisualTables_,patch.hyperDensity[size_t(osc)],
+                    patch.hyperSpread[size_t(osc)],patch.hyperSync[size_t(osc)]);
+                continue;
+            }
+            virion_native_graph::curve(output,96,[&](int point,int count){
                 const double phase=std::fmod(double(point)/count*cycles,1.0);
                 if(automaticGraphs_ && tableMode)return table.sample(patch,size_t(osc),phase,position);
                 return virion_visual::wave(patch,osc,phase,waves_,classic_,oscillatorVisualTables_.get());
@@ -1405,14 +1415,19 @@ private:
             const auto cutoff=filter?patch.cutoff2Hz:patch.cutoffHz;
             const auto resonance=filter?patch.resonance2Q:patch.resonanceQ;
             const bool cascade=filter==0 && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6);
+            const virion_visual::ConfiguredFilterResponse configured(measuredFilter,mode,rate);
             const auto response=[&](int point,int count){
                 const double frequency=20*std::pow(900.0,double(point)/count);
-                const double magnitude=measured?virion_visual::configuredResponse(measuredFilter,mode,frequency,rate):
+                const double magnitude=measured?configured(frequency):
                     virion_visual::response(mode,cutoff,resonance,frequency,rate,cascade);
                 return std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
             };
             float* output=visualBuffer_.data()+virion_native_graph::offset(filter+3);
-            if(nativeTabs_) {
+            if(previewFilter) {
+                constexpr auto& points=virion_native_graph::nativeFilterPreviewPoints;
+                virion_native_graph::curve(filterPreviewValues_[size_t(filter)].data(),int(points.size()-1),
+                    [&](int point,int){return response(points[size_t(point)],virion_visual::filterPoints);},false);
+            } else if(nativeTabs_) {
                 constexpr auto& points=virion_native_graph::nativeFilterPoints;
                 std::array<float,points.size()> samples{};
                 virion_native_graph::curve(samples.data(),virion_native_graph::nativeFilterSegments,
@@ -1437,7 +1452,7 @@ private:
         constexpr size_t filterFrameValue=firstPreviewValue+2*previewBankSize;
         constexpr size_t firstTableValue=filterFrameValue+1;
         constexpr size_t tableSize=(kNativeTableLayers+1)*kNativeTablePoints;
-        constexpr size_t tableStride=tableSize+2;
+        constexpr size_t tableStride=tableSize+4;
         constexpr size_t valueCount=firstTableValue+3*tableStride;
         std::array<float,valueCount> notified{};notified.fill(std::numeric_limits<float>::quiet_NaN());
         std::array<int,valueCount> queue{};
@@ -1463,6 +1478,7 @@ private:
                 const size_t source=(value-firstTableValue)/tableStride,point=(value-firstTableValue)%tableStride;
                 if(point==tableSize)return kNativeTableSingleParameters[source];
                 if(point==tableSize+1)return kNativeTableAvailableParameters[source];
+                if(point>=tableSize+2)return kNativeTablePathParameters[source][point-tableSize-2];
                 return kNativeTableParameters[source][point];
             }
             const size_t preview=value-firstPreviewValue;
@@ -1588,7 +1604,12 @@ private:
                             recalculate&=graphs;
                         }
                     }
-                    if(recalculate)computeVisualFrame(patch,recalculate,rate,tempo,nativeRequired);
+                    const bool preview=nativeTabs_ && graphs==virion_native_graph::nativeFilterMask &&
+                        (!showDetail || frameRevision!=observedFilterRevision);
+                    // Preview only solves the 49 visible frequency bins. The
+                    // complete graph gets its own solve when movement stops.
+                    if(nativeTabs_ && graphs==virion_native_graph::nativeFilterMask && !preview)recalculate=graphs;
+                    if(recalculate)computeVisualFrame(patch,recalculate,rate,tempo,nativeRequired,preview);
                     // A restore may interrupt the frame after it wrote to
                     // visualBuffer_. Discard affected cache keys on that path.
                     if(frameEpoch!=visualEpoch_.load(std::memory_order_acquire) || choiceRestoreInProgress())cachedGraphs&=~recalculate;
@@ -1620,7 +1641,7 @@ private:
                             const int graph=3+int(sample%2);
                             const size_t position=size_t(virion_native_graph::offset(graph)+points[sample/2]);
                             const size_t value=previewFrame?firstPreviewValue+size_t(filterLayer-1)*previewBankSize+sample:position;
-                            stage(value,visualBuffer_[position]);
+                            stage(value,previewFrame?filterPreviewValues_[sample%2][sample/2]:visualBuffer_[position]);
                         }
                         if(visibleFilterLayer()!=filterLayer)queue[count++]=filterFrameValue;
                     } else {
@@ -1630,8 +1651,12 @@ private:
                             if(table.available) {
                                 for(size_t point=virion_native_graph::tableActiveStart;point<table.points.size();++point)
                                     stage(base+point,table.points[point]);
-                                if(!table.single)for(size_t point=0;point<virion_native_graph::tableReferenceSize;++point)
-                                    stage(base+point,table.points[point]);
+                                if(!table.single) {
+                                    if(denseTablePaths_)for(size_t view=0;view<2;++view)
+                                        stage(base+tableSize+2+view,float(table.identity));
+                                    else for(size_t point=0;point<virion_native_graph::tableReferenceSize;++point)
+                                        stage(base+point,table.points[point]);
+                                }
                                 stage(base+virion_native_graph::tableFocusDepth,table.points[virion_native_graph::tableFocusDepth]);
                             }
                             stage(base+tableSize,table.single?1.f:0.f);
@@ -1686,6 +1711,11 @@ private:
         }
     }
     void loadResources() {
+        {
+            std::ifstream input(mpc::contentPath("virion-wavetable-paths.profile"));
+            std::string profile;
+            denseTablePaths_=std::getline(input,profile) && profile=="VIRION_WAVETABLE_PATHS_1";
+        }
         {
             std::ifstream input(mpc::contentPath("ti2-effect-presets.tables"));
             virion::ti2::EffectPresets presets;
@@ -1774,7 +1804,7 @@ private:
     virion::ArpPatternLibrary arp_;
     virion::Engine engine_;
     virion::NativeOutputRate outputRate_;
-    bool oscillatorsReady_=false;
+    bool oscillatorsReady_=false,denseTablePaths_=false;
     std::array<bool,100> nativeWaveAvailable_{};
     std::array<float,kParamCount> last_{},snapshot_{},normalized_{};
     double lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
@@ -1792,6 +1822,7 @@ private:
         for(const auto& source:kNativeTableParameters)for(const int index:source)result[size_t(index)]=true;
         for(const int index:kNativeTableAvailableParameters)result[size_t(index)]=true;
         for(const int index:kNativeTableSingleParameters)result[size_t(index)]=true;
+        for(const auto& source:kNativeTablePathParameters)for(const int index:source)result[size_t(index)]=true;
         result[kUIPageIndex]=true;result[kUINavigationOpenIndex]=true;
         for(const int index:kUIQLinkParameters)result[size_t(index)]=true;
         for(const int index:kUIGraphRequestParameters)result[size_t(index)]=true;
@@ -1880,6 +1911,7 @@ private:
         for(const auto& source:kNativeTableParameters)for(const int index:source)result[size_t(index)]=true;
         for(const int index:kNativeTableAvailableParameters)result[size_t(index)]=true;
         for(const int index:kNativeTableSingleParameters)result[size_t(index)]=true;
+        for(const auto& source:kNativeTablePathParameters)for(const int index:source)result[size_t(index)]=true;
         return result;
     }();
     int hostUpdateCursor_=0;
@@ -1887,6 +1919,7 @@ private:
     std::atomic<double> visualTempo_{120};
     std::atomic<int> resourceStatus_{0};
     std::array<float,virion_native_graph::pointCount> visualBuffer_{};
+    std::array<std::array<float,virion_native_graph::nativeFilterPreviewPoints.size()>,2> filterPreviewValues_{};
     struct TableSurface {
         std::array<float,(kNativeTableLayers+1)*kNativeTablePoints> points{};
         const virion::ti2::WaveLibrary* decoded=nullptr;

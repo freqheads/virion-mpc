@@ -80,6 +80,9 @@ def native_table_focus_depth_key(osc):
 def native_table_single_key(osc):
     return f'visual.table.surface.{osc}.single'
 
+def native_table_path_key(osc,overview):
+    return f'visual.table.surface.{osc}.path.{"overview" if overview else "detail"}'
+
 
 TIME_KEY='visual.curve.time'
 

@@ -73,6 +73,9 @@ inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tem
         const size_t osc=size_t(graph);
         const auto wave=osc==0?patch.oscillator1:osc==1?patch.oscillator2:patch.oscillator3;
         Inputs key{double(wave)};
+        if(wave==virion::Waveform::saw && patch.ti2HyperSaw[osc]) {
+            key[1]=1;key[2]=patch.hyperDensity[osc];key[3]=patch.hyperSpread[osc];key[4]=patch.hyperSync[osc];
+        }
         if(wave==virion::Waveform::pulse || wave==virion::Waveform::classic)key[1]=osc==1?patch.pulseWidth2:patch.pulseWidth;
         if(wave==virion::Waveform::classic) {
             key[2]=patch.classicWaveIds[osc];key[3]=patch.classicWaveBlends[osc];
@@ -157,5 +160,26 @@ template<class Sample> inline void curve(float* output,int count,Sample sample,b
         output[point]=float(code/levels)/float(levels-1);
     }
     output[count]=float(code%levels)/float(levels-1);
+}
+
+inline void hyperSawScope(float* output,const virion::ti2::OscillatorTables& tables,
+                          unsigned density,unsigned spread,unsigned sync) {
+    constexpr double increment=261.625565/48000.0;
+    virion::ti2::HyperSawVoice voice;
+    virion::ti2::HyperSawVoice::Coefficients coefficients;
+    virion::ti2::OscillatorRandom random;
+    const auto next=[&] {
+        return voice.process(tables,increment,density,spread,0,sync,random,
+                             virion::ti2::unpreparedOscillatorPitch,&coefficients);
+    };
+    // Take a repeatable reference once the generator has filled its blocks.
+    for(int frame=0;frame<128;++frame)next();
+    int frame=0;
+    double sample=next();
+    curve(output,virion_visual::wavePoints,[&](int point,int count) {
+        const int target=int(std::lround(double(point)*scopePeriods/(increment*count)));
+        while(frame<target){sample=next();++frame;}
+        return sample;
+    },true,true);
 }
 }

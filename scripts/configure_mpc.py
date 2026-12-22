@@ -290,6 +290,11 @@ def generate_header(parameters):
     for name,key_for in [('Available',graphics.native_table_available_key),('Single',graphics.native_table_single_key)]:
         indices=','.join(str(byid[key_for(osc)]) for osc in range(3))
         lines.append(f'inline constexpr std::array<int,3> kNativeTable{name}Parameters{{'+indices+'};')
+    lines.append('inline constexpr std::array<std::array<int,2>,3> kNativeTablePathParameters{{')
+    for osc in range(3):
+        indices=','.join(str(byid[graphics.native_table_path_key(osc,overview)]) for overview in (False,True))
+        lines.append('    {{'+indices+'}},')
+    lines.append('}};')
     lines.append('constexpr int kUIPageIndex='+str(byid['ui.page'])+';')
     lines.append('inline constexpr std::array<unsigned,23> kUIPageGraphMasks{'+','.join(str(mask) for _,mask in UI_PAGES)+'};')
     lines.append('inline constexpr std::array<int,6> kUIGraphRequestParameters{'+','.join(str(byid[f'ui.graphRequest.{name}']) for name in UI_GRAPH_REQUEST_PAGES)+'};')
@@ -578,6 +583,12 @@ def main():
         if identity not in existing:
             parameters.append(dict(id=identity,name=f'Osc {osc+1} Wavetable Chosen',kind='bool',
                                    min=0,max=1,default=0,scale=1,unit='',readonly=True))
+    for osc in range(3):
+        for overview in (False,True):
+            identity=graphics.native_table_path_key(osc,overview)
+            if identity not in existing:
+                parameters.append(dict(id=identity,name=identity,kind='int',min=0,max=99,
+                                       default=0,scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

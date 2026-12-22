@@ -992,7 +992,7 @@ void testLazyGraphPages() {
         const int index=virion_native_graph::parameter(1,point);
         check(host.values[size_t(index)].load()==plugin->getNormalised(index),"the final visible source cache matches the latest preset");
     }
-    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.16","the visible runtime version comes from the loaded binary");
+    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.17","the visible runtime version comes from the loaded binary");
 }
 void testNativeGraphDemand() {
     CachedHost host;AEffect effect{};effect.user=&host;
@@ -1334,7 +1334,7 @@ void testNativeFilterLatestFrame() {
     std::cout<<"PASS: native hidden A/B filter snapshots, complete selector commits, no visible-layer callbacks, motion fairness, canceled-frame ownership and final detailed endpoints\n";
 }
 
-void testAutomaticNativeOscillatorPlots(bool requireTables=false) {
+void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths=false) {
     using namespace virion;
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(true);
@@ -1413,9 +1413,20 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false) {
         const auto beforeScopeCallbacks=wavePoints(callbacks);
         const auto activeOffset=virion_native_graph::tableActiveStart;
         const auto referenceEnd=virion_native_graph::tableReferenceSize;
-        check(std::any_of(before.begin(),before.begin()+referenceEnd,
-              [](float point){return std::abs(point-.5f)>1e-4f;}),
-              "the automatic surface publishes non-flat table rows");
+        const auto paths=kNativeTablePathParameters[0];
+        const auto pathChosen=[&](int id) {
+            return std::all_of(paths.begin(),paths.end(),[&](int index){
+                return plugin->hostParameter(index)<kNativeMpcParameterLimit &&
+                    int(std::lround(plugin->param(index).toPlain(cached(index))))==id;
+            });
+        };
+        if(densePaths) {
+            check(pathChosen(1),"both dense view paths follow the initial table");
+            check(std::none_of(ids.begin(),ids.begin()+referenceEnd,[&](int index){return callbacks(index)!=0;}),
+                  "dense views do not publish scalar background geometry");
+        } else check(std::any_of(before.begin(),before.begin()+referenceEnd,
+                    [](float point){return std::abs(point-.5f)>1e-4f;}),
+                    "the automatic surface publishes non-flat table rows");
         check(std::none_of(ids.begin()+virion_native_graph::tableFocusDepth+1,ids.begin()+activeOffset,
               [&](int index){return callbacks(index)!=0;}),
               "unused reference slots generate no host traffic");
@@ -1432,6 +1443,19 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false) {
               tableCallbacks()>beforeCallbacks &&
               tableCallbacks()-beforeCallbacks<=unsigned(kNativeTablePoints+1),
               "moving Position publishes only the visible wavetable highlight");
+        if(densePaths) {
+            check(pathChosen(1) && callbacks(paths[0])==1 && callbacks(paths[1])==1,
+                  "Position leaves both dense reference paths untouched");
+            const int table=kWavetableIdParameters[0];
+            effect.setParameter(&effect,plugin->hostParameter(table),plugin->param(table).toNormalised(25.f));
+            check(wait([&]{return plugin->visualsReady() && pathChosen(25);}),
+                  "a new table reaches both dense Path selectors");
+            check(callbacks(paths[0])==2 && callbacks(paths[1])==2,
+                  "table edits publish only one ordinal per projection");
+            effect.setParameter(&effect,plugin->hostParameter(paths[0]),0.f);
+            check(pathChosen(25) && plugin->getInt(paths[0])==25,
+                  "host writes cannot replace the derived Path selector");
+        }
         effect.setParameter(&effect,plugin->hostParameter(kWavetableIdParameters[0]),0.f);
         check(wait([&]{return plugin->visualsReady() && cached(kNativeTableSingleParameters[0])==1.f;}),
               "the first one-frame table presents a single trace instead of a false surface");
@@ -1447,6 +1471,20 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false) {
         check(wait([&]{return plugin->visualsReady() &&
               cached(kNativeTableAvailableParameters[0])==0.f && scopePublished(0);}),
               "the ordinary scope publishes again after switching back to Classic");
+        if(plugin->nativeOscillatorsReady()) {
+            effect.setParameter(&effect,plugin->hostParameter(type),plugin->param(type).toNormalised(1.f));
+            mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+            check(wait([&]{return plugin->visualsReady() && plugin->audiblePatch().ti2HyperSaw[0];}),
+                  "HyperSaw publishes a runtime preview after mode selection");
+            for(const auto& edit:std::array<std::pair<const char*,float>,3>{{
+                    {"hyper0.density",100},{"hyper0.spread",100},{"hyper0.sync",100}}}) {
+                const auto previous=wavePoints(cached);
+                const int index=indexOf(*plugin,edit.first);
+                effect.setParameter(&effect,plugin->hostParameter(index),plugin->param(index).toNormalised(edit.second));
+                check(wait([&]{return plugin->visualsReady() && wavePoints(cached)!=previous;}),
+                      "HyperSaw density, spread and sync each update the live reference waveform");
+            }
+        }
     }
     const auto filterCallbacks=[&] {
         unsigned count=0;
@@ -3048,6 +3086,7 @@ int main(int argc,char** argv) {
     if(argc==2 && (std::string(argv[1])=="--native-tab-graphs-test" || std::string(argv[1])=="--native-graph-demand-test")){testNativeGraphDemand();return 0;}
     if(argc==2 && (std::string(argv[1])=="--native-filter-latest-frame-test" || std::string(argv[1])=="--native-filter-frame-test")){testNativeFilterLatestFrame();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-surface-test"){testAutomaticNativeOscillatorPlots(true);return 0;}
+    if(argc==2 && std::string(argv[1])=="--native-wavetable-path-test"){testAutomaticNativeOscillatorPlots(true,true);return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-echo-test"){testImportedQLinkMirrorEcho();return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-preset-test"){testFactoryPresetApply();testPresetNotificationCoalescing();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-preset-header-test"){testNativePresetHeaderRefresh();return 0;}

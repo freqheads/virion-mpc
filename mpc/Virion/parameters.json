@@ -63770,5 +63770,71 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "visual.table.surface.0.path.detail",
+    "name": "visual.table.surface.0.path.detail",
+    "kind": "int",
+    "min": 0,
+    "max": 99,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.table.surface.0.path.overview",
+    "name": "visual.table.surface.0.path.overview",
+    "kind": "int",
+    "min": 0,
+    "max": 99,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.table.surface.1.path.detail",
+    "name": "visual.table.surface.1.path.detail",
+    "kind": "int",
+    "min": 0,
+    "max": 99,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.table.surface.1.path.overview",
+    "name": "visual.table.surface.1.path.overview",
+    "kind": "int",
+    "min": 0,
+    "max": 99,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.table.surface.2.path.detail",
+    "name": "visual.table.surface.2.path.detail",
+    "kind": "int",
+    "min": 0,
+    "max": 99,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "visual.table.surface.2.path.overview",
+    "name": "visual.table.surface.2.path.overview",
+    "kind": "int",
+    "min": 0,
+    "max": 99,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

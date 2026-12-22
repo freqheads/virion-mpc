@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.16-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.17-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -20,6 +20,19 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.17 native paths and filter display
+
+A local build with `--dense-wavetable-paths` renders 100 wavetable reference
+slices per view with one native Path per surface. The live Position trace
+continues to use the oscillator's current shape. The HyperSaw preview renders
+a short reference from its current Density, Spread and Sync controls. The builder derives the
+reference geometry from the local wavetable resources and stages it in the
+package only. A regular build uses the 17-slice native skin.
+
+The filter display uses the same frequency points as before. It evaluates
+only the preview points during movement and calculates the full response when
+the controls settle.
 
 ### 0.1.16 wavetable display and picker
 
@@ -335,7 +348,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.16-mpc.zip` — installable package.
+- `dist/virion-0.1.17-mpc.zip` — installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
