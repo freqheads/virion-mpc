@@ -1,0 +1,166 @@
+#include "virion/engine.hpp"
+#include "allocation_probe.hpp"
+#include <array>
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+#include <iostream>
+#include <memory>
+
+namespace {
+using namespace virion;
+void check(bool okay,const char* message) {
+    if(!okay){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);}
+}
+void sameHistory(const ti2::Cascade& a,const ti2::Cascade& b) {
+    check(a.c==b.c && a.hx==b.hx && a.hz==b.hz && a.hy==b.hy,
+          "paired output preserves every independent scalar history");
+}
+void cascadePairs() {
+    // Literal signed ties and endpoints guard the transfer independently of
+    // either implementation. Do not reproduce the shared dot-product math.
+    constexpr int64_t unit=4194304,half=2097152;
+    check(ti2::quantize(half)==0 && ti2::quantize(unit+half)==2 &&
+          ti2::quantize(-half)==0 && ti2::quantize(-unit-half)==-2,
+          "signed halfway transfers round to even");
+    check(ti2::quantize(half-1)==0 && ti2::quantize(half+1)==1 &&
+          ti2::quantize(-half-1)==-1 && ti2::quantize(-half+1)==0,
+          "one accumulator bit on either side of a signed tie");
+    check(ti2::quantize(8388608LL*unit)==8388607 &&
+          ti2::quantize(-8388609LL*unit)==-8388608,
+          "signed24 saturation endpoints");
+    constexpr std::array<std::array<int32_t,10>,3> designs{{
+        {{1048576,2097152,1048576,0,0,4194304,0,0,0,0}},
+        {{2097152,-1048576,524288,1048576,-262144,3145728,524288,-262144,524288,-131072}},
+        {{8388607,8388607,-8388608,8388607,-8388608,8388607,-8388608,8388607,-8388608,8388607}}
+    }};
+    constexpr std::array<int32_t,12> input{{0,1,-1,8388607,-8388608,2,-3,2097152,-2097152,0,7,0}};
+    for(const auto& c:designs)for(bool cascade:{false,true}) {
+        ti2::Cascade a,b;a.c=b.c=c;
+        a.hx={{-7,11}};a.hz={{13,-17}};a.hy={{19,-23}};
+        b.hx={{29,-31}};b.hz={{-37,41}};b.hy={{43,47}};
+        auto scalarA=a,scalarB=b;
+        for(unsigned i=0;i<96;++i) {
+            // Disable/re-enable the second stage without dropping its history.
+            const bool second=cascade && (i<24 || i>=48);
+            const auto x=input[i%input.size()],y=input[(i*5+3)%input.size()];
+            const std::array<int32_t,2> expected{{scalarA.step(x,second),scalarB.step(y,second)}};
+            check(ti2::Cascade::stepPair(a,b,x,y,second)==expected,"paired stages equal unchanged scalar oracle");
+            sameHistory(a,scalarA);sameHistory(b,scalarB);
+        }
+    }
+    ti2::Cascade a,b;a.c=b.c=designs[1];
+    for(unsigned i=0;i<64;++i) {
+        const auto output=ti2::Cascade::stepPair(a,b,i==0?4194304:0,0,true);
+        check(output[1]==0 && b.hx==std::array<int32_t,2>{} &&
+              b.hz==std::array<int32_t,2>{} && b.hy==std::array<int32_t,2>{},
+              "impulse in one lane cannot excite its silent partner");
+    }
+    // Exercise the Filter adapter's inferred identity-stage and cascade modes.
+    for(const auto& c:designs) {
+        Filter a0,b0,sa,sb;a0.configureTI2(c);b0.configureTI2(c);sa.configureTI2(c);sb.configureTI2(c);
+        for(unsigned i=0;i<48;++i) {
+            const auto x=input[i%input.size()],y=input[(i+4)%input.size()];
+            check(Filter::processRecoveredPair(a0,b0,x,y)==std::array<int32_t,2>{
+                  sa.processWord(x,FilterMode::lowpass12),sb.processWord(y,FilterMode::lowpass12)},
+                  "Filter pair agrees with ordinary per-filter word dispatch");
+        }
+    }
+}
+ti2::FilterTables filterFixture() {
+    // Authored moving-average/analog fixture, as in ti2_filter_test. No
+    // firmware, proprietary table or recovered-resource installation needed.
+    ti2::FilterTables t;for(auto& gain:t.gain)gain.fill(0x7fffff);
+    t.hasAnalog=true;
+    for(unsigned i=0;i<t.exponential.size();++i)
+        t.exponential[i]=int32_t(std::min(8388607.0,std::round(std::exp2(double(i)/64-1)*8388608.0)));
+    return t;
+}
+struct EngineCase {
+    // 0: unchanged scalar renderer; 1: platform default; 2: explicit admission.
+    std::array<std::unique_ptr<Engine>,3> engines;
+    double energy=0;
+    EngineCase(const Patch& p,double rate,bool resource) {
+        const auto tables=filterFixture();
+        for(auto& engine:engines) {
+            engine=std::make_unique<Engine>(rate);
+            if(resource)check(engine->setTI2FilterTables(tables),"authored filter fixture accepted");
+            check(engine->setPatch(p),"authored patch accepted");engine->prepare(rate);
+        }
+        check(engines[0]->setPairedFilterProcessing(false),"scalar opt-out accepted while idle");
+        check(engines[2]->setPairedFilterProcessing(true),"explicit admission accepted while idle");
+    }
+    void render(std::size_t frames) {
+        std::array<std::array<std::array<float,257>,2>,3> audio{};
+        // Different host segmentation also catches state lost at render entry.
+        for(std::size_t at=0;at<frames;) {
+            const auto n=std::min<std::size_t>(37,frames-at);
+            engines[0]->render(audio[0][0].data()+at,audio[0][1].data()+at,n);at+=n;
+        }
+        for(unsigned e=1;e<engines.size();++e) {
+            engines[e]->render(audio[e][0].data(),audio[e][1].data(),frames);
+            check(engines[e]->activeVoices()==engines[0]->activeVoices(),"voice admission and retirement match");
+            for(unsigned channel=0;channel<2;++channel)
+                check(std::memcmp(audio[0][channel].data(),audio[e][channel].data(),frames*sizeof(float))==0,
+                      "default/explicit dispatch is bit-exact to scalar, including signed zero");
+        }
+        for(unsigned channel=0;channel<2;++channel)for(std::size_t i=0;i<frames;++i) {
+            check(std::isfinite(audio[0][channel][i]),"finite authored audio");
+            energy+=double(audio[0][channel][i])*audio[0][channel][i];
+        }
+    }
+};
+void engineParity() {
+    constexpr std::array<FilterRouting,4> routes{{FilterRouting::serial,FilterRouting::serial6,
+                                               FilterRouting::parallel,FilterRouting::split}};
+    for(unsigned profile=0;profile<4;++profile)for(unsigned u=1;u<=8;++u)for(auto route:routes) {
+        Patch p;p.oscillator1=Waveform::saw;p.oscillator2=Waveform::triangle;
+        p.unison=UnisonCount(u);p.filterRouting=route;p.filterBalance=.37;
+        p.cutoffHz=1700;p.cutoff2Hz=3100;p.gain=.05;p.amplitude={0,.003,.7,.003};
+        p.filter1Mode=u%2?FilterMode::lowpass12:FilterMode::lowpass24;
+        p.filter2Mode=u%3?FilterMode::highpass12:FilterMode::lowpass24;
+        if(profile==1){p.filter1Mode=FilterMode::analog1;p.filter2Mode=FilterMode::analog4;}
+        if(profile==2)p.ti2ClassicFilters=false;
+        if(profile==3)p.filter1Mode=p.filter2Mode=FilterMode::bypass;
+        EngineCase test(p,u%2?44100:48000,profile!=2);
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        test.render(0);test.render(37);
+        for(auto& e:test.engines){e->noteOn(60,100);e->noteOn(67,93);e->noteOn(72,111);}
+        test.render(257);
+        for(auto& e:test.engines) {
+            check(e->activeVoices()==3,"three held voices admitted");
+            check(!e->setPairedFilterProcessing(false),"dispatch policy change rejected during notes");
+            e->sustain(true);e->noteOff(67);
+        }
+        test.render(129);
+        for(auto& e:test.engines){e->sustain(false);e->noteOff(60);}
+        test.render(257);
+        for(auto& e:test.engines)for(int note=36;note<55;++note)e->noteOn(note,101);
+        test.render(65);
+        for(auto& e:test.engines)check(e->activeVoices()==Engine::voiceCount,"voice-steal admission bounded");
+        // Changing unison across the dispatch boundary preserves lane history
+        // and initializes newly admitted lanes identically to the scalar path.
+        for(unsigned next:{1u,8u,u}) {
+            p.unison=UnisonCount(next);p.cutoffHz+=17;
+            for(auto& e:test.engines)check(e->setPatch(p),"held unison/coefficient update accepted");
+            test.render(129);
+        }
+        for(auto& e:test.engines)e->allNotesOff();
+        test.render(257);test.render(257);
+        for(auto& e:test.engines){e->panic();check(e->activeVoices()==0,"panic retires all admitted voices");e->noteOn(57,104);}
+        test.render(129);
+        allocation_probe::trackAllocations=false;
+        check(allocation_probe::allocations==0,"events, paired/scalar render and held updates allocate nothing");
+        check(test.energy>0,"authored Engine parity includes audible output");
+    }
+}
+}
+int main() {
+    cascadePairs();engineParity();
+    std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 Engine cases and noalloc";
+#if defined(__aarch64__) && defined(__ARM_NEON)
+    std::cout<<" (AArch64 NEON pair admission exercised)\n";
+#else
+    std::cout<<" (Engine dispatch scalar on this platform; direct Cascade pair fallback exercised)\n";
+#endif
+}

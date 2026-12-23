@@ -10,6 +10,40 @@ This extraction shares processing mechanisms while retaining this plugin's sound
 | Control smoothing | Double delta smoothing; absolute settling tolerance `1e-12` | Keep the existing milliseconds-to-coefficient calculation and sample cadence. |
 | Voice/oscillator paths | Specialized voice kernels remain local | No changes to oscillator/envelope tables, firmware/resource semantics, voice allocation or native-rate adaptation. |
 
+## Independent integer filter lanes
+
+`ti2::Cascade::stepPair` uses `dsp_lab::runtime::dot5I32x2` from
+`<dsp_lab/runtime_integer.hpp>`, supplied by the immutable DSP Lab revision
+`37bac0f92baed862bcf12d641eea78cb0faa24bb`. The shared operation returns two
+independent signed 64-bit sums of five signed 32-bit widening products. Its
+portable and AArch64 NEON implementations allocate nothing and add no state or
+latency. Every ordered partial sum must fit `int64_t`; Virion's signed 24-bit
+coefficients and samples satisfy that condition (sum of absolute products is
+at most `5 * 2^46`).
+
+Virion retains coefficient selection, filter topology, ties-to-even transfer,
+signed 24-bit saturation, each lane's histories and stage ordering. The two
+distinct filters passed to the pair adapter must have identical coefficients
+and cascade mode. Engine control updates establish that invariant across a
+voice's Unison lanes. No samples or histories are shared between lanes.
+
+The Engine admits paired processing on AArch64 NEON at Unison 4–8 only when both
+filters use the ordinary recovered integer kernel. Analog, bypass, generic,
+lower-Unison and other architectures use the original scalar renderer.
+`Engine::setPairedFilterProcessing(bool)` is a setup-time override: it rejects
+changes while AMP voices are active and is neither a Patch field nor a saved
+parameter. Enabling it cannot override the architecture/filter admission
+guards. Rebuild consumers after this header/pin change; Engine binary layout
+compatibility is not promised.
+
+`make test` includes independent literal rounding/saturation cases, two-lane
+history and cross-excitation checks, plus 128 Engine comparisons across routes,
+Unison changes, voice steals, sustain, reset and callback sizes without audio
+thread allocation. Exact same-platform output is the compatibility objective.
+The measured performance domain and adverse callback results are recorded in
+[the round3 report](research/polyphonic-cpu-round3.md); this is not a claim of
+universal spike reduction, hardware qualification or new TI2 sonic parity.
+
 ## Optional Vital interpolation prototype
 
 The [Vital prototype](VITAL_PROTOTYPE.md) adds a default-OFF instance profile
@@ -62,9 +96,10 @@ Use the normal runtime pin for current native builds; keep historical captures
 and their tooling environments separate.
 
 
-The Vital prototype upgrades the immutable shared requirement to
-`f6a2010e5830418435390678b2433a5cd073d9f7`. The existing scalar audio processing
-kernels retain their behavior; newer shared FIR/block helpers remain available. Optional build/licensing and measured limits
+The Vital prototype originally selected shared revision
+`f6a2010e5830418435390678b2433a5cd073d9f7`; the integer-lane integration above
+updates the runtime pin. The existing scalar audio processing kernels retain
+their behavior; newer shared FIR/block helpers remain available. Optional build/licensing and measured limits
 are recorded in [VITAL_PROTOTYPE.md](VITAL_PROTOTYPE.md).
 
 Further adoption prioritizes reducing Virion-owned DSP maintenance while preserving sound behavior and TI2 similarity. A CPU gain is not required; target resource use must remain acceptable. See the maintenance policy in [VITAL_PROTOTYPE.md](VITAL_PROTOTYPE.md#maintenance-benefit-and-adoption).

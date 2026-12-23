@@ -1,5 +1,6 @@
 #pragma once
 #include <dsp_lab/words.hpp>
+#include <dsp_lab/runtime_integer.hpp>
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -22,6 +23,28 @@ inline int32_t quantize(int64_t sum) {
 struct Cascade {
     std::array<int32_t,10> c{};
     std::array<int32_t,2> hx{},hz{},hy{}; // previous, second previous
+    // Two independent lanes, identical coefficient arrays. Ordered scalar
+    // quantization and every history update remain the ordinary kernel's.
+    static std::array<int32_t,2> stepPair(Cascade& a,Cascade& b,
+                                       int32_t x0,int32_t x1,bool secondStage) {
+        const std::array<int32_t,5> first{{a.c[0],a.c[1],a.c[2],a.c[3],a.c[4]}};
+        const auto zs=dsp_lab::runtime::dot5I32x2(first,
+            {{{{x0,x1}},{{a.hx[0],b.hx[0]}},{{a.hx[1],b.hx[1]}},
+              {{a.hz[0],b.hz[0]}},{{a.hz[1],b.hz[1]}}}});
+        const std::array<int32_t,2> z{{quantize(zs[0]),quantize(zs[1])}};
+        auto y=z;
+        if(secondStage) {
+            const std::array<int32_t,5> second{{a.c[5],a.c[6],a.c[7],a.c[8],a.c[9]}};
+            const auto ys=dsp_lab::runtime::dot5I32x2(second,
+                {{{{z[0],z[1]}},{{a.hz[0],b.hz[0]}},{{a.hz[1],b.hz[1]}},
+                  {{a.hy[0],b.hy[0]}},{{a.hy[1],b.hy[1]}}}});
+            y={{quantize(ys[0]),quantize(ys[1])}};
+        }
+        a.hx={{x0,a.hx[0]}};b.hx={{x1,b.hx[0]}};
+        a.hz={{z[0],a.hz[0]}};b.hz={{z[1],b.hz[0]}};
+        a.hy={{y[0],a.hy[0]}};b.hy={{y[1],b.hy[0]}};
+        return y;
+    }
     int32_t step(int32_t x) {return step(x,true);}
     int32_t step(int32_t x,bool secondStage) {
         auto z=quantize(int64_t(c[0])*x+int64_t(c[1])*hx[0]+int64_t(c[2])*hx[1]+int64_t(c[3])*hz[0]+int64_t(c[4])*hz[1]);

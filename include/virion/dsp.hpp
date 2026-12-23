@@ -224,6 +224,15 @@ public:
     bool wordKernel(FilterMode mode) const noexcept {
         return mode!=FilterMode::bypass && (analogFilterMode(mode)||recoveredEnabled_);
     }
+    bool recoveredWordKernel(FilterMode mode) const noexcept {
+        return recoveredEnabled_ && mode!=FilterMode::bypass && !analogFilterMode(mode);
+    }
+    // Engine guarantees identical per-voice coefficient/cascade designs for
+    // all admitted ordinary lanes. Histories are independent, never mixed.
+    static std::array<int32_t,2> processRecoveredPair(Filter& a,Filter& b,
+                                                     int32_t x0,int32_t x1) {
+        return ti2::Cascade::stepPair(a.recovered_,b.recovered_,x0,x1,a.cascade_);
+    }
     static int32_t inputWord(double input) {
         return static_cast<int32_t>(std::llround(bounded(input*1048576.0,-8388608,8388607,0)));
     }

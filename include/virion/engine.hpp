@@ -471,13 +471,30 @@ public:
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0);
         resetFineDriftLifetime();
     }
+    bool setPairedFilterProcessing(bool enabled) {
+        if(activeVoices())return false;
+        pairedFilterProcessing_=enabled;return true;
+    }
     std::size_t activeVoices() const {
         std::size_t count = 0;
         for (const auto& voice : voices_) if (voice.envelope.active()) ++count;
         return count;
     }
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
-    void render(float* left, float* right, std::size_t frames) {
+    void render(float* left,float* right,std::size_t frames) {
+#if defined(__aarch64__) && defined(__ARM_NEON)
+        // Amortize packing only across at least two lane pairs. Other paths
+        // retain the complete original renderer, without per-voice scratch.
+        const bool eligible=pairedFilterProcessing_ && unsigned(patch_.unison)>=4 &&
+            ti2FiltersLoaded_ && patch_.ti2ClassicFilters &&
+            patch_.filter1Mode!=FilterMode::bypass && patch_.filter2Mode!=FilterMode::bypass &&
+            !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
+        if(eligible){renderPaired(left,right,frames);return;}
+#endif
+        renderScalar(left,right,frames);
+    }
+private:
+    void renderScalar(float* left, float* right, std::size_t frames) {
         if(frames)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
@@ -729,6 +746,295 @@ public:
             right[i] = static_cast<float>(std::clamp(output.right, -1.0, 1.0));
         }
     }
+    void renderPaired(float* left, float* right, std::size_t frames) {
+        if(frames)effectsProcessed_=true;
+        // Routing may change between event segments, never within this call.
+        const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
+        // Remember pure components only when a later gain/FM consumer can
+        // reuse them. Ordinary Classic rendering needs no memo writes.
+        const bool classicGainMemo=patch_.ti2ClassicSourceGain&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic;
+        const bool classicMemoA=patch_.oscillator1==Waveform::classic&&(classicGainMemo||(nativeSecondPhase&&patch_.ti2WaveFmAmount));
+        const bool classicMemoB=patch_.oscillator2==Waveform::classic&&classicGainMemo;
+        const bool classicMemoThird=patch_.oscillator3==Waveform::classic&&classicGainMemo;
+        const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
+        const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && patch_.ti2ParallelMix &&
+            patch_.ti2ClassicFilters && patch_.filterRouting==FilterRouting::parallel &&
+            !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
+        const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
+        const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
+        const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
+        const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
+            patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
+        const auto count=static_cast<std::size_t>(patch_.unison);
+        // Keep render reads local; restore a persisted admitted vector once.
+        // Every Engine target/reset/coefficient writer still invalidates it;
+        // event, voice, LFO, envelope and fine-runtime clocks still run below.
+        std::array<double,controlCount> c{};
+        bool controlsSettled=controlsSettled_;
+        if(controlsSettled)c=settledControls_;
+        auto& detuneRatios=unisonDetuneMemo_;
+        // The mix resource is immutable during render. Cache only its last
+        // quantized coordinate; sources and all lane histories still advance.
+        bool mixWeightsReady=false;
+        int32_t mixWeightsCoordinate=0;
+        std::array<double,2> mixWeights{};
+        for (std::size_t i = 0; i < frames; ++i) {
+            for(size_t osc=0;osc<3;++osc) {
+                classicFreePhase_[osc]+=classicFreeFrequency_[osc]/sampleRate_;
+                classicFreePhase_[osc]-=std::floor(classicFreePhase_[osc]);
+            }
+            wavePendingCount_=0;
+            if (patch_.arpeggiator.mode != ArpMode::off)
+                arpeggiator_.tick(sampleRate_, tempo_, [this](bool on, int note, int velocity) {
+                    if (on) startVoice(note, velocity); else stopVoice(note);
+                });
+            ti2::FineRuntimeFrame fineFrame;
+            if(ti2FineDrift_ && fineRuntime_.running()) {
+                // Frame-entry native amplitude activity approximates admitted
+                // source work. Fade-only tails do not advance the physical pair.
+                const auto active=activeVoices();
+                if(active>1)fineRuntime_.stopForUnsupportedScope();
+                else {
+                    if(!active)fineRuntime_.deactivateSource();
+                    (void)fineRuntime_.sourceFrame(fineCoefficient_,fineFrame);
+                }
+            }
+            if(!controlsSettled) {
+                for(std::size_t j=0;j<c.size();++j)c[j]=controls_[j].next();
+                // Read-only probes do not change smoothing arithmetic/cadence.
+                // Bound probe overhead while any target is still moving.
+                if(frames>16 && (i&15u)==0) {
+                    controlsSettled=true;
+                    for(std::size_t j=0;j<c.size();++j)
+                        if(!controls_[j].stationaryAt(c[j])){controlsSettled=false;break;}
+                    if(controlsSettled) {
+                        settledControls_=c;
+                        controlsSettled_=true;
+                    }
+                }
+            }
+            std::array<double, 2> lfo{};
+            for (std::size_t index=0; index<lfo.size(); ++index) {
+                if (lfoOutputNeeded_[index])
+                    lfo[index]=lfos_[index].process(patch_.lfos[index].waveform,c[lfoRate1+index],sampleRate_);
+                else
+                    lfos_[index].advance(c[lfoRate1+index],sampleRate_);
+            }
+            const auto parallelWeights=useParallelMix?ti2::parallelMixWeights(ti2FilterTables_,
+                int32_t(std::llround(c[balance]*127*65536))):std::array<double,2>{0,0};
+            // All lanes and voices use this frame's identical section balance.
+            const double subMix=nativeHyperSub?0:c[subLevel];
+            const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
+            // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
+            const double inputDenominator=std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
+                (recoveredRingMix?0.0:c[ringLevel]));
+            // One division per frame. Multiplication can differ by a double
+            // rounding bit; the private reciprocal trial screens raw audio.
+            const double inputReciprocal=1.0/inputDenominator;
+            Stereo sum{};
+            for (auto& voice : voices_) {
+                if (!voice.envelope.active() && voice.fade == 0.0) continue;
+                Stereo sample{};
+                if (voice.envelope.active()) {
+                    const double amp = voice.envelope.process(patch_.amplitude, envelopeRates_[0]);
+                    const double filterEnv = voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
+                    const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], envelopeRates_[2]),
+                        voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], envelopeRates_[3])}};
+                    const bool updateControls = voice.tick == 0 || fineFrame.sourceAdmission;
+                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
+                    if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
+                    voice.tick = (voice.tick + 1) % 16;
+                    const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
+                    const double width = std::clamp(c[pulse] + mod.pulseWidth, minWidth, maxWidth);
+                    const double width2 = std::clamp(c[pulse2] + mod.pulseWidth, minWidth, maxWidth);
+                    const double mix = std::clamp(c[oscMix] + mod.oscillatorMix, 0.0, 1.0);
+                    // The gain mapping follows this voice's modulation, but
+                    // does not depend on any lane's pitch or sample phase.
+                    std::array<ClassicGain,3> classicGain;
+                    std::array<const ClassicGain*,3> preparedGain{{nullptr,nullptr,nullptr}};
+                    if(count>1 && patch_.ti2ClassicSourceGain && ti2OscillatorsLoaded_ && ti2Oscillators_.hasClassic) {
+                        const std::array<Waveform,3> kinds{{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3}};
+                        for(std::size_t source=0;source<kinds.size();++source)
+                            if(kinds[source]==Waveform::classic && (source<2 || c[osc3Level]>0)) {
+                                classicGain[source]=prepareClassicGain(source,c,&mod);
+                                preparedGain[source]=&classicGain[source];
+                            }
+                    }
+                    const auto weights=[&]() {
+                        if(!originalMix)return std::array<double,2>{1-mix,mix};
+                        const auto coordinate=int32_t(std::llround(mix*127*65536));
+                        if(!mixWeightsReady || coordinate!=mixWeightsCoordinate) {
+                            mixWeights=ti2::oscillatorMixWeights(ti2Oscillators_,coordinate);
+                            mixWeightsCoordinate=coordinate;mixWeightsReady=true;
+                        }
+                        return mixWeights;
+                    }();
+                    const auto firstLane=std::size_t(&voice-voices_.data())*voice.lanes.size();
+                    auto* hyperSawCoefficients=hyperSawCoefficients_.empty()?nullptr:hyperSawCoefficients_.data()+firstLane;
+                    const bool paired=pairedFilterProcessing_ && count>1 &&
+                        voice.lanes[0].filter1.recoveredWordKernel(patch_.filter1Mode) &&
+                        voice.lanes[0].filter2.recoveredWordKernel(patch_.filter2Mode);
+                    std::array<double,8> filterInputs{};
+                    for (std::size_t index = 0; index < count; ++index) {
+                        auto& lane = voice.lanes[index];
+                        const double masterPhase = lane.osc1.phase();
+                        auto* classicVoice=classicVoices_.empty()?nullptr:&classicVoices_[firstLane+index];
+                        auto* hyperCache=hyperSawCoefficients?hyperSawCoefficients+index:nullptr;
+                        ClassicComponents classicA,classicB,classicThird;
+                        auto* classicAPtr=classicMemoA?&classicA:nullptr;
+                        auto* classicBPtr=classicMemoB?&classicB:nullptr;
+                        auto* classicThirdPtr=classicMemoThird?&classicThird:nullptr;
+                        double a=0;
+                        const bool originalClassic=classicVoice&&recoveredClassicSample(lane,*classicVoice,voice.note,voice.frequency/sampleRate_,width,width2,c,mod,a);
+                        if(!originalClassic)
+                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], patch_.oscillator1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
+                        double carrierStep = lane.dt2;
+                        if (!nativeSecondPhase&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + c[fmDepth] * a;
+                        else if (!nativeSecondPhase&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(c[fmDepth] * a / 12.0);
+                        const double carrierPhase = lane.osc2.phase();
+                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&patch_.ti2WaveFmAmount?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
+                        lane.syncCorrection = 0.0;
+                        if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
+                            const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
+                            const double fraction = std::clamp((1.0 - masterPhase) / masterStep, 0.0, 1.0);
+                            const double step = std::clamp(carrierStep, -0.45, 0.45);
+                            const double effectiveWidth = std::clamp(width2, std::abs(step), 1.0 - std::abs(step));
+                            const double before = oscillatorAt(patch_.oscillator2, carrierPhase + fraction * step, step, effectiveWidth, 1, c, &mod);
+                            const double jump = oscillatorAt(patch_.oscillator2, 0.0, step, effectiveWidth, 1, c, &mod) - before;
+                            // Fractional two-sample correction for the sync reset's value discontinuity.
+                            b += 0.5 * jump * (1.0 - fraction) * (1.0 - fraction);
+                            lane.syncCorrection = -0.5 * jump * fraction * fraction;
+                            lane.osc2.reset((1.0 - fraction) * step);
+                            if(nativeSecondPhase) {
+                                lane.wavePhase[1].phase=ti2::oscillatorPhaseWord(lane.osc2.phase());
+                                lane.wavePhase[1].cursor=lane.wavePhase[1].blockFrames;lane.wavePhase[1].needsInitialization=false;
+                            }
+                        }
+                        // Preserve the inaudible sub's phase clock without
+                        // evaluating its stateless waveform until it contributes.
+                        double sub=0;
+                        if(subMix!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
+                        else lane.sub.advance(lane.dtSub);
+                        const double thirdPhase=lane.osc3.phase();
+                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
+                        const auto audibleA=oscillatorLevel(0,patch_.oscillator1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]);
+                        const auto audibleB=oscillatorLevel(1,patch_.oscillator2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
+                        const auto audibleThird=c[osc3Level]>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
+                        const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
+                        const auto noiseSample=lane.noise.next();
+                        double mixed;
+                        if (independentRing) {
+                            // On TI2 the ring product enters after oscillator section gain.
+                            const double dry = ti2SectionGain_?
+                                c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
+                                    c[sectionLevel]*c[osc3Level]*audibleThird:
+                                c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird);
+                            mixed=dry+c[ringLevel]*a*b+c[noiseLevel]*noiseSample;
+                        } else {
+                            mixed = ti2SectionGain_?
+                                c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
+                                    c[sectionLevel]*c[osc3Level]*audibleThird+c[sectionLevel]*c[ringLevel]*a*b+c[noiseLevel]*noiseSample:
+                                c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample;
+                        }
+                        const double input=mixed*inputReciprocal;
+                        if(paired){filterInputs[index]=input;continue;}
+                        double first,second;
+                        if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
+                            const auto word=Filter::inputWord(input);
+                            const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
+                            first=firstWord/1048576.0;
+                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
+                        } else {
+                            first=lane.filter1.process(input,patch_.filter1Mode);
+                            second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
+                        }
+                        double filtered = 0.0;
+                        if (parallelFilters) {
+                            if(useParallelMix)filtered=parallelWeights[0]*first+parallelWeights[1]*second;
+                            else filtered = first + c[balance] * (second - first);
+                        } else {
+                            // Serial balance0 selects F1; keep F2 history running.
+                            // Other serial balance coordinates remain approximate.
+                            const double tapMix = c[serialFirst];
+                            filtered = tapMix >= 1.0 ? first : tapMix <= 0.0 ? second :
+                                first * tapMix + second * (1.0 - tapMix);
+                        }
+                        sample.left += filtered * lane.panLeft;
+                        sample.right += filtered * lane.panRight;
+                    }
+                    if(paired)for(std::size_t index=0;index<count;index+=2) {
+                        auto& a=voice.lanes[index];
+                        std::array<double,2> first{},second{};
+                        const auto x0=Filter::inputWord(filterInputs[index]);
+                        const bool pair=index+1<count;
+                        if(pair) {
+                            auto& b=voice.lanes[index+1];
+                            const auto x1=Filter::inputWord(filterInputs[index+1]);
+                            const auto f=Filter::processRecoveredPair(a.filter1,b.filter1,x0,x1);
+                            const auto g=Filter::processRecoveredPair(a.filter2,b.filter2,
+                                parallelFilters?x0:f[0],parallelFilters?x1:f[1]);
+                            for(unsigned j=0;j<2;++j){first[j]=f[j]/1048576.0;second[j]=g[j]/1048576.0;}
+                        } else {
+                            const auto f=a.filter1.processWord(x0,patch_.filter1Mode);
+                            first[0]=f/1048576.0;
+                            second[0]=a.filter2.processWord(parallelFilters?x0:f,patch_.filter2Mode)/1048576.0;
+                        }
+                        for(unsigned j=0;j<(pair?2u:1u);++j) {
+                            double filtered;
+                            if(parallelFilters) {
+                                if(useParallelMix)filtered=parallelWeights[0]*first[j]+parallelWeights[1]*second[j];
+                                else filtered=first[j]+c[balance]*(second[j]-first[j]);
+                            } else {
+                                const double tapMix=c[serialFirst];
+                                filtered=tapMix>=1.0?first[j]:tapMix<=0.0?second[j]:
+                                    first[j]*tapMix+second[j]*(1.0-tapMix);
+                            }
+                            const auto& lane=voice.lanes[index+j];
+                            sample.left+=filtered*lane.panLeft;sample.right+=filtered*lane.panRight;
+                        }
+                    }
+                    const double velocityAmount = patch_.amplitudeVelocityAmount;
+                    double velocityGain = velocityAmount >= 0 ? 1-velocityAmount*(1-voice.velocity) :
+                        1+velocityAmount*voice.velocity;
+                    if(patch_.ti2AmplitudeVelocity&&ti2TablesLoaded_&&ti2Tables_.hasVelocityGuard) {
+                        if(voice.ti2VelocityDepth!=patch_.ti2AmplitudeVelocityDepth) {
+                            voice.ti2VelocityDepth=patch_.ti2AmplitudeVelocityDepth;
+                            const auto neutral=ti2::amplitudeVelocityWord(ti2Tables_,64,127);
+                            voice.ti2VelocityGain=neutral>0?double(ti2::amplitudeVelocityWord(ti2Tables_,voice.ti2VelocityDepth,
+                                unsigned(std::llround(voice.velocity*127))))/neutral:0.0;
+                        }
+                        velocityGain=voice.ti2VelocityGain;
+                    }
+                    const double scale = amp * velocityGain * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (patch_.ti2UnisonMix?1:count);
+                    sample.left *= scale; sample.right *= scale;
+                }
+                sample.left += voice.tail.left * voice.fade; sample.right += voice.tail.right * voice.fade;
+                voice.fade *= tailDecay_; if (voice.fade < 1e-9) voice.fade = 0.0;
+                voice.last = sample;
+                sum.left += sample.left; sum.right += sample.right;
+            }
+            // A cold shared wave identity returns the dimension-zero lookup for one
+            // observed vector. Reads from multiple oscillators/voices share it.
+            for(unsigned j=0;j<wavePendingCount_;++j) {
+                const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
+                if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
+            }
+            Stereo ingress{sum.left*c[gain],sum.right*c[gain]};
+            if(patch_.ti2OutputHighpass&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasOutputHighpass) {
+                const auto read=[&](unsigned channel,double value){
+                    const auto word=int32_t(std::clamp(std::llround(bounded(value,-1.0,8388607.0/8388608.0,0.0)*8388608.0),-8388608LL,8388607LL));
+                    return outputHighpass_[channel].sample(outputHighpassCoefficients_,word)/8388608.0;
+                };
+                ingress={read(0,ingress.left),read(1,ingress.right)};
+            }
+            // The recovered global bus HP precedes further firmware processing.
+            // Its placement relative to all approximate native effects is unproved.
+            const Stereo output = effects_.process(ingress);
+            left[i] = static_cast<float>(std::clamp(output.left, -1.0, 1.0));
+            right[i] = static_cast<float>(std::clamp(output.right, -1.0, 1.0));
+        }
+    }
+public:
     // Validate the entire sorted event list before changing state or output.
     // Events at offset == frames apply after audio. Equal offsets retain input order.
     bool renderEvents(float* left, float* right, std::size_t frames, const Event* events, std::size_t count) {
@@ -1616,5 +1922,10 @@ private:
     double sampleRate_ = 48000.0, tempo_ = 120.0, tailDecay_ = 0.99;
     bool sustain_ = false;
     std::uint64_t serial_ = 0;
+#if defined(__aarch64__) && defined(__ARM_NEON)
+    bool pairedFilterProcessing_=true;
+#else
+    bool pairedFilterProcessing_=false;
+#endif
 };
 } // namespace virion
