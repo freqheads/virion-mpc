@@ -2,12 +2,12 @@
 import math
 
 from mpc_native_curves import native_y
+from mpc_native_table_surface import TABLE_PERIODS, focus_depth
 
 
 TABLE_COUNT = 100
 DEPTH_COUNT = 100
 POINTS_PER_CYCLE = 13
-PERIODS = 2
 CACHE_SCALE = 2
 
 
@@ -31,15 +31,15 @@ def _remove_collinear(points):
 
 
 def _geometry(projection, depth):
-    width = projection.rear_width + (projection.period_width - projection.rear_width)*depth
-    left = projection.rear_offset*(1 - depth)
-    maximum_x = CACHE_SCALE*projection.span - 1
-    intervals = POINTS_PER_CYCLE - 1
-    phases = [period + step/intervals for period in range(PERIODS)
-              for step in range(0,POINTS_PER_CYCLE,projection.active_stride)]
-    coordinates = [
-        min(maximum_x, max(0, round(CACHE_SCALE*(left + width*phase)))) for phase in phases
-    ]
+    # Lay out the background with the same native envelope cell positions
+    # as the live trace. Amplitude and vertical depth are still per slice.
+    left, steps = projection.geometry(focus_depth(depth), projection.active_intervals)
+    offsets = [0]
+    for step in steps:
+        for _ in range(3):
+            offsets.append(offsets[-1] + step)
+    coordinates = [CACHE_SCALE*(left + period*offsets[-1] + offset)
+                   for period in range(TABLE_PERIODS) for offset in offsets]
     center = .76 - .52*depth
     amplitude = .11 + .06*depth
     return coordinates, center, amplitude
@@ -58,7 +58,7 @@ def _ribbon(samples, geometry, height, stride):
         y.append(round(CACHE_SCALE*native_y(level, height)))
     # Both cycle endpoints are supplied. Keep a vertical join at the repeat
     # if those two levels differ, and remove an exactly shared vertex.
-    line = _remove_collinear(zip(x, y*PERIODS))
+    line = _remove_collinear(zip(x, y*TABLE_PERIODS))
     upper = [f'{px} {max(0, py-1)}' for px, py in line]
     lower = [f'{px} {min(maximum_y, py+1)}' for px, py in reversed(line)]
     # Repeated pairs after one l command are accepted by the MPC renderer.
@@ -75,6 +75,9 @@ def encode_table_paths(samples, projection):
     """
     if len(samples) != TABLE_COUNT:
         raise ValueError(f'Expected {TABLE_COUNT} tables')
+    stride, remainder = divmod(POINTS_PER_CYCLE-1, projection.active_intervals)
+    if not stride or remainder:
+        raise ValueError('Wavetable samples must align with the live phase grid')
     geometries = [_geometry(projection, row/(DEPTH_COUNT-1)) for row in range(DEPTH_COUNT)]
     paths = []
     for table in samples:
@@ -84,7 +87,7 @@ def encode_table_paths(samples, projection):
         if len(table) != DEPTH_COUNT:
             raise ValueError(f'Expected {DEPTH_COUNT} reference depths per table')
         paths.append(' '.join(
-            _ribbon(row, geometry, projection.height, projection.active_stride)
+            _ribbon(row, geometry, projection.height, stride)
             for row, geometry in zip(table, geometries)
         ))
     return paths

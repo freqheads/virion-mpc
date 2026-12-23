@@ -14,7 +14,15 @@ TABLE_COLOURS = ('ff566172', 'ff5a6576', 'ff5f697b', 'ff646e80', 'ff697286',
                  'ff868ea2', 'ff8b93a6', 'ff9098ab', 'ff959caf', 'ff9aa1b3',
                  'ff9fa7b7', 'ffa3adbc')
 ACTIVE_COLOUR = 'ffff304a'
-FOCUS_DEPTHS = (0.,.5,1.)
+FOCUS_DEPTHS = tuple(layer/(graphics.NATIVE_TABLE_REFERENCE_LAYERS-1)
+                     for layer in range(graphics.NATIVE_TABLE_REFERENCE_LAYERS))
+
+
+def focus_depth(position):
+    # Match the focus selector sent by the plugin. Only x uses these layouts;
+    # the samples and their vertical projection use the continuous position.
+    intervals=len(FOCUS_DEPTHS)-1
+    return FOCUS_DEPTHS[int(position*intervals+.5)]
 
 
 @dataclass(frozen=True)
@@ -35,6 +43,10 @@ class Projection:
     def span(self):
         return 1+TABLE_PERIODS*self.period_width
 
+    @property
+    def active_intervals(self):
+        return (graphics.NATIVE_TABLE_POINTS-1)//self.active_stride
+
     def geometry(self, depth, intervals):
         left=round(self.rear_offset*(1-depth))
         average=(self.rear_width+(self.period_width-self.rear_width)*depth)/intervals
@@ -47,8 +59,8 @@ class Projection:
                           (tick*self.period_width//2,.24)))
 
 
-DETAIL=Projection('',416,15,264,144,1,18)
-OVERVIEW=Projection('Overview',316,8,144,72,2,16)
+DETAIL=Projection('',416,15,264,144,2,18)
+OVERVIEW=Projection('Overview',316,8,144,72,4,16)
 
 
 def _trace(projection,layer,focus_depth):
@@ -89,6 +101,8 @@ def build(c,osc,left,top,width,mode_gate,projection):
         return ui.entry(name,key,ui.obj(('version',1),('handleName','Data')),
             area,'No','Show','Always',remap=[('Data',mpc_native_curves.FIXED_TIME)],invalidating=gates)
 
+    focus_cells={}
+
     def curve_slice(layer,focus_depth=None):
         points,left,steps,colour=_trace(projection,layer,focus_depth)
         period_width=3*sum(steps)
@@ -97,9 +111,15 @@ def build(c,osc,left,top,width,mode_gate,projection):
             start=3*cell
             levels=[c.byid[_sample_key(osc,layer,i)] for i in points[start:start+4]]
             name=f'Wavetable {"active" if layer is None else layer} slice {points[start]}'
-            first_period.append(mpc_native_curves.cell(ui,c.definitions,name,left,0,step,height,
-                levels,c.byid[graphics.TIME_KEY],colour,line_width=4 if layer is None else 2))
-            key=next(value for field,value in c.definitions[-1] if field=='key')
+            cell_shape=(cell,step)
+            key=focus_cells.get(cell_shape) if layer is None else None
+            if key is None:
+                first_period.append(mpc_native_curves.cell(ui,c.definitions,name,left,0,step,height,
+                    levels,c.byid[graphics.TIME_KEY],colour,line_width=4 if layer is None else 2))
+                key=next(value for field,value in c.definitions[-1] if field=='key')
+                if layer is None:focus_cells[cell_shape]=key
+            else:
+                first_period.append(mpc_native_curves.place_cell(ui,name,key,left,0,step,height))
             second_period.append(mpc_native_curves.place_cell(ui,name,key,left+period_width,0,step,height))
             left+=3*step
         return first_period+second_period

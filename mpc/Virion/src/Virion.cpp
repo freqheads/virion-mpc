@@ -1562,7 +1562,9 @@ private:
                         return virion_native_graph::tableProjection(
                             table.sample(patch,size_t(osc),double(point)/count,position),surface.single?.5:position);
                     },false);
-                    surface.points[virion_native_graph::tableFocusDepth]=surface.single?.5f:float(std::round(2*position)*.5);
+                    constexpr int focusIntervals=kNativeTableReferenceLayers-1;
+                    surface.points[virion_native_graph::tableFocusDepth]=surface.single?.5f:
+                        float(std::round(position*focusIntervals)/focusIntervals);
                     surface.identity=id;
                     surface.decoded=table.decoded;
                     // Both native oscillator views use the surface for table

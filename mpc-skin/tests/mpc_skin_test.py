@@ -21,6 +21,7 @@ NATIVE_TABS=False
 sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
 import mpc_native_curves
 import mpc_graphics
+import mpc_dense_table_paths
 import mpc_native_table_surface
 
 
@@ -1449,7 +1450,8 @@ class MpcSkinTests(unittest.TestCase):
                   for point in range(mpc_graphics.NATIVE_TABLE_REFERENCE_POINTS)]
             keys.append(mpc_graphics.native_table_focus_depth_key(osc))
             keys.extend(mpc_graphics.native_table_key(osc,mpc_graphics.NATIVE_TABLE_LAYERS,point)
-                        for point in range(mpc_graphics.NATIVE_TABLE_POINTS))
+                        for point in range(0,mpc_graphics.NATIVE_TABLE_POINTS,
+                                           mpc_native_table_surface.DETAIL.active_stride))
             for key in keys:
                 index=byid[key]
                 self.assertIn(aliases.get(index,index),used,key)
@@ -1667,10 +1669,12 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertTrue(any(node['componentData']['type']=='NativeGraphReadOnlyShield' for node in leafs))
                     focus=byid[mpc_graphics.native_table_focus_depth_key(osc)]
                     views=[(references,list(range(reference_layers)),None)]
-                    for index,depth in enumerate(mpc_native_table_surface.FOCUS_DEPTHS):
+                    focus_depths=mpc_native_table_surface.FOCUS_DEPTHS
+                    self.assertEqual(len(focus_depths),reference_layers)
+                    for index,depth in enumerate(focus_depths):
                         group=next(node for node in leafs if node['componentData']['name']==f'Wavetable focus {index}')
                         self.assertEqual(group['bounds']['additionalInvalidatingHandles'],
-                                         [f'IndexedEnabling/{index}/3/Parameter {focus}'])
+                                         [f'IndexedEnabling/{index}/{len(focus_depths)}/Parameter {focus}'])
                         views.append((group,[None],depth))
                     total_cells=0
                     for group,rows,depth in views:
@@ -1700,7 +1704,19 @@ class MpcSkinTests(unittest.TestCase):
                             expected_cells+=2*cells
                         self.assertEqual(len(curves),expected_cells)
                         total_cells+=expected_cells
-                    self.assertEqual(total_cells,92 if overview_mode else 116)
+                    self.assertEqual(total_cells,136 if overview_mode else 204)
+                    for row in range(mpc_dense_table_paths.DEPTH_COUNT):
+                        position=row/(mpc_dense_table_paths.DEPTH_COUNT-1)
+                        depth=focus_depths[int(position*(len(focus_depths)-1)+.5)]
+                        points,left,steps,_=mpc_native_table_surface._trace(projection,None,depth)
+                        path_x,_,_=mpc_dense_table_paths._geometry(projection,position)
+                        cell_x=[left]
+                        for step in steps:
+                            cell_x.extend([cell_x[-1]+offset*step for offset in (1,2,3)])
+                        period_width=cell_x[-1]-left
+                        self.assertEqual(len(path_x),2*len(points))
+                        self.assertEqual(path_x,[2*(px+period*period_width)
+                                                for period in range(2) for px in cell_x])
                     flat_name=f'Overview source {osc+1} scope ' if overview_mode else f'Source {osc+1} scope '
                     flat=[node for node in children if node['componentData']['name'].startswith(flat_name)]
                     self.assertEqual(len(flat),32)

@@ -1433,9 +1433,17 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
         check(std::none_of(ids.begin()+virion_native_graph::tableFocusDepth+1,ids.begin()+activeOffset,
               [&](int index){return callbacks(index)!=0;}),
               "unused reference slots generate no host traffic");
-        check(std::all_of(ids.begin(),ids.end(),[&](int index){
-              return plugin->hostParameter(index)<kNativeMpcParameterLimit && cached(index)==plugin->getNormalised(index);}),
-              "all surface levels reach the host under the MPC parameter limit");
+        const bool compactDense=densePaths && plugin->publishedParameterCount()<kParamCount;
+        for(size_t point=0;point<ids.size();++point) {
+            const int index=ids[point],physical=plugin->hostParameter(index);
+            const bool used=point==virion_native_graph::tableFocusDepth ||
+                (point>=activeOffset && (point-activeOffset)%2==0);
+            if(compactDense && !used)
+                check(physical<0 && callbacks(index)==0,"the compact dense skin omits unused surface levels");
+            else
+                check(physical>=0 && physical<kNativeMpcParameterLimit && cached(index)==plugin->getNormalised(index),
+                      "every bound surface level reaches the host under the MPC parameter limit");
+        }
         effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.82f);
         check(wait([&]{return plugin->visualsReady() && surface()!=before;}),
               "the surface highlight follows Position while the audio callback is idle");
@@ -1447,6 +1455,10 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
               tableCallbacks()-beforeCallbacks<=unsigned(kNativeTablePoints+1),
               "moving Position publishes only the visible wavetable highlight");
         if(densePaths) {
+            constexpr int focusIntervals=kNativeTableReferenceLayers-1;
+            const int focusIndex=ids[virion_native_graph::tableFocusDepth];
+            check(cached(focusIndex)==13.f/focusIntervals,
+                  "the wavetable highlight uses the layout nearest to the current Position");
             check(pathChosen(1) && callbacks(paths[0])==1 && callbacks(paths[1])==1,
                   "Position leaves both dense reference paths untouched");
             const int table=kWavetableIdParameters[0];
