@@ -201,6 +201,7 @@ public:
         coefficients=recovered_.c;return true;
     }
     ti2::AnalogCoefficients analogCoefficients() const noexcept {return analogCoefficients_;}
+    void injectAnalogNoise(int32_t noise) noexcept {analogNoise_=noise;injectAnalogNoise_=true;}
     void configureAnalog(ti2::AnalogCoefficients coefficients,int32_t noise=0) {analogCoefficients_=coefficients;analogNoise_=noise;injectAnalogNoise_=true;}
     void configureTI2(const std::array<int32_t,10>& coefficients) {
         recovered_.c=coefficients;recoveredEnabled_=true;

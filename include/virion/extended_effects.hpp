@@ -31,7 +31,7 @@ class ExtendedEffects {
 public:
     ExtendedEffects(){configureDerived();}
     void prepare(double rate){
-        rate_=rate;
+        settingsPrepared_=false;rate_=rate;
         for(auto& d:chorus_)d.prepare(size_t(rate*.09)+4);
         for(auto& d:delay_)d.prepare(size_t(rate*8.1)+4);
         for(auto& d:comb_)d.prepare(size_t(rate*.1)+4);
@@ -51,8 +51,12 @@ public:
     }
     void setSettings(const EffectsSettings& value,double tempo){
         const auto next=sanitized(value);
+        const double nextTempo=bounded(tempo,20.,300.,120.);
+        if(settingsPrepared_ && sameSettings(next,settings_) && sameControl(nextTempo,tempo_))return;
+        settingsPrepared_=true;
+
         if(next.atomizerMode!=settings_.atomizerMode || next.atomizerBeats!=settings_.atomizerBeats){atomizerAnchored_=false;atomizerPhase_=0;}
-        settings_=next;tempo_=bounded(tempo,20.,300.,120.);
+        settings_=next;tempo_=nextTempo;
         for(auto& eq:eq_){eq[0].set(settings_.eqLowFrequencyHz,.707,settings_.eqLowGainDb,rate_,1);eq[1].set(settings_.eqMidFrequencyHz,settings_.eqMidQ,settings_.eqMidGainDb,rate_,0);eq[2].set(settings_.eqHighFrequencyHz,.707,settings_.eqHighGainDb,rate_,2);}
         delayTime_=settings_.delaySync?std::clamp(60*settings_.delayBeats/tempo_,.001,8.):settings_.delaySeconds;
         static constexpr double clocks[]{.125,.25,.5,.75,1,1.25,1.5,1.75,2};
@@ -64,9 +68,12 @@ public:
         for(unsigned c=0;c<2;++c){delayTone_[c].set(settings_.delayBandwidthHz,.707,0,rate_,3);distTone_[c].set(settings_.distortionHighCutHz,.707,0,rate_,3);}
         configureReverb();configureDerived();
     }
-    void reset(){
-        for(auto* group:{&chorus_,&delay_,&comb_,&predelay_,&atomizer_})for(auto& d:*group)d.reset();
-        for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
+    // False preserves only already-zero ring storage/cursors; all scalar history resets.
+    void reset(bool clearDelayBuffers=true){
+        if(clearDelayBuffers) {
+            for(auto* group:{&chorus_,&delay_,&comb_,&predelay_,&atomizer_})for(auto& d:*group)d.reset();
+            for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
+        }
         for(auto& c:eq_)for(auto& b:c)b.reset();
         for(auto& b:delayTone_)b.reset();
         for(auto& b:distTone_)b.reset();
@@ -120,6 +127,27 @@ public:
         return {finite(x[0]),finite(x[1])};
     }
 private:
+    // Compare every sanitized setting, retaining signed-zero dependencies.
+    template<class T> static bool sameControl(T a,T b){return a==b && std::signbit(double(a))==std::signbit(double(b));}
+    static bool sameSettings(const EffectsSettings& a,const EffectsSettings& b){
+#define VIRION_SAME_FX(type,name,initial,minimum,maximum) if(!sameControl(a.name,b.name))return false;
+        VIRION_EXTENDED_EFFECT_FIELDS(VIRION_SAME_FX)
+#undef VIRION_SAME_FX
+        if(!sameControl(a.drive,b.drive))return false;
+        if(!sameControl(a.distortionMix,b.distortionMix))return false;
+        if(!sameControl(a.chorusRateHz,b.chorusRateHz))return false;
+        if(!sameControl(a.chorusDepthMs,b.chorusDepthMs))return false;
+        if(!sameControl(a.chorusMix,b.chorusMix))return false;
+        if(!sameControl(a.delaySeconds,b.delaySeconds))return false;
+        if(!sameControl(a.delayFeedback,b.delayFeedback))return false;
+        if(!sameControl(a.delayMix,b.delayMix))return false;
+        if(!sameControl(a.delaySync,b.delaySync))return false;
+        if(!sameControl(a.delayBeats,b.delayBeats))return false;
+        if(!sameControl(a.reverbSize,b.reverbSize))return false;
+        if(!sameControl(a.reverbDamping,b.reverbDamping))return false;
+        if(!sameControl(a.reverbMix,b.reverbMix))return false;
+        return true;
+    }
     static double blend(double a,double b,double t){return a+t*(b-a);}
     static double fract(double x){return x-std::floor(x);}
     static double softLimit(double x){return std::clamp(x,-32.,32.);}
@@ -230,6 +258,7 @@ private:
         atomizerPhase_+=atomizerStep_;
         return {blend(x[0],wet[0],s.atomizerMix),blend(x[1],wet[1],s.atomizerMix)};
     }
+    bool settingsPrepared_=false;
     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;
     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;

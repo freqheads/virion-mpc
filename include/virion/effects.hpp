@@ -41,12 +41,16 @@ public:
     }
     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value); }
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain){extended_.setTI2SendCurve(sustain);}
-    void reset() {
-        extended_.reset();
-        for (auto& line : chorus_) line.reset();
-        for (auto& line : delay_) line.reset();
-        for (auto& channel : comb_) for (auto& line : channel) line.reset();
-        for (auto& channel : allpass_) for (auto& line : channel) line.reset();
+    // clearDelayBuffers may be false only while every ring retains its
+    // prepared/full-reset contents and cursor (no intervening process call).
+    void reset(bool clearDelayBuffers = true) {
+        extended_.reset(clearDelayBuffers);
+        if(clearDelayBuffers) {
+            for (auto& line : chorus_) line.reset();
+            for (auto& line : delay_) line.reset();
+            for (auto& channel : comb_) for (auto& line : channel) line.reset();
+            for (auto& channel : allpass_) for (auto& line : channel) line.reset();
+        }
         damping_ = {}; phase_ = 0.0; normalizationValid_=false;
     }
     Stereo process(Stereo input) {
