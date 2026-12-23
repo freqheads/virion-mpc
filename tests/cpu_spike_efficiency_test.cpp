@@ -63,8 +63,54 @@ void globalAndLocalMatrices() {
     global->noteOn(62,100);local->noteOn(62,100);
     assert(!equalAudio(*global,*local,1024));
 }
+void retainedAnalogInjection() {
+    // Reusing coefficients must still inject each control tick's own dither.
+    const virion::ti2::AnalogCoefficients coefficients{
+        0x180000,0x67ffff,0x100000,0x080000,0x140000,256,0x5a7efa};
+    for(auto mode:{virion::FilterMode::analog1,virion::FilterMode::analog2,
+                   virion::FilterMode::analog3,virion::FilterMode::analog4}) {
+        virion::Filter configured,injected;
+        virion::ti2::AnalogDither noise;
+        injected.configureAnalog(coefficients);
+        for(unsigned frame=0;frame<4096;++frame) {
+            if(frame%16==0) {
+                const auto value=noise.next();
+                configured.configureAnalog(coefficients,value);
+                injected.injectAnalogNoise(value);
+            }
+            const double input=frame<3072?.1*std::sin(frame*.031):0;
+            assert(configured.process(input,mode)==injected.process(input,mode));
+        }
+    }
+}
+void repeatedEffectSettings() {
+    auto repeated=std::make_unique<virion::ExtendedEffects>();
+    auto sparse=std::make_unique<virion::ExtendedEffects>();
+    virion::EffectsSettings settings;
+    settings.expanded=true;settings.delaySeconds=.013;settings.delayMix=.4;
+    settings.delayFeedback=.7;settings.reverbMix=.3;settings.eqMidGainDb=4;
+    settings.phaserMix=.2;settings.chorusMix=.3;
+    // Re-prepare one retained instance at a new rate, then compare a fresh one.
+    repeated->prepare(48000);
+    for(double rate:{44100.,48000.,96000.}) {
+        repeated->prepare(rate);sparse->prepare(rate);
+        repeated->setSettings(settings,93);sparse->setSettings(settings,93);
+        for(unsigned frame=0;frame<8192;++frame) {
+            if(frame==2001) {
+                settings.delaySync=true;settings.delayBeats=.125;
+                repeated->setSettings(settings,137);sparse->setSettings(settings,137);
+            }
+            if(frame%37==0)repeated->setSettings(settings,frame<2001?93:137);
+            const double input=frame<2048?.1*std::sin(frame*.037):0;
+            const auto a=repeated->process({input,.7*input});
+            const auto b=sparse->process({input,.7*input});
+            assert(a.left==b.left && a.right==b.right);
+        }
+    }
+}
 }
 int main() {
     retainedDetuneAcrossReset();globalAndLocalMatrices();
-    std::cout<<"PASS: cross-call Unison memo lane-count changes and global/local modulation contracts\n";
+    retainedAnalogInjection();repeatedEffectSettings();
+    std::cout<<"PASS: cross-call Unison, modulation, analog injection and effect setup contracts\n";
 }
