@@ -123,9 +123,30 @@ void repeatedEffectSettings() {
         }
     }
 }
+void alreadyZeroEffectResets() {
+    for(double rate:{44100.,48000.})for(unsigned type:{0u,2u,3u}) {
+        auto retained=std::make_unique<virion::ExtendedEffects>();
+        auto cleared=std::make_unique<virion::ExtendedEffects>();
+        retained->prepare(rate);cleared->prepare(rate);
+        virion::EffectsSettings settings;
+        settings.delayType=type;settings.delaySeconds=.013;
+        settings.delayFeedback=.6;settings.delayMix=.5;settings.reverbMix=.3;
+        // No process call has changed the prepared zero rings or their cursors.
+        // Tape's delayPrevious and all other scalar history still need reset
+        // after these new settings, even while its storage is already zero.
+        retained->setSettings(settings,137);cleared->setSettings(settings,137);
+        retained->reset(false);cleared->reset();
+        for(unsigned frame=0;frame<8192;++frame) {
+            const double input=frame<2048?.1*std::sin(frame*.043):0;
+            const auto a=retained->process({input,.7*input});
+            const auto b=cleared->process({input,.7*input});
+            assert(a.left==b.left && a.right==b.right);
+        }
+    }
+}
 }
 int main() {
     retainedDetuneAcrossReset();globalAndLocalMatrices();
-    retainedSourcePitchRatios();retainedAnalogInjection();repeatedEffectSettings();
+    retainedSourcePitchRatios();retainedAnalogInjection();repeatedEffectSettings();alreadyZeroEffectResets();
     std::cout<<"PASS: cross-call Unison, modulation, analog injection and effect setup contracts\n";
 }

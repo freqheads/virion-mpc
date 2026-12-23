@@ -68,9 +68,12 @@ public:
         for(unsigned c=0;c<2;++c){delayTone_[c].set(settings_.delayBandwidthHz,.707,0,rate_,3);distTone_[c].set(settings_.distortionHighCutHz,.707,0,rate_,3);}
         configureReverb();configureDerived();
     }
-    void reset(){
-        for(auto* group:{&chorus_,&delay_,&comb_,&predelay_,&atomizer_})for(auto& d:*group)d.reset();
-        for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
+    // False preserves only already-zero ring storage/cursors; all scalar history resets.
+    void reset(bool clearDelayBuffers=true){
+        if(clearDelayBuffers) {
+            for(auto* group:{&chorus_,&delay_,&comb_,&predelay_,&atomizer_})for(auto& d:*group)d.reset();
+            for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
+        }
         for(auto& c:eq_)for(auto& b:c)b.reset();
         for(auto& b:delayTone_)b.reset();
         for(auto& b:distTone_)b.reset();

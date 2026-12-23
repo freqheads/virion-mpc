@@ -61,6 +61,7 @@ public:
         controlsSettled_=false;
         sampleRate_ = requested;
         effects_.prepare(sampleRate_);
+        effectsProcessed_=false;
         for (auto& control : controls_) control.prepare(sampleRate_);
         tailDecay_ = std::exp(-1.0 / (0.003 * sampleRate_));
         patch_ = sanitized(patch_, sampleRate_);
@@ -446,7 +447,7 @@ public:
         // Reset one voice at a time: a temporary for the full array exceeds
         // the available stack on the MPC's audio worker threads.
         for(auto& voice:voices_)voice=Voice{};
-        lfos_ = {}; effects_.reset(); arpeggiator_.reset(); sustain_ = false; serial_ = 0;
+        lfos_ = {}; effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0);
         resetFineDriftLifetime();
     }
@@ -457,6 +458,7 @@ public:
     }
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
     void render(float* left, float* right, std::size_t frames) {
+        if(frames)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
         // Remember pure components only when a later gain/FM consumer can
@@ -1512,6 +1514,8 @@ private:
     bool controlsSettled_=false;
     unsigned sourcePhaseRoutingMask_=0;
     Effects effects_;
+    // Engine owns every effect process call; setters cannot mutate delay rings.
+    bool effectsProcessed_=false;
     Arpeggiator arpeggiator_;
     const ArpPatternLibrary* arpPatterns_ = nullptr;
     ti2::OscillatorRandom oscillatorRandom_;
