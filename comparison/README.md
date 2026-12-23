@@ -41,6 +41,14 @@ HyperSaw/Wave PWM/grain/formant modes are still explicit saw fallbacks, and the
 native algorithms/scales do not reproduce every TI filter/envelope/effect.
 Reports are `native-comparison.json`, per-patch logs and WAVs, all local.
 
+For a qualified full-bank trial, pass `--require-mmu` to `render_bank.py` so
+rate calibration and every capture require both original DSP memory mappings.
+The state-capable renderer also supports `--expected-readbacks` for comparing
+each actual post-load program with an independently recorded version-12
+`<bank-slot>.syx` in the supplied directory. The native renderer still imports
+the unmodified source. Pass `--effect-library` to `render_native_bank.py` when
+the matching MPC build uses the recovered effect resource.
+
 `render-sequence` and `benchmark` accept a native preset, raw SysEx or MIDI bank.
 An optional final index selects a bank entry (zero by default), following all
 three resource arguments. Native `.virion` files do not contain host tempo;

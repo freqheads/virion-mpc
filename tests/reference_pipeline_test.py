@@ -14,11 +14,24 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'comparison'))
 import calibrate_reference
 import render_native_bank
 import render_bank
-from reference_diagnostics import check_reference_log
+from reference_diagnostics import check_recorded_reference_log, check_reference_log
 import verify_bank_parity
 
 
 class ReferencePipelineTests(unittest.TestCase):
+    def test_qualified_logs_require_both_dsp_memory_mappings(self):
+        notice = b'MemoryBuffer@213: MMU based DSP memory setup successful\n'
+        with tempfile.TemporaryDirectory() as temporary:
+            log = Path(temporary) / 'reference.log'
+            log.write_bytes(notice * 2)
+            qualified = check_reference_log(log, require_mmu=True)
+            self.assertEqual(qualified['mmu_mappings'], 2)
+            self.assertEqual(check_recorded_reference_log(log, qualified), qualified)
+            for contents in (notice, notice + b'MmuHelper: shm_open failed, err 1\n'):
+                log.write_bytes(contents)
+                with self.assertRaisesRegex(ValueError, 'two DSP memory mappings'):
+                    check_recorded_reference_log(log, qualified)
+
     def test_reference_log_rejects_undefined_opcode_without_error_prefix(self):
         with tempfile.TemporaryDirectory() as temp:
             log = Path(temp) / 'reference.log'
@@ -52,7 +65,8 @@ class ReferencePipelineTests(unittest.TestCase):
             bank=root/'bank';bank.mkdir()
             (bank/'bank-manifest.json').write_text(json.dumps({'archive_sha256':'fixture','patches':[
                 {'id':'bank01-patch000','name':'Fixture','bank':1,'reference_sysex':'fixture.syx','unsupported_engine_features':[]}]}))
-            args=SimpleNamespace(bank=bank,firmware=firmware,renderer=renderer,output=root/'reference',count=1)
+            args=SimpleNamespace(bank=bank,firmware=firmware,renderer=renderer,output=root/'reference',
+                                 count=1,require_mmu=False,expected_readbacks=None)
             with patch.object(render_bank.argparse.ArgumentParser,'parse_args',return_value=args),patch.object(render_bank,'calibrate',return_value={'passed':True}),patch.object(render_bank.subprocess,'run',side_effect=faulty_success),patch.object(render_bank,'read_wav') as read_audio:
                 with self.assertRaisesRegex(ValueError,'Reference emulator reported'):
                     render_bank.main()

@@ -2,6 +2,7 @@
 #include "arp_settings.hpp"
 #include <bitset>
 #include <istream>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -86,6 +87,8 @@ public:
         sequenceCount_ = playingCount_ = scheduledCount_ = 0; serial_ = time_ = 0;
         patternIndex_ = noteIndex_ = 0; running_ = false; dirty_ = true; matrix_ = 0; random_ = 1; lastPitch_ = -1; lastIndex_ = 0; goingDown_ = false;
         pendingChord_.reset(); chord_ = {}; previousChord_ = {}; previousFramesPerTick_ = 0; lead_ = 0; overflow_ = false;
+        nextReleaseCheck_ = noRelease_;
+        clockRate_ = clockTempo_ = 0;
     }
     void noteOn(int note, int velocity) {
         if (note < 0 || note > 127 || velocity <= 0 || velocity > 127) return;
@@ -101,6 +104,7 @@ public:
         held_.set(key); velocities_[key] = velocity; dirty_ = true;
         if (!running_) {
             running_ = true; nextFrame_ = static_cast<long double>(time_);
+            nextStepFrame_ = static_cast<std::uint64_t>(std::llround(nextFrame_));
             noteIndex_ = settings_.mode == ArpMode::asPlayed ? 1 : 0;
             patternIndex_ = 0; lastPitch_ = -1; lastIndex_ = 0; goingDown_ = false;
             chord_ = {}; previousChord_ = {};
@@ -117,12 +121,20 @@ public:
     double matrixValue() const { return matrix_; }
     bool healthy() const { return !overflow_; }
     template<class Emit> void tick(double sampleRate, double hostTempo, Emit emit) {
-        for (std::size_t i = 0; i < playingCount_;) {
-            if (playing_[i].off <= time_) {
-                emit(false, playing_[i].note, 0);
-                std::move(playing_.begin()+static_cast<std::ptrdiff_t>(i+1), playing_.begin()+static_cast<std::ptrdiff_t>(playingCount_), playing_.begin()+static_cast<std::ptrdiff_t>(i));
-                --playingCount_;
-            } else ++i;
+        if (nextReleaseCheck_ <= time_ && playingCount_) {
+            nextReleaseCheck_ = noRelease_;
+            std::size_t remaining = 0;
+            for (std::size_t index = 0; index < playingCount_; ++index) {
+                const auto note = playing_[index];
+                if (note.off <= time_) {
+                    emit(false, note.note, 0);
+                } else {
+                    if (remaining != index) playing_[remaining] = note;
+                    ++remaining;
+                    nextReleaseCheck_ = std::min(nextReleaseCheck_, note.off);
+                }
+            }
+            playingCount_ = remaining;
         }
         while (scheduledCount_ && scheduled_[0].due <= time_) {
             const auto event = scheduled_[0];
@@ -134,7 +146,7 @@ public:
         if (dirty_) rebuild();
         if (!sequenceCount_ && running_) {
             for (std::size_t i = 0; i < playingCount_; ++i) emit(false, playing_[i].note, 0);
-            playingCount_ = 0; running_ = false; matrix_ = 0;
+            playingCount_ = 0; nextReleaseCheck_ = noRelease_; running_ = false; matrix_ = 0;
         }
         if (pendingChord_.any()) {
             const auto& chord = chord_.start <= time_ ? chord_ : previousChord_;
@@ -146,14 +158,23 @@ public:
             pendingChord_.reset();
         }
         const double tempo = settings_.tempoSync ? bounded(hostTempo, 20, 300, 120) : settings_.tempo;
-        const long double framesPerTick = static_cast<long double>(bounded(sampleRate, 8000, 192000, 48000)) * 60 / (tempo * 48);
-        if (previousFramesPerTick_ > 0 && framesPerTick != previousFramesPerTick_ && nextFrame_ > time_)
-            nextFrame_ = time_ + (nextFrame_ - time_) * framesPerTick / previousFramesPerTick_;
-        previousFramesPerTick_ = framesPerTick;
+        const double rate = bounded(sampleRate, 8000, 192000, 48000);
+        if (tempo != clockTempo_ || rate != clockRate_) {
+            const long double framesPerTick = static_cast<long double>(rate) * 60 / (tempo * 48);
+            if (previousFramesPerTick_ > 0 && framesPerTick != previousFramesPerTick_ && nextFrame_ > time_) {
+                nextFrame_ = time_ + (nextFrame_ - time_) * framesPerTick / previousFramesPerTick_;
+                nextStepFrame_ = static_cast<std::uint64_t>(std::llround(nextFrame_));
+            }
+            previousFramesPerTick_ = framesPerTick;
+            leadPerFrame_ = static_cast<long double>(tempo) * 768 / (60 * rate);
+            clockTempo_ = tempo;
+            clockRate_ = rate;
+        }
+        const long double framesPerTick = previousFramesPerTick_;
         unsigned guard = 0;
-        while (running_ && stepCount_ && static_cast<std::uint64_t>(std::llround(nextFrame_)) <= time_ + static_cast<std::uint64_t>(lead_) && guard++ < 512) {
+        while (running_ && stepCount_ && nextStepFrame_ <= time_ + static_cast<std::uint64_t>(lead_) && guard++ < 512) {
             const auto& step = program_[patternIndex_];
-            const auto due = static_cast<std::uint64_t>(std::llround(nextFrame_));
+            const auto due = nextStepFrame_;
             const auto gateEnd = std::max(due + 1, static_cast<std::uint64_t>(std::llround(nextFrame_ + step.gate * framesPerTick)));
             schedule({due, 0, 0, step.active ? std::clamp(100 + step.velocityOffset, 0, 127) : 0, true}, emit);
             if (settings_.mode == ArpMode::chord) {
@@ -171,9 +192,10 @@ public:
                     schedule({due, gateEnd, note, std::clamp(velocities_[static_cast<std::size_t>(origins_[index])] + step.velocityOffset, 1, 127), false}, emit);
             }
             nextFrame_ += step.duration * framesPerTick;
+            nextStepFrame_ = static_cast<std::uint64_t>(std::llround(nextFrame_));
             patternIndex_ = (patternIndex_ + 1) % stepCount_;
         }
-        if (running_) lead_ = std::min<long double>(896, lead_ + static_cast<long double>(tempo) * 768 / (60 * bounded(sampleRate, 8000, 192000, 48000)));
+        if (running_) lead_ = std::min<long double>(896, lead_ + leadPerFrame_);
         else if (!playingCount_ && !scheduledCount_) lead_ = 0;
         ++time_;
     }
@@ -273,7 +295,12 @@ private:
         }
         emit(true, note, std::clamp(velocity, 1, 127));
         off = std::max(off, time_ + 1);
-        if (playingCount_ < playing_.size()) playing_[playingCount_++] = {note, off};
+        if (playingCount_ < playing_.size()) {
+            playing_[playingCount_++] = {note, off};
+            // A retrigger may remove the earliest note. Its old deadline still
+            // prompts a safe scan without another pass through the chord here.
+            nextReleaseCheck_ = std::min(nextReleaseCheck_, off);
+        }
     }
     inline static constexpr std::array<unsigned, 18> clocks_{{3,3,6,12,24,48,96,9,18,36,72,8,16,32,64,128,144,192}};
     struct Playing { int note = 0; std::uint64_t off = 0; };
@@ -288,9 +315,12 @@ private:
     std::size_t sequenceCount_ = 0;
     std::array<Playing, 128> playing_{};
     std::size_t playingCount_ = 0;
+    inline static constexpr std::uint64_t noRelease_ = std::numeric_limits<std::uint64_t>::max();
+    std::uint64_t nextReleaseCheck_ = noRelease_;
     std::uint64_t time_ = 0, serial_ = 0;
     std::uint32_t random_ = 1;
     long double nextFrame_ = 0;
+    std::uint64_t nextStepFrame_ = 0;
     bool dirty_ = true, running_ = false, goingDown_ = false, overflow_ = false;
     int lastPitch_ = -1;
     std::size_t lastIndex_ = 0;
@@ -300,7 +330,8 @@ private:
     std::array<Scheduled, 4096> scheduled_{};
     std::size_t scheduledCount_ = 0;
     long double lead_ = 0;
-    long double previousFramesPerTick_ = 0;
+    long double previousFramesPerTick_ = 0, leadPerFrame_ = 0;
+    double clockRate_ = 0, clockTempo_ = 0;
     double matrix_ = 0;
 };
 } // namespace virion

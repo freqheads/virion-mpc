@@ -264,6 +264,7 @@ public:
         if(samePatch(patch,patch_))return true;
         if (!arpeggiator_.configure(patch.arpeggiator, arpPatterns_)) return false;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
+        const bool addedUnisonLanes = unsigned(patch.unison) > unsigned(patch_.unison);
         const bool modesChanged = patch.filter1Mode != patch_.filter1Mode ||
             patch.filter2Mode != patch_.filter2Mode || patch.filterRouting != patch_.filterRouting ||
             patch.ti2ClassicFilters!=patch_.ti2ClassicFilters || patch.ti2Serial6!=patch_.ti2Serial6;
@@ -301,7 +302,7 @@ public:
             patch.filterEnvelopeSlope!=patch_.filterEnvelopeSlope;
         patch_ = patch;
         if(genericEnvelopeRatesChanged)refreshEnvelopeRates();
-        refreshTI2Envelope(filterEnvelopeParametersChanged);
+        refreshTI2Envelope(filterEnvelopeParametersChanged,amplitudeControlsChanged);
         if(ti2TablesLoaded_ && envelopeReset)panic();
         else if(ti2TablesLoaded_ && patch_.ti2Amplitude && amplitudeControlsChanged)
             for(auto& voice:voices_)if(voice.envelope.active())voice.envelope.updateTI2(ti2Amplitude_);
@@ -312,7 +313,11 @@ public:
             for (auto& lane : voice.lanes) { lane.filter1 = {}; lane.filter2 = {}; }
             voice.tick = 0;
         }
-        for (auto& voice : voices_) voice.tick = 0;
+        for (auto& voice : voices_) {
+            voice.tick = 0;
+            if (addedUnisonLanes && voice.envelope.active())
+                voice.usedLanes = std::max(voice.usedLanes, std::uint8_t(patch_.unison));
+        }
         if (arpChanged) allNotesOff();
         setTargets(false);
         if(ti2FineDrift_)fineRuntime_.stopForUnsupportedScope();
@@ -351,10 +356,10 @@ private:
         for(std::size_t i=0;i<2;++i)
             envelopeRates_[i+2]=prepareEnvelopeRates(patch_.modulationEnvelopes[i],sampleRate_);
     }
-    void refreshTI2Envelope(bool filterParametersChanged=true) {
+    void refreshTI2Envelope(bool filterParametersChanged=true,bool amplitudeParametersChanged=true) {
         if(ti2TablesLoaded_) {
             const auto scale=sampleRate_==44100?0x4406f7:0x3e8000;
-            ti2Amplitude_=ti2::envelopeParameters(ti2Tables_,patch_.ti2AmplitudeControls,scale);
+            if(amplitudeParametersChanged)ti2Amplitude_=ti2::envelopeParameters(ti2Tables_,patch_.ti2AmplitudeControls,scale);
             if(filterParametersChanged) {
                 auto raw=patch_.ti2FilterEnvelopeControls;raw[3]=patch_.filterEnvelopeSlope;
                 ti2FilterEnvelope_=ti2::filterEnvelopeParameters(ti2Tables_,raw,scale);
@@ -388,14 +393,28 @@ private:
         if (!selected) selected = &*std::min_element(voices_.begin(), voices_.end(),
             [](const Voice& a, const Voice& b) { return a.serial < b.serial; });
         const Stereo tail = selected->last;
-        // Voice is fixed-storage state. Value-construct it directly instead of
-        // building and copying a large temporary on each note allocation.
+        // Only lanes admitted by the old note can contain oscillator or
+        // filter histories. Every lane still receives the new phase, noise
+        // seed and allocation word below for a later held Unison edit.
         static_assert(std::is_trivially_destructible<Voice>::value &&
                       std::is_trivially_copy_assignable<Voice>::value &&
                       std::is_nothrow_default_constructible<Voice>::value,
                       "Voice reset requires fixed-storage, nonthrowing value state");
-        ::new (static_cast<void*>(selected)) Voice{};
-        filterCopyStamps_[std::size_t(selected-voices_.data())]={};
+        const unsigned usedLanes = selected->usedLanes;
+        if (usedLanes == selected->lanes.size()) {
+            ::new (static_cast<void*>(selected)) Voice{};
+        } else {
+            static_cast<VoiceState&>(*selected) = VoiceState{};
+            for (unsigned lane = 0; lane < usedLanes; ++lane)
+                ::new (static_cast<void*>(&selected->lanes[lane])) Lane{};
+        }
+        selected->usedLanes = std::uint8_t(patch_.unison);
+        const auto voiceIndex = std::size_t(selected - voices_.data());
+        filterCopyStamps_[voiceIndex] = {};
+        // Coupled Classic uses only lane zero. Entering or leaving that
+        // mode already resets every sidecar before it can be consumed.
+        if (patch_.ti2ClassicCoupled && !classicVoices_.empty())
+            classicVoices_[voiceIndex * selected->lanes.size()] = {};
         selected->tail = tail; selected->fade = std::max(std::abs(tail.left), std::abs(tail.right)) > 1e-12 ? 1.0 : 0.0;
         selected->note = note; selected->velocity = velocity / 127.0;
         selected->held = true; selected->serial = ++serial_;
@@ -409,7 +428,6 @@ private:
         else allocation.fill(int32_t(patch_.ti2OscInitPhase)*65536);
         for (std::size_t lane = 0; lane < selected->lanes.size(); ++lane) {
             auto& state = selected->lanes[lane];
-            if(!classicVoices_.empty())classicVoices_[std::size_t(selected-voices_.data())*8+lane]={};
             state.allocationPhase=allocation[lane];
             state.noise = Noise(static_cast<std::uint32_t>(serial_ + lane * 104729));
             const double phase = std::fmod(lane * 0.6180339887498948, 1.0) * patch_.unisonPhaseSpread;
@@ -443,9 +461,12 @@ public:
         invalidateFilterDesignCache();
         std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         outputHighpass_={};analogDither_={};oscillatorRandom_={};
-        // Reset one voice at a time: a temporary for the full array exceeds
-        // the available stack on the MPC's audio worker threads.
-        for(auto& voice:voices_)voice=Voice{};
+        // Reconstruct each voice in its existing storage to keep large voice
+        // temporaries off audio worker stacks.
+        static_assert(std::is_trivially_destructible<Voice>::value &&
+                      std::is_nothrow_default_constructible<Voice>::value,
+                      "Voice reset requires nonthrowing construction and trivial destruction");
+        for (auto& voice : voices_) ::new (static_cast<void*>(&voice)) Voice{};
         lfos_ = {}; effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0);
         resetFineDriftLifetime();
@@ -471,6 +492,7 @@ public:
             patch_.ti2ClassicFilters && patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
+        const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
         const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
             patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
@@ -522,13 +544,21 @@ public:
                     }
                 }
             }
-            const std::array<double, 2> lfo{{lfos_[0].process(patch_.lfos[0].waveform, c[lfoRate1], sampleRate_),
-                lfos_[1].process(patch_.lfos[1].waveform, c[lfoRate2], sampleRate_)}};
+            std::array<double, 2> lfo{};
+            for (std::size_t index=0; index<lfo.size(); ++index) {
+                if (lfoOutputNeeded_[index])
+                    lfo[index]=lfos_[index].process(patch_.lfos[index].waveform,c[lfoRate1+index],sampleRate_);
+                else
+                    lfos_[index].advance(c[lfoRate1+index],sampleRate_);
+            }
             const auto parallelWeights=useParallelMix?ti2::parallelMixWeights(ti2FilterTables_,
                 int32_t(std::llround(c[balance]*127*65536))):std::array<double,2>{0,0};
             // All lanes and voices use this frame's identical section balance.
             const double subMix=nativeHyperSub?0:c[subLevel];
-            const double inputDenominator=std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+c[ringLevel]);
+            const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
+            // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
+            const double inputDenominator=std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
+                (recoveredRingMix?0.0:c[ringLevel]));
             // One division per frame. Multiplication can differ by a double
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
@@ -618,15 +648,21 @@ public:
                         const auto audibleB=oscillatorLevel(1,patch_.oscillator2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
                         const auto audibleThird=c[osc3Level]>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
-                        // The section control scales oscillator/sub/ring paths;
-                        // TI2 noise retains its independent filter-ingress gain.
                         const auto noiseSample=lane.noise.next();
-                        // Experimental recovered gain applies only to OSC1/2
-                        // and sub. OSC3/ring retain their existing gain paths.
-                        const double mixed = (ti2SectionGain_?
-                            c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
-                                c[sectionLevel]*c[osc3Level]*audibleThird+c[sectionLevel]*c[ringLevel]*a*b+c[noiseLevel]*noiseSample:
-                            c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample);
+                        double mixed;
+                        if (independentRing) {
+                            // On TI2 the ring product enters after oscillator section gain.
+                            const double dry = ti2SectionGain_?
+                                c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
+                                    c[sectionLevel]*c[osc3Level]*audibleThird:
+                                c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird);
+                            mixed=dry+c[ringLevel]*a*b+c[noiseLevel]*noiseSample;
+                        } else {
+                            mixed = ti2SectionGain_?
+                                c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
+                                    c[sectionLevel]*c[osc3Level]*audibleThird+c[sectionLevel]*c[ringLevel]*a*b+c[noiseLevel]*noiseSample:
+                                c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample;
+                        }
                         const double input=mixed*inputReciprocal;
                         double first,second;
                         if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
@@ -746,17 +782,20 @@ private:
         double dt1 = 0.0, dt2 = 0.0, dt3 = 0.0, dtSub = 0.0;
         double panLeft = 1.0, panRight = 1.0, syncCorrection = 0.0;
     };
-    struct Voice {
-        std::array<Lane, 8> lanes{};
+    struct VoiceState {
         Envelope envelope, filterEnvelope;
         std::array<Envelope, 2> modEnvelopes;
         int note = 0;
         bool held = false;
+        std::uint8_t usedLanes = 0;
         double frequency = 0.0, velocity = 0.0, fade = 0.0;
         Stereo tail{}, last{};
         unsigned tick = 0,ti2VelocityDepth=128;
         double ti2VelocityGain=1.0;
         std::uint64_t serial = 0;
+    };
+    struct Voice : VoiceState {
+        std::array<Lane, 8> lanes{};
     };
     struct Modulation { double pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
@@ -1114,6 +1153,14 @@ private:
         for (const auto& slot : patch_.modulation)
             if (slot.source != ModSource::none && slot.amount != 0.0 && controlOnly(slot.destination))
                 modulationRoutes_[modulationCount_++] = slot;
+        // Derive only value admission; all existing routes, clocks and RNG
+        // advances remain unchanged, including control-only destinations.
+        lfoOutputNeeded_.fill(false);
+        for (std::size_t route=0; route<modulationCount_; ++route) {
+            const auto source=modulationRoutes_[route].source;
+            if (source==ModSource::lfo1) lfoOutputNeeded_[0]=true;
+            if (source==ModSource::lfo2) lfoOutputNeeded_[1]=true;
+        }
     }
     double cutoffMaximum(unsigned which) const {
         return ti2FiltersLoaded_?filterCutoffMaximum(patch_,sampleRate_,which):sampleRate_*.45;
@@ -1188,13 +1235,21 @@ private:
         unsigned drive=0;
         bool serial6=false,recovered=false;
         std::uint64_t generation=0;
-        bool equals(const FilterDesignKey& other) const noexcept {
-            return hz==other.hz && q==other.q && rate==other.rate &&
-                mode==other.mode && drive==other.drive && serial6==other.serial6 &&
+        bool sameDesignContext(const FilterDesignKey& other) const noexcept {
+            return rate==other.rate && mode==other.mode && drive==other.drive && serial6==other.serial6 &&
                 recovered==other.recovered && generation==other.generation;
         }
+        bool equals(const FilterDesignKey& other) const noexcept {
+            return hz==other.hz && q==other.q && sameDesignContext(other);
+        }
     };
-    struct FilterDesignEntry {FilterDesignKey key{};Filter model{};std::uint64_t version=0;bool ready=false;};
+    struct FilterDesignEntry {
+        FilterDesignKey key{};
+        Filter model{};
+        TI2FilterCoordinates coordinates{};
+        std::uint64_t version=0;
+        bool ready=false;
+    };
     // Engine-owned copy stamps; neither coefficients nor histories live here.
     struct FilterCopyStamp {
         std::array<std::uint64_t,2> versions{};
@@ -1221,12 +1276,22 @@ private:
         }
         auto& entry=filterDesignCache_[slot];
         if(!entry.ready || !entry.key.equals(key)) {
-            if(analogFilterMode(mode)||key.recovered)
-                configureTI2FilterModel(entry.model,ti2FilterTables_,hz,q,mode,serial6,sampleRate_,patch_.analogDriveRaw);
-            else entry.model.configure(hz,q,sampleRate_,serial6);
+            bool redesigned=true;
+            if(analogFilterMode(mode)||key.recovered) {
+                const auto coordinates=ti2FilterCoordinates(hz,q,sampleRate_);
+                // A changed Hz/Q can still resolve to the same recovered
+                // coordinates. Keep the version used by lane copy stamps.
+                redesigned=!entry.ready || !entry.key.sameDesignContext(key) ||
+                    coordinates.cutoff!=entry.coordinates.cutoff ||
+                    coordinates.resonance!=entry.coordinates.resonance;
+                if(redesigned) {
+                    configureTI2FilterModelAtCoordinates(entry.model,ti2FilterTables_,coordinates,mode,serial6,patch_.analogDriveRaw);
+                    entry.coordinates=coordinates;
+                }
+            } else entry.model.configure(hz,q,sampleRate_,serial6);
             // Identity includes the physical entry and its version. An
             // overwrite changes the version even if a prior voice used it.
-            if(++entry.version==0) {
+            if(redesigned && ++entry.version==0) {
                 entry.version=1;
                 for(auto& stamp:filterCopyStamps_)stamp={};
             }
@@ -1505,6 +1570,7 @@ private:
     std::array<bool,3> sourcePitchReady_{};
     std::array<Voice, voiceCount> voices_{};
     std::array<Lfo, 2> lfos_{};
+    std::array<bool, 2> lfoOutputNeeded_{{false,false}};
     std::array<Smoother, controlCount> controls_{};
     std::array<double, controlCount> settledControls_{};
     bool controlsSettled_=false;

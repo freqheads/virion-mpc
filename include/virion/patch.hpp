@@ -133,6 +133,12 @@ inline EffectsSettings sanitized(EffectsSettings fx) {
 #undef VIRION_SANITIZE_FX
     return fx;
 }
+inline bool independentTI2RingMix(const Patch& patch) noexcept {
+    // The recovered ring placement is qualified with ordinary filters and
+    // the separate saturation stage bypassed.
+    return patch.ti2OscillatorMix && patch.ti2ClassicFilters && patch.filterSaturation==0 &&
+        patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
+}
 // Recovered filters interpret this value as a reversible raw-control carrier.
 // Raw127 maps to20480 here; it is not a measured physical cutoff in Hz.
 inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned which) {

@@ -51,6 +51,7 @@ def render(args):
         'resource_sha256': {name: sha256(path) for name, path in [
             ('arp', args.arp_library), ('wavetable', args.wavetable_library),
             ('classic', args.classic_library), ('envelope', args.envelope_library), ('filter', args.filter_library),
+            ('effects',getattr(args,'effect_library',None)),
             ('ti2_waves',getattr(args,'ti2_wave_library',None)),('oscillator',getattr(args,'oscillator_library',None))] if path},
         'experimental_filter_envelope_override':getattr(args,'filter_envelope',None),
         'experimental_section_gain_override':getattr(args,'section_gain',None),
@@ -86,6 +87,7 @@ def render(args):
         if getattr(args,'oscillator_library',None):command += ['--ti2-oscillators',str(args.oscillator_library.resolve())]
         if args.filter_library:command += ['--ti2-filters',str(args.filter_library.resolve())]
         if args.envelope_library:command += ['--ti2-envelopes',str(args.envelope_library.resolve())]
+        if getattr(args,'effect_library',None):command += ['--ti2-effects',str(args.effect_library.resolve())]
         if getattr(args,'filter_envelope',None) is not None:command += ['--ti2-filter-envelope',str(args.filter_envelope)]
         if getattr(args,'section_gain',None) is not None:command += ['--ti2-section-gain',str(args.section_gain)]
         if getattr(args,'classic_keyfollow',None) is not None:command += ['--ti2-classic-keyfollow',str(args.classic_keyfollow)]
@@ -129,6 +131,7 @@ def main():
     parser.add_argument('--wavetable-library', type=Path)
     parser.add_argument('--classic-library', type=Path)
     parser.add_argument('--filter-library', type=Path)
+    parser.add_argument('--effect-library', type=Path)
     parser.add_argument('--envelope-library', type=Path)
     parser.add_argument('--filter-envelope',type=int,choices=(0,1),help='Explicit experimental raw filter-envelope override; default preserves preset mode')
     parser.add_argument('--ti2-wave-library', type=Path)

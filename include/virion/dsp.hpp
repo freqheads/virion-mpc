@@ -254,21 +254,32 @@ private:
     ti2::Cascade recovered_;
     std::array<FilterStage, 2> stages_{};
 };
-inline void configureTI2FilterModel(Filter& filter,const ti2::FilterTables& tables,double hz,double q,FilterMode mode,bool serial6,double rate,unsigned drive,int32_t noise=0) {
-        auto shape=ti2::FilterShape::lowpass;
-        if(mode==FilterMode::highpass12 || mode==FilterMode::highpass24)shape=ti2::FilterShape::highpass;
-        else if(mode==FilterMode::bandpass)shape=ti2::FilterShape::bandpass;
-        else if(mode==FilterMode::notch)shape=ti2::FilterShape::notch;
-        const auto cutoffRaw=int32_t(std::llround(std::clamp(std::log2(hz/20.0)*127.0/10.0,0.0,127.0)*65536));
-        const auto resonance=int32_t(std::llround(std::sqrt(std::clamp((q-.5)/9.5,0.0,1.0))*127.0*65536));
-        const bool cascade=serial6 || mode==FilterMode::lowpass24 || mode==FilterMode::highpass24;
-        if(analogFilterMode(mode)) {
-            filter.configureAnalog(ti2::analogCoefficients(tables,
-                ti2::filterCutoff(cutoffRaw,rate==44100?69238:-26908),resonance,drive),noise);
-            return;
-        }
-        filter.configureTI2(ti2::filterCoefficients(tables,
-            ti2::filterCutoff(cutoffRaw,rate==44100?69238:-26908),resonance,shape,cascade));
+struct TI2FilterCoordinates {
+    unsigned cutoff=0;
+    int32_t resonance=0;
+};
+inline TI2FilterCoordinates ti2FilterCoordinates(double hz,double q,double rate) {
+    const auto cutoffRaw=int32_t(std::llround(std::clamp(std::log2(hz/20.0)*127.0/10.0,0.0,127.0)*65536));
+    const auto resonance=int32_t(std::llround(std::sqrt(std::clamp((q-.5)/9.5,0.0,1.0))*127.0*65536));
+    return {ti2::filterCutoff(cutoffRaw,rate==44100?69238:-26908),resonance};
+}
+inline void configureTI2FilterModelAtCoordinates(Filter& filter,const ti2::FilterTables& tables,
+                                                TI2FilterCoordinates coordinates,FilterMode mode,
+                                                bool serial6,unsigned drive,int32_t noise=0) {
+    auto shape=ti2::FilterShape::lowpass;
+    if(mode==FilterMode::highpass12 || mode==FilterMode::highpass24)shape=ti2::FilterShape::highpass;
+    else if(mode==FilterMode::bandpass)shape=ti2::FilterShape::bandpass;
+    else if(mode==FilterMode::notch)shape=ti2::FilterShape::notch;
+    const bool cascade=serial6 || mode==FilterMode::lowpass24 || mode==FilterMode::highpass24;
+    if(analogFilterMode(mode)) {
+        filter.configureAnalog(ti2::analogCoefficients(tables,coordinates.cutoff,coordinates.resonance,drive),noise);
+        return;
+    }
+    filter.configureTI2(ti2::filterCoefficients(tables,coordinates.cutoff,coordinates.resonance,shape,cascade));
+}
+inline void configureTI2FilterModel(Filter& filter,const ti2::FilterTables& tables,double hz,double q,
+                                   FilterMode mode,bool serial6,double rate,unsigned drive,int32_t noise=0) {
+    configureTI2FilterModelAtCoordinates(filter,tables,ti2FilterCoordinates(hz,q,rate),mode,serial6,drive,noise);
 }
 using Lowpass = Filter;
 
@@ -330,9 +341,12 @@ public:
         case LfoWave::sampleHold: output = held_; break;
         default: output = std::sin(2.0 * pi * phase_); break;
         }
+        advance(hz,sampleRate);
+        return output;
+    }
+    void advance(double hz, double sampleRate) {
         phase_ += hz / sampleRate;
         if (phase_ >= 1.0) { phase_ -= 1.0; held_ = noise_.next(); }
-        return output;
     }
 private:
     double phase_ = 0.0, held_ = 0.0;

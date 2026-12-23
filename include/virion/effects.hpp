@@ -47,6 +47,7 @@ public:
         extended_.reset(clearDelayBuffers);
         if(clearDelayBuffers) {
             for (auto& line : chorus_) line.reset();
+            chorusHistorySafe_ = true;
             for (auto& line : delay_) line.reset();
             for (auto& channel : comb_) for (auto& line : channel) line.reset();
             for (auto& channel : allpass_) for (auto& line : channel) line.reset();
@@ -69,13 +70,24 @@ public:
             result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, c[distortionMix]);
             result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, c[distortionMix]);
         }
-        const double modLeft = std::sin(2.0 * pi * phase_);
-        const double modRight = std::sin(2.0 * pi * (phase_ + 0.25));
-        const double chorusLeft = chorus_[0].read(rate_ * (0.012 + 0.001 * c[chorusDepth] * modLeft));
-        const double chorusRight = chorus_[1].read(rate_ * (0.012 + 0.001 * c[chorusDepth] * modRight));
-        chorus_[0].write(result.left); chorus_[1].write(result.right);
-        result.left = blend(result.left, chorusLeft, c[chorusMix]);
-        result.right = blend(result.right, chorusRight, c[chorusMix]);
+        // A zero wet mix can skip reads only while every stored value is safe
+        // to subtract. Quiet inputs still use the full signed-zero path.
+        const auto leftMagnitude = std::abs(result.left);
+        const auto rightMagnitude = std::abs(result.right);
+        if (chorusHistorySafe_ && !(leftMagnitude <= 1e100 && rightMagnitude <= 1e100))
+            chorusHistorySafe_ = false;
+        if (chorusHistorySafe_ && c[chorusMix] == 0.0 &&
+            leftMagnitude >= 1e-20 && rightMagnitude >= 1e-20) {
+            chorus_[0].write(result.left); chorus_[1].write(result.right);
+        } else {
+            const double modLeft = std::sin(2.0 * pi * phase_);
+            const double modRight = std::sin(2.0 * pi * (phase_ + 0.25));
+            const double chorusLeft = chorus_[0].read(rate_ * (0.012 + 0.001 * c[chorusDepth] * modLeft));
+            const double chorusRight = chorus_[1].read(rate_ * (0.012 + 0.001 * c[chorusDepth] * modRight));
+            chorus_[0].write(result.left); chorus_[1].write(result.right);
+            result.left = blend(result.left, chorusLeft, c[chorusMix]);
+            result.right = blend(result.right, chorusRight, c[chorusMix]);
+        }
         phase_ += c[chorusRate] / rate_; if (phase_ >= 1.0) phase_ -= 1.0;
 
         const double delayedLeft = delay_[0].read(rate_ * c[delayTime]);
@@ -109,6 +121,7 @@ public:
 private:
     ExtendedEffects extended_;
     bool expanded_ = false;
+    bool chorusHistorySafe_ = true;
     enum Control : std::size_t { drive, distortionMix, chorusRate, chorusDepth, chorusMix,
         delayTime, delayFeedback, delayMix, reverbSize, reverbDamping, reverbMix, controlCount };
     static double blend(double dry, double wet, double mix) { return dry + mix * (wet - dry); }

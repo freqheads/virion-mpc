@@ -52,7 +52,7 @@ def frequency(audio, rate):
     return float((peak + fractional) * rate / size)
 
 
-def calibrate(renderer, firmware, output):
+def calibrate(renderer, firmware, output, *, require_mmu=False):
     output.mkdir(parents=True, exist_ok=True)
     patch = output / 'sine.syx'
     patch.write_bytes(sine_patch())
@@ -68,7 +68,7 @@ def calibrate(renderer, firmware, output):
             subprocess.run([str(renderer.resolve()), 'render', str(firmware.resolve()), str(patch.resolve()),
                             str(events.resolve()), str(rate), str(rate*3), '256', str(wav.resolve())],
                            check=True, stdout=log, stderr=log)
-        diagnostics = check_reference_log(output / f'sine-{rate}.log')
+        diagnostics = check_reference_log(output / f'sine-{rate}.log', require_mmu=require_mmu)
         actual_rate, audio = read_wav(wav)
         if actual_rate != rate or len(audio) != rate*3:
             raise ValueError('Reference calibration rate/length differs')
