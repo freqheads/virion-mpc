@@ -9,6 +9,8 @@ struct VirionPresetEntry {
     bool user=false;
 };
 struct VirionPresetLibrary {
+    inline static constexpr size_t patchesPerFactoryBank=128;
+    inline static constexpr size_t factoryCount=2*patchesPerFactoryBank;
     std::vector<VirionPresetEntry> entries;
     std::array<std::vector<int>,25> categories;
     size_t rejectedFiles=0,userCount=0;
@@ -81,7 +83,7 @@ private:
     }
     template<class Visitor> bool loadFile(const std::string& path,bool user,int bank,Visitor& visit) {
         std::ifstream input(path,std::ios::binary);virion::VirusBank data;
-        if(!input || !virion::loadVirusBank(input,data) || data.patches.empty() || (!user && data.patches.size()!=128))return false;
+        if(!input || !virion::loadVirusBank(input,data) || data.patches.empty() || (!user && data.patches.size()!=patchesPerFactoryBank))return false;
         for(size_t i=0;i<data.patches.size();++i) {
             if(entries.size()>=8192)return false;
             const auto& source=data.patches[i];

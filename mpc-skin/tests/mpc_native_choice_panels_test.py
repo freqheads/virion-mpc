@@ -6,6 +6,7 @@ import sys
 import unittest
 
 from PIL import Image
+from mpc_choice_test_support import choice_panel_children
 
 ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
@@ -38,7 +39,7 @@ class NativeChoicePanelTests(unittest.TestCase):
             page_width=min(100,(1200-12*(count-1))//count)
             opened=self.byid['ui.choice.'+parameter['id']+'.open']
             page=self.byid['ui.choice.'+parameter['id']+'.page']
-            buttons=[node for node in panel['componentsData'] if node['componentData']['type']=='Button']
+            buttons=[node for node in choice_panel_children(panel,self.definitions) if node['componentData']['type']=='Button']
             options=[];page_buttons=[]
             for node in buttons:
                 name=node['componentData']['name'];data=node['componentData']['data']
@@ -83,7 +84,7 @@ class NativeChoicePanelTests(unittest.TestCase):
     def test_native_captions_follow_button_visibility_and_pass_touches_through(self):
         checked=0
         for index,panel in self.panels.items():
-            nodes=panel['componentsData']
+            nodes=choice_panel_children(panel,self.definitions)
             inline_options=self.native_tables and self.params[index]['id'] in {f'wavetable{i}.id' for i in range(3)}
             if inline_options:
                 choices=self.params[index]['menuChoices']
@@ -152,6 +153,30 @@ class NativeChoicePanelTests(unittest.TestCase):
                 title=next(node for node in children if node['componentData']['name']=='title')
                 self.assertEqual(title['componentData']['data']['text'],
                                  'FILTER 1 MODE' if identity=='filter1Mode' else 'FILTER 2 MODE')
+
+    def test_modulation_routes_share_options_and_amounts(self):
+        bodies={key for key in self.definitions if key.startswith('ModulationChoiceOptions')}
+        self.assertEqual(len(bodies),2)
+        for field in ('source','destination'):
+            used=set()
+            for route in range(32):
+                identity=f'mod{route}.{field}'
+                panel=self.panels[self.byid[identity]]
+                options=[node for node in panel['componentsData'] if node['componentData']['type'] in bodies]
+                self.assertEqual(len(options),1)
+                used.add(options[0]['componentData']['type'])
+                target=next(pair['value'] for pair in options[0]['handle remapping']['map']
+                            if pair['key']=='ChoiceValue')
+                self.assertEqual(target,f'Parameter {self.byid[identity]}')
+            self.assertEqual(len(used),1)
+
+        scenes=[tab['componentDefinition'] for tab in self.tui['tabs']]+list(self.definitions.values())
+        amounts=[node for scene in scenes for node in scene['componentsData']
+                 if node['componentData']['type']=='ModulationAmount' or
+                    node['componentData']['type'].endswith('--ModulationAmount')]
+        amount_targets=[next(pair['value'] for pair in node['handle remapping']['map']
+                             if pair['key']=='Data') for node in amounts]
+        self.assertCountEqual(amount_targets,[f'Parameter {self.byid[f"mod{route}.amount"]}' for route in range(32)])
 
     def test_no_caption_specific_png_is_referenced(self):
         def image_names(value):

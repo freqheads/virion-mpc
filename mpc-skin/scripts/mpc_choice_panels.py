@@ -164,42 +164,66 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
     for tab in tabs:wrap(get(get(tab,'componentDefinition'),'componentsData',[]),set())
     highlight='ChoiceBrowseHighlight'
     define(highlight,[],background='ff34373d',ignore_mouse=True)
-    for index in sorted(set().union(*tab_choices)):
-        p=params[index];choices=p.get('menuChoices',p.get('choices',['Off','On']))
-        if len(choices)<2:raise ValueError('Selection requires at least two labels')
-        # The 100-option overlays are mounted with their tabs even while
-        # hidden. Direct labels and one cursor marker avoid two components
-        # per option without changing the real parameter or wheel binding.
-        compact=p['id'] in native_table_ids
-        count=math.ceil(len(choices)/PAGE_SIZE);opened=open_handle(index)
-        page_handle=f"Parameter {byid['ui.choice.'+p['id']+'.page']}"
-        title={'filter1Mode':'FILTER 1 MODE','filter2Mode':'FILTER 2 MODE'}.get(p['id'],theme.title(p))
-        children=[label('title',title,'38 16 920 48',25,'fff4f3ef'),
-            label('instruction','TURN WHEEL TO BROWSE · PRESS TO APPLY · TAP AN OPTION TO APPLY','40 94 1192 30',16)]
-        children.append(caption('Close caption','×',1176,12,64,64,centered=True,font_size=32))
-        children.append(ui.entry('Close','Button',ui.button_data('choice-close-on.png','choice-close-off.png',1,1),'1176 12 64 64','No','Show','Always',remap=[('Data',opened)]))
+    def option_rows(choices,count,value_handle,page_handle,wheel_handle,*,compact=False):
+        rows=[]
         for option,text in enumerate(choices):
             page,slot=divmod(option,PAGE_SIZE);col,row=divmod(slot,5);x=32+624*col;y=136+82*row
             invalidating=[f'IndexedEnabling/{page}/{max(2,count)}/{page_handle}'] if count>1 else None
             data=ui.button_data('choice-row-on.png','choice-row-off.png',option,len(choices))
             name=f'Option {option} | {text}'
-            browsing=list(invalidating or [])+[f'IndexedEnabling/{option}/{len(choices)}/{cursor_handle(index)}']
+            browsing=list(invalidating or [])+[f'IndexedEnabling/{option}/{len(choices)}/{wheel_handle}']
             if not compact:
-                children.append(ui.entry(name+' browse highlight',highlight,ui.obj(('version',1),('handleName','Data')),
-                    f'{x} {y} 592 72','No','Show','Always',remap=[('Data',cursor_handle(index))],invalidating=browsing))
-            children.append(ui.entry(name+' browse marker','Separator',
+                rows.append(ui.entry(name+' browse highlight',highlight,ui.obj(('version',1),('handleName','Data')),
+                    f'{x} {y} 592 72','No','Show','Always',remap=[('Data',wheel_handle)],invalidating=browsing))
+            rows.append(ui.entry(name+' browse marker','Separator',
                 ui.obj(('version',1),('colour','fff4f3ef'),('separatorType',0)),
                 f'{x+4} {y+6} 3 60','No','Show','Always',invalidating=browsing))
-            children.append(caption(name+' caption',text,x,y,592,72,invalidating,inline=compact))
-            children.append(ui.entry(name,'Button',data,f'{x} {y} 592 72','No','Hide','Always',remap=[('Data',f'Parameter {index}')],invalidating=invalidating))
+            rows.append(caption(name+' caption',text,x,y,592,72,invalidating,inline=compact))
+            rows.append(ui.entry(name,'Button',data,f'{x} {y} 592 72','No','Hide','Always',remap=[('Data',value_handle)],invalidating=invalidating))
         if count>1:
             width=min(100,(1200-12*(count-1))//count)
             for page in range(count):
                 x=40+(width+12)*page
                 name=f'Option page {page+1}'
                 prefix='choice-page' if width==100 else f'choice-page-{width}'
-                children.append(caption(name+' caption',str(page+1),x,560,width,48,centered=True,inline=compact))
-                children.append(ui.entry(name,'Button',ui.button_data(prefix+'-on.png',prefix+'-off.png',page,count),f'{x} 560 {width} 48','No','Show','Always',remap=[('Data',page_handle)]))
+                rows.append(caption(name+' caption',str(page+1),x,560,width,48,centered=True,inline=compact))
+                rows.append(ui.entry(name,'Button',ui.button_data(prefix+'-on.png',prefix+'-off.png',page,count),f'{x} 560 {width} 48','No','Show','Always',remap=[('Data',page_handle)]))
+        return rows
+
+    modulation_options={}
+    for index in sorted(set().union(*tab_choices)):
+        p=params[index];identity=p['id'];choices=p.get('menuChoices',p.get('choices',['Off','On']))
+        if len(choices)<2:raise ValueError('Selection requires at least two labels')
+        # The 100-option overlays are mounted with their tabs even while
+        # hidden. Direct labels and one cursor marker avoid two components
+        # per option without changing the real parameter or wheel binding.
+        count=math.ceil(len(choices)/PAGE_SIZE);opened=open_handle(index)
+        page_handle=f"Parameter {byid['ui.choice.'+identity+'.page']}"
+        wheel_handle=cursor_handle(index)
+        value_handle=f'Parameter {index}'
+        title={'filter1Mode':'FILTER 1 MODE','filter2Mode':'FILTER 2 MODE'}.get(identity,theme.title(p))
+        children=[label('title',title,'38 16 920 48',25,'fff4f3ef'),
+            label('instruction','TURN WHEEL TO BROWSE · PRESS TO APPLY · TAP AN OPTION TO APPLY','40 94 1192 30',16)]
+        close=[caption('Close caption','×',1176,12,64,64,centered=True,font_size=32),
+            ui.entry('Close','Button',ui.button_data('choice-close-on.png','choice-close-off.png',1,1),'1176 12 64 64','No','Show','Always',remap=[('Data',opened)])]
+        route,_,field=identity.partition('.')
+        if route.startswith('mod') and route[3:].isdigit() and field in ('source','destination'):
+            # All routes reuse the same option rows. The shell owns the
+            # route-specific title, close action, and hardware-wheel focus.
+            signature=tuple(choices)
+            if signature not in modulation_options:
+                body=f'ModulationChoiceOptions{len(modulation_options)}'
+                define(body,option_rows(choices,count,'ChoiceValue','ChoicePage','ChoiceCursor'))
+                modulation_options[signature]=body
+            children.append(ui.entry('Modulation options',modulation_options[signature],
+                ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','No','Show','Always',
+                remap=[('Data',wheel_handle),('ChoiceValue',value_handle),
+                       ('ChoicePage',page_handle),('ChoiceCursor',wheel_handle)]))
+            children.extend(close)
+        else:
+            children.extend(close)
+            children.extend(option_rows(choices,count,value_handle,page_handle,wheel_handle,
+                                        compact=identity in native_table_ids))
         panel=f'ChoicePanel{index}';define(panel,children,
             [ui.action('Enter Pressed','Toggle Switch',confirm_handle(index))],background='ff141517')
         put(defs[panel],'backgroundData',ui.background_data('ff141517'))

@@ -13,6 +13,9 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
+
+from package_mpc_factory_xpl import FACTORY_PROGRAMS, PROFILE_FILE, PROFILE_MARKER
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'mpc/Virion'
@@ -24,6 +27,7 @@ def main():
     parser.add_argument('--target',choices=['native','all'],default='all')
     parser.add_argument('--package',action='store_true')
     parser.add_argument('--dense-wavetable-paths',action='store_true',help='generate local 100-slice Path references from the installed wavetable resources')
+    parser.add_argument('--full-host-parameters',action='store_true',help='retain the legacy VST parameter list in the standalone MPC package')
     parser.add_argument('--ti2-oscillators',type=Path,help='private extracted 48 kHz oscillator tables')
     parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
     parser.add_argument('--ti2-envelopes',type=Path,help='private extracted envelope tables')
@@ -85,7 +89,8 @@ def main():
     # Gallery backdrops and obsolete filmstrips remain build inputs, not device
     # resources. Reuse the SDK's JSON walker for its native skin format.
     runtime_skins=PROJECT/'build/FreqHeads - VST - Virion/Plugin Skins'
-    if runtime_skins.is_dir():
+    compact_runtime=args.target=='all' and not args.full_host_parameters
+    if args.target=='all' and runtime_skins.is_dir():
         profile=runtime_skins.parent/'Content/virion-wavetable-paths.profile'
         profile.unlink(missing_ok=True)
         if args.dense_wavetable_paths:
@@ -95,6 +100,9 @@ def main():
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_dense_skin.py','--sdk',sdk,
                  '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json','--samples',samples])
             profile.write_text('VIRION_WAVETABLE_PATHS_1\n')
+        if compact_runtime:
+            run([sys.executable,ROOT/'mpc-skin/scripts/mpc_host_parameters.py','--sdk',sdk,
+                 '--plugin',runtime_skins.parent,'--parameters',PROJECT/'parameters.json'])
         spec=importlib.util.spec_from_file_location('virion_sdk_validation',sdk/'tools/validate.py')
         sdk_validation=importlib.util.module_from_spec(spec);spec.loader.exec_module(sdk_validation)
         tui=json.loads((runtime_skins/'TUI.json').read_text())
@@ -114,12 +122,17 @@ def main():
         (ROOT/'build/native-skin-images.json').write_text(json.dumps(dict(decoded_png_bytes=decoded,limit_bytes=10_000_000,images=payload),indent=2)+'\n')
         if decoded>=10_000_000:raise ValueError(f'Native skin PNG budget exceeded: {decoded} >= 10000000 bytes')
         print(f'Native MPC skin: {len(payload)} shared images, {decoded} decoded PNG bytes (limit 10000000).',flush=True)
-        run([sys.executable,sdk/'tools/validate.py',PROJECT])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adapter_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-adapter-test'])
     fixture=ROOT/'build/mpc-test-fixture';(fixture/'Content/Presets').mkdir(parents=True,exist_ok=True)
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
     testenv=env.copy();testenv['MPC_PLUGIN_FOLDER']=str(fixture)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
+    with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-xpl-fixture-') as path:
+        xpl_fixture=Path(path)
+        shutil.copytree(fixture/'Content/Presets',xpl_fixture/'Content/Presets')
+        (xpl_fixture/'Content'/PROFILE_FILE).write_bytes(PROFILE_MARKER)
+        xpl_env=env.copy();xpl_env['MPC_PLUGIN_FOLDER']=path
+        run([ROOT/'build/mpc-adapter-test','--factory-xpl-test'],environment=xpl_env)
     run([compiler,*flags,ROOT/'tests/native_output_rate_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/native-output-rate-test'])
     run([ROOT/'build/native-output-rate-test'])
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_native_resources_test.cpp',ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-native-resources-test'])
@@ -147,6 +160,20 @@ def main():
     run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-host.wav'])
     if args.target=='all':
         folder=PROJECT/'build/FreqHeads - VST - Virion'
+        if (folder/'Content'/PROFILE_FILE).exists() or (folder/'Presets').exists():
+            raise ValueError('The default MPC bundle must use the built-in factory catalogue')
+        if compact_runtime:
+            compact_env=dict(env,MPC_PLUGIN_FOLDER=str(folder))
+            run([ROOT/'build/mpc-adapter-test','--compact-host-parameter-test'],environment=compact_env)
+            compact_params=ROOT/'build/mpc-compact-params.json'
+            with compact_params.open('w') as file:
+                subprocess.run([host,native,'dump'],env=compact_env,stdout=file,check=True)
+            if json.loads(compact_params.read_text())['numPrograms']!=FACTORY_PROGRAMS:
+                raise ValueError(f'The default MPC bundle must expose its {FACTORY_PROGRAMS} built-in factory presets')
+            run([sys.executable,sdk/'tools/validate.py',folder,'--params',compact_params])
+            run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-compact-host.wav'],environment=compact_env)
+        else:
+            run([sys.executable,sdk/'tools/validate.py',PROJECT])
         # Preserve the framework's required notice with the compiled plugin.
         shutil.copy2(PROJECT/'README.md',folder/'README.md')
     if args.package:

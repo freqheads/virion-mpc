@@ -321,6 +321,7 @@ def generate_header(parameters):
     lines.append('inline constexpr std::array<int,kParamCount> kChoiceOpenForParameter{'+','.join(map(str,choice_opens))+'};')
     choice_panels=[]
     choice_controls=[-1]*len(parameters)
+    modulation_groups=[]
     for index,parameter in enumerate(parameters):
         prefix='ui.choice.'+parameter['id']
         if prefix+'.cursor' not in byid:continue
@@ -328,15 +329,23 @@ def generate_header(parameters):
         binding=[index,*[byid[prefix+'.'+suffix] for suffix in ('open','page','cursor','confirm')],len(options)]
         for control in binding[1:5]:choice_controls[control]=len(choice_panels)
         choice_panels.append('{'+','.join(map(str,binding))+'}')
+        route=re.fullmatch(r'mod\d+\.(source|destination)',parameter['id'])
+        modulation_groups.append(('source','destination').index(route[1]) if route else -1)
     lines.append('constexpr int kChoicePanelPageSize=10;')
     lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count; };')
     lines.append(f'inline constexpr std::array<ChoicePanelBinding,{len(choice_panels)}> kChoicePanelBindings{{{{'+','.join(choice_panels)+'}};')
     lines.append('inline constexpr std::array<int,kParamCount> kChoicePanelForControl{'+','.join(map(str,choice_controls))+'};')
+    lines.append('struct ChoiceControls { int cursor,page; };')
+    shared=','.join('{'+','.join(str(byid[f'ui.modulation.{field}.{part}']) for part in ('cursor','page'))+'}'
+                    for field in ('source','destination'))
+    lines.append('inline constexpr std::array<ChoiceControls,2> kMatrixChoiceControls{{'+shared+'}};')
+    lines.append('inline constexpr std::array<int,kChoicePanelBindings.size()> kMatrixChoiceGroup{'+','.join(map(str,modulation_groups))+'};')
     if 'browser.category' in byid:
         for key,cpp in [('category','Category'),('page','Page'),('previous','Previous'),('next','Next'),('current','Current'),('count','Count'),('status','Status')]:
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
         lines.append('inline constexpr std::array<int,21> kBrowserRows{'+','.join(str(byid[f'browser.row.{i}']) for i in range(21))+'};')
         lines.append('inline constexpr std::array<int,21> kBrowserLoads{'+','.join(str(byid[f'browser.load.{i}']) for i in range(21))+'};')
+        lines.append(f'constexpr int kBrowserCommandIndex={byid["browser.command"]};')
     lines+=['constexpr int kArpPatternIndex='+str(byid['arpeggiator.pattern'])+';',
             'inline constexpr std::array<int,96> kArpStepParameters{'+','.join(str(byid[f'arpStep{i}.{field}']) for i in range(32) for field in ['length','velocity','enabled'])+'};']
     (PROJECT/'src/Parameters.hpp').write_text('\n'.join(lines)+'\n')
@@ -589,6 +598,20 @@ def main():
             if identity not in existing:
                 parameters.append(dict(id=identity,name=identity,kind='int',min=0,max=99,
                                        default=0,scale=1,unit='',readonly=True))
+    if 'browser.command' not in {p['id'] for p in parameters}:
+        parameters.append(dict(id='browser.command',name='Preset Browser Command',kind='int',
+                               min=0,max=23,default=0,scale=1,unit='',readonly=True))
+    byid={p['id']:p for p in parameters}
+    for field in ('source','destination'):
+        for part in ('cursor','page'):
+            original=byid[f'ui.choice.mod0.{field}.{part}']
+            if any(byid[f'ui.choice.mod{row}.{field}.{part}'].get('choices')!=original.get('choices') or
+                   byid[f'ui.choice.mod{row}.{field}.{part}']['max']!=original['max'] for row in range(1,32)):
+                raise ValueError(f'Modulation {field} menus must use the same {part} range and labels')
+            identity=f'ui.modulation.{field}.{part}'
+            spec=dict(original,id=identity,name=f'Modulation {field.title()} {part.title()}')
+            if identity in byid:byid[identity].update(spec)
+            else:parameters.append(spec)
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

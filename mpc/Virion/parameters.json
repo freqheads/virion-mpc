@@ -63836,5 +63836,97 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "browser.command",
+    "name": "Preset Browser Command",
+    "kind": "int",
+    "min": 0,
+    "max": 23,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.modulation.source.cursor",
+    "name": "Modulation Source Cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 11,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "LFO 1",
+      "LFO 2",
+      "Filter Env",
+      "Mod Env 1",
+      "Mod Env 2",
+      "Velocity",
+      "Key",
+      "Mod Wheel",
+      "Aftertouch",
+      "Amp Env",
+      "Arpeggiator"
+    ]
+  },
+  {
+    "id": "ui.modulation.source.page",
+    "name": "Modulation Source Page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.modulation.destination.cursor",
+    "name": "Modulation Destination Cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 12,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Pitch",
+      "Cutoff 1",
+      "Cutoff 2",
+      "Pulse Width",
+      "Osc Mix",
+      "Amplitude",
+      "Pan",
+      "WT Position 1",
+      "WT Position 2",
+      "WT Position 3",
+      "Classic Shape 1",
+      "Classic Shape 2",
+      "Classic Shape 3"
+    ]
+  },
+  {
+    "id": "ui.modulation.destination.page",
+    "name": "Modulation Destination Page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
   }
 ]

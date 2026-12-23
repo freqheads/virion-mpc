@@ -38,6 +38,7 @@ public:
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         for(auto& requested:pendingOscillatorType_)requested.store(-1);
         declareParameters(*this);
+        if(nativeTabs_)loadHostProjection();
         for(int index=0;index<kParamCount;++index)visualObserved_[size_t(index)].store(getNormalised(index));
         // File I/O and wavetable preparation happen only at construction.
         loadResources();
@@ -56,10 +57,12 @@ public:
                 }
             }
             compactPrograms_.push_back(program);
-            // The SDK still exposes the same program numbers and names. The
-            // Virion dispatcher applies the compact records below.
-            const auto name=VirionPresetLibrary::hostName(entry);
-            addProgram(name.c_str(),{});
+            // The file catalogue uses the same compact records internally.
+            // Register titles with the VST host only for the program menu.
+            if(!factoryPresetFiles_) {
+                const auto name=VirionPresetLibrary::hostName(entry);
+                addProgram(name.c_str(),{});
+            }
         });
         compactPrograms_.shrink_to_fit();programOverrides_.shrink_to_fit();
         loadingBrowser_=true;setProgram(0);loadingBrowser_=false;
@@ -71,14 +74,58 @@ public:
     // The MPC skin sees a bounded parameter index space. Borrow retired
     // display slots at that boundary and keep all internal IDs canonical.
     int canonicalHostParameter(int index) const {
+        if(!canonicalHostParameters_.empty())
+            return index>=0 && size_t(index)<canonicalHostParameters_.size()?canonicalHostParameters_[size_t(index)]:-1;
         if(!nativeTabs_ || index<0 || index>=kNativeMpcParameterLimit)return index;
         return kCanonicalNativeMpcParameters[size_t(index)];
     }
     int hostParameter(int index) const {
+        if(!projectedHostParameters_.empty())
+            return index>=0 && index<kParamCount?projectedHostParameters_[size_t(index)]:-1;
+        return legacyHostParameter(index);
+    }
+    int publishedParameterCount() const {
+        if(!hostProjectionValid_)return -1;
+        return canonicalHostParameters_.empty()?kParamCount:int(canonicalHostParameters_.size());
+    }
+private:
+    int legacyHostParameter(int index) const {
         if(!nativeTabs_ || index<kNativeMpcParameterLimit || index>=kParamCount)return index;
         const int alias=kNativeMpcParameterAliases[size_t(index-kNativeMpcParameterLimit)];
         return alias>=0?alias:index;
     }
+    void loadHostProjection() {
+        std::ifstream profile(mpc::contentPath("virion-mpc-parameters.profile"));
+        if(!profile.is_open())return;
+        hostProjectionValid_=false;
+        std::string version;
+        int internalCount=0,hostCount=0;
+        if(!(profile>>version>>internalCount>>hostCount) || version!="VIRION_MPC_PARAMETERS_1" ||
+           internalCount!=kParamCount || hostCount<=0 || hostCount>kNativeMpcParameterLimit)return;
+        std::vector<int> canonical(hostCount,-1),projected(kParamCount,-1);
+        for(int hostIndex=0;hostIndex<hostCount;++hostIndex) {
+            int index=0;
+            if(!(profile>>index) || index < -1 || index>=kParamCount)return;
+            if(index<0)continue;
+            if(projected[size_t(index)]>=0)return;
+            canonical[size_t(hostIndex)]=index;
+            projected[size_t(index)]=hostIndex;
+        }
+        for(int index=0;index<kParamCount;++index) {
+            const auto& parameter=param(index);
+            if(parameter.automatable && parameter.id.rfind("browser.",0)!=0 &&
+               parameter.id.rfind("ui.",0)!=0 && parameter.id.rfind("visual.",0)!=0 &&
+               projected[size_t(index)]!=legacyHostParameter(index))return;
+        }
+        if(canonical.front()!=0 || (profile>>version))return;
+        canonicalHostParameters_=std::move(canonical);
+        projectedHostParameters_=std::move(projected);
+        sharedMatrixChoices_=std::all_of(kMatrixChoiceControls.begin(),kMatrixChoiceControls.end(),[&](const auto& controls){
+            return hostParameter(controls.cursor)>=0 && hostParameter(controls.page)>=0;
+        });
+        hostProjectionValid_=true;
+    }
+public:
     bool handleNativeGraphParameter(int index,float normal) {
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
         if(index==kNativeFilterFrameIndex)return true;
@@ -106,6 +153,46 @@ public:
         return true;
     }
     void parameterChanged(int index,float plain) override {
+        const int panel=kChoicePanelForControl[size_t(index)];
+        const int matrixGroup=matrixChoiceGroup(panel);
+        const bool matrixOpen=matrixGroup>=0 && index==kChoicePanelBindings[size_t(panel)].open;
+        const int sharedGroup=matrixControlGroup(index);
+        if(sharedGroup>=0 || matrixOpen) {
+            const bool restoring=choiceRestoreInProgress();
+            const bool echo=!restoring && publishingProxyThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
+                publishingProxyIndex_.load(std::memory_order_relaxed)==index;
+            if(echo)values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
+            else if(matrixOpen && restoring) {
+                if(getBool(index))openMatrixChoice(panel);
+                else {
+                    releaseMatrixChoice(panel);
+                    writeChoiceUI(index,0);
+                }
+            }
+            else if(sharedGroup>=0)updateMatrixChoice(sharedGroup,index,plain);
+            if(echo || sharedGroup>=0 || restoring) {
+#ifdef VIRION_ADAPTER_TEST
+                if(parameterObserver_)parameterObserver_(index);
+#endif
+                return;
+            }
+        }
+        if(index==kBrowserCommandIndex) {
+            const int command=std::isfinite(plain)?int(std::lround(plain)):0;
+            values_[size_t(index)]->store(0,std::memory_order_relaxed);
+            if(command>0 && !loadingBrowser_ && !choiceRestoreInProgress()) {
+                const int rows=int(kBrowserRows.size());
+                if(command<=rows)pendingBrowserRow_.store(command-1);
+                else if(command==rows+1)pendingBrowserDelta_.fetch_sub(1);
+                else if(command==rows+2)pendingBrowserDelta_.fetch_add(1);
+                // Reset the host's radio group so the same button can be used again.
+                queueHostUpdate(index);
+            }
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
+            return;
+        }
         const bool graphReadback=nativeTabs_ && (index==kNativeFilterFrameIndex ||
             (automaticGraphs_ && (kWorkerVisualParameters[size_t(index)] || kNativeTableVisualParameters[size_t(index)])));
         if(graphReadback || std::find(kUIGraphRequestParameters.begin(),kUIGraphRequestParameters.end(),index)!=kUIGraphRequestParameters.end()) {
@@ -162,23 +249,31 @@ public:
             displayEdit=true;
         }
         if(!loadingBrowser_ && index!=publishingParameter_.load()) {
-            const int panel=kChoicePanelForControl[size_t(index)];
             if(panel>=0 && !choiceRestoreInProgress()) {
                 const auto& binding=kChoicePanelBindings[size_t(panel)];
                 if(index==binding.confirm) {
-                    if(getBool(binding.open)) {
-                        pendingChoiceCommands_[size_t(panel)].store(uint32_t(std::clamp(getInt(binding.cursor),0,binding.count-1)+2),std::memory_order_release);
+                    if(matrixGroup>=0 && (matrixChoiceOwner_.load(std::memory_order_acquire)!=panel || !getBool(binding.open))) {
+                        openMatrixChoice(panel);
+                    } else if(getBool(binding.open)) {
+                        const int cursor=matrixGroup>=0?kMatrixChoiceControls[size_t(matrixGroup)].cursor:binding.cursor;
+                        pendingChoiceCommands_[size_t(panel)].store(uint32_t(std::clamp(getInt(cursor),0,binding.count-1)+2),std::memory_order_release);
+                        pendingChoiceCommandsAny_.store(true,std::memory_order_release);
                         choicePreviewEdit=kGraphInputParameters[size_t(binding.target)];
                     }
                     else {
                         // An open request never replaces an already confirmed
                         // selection, even if the panel was reopened meanwhile.
                         uint32_t empty=0;pendingChoiceCommands_[size_t(panel)].compare_exchange_strong(empty,1,std::memory_order_acq_rel);
+                        pendingChoiceCommandsAny_.store(true,std::memory_order_release);
                     }
-                    pendingChoiceCommandsAny_.store(true,std::memory_order_release);
                 } else if(index==binding.open) {
-                    if(getBool(binding.open))seedChoiceCursor(binding);
-                    else {
+                    if(getBool(binding.open)) {
+                        if(matrixGroup>=0)openMatrixChoice(panel);
+                        else seedChoiceCursor(binding,{binding.cursor,binding.page});
+                    }
+                    else if(matrixGroup<0 || releaseMatrixChoice(panel)) {
+                        // A delayed close echo from an earlier route must
+                        // leave its already-confirmed choice queued.
                         const auto cancelled=pendingChoiceCommands_[size_t(panel)].exchange(0,std::memory_order_acq_rel);
                         choicePreviewEdit=cancelled>=2 && kGraphInputParameters[size_t(binding.target)];
                     }
@@ -203,6 +298,7 @@ public:
                 visualObserved_[size_t(open)].store(0,std::memory_order_release);
                 values_[size_t(open)]->store(0,std::memory_order_relaxed);
                 queueHostUpdate(open);
+                releaseMatrixChoice(kChoicePanelForControl[size_t(open)]);
             }
             if(index==kFilterGraphOffsetIndex)pendingFilterOffset_.store(true);
             for(size_t osc=0;osc<2;++osc)if(index==kClassicKeyFollowParameters[osc])pendingClassicFollow_[osc].store(true);
@@ -230,7 +326,7 @@ public:
             if(index==kBrowserNextIndex)pendingBrowserDelta_.fetch_add(1);
             if(index==kBrowserPreviousIndex)pendingBrowserDelta_.fetch_sub(1);
         }
-        const float normal=param(index).toNormalised(plain);
+        const float normal=matrixOpen?getNormalised(index):param(index).toNormalised(plain);
         const bool changed=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel)!=normal;
         if(changed && kSharedKnobInputs[size_t(index)] && !loadingBrowser_ && !choiceRestoreInProgress())syncSharedKnobs(!nativeTabs_);
         const bool browserChanged=nativeTabs_ && index==kUIBrowserOpenIndex && changed;
@@ -301,7 +397,7 @@ public:
         last_.fill(std::numeric_limits<float>::quiet_NaN());
         lastTempo_=-1;width_=get(8)*.01;ready_=false;
         pendingBrowserRow_.store(-1);pendingBrowserDelta_.store(0);
-        committedProgram_.store(std::clamp(getInt(kBrowserCurrentIndex),0,numPrograms()-1),std::memory_order_release);
+        committedProgram_.store(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),std::memory_order_release);
         browserCategory_=getInt(kBrowserCategoryIndex);browserPage_=getInt(kBrowserPageIndex);
         browserRowsDirty_.exchange(false,std::memory_order_acq_rel);refreshBrowser();
     }
@@ -500,7 +596,32 @@ public:
     }
     void setProgram(int program) {applyFactoryProgram(program,false);}
     int currentProgram()const {return committedProgram_.load(std::memory_order_acquire);}
+    bool usesFactoryPresetFiles()const {return factoryPresetFiles_;}
+    int presetCount()const {return int(presetLibrary_.entries.size());}
+    std::string presetName(int program)const {
+        return factoryPresetFiles_?VirionPresetLibrary::hostName(presetLibrary_.entries[size_t(program)]):programName(program);
+    }
+    std::string filePresetTitle(int program)const {
+        if(size_t(program)>=VirionPresetLibrary::factoryCount)return presetName(program);
+        // Match the name stored in the portable factory preset's <preset> field.
+        const auto& name=presetLibrary_.entries[size_t(program)].name;
+        const auto start=name.find_first_not_of(' ',6);
+        return start==std::string::npos?std::string{}:name.substr(start);
+    }
     bool internalLoadState(const uint8_t* data,size_t size) {
+        // Portable factory files point to an immutable slot in the two EDM
+        // banks. Project chunks continue to contain the user's full state.
+        const auto read32=[](const uint8_t* bytes) {
+            return uint32_t(bytes[0]) | uint32_t(bytes[1])<<8 | uint32_t(bytes[2])<<16 | uint32_t(bytes[3])<<24;
+        };
+        if(data && size>=16 && std::memcmp(data,"MPCP",4)==0 &&
+           ((read32(data+8)==0 && read32(data+12)==12) || (size>=20 && std::memcmp(data+16,"VRFP",4)==0))) {
+            if(size!=28 || read32(data+4)!=2 || read32(data+8)!=0 || read32(data+12)!=12 ||
+               std::memcmp(data+16,"VRFP",4)!=0 || read32(data+20)!=1)return false;
+            const uint32_t program=read32(data+24);
+            if(program>=VirionPresetLibrary::factoryCount)return false;
+            return applyFactoryProgram(int(program),false);
+        }
         ChoiceRestoreScope scope(*this);
         // Chunks from before the selection markers leave those IDs absent.
         std::array<float,3> priorChoices{};
@@ -614,10 +735,10 @@ public:
             }
             return true;
         }
-        if(index==kBrowserCurrentIndex){out=programName(std::clamp(int(std::lround(plain)),0,numPrograms()-1));return true;}
+        if(index==kBrowserCurrentIndex){out=presetName(std::clamp(int(std::lround(plain)),0,presetCount()-1));return true;}
         if(index==kBrowserCountIndex){out=std::to_string(filteredPrograms().size())+" matches / page "+std::to_string(getInt(kBrowserPageIndex)+1);return true;}
         if(index==kBrowserStatusIndex){out="256 EDM / "+std::to_string(presetLibrary_.userCount)+" user / drive: Virion/";if(presetLibrary_.rejectedFiles)out+=" / rejected files: "+std::to_string(presetLibrary_.rejectedFiles);return true;}
-        for(const int row:kBrowserRows)if(index==row){const int program=int(std::lround(plain))-1;out=program>=0 && program<numPrograms()?programName(program):"";return true;}
+        for(const int row:kBrowserRows)if(index==row){const int program=int(std::lround(plain))-1;out=program>=0 && program<presetCount()?presetName(program):"";return true;}
         if(id=="resource.status") {
             if(resourceStatus_.load(std::memory_order_relaxed)==5 && nativeResourcesMissing_.load(std::memory_order_relaxed)){out="MISSING NATIVE OSCILLATOR TABLES";return true;}
             static constexpr const char* names[]{"READY","MISSING ENVELOPE TABLES","MISSING WAVETABLE LIBRARY","MISSING CLASSIC WAVE LIBRARY","MISSING ARP PATTERN LIBRARY","PATCH RESOURCE ERROR"};
@@ -717,6 +838,7 @@ private:
         // Only the SDK's UI-thread bulk entry waits. The audio path below
         // attempts this gate once and keeps rendering if restoration owns it.
         while(choiceCommandGate_.test_and_set(std::memory_order_acquire))std::this_thread::yield();
+        closeMatrixChoice();
         nativeGraphDemand_.store(0,std::memory_order_release);
         pendingPresetHeader_.store(-1,std::memory_order_release);
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
@@ -766,11 +888,13 @@ private:
             if(!localRefresh)browserDisplayDirty_.store(true,std::memory_order_release);
         } else stateLoadPending_.store(true,std::memory_order_release);
         committedProgram_.store(program,std::memory_order_release);
+        presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel);
         if(fromAudio && nativeTabs_ && programChanged)pendingPresetHeader_.store(program,std::memory_order_release);
         loadingBrowser_.store(loading,std::memory_order_release);
         endChoiceRestore();return true;
     }
     void queueHostUpdate(int index) {
+        if(hostParameter(index)<0)return;
         pendingHostUpdates_[size_t(index)].store(true,std::memory_order_release);
         pendingHostUpdatesAny_.store(true,std::memory_order_release);
     }
@@ -863,16 +987,65 @@ private:
         // same-value host echoes leave an existing queued update intact.
         if(previous!=normal)queueHostUpdate(index);
     }
-    void seedChoiceCursor(const ChoicePanelBinding& binding) {
+    int matrixChoiceGroup(int panel) const {
+        return sharedMatrixChoices_ && panel>=0?kMatrixChoiceGroup[size_t(panel)]:-1;
+    }
+    int matrixControlGroup(int index) const {
+        if(sharedMatrixChoices_)for(size_t group=0;group<kMatrixChoiceControls.size();++group) {
+            const auto& controls=kMatrixChoiceControls[group];
+            if(index==controls.cursor || index==controls.page)return int(group);
+        }
+        return -1;
+    }
+    bool matrixChoiceHostMirror(int index) const {
+        const int panel=kChoicePanelForControl[size_t(index)];
+        return matrixControlGroup(index)>=0 || (matrixChoiceGroup(panel)>=0 && index==kChoicePanelBindings[size_t(panel)].open);
+    }
+    void seedChoiceCursor(const ChoicePanelBinding& binding,ChoiceControls controls) {
         const int cursor=std::clamp(int(std::lround(getNormalised(binding.target)*(binding.count-1))),0,binding.count-1);
-        writeChoiceUI(binding.cursor,float(cursor));writeChoiceUI(binding.page,float(cursor/kChoicePanelPageSize));
+        writeChoiceUI(controls.cursor,float(cursor));writeChoiceUI(controls.page,float(cursor/kChoicePanelPageSize));
+    }
+    void openMatrixChoice(int panel) {
+        const auto& binding=kChoicePanelBindings[size_t(panel)];
+        const int previous=matrixChoiceOwner_.exchange(panel,std::memory_order_acq_rel);
+        if(previous!=panel) {
+            if(previous>=0)writeChoiceUI(kChoicePanelBindings[size_t(previous)].open,0);
+            seedChoiceCursor(binding,kMatrixChoiceControls[size_t(matrixChoiceGroup(panel))]);
+        }
+        writeChoiceUI(binding.open,1);
+    }
+    bool releaseMatrixChoice(int panel) {
+        return sharedMatrixChoices_ && matrixChoiceOwner_.compare_exchange_strong(panel,-1,std::memory_order_acq_rel);
+    }
+    void closeMatrixChoice() {
+        if(!sharedMatrixChoices_)return;
+        const int panel=matrixChoiceOwner_.exchange(-1,std::memory_order_acq_rel);
+        if(panel>=0)writeChoiceUI(kChoicePanelBindings[size_t(panel)].open,0);
+    }
+    void updateMatrixChoice(int group,int index,float plain) {
+        const int panel=matrixChoiceOwner_.load(std::memory_order_acquire);
+        if(choiceRestoreInProgress() || matrixChoiceGroup(panel)!=group || !getBool(kChoicePanelBindings[size_t(panel)].open)) {
+            writeChoiceUI(index,plain);
+            return;
+        }
+        const auto& controls=kMatrixChoiceControls[size_t(group)];
+        const int count=kChoicePanelBindings[size_t(panel)].count;
+        const int cursor=std::clamp(getInt(controls.cursor),0,count-1);
+        if(index==controls.cursor) {
+            writeChoiceUI(controls.cursor,float(cursor));
+            writeChoiceUI(controls.page,float(cursor/kChoicePanelPageSize));
+        } else {
+            const int page=std::clamp(getInt(controls.page),0,(count-1)/kChoicePanelPageSize);
+            writeChoiceUI(controls.page,float(page));
+            writeChoiceUI(controls.cursor,float(std::min(count-1,page*kChoicePanelPageSize+cursor%kChoicePanelPageSize)));
+        }
     }
     void processChoiceCommands() {
         if(!pendingChoiceCommandsAny_.load(std::memory_order_acquire) || choiceRestoreInProgress() || choiceCommandGate_.test_and_set(std::memory_order_acquire))return;
         if(!choiceRestoreInProgress() && pendingChoiceCommandsAny_.exchange(false,std::memory_order_acq_rel))for(size_t panel=0;panel<kChoicePanelBindings.size();++panel) {
             const uint32_t command=pendingChoiceCommands_[panel].exchange(0,std::memory_order_acq_rel);
             const auto& binding=kChoicePanelBindings[panel];
-            if(command==1) {seedChoiceCursor(binding);writeChoiceUI(binding.open,1);}
+            if(command==1) {seedChoiceCursor(binding,{binding.cursor,binding.page});writeChoiceUI(binding.open,1);}
             else if(command>=2) {
                 const int selected=std::clamp(int(command-2),0,binding.count-1);
                 // Use the normal external setter so every existing alias map
@@ -1129,7 +1302,8 @@ private:
             const int index=hostUpdateCursor_;hostUpdateCursor_=(hostUpdateCursor_+1)%kParamCount;
             if(!kWorkerVisualParameters[size_t(index)] && pendingHostUpdates_[size_t(index)].exchange(false,std::memory_order_acq_rel)) {
                 const int shared=sharedKnobSlot(index);
-                const bool proxy=shared>=0 || std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)!=kUIQLinkParameters.end();
+                const bool proxy=shared>=0 || matrixChoiceHostMirror(index) ||
+                    std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)!=kUIQLinkParameters.end();
                 if(proxy){publishingProxyIndex_.store(index,std::memory_order_relaxed);publishingProxyThread_.store(std::this_thread::get_id(),std::memory_order_release);}
                 const float delivered=getNormalised(index);
                 host_(effect_,audioMasterAutomate,hostParameter(index),0,nullptr,delivered);++sent;
@@ -1467,6 +1641,7 @@ private:
         auto automaticPlotsDue=Clock::time_point{};
         int observedPresetHeader=-1,filterLayer=0;
         int observedProgram=currentProgram();
+        uint64_t observedPresetRevision=presetVisualRevision_.load(std::memory_order_acquire);
         unsigned observedNativeDemand=0;
         bool pending=false,filterFrame=false,previewFrame=false,preferFilter=true;
         const auto parameterFor=[](size_t value) {
@@ -1501,8 +1676,10 @@ private:
             const auto now=Clock::now();
             const auto epoch=visualEpoch_.load(std::memory_order_acquire);
             const int program=currentProgram();
-            if(automaticGraphs_ && program!=observedProgram) {
+            const auto presetRevision=presetVisualRevision_.load(std::memory_order_acquire);
+            if(automaticGraphs_ && (program!=observedProgram || presetRevision!=observedPresetRevision)) {
                 observedProgram=program;
+                observedPresetRevision=presetRevision;
                 // Leave the host's own preset browser a quiet interval.
                 automaticPlotsDue=now+std::chrono::milliseconds(120);
             }
@@ -1693,8 +1870,12 @@ private:
                     const int index=parameterFor(value);
                     const float sent=frameSwitch?param(index).toNormalised(float(filterLayer)):getNormalised(index);
                     if(frameSwitch)writeVisual(index,sent);
-                    if(host_ && effect_)host_(effect_,audioMasterAutomate,hostParameter(index),0,nullptr,sent);
-                    notified[value]=sent;--budget;
+                    const int published=hostParameter(index);
+                    if(published>=0) {
+                        if(host_ && effect_)host_(effect_,audioMasterAutomate,published,0,nullptr,sent);
+                        --budget;
+                    }
+                    notified[value]=sent;
                     if(frameEpoch!=visualEpoch_.load(std::memory_order_acquire) || choiceRestoreInProgress())break;
                 }
                 if(cursor==count && frameEpoch==visualEpoch_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
@@ -1715,6 +1896,11 @@ private:
             std::ifstream input(mpc::contentPath("virion-wavetable-paths.profile"));
             std::string profile;
             denseTablePaths_=std::getline(input,profile) && profile=="VIRION_WAVETABLE_PATHS_1";
+        }
+        {
+            std::ifstream input(mpc::contentPath("virion-factory-xpl.profile"));
+            std::string profile;
+            factoryPresetFiles_=std::getline(input,profile) && profile=="VIRION_FACTORY_XPL_1";
         }
         {
             std::ifstream input(mpc::contentPath("ti2-effect-presets.tables"));
@@ -1804,7 +1990,7 @@ private:
     virion::ArpPatternLibrary arp_;
     virion::Engine engine_;
     virion::NativeOutputRate outputRate_;
-    bool oscillatorsReady_=false,denseTablePaths_=false;
+    bool oscillatorsReady_=false,denseTablePaths_=false,factoryPresetFiles_=false;
     std::array<bool,100> nativeWaveAvailable_{};
     std::array<float,kParamCount> last_{},snapshot_{},normalized_{};
     double lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
@@ -1827,6 +2013,13 @@ private:
         for(const int index:kUIQLinkParameters)result[size_t(index)]=true;
         for(const int index:kUIGraphRequestParameters)result[size_t(index)]=true;
         for(const auto& binding:kSharedKnobs)for(const int index:{binding.knob,binding.caption,binding.readout})result[size_t(index)]=true;
+        // The browser derives these outputs from its current page and library.
+        for(const int index:kBrowserRows)result[size_t(index)]=true;
+        result[kBrowserCountIndex]=true;result[kBrowserStatusIndex]=true;
+        result[kBrowserCommandIndex]=true;
+        for(const auto& controls:kMatrixChoiceControls) {
+            result[size_t(controls.cursor)]=true;result[size_t(controls.page)]=true;
+        }
         return result;
     }();
     inline static constexpr auto kFactoryParameterCount=[] {
@@ -1846,6 +2039,7 @@ private:
         for(int index:kUIPageQLinkTargets[0])if(index>=0)readbacks[size_t(index)]=true;
         readbacks[0]=true; // Master is a direct control, outside the Q-Link grid.
         readbacks[kBrowserCurrentIndex]=true;
+        readbacks[kUIBrowserOpenIndex]=true;
         return readbacks;
     }();
     struct CompactProgram {
@@ -1931,6 +2125,7 @@ private:
     // Worker-owned transfer: 0 idle, 1 delivering notifications, 5 computing.
     std::atomic<uint64_t> visualEpoch_{0},visualFrameEpoch_{0};
     std::atomic<uint64_t> visualRevision_{0},visualPublishedRevision_{~uint64_t(0)};
+    std::atomic<uint64_t> presetVisualRevision_{0};
     std::atomic<unsigned> nativeGraphDemand_{0};
     std::atomic<int> visualTransferState_{0};
 #ifdef VIRION_ADAPTER_TEST
@@ -1940,6 +2135,9 @@ private:
 #endif
     std::atomic<bool> stopVisuals_{false},visualDirty_{true};
     std::atomic<double> visualRate_{48000};
+    std::vector<int> canonicalHostParameters_,projectedHostParameters_;
+    std::atomic<int> matrixChoiceOwner_{-1};
+    bool hostProjectionValid_=true,sharedMatrixChoices_=false;
     const bool nativeTabs_;
     const bool automaticGraphs_;
     std::thread visualThread_;
@@ -1957,6 +2155,11 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
             case effGetParamName: case effGetParamDisplay: case effGetParamLabel:
             case effGetParameterProperties: case effCanBeAutomated: case effString2Parameter:
                 index=plugin.canonicalHostParameter(index);
+                if(index<0) {
+                    if(ptr && (opcode==effGetParamName || opcode==effGetParamDisplay || opcode==effGetParamLabel))
+                        *static_cast<char*>(ptr)='\0';
+                    return 0;
+                }
                 break;
             default:break;
         }
@@ -1976,13 +2179,31 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         if(target>=0)return mpc::detail::dispatcher(effect,opcode,target,value,ptr,opt);
     }
     if(opcode==effSetProgram && effect && effect->object) {
-        static_cast<Virion*>(mpc::detail::self(effect))->setProgram(int(value));return 0;
+        auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        // A host can select program zero when opening or restoring the
+        // plug-in. In the file profile this is an ABI placeholder.
+        if(!plugin.usesFactoryPresetFiles())plugin.setProgram(int(value));
+        return 0;
+    }
+    if(opcode==effGetProgramNameIndexed && effect && effect->object) {
+        const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        if(plugin.usesFactoryPresetFiles()) {
+            // The file catalogue exposes one VST slot. Hosts can reread its
+            // indexed title after the in-skin picker changes the active file.
+            if(index!=0 || !ptr)return 0;
+            mpc::copyString(static_cast<char*>(ptr),kVstMaxProgNameLen+1,plugin.filePresetTitle(plugin.currentProgram()).c_str());
+            return 1;
+        }
     }
     if((opcode==effGetProgram || opcode==effGetProgramName) && effect && effect->object) {
         const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
         const int program=plugin.currentProgram();
-        if(opcode==effGetProgram)return program;
-        if(ptr)mpc::copyString(static_cast<char*>(ptr),kVstMaxProgNameLen+1,plugin.programName(program));
+        if(opcode==effGetProgram)return plugin.usesFactoryPresetFiles()?0:program;
+        if(ptr) {
+            if(plugin.usesFactoryPresetFiles())
+                mpc::copyString(static_cast<char*>(ptr),kVstMaxProgNameLen+1,plugin.filePresetTitle(program).c_str());
+            else mpc::copyString(static_cast<char*>(ptr),kVstMaxProgNameLen+1,plugin.programName(program));
+        }
         return 0;
     }
     if(opcode==effSetChunk && effect && effect->object) {
@@ -1996,6 +2217,7 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     auto* plugin=effect?static_cast<Virion*>(mpc::detail::self(effect)):nullptr;
     if(!plugin)return;
     index=plugin->canonicalHostParameter(index);
+    if(index<0)return;
     if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setSharedKnob(index,value))
         mpc::detail::setParameter(effect,index,value);
 }
@@ -2005,7 +2227,12 @@ static float virionGetParameter(AEffect* effect,VstInt32 index) {
 }
 [[maybe_unused]] static AEffect* createVirionEffect(audioMasterCallback host) {
     auto* effect=createVirionSdkEffect(host);
-    if(effect){effect->dispatcher=&virionDispatcher;effect->setParameter=&virionSetParameter;effect->getParameter=&virionGetParameter;}
+    if(!effect)return nullptr;
+    const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+    const int count=plugin.publishedParameterCount();
+    if(count<0){mpc::detail::dispatcher(effect,effClose,0,0,nullptr,0);return nullptr;}
+    effect->numParams=count;
+    effect->dispatcher=&virionDispatcher;effect->setParameter=&virionSetParameter;effect->getParameter=&virionGetParameter;
     return effect;
 }
 #ifndef VIRION_ADAPTER_TEST

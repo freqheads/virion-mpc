@@ -69,9 +69,50 @@ The plugin imports the built-in SysEx banks when an instance opens. It retains
 compact preset overrides against a shared set of defaults. Preset changes
 reuse those values and restore defaults for parameters the new preset omits.
 
+The default MPC package exposes all 256 factory sounds as built-in VST programs.
+On the MPC XL running MPC OS 3.11.0.12, selecting a factory preset in Virion's
+picker updates the name in the MPC's top preset selector. Virion saves full
+editable project state and lists user presets in its own browser.
+
+The optional file-based catalogue puts 256 portable factory presets under the
+installed plugin's `Presets/` folder. Each file contains a 28-byte state chunk
+that refers to its original bank slot. Keep the two factory banks in their
+original order when maintaining these files. Both VST program name queries return
+the active factory preset's XPL title. To stage a separate file-based build:
+
+```sh
+python3 scripts/package_mpc_factory_xpl.py \
+  --copy-plugin 'mpc/Virion/build/FreqHeads - VST - Virion' \
+  --stage-plugin 'build/factory-xpl-candidate/FreqHeads - VST - Virion'
+```
+
+On the MPC XL, the file-based menu keeps showing the last XPL selected in the
+host when a different preset is loaded from Virion's picker. Use the default
+built-in catalogue for synchronized preset names. [MPC SDK portable preset format](https://github.com/inmusic-software/mpc-plugin-builder-sdk/blob/v1.2/docs/presets.md)
+
 The MPC XL exposes parameter handles 0–4095 to the skin. Native pages use
 aliases in retired graph slots for controls above that range. Presets and
 saved projects continue to use the original parameter IDs.
+
+Standalone MPC builds publish the handles used by reachable skin controls,
+plots, and Q-Links, plus the existing sound automation parameters. Unused
+indices below the last automation slot stay blank so older MPC automation
+keeps its numeric mapping. The SDK requires a contiguous index space.
+Desktop builds retain the full list. To build the standalone package with
+the original numeric interface, pass `--full-host-parameters` to `scripts/build_mpc.py`.
+
+The modulation matrix shares Source and Destination popup artwork across
+routes and reuses one Amount widget across its eight pages. Each route keeps
+its own Source, Destination, and Amount. The standalone editor uses one
+wheel cursor and page per column, seeded from the route being edited. The
+popup keeps its own Open and Confirm actions so wheel presses still select
+the intended route. The in-skin preset picker binds each row and the page
+buttons to their native MPC actions. Its caption bindings provide the live
+factory and user preset names to the MPC skin.
+
+The arpeggiator draws each step's velocity bar directly on the ARP tab. The
+velocity bar and touch pad use the same step velocity. Each step's enable,
+length, and velocity can be edited and automated independently.
 
 The earlier 0.1.12 single-root **PAGES** candidate (`6279399`) locked an MPC XL
 during loading and required a hard reboot. The failing thread and cause were
@@ -271,13 +312,13 @@ because the native engine does not implement every original TI algorithm.
 
 The native MPC built-in program dropdown is flat. Names include a category
 prefix while preserving their original program indices. For directory browsing,
-`dist/virion-0.1.5-category-presets.zip` contains 256 real `.xpl` presets under
-`Plugin Presets/FreqHeads - VST - Virion/<Category>/`. Merge that folder into the
-root of Samsung USB. These files target the ARM64 plugin at its current Samsung
-USB installation path; they are not portable to a different plugin path without
-regeneration. The states have been exported and reloaded by the native plugin,
-and their XML/base64 validated. Loading them through the MPC file browser still
-needs hardware confirmation. This folder pack is not a registered MPC expansion.
+`scripts/build_mpc.py --package` also creates a separate
+`dist/virion-<version>-category-presets.zip` archive with 256 full-state `.xpl`
+presets under `Plugin Presets/FreqHeads - VST - Virion/<Category>/`. The XML
+targets the ARM64 plugin at the Samsung USB installation path. Regenerate this
+archive for a different plugin path. Its states were exported and reloaded by
+the native plugin. Loading them through the MPC file browser still needs
+hardware confirmation.
 
 Place personal `.virion`, `.syx`, `.sysex`, `.mid` or `.midi` files directly in **Virion/**
 at the root of the same drive as the plugin, for example

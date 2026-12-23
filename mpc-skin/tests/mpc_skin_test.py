@@ -12,6 +12,7 @@ import sys
 import unittest
 
 from PIL import Image
+from mpc_choice_test_support import choice_panel_children
 
 ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
@@ -457,15 +458,16 @@ class MpcSkinTests(unittest.TestCase):
         panels={int(key.removeprefix('ChoicePanel')):definition for key,definition in self.defs.items() if key.startswith('ChoicePanel')}
         self.assertTrue(panels)
         for index,panel in panels.items():
+            children=choice_panel_children(panel,self.defs)
             choices=self.params[index].get('menuChoices',self.params[index].get('choices',['Off','On']))
-            rows=[n for n in panel['componentsData'] if n['componentData']['type']=='Button' and n['componentData']['name'].startswith('Option ') and not n['componentData']['name'].startswith('Option page ')]
+            rows=[n for n in children if n['componentData']['type']=='Button' and n['componentData']['name'].startswith('Option ') and not n['componentData']['name'].startswith('Option page ')]
             self.assertEqual([n['componentData']['name'].split(' | ',1)[1] for n in rows],choices)
             self.assertEqual([n['componentData']['data']['buttonId'] for n in rows],list(range(len(choices))))
             for option,(row,text) in enumerate(zip(rows,choices)):
                 self.assertEqual(row['componentData']['data']['numButtonsInGroup'],len(choices))
                 self.assertEqual(row['handle remapping']['map'],[{'key':'Data','value':f'Parameter {index}'}])
                 self.assertEqual((row['componentData']['data']['onImage'],row['componentData']['data']['offImage']),('choice-row-on.png','choice-row-off.png'))
-                caption=next(n for n in panel['componentsData'] if n['componentData']['name']==row['componentData']['name']+' caption')
+                caption=next(n for n in children if n['componentData']['name']==row['componentData']['name']+' caption')
                 label=self.defs[caption['componentData']['type']]['componentsData']
                 self.assertEqual(len(label),1)
                 self.assertEqual(label[0]['componentData']['type'],'Label')
@@ -500,7 +502,7 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(node['bounds']['additionalInvalidatingHandles'],[f'IndexedEnabling/1/2/Parameter {opened}'])
                 self.assertEqual(self.defs[kind]['actions'],[{'version':1,'onAction':'Enter Pressed','handler':'Toggle Switch',
                     'handleName':f'Parameter {confirm}','additionalData':''}])
-                children=self.defs[kind]['componentsData']
+                children=choice_panel_children(self.defs[kind],self.defs)
                 self.assertFalse(any(n['componentData']['name']=='Done' for n in children))
                 instruction=next(n for n in children if n['componentData']['name']=='instruction')
                 self.assertEqual(instruction['componentData']['data']['text'],'TURN WHEEL TO BROWSE · PRESS TO APPLY · TAP AN OPTION TO APPLY')
@@ -585,7 +587,7 @@ class MpcSkinTests(unittest.TestCase):
             index=int(key.removeprefix('ChoicePanel'));identity=self.params[index]['id']
             choices=self.params[index].get('menuChoices',self.params[index].get('choices',['Off','On']))
             cursor=byid['ui.choice.'+identity+'.cursor'];page=byid['ui.choice.'+identity+'.page']
-            nodes=panel['componentsData'];count=math.ceil(len(choices)/10)
+            nodes=choice_panel_children(panel,self.defs);count=math.ceil(len(choices)/10)
             for option,text in enumerate(choices):
                 name=f'Option {option} | {text}'
                 fill=next(n for n in nodes if n['componentData']['name']==name+' browse highlight')
@@ -609,15 +611,47 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(button['bounds'].get('additionalInvalidatingHandles',[]),gates[:-1])
                 self.assertEqual(button['handle remapping']['map'],[{'key':'Data','value':f'Parameter {index}'}])
 
-    def test_all_arp_step_editors_use_right_and_up_as_increasing_axes(self):
+    def _assert_arp_step_editors(self):
         byid={p['id']:i for i,p in enumerate(self.params)}
         arp=next(t for t in self.logical_pages if t['fnKeyIndex']==5)
-        editors=[n for n in arp['componentDefinition']['componentsData'] if n['componentData']['type']=='XYPad']
+        nodes=arp['componentDefinition']['componentsData']
+        editors=[n for n in nodes if n['componentData']['type']=='ArpStepEditor']
         self.assertEqual(len(editors),32)
+        template=self.defs['ArpStepEditor']['componentsData']
+        self.assertEqual([n['componentData']['type'] for n in template],['XYPad','Label'])
+        pad,readout=template
+        self.assertEqual(pad['bounds']['bounds'],'0 0 72 112')
+        self.assertEqual(readout['bounds']['bounds'],'0 112 72 18')
         for step,node in enumerate(editors):
-            data=node['componentData']['data']
-            self.assertEqual(data['xPositionHandle'],f'Parameter {byid[f"arpStep{step}.length"]}')
-            self.assertEqual(data['yPositionHandle'],f'Parameter {byid[f"arpStep{step}.velocity"]}')
+            x=28+76*(step%16);y=208+194*(step//16)
+            length=f'Parameter {byid[f"arpStep{step}.length"]}'
+            velocity=f'Parameter {byid[f"arpStep{step}.velocity"]}'
+            enabled=f'Parameter {byid[f"arpStep{step}.enabled"]}'
+            remap={pair['key']:pair['value'] for pair in node['handle remapping']['map']}
+            self.assertEqual(node['bounds']['bounds'],f'{x} {y+48} 72 130')
+            self.assertEqual(remap,{'Data':velocity,'StepLength':length})
+            data=pad['componentData']['data']
+            self.assertEqual(remap[data['xPositionHandle']],length)
+            self.assertEqual(remap[data['yPositionHandle']],velocity)
+            display_prefix,display_handle=readout['componentData']['data']['handleName'].split('/',1)
+            self.assertEqual((display_prefix,remap[display_handle]),('WithPrefix[L ]',length))
+            toggle=next(n for n in nodes if n['componentData']['name']==f'Step {step+1} enabled')
+            self.assertEqual(toggle['bounds']['bounds'],f'{x} {y} 72 48')
+            self.assertEqual(toggle['handle remapping']['map'],[{'key':'Data','value':enabled}])
+            self.assertEqual(toggle['componentData']['data']['onImage'],f'step-{step+1:02d}-on.png')
+            for state,colour in enumerate(('ff62666e','ffed2443')):
+                bar=next(n for n in nodes if n['componentData']['name']==f'Step {step+1} velocity display {state}')
+                self.assertEqual(bar['componentData']['type'],'Slider')
+                data=bar['componentData']['data']
+                self.assertEqual((data['sliderType'],data['direction']),('ColourBar','Vertical'))
+                self.assertEqual((data['handleName'],data['valueColour']),(velocity,colour))
+                self.assertEqual(bar['bounds']['bounds'],f'{x} {y+48} 72 112')
+                self.assertEqual(bar['bounds']['additionalInvalidatingHandles'],[f'IndexedEnabling/{state}/2/{enabled}'])
+                self.assertLess(nodes.index(bar),nodes.index(node))
+
+    def test_native_tab_arp_steps_share_one_editor(self):
+        self._require_native_tabs()
+        self._assert_arp_step_editors()
 
     def test_ti_filter_inventory_is_exposed(self):
         coverage=json.loads((PROJECT/'filter-coverage.json').read_text())
@@ -1027,16 +1061,17 @@ class MpcSkinTests(unittest.TestCase):
         checked_images=set()
         for key,panel in self.defs.items():
             if not key.startswith('ChoicePanel'):continue
-            buttons=[n for n in panel['componentsData'] if n['componentData']['type']=='Button']
-            direct_labels=[n for n in panel['componentsData'] if n['componentData']['type']=='Label']
+            children=choice_panel_children(panel,self.defs)
+            buttons=[n for n in children if n['componentData']['type']=='Button']
+            direct_labels=[n for n in children if n['componentData']['type']=='Label']
             for button in buttons:
                 x,y,w,h=rect(button)
                 for label in direct_labels:
                     xx,yy,ww,hh=rect(label)
                     self.assertFalse(x<xx+ww and xx<x+w and y<yy+hh and yy<y+h)
-                caption=next(n for n in panel['componentsData'] if n['componentData']['name']==button['componentData']['name']+' caption')
+                caption=next(n for n in children if n['componentData']['name']==button['componentData']['name']+' caption')
                 self.assertEqual(rect(caption),rect(button))
-                self.assertLess(panel['componentsData'].index(caption),panel['componentsData'].index(button),
+                self.assertLess(children.index(caption),children.index(button),
                                 'The native Button must remain above its caption as the touch target')
                 for field in ('onImage','offImage'):
                     image_name=button['componentData']['data'][field]
@@ -1289,7 +1324,6 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual({n['componentData']['data']['direction'] for n in sliders},{'Horizontal','Vertical'})
 
     def test_arp_native_bars_preserve_readouts_ranges_and_step_state_bindings(self):
-        byid={p['id']:i for i,p in enumerate(self.params)}
         arp=next(t for t in self.logical_pages if t['fnKeyIndex']==5)
         nodes=arp['componentDefinition']['componentsData'];settings=[n for n in nodes if n['componentData']['name']=='Arp setting']
         numeric=0
@@ -1306,20 +1340,7 @@ class MpcSkinTests(unittest.TestCase):
             vx,vy,vw,vh=map(float,value['bounds']['bounds'].split());bx,by,bw,bh=map(float,bar['bounds']['bounds'].split())
             self.assertLessEqual(vy+vh,by,'The native bar must not obscure the value readout')
         self.assertGreater(numeric,0)
-        bars=[n for n in nodes if n['componentData']['name'].startswith('Step ') and ' velocity display ' in n['componentData']['name']]
-        self.assertEqual(len(bars),32*2)
-        for step in range(32):
-            x=28+76*(step%16);y=208+194*(step//16)
-            velocity=self.params[byid[f'arpStep{step}.velocity']]
-            self.assertEqual((velocity['min'],velocity['max']),(0,127))
-            for state in (0,1):
-                bar=next(n for n in bars if n['componentData']['name']==f'Step {step+1} velocity display {state}')
-                self.assertEqual(bar['componentData']['type'],'Slider')
-                self.assertEqual(bar['componentData']['data']['sliderType'],'ColourBar')
-                self.assertEqual(bar['componentData']['data']['direction'],'Vertical')
-                self.assertEqual(bar['componentData']['data']['handleName'],f'Parameter {byid[f"arpStep{step}.velocity"]}')
-                self.assertEqual(bar['bounds']['bounds'],f'{x} {y+48} 72 112')
-                self.assertEqual(bar['bounds']['additionalInvalidatingHandles'],[f'IndexedEnabling/{state}/2/Parameter {byid[f"arpStep{step}.enabled"]}'])
+        self._assert_arp_step_editors()
 
     def test_wavetable_resource_inventory_remains_complete_without_raster_previews(self):
         self.assertFalse(any(name.startswith(('table-source-','table-perspective')) for name in self._image_references()))
@@ -1685,6 +1706,37 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertEqual(len(flat),32)
                     for node in flat:
                         self.assertIn(f'RangedEnabling/0/1/8/Parameter {mode}',node['bounds']['additionalInvalidatingHandles'])
+
+    def test_native_tab_compact_projection_keeps_bindings_and_action_overlays(self):
+        self._require_native_tabs()
+        sys.path.insert(0,str(Path(SDK or os.environ['MPC_PLUGIN_SDK'])/'tools'))
+        try:
+            import gen_ui as ui
+            import mpc_host_parameters
+        finally:
+            sys.path.pop(0)
+        tui=json.loads((PROJECT/'skins/TUI.json').read_text(),object_pairs_hook=ui.Obj)
+        links=json.loads((PROJECT/'skins/Q-Links.json').read_text(),object_pairs_hook=ui.Obj)
+        projected,mapping=mpc_host_parameters.project(ui,tui,links,self.params)
+        page=json.loads(ui.dump_json(projected))['pageData']
+        definitions={row['key'] for row in page['componentDefinitions']['localComponentDefinitions']}
+        for _,value in self.sdk_validation.walk(page):
+            if isinstance(value,dict) and value.get('handler')=='Show Overlay':
+                self.assertIn(value['additionalData'],definitions)
+        for index in mpc_host_parameters.bindings(projected):
+            self.assertGreaterEqual(mapping[index],0)
+        published={self.params[index]['id'] for index in mapping if index>=0}
+        self.assertNotIn('browser.command',published)
+        self.assertTrue({'browser.previous','browser.next','mod0.source','mod31.destination'} <= published)
+        self.assertTrue({f'browser.load.{row}' for row in range(21)} <= published)
+        for field in ('source','destination'):
+            for part in ('cursor','page'):
+                self.assertIn(f'ui.modulation.{field}.{part}',published)
+                self.assertFalse(any(f'ui.choice.mod{row}.{field}.{part}' in published for row in range(32)))
+            for row in range(32):
+                self.assertTrue({f'mod{row}.{field}',f'ui.choice.mod{row}.{field}.open',
+                                 f'ui.choice.mod{row}.{field}.confirm'} <= published)
+        self.assertLess(len(mapping),len(self.params))
 
     def test_native_tab_source_and_filter_dropdowns_target_canonical_parameters(self):
         self._require_native_tabs()

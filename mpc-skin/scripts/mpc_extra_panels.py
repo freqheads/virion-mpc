@@ -196,30 +196,51 @@ def build(c):
         for group,start in enumerate((0,4,8)):
             count=min(4,10-start);c.rects.append(f'{24+122*start} 86 {122*(count-1)+120} 80')
         d.text((28,180),'32 USER STEPS   /   TAP NUMBER: ON/OFF   /   DRAG RIGHT: LONGER   /   DRAG UP: LOUDER',font=c.font(14),fill=MUTED)
+        editor='ArpStepEditor'
+        axes=ui.obj(('version',1),('xPositionHandle','StepLength'),('yPositionHandle','Data'),('image','puck-red.png'))
+        readout=ui.label_data('Value','ffb8bac0',11,'horizontallyCentred verticallyCentred')
+        readout=ui.Obj([(key,'WithPrefix[L ]/StepLength' if key=='handleName' else value) for key,value in readout])
+        c.define(editor,[ui.entry('Step length velocity','XYPad',axes,'0 0 72 112','No','Show','Always'),
+                         ui.entry('Step length readout','Label',readout,'0 112 72 18','No','Show','Always')],[])
         for step in range(32):
             x=28+76*(step%16);y=208+194*(step//16);enabled=byid[f'arpStep{step}.enabled'];length=byid[f'arpStep{step}.length'];velocity=byid[f'arpStep{step}.velocity']
             c.children.append(ui.entry(f'Step {step+1} enabled','Button',ui.button_data(f'step-{step+1:02d}-on.png',f'step-{step+1:02d}-off.png',1,1),f'{x} {y} 72 48','Yes','Show','Always',remap=[('Data',f'Parameter {enabled}')]))
             add(enabled,x,y,72,48,'step.enabled')
-            for state in (0,1):c.children.append(ui.entry(f'Step {step+1} velocity display {state}','Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',f'step-velocity-{"on" if state else "off"}.png'),('numFrames',128),('handleName',f'Parameter {velocity}')),f'{x} {y+48} 72 112','No','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/Parameter {enabled}']))
-            c.children.append(ui.entry(f'Step {step+1} length velocity','XYPad',ui.obj(('version',1),('xPositionHandle',f'Parameter {length}'),('yPositionHandle',f'Parameter {velocity}'),('image','puck-red.png')),f'{x} {y+48} 72 112','No','Show','Always'))
+            # Native ColourBar visibility uses a concrete handle on the tab.
+            for state in (0,1):
+                image=f'step-velocity-{"on" if state else "off"}.png'
+                display=ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',image),
+                               ('numFrames',128),('handleName',f'Parameter {velocity}'))
+                c.children.append(ui.entry(f'Step {step+1} velocity display {state}','Image',display,
+                    f'{x} {y+48} 72 112','No','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/Parameter {enabled}']))
+            c.children.append(ui.entry(f'Step {step+1} editor',editor,ui.obj(('version',1),('handleName','Data')),
+                f'{x} {y+48} 72 130','No','Show','Always',remap=[('Data',f'Parameter {velocity}'),
+                    ('StepLength',f'Parameter {length}')]))
             add(length,x,y+48,72,112,'step.length');add(velocity,x,y+48,72,112,'step.velocity')
-            readout=ui.label_data('Value','ffb8bac0',11,'horizontallyCentred verticallyCentred');readout=ui.Obj([(k,f'WithPrefix[L ]/Parameter {length}' if k=='handleName' else v) for k,v in readout])
-            c.children.append(ui.entry(f'Step {step+1} length readout','Label',readout,f'{x} {y+160} 72 18','No','Show','Always'))
         return True
     if kind=='modlist':
+        amount_component='ModulationAmount'
+        if c.sub==0:
+            c.define(amount_component,[
+                ui.entry('amount','Knob',ui.knob_filmstrip_data('fader-268.png',127,'Horizontal'),'10 18 268 40','No','Show','Always'),
+                c.label('value',None,'282 16 80 40',21,'fff4f3ef','Value',align='right')],
+                ui.control_actions('knob bipolar'))
         d.text((100,94),'SOURCE',font=c.font(17,True),fill=MUTED);d.text((438,94),'DESTINATION',font=c.font(17,True),fill=MUTED);d.text((860,94),'AMOUNT',font=c.font(17,True),fill=MUTED)
         d.text((1250,94),f'PAGE {c.sub+1} / 8',font=c.font(17,True),fill=WHITE,anchor='ra')
         for row in range(4):
             y=130+108*row;d.text((28,y+28),f'{c.sub*4+row+1:02d}',font=c.font(24,True),fill=MUTED)
             for col,(x,w) in enumerate([(100,318),(438,398),(856,370)]):
-                index=page['params'][row*4+col];p=c.params[index];d.rounded_rectangle((x,y,x+w,y+72),radius=6,fill=PANEL,outline=EDGE)
+                index=page['params'][row*4+col];d.rounded_rectangle((x,y,x+w,y+72),radius=6,fill=PANEL,outline=EDGE)
                 if col<2:
                     kids=[c.label('value',None,f'14 4 {w-64} 64',24,'fff4f3ef','Value'),c.label('arrow','v',f'{w-42} 6 32 60',20,'fff4f3ef')]
                     actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
+                    custom(index,'Mod list control',kids,f'{x} {y} {w} 72',actions)
                     style='dropdown'
                 else:
-                    kids=[ui.entry('amount','Knob',ui.knob_filmstrip_data('fader-268.png',127,'Horizontal'),'10 18 268 40','No','Show','Always'),c.label('value',None,'282 16 80 40',21,'fff4f3ef','Value',align='right')];actions=ui.control_actions('knob bipolar');style='amount'
-                custom(index,'Mod list control',kids,f'{x} {y} {w} 72',actions);add(index,x,y,w,72,style);mapq(13+col-4*row,index)
+                    c.children.append(ui.entry('Mod list control',amount_component,ui.obj(('version',1),('handleName','Data')),
+                        f'{x} {y} {w} 72','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')]))
+                    style='amount'
+                add(index,x,y,w,72,style);mapq(13+col-4*row,index)
             c.rects.append(f'92 {y-8} 1142 88')
         d.text((28,570),'PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES',font=c.font(14),fill=MUTED)
         return True

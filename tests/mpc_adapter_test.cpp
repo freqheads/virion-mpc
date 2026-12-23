@@ -80,12 +80,15 @@ struct CachedHost {
         return result;
     }
     mutable std::mutex headerMutex;
+    bool headerUsesIndexedName=false;
     int headerProgram=-1;
     std::string headerName;
     void queryHeader(AEffect* effect) {
         if(!effect->dispatcher)return;
         const int program=int(effect->dispatcher(effect,effGetProgram,0,0,nullptr,0));
-        char name[64]{};effect->dispatcher(effect,effGetProgramName,0,0,name,0);
+        char name[64]{};
+        if(headerUsesIndexedName)effect->dispatcher(effect,effGetProgramNameIndexed,program,0,name,0);
+        else effect->dispatcher(effect,effGetProgramName,0,0,name,0);
         {std::lock_guard<std::mutex> lock(headerMutex);headerProgram=program;headerName=name;}
         headerQueries.fetch_add(1,std::memory_order_release);
     }
@@ -1610,7 +1613,12 @@ struct FactorySetterCounter {
     inline static std::atomic<unsigned> count{0};
     static void observe(int){count.fetch_add(1,std::memory_order_relaxed);}
 };
-void testFactoryPresetApply() {
+std::array<uint8_t,28> factoryPresetReference(uint32_t program) {
+    std::array<uint8_t,28> chunk{{'M','P','C','P',2,0,0,0,0,0,0,0,12,0,0,0,'V','R','F','P',1,0,0,0}};
+    for(size_t i=0;i<4;++i)chunk[24+i]=uint8_t(program>>(8*i));
+    return chunk;
+}
+void testFactoryPresetApply(bool filePreset=false) {
     std::array<bool,kParamCount> transient{};
     for(const auto* group:{&kVisualBank0,&kVisualBank1})for(const int index:*group)transient[size_t(index)]=true;
     for(const int index:kScopeWindowParameters)transient[size_t(index)]=true;
@@ -1626,6 +1634,13 @@ void testFactoryPresetApply() {
     for(const auto& source:kNativeTableParameters)for(const int index:source)transient[size_t(index)]=true;
     for(const int index:kNativeTableAvailableParameters)transient[size_t(index)]=true;
     for(const int index:kNativeTableSingleParameters)transient[size_t(index)]=true;
+    for(const auto& source:kNativeTablePathParameters)for(const int index:source)transient[size_t(index)]=true;
+    for(const int index:kBrowserRows)transient[size_t(index)]=true;
+    transient[size_t(kBrowserCountIndex)]=true;transient[size_t(kBrowserStatusIndex)]=true;
+    transient[size_t(kBrowserCommandIndex)]=true;
+    for(const auto& controls:kMatrixChoiceControls) {
+        transient[size_t(controls.cursor)]=true;transient[size_t(controls.page)]=true;
+    }
     const auto state=[&](Virion& plugin) {
         auto bytes=plugin.internalSaveState();size_t position=12;
         for(int index=0;index<kParamCount;++index) {
@@ -1678,7 +1693,10 @@ void testFactoryPresetApply() {
         reference->reset();reference->process(rc);
         allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
         FactorySetterCounter::count.store(0);subject->setParameterObserver(&FactorySetterCounter::observe);
-        virionDispatcher(&factoryEffect,effSetProgram,0,program,nullptr,0);
+        if(filePreset) {
+            auto chunk=factoryPresetReference(uint32_t(program));
+            check(virionDispatcher(&factoryEffect,effSetChunk,1,chunk.size(),chunk.data(),0)==1,"each factory reference loads through the VST chunk dispatcher");
+        } else virionDispatcher(&factoryEffect,effSetProgram,0,program,nullptr,0);
         subject->setParameterObserver(nullptr);
         const unsigned writes=FactorySetterCounter::count.load();
         check(writes<retained,"native program dispatcher skips unchanged values as well as transient display fields");
@@ -1695,13 +1713,57 @@ void testFactoryPresetApply() {
         check(state(*subject)==state(*reference),"all 256 factory saved states differ only in explicitly transient graph displays");
     });
     const size_t count=library.entries.size();
-    check(count==size_t(subject->numPrograms()),"independent bank covers every exposed program");
+    check(count==size_t(filePreset?subject->presetCount():subject->numPrograms()),"independent bank covers every exposed preset");
     const size_t denseBytes=count*kParamCount*sizeof(float);
     check(subject->presetValueStorage()<denseBytes/4,"compact program records use less than one quarter of the old value storage");
     std::cout<<"Preset value storage: "<<subject->presetValueStorage()<<" bytes for "<<count<<" programs (previously "<<denseBytes<<" bytes)\n";
     std::cout<<"Program setter calls: "<<retained<<" -> "<<double(totalWrites)/count
              <<" average, "<<maxWrites<<" maximum\n";
     std::cout<<"PASS: all "<<count<<" programs match full-setter persistent states, native patches and note-on audio; transient graphs retained, no allocations\n";
+}
+void testFactoryPresetFiles() {
+    auto* effect=createVirionEffect(nullptr);
+    check(effect && effect->numPrograms==1,"file catalogue exposes one VST placeholder");
+    auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+    check(plugin.usesFactoryPresetFiles(),"test fixture enables the factory file catalogue");
+    char name[64]{};
+    const auto dispatch=[&](VstInt32 opcode,VstInt32 index=0,VstIntPtr value=0,void* ptr=nullptr) {
+        return effect->dispatcher(effect,opcode,index,value,ptr,0);
+    };
+    const auto checkIndexedTitle=[&](const std::string& expected) {
+        check(dispatch(effGetProgramNameIndexed,0,0,name)==1 && name==expected &&
+              dispatch(effGetProgramNameIndexed,1,0,name)==0,"only file slot zero is exposed, with the active preset's title");
+        dispatch(effGetProgramName,0,0,name);
+        check(name==expected,"the unindexed program name also matches the portable factory title");
+    };
+    checkIndexedTitle("Cut KS");
+    const auto load=[&](auto& chunk){return dispatch(effSetChunk,1,VstIntPtr(chunk.size()),chunk.data());};
+    auto chosen=factoryPresetReference(211);
+    check(load(chosen)==1 && plugin.currentProgram()==211 && dispatch(effGetProgram)==0,"loading an XPL changes the Virion preset while the VST slot stays zero");
+    checkIndexedTitle(plugin.filePresetTitle(211));
+    dispatch(effSetProgram);
+    check(plugin.currentProgram()==211,"a host placeholder selection does not overwrite a loaded XPL");
+    for(const size_t offset:{4,8,12,16,20,25}) {
+        auto invalid=chosen;invalid[offset]^=1;
+        check(load(invalid)==0 && plugin.currentProgram()==211,"invalid XPL references leave the current preset intact");
+    }
+    check(dispatch(effSetChunk,1,27,chosen.data())==0 && plugin.currentProgram()==211,"truncated XPL references are rejected");
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    effect->processReplacing(effect,nullptr,outputs,32);
+    const int macro=indexOf(plugin,"macro.brightness");
+    plugin.setNormalised(macro,.321f);
+    void* bytes=nullptr;
+    const auto size=dispatch(effGetChunk,0,0,&bytes);
+    check(size>28 && bytes,"projects still save complete editable state");
+    std::vector<uint8_t> project(static_cast<uint8_t*>(bytes),static_cast<uint8_t*>(bytes)+size);
+    auto different=factoryPresetReference(0);
+    check(load(different)==1 && plugin.currentProgram()==0,"slot zero remains selectable by file");
+    check(dispatch(effSetChunk,0,project.size(),project.data())==1,"ordinary project chunks load in the file profile");
+    effect->processReplacing(effect,nullptr,outputs,32);
+    check(plugin.currentProgram()==211 && plugin.getNormalised(macro)==.321f,"project load restores the saved factory slot and live edits");
+    dispatch(effClose);
+    std::cout<<"PASS: file catalogue enumeration, placeholder isolation, malformed reference rejection and full project round trip\n";
 }
 void testPresetNotificationCoalescing() {
     CachedHost host;AEffect effect{};effect.user=&host;
@@ -1746,11 +1808,33 @@ void testPresetNotificationCoalescing() {
     plugin->process(ctx);plugin->process(ctx);
     check(plugin->getInt(kBrowserRows[0])>0 && plugin->browserRefreshCount()==beforeRefresh+1,
           "multiple external browser-row writes coalesce into one canonical metadata refresh");
+    const int firstPage=plugin->getInt(kBrowserPageIndex);
+    const int previousPageCommand=int(kBrowserRows.size())+1;
+    const int nextPageCommand=previousPageCommand+1;
+    for(int count=1;count<=2;++count) {
+        plugin->set(kBrowserCommandIndex,float(nextPageCommand));plugin->process(ctx);
+        check(plugin->getInt(kBrowserCommandIndex)==0 && plugin->getInt(kBrowserPageIndex)==firstPage+count,
+              "shared browser command rearms for consecutive Next presses");
+    }
+    check(plugin->currentProgram()==expected,"browser paging does not select a preset");
+    plugin->set(kBrowserCommandIndex,float(previousPageCommand));plugin->process(ctx);
+    check(plugin->getInt(kBrowserPageIndex)==firstPage+1,"shared browser command handles Previous");
+    const int currentRow=plugin->getInt(kBrowserRows[0])-1;
+    plugin->set(kUIBrowserOpenIndex,1);
+    host.values[kUIBrowserOpenIndex].store(1);
+    host.values[kBrowserCommandIndex].store(plugin->param(kBrowserCommandIndex).toNormalised(1));
+    plugin->set(kBrowserCommandIndex,1);plugin->process(ctx);
+    check(plugin->currentProgram()==currentRow && !plugin->getBool(kUIBrowserOpenIndex),
+          "shared browser command loads the row on the current page and closes the picker");
+    check(idle([&]{return host.values[kUIBrowserOpenIndex].load()==0 && host.values[kBrowserCommandIndex].load()==0;}),
+          "the picker close and command reset reach the host");
 }
 
 void testNativePresetHeaderRefresh() {
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(true);
+    const bool fileCatalogue=plugin->usesFactoryPresetFiles();
+    host.headerUsesIndexedName=fileCatalogue;
     effect.object=plugin.get();effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;effect.dispatcher=&virionDispatcher;
     plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
     for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
@@ -1765,7 +1849,8 @@ void testNativePresetHeaderRefresh() {
         return false;
     };
     const auto expected=[&](int program) {
-        return std::make_pair(program,std::string(plugin->programName(program)).substr(0,kVstMaxProgNameLen));
+        const auto title=fileCatalogue?plugin->filePresetTitle(program):plugin->presetName(program);
+        return std::make_pair(fileCatalogue?0:program,title.substr(0,kVstMaxProgNameLen));
     };
     const auto metadata=[&] {
         char name[64]{};
@@ -1793,10 +1878,25 @@ void testNativePresetHeaderRefresh() {
     }
     check(found==rows.size(),"native header burst uses three distinct actual browser presets");
     const auto select=[&](int row) {
-        effect.setParameter(&effect,plugin->hostParameter(kBrowserLoads[size_t(row)]),1);
+        const int load=kBrowserLoads[size_t(row)];
+        effect.setParameter(&effect,plugin->hostParameter(load),plugin->getBool(load)?0.f:1.f);
+        process();
+    };
+    const auto selectFromHost=[&](int program) {
+        if(fileCatalogue) {
+            auto chunk=factoryPresetReference(uint32_t(program));
+            check(effect.dispatcher(&effect,effSetChunk,1,VstIntPtr(chunk.size()),chunk.data(),0)==1,
+                  "native header probe selects a factory preset through its portable reference");
+        } else effect.dispatcher(&effect,effSetProgram,0,program,nullptr,0);
         process();
     };
     const auto beforeQueries=host.headerQueries.load();
+    const auto browserRowCallbacks=[&] {
+        unsigned result=0;
+        for(const int index:kBrowserRows)result+=host.parameterCallbacks[size_t(index)].load();
+        return result;
+    };
+    const auto originalRowCallbacks=browserRowCallbacks();
     for(size_t i=0;i<rows.size();++i) {
         select(rows[i]);
         check(plugin->currentProgram()==programs[i] && plugin->getInt(kBrowserCurrentIndex)==programs[i] &&
@@ -1808,14 +1908,18 @@ void testNativePresetHeaderRefresh() {
     check(wait([&]{return host.values[kBrowserCurrentIndex].load()==plugin->getNormalised(kBrowserCurrentIndex);}),
           "the local cached preset label also reaches the final committed selection");
     noRefresh(1,"the settled in-skin burst produces no second broad refresh");
+    check(browserRowCallbacks()==originalRowCallbacks,
+          "switching presets without browsing preserves the derived rows without resending them");
     select(rows.back());noRefresh(1,"reselecting the same native preset identity schedules no broad refresh");
-    effect.dispatcher(&effect,effSetProgram,0,programs.front(),nullptr,0);process();
+    selectFromHost(programs.front());
     check(metadata()==expected(programs.front()),"host-originated program selection publishes its committed metadata");
     noRefresh(1,"host-originated native program selection schedules no redundant broad refresh");
+    check(browserRowCallbacks()==originalRowCallbacks,
+          "the host's preset selector cannot trigger a redundant browser row refresh");
     const auto state=plugin->internalSaveState();
     select(rows[1]);
     check(plugin->currentProgram()==programs[1],"host cancellation probe first commits a distinct in-skin selection");
-    effect.dispatcher(&effect,effSetProgram,0,programs.front(),nullptr,0);process();
+    selectFromHost(programs.front());
     noRefresh(1,"host-originated program selection cancels a pending in-skin header refresh");
     select(rows[2]);
     check(effect.dispatcher(&effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1,
@@ -1827,7 +1931,8 @@ void testNativePresetHeaderRefresh() {
     check(host.headerDuringRestore.load()==0 && host.audioCallbacks.load()==0,
           "native header callbacks run after restoration gates release and outside the audio thread");
     check(host.highParameterCallbacks.load()==0,"native preset operations deliver no parameter callback above the MPC limit");
-    std::cout<<"PASS: native preset header synchronous metadata re-query, committed burst coalescing, same-identity suppression and host/chunk cancellation off audio\n";
+    std::cout<<"PASS: native preset header "<<(fileCatalogue?"indexed XPL":"program")<<
+        " metadata, committed burst coalescing, same-identity suppression and host/chunk cancellation off audio\n";
 }
 
 void testNativeParameterAliases() {
@@ -3046,7 +3151,137 @@ void testPartialNativeSelection() {
     }
 }
 
+void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
+    const auto binding=[&](const char* id)->const ChoicePanelBinding& {
+        const int target=indexOf(plugin,id);
+        const auto it=std::find_if(kChoicePanelBindings.begin(),kChoicePanelBindings.end(),
+                                   [&](const auto& candidate){return candidate.target==target;});
+        check(it!=kChoicePanelBindings.end(),"matrix route has a menu binding");
+        return *it;
+    };
+    const auto write=[&](int index,float plain) {
+        const int physical=plugin.hostParameter(index);
+        check(physical>=0,"matrix gesture has a published handle");
+        effect.setParameter(&effect,physical,plugin.param(index).toNormalised(plain));
+    };
+    for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)if(kMatrixChoiceGroup[panel]>=0) {
+        const auto& route=kChoicePanelBindings[panel];
+        check(plugin.hostParameter(route.cursor)<0 && plugin.hostParameter(route.page)<0 &&
+              plugin.hostParameter(route.open)>=0 && plugin.hostParameter(route.confirm)>=0 && plugin.hostParameter(route.target)>=0,
+              "all matrix routes keep their own sound and gesture handles and use a shared cursor and page");
+    }
+    const auto& first=binding("mod0.source");
+    const auto& last=binding("mod31.source");
+    const auto& destination=binding("mod31.destination");
+    const auto& sourceUI=kMatrixChoiceControls[0];
+    const auto& destinationUI=kMatrixChoiceControls[1];
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&]{mpc::detail::processReplacing(&effect,nullptr,outputs,32);};
+    process();
+    write(first.target,2);write(last.target,11);write(destination.target,8);
+    write(first.confirm,1);
+    check(plugin.getBool(first.open) && plugin.getInt(sourceUI.cursor)==2,"Enter opens and seeds the focused matrix route");
+    write(sourceUI.cursor,11);
+    check(plugin.getInt(sourceUI.page)==1 && plugin.getInt(first.target)==2,"matrix wheel crosses a page without applying an option");
+    write(sourceUI.page,0);
+    check(plugin.getInt(sourceUI.cursor)==1,"direct page taps retain the row offset");
+    write(sourceUI.cursor,7);write(first.confirm,0);
+    write(last.open,1);
+    check(!plugin.getBool(first.open) && plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==11,
+          "opening another route closes the first and seeds the shared cursor with the new source");
+    write(first.open,0); // The host can echo the closed popup after the new one opens.
+    process();
+    check(plugin.getInt(first.target)==7 && plugin.getInt(last.target)==11 && plugin.getBool(last.open),
+          "audio applies a queued wheel confirmation to its original route without changing the new owner");
+    write(destination.open,1);write(destinationUI.cursor,12);write(destination.open,0);process();
+    check(!plugin.getBool(last.open) && plugin.getInt(last.target)==11 && plugin.getInt(destination.target)==8,
+          "switching columns and dismissing a staged edit retains both route values");
+    write(destination.open,1);write(destination.target,4);
+    check(!plugin.getBool(destination.open) && plugin.getInt(destination.target)==4,
+          "tapping an option commits and closes its own popup");
+    write(last.open,1);write(sourceUI.cursor,6);
+    const auto state=plugin.internalSaveState();
+    check(effect.dispatcher(&effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1 &&
+          plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==6 && plugin.getInt(last.target)==11,
+          "project restore preserves the active route and its uncommitted wheel highlight");
+    process();
+    check(plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==6,"audio reset keeps the restored menu and cursor");
+    write(destination.confirm,1);
+    check(!plugin.getBool(last.open) && plugin.getBool(destination.open) && plugin.getInt(destinationUI.cursor)==4,
+          "the next route seeds its cursor from the restored patch");
+    std::cout<<"PASS: shared matrix cursor and page, route handoff, close, wheel, direct option and state restore\n";
+}
+
+void testCompactHostParameters() {
+    auto* effect=createVirionEffect(nullptr);
+    check(effect && effect->numParams<kParamCount,"packaged MPC effect advertises the compact parameter count");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    int holes=0,reassigned=0,automation=0;
+    for(int physical=0;physical<effect->numParams;++physical) {
+        const int canonical=plugin.canonicalHostParameter(physical);
+        const auto canAutomate=effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0);
+        if(canonical<0) {
+            ++holes;
+            effect->setParameter(effect,physical,.43f);
+            char name[64]={'?'};
+            effect->dispatcher(effect,effGetParamName,physical,0,name,0);
+            check(!canAutomate && !name[0] && effect->getParameter(effect,physical)==0,
+                  "unbound slots are inert and have no label or automation");
+            continue;
+        }
+        const int alias=canonical>=kNativeMpcParameterLimit?kNativeMpcParameterAliases[size_t(canonical-kNativeMpcParameterLimit)]:canonical;
+        reassigned+=alias!=physical;
+        if(canAutomate && plugin.param(canonical).id.rfind("browser.",0)!=0) {
+            ++automation;
+            check(alias==physical,"MPC sound automation retains its existing numeric index");
+        }
+        check(plugin.hostParameter(canonical)==physical && effect->getParameter(effect,physical)==plugin.getNormalised(canonical),
+              "published parameters have a reversible, readable canonical binding");
+    }
+    check(holes && reassigned && automation,"compact build exercises inert slots, moved editor bindings and pinned sound automation");
+    check(plugin.hostParameter(indexOf(plugin,"source0.algorithm.nativeRequired"))==-1 &&
+          plugin.hostParameter(kBrowserCommandIndex)==-1,"hidden engine routing metadata and the unused shared browser command leave the host surface");
+    for(const int index:kBrowserLoads)check(plugin.hostParameter(index)>=0,"every preset row retains its direct MPC load action");
+
+    const int amount=indexOf(plugin,"mod31.amount");
+    const int amountHost=plugin.hostParameter(amount);
+    check(amountHost>=0,"the last modulation route is still editable");
+    // This is the SDK's old ID-based state format without appended parameters.
+    const auto state=parameterPrefixState(plugin,kBrowserCommandIndex);
+    const float saved=plugin.getNormalised(amount);
+    const float edit=plugin.param(amount).toNormalised(13);
+    effect->setParameter(effect,amountHost,edit);
+    check(effect->getParameter(effect,amountHost)==edit,"published automation still reaches the last modulation route");
+    check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1 &&
+          effect->getParameter(effect,amountHost)==saved,"an old ID-based chunk restores through the compact interface");
+    for(uint32_t slot=0;slot<VirionPresetLibrary::factoryCount;++slot) {
+        const auto preset=factoryPresetReference(slot);
+        check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(preset.size()),const_cast<uint8_t*>(preset.data()),0)==1 &&
+              plugin.currentProgram()==int(slot),"each existing portable factory reference reaches its original program");
+    }
+    testSharedMatrixMenus(*effect,plugin);
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto click=[&](int index) {
+        const int physical=plugin.hostParameter(index);
+        check(physical>=0,"preset picker action has a published MPC handle");
+        effect->setParameter(effect,physical,plugin.getBool(index)?0.f:1.f);
+        mpc::detail::processReplacing(effect,nullptr,outputs,32);
+    };
+    const int initialPage=plugin.getInt(kBrowserPageIndex);
+    click(kBrowserNextIndex);
+    check(plugin.getInt(kBrowserPageIndex)==initialPage+1,"the installed Next action advances one page");
+    const int target=plugin.getInt(kBrowserRows[0])-1;
+    click(kBrowserLoads[0]);
+    check(target>=0 && plugin.currentProgram()==target,"the installed preset row action loads the displayed preset");
+    click(kBrowserPreviousIndex);
+    check(plugin.getInt(kBrowserPageIndex)==initialPage,"the installed Previous action returns one page");
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: compact VST bindings, preset row and paging actions, retained automation, old chunk and all 256 factory references\n";
+}
+
 int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();return 0;}
     if(argc==2 && std::string(argv[1])=="--mixed-preset-bank-test") {
         auto plugin=std::make_unique<Virion>();
         check(plugin->numPrograms()==386,"factory, user MIDI, sparse native and legacy native programs coexist");
@@ -3089,6 +3324,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--native-wavetable-path-test"){testAutomaticNativeOscillatorPlots(true,true);return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-echo-test"){testImportedQLinkMirrorEcho();return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-preset-test"){testFactoryPresetApply();testPresetNotificationCoalescing();return 0;}
+    if(argc==2 && std::string(argv[1])=="--factory-xpl-test"){testFactoryPresetFiles();testFactoryPresetApply(true);testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-preset-header-test"){testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-parameter-alias-test"){testNativeParameterAliases();return 0;}
     if(argc==2 && std::string(argv[1])=="--shared-knob-test"){testSharedKnobs();return 0;}
