@@ -169,10 +169,71 @@ void partitionedControlWriters() {
     broad->panic();tiny->panic();
     broad->noteOn(69,100);tiny->noteOn(69,100);compare(2049);
 }
+void controlDestinationsRemainAudible() {
+    for(auto destination:{virion::ModDestination::cutoff1,
+                          virion::ModDestination::cutoff2,virion::ModDestination::pan}) {
+        auto routed=std::make_unique<Engine>(),plain=std::make_unique<Engine>();
+        auto p=patch(3);
+        if(destination==virion::ModDestination::cutoff1) {
+            p.filter1Mode=virion::FilterMode::lowpass12;p.cutoffHz=600;
+        } else if(destination==virion::ModDestination::cutoff2) {
+            p.filter2Mode=virion::FilterMode::lowpass12;p.cutoff2Hz=600;
+        }
+        auto changed=p;
+        changed.modulation[7]={virion::ModSource::velocity,destination,.7};
+        assert(routed->setPatch(changed) && plain->setPatch(p));
+        routed->prepare(48000);plain->prepare(48000);
+        routed->noteOn(60,100);plain->noteOn(60,100);
+        assert(!equalAudio(*routed,*plain,2048));
+    }
+}
+void interleavedRoutesAcrossBlocks() {
+    using virion::ModDestination;using virion::ModSource;
+    constexpr std::array<ModDestination,8> destinations{{ModDestination::cutoff1,
+        ModDestination::pitch,ModDestination::pan,ModDestination::pulseWidth,
+        ModDestination::cutoff2,ModDestination::amplitude,ModDestination::cutoff1,
+        ModDestination::oscillatorMix}};
+    constexpr std::array<ModSource,7> sources{{ModSource::lfo1,ModSource::velocity,
+        ModSource::aftertouch,ModSource::filterEnvelope,ModSource::key,
+        ModSource::modWheel,ModSource::envelope1}};
+    for(double rate:{44100.,48000.})for(unsigned lanes:{1u,8u}) {
+        auto broad=std::make_unique<Engine>(),tiny=std::make_unique<Engine>();
+        auto p=patch(lanes);p.oscillator2=virion::Waveform::pulse;
+        p.filter1Mode=virion::FilterMode::lowpass12;
+        p.filter2Mode=virion::FilterMode::highpass12;
+        p.cutoffHz=1700;p.cutoff2Hz=90;
+        p.filterEnvelope={.001,.02,.4,.03};
+        p.modulationEnvelopes[0]={.002,.01,.3,.02};
+        p.lfos[0].waveform=virion::LfoWave::sampleHold;p.lfos[0].rateHz=31;
+        for(unsigned i=0;i<p.modulation.size();++i)
+            p.modulation[i]={sources[i%sources.size()],destinations[i%destinations.size()],
+                             (i%2?-.003:.004)*(1+i%5)};
+        assert(broad->setPatch(p) && tiny->setPatch(p));
+        broad->prepare(rate);tiny->prepare(rate);
+        for(int note:{48,60,73}){broad->noteOn(note,100);tiny->noteOn(note,100);}
+        const auto compare=[&](unsigned frames) {
+            std::vector<float> al(frames),ar(frames),bl(frames),br(frames);
+            for(unsigned at=0;at<frames;at+=511)
+                broad->render(al.data()+at,ar.data()+at,std::min(511u,frames-at));
+            for(unsigned at=0;at<frames;++at)tiny->render(bl.data()+at,br.data()+at,1);
+            assert(al==bl && ar==br && broad->activeVoices()==tiny->activeVoices());
+        };
+        compare(4097);
+        broad->aftertouch(.7);tiny->aftertouch(.7);
+        broad->modWheel(.6);tiny->modWheel(.6);compare(2049);
+        // Rebuild the mixed plan while notes remain held, including inactive
+        // slots and a sparse control destination later in the original order.
+        p.modulation[0]={};p.modulation[1].amount=-0.0;
+        p.modulation[31]={ModSource::modWheel,ModDestination::cutoff2,.07};
+        assert(broad->setPatch(p) && tiny->setPatch(p));compare(2049);
+        broad->allNotesOff();tiny->allNotesOff();compare(4097);
+    }
+}
 }
 int main() {
     retainedDetuneAcrossReset();globalAndLocalMatrices();
     retainedSourcePitchRatios();retainedAnalogInjection();repeatedEffectSettings();alreadyZeroEffectResets();
     partitionedControlWriters();
+    controlDestinationsRemainAudible();interleavedRoutesAcrossBlocks();
     std::cout<<"PASS: cross-call Unison, modulation, analog injection and effect setup contracts\n";
 }

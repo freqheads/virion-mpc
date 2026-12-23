@@ -541,8 +541,9 @@ public:
                     const double filterEnv = voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
                     const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], envelopeRates_[2]),
                         voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], envelopeRates_[3])}};
-                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure]);
-                    if (voice.tick == 0 || fineFrame.sourceAdmission) updateVoice(voice, c, mod, filterEnv,detuneRatios);
+                    const bool updateControls = voice.tick == 0 || fineFrame.sourceAdmission;
+                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
+                    if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     voice.tick = (voice.tick + 1) % 16;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
                     const double width = std::clamp(c[pulse] + mod.pulseWidth, minWidth, maxWidth);
@@ -1099,9 +1100,20 @@ private:
         for (std::size_t i = 0; i < 2; ++i) voice.modEnvelopes[i].stop(patch_.modulationEnvelopes[i].release, sampleRate_);
     }
     void refreshModulation() {
+        // These destinations are consumed only by updateVoice. Pitch must
+        // remain audio-rate: the coupled Classic guard reads it every sample.
+        // A stable partition preserves every destination's addition order.
+        const auto controlOnly = [](ModDestination destination) {
+            return destination == ModDestination::cutoff1 || destination == ModDestination::cutoff2 || destination == ModDestination::pan;
+        };
         modulationCount_ = 0;
         for (const auto& slot : patch_.modulation)
-            if (slot.source != ModSource::none && slot.amount != 0.0) modulationRoutes_[modulationCount_++] = slot;
+            if (slot.source != ModSource::none && slot.amount != 0.0 && !controlOnly(slot.destination))
+                modulationRoutes_[modulationCount_++] = slot;
+        modulationAudioCount_ = modulationCount_;
+        for (const auto& slot : patch_.modulation)
+            if (slot.source != ModSource::none && slot.amount != 0.0 && controlOnly(slot.destination))
+                modulationRoutes_[modulationCount_++] = slot;
     }
     double cutoffMaximum(unsigned which) const {
         return ti2FiltersLoaded_?filterCutoffMaximum(patch_,sampleRate_,which):sampleRate_*.45;
@@ -1129,9 +1141,10 @@ private:
         effects_.setSettings(patch_.effects, tempo_, immediate);
     }
     Modulation modulation(const Voice& voice, const std::array<double, 2>& lfo,
-        const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue) const {
+        const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, bool updateControls = true) const {
         Modulation result;
-        for (std::size_t route = 0; route < modulationCount_; ++route) {
+        const auto count = updateControls ? modulationCount_ : modulationAudioCount_;
+        for (std::size_t route = 0; route < count; ++route) {
             const auto& slot = modulationRoutes_[route];
             double source = 0.0;
             switch (slot.source) {
@@ -1531,7 +1544,8 @@ private:
     const ClassicWaveLibrary* classicWaves_ = nullptr;
     WavetableBackend wavetableBackend_=WavetableBackend::scalar;
     std::array<ModSlot, 32> modulationRoutes_{};
-    std::size_t modulationCount_ = 0;
+    // Keep the total for scope/admission guards, including control-only plans.
+    std::size_t modulationCount_ = 0, modulationAudioCount_ = 0;
     Patch patch_;
     double sampleRate_ = 48000.0, tempo_ = 120.0, tailDecay_ = 0.99;
     bool sustain_ = false;
