@@ -21,7 +21,6 @@
 #include "ti2_velocity.hpp"
 #include "ti2_section_gain.hpp"
 #include "ti2_output_highpass.hpp"
-#include <optional>
 #include <cstring>
 #include <new>
 #include <type_traits>
@@ -476,12 +475,13 @@ public:
         const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
             patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
         const auto count=static_cast<std::size_t>(patch_.unison);
-        // Keep only values proven fixed under the exact smoother recurrence.
-        // Every Engine target/reset/coefficient writer invalidates this cache;
+        // Keep render reads local; restore a persisted admitted vector once.
+        // Every Engine target/reset/coefficient writer still invalidates it;
         // event, voice, LFO, envelope and fine-runtime clocks still run below.
-        auto& c=settledControls_;
+        std::array<double,controlCount> c{};
+        bool controlsSettled=controlsSettled_;
+        if(controlsSettled)c=settledControls_;
         auto& detuneRatios=unisonDetuneMemo_;
-        Modulation sharedModulation;
         // The mix resource is immutable during render. Cache only its last
         // quantized coordinate; sources and all lane histories still advance.
         bool mixWeightsReady=false;
@@ -508,14 +508,18 @@ public:
                     (void)fineRuntime_.sourceFrame(fineCoefficient_,fineFrame);
                 }
             }
-            if(!controlsSettled_) {
+            if(!controlsSettled) {
                 for(std::size_t j=0;j<c.size();++j)c[j]=controls_[j].next();
                 // Read-only probes do not change smoothing arithmetic/cadence.
                 // Bound probe overhead while any target is still moving.
                 if(frames>16 && (i&15u)==0) {
-                    controlsSettled_=true;
+                    controlsSettled=true;
                     for(std::size_t j=0;j<c.size();++j)
-                        if(!controls_[j].stationaryAt(c[j])){controlsSettled_=false;break;}
+                        if(!controls_[j].stationaryAt(c[j])){controlsSettled=false;break;}
+                    if(controlsSettled) {
+                        settledControls_=c;
+                        controlsSettled_=true;
+                    }
                 }
             }
             const std::array<double, 2> lfo{{lfos_[0].process(patch_.lfos[0].waveform, c[lfoRate1], sampleRate_),
@@ -529,7 +533,6 @@ public:
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
             Stereo sum{};
-            bool sharedModulationReady=false;
             for (auto& voice : voices_) {
                 if (!voice.envelope.active() && voice.fade == 0.0) continue;
                 Stereo sample{};
@@ -538,19 +541,7 @@ public:
                     const double filterEnv = voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
                     const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], envelopeRates_[2]),
                         voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], envelopeRates_[3])}};
-                    // Every envelope above still advances for every voice. Reuse
-                    // only a complete ordered matrix whose sources are global.
-                    std::optional<Modulation> localModulation;
-                    const Modulation& mod = [&]() -> const Modulation& {
-                        if(!modulationGlobal_) {
-                            return localModulation.emplace(modulation(voice,lfo,modEnv,amp,filterEnv,c[wheel],c[pressure]));
-                        }
-                        if(!sharedModulationReady) {
-                            sharedModulation=modulation(voice,lfo,modEnv,amp,filterEnv,c[wheel],c[pressure]);
-                            sharedModulationReady=true;
-                        }
-                        return sharedModulation;
-                    }();
+                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure]);
                     if (voice.tick == 0 || fineFrame.sourceAdmission) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     voice.tick = (voice.tick + 1) % 16;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
@@ -1109,16 +1100,8 @@ private:
     }
     void refreshModulation() {
         modulationCount_ = 0;
-        modulationGlobal_ = true;
         for (const auto& slot : patch_.modulation)
-            if (slot.source != ModSource::none && slot.amount != 0.0) {
-                modulationRoutes_[modulationCount_++] = slot;
-                switch(slot.source) {
-                case ModSource::lfo1: case ModSource::lfo2: case ModSource::arpeggiator:
-                case ModSource::modWheel: case ModSource::aftertouch: break;
-                default: modulationGlobal_=false; break;
-                }
-            }
+            if (slot.source != ModSource::none && slot.amount != 0.0) modulationRoutes_[modulationCount_++] = slot;
     }
     double cutoffMaximum(unsigned which) const {
         return ti2FiltersLoaded_?filterCutoffMaximum(patch_,sampleRate_,which):sampleRate_*.45;
@@ -1549,7 +1532,6 @@ private:
     WavetableBackend wavetableBackend_=WavetableBackend::scalar;
     std::array<ModSlot, 32> modulationRoutes_{};
     std::size_t modulationCount_ = 0;
-    bool modulationGlobal_ = true;
     Patch patch_;
     double sampleRate_ = 48000.0, tempo_ = 120.0, tailDecay_ = 0.99;
     bool sustain_ = false;

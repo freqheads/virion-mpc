@@ -4,6 +4,7 @@
 #include <cstring>
 #include <iostream>
 #include <memory>
+#include <vector>
 
 namespace {
 using virion::Engine;
@@ -144,9 +145,34 @@ void alreadyZeroEffectResets() {
         }
     }
 }
+void partitionedControlWriters() {
+    auto broad=std::make_unique<Engine>(),tiny=std::make_unique<Engine>();
+    auto p=patch(4);p.oscillator2=virion::Waveform::pulse;
+    p.modulation[0]={virion::ModSource::modWheel,virion::ModDestination::pitch,.2};
+    p.modulation[1]={virion::ModSource::aftertouch,virion::ModDestination::pan,.4};
+    assert(broad->setPatch(p) && tiny->setPatch(p));
+    broad->prepare(48000);tiny->prepare(48000);
+    for(int note:{60,64,67}){broad->noteOn(note,100);tiny->noteOn(note,100);}
+    const auto compare=[&](unsigned frames) {
+        std::vector<float> al(frames),ar(frames),bl(frames),br(frames);
+        for(unsigned at=0;at<frames;at+=511)
+            broad->render(al.data()+at,ar.data()+at,std::min(511u,frames-at));
+        for(unsigned at=0;at<frames;++at)tiny->render(bl.data()+at,br.data()+at,1);
+        assert(al==bl && ar==br && broad->activeVoices()==tiny->activeVoices());
+    };
+    compare(8192); // Admit the stationary cache only in the broad callbacks.
+    broad->modWheel(.7);tiny->modWheel(.7);compare(2049);
+    broad->aftertouch(.6);tiny->aftertouch(.6);compare(2049);
+    broad->pitchBend(-.5);tiny->pitchBend(-.5);compare(2049);
+    p.oscillator2Semitones=3;
+    assert(broad->setPatch(p) && tiny->setPatch(p));compare(2049);
+    broad->panic();tiny->panic();
+    broad->noteOn(69,100);tiny->noteOn(69,100);compare(2049);
+}
 }
 int main() {
     retainedDetuneAcrossReset();globalAndLocalMatrices();
     retainedSourcePitchRatios();retainedAnalogInjection();repeatedEffectSettings();alreadyZeroEffectResets();
+    partitionedControlWriters();
     std::cout<<"PASS: cross-call Unison, modulation, analog injection and effect setup contracts\n";
 }
