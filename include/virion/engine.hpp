@@ -461,7 +461,8 @@ public:
         // render calls, so a settled value vector is reusable only to its end.
         std::array<double,controlCount> c{};
         bool controlsSettled=false;
-        UnisonDetune detuneRatios;
+        auto& detuneRatios=unisonDetuneMemo_;
+        Modulation sharedModulation;
         // The mix resource is immutable during render. Cache only its last
         // quantized coordinate; sources and all lane histories still advance.
         bool mixWeightsReady=false;
@@ -509,6 +510,7 @@ public:
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
             Stereo sum{};
+            bool sharedModulationReady=false;
             for (auto& voice : voices_) {
                 if (!voice.envelope.active() && voice.fade == 0.0) continue;
                 Stereo sample{};
@@ -517,7 +519,19 @@ public:
                     const double filterEnv = voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
                     const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], envelopeRates_[2]),
                         voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], envelopeRates_[3])}};
-                    const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure]);
+                    // Every envelope above still advances for every voice. Reuse
+                    // only a complete ordered matrix whose sources are global.
+                    std::optional<Modulation> localModulation;
+                    const Modulation& mod = [&]() -> const Modulation& {
+                        if(!modulationGlobal_) {
+                            return localModulation.emplace(modulation(voice,lfo,modEnv,amp,filterEnv,c[wheel],c[pressure]));
+                        }
+                        if(!sharedModulationReady) {
+                            sharedModulation=modulation(voice,lfo,modEnv,amp,filterEnv,c[wheel],c[pressure]);
+                            sharedModulationReady=true;
+                        }
+                        return sharedModulation;
+                    }();
                     if (voice.tick == 0 || fineFrame.sourceAdmission) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     voice.tick = (voice.tick + 1) % 16;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
@@ -746,6 +760,7 @@ private:
         return {weights,originalShape,morphRaw,shape<0x400000};
     }
     struct UnisonDetune {
+        std::size_t count=0;
         double cents=std::numeric_limits<double>::quiet_NaN();
         std::array<double,8> ratios{};
     };
@@ -1060,8 +1075,16 @@ private:
     }
     void refreshModulation() {
         modulationCount_ = 0;
+        modulationGlobal_ = true;
         for (const auto& slot : patch_.modulation)
-            if (slot.source != ModSource::none && slot.amount != 0.0) modulationRoutes_[modulationCount_++] = slot;
+            if (slot.source != ModSource::none && slot.amount != 0.0) {
+                modulationRoutes_[modulationCount_++] = slot;
+                switch(slot.source) {
+                case ModSource::lfo1: case ModSource::lfo2: case ModSource::arpeggiator:
+                case ModSource::modWheel: case ModSource::aftertouch: break;
+                default: modulationGlobal_=false; break;
+                }
+            }
     }
     double cutoffMaximum(unsigned which) const {
         return ti2FiltersLoaded_?filterCutoffMaximum(patch_,sampleRate_,which):sampleRate_*.45;
@@ -1183,9 +1206,10 @@ private:
         const auto lanePosition=[count](size_t index) {
             return count>1?2.0*index/static_cast<double>(count-1)-1.0:0.0;
         };
-        // One lane count applies throughout render. All held notes share
-        // these detune factors, even on the first control tick after an edit.
-        if(detuneRatios.cents!=c[unisonDetune]) {
+        // Pure ratios survive event-segment boundaries. The lane count and
+        // cents are both keys; all voices share a matching preparation.
+        if(detuneRatios.count!=count || detuneRatios.cents!=c[unisonDetune]) {
+            detuneRatios.count=count;
             detuneRatios.cents=c[unisonDetune];
             for(size_t index=0;index<count;++index)
                 detuneRatios.ratios[index]=std::exp2(lanePosition(index)*c[unisonDetune]/1200.0);
@@ -1413,6 +1437,7 @@ private:
     ti2::ExperimentalFineRuntime fineRuntime_{};
     bool ti2FineDrift_=false;
     int64_t fineCoefficient_=0;
+    UnisonDetune unisonDetuneMemo_{};
     std::array<Voice, voiceCount> voices_{};
     std::array<Lfo, 2> lfos_{};
     std::array<Smoother, controlCount> controls_{};
@@ -1451,6 +1476,7 @@ private:
     WavetableBackend wavetableBackend_=WavetableBackend::scalar;
     std::array<ModSlot, 32> modulationRoutes_{};
     std::size_t modulationCount_ = 0;
+    bool modulationGlobal_ = true;
     Patch patch_;
     double sampleRate_ = 48000.0, tempo_ = 120.0, tailDecay_ = 0.99;
     bool sustain_ = false;

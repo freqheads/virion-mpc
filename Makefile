@@ -142,6 +142,7 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/serial-filter-balance-test
 	./build/effects-test
 	./build/unison-efficiency-test
+	./build/cpu-spike-efficiency-test
 	./build/ti2-effect-send-test
 	./build/ti2-classic-test
 	./build/ti2-oscillator-engine-test
@@ -248,4 +249,8 @@ build/ti2-effect-send-test: tests/ti2_effect_send_test.cpp $(HEADERS) | build
 
 all test: build/unison-efficiency-test
 build/unison-efficiency-test: tests/unison_efficiency_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
+all test: build/cpu-spike-efficiency-test
+build/cpu-spike-efficiency-test: tests/cpu_spike_efficiency_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
