@@ -22,6 +22,7 @@
 #include "ti2_section_gain.hpp"
 #include "ti2_output_highpass.hpp"
 #include <optional>
+#include <cstring>
 #include <new>
 #include <type_traits>
 #include <stdexcept>
@@ -775,6 +776,21 @@ private:
         const auto morphRaw=originalShape*127;
         return {weights,originalShape,morphRaw,shape<0x400000};
     }
+    // Source-local ratios are pure functions of the complete final exponent.
+    // Keep these three last values across voices/control ticks/render calls;
+    // all note/keyfollow/detune contributions are already present in each key.
+    double sourcePitchRatio(unsigned source,double exponent) {
+        // Nonfinite values retain the original libm call behavior.
+        if(!std::isfinite(exponent))return std::exp2(exponent);
+        std::uint64_t key;
+        static_assert(sizeof(key)==sizeof(exponent),"source exponent key size");
+        std::memcpy(&key,&exponent,sizeof(key));
+        if(!sourcePitchReady_[source] || sourcePitchKeys_[source]!=key) {
+            sourcePitchRatios_[source]=std::exp2(exponent);
+            sourcePitchKeys_[source]=key;sourcePitchReady_[source]=true;
+        }
+        return sourcePitchRatios_[source];
+    }
     struct UnisonDetune {
         std::size_t count=0;
         double cents=std::numeric_limits<double>::quiet_NaN();
@@ -1259,6 +1275,9 @@ private:
         const std::array<bool,2> copyTemplates{{
             stamp.count!=count || stamp.indices[0]!=designIndices[0] || stamp.versions[0]!=filterTemplates[0]->version,
             stamp.count!=count || stamp.indices[1]!=designIndices[1] || stamp.versions[1]!=filterTemplates[1]->version}};
+        const std::array<bool,2> applyTemplates{{
+            copyTemplates[0] || analogFilterMode(patch_.filter1Mode),
+            copyTemplates[1] || analogFilterMode(patch_.filter2Mode)}};
         // Prepared sources overwrite these generic increments below. Keep the
         // relative correction here for fine/detune and resource fallthroughs.
         const auto sourceKeyfollow=[&](unsigned source) {
@@ -1267,9 +1286,9 @@ private:
         };
         // Source-local transpose/keyfollow factors are invariant across unison
         // lanes. Keep each original expression and multiply in the same order.
-        const double sourcePitch1=std::exp2((c[osc1Transpose]+sourceKeyfollow(0)) / 12.0);
-        const double sourcePitch2=std::exp2((c[osc2Transpose]+sourceKeyfollow(1)) / 12.0 + c[detune] / 1200.0);
-        const double sourcePitch3=std::exp2(c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
+        const double sourcePitch1=sourcePitchRatio(0,(c[osc1Transpose]+sourceKeyfollow(0)) / 12.0);
+        const double sourcePitch2=sourcePitchRatio(1,(c[osc2Transpose]+sourceKeyfollow(1)) / 12.0 + c[detune] / 1200.0);
+        const double sourcePitch3=sourcePitchRatio(2,c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
         const auto follows=[&](unsigned source,Waveform wave) {
             if(!patch_.classicKeyFollowOverride[source] || (wave==Waveform::saw && patch_.ti2HyperSaw[source]))return false;
             return wave==Waveform::sine || wave==Waveform::saw || wave==Waveform::pulse ||
@@ -1412,8 +1431,8 @@ private:
                     } else target.copyGenericConfigurationFrom(model);
                 }
             };
-            applyTemplate(lane.filter1,filterTemplates[0]->model,patch_.filter1Mode,copyTemplates[0]);
-            applyTemplate(lane.filter2,filterTemplates[1]->model,patch_.filter2Mode,copyTemplates[1]);
+            if(applyTemplates[0])applyTemplate(lane.filter1,filterTemplates[0]->model,patch_.filter1Mode,copyTemplates[0]);
+            if(applyTemplates[1])applyTemplate(lane.filter2,filterTemplates[1]->model,patch_.filter2Mode,copyTemplates[1]);
             const double panPosition = std::clamp(c[pan] + mod.pan + position * c[unisonSpread], -1.0, 1.0);
             lane.panLeft = std::sqrt(1.0 - panPosition); lane.panRight = std::sqrt(1.0 + panPosition);
             if(patch_.ti2UnisonMix) {
@@ -1483,6 +1502,9 @@ private:
     bool ti2FineDrift_=false;
     int64_t fineCoefficient_=0;
     UnisonDetune unisonDetuneMemo_{};
+    std::array<std::uint64_t,3> sourcePitchKeys_{};
+    std::array<double,3> sourcePitchRatios_{};
+    std::array<bool,3> sourcePitchReady_{};
     std::array<Voice, voiceCount> voices_{};
     std::array<Lfo, 2> lfos_{};
     std::array<Smoother, controlCount> controls_{};

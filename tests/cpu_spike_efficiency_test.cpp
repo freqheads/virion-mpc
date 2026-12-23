@@ -63,6 +63,21 @@ void globalAndLocalMatrices() {
     global->noteOn(62,100);local->noteOn(62,100);
     assert(!equalAudio(*global,*local,1024));
 }
+void retainedSourcePitchRatios() {
+    for(double rate:{8000.,44100.,48000.,96000.,192000.})
+      for(unsigned lanes:{1u,8u}) {
+        auto reused=std::make_unique<Engine>(),fresh=std::make_unique<Engine>();
+        auto previous=patch(lanes);previous.oscillator3Level=.2;
+        assert(reused->setPatch(previous));reused->prepare(rate);reused->noteOn(57,100);
+        std::array<float,37> l{},r{};reused->render(l.data(),r.data(),l.size());
+        auto next=previous;next.oscillator1Semitones=7;next.oscillator2Semitones=-5;
+        next.oscillator3Semitones=3;next.detuneCents=32;next.oscillator3DetuneCents=-11;
+        assert(reused->setPatch(next) && fresh->setPatch(next));
+        reused->prepare(rate);fresh->prepare(rate);
+        reused->noteOn(69,100);fresh->noteOn(69,100);
+        assert(equalAudio(*reused,*fresh,2048));
+    }
+}
 void retainedAnalogInjection() {
     // Reusing coefficients must still inject each control tick's own dither.
     const virion::ti2::AnalogCoefficients coefficients{
@@ -111,6 +126,6 @@ void repeatedEffectSettings() {
 }
 int main() {
     retainedDetuneAcrossReset();globalAndLocalMatrices();
-    retainedAnalogInjection();repeatedEffectSettings();
+    retainedSourcePitchRatios();retainedAnalogInjection();repeatedEffectSettings();
     std::cout<<"PASS: cross-call Unison, modulation, analog injection and effect setup contracts\n";
 }
