@@ -1,16 +1,20 @@
 # Bounded TI2 effect Send comparison profile
 
-The optional `Engine::setTI2EffectSends(true)` profile replaces the expanded
-Classic Delay and Reverb mode 1 linear return blend with the identified TI2
-Send coefficient curve. It requires a validated envelope resource, changes no
-Patch fields or MPC parameter IDs, and is **off by default**. Tape delay,
-Reverb modes 2/3 and the legacy effects branch retain their existing processing.
+Imported TI presets use the identified TI2 Send curve for the ordinary
+Classic Delay mode 1 return when the envelope resource is available. Delay
+taps, feedback, and mix smoothing use the existing native algorithms.
+Tape delay and selective legacy TI delay routing retain their return laws.
 
-For the native renderer, supply the normal resources and
-`--ti2-envelopes /path/to/private.tables --ti2-effect-sends 1`. Enable expanded
-effects in the input native preset. Neither this option nor an envelope table
-turns expanded effects on automatically. Change the instance option with no
-active notes; it is not saved in presets or MPC project state.
+The explicit `Engine::setTI2EffectSends(true)` comparison override also
+applies the curve to expanded Classic Delay and expanded Reverb mode 1.
+Passing `false` restores the previous weights for all paths. The setting
+changes no Patch fields or MPC parameter IDs.
+
+For default playback, supply the normal resources and
+`--ti2-envelopes /path/to/private.tables`. Add `--ti2-effect-sends 0` for the
+previous weights or `--ti2-effect-sends 1` to include the expanded comparison
+paths. Set the instance override with no active notes. Presets and MPC project
+state carry no override.
 
 The native helper matches all 256 original integer setter wet/dry pairs: 128
 Classic Delay settings and 128 Reverb settings under the declared ordinary-SR
@@ -46,11 +50,16 @@ post-render gain correction, clipping exclusion or per-preset selection was
 used. All twenty native renders are finite and unclipped, and both repeat pairs
 remain exact. Reverb wet output still differs substantially from TI2.
 
-This is a comparison option, not a completed TI2 delay/reverb port or a default
-sound change. Other investigators found unresolved chorus/phaser coupling,
-distortion Quality, EQ/comb control mappings and Atomizer input/performance
-dependencies. Metadata and static dispatch findings were not promoted to DSP
-corrections without audio/consumer qualification.
+Other investigators found unresolved chorus/phaser coupling, distortion
+Quality, EQ/comb control mappings and Atomizer input/performance dependencies.
+The delay and reverb topology remains approximate.
 
 Private acquisition, component traces, failures and scalar reports remain in
 `private/cpu-fx-20/`; firmware, extracted tables and audio are not published.
+
+In the later all-256 test of the ordinary legacy return, disabling the option
+preserved all 256 WAVs byte for byte. Enabling it changed 57 programs. Spectral
+error fell in 42 and rose in 15. Elevate improved from 14.73 to 11.68 dB.
+Clipping increased in ten programs, including six without clips in the
+previous comparison. The full-bank and distortion-only results quantify the
+remaining headroom differences. [EDM sonic fidelity report](edm-sonic-parity-100.md)
