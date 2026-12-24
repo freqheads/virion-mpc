@@ -56,6 +56,7 @@ def render(args):
         'experimental_filter_envelope_override':getattr(args,'filter_envelope',None),
         'experimental_section_gain_override':getattr(args,'section_gain',None),
         'experimental_classic_keyfollow_override':getattr(args,'classic_keyfollow',None),
+        'experimental_paired_filters_override':getattr(args,'paired_filters',None),
         'normalization': 'none', 'candidate_offset_frames': args.offset_frames,
         'native_preset_override': bool(getattr(args, 'native_preset_directory', None)),
         'status': 'native_partial_mapping_not_sound_equivalent', 'patches': []}
@@ -91,6 +92,7 @@ def render(args):
         if getattr(args,'filter_envelope',None) is not None:command += ['--ti2-filter-envelope',str(args.filter_envelope)]
         if getattr(args,'section_gain',None) is not None:command += ['--ti2-section-gain',str(args.section_gain)]
         if getattr(args,'classic_keyfollow',None) is not None:command += ['--ti2-classic-keyfollow',str(args.classic_keyfollow)]
+        if getattr(args,'paired_filters',None) is not None:command += ['--paired-filters',str(args.paired_filters)]
         if preset_directory:
             _, raw = decode_single(source.read_bytes())
             source_tempo = 63 + raw[144]
@@ -138,6 +140,7 @@ def main():
     parser.add_argument('--oscillator-library', type=Path)
     parser.add_argument('--section-gain',type=int,choices=(0,1),help='Experimental recovered source-section gain; default off, requires envelope resource')
     parser.add_argument('--classic-keyfollow',type=int,choices=(0,1),help='Experimental generic-classic keyfollow consumer; default off')
+    parser.add_argument('--paired-filters',type=int,choices=(0,1),help='Explicit setup-only paired-filter processing; architecture/filter/Unison guards remain')
     parser.add_argument('--native-preset-directory', type=Path,
                         help='Explicit experimental .virion overrides, each separately hashed; original source/ref hashes remain checked')
     parser.add_argument('--offset-frames', type=int, default=0)

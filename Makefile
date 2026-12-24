@@ -14,7 +14,7 @@ all test: build/paired-filter-test
 dsp_lab_empty :=
 dsp_lab_space := $(dsp_lab_empty) $(dsp_lab_empty)
 dsp_lab_dependency_dir := $(subst $(dsp_lab_space),\$(dsp_lab_space),$(DSP_LAB_INCLUDE))/dsp_lab
-DSP_LAB_RUNTIME_HEADERS := runtime_integer.hpp runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_limiter.hpp runtime_smoothing.hpp
+DSP_LAB_RUNTIME_HEADERS := runtime_integer.hpp runtime_clock.hpp runtime.hpp runtime_delay.hpp runtime_dynamics.hpp runtime_fft.hpp runtime_filters.hpp runtime_limiter.hpp runtime_smoothing.hpp
 HEADERS := $(wildcard include/virion/*.hpp) $(addprefix $(dsp_lab_dependency_dir)/,$(DSP_LAB_RUNTIME_HEADERS))
 # The external GPL-3.0 Vital dependency is explicit and opt-in. These flags are
 # passed only to the named prototype binaries, never to the default targets.
