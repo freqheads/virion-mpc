@@ -120,9 +120,21 @@ prototype guide for explicit build flags, setup guards, arithmetic limits and
 functional tests; do not infer MPC performance or TI2 sonic parity from this
 integration.
 
+## MPC Engine Thread
+
+The Engine Thread switch belongs to the project and is applied on an explicit host audio resume. With the switch off, the MPC callback renders synchronously. With it on, the callback copies sample-offset MIDI and changed patch settings into a preallocated `dsp_lab::rt::SpscQueue`. A dedicated worker owns mutable synth and sample-rate conversion state during playback. It uses the SDK denormal guard and returns audio tagged by host-rate sample position. Host calls and parameter mirroring stay on the callback or existing editor paths.
+
+The added reported latency is the greater of 256 host samples and the host's declared maximum block. The existing output converter reports its own latency in addition to this. Worker mode supports declared blocks up to 8192 frames. A host that sends a callback larger than its declared maximum may request samples before the worker has received them. Missing frames are silent and stale frames are discarded. If the input queue fills, dropped MIDI is recovered by clearing voices and restoring the latest accepted patch and controller state at the next admitted block. The callback never joins the worker. The host's suspension and reconfiguration operations stop it before transferring ownership.
+
 ## Build dependency
 
 Install `requirements-dsp-lab.txt` with the Python used by the build before compiling. The pin selects immutable shared source; no sibling-checkout include fallback or copied shared headers are used. Native binaries embed the code and need no Python/DSP Lab installation on a DAW or MPC. Rebuild after upgrading the pin. Retain the existing floating-point flags and denormal behavior.
+
+The local Engine Thread development build uses DSP Lab commit
+`567bd58a2ed590b79abbea3cfca752ad74a2e2ac` for the SPSC queue and its
+contiguous spans. Install that checkout into the MPC build environment before
+running `scripts/build_mpc.py`. Update the distribution pin once the shared
+revision is published.
 
 For CMake consumers, `DSPLab::runtime` works through the installed Python package or an explicit native `DSPLab_DIR`. SDK build entry points obtain the same include directory from DSP Lab. Direct compiler invocations must add `-I` followed by the directory from `dsp_lab.cpp.get_include()`. Virion Make users may instead set `DSP_LAB_INCLUDE` for a Python-free native header installation.
 

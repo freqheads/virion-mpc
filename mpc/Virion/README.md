@@ -211,6 +211,18 @@ selected type. The mixer occupies its own row across the bottom of the same page
 controls, the amp and filter envelope previews, and the three Soft Knobs. The
 single-root research layout retains its OSC Mix and individual oscillator pages.
 
+The MAIN header has two optional audio settings. Both start Off, are saved
+with the project, and take effect when the host next restarts plugin audio.
+
+- **Engine Thread** moves synthesis to a dedicated worker. It adds 256 host
+  samples (about 5.8 ms at 44.1 kHz), or one host block if the configured block
+  is longer, on top of the normal sample-rate conversion delay. The audio
+  callback fills any samples the worker misses with silence and keeps latency
+  fixed.
+- **NEON Voice Batching** batches compatible polyphonic filter calculations
+  on ARM64. The scalar path handles incompatible filters and other platforms.
+  It can run with either engine-thread setting.
+
 The oscillator Type menu contains **Classic**, **Hypersaw**, **Wavetable**,
 **Wavetable PWM**, **Simple Grain Table**, **Complex Grain Table**,
 **Simple Formant Table**, and **Complex Formant Table**. The six table-based

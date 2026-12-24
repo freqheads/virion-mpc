@@ -1766,6 +1766,48 @@ std::array<uint8_t,28> factoryPresetReference(uint32_t program) {
     for(size_t i=0;i<4;++i)chunk[24+i]=uint8_t(program>>(8*i));
     return chunk;
 }
+void testEngineProjectSettings() {
+    auto plugin=std::make_unique<Virion>(true,false);
+    AEffect effect{};
+    effect.object=plugin.get();
+    const int worker=plugin->hostParameter(kEngineThreadIndex);
+    const int neon=plugin->hostParameter(kNeonVoiceBatchingIndex);
+    check(worker>=0 && neon>=0 && worker!=neon,"both engine settings have distinct MPC bindings");
+    for(int host:{worker,neon})
+        check(!virionDispatcher(&effect,effCanBeAutomated,host,0,nullptr,0),"engine settings are not automatable");
+    check(!plugin->engineThreadRequested() && !plugin->neonVoiceBatchingRequested(),"engine settings start off");
+    const auto save=[&](int preset) {
+        void* data=nullptr;
+        const auto size=virionDispatcher(&effect,effGetChunk,preset,0,&data,0);
+        check(size>28 && data,"engine settings fixture exports a valid chunk");
+        const auto* bytes=static_cast<const uint8_t*>(data);
+        return std::vector<uint8_t>(bytes,bytes+size);
+    };
+    const auto load=[&](int preset,auto& bytes) {
+        return virionDispatcher(&effect,effSetChunk,preset,VstIntPtr(bytes.size()),bytes.data(),0)==1;
+    };
+    virionSetParameter(&effect,worker,1);
+    check(plugin->engineThreadRequested() && !plugin->neonVoiceBatchingRequested(),"requesting the worker is independent of NEON");
+    auto project=save(0),preset=save(1);
+    for(int setting:{kEngineThreadIndex,kNeonVoiceBatchingIndex}) {
+        const auto& id=plugin->param(setting).id;
+        const auto contains=[&id](const auto& bytes) {
+            return std::search(bytes.begin(),bytes.end(),id.begin(),id.end())!=bytes.end();
+        };
+        check(contains(project) && !contains(preset),"both engine settings are saved with the project only");
+    }
+    virionSetParameter(&effect,worker,0);
+    virionSetParameter(&effect,neon,1);
+    check(!plugin->engineThreadRequested() && plugin->neonVoiceBatchingRequested(),"requesting NEON is independent of the worker");
+    virionDispatcher(&effect,effSetProgram,0,5,nullptr,0);
+    check(!plugin->engineThreadRequested() && plugin->neonVoiceBatchingRequested(),"factory program keeps engine settings");
+    auto factory=factoryPresetReference(3);
+    check(load(1,factory) && load(1,preset) && load(1,project) &&
+          !plugin->engineThreadRequested() && plugin->neonVoiceBatchingRequested(),"preset loads keep engine settings");
+    check(load(0,project) && plugin->engineThreadRequested() && !plugin->neonVoiceBatchingRequested(),"project reload restores engine settings");
+    auto old=parameterPrefixState(*plugin,kEngineThreadIndex);
+    check(load(0,old) && !plugin->engineThreadRequested() && !plugin->neonVoiceBatchingRequested(),"older projects reopen with engine settings off");
+}
 void testMasterVolume() {
     auto plugin=std::make_unique<Virion>(true,false);
     AEffect effect{};
@@ -3986,7 +4028,7 @@ void testCompactHostParameters() {
 }
 
 int main(int argc,char** argv) {
-    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testArpVelocityKnobEcho();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testArpVelocityKnobEcho();testEngineProjectSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--mixed-preset-bank-test") {
         auto plugin=std::make_unique<Virion>();
         check(plugin->numPrograms()==386,"factory, user MIDI, sparse native and legacy native programs coexist");
@@ -4030,6 +4072,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--native-wavetable-path-test"){testAutomaticNativeOscillatorPlots(true,true);return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-echo-test"){testImportedQLinkMirrorEcho();return 0;}
     if(argc==2 && std::string(argv[1])=="--master-volume-test"){testMasterVolume();return 0;}
+    if(argc==2 && std::string(argv[1])=="--engine-project-settings-test"){testEngineProjectSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-preset-test"){testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-arp-test"){testFactoryArpRestore(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-xpl-test"){testFactoryPresetFiles();testFactoryPresetApply(true);testNativePresetHeaderRefresh();return 0;}
@@ -4182,7 +4225,7 @@ int main(int argc,char** argv) {
     testSourceLayoutAliases();
     testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
-    testMasterVolume();testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
+    testMasterVolume();testEngineProjectSettings();testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";

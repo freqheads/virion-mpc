@@ -31,7 +31,7 @@ jobs:
             # SDK adapters are exercised in the SDK environment; portable
             # display/DSP tests run here with the native sanitizer checks.
             case "$source" in
-              tests/mpc_adapter_test.cpp|tests/mpc_native_resources_test.cpp) return 0 ;;
+              tests/mpc_adapter_test.cpp|tests/mpc_native_resources_test.cpp|tests/mpc_engine_thread_test.cpp) return 0 ;;
             esac
             local binary="build/$(basename "$source" .cpp)-sanitized"
             local extra=()
