@@ -258,11 +258,15 @@ private:
     std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve){
         const auto& s=settings_;const double mod=.001*s.delayModDepthMs*wave(s.delayWaveform,delayPhase_);std::array<double,2> wet{};
         for(unsigned c=0;c<2;++c){const double target=std::clamp((c?delayR_:delayL_)+mod,.0001,8.);const double smooth=s.delayType==3?.0001:.01;delayPrevious_[c]+=smooth*(target-delayPrevious_[c]);const double seconds=s.delayType==3?delayPrevious_[c]:target;wet[c]=history[c].read(rate_*seconds);}
+        // Audible taps retain their equal-power sum. Recirculate their mean:
+        // otherwise N coherent taps multiply feedback by sqrt(N), making
+        // legal feedback settings grow during silence until the ring clips.
+        std::array<double,2> feedbackWet=wet;
         if(s.delayType==0&&s.delayMode>=6){static constexpr unsigned patterns[17][2]{{1,1},{2,1},{3,1},{4,1},{5,1},{2,3},{2,5},{3,2},{3,3},{3,4},{3,5},{4,3},{4,5},{5,2},{5,3},{5,4},{5,5}};
             std::array<unsigned,2> pattern{{patterns[s.delayMode-6][0],patterns[s.delayMode-6][1]}};
             if(hasPresets_){const auto& record=presets_.sharedDelayRecords[ti2::classicDelayIndex(s.delayMode)];const auto maximum=std::clamp(unsigned(std::max(0,record[0]))/12,1u,5u);const auto minimum=std::clamp(unsigned(std::lround(maximum*std::abs(double(record[1]))/8388608.)),1u,maximum);pattern=record[1]<0?std::array<unsigned,2>{{minimum,maximum}}:std::array<unsigned,2>{{maximum,minimum}};}
-            for(unsigned c=0;c<2;++c){wet[c]=0;for(unsigned tap=1;tap<=pattern[c];++tap)wet[c]+=history[c].read(rate_*std::max(.0001,delayTime_*tap/std::max(pattern[0],pattern[1])))/std::sqrt(double(pattern[c]));}}
-        for(unsigned c=0;c<2;++c){double signal=x[c]+wet[s.delayType==0&&s.delayMode==1?c:1-c]*s.delayFeedback;signal=delayTone_[c].process(signal);if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));history[c].write(softLimit(signal));}
+            for(unsigned c=0;c<2;++c){wet[c]=0;for(unsigned tap=1;tap<=pattern[c];++tap)wet[c]+=history[c].read(rate_*std::max(.0001,delayTime_*tap/std::max(pattern[0],pattern[1])))/std::sqrt(double(pattern[c]));feedbackWet[c]=wet[c]/std::sqrt(double(pattern[c]));}}
+        for(unsigned c=0;c<2;++c){double signal=x[c]+feedbackWet[s.delayType==0&&s.delayMode==1?c:1-c]*s.delayFeedback;signal=delayTone_[c].process(signal);if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));history[c].write(softLimit(signal));}
         for(unsigned c=0;c<2;++c){delayLow_[c]+=.08*(wet[c]-delayLow_[c]);
             wet[c]=s.delayColor<0?blend(wet[c],delayLow_[c],-s.delayColor):blend(wet[c],wet[c]-delayLow_[c],s.delayColor);}
         if(s.delayMode==0&&s.delayType==0)return x;

@@ -6,6 +6,12 @@
 #include "ti2_classic_controls.hpp"
 
 namespace virion {
+// TI EQ gain controls use quarter-dB steps and expand the final MIDI value
+// to +16 dB. This maps imported controls only; native EQ keeps its wider range.
+inline double virusEqGainDb(unsigned raw) {
+    raw=std::min(raw,127u);
+    return .25*(static_cast<int>(raw==127?128:raw)-64);
+}
 inline bool usesLegacyTIParameterLayout(const VirusSingle& source) {
     return source.parameterCount==512 && (source.parameters[0]==9 || source.parameters[0]==10);
 }
@@ -432,8 +438,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     fx.phaserRateHz=.01*std::pow(2000.,normal(get(214)));fx.phaserDepth=normal(get(215));
     fx.phaserFrequencyHz=cutoff(get(216));fx.phaserFeedback=.95*bipolar(get(217));fx.phaserSpread=normal(get(218));
     fx.eqLowFrequencyHz=20*std::pow(100.,normal(get(173)));fx.eqHighFrequencyHz=1000*std::pow(20.,normal(get(174)));
-    fx.eqMidGainDb=24*bipolar(get(220));fx.eqMidFrequencyHz=cutoff(get(221));fx.eqMidQ=.1*std::pow(120.,normal(get(222)));
-    fx.eqLowGainDb=24*bipolar(get(223));fx.eqHighGainDb=24*bipolar(get(224));
+    fx.eqMidGainDb=virusEqGainDb(get(220));fx.eqMidFrequencyHz=cutoff(get(221));fx.eqMidQ=.1*std::pow(120.,normal(get(222)));
+    fx.eqLowGainDb=virusEqGainDb(get(223));fx.eqHighGainDb=virusEqGainDb(get(224));
     fx.characterAmount=normal(get(225));fx.characterTuneHz=20*std::pow(50.,normal(get(226)));
     fx.distortionType=static_cast<std::uint8_t>(std::min(get(228),25u));
     fx.delayMode=static_cast<std::uint8_t>(get(112)<=22?source.parameters[112]:1);

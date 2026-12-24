@@ -164,6 +164,21 @@ int main() {
     test.tiModulation.punch = 0;
     check(punchedLong==renderModulation(test,false,64),"Punch leaves a long amplifier attack unchanged");
 
+    // Independent OsTIrus NumEqInDB descriptor anchors, including its expanded
+    // upper endpoint. These controls must not be treated as +/-24 dB knobs.
+    for(const auto anchor:{std::pair<unsigned,double>{0,-16},{1,-15.75},{32,-8},
+                           {63,-.25},{64,0},{65,.25},{96,8},{126,15.5},{127,16}}) {
+        auto eq=source();
+        for(unsigned offset:{220u,223u,224u})eq.parameters[offset]=static_cast<std::uint8_t>(anchor.first);
+        const auto converted=importVirusSingle(eq);
+        check(converted.patch.effects.eqLowGainDb==anchor.second &&
+              converted.patch.effects.eqMidGainDb==anchor.second &&
+              converted.patch.effects.eqHighGainDb==anchor.second,"TI EQ gains preserve quarter-dB units and the +16 dB endpoint");
+        check(converted.source.parameters==eq.parameters,"EQ conversion retains original SysEx controls");
+    }
+    EffectsSettings nativeEq;nativeEq.eqLowGainDb=-24;nativeEq.eqMidGainDb=24;
+    check(sanitized(nativeEq).eqLowGainDb==-24 && sanitized(nativeEq).eqMidGainDb==24,
+          "TI EQ conversion does not reduce native-authored EQ range");
     auto volume=source();volume.parameters[36]=0;check(importVirusSingle(volume).patch.oscillatorSectionGain==0,"osc volume zero mutes the complete section");
     volume.parameters[36]=64;check(importVirusSingle(volume).patch.oscillatorSectionGain==1,"osc volume 64 is neutral");
     auto parallelProfile=source();parallelProfile.parameters[53]=2;

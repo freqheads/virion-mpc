@@ -1,0 +1,166 @@
+{
+  "baseline": "afa80cd1492113230526e8ce617a4bd500c0a69b",
+  "scope": "Two clipping-cause fixes, separate from R5 CPU candidates and unrelated UI/native-profile cohorts.",
+  "shared": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev5",
+    "source_commit": "2425a71abe5b4e9b3790d04cccf1d2d6c0ee2e36"
+  },
+  "eq_original": {
+    "reference_binary_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+    "descriptor_sha256": "20948617aad8fae7fcc74839b2c7092205becc187b85e0a27fd4089556547370",
+    "control_offsets": [
+      220,
+      223,
+      224
+    ],
+    "null_exact": true,
+    "requested_controls": 169,
+    "version": 12,
+    "mmu_mappings_per_capture": 2,
+    "emulator_faults": 0,
+    "anchors": [
+      {
+        "raw": 96,
+        "expected_db": 8.0,
+        "measured_db": 7.777585812752763,
+        "error_db": -0.22241418724723694
+      },
+      {
+        "raw": 127,
+        "expected_db": 16.0,
+        "measured_db": 15.764868122333088,
+        "error_db": -0.23513187766691246
+      }
+    ],
+    "tolerance_db": 0.35,
+    "limitation": "Positive low-shelf measurement supports physical gain scale; full EQ topology and frequency/Q mappings are not proved.",
+    "private_result_sha256": "63714a8406aacd88ab3aa58373421778994c2b3dcb62a12fe0b226f0b36c9a63"
+  },
+  "expanded_eq_only_bank": {
+    "complete": true,
+    "programs": 256,
+    "legacy_off_wav_exact": true,
+    "expanded_before_clipped_programs": 22,
+    "expanded_after_clipped_programs": 13,
+    "expanded_before_clipped_samples": 1126294,
+    "expanded_after_clipped_samples": 699613,
+    "new_clipped": [],
+    "cleared": [
+      "bank01-patch007",
+      "bank01-patch041",
+      "bank01-patch052",
+      "bank01-patch056",
+      "bank01-patch075",
+      "bank01-patch096",
+      "bank01-patch120",
+      "bank02-patch001",
+      "bank02-patch121"
+    ],
+    "spectral_median_before": 37.56573052792896,
+    "spectral_median_after": 37.921001248852846,
+    "spectral_improved": 25,
+    "spectral_regressed": 157,
+    "wav_exact": 74,
+    "old_sha256": "87c300218bc5937877b532fd4050234ae94ad3663c3a751f738558e28ba00c55",
+    "new_sha256": "a04e5d5d71a914c7276cf3093ec5bb30b3ccbf1021254abafd35ba13f77cb7fd",
+    "scope": "EQ-only physical mapping correction within Expanded ON; same raw unfitted offset0 original reference. LegacyOFF separate256-null. Feedback correction not in this binary."
+  },
+  "stage_observer": {
+    "captures": 44,
+    "exact_wav_hashes": 44,
+    "first_over_one": {
+      "eq": 15,
+      "character": 4,
+      "chorus": 2,
+      "distortion": 1
+    },
+    "private_result_sha256": "f737b4c60dff399d551c3598a86797341f77df407fb3ab869765a03394379c95"
+  },
+  "delay": {
+    "legal_counterexample": {
+      "rate": 48000,
+      "taps": [
+        5,
+        5
+      ],
+      "feedback": 0.95,
+      "excitation": 0.0001,
+      "excitation_seconds": 0.05,
+      "silence_seconds": 12,
+      "prelimit_peak": 68.116,
+      "returned_wet_peak": 71.554,
+      "clamped_channel_writes": 1112636
+    },
+    "regression_cases": 20,
+    "old_pass": 0,
+    "new_pass": 20,
+    "profiles": [
+      "production",
+      "contraction-off",
+      "ASan+UBSan"
+    ],
+    "feedforward_only_cases": 136,
+    "feedforward_only_exact_bytes": 22547168,
+    "nonpattern_cases": 60,
+    "earliest_echo_cases": 68,
+    "nonpattern_and_earliest_exact_bytes": 9394496,
+    "resource_scope": "Each combined stream includes both no-resource and recovered-resource conditions.",
+    "private_result_sha256": "d09c59385244c9a14f9d7f956366f46d14a80d2f94cd7481f8e4494ef6a597a1",
+    "report_sha256": "073cf22f845faa2b89b039373b40f1939e24b6b026035c8aaa8034a58e7a5378",
+    "limit": "Native feedback-stability correction, not a claim of recovered TI2 delay topology."
+  },
+  "combined_preservation": [
+    {
+      "fp": "compiler-default",
+      "context": "authored",
+      "equal": true,
+      "bytes": 10622016,
+      "reference_sha256": "34a6148d508550977b8bfe38b86babb716d6844df8240b87261916ebfdd7e048",
+      "candidate_sha256": "34a6148d508550977b8bfe38b86babb716d6844df8240b87261916ebfdd7e048"
+    },
+    {
+      "fp": "compiler-default",
+      "context": "actual256",
+      "equal": true,
+      "bytes": 33562628,
+      "reference_sha256": "34079def1e50d465de4f3910668d12b8078a971d74bca17d77b2956d9db0ee2f",
+      "candidate_sha256": "34079def1e50d465de4f3910668d12b8078a971d74bca17d77b2956d9db0ee2f"
+    },
+    {
+      "fp": "off",
+      "context": "authored",
+      "equal": true,
+      "bytes": 10622016,
+      "reference_sha256": "34a6148d508550977b8bfe38b86babb716d6844df8240b87261916ebfdd7e048",
+      "candidate_sha256": "34a6148d508550977b8bfe38b86babb716d6844df8240b87261916ebfdd7e048"
+    },
+    {
+      "fp": "off",
+      "context": "actual256",
+      "equal": true,
+      "bytes": 33562628,
+      "reference_sha256": "34079def1e50d465de4f3910668d12b8078a971d74bca17d77b2956d9db0ee2f",
+      "candidate_sha256": "34079def1e50d465de4f3910668d12b8078a971d74bca17d77b2956d9db0ee2f"
+    }
+  ],
+  "full_suites": {
+    "native_cli_comparison_pass": true,
+    "stdout_sha256": "6fe84f95c02598a3704509e6ba4135273b044ad4aba303a44d2ba638af407be5",
+    "stderr_sha256": "c8f6fcd2f76d62699d5641c47552d191e0a29490db0f37465895d136139200db"
+  },
+  "independent_review_sha256": "85c3ed904a9b8e8347cc95651d4cbbaa941df6e489d1011ba5eb8d3ea351d67c",
+  "source_sha256": {
+    "include/virion/virus_import.hpp": "113f3851e95bed24ae897b045d01319555788539b827f294f2183b28859ff941",
+    "include/virion/extended_effects.hpp": "84e4e25ef4e5f3b50415b81263cdf22d6eb4362955768658d2fffedbb08cdffb",
+    "tests/virus_import_test.cpp": "aab2c56b25c8f119d5b523afa711fc8c89224b0dc72a2b481ddf7f448569060a",
+    "tests/rhythm_delay_stability_test.cpp": "9b96dda7004fa1f306351428833d8a5a68a7fd31648db52cc1329fdb12476c3a"
+  },
+  "limits": [
+    "No CPU comparative captures or speedup claim.",
+    "No MPC build/install/hardware/listening qualification.",
+    "Remaining clipped programs and all fidelity regressions retained.",
+    "Expanded Effects remains opt-in; no global gain fitting or extra limiter.",
+    "Saved native values retain authored meaning; reload SysEx to use corrected import."
+  ]
+}
