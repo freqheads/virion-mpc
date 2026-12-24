@@ -39,6 +39,8 @@ public:
         for(auto& channel:reverb_)for(auto& d:channel)d.prepare(size_t(rate*.13)+4);
         for(auto& channel:diffuser_)for(auto& d:channel)d.prepare(size_t(rate*.04)+4);
         for(auto& d:atomizer_)d.prepare(size_t(rate*8.1)+4);
+        // Every ring was just cleared by prepare; settings do not write samples.
+        delayStateDirty_=false;
         for(size_t n=0;n<hilbert_.size();++n){const int k=int(n)-31;hilbert_[n]=k&&std::abs(k)%2?2./(pi*k)*(.54-.46*std::cos(2*pi*n/62)):0;}
         setSettings(EffectsSettings{},120);reset();
     }
@@ -70,16 +72,21 @@ public:
     }
     // False preserves only already-zero ring storage/cursors; all scalar history resets.
     void reset(bool clearDelayBuffers=true){
-        if(clearDelayBuffers) {
+        if(clearDelayBuffers && delayStateDirty_) {
             for(auto* group:{&chorus_,&delay_,&comb_,&predelay_,&atomizer_})for(auto& d:*group)d.reset();
             for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
         }
+        if(clearDelayBuffers)delayStateDirty_=false;
         for(auto& c:eq_)for(auto& b:c)b.reset();
         for(auto& b:delayTone_)b.reset();
         for(auto& b:distTone_)b.reset();
         low_={};distLow_={};chorusLow_={};delayLow_={};characterLow_={};distPrevious_={};rateHeld_={};rateCounter_={};chorusFeedback_={};phaserState_={};phaserPrevious_={};bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};reverbDamp_={};reverbLast_={};delayPrevious_={delayL_,delayR_};atomizerWrites_=atomizerStart_=0;atomizerPhase_=0;atomizerAnchored_=false;phase_=delayPhase_=ringPhase_=phaserPhase_=0;sample_=0;noise_=0x68127531;
     }
     Stereo process(Stereo input){
+        // Conservative ownership: any processing may have written/advanced rings.
+        // Legacy Effects never enters this path, so its resets need not clear
+        // these still-pristine extended buffers. Scalar resets remain complete.
+        delayStateDirty_=true;
         const auto& s=settings_;std::array<double,2> x{{input.left,input.right}};
         for(unsigned c=0;c<2;++c){
             double v=x[c];const double lp=characterPole_;
@@ -264,7 +271,7 @@ private:
     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;
     double bitSteps_=0,distortionPole_=0,distortionBias_=0,distortionK_=0,distortionBiasTanh_=0,distortionBiasDenominator_=1;
     double atomizerLength_=0,atomizerStep_=1;
-    bool sendCurve_=false;std::array<std::int32_t,33> sendSustain_{};
+    bool sendCurve_=false,delayStateDirty_=false;std::array<std::int32_t,33> sendSustain_{};
     std::array<double,2> delaySend_{},reverbSend_{};
     std::uint64_t sample_=0,atomizerWrites_=0,atomizerStart_=0;double atomizerPhase_=0;std::uint32_t noise_=0x68127531;
     std::array<DelayLine,2> chorus_,delay_,comb_,predelay_,atomizer_;
