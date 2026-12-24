@@ -1647,40 +1647,34 @@ class MpcSkinTests(unittest.TestCase):
     def test_native_tab_mod_matrix_has_six_slots_with_three_routes_each(self):
         self._require_native_tabs()
         byid={param['id']:index for index,param in enumerate(self.params)}
-        pages=[page for page in self.layout if page['kind']=='tiMatrix']
-        self.assertEqual([page['ti_matrix_slot'] for page in pages],list(range(6)))
-        physical_tabs=[tab for tab in self.logical_pages if tab['fnKeyIndex']==3]
-        native_matrix=next(page for page in self.layout if page['kind']=='modmatrix')
-        self.assertEqual([self._page_tab(page) for page in [*pages,native_matrix]],physical_tabs)
-        self.assertEqual([tab['fnKeySubIndex'] for tab in physical_tabs],list(range(7)))
-        hidden=[page for page in self.layout if page['section']=='MOD' and page.get('native_hidden')]
-        self.assertEqual([(page['page_id'],page['subtab']) for page in hidden],[(18,-1)])
-        for slot,page in enumerate(pages):
-            tab=self._page_tab(page)
-            prefix=f'ui.tiMatrix.{slot}.'
-            keys=['source','dest0','amount0','dest1','amount1','dest2','amount2']
-            slots={self.params[control['index']]['id']:control for control in page['slots']}
-            self.assertEqual(set(slots),{prefix+key for key in keys})
-            qlinks=self._native_screen_qlinks(tab)
-            self.assertEqual([qlinks[f'Q-Link {n}'] for n in (13,9,10,5,6,1,2)],
-                             [byid[prefix+key] for key in keys])
-            selects={item['parameter']:item for item in self._native_dropdowns([page])}
-            self.assertEqual(set(selects),{byid[prefix+key] for key in keys if not key.startswith('amount')})
-            children=tab['componentDefinition']['componentsData']
-            for selector in ('source','dest0','dest1','dest2'):
-                identity=prefix+selector
-                available=f'Parameter {byid[identity+".available"]}'
-                self.assertIn(f'IndexedEnabling/1/2/{available}',selects[byid[identity]]['conditions'])
-                label=next(n for n in children if n['componentData']['type']=='Label'
-                           and {'key':'Data','value':f'Parameter {byid[identity+".label"]}'} in n.get('handle remapping',{}).get('map',[]))
-                self.assertEqual(label['bounds']['additionalInvalidatingHandles'],[f'IndexedEnabling/0/2/{available}'])
-                self.assertEqual(label['bounds']['acceptsHWFocus'],'No')
+        page,=[page for page in self.layout if page['kind']=='tiMatrix']
+        tab,=[tab for tab in self.logical_pages if tab['fnKeyIndex']==3]
+        self.assertEqual(self._page_tab(page),tab)
+        self.assertEqual(tab['fnKeySubIndex'],0)
+        hidden=[entry['page_id'] for entry in self.layout if entry['section']=='MOD' and entry.get('native_hidden')]
+        self.assertEqual(hidden,list(range(12,19)))
+        slots={self.params[control['index']]['id']:control for control in page['slots']}
+        expected=set()
+        for slot in range(6):
+            raw=f'ui.tiMatrix.{slot}.'
+            native=f'matrix{slot}.'
+            expected.update([raw+'source',native+'source'])
             for leg in range(3):
-                control=slots[prefix+f'amount{leg}']
-                definition=self._control_definition(page,control)
-                bar=next(n for n in definition['componentsData'] if n['componentData']['type']=='Slider')
-                self.assertTrue(bar['componentData']['data']['isBipolar'])
-                self.assertEqual(bar['componentData']['data']['handleName'],'Data')
+                expected.update([raw+f'dest{leg}',raw+f'amount{leg}',
+                                 native+f'target{leg}.destination',native+f'target{leg}.amount'])
+        self.assertEqual(set(slots),expected)
+        self.assertEqual({slot['y'] for slot in slots.values()},set(range(125,506,76)))
+        links=self._native_screen_qlinks(tab)
+        self.assertEqual([links[f'Q-Link {n}'] for n in range(1,17)],
+                         [byid[f'ui.matrix.qlink{n}'] for n in range(16)])
+        selectors={entry['parameter']:entry for entry in self._native_dropdowns([page])}
+        self.assertEqual(set(selectors),{control['index'] for control in slots.values()
+                                         if control['style']=='modSelect'})
+        for identity,control in slots.items():
+            if control['style']=='modSelect' and not control['matrix_native']:
+                available=byid[identity+'.available']
+                self.assertIn(f'IndexedEnabling/1/2/Parameter {available}',
+                              selectors[control['index']]['conditions'])
 
     def test_native_tab_handles_fit_the_mpc_parameter_range(self):
         self._require_native_tabs()
@@ -2088,38 +2082,32 @@ class MpcSkinTests(unittest.TestCase):
             self.assertTrue({f'lfo{channel}.waveform',f'ui.lfo{channel}.waveform',mpc_graphics.end_key('lfo',channel)}<=published)
         self.assertTrue({'browser.previous','browser.next','mod0.source','mod31.destination'} <= published)
         self.assertTrue({f'browser.load.{row}' for row in range(21)} <= published)
-        for field in ('source','destination'):
-            for part in ('cursor','page'):
-                self.assertIn(f'ui.tiMatrix.shared.{field}.{part}',published)
-                self.assertIn(f'ui.modulation.{"source" if field=="source" else "matrixDestination"}.{part}',published)
-            for row in range(32):
-                self.assertIn(f'mod{row}.{field}',published)
-                self.assertFalse(any(f'ui.choice.mod{row}.{field}.{part}' in published
-                                     for part in ('cursor','page','open','confirm')))
         for slot in range(6):
-            for name in ('source','dest0','dest1','dest2'):
-                identity=f'ui.tiMatrix.{slot}.{name}'
+            for identity in [f'ui.tiMatrix.{slot}.{field}' for field in ('source','dest0','dest1','dest2')]+[
+                             f'matrix{slot}.source',*(f'matrix{slot}.target{leg}.destination' for leg in range(3))]:
                 self.assertTrue({identity,f'ui.choice.{identity}.open',f'ui.choice.{identity}.confirm'} <= published)
-                self.assertFalse(any(f'ui.choice.{identity}.{part}' in published for part in ('cursor','page')))
-        self.assertIn('ui.tiMatrix.shared.pick',published)
-        for row in range(10):
-            self.assertIn(f'ui.tiMatrix.shared.row{row}',published)
-        bodies=[scene for name,scene in definitions.items() if name.startswith('ModulationChoiceOptions')
-                and any(node['componentData']['name']=='Matrix option 1 label' for node in scene['componentsData'])]
-        self.assertEqual(len(bodies),2)
-        for scene in bodies:
-            nodes=[node['componentData'] for node in scene['componentsData']
-                   if not node['componentData']['name'].startswith('Option page ')]
-            self.assertEqual([node['type'] for node in nodes],['Label','Button']*10)
-            for row,button in enumerate(nodes[1::2],1):
-                self.assertEqual((button['data']['buttonId'],button['data']['numButtonsInGroup']),(row,11))
+                self.assertNotIn(f'ui.choice.{identity}.page',published)
+        self.assertNotIn('ui.tiMatrix.shared.pick',published)
+        self.assertFalse(any(name.startswith('ChoicePanel') for name in definitions))
+        shared=definitions['NativeSharedChoicePicker']
+        rows=[node for node in shared['componentsData']
+              if node['componentData']['name'].startswith('Option ')]
+        self.assertEqual([node['componentData']['type'] for node in rows],['Label','Button']*10)
+        for row,(label,button) in enumerate(zip(rows[::2],rows[1::2])):
+            self.assertEqual(mapping[int(label['handle remapping']['map'][0]['value'].split()[-1])],
+                             next(i for i,p in enumerate(self.params) if p['id']==f'ui.choice.shared.row{row}'))
+            self.assertEqual(button['componentData']['data']['buttonId'],row+1)
 
         def mounted(scene):
             return sum(1+(mounted(definitions[node['componentData']['type']])
                            if node['componentData']['type'] in definitions else 0)
                        for node in scene['componentsData'])
-        self.assertTrue(all(mounted(tab['componentDefinition'])<400 for tab in page['tabs']
-                            if tab['fnKeyIndex']==3 and tab['fnKeySubIndex']<6))
+        for group,sub,limit in ((3,0,460),(1,0,1800),(2,0,800)):
+            tab=next(t for t in page['tabs'] if (t['fnKeyIndex'],t['fnKeySubIndex'])==(group,sub))
+            scene=tab['componentDefinition']
+            self.assertEqual(sum(node['componentData']['type']=='NativeSharedChoicePicker'
+                                 for node in scene['componentsData']),1)
+            self.assertLess(mounted(scene),limit)
         self.assertLess(len(mapping),len(self.params))
 
     def test_native_tab_dense_wavetable_paths_fit_the_main_and_source_editor_projections(self):

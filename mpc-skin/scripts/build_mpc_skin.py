@@ -180,14 +180,17 @@ def build_pages(parameters,*,native_tabs=False):
     if native_tabs:
         used.update(table[f'mod{row}.{field}'] for row in range(32)
                     for field in ('source','destination','amount'))
+        keys=[]
         for slot in range(6):
             prefix=f'ui.tiMatrix.{slot}'
-            page('MOD',f'MOD SLOT {slot+1}',[prefix+'.source']+
-                 [f'{prefix}.{field}{leg}' for leg in range(3) for field in ('dest','amount')],'tiMatrix')
-            pages[-1]['ti_matrix_slot']=slot
-        native_matrix()
-        page('MOD','MODULATION 29 - 32',[],'reserved')
-        pages[-1]['native_hidden']=True
+            keys.extend([prefix+'.source']+
+                        [f'{prefix}.{field}{leg}' for leg in range(3) for field in ('dest','amount')])
+            keys.extend([f'matrix{slot}.source']+
+                        [f'matrix{slot}.target{leg}.{field}' for leg in range(3) for field in ('destination','amount')])
+        page('MOD','MODULATION MATRIX',keys,'tiMatrix')
+        for slot in range(1,8):
+            page('MOD',f'MODULATION {4*slot+1:02d} - {4*slot+4:02d}',[],'reserved')
+            pages[-1]['native_hidden']=True
     else:
         native_matrix()
         for start,end in [(0,8),*((start,start+4) for start in range(8,32,4))]:
@@ -908,7 +911,7 @@ def render_previews(skins,out,pages,params,sections):
         context=SimpleNamespace(page=page,draw=d,params=params,byid=byid,paste=paste,image=im,font=font,
                                 norm=norm,value=value,actual=actual,line_preview=line_preview,skins=skins)
         if page.get('main_overview'):mpc_main_panel.render(context)
-        elif 'ti_matrix_slot' in page:mpc_ti_matrix.render(context)
+        elif page['kind']=='tiMatrix':mpc_ti_matrix.render(context)
         else:mpc_extra_panels.render(context)
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
         if 'navigation_button_x' in page:

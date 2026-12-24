@@ -533,6 +533,24 @@ def generate_header(parameters):
         modulation_groups.append((3 if ti_route[1]=='source' else 4) if ti_route else
                                  MATRIX_CHOICE_GROUPS.index(group) if group else -1)
     lines.append(f'constexpr int kChoicePanelPageSize={PAGE_SIZE};')
+    for field in ('open','cursor','confirm','command','page','title','count'):
+        lines.append(f'constexpr int kSharedChoice{field.title()}={byid["ui.choice.shared."+field]};')
+    lines.append(f'constexpr int kMatrixNativeView={byid["ui.matrix.native"]};')
+    lines.append('inline constexpr std::array<int,16> kMatrixQLinks{'+
+                 ','.join(str(byid[f'ui.matrix.qlink{link}']) for link in range(16))+'};')
+    lines.append('inline constexpr std::array<std::array<int,16>,2> kMatrixQLinkTargets{{')
+    for native in (False,True):
+        keys=[]
+        for slot in reversed(range(4)):
+            if native:
+                keys.extend([f'matrix{slot}.source',*(f'matrix{slot}.target{leg}.amount' for leg in range(3))])
+            else:
+                keys.extend([f'ui.tiMatrix.{slot}.source',*(f'ui.tiMatrix.{slot}.amount{leg}' for leg in range(3))])
+        lines.append('    {{'+','.join(str(byid[key]) for key in keys)+'}},')
+    lines.append('}};')
+
+    lines.append('inline constexpr std::array<int,kChoicePanelPageSize> kSharedChoiceRows{'+
+                 ','.join(str(byid[f'ui.choice.shared.row{row}']) for row in range(PAGE_SIZE))+'};')
     lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count,valueCount; };')
     lines.append(f'inline constexpr std::array<ChoicePanelBinding,{len(choice_panels)}> kChoicePanelBindings{{{{'+','.join(choice_panels)+'}};')
     lines.append('inline constexpr std::array<int,kParamCount> kChoicePanelForControl{'+','.join(map(str,choice_controls))+'};')
@@ -872,6 +890,23 @@ def main():
             parameters.append(dict(id=identity,name=f'Step {step+1:02d} Velocity',kind='int',
                                    min=-1,max=127,default=0,scale=1,unit='',readonly=True))
     add_ti_matrix_parameters(parameters)
+    existing={p['id'] for p in parameters}
+    picker=[('open','bool',1),('cursor','int',127),('confirm','bool',1),
+            ('command','int',13),('page','int',13),('title','int',255),('count','int',PAGE_SIZE)]
+    picker.extend((f'row{row}','int',65535) for row in range(PAGE_SIZE))
+    for suffix,kind,maximum in picker:
+        identity=f'ui.choice.shared.{suffix}'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'Choice Picker {suffix}',kind=kind,
+                                   min=0,max=maximum,default=0,scale=1,unit='',readonly=True))
+    for link in range(16):
+        identity=f'ui.matrix.qlink{link}'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'Matrix Q-Link {link+1}',kind='float',
+                                   min=0,max=1,default=0,scale=1,unit='',readonly=True))
+    if 'ui.matrix.native' not in existing:
+        parameters.append(dict(id='ui.matrix.native',name='Native Matrix View',kind='bool',
+                               min=0,max=1,default=0,scale=1,unit='',readonly=True))
     add_soft_knob_label_parameters(parameters)
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:

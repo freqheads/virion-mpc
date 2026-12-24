@@ -191,7 +191,7 @@ class NativeChoicePanelTests(unittest.TestCase):
         self.assertEqual(bodies,used_bodies)
 
         scenes=[tab['componentDefinition'] for tab in self.tui['tabs']]+list(self.definitions.values())
-        amount_types={'ModulationDepth','ModulationAmount'}
+        amount_types={'ModulationDepth','ModulationAmount','MatrixDepth'}
         amounts=[node for scene in scenes for node in scene['componentsData']
                  if node['componentData']['name']=='Modulation amount' or
                     node['componentData']['type'].split('--')[-1] in amount_types]

@@ -118,13 +118,15 @@ keeps its numeric mapping. The SDK requires a contiguous index space.
 Desktop builds retain the full list. To build the standalone package with
 the original numeric interface, pass `--full-host-parameters` to `scripts/build_mpc.py`.
 
-The modulation editor shares option rows and amount controls across the
-matrix and legacy pages. The standalone editor shares wheel cursors and
-pages for controls that have the same list of choices and reuses ten visible option rows across the TI slots. Each popup owns its
-Open and Confirm actions, so pressing the wheel applies the choice to the
-active slot or destination. The in-skin preset picker binds each row and the page
-buttons to their native MPC actions. Its caption bindings provide the live
-factory and user preset names to the MPC skin.
+The **MOD** tab shows all six slots in a single matrix. Each row has one
+source and three destination and depth pairs. **TI** shows the original TI
+mapping. **Native** shows grouped routes saved by Virion. The same Q-Links
+edit the source and depths in the selected view.
+
+The standalone skin shares one option picker on each tab. Tap a selector
+to open it, turn the data wheel to browse, then press the wheel or tap an
+option to apply it. Use **Previous** and **Next** to browse by page or the
+**×** to close the picker.
 
 The three Soft Knobs on Main follow the loaded TI preset's assignments.
 Tap a knob's caption to choose a TI2 label. Choose **Auto (assignment)** to
@@ -132,7 +134,6 @@ show the target or effect type. An explicitly saved **Mix** label is retained.
 Label selections use the original preset fields and save with the preset or
 project. Direct assignments edit the same sound settings as the dedicated
 controls, and controller assignments drive the preset's modulation routes.
-The **Native Matrix** page retains access to Virion's existing native routes.
 
 The ARP key cycles between steps 1–16 and 17–32. Screen Q-Links 1–16 edit
 steps 1–16 on the first page and steps 17–32 on the second. Tap a numbered

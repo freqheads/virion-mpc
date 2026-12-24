@@ -1,152 +1,126 @@
-"""Native editor and preview for one TI modulation matrix slot."""
+"""Six slots in the native matrix layout, with views of both saved route formats."""
 
-from mpc_extra_panels import EDGE, MUTED, PANEL, RED, WHITE, when
-
-
-SELECTOR_STYLE = 'dropdown'
-AMOUNT_STYLE = 'amount'
-EDIT_COLOUR = 'fff4f3ef'
-ORIGINAL_COLOUR = 'ffaeb0b7'
-TRACK_COLOUR = '#18191d'
-RIGHT = 'right verticallyCentred'
-
-
-def bounds(x, y, width, height):
-    return f'{x} {y} {width} {height}'
-
-
-def gate(index, available):
-    return [f'IndexedEnabling/{int(available)}/2/Parameter {index}']
-
-
-def slider(ui):
-    return ui.obj(('version', 2), ('sliderType', 'ColourBar'), ('direction', 'Horizontal'),
-                  ('backgroundColour', 'ff18191d'), ('outlineColour', 'ff62666e'),
-                  ('valueColour', 'ffed2443'), ('isBipolar', True), ('handleName', 'Data'))
+from mpc_extra_panels import EDGE, MUTED, PANEL, WHITE
 
 
 def build(c):
-    if 'ti_matrix_slot' not in c.page:
+    if c.page['kind'] != 'tiMatrix':
         return False
 
     ui = c.ui
-    slot = c.page['ti_matrix_slot']
-    prefix = f'ui.tiMatrix.{slot}'
+    view = f'Parameter {c.byid["ui.matrix.native"]}'
 
-    def add_component(name, component, data, rect, index, gates, focus):
-        c.children.append(ui.entry(name, component, data, bounds(*rect), focus,
-                                   'Show', 'Always', remap=[('Data', f'Parameter {index}')],
-                                   invalidating=gates))
+    def gate(index, enabled):
+        return f'IndexedEnabling/{int(enabled)}/2/Parameter {index}'
 
-    def selector(field, name, rect, qlink):
-        identity = f'{prefix}.{field}'
+    def selector(identity, rect, native):
         index = c.byid[identity]
-        available = c.byid[identity + '.available']
-        original = c.byid[identity + '.label']
-        x, y, width, height = rect
-        key = f'TIMatrix{slot}{field}'
-        c.define(key, [
-            c.label('value', None, bounds(14, 0, width - 68, height), 22, EDIT_COLOUR,
-                    'Value', align='left verticallyCentred'),
-            c.label('arrow', 'v', bounds(width - 42, 0, 28, height), 19, EDIT_COLOUR,
-                    align='horizontallyCentred verticallyCentred'),
-        ], [ui.action('Mouse Down', 'Q-Link', 'Data'),
-            ui.action('Mouse Down', 'Show Overlay', 'Data', 'menu overlay'),
-            ui.action('Enter Pressed', 'Show Overlay', 'Data', 'menu overlay')])
-        add_component(name, key, ui.obj(('version', 1), ('handleName', 'Data')),
-                      rect, index, gate(available, True), 'Yes')
-        add_component(name + ' original value', 'Label',
-                      ui.label_data('Value', ORIGINAL_COLOUR, 22, 'left verticallyCentred'),
-                      (x + 14, y, width - 152, height), original, gate(available, False), 'No')
-        unavailable = c.label(name + ' unavailable', 'UNAVAILABLE',
-                              bounds(x + width - 124, y, 108, height), 13,
-                              ORIGINAL_COLOUR, align=RIGHT)
-        when(unavailable, gate(available, False)[0], ui)
-        c.children.append(unavailable)
-        c.mapping[f'Q-Link {qlink}'] = index
-        c.slots.append(dict(index=index, x=x, y=y, w=width, h=height, style=SELECTOR_STYLE,
-                            matrix_available=available, matrix_original=original))
-        return available
+        _, _, width, height = rect
+        key = f'MatrixSelector{index}'
+        actions = [ui.action('Mouse Down', 'Show Overlay', 'Data', 'menu overlay'),
+                   ui.action('Enter Pressed', 'Show Overlay', 'Data', 'menu overlay')]
+        c.define(key, [c.label('Selected option', None, f'8 0 {width-16} {height}',
+                              17, 'fff4f3ef', 'Value')], actions)
+        visible = f'IndexedEnabling/{int(native)}/2/{view}'
+        conditions = [visible]
+        available = None if native else c.byid[identity+'.available']
+        if available is not None:
+            conditions.append(gate(available, True))
+        place(identity, key, rect, index, conditions)
+        if available is not None:
+            x, y, w, h = rect
+            place(identity+' stored value', 'Label', (x+8,y,w-16,h),
+                  c.byid[identity+'.label'], [visible, gate(available, False)], focus='No',
+                  data=ui.label_data('Value', 'ffaeb0b7', 17, 'left verticallyCentred'))
+        record(index, rect, 'modSelect', native)
 
-    def amount(field, available, rect, qlink):
-        identity = f'{prefix}.{field}'
-        index = c.byid[identity]
-        x, y, width, height = rect
-        key = f'TIMatrix{slot}{field}'
-        bar_width = width - 120
-        bar_height = 24
-        bar_y = (height - bar_height) // 2
-        c.define(key, [
-            ui.entry('amount', 'Slider', slider(ui), bounds(14, bar_y, bar_width, bar_height),
-                     'No', 'Show', 'Always'),
-            c.label('value', None, bounds(width - 90, 0, 72, height), 20, EDIT_COLOUR,
-                    'Value', align=RIGHT),
-        ], ui.control_actions('knob bipolar'))
-        add_component('Modulation amount', key, ui.obj(('version', 1), ('handleName', 'Data')),
-                      rect, index, gate(available, True), 'Yes')
-        add_component('Original modulation amount', 'Label',
-                      ui.label_data('Value', ORIGINAL_COLOUR, 20, RIGHT),
-                      (x + width - 90, y, 72, height), index, gate(available, False), 'No')
-        c.mapping[f'Q-Link {qlink}'] = index
-        c.slots.append(dict(index=index, x=x, y=y, w=width, h=height, style=AMOUNT_STYLE,
-                            matrix_available=available, bar_width=bar_width, bar_height=bar_height))
+    def rect_text(rect):
+        return ' '.join(map(str, rect))
 
-    def background(rect):
-        x, y, width, height = rect
-        c.draw.rounded_rectangle((x, y, x + width, y + height), radius=6,
-                                 fill=TRACK_COLOUR, outline=EDGE)
+    def place(name, kind, rect, index, conditions, *, focus='Yes', data=None):
+        c.children.append(ui.entry(name, kind, data or ui.obj(('version',1),('handleName','Data')),
+                                   rect_text(rect), focus, 'Hide', 'Always',
+                                   remap=[('Data',f'Parameter {index}')], invalidating=conditions))
 
-    c.draw.rounded_rectangle((24, 88, 1256, 584), radius=8, fill=PANEL, outline=EDGE)
-    c.draw.text((48, 119), 'SOURCE', font=c.font(17, True), fill=MUTED, anchor='lm')
-    source_rect = (178, 101, 1054, 54)
-    background(source_rect)
-    selector('source', 'Modulation source', source_rect, 13)
-    c.rects.append(bounds(172, 97, 1066, 62))
-    c.draw.line((48, 176, 1232, 176), fill=EDGE)
-    c.draw.text((104, 200), 'DESTINATION', font=c.font(17, True), fill=MUTED)
-    c.draw.text((770, 200), 'AMOUNT', font=c.font(17, True), fill=MUTED)
+    def record(index, rect, style, native):
+        x,y,w,h = rect
+        c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,matrix_native=native))
 
+    c.define('MatrixDepth', [
+        ui.entry('Depth slider','Slider',
+                 ui.obj(('version',2),('sliderType','ColourBar'),('direction','Horizontal'),
+                        ('backgroundColour','ff18191d'),('outlineColour','ff62666e'),
+                        ('valueColour','ffed2443'),('isBipolar',True),('handleName','Data')),
+                 '3 29 94 14','No','Show','Always'),
+        c.label('Depth value',None,'3 4 94 23',17,'fff4f3ef','Value',
+                align='horizontallyCentred verticallyCentred')
+    ], ui.control_actions('knob bipolar'))
+
+    for bank,text in enumerate(('TI', 'NATIVE')):
+        x=780+112*bank
+        c.children.append(c.label(text,text,f'{x} 24 104 39',16,'fff4f3ef',
+                                  align='horizontallyCentred verticallyCentred'))
+        c.children.append(ui.entry(text,'Button',
+            ui.button_data('choice-page-on.png','choice-page-off.png',bank,2),
+            f'{x} 24 104 39','No','Show','Always',remap=[('Data',view)]))
+    for link in range(16):
+        c.mapping[f'Q-Link {link+1}']=c.byid[f'ui.matrix.qlink{link}']
+    c.draw.text((76,93),'SOURCE',font=c.font(17,True),fill=MUTED)
     for leg in range(3):
-        y = 230 + 110 * leg
-        destination_rect = (104, y, 642, 72)
-        amount_rect = (770, y, 462, 72)
-        c.draw.text((62, y + 36), str(leg + 1), font=c.font(24, True), fill=MUTED, anchor='mm')
-        background(destination_rect)
-        background(amount_rect)
-        available = selector(f'dest{leg}', f'Destination {leg + 1}', destination_rect, 9 - 4 * leg)
-        amount(f'amount{leg}', available, amount_rect, 10 - 4 * leg)
-        c.rects.append(bounds(98, y - 6, 1140, 84))
+        x=266+330*leg
+        c.draw.text((x,93),f'DESTINATION {leg+1}',font=c.font(17,True),fill=MUTED)
+        c.draw.text((x+217,93),'AMOUNT',font=c.font(17,True),fill=MUTED)
+    for row in range(6):
+        y=125+76*row
+        c.draw.rectangle((24,y-5,1256,y+57),fill=PANEL)
+        c.draw.text((35,y+16),str(row+1),font=c.font(23,True),fill=WHITE)
+        source_rect=(68,y,180,52)
+        for native in (False,True):
+            prefix=f'matrix{row}' if native else f'ui.tiMatrix.{row}'
+            selector(prefix+'.source', source_rect, native)
+        for leg in range(3):
+            x=266+330*leg
+            destination_rect=(x,y,208,52)
+            amount_rect=(x+218,y,100,52)
+            for native in (False,True):
+                prefix=f'matrix{row}.target{leg}.' if native else f'ui.tiMatrix.{row}.'
+                destination=prefix+('destination' if native else f'dest{leg}')
+                amount=prefix+('amount' if native else f'amount{leg}')
+                selector(destination,destination_rect,native)
+                index=c.byid[amount]
+                visible=f'IndexedEnabling/{int(native)}/2/{view}'
+                conditions=[visible]
+                if not native:
+                    conditions.append(gate(c.byid[destination+'.available'],True))
+                place(amount,'MatrixDepth',amount_rect,index,conditions)
+                if not native:
+                    place(amount+' stored value','Label',amount_rect,index,
+                          [visible,gate(c.byid[destination+'.available'],False)],focus='No',
+                          data=ui.label_data('Value','ffaeb0b7',17,'horizontallyCentred verticallyCentred'))
+                record(index,amount_rect,'modDepth',native)
     return True
 
 
 def render(c):
-    """Paint matrix controls that aren't part of the shared dropdown preview."""
-    if 'ti_matrix_slot' not in c.page:
-        return
-
-    for item in c.page['slots']:
-        x, y, width, height = (item[key] for key in ('x', 'y', 'w', 'h'))
-        available = c.params[item['matrix_available']]['default'] >= .5
-        if item['style'] == SELECTOR_STYLE:
-            if available:
-                continue
-            original = c.params[item['matrix_original']]
-            if original.get('choices') or original.get('menuChoices'):
-                c.draw.text((x + 14, y + height / 2), c.value(original), font=c.font(22),
-                            fill=MUTED, anchor='lm')
-            c.draw.text((x + width - 16, y + height / 2), 'UNAVAILABLE', font=c.font(13),
-                        fill=MUTED, anchor='rm')
+    native=c.params[c.byid['ui.matrix.native']]['default']>=.5
+    for bank,text in enumerate(('TI','NATIVE')):
+        x=780+112*bank
+        c.draw.rounded_rectangle((x,24,x+104,63),radius=5,fill=PANEL,
+                                 outline='#ed2443' if bank==native else EDGE)
+        c.draw.text((x+52,43),text,font=c.font(16),fill=WHITE,anchor='mm')
+    for slot in c.page['slots']:
+        if slot['matrix_native']!=native:
             continue
-
-        parameter = c.params[item['index']]
-        if available:
-            bar_width, bar_height = item['bar_width'], item['bar_height']
-            left, top = x + 14, y + (height - bar_height) // 2
-            middle = left + (bar_width - 1) // 2
-            position = left + round(c.norm(parameter) * (bar_width - 1))
-            c.draw.rectangle((left, top, left + bar_width - 1, top + bar_height - 1),
-                             outline='#62666e')
-            c.draw.rectangle((min(middle, position), top + 2,
-                              max(middle, position), top + bar_height - 3), fill=RED)
-        c.draw.text((x + width - 18, y + height / 2), c.value(parameter), font=c.font(20),
-                    fill=WHITE if available else MUTED, anchor='rm')
+        x,y,w,h=(slot[field] for field in ('x','y','w','h'))
+        value=c.value(c.params[slot['index']])
+        if slot['style']=='modSelect':
+            c.draw.text((x+8,y+h/2),value,font=c.font(17),fill=WHITE,anchor='lm')
+        else:
+            parameter=c.params[slot['index']]
+            c.draw.text((x+w/2,y+13),value,font=c.font(17),fill=WHITE,anchor='mm')
+            left,right=x+3,x+w-3
+            middle=(left+right)//2
+            position=left+round((right-left)*max(0,min(1,c.norm(parameter))))
+            c.draw.rectangle((left,y+29,right,y+43),outline=EDGE)
+            if position!=middle:
+                c.draw.rectangle((min(position,middle),y+31,max(position,middle),y+41),fill='#ed2443')

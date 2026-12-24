@@ -158,6 +158,12 @@ public:
         return true;
     }
     void parameterChanged(int index,float plain) override {
+        if(changeSharedChoice(index,plain) || changeMatrixViewOrLink(index,plain)) {
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
+            return;
+        }
         if (index == kTIMatrixOptionPick) {
             values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
             if (plain>=1 && plain<=kChoicePanelPageSize && !choiceRestoreInProgress()) {
@@ -414,8 +420,14 @@ public:
     }
     void reset() override {
         nativeGraphDemand_.store(0,std::memory_order_release);
+        // The host can process a click on a restored picker before the first
+        // audio callback consumes its pending state reset.
+        const int openPicker=sharedChoiceOwner_.load(std::memory_order_acquire);
         pendingChoiceCommandsAny_.store(false,std::memory_order_release);
-        for(auto& command:pendingChoiceCommands_)command.store(0,std::memory_order_release);
+        for(size_t panel=0;panel<pendingChoiceCommands_.size();++panel)
+            if(int(panel)!=openPicker)pendingChoiceCommands_[panel].store(0,std::memory_order_release);
+        if(openPicker>=0 && pendingChoiceCommands_[size_t(openPicker)].load(std::memory_order_acquire))
+            pendingChoiceCommandsAny_.store(true,std::memory_order_release);
         for(auto& normal:processedArpNormals_)normal.store(std::numeric_limits<float>::quiet_NaN(),std::memory_order_release);
         for (auto& pending : softControllerPending_) pending.store(-1,std::memory_order_release);
         for (auto& value : softControllers_) value.store(0,std::memory_order_release);
@@ -634,7 +646,27 @@ public:
         const int first=kArpVelocityKnobParameters.front();
         return index>=first && index<=kArpVelocityKnobParameters.back()?index-first:-1;
     }
+    static int matrixQLinkSlot(int index) {
+        const int first=kMatrixQLinks.front();
+        return index>=first && index<=kMatrixQLinks.back()?index-first:-1;
+    }
+    int matrixQLinkTarget(size_t slot) const {
+        return kMatrixQLinkTargets[getBool(kMatrixNativeView)?1:0][slot];
+    }
+    bool setMatrixQLink(int index,float normal) {
+        const int slot=matrixQLinkSlot(index);
+        if(slot<0)return false;
+        if(!std::isfinite(normal) || choiceRestoreInProgress() || hostProxyEcho(index))return true;
+        const int target=matrixQLinkTarget(size_t(slot));
+        if(getNormalised(target)!=normal) {
+            setNormalised(target,normal);
+            queueHostUpdate(target);
+        }
+        return true;
+    }
     float hostParameterValue(int index) const {
+        const int matrix=matrixQLinkSlot(index);
+        if(matrix>=0)return getNormalised(matrixQLinkTarget(size_t(matrix)));
         const int step=arpVelocityKnobStep(index);
         if(step>=0)return param(index).toNormalised(float(arpVelocityKnobValue(size_t(step))));
         return index>=0 && index<kParamCount?getNormalised(index):0.f;
@@ -839,6 +871,9 @@ public:
         const float previousTIMatrixEnabled = getNormalised(kTIRawMatrixEnabledIndex);
         setNormalised(kTIRawMatrixEnabledIndex,0);
         tiMatrixInputsRestored_=false;
+        savedSharedChoiceOpen_=false;
+        savedSharedChoiceOwner_=-1;
+        savedSharedChoiceCursor_=0;
         tiMatrixRestoreThread_.store(std::this_thread::get_id(),std::memory_order_release);
         const bool restored=mpc::Plugin::internalLoadState(data,size);
         tiMatrixRestoreThread_.store(std::thread::id{},std::memory_order_release);
@@ -856,6 +891,9 @@ public:
         if(!restored)for(size_t lfo=0;lfo<kLfoWaveBindings.size();++lfo)
             setNormalised(kLfoWaveBindings[lfo].extra,priorLfoExtras[lfo]);
         syncLfoWaveforms();
+        if(restored && savedSharedChoiceOpen_ && savedSharedChoiceOwner_>=0 &&
+           savedSharedChoiceOwner_<int(kChoicePanelBindings.size()))
+            openSharedChoice(savedSharedChoiceOwner_,savedSharedChoiceCursor_);
         return restored;
     }
     void saveExtraState(std::vector<uint8_t>& out) override {
@@ -932,6 +970,37 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(index==kSharedChoiceTitle) {
+            const int panel=std::isfinite(plain)?int(std::clamp(plain,0.f,255.f))-1:-1;
+            out=panel>=0 && panel<int(kChoicePanelBindings.size())?
+                param(kChoicePanelBindings[size_t(panel)].target).name:"";
+            return true;
+        }
+        if(isSharedChoiceRow(index)) {
+            out.clear();
+            if(!std::isfinite(plain) || plain<1.f || plain>65535.f)return true;
+            const int token=int(plain)-1;
+            const auto panel=size_t(token/256);
+            if(panel>=kChoicePanelBindings.size())return true;
+            const auto option=size_t((token%256)/2);
+            const auto& labels=param(kChoicePanelBindings[panel].cursor).choices;
+            if(option<labels.size()) {
+                if(token%2)out="> ";
+                out+=labels[option];
+            }
+            return true;
+        }
+        if(index==kSharedChoicePage) {
+            out=plain>0?"Page "+std::to_string(int(plain)):"";
+            return true;
+        }
+        const int matrix=matrixQLinkSlot(index);
+        if(matrix>=0) {
+            const int target=matrixQLinkTarget(size_t(matrix));
+            const float value=get(target);
+            if(!formatValue(target,value,out))out=param(target).display(value);
+            return true;
+        }
         if(nativeTabs_ && softKnobDisplay(index,out))return true;
         if (isTIMatrixOptionRow(index)) {
             out.clear();
@@ -1098,6 +1167,7 @@ private:
         // Only the SDK's UI-thread bulk entry waits. The audio path below
         // attempts this gate once and keeps rendering if restoration owns it.
         while(choiceCommandGate_.test_and_set(std::memory_order_acquire))std::this_thread::yield();
+        closeSharedChoice();
         closeMatrixChoice();
         nativeGraphDemand_.store(0,std::memory_order_release);
         pendingPresetHeader_.store(-1,std::memory_order_release);
@@ -1121,6 +1191,7 @@ private:
             if(choiceRestoreInProgress()){choiceCommandGate_.clear(std::memory_order_release);return false;}
             choiceRestoreDepth_.fetch_add(1,std::memory_order_acq_rel);
             uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);
+            closeSharedChoice();
             closeMatrixChoice();
             nativeGraphDemand_.store(0,std::memory_order_release);
             visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
@@ -1162,7 +1233,23 @@ private:
         loadingBrowser_.store(loading,std::memory_order_release);
         endChoiceRestore();return true;
     }
+    inline static constexpr auto kMatrixQLinkForTarget=[] {
+        std::array<int,kParamCount> result{};
+        for(auto& link:result)link=-1;
+        for(const auto& targets:kMatrixQLinkTargets)
+            for(size_t slot=0;slot<targets.size();++slot)result[size_t(targets[slot])]=int(slot);
+        return result;
+    }();
     void queueHostUpdate(int index) {
+        if(index<0 || index>=kParamCount)return;
+        const int slot=kMatrixQLinkForTarget[size_t(index)];
+        if(slot>=0 && index==matrixQLinkTarget(size_t(slot))) {
+            const int link=kMatrixQLinks[size_t(slot)];
+            if(hostParameter(link)>=0) {
+                pendingHostUpdates_[size_t(link)].store(true,std::memory_order_release);
+                pendingHostUpdatesAny_.store(true,std::memory_order_release);
+            }
+        }
         if(hostParameter(index)<0)return;
         pendingHostUpdates_[size_t(index)].store(true,std::memory_order_release);
         pendingHostUpdatesAny_.store(true,std::memory_order_release);
@@ -1561,6 +1648,12 @@ private:
     }
     void refreshTIMatrix(int program,bool fromSavedEditor) {
         using namespace virion_ti_matrix;
+        if(!fromSavedEditor) {
+            const bool canonical=getBool(kTIRawMatrixEnabledIndex);
+            const bool convertsLegacy=presetLibrary_.entries[size_t(program)].performance.present;
+            writeChoiceUI(kMatrixNativeView,!canonical && !convertsLegacy?1.f:0.f);
+            for(const int link:kMatrixQLinks)queueHostUpdate(link);
+        }
         tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
         if (getBool(kTIRawMatrixEnabledIndex)) {
             for (size_t row = 0; row < kTIMatrixSlots.size(); ++row) {
@@ -1753,6 +1846,148 @@ private:
                 write(native.amount,0);
             }
         }
+    }
+    static_assert(kChoicePanelBindings.size()<256,"shared picker row tokens must fit in sixteen bits");
+    static bool isSharedChoiceRow(int index) {
+        return index>=kSharedChoiceRows.front() && index<=kSharedChoiceRows.back();
+    }
+    static bool sharedChoiceHandle(int index) {
+        return index==kSharedChoiceOpen || index==kSharedChoiceTitle || index==kSharedChoicePage || index==kSharedChoiceCount ||
+               index==kSharedChoiceCursor || index==kSharedChoiceCommand || index==kSharedChoiceConfirm ||
+               isSharedChoiceRow(index);
+    }
+    bool hostProxyEcho(int index) const {
+        return publishingProxyThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
+               publishingProxyIndex_.load(std::memory_order_relaxed)==index;
+    }
+    bool changeMatrixViewOrLink(int index,float plain) {
+        if(index==kMatrixNativeView) {
+            const auto prior=visualObserved_[size_t(index)].load(std::memory_order_acquire);
+            if(hostProxyEcho(index)) {
+                values_[size_t(index)]->store(prior,std::memory_order_relaxed);
+                return true;
+            }
+            writeChoiceUI(index,plain);
+            if(prior!=getNormalised(index)) {
+                closeSharedChoice();
+                closeMatrixChoice();
+                for(const int link:kMatrixQLinks)queueHostUpdate(link);
+            }
+            return true;
+        }
+        if(matrixQLinkSlot(index)<0)return false;
+        values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
+        return true;
+    }
+    void closeSharedChoice() {
+        const int panel=sharedChoiceOwner_.exchange(-1,std::memory_order_acq_rel);
+        if(panel<0)return;
+        writeChoiceUI(kChoicePanelBindings[size_t(panel)].open,0);
+        writeChoiceUI(kSharedChoiceOpen,0);
+        for(const int index:{kSharedChoiceCursor,kSharedChoiceTitle,kSharedChoicePage,kSharedChoiceCount})
+            writeChoiceUI(index,0);
+        for(const int row:kSharedChoiceRows)writeChoiceUI(row,0);
+    }
+    void showSharedChoice(int panel,int selected) {
+        const auto& binding=kChoicePanelBindings[size_t(panel)];
+        const int cursor=std::clamp(selected,0,binding.count-1);
+        const int page=cursor/kChoicePanelPageSize;
+        writeChoiceUI(binding.cursor,float(cursor));
+        writeChoiceUI(binding.page,float(page));
+        writeChoiceUI(kSharedChoiceCursor,float(cursor));
+        writeChoiceUI(kSharedChoicePage,float(page+1));
+        writeChoiceUI(kSharedChoiceTitle,float(panel+1));
+        writeChoiceUI(kSharedChoiceCount,float(std::min(kChoicePanelPageSize,binding.count-page*kChoicePanelPageSize)));
+        for(int row=0;row<kChoicePanelPageSize;++row) {
+            const int option=page*kChoicePanelPageSize+row;
+            // Include the owner and selected bit because the MPC caches the
+            // displayed label for each parameter/value pair.
+            const int token=option<binding.count?1+256*panel+2*option+(option==cursor):0;
+            writeChoiceUI(kSharedChoiceRows[size_t(row)],float(token));
+        }
+        writeChoiceUI(kSharedChoiceOpen,1);
+    }
+    void openSharedChoice(int panel,int restoredCursor=-1) {
+        const auto& binding=kChoicePanelBindings[size_t(panel)];
+        const auto address=virion_ti_matrix::addresses[size_t(binding.target)];
+        if(address.field==virion_ti_matrix::Field::source ||
+           address.field==virion_ti_matrix::Field::destination) {
+            const auto& slot=kTIMatrixSlots[address.slot];
+            const auto& control=address.field==virion_ti_matrix::Field::source?slot.source:slot.destinations[address.leg];
+            if(!getBool(control.available)) {
+                writeChoiceUI(binding.open,0);
+                return;
+            }
+        }
+        const int previous=sharedChoiceOwner_.exchange(panel,std::memory_order_acq_rel);
+        if(previous>=0 && previous!=panel)writeChoiceUI(kChoicePanelBindings[size_t(previous)].open,0);
+        const int selected=int(std::lround(getNormalised(binding.target)*(binding.valueCount-1)));
+        writeChoiceUI(binding.open,1);
+        showSharedChoice(panel,restoredCursor>=0?restoredCursor:(selected<binding.count?selected:0));
+    }
+    void applySharedChoice(int panel,int option) {
+        if(option<0 || option>=kChoicePanelBindings[size_t(panel)].count)return;
+        pendingChoiceCommands_[size_t(panel)].store(uint32_t(option+2),std::memory_order_release);
+        pendingChoiceCommandsAny_.store(true,std::memory_order_release);
+    }
+    bool changeSharedChoice(int index,float plain) {
+        // A full-host build retains its original per-control popups.
+        if(projectedHostParameters_.empty() || hostParameter(kSharedChoiceOpen)<0)return false;
+        const int panel=kChoicePanelForControl[size_t(index)];
+        const int owner=sharedChoiceOwner_.load(std::memory_order_acquire);
+        if(sharedChoiceHandle(index)) {
+            if(tiMatrixRestoreThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
+                std::isfinite(plain)) {
+                if(index==kSharedChoiceOpen)savedSharedChoiceOpen_=plain>=.5f;
+                else if(index==kSharedChoiceTitle)savedSharedChoiceOwner_=int(plain)-1;
+                else if(index==kSharedChoiceCursor)savedSharedChoiceCursor_=int(plain);
+            }
+            if(hostProxyEcho(index) || choiceRestoreInProgress() || owner<0 || !std::isfinite(plain)) {
+                values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),
+                                              std::memory_order_relaxed);
+                return true;
+            }
+            const int cursor=getInt(kChoicePanelBindings[size_t(owner)].cursor);
+            if(index==kSharedChoiceCursor)showSharedChoice(owner,int(plain));
+            else if(index==kSharedChoiceCommand || index==kSharedChoiceConfirm) {
+                values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
+                queueHostUpdate(index);
+                if(index==kSharedChoiceConfirm)applySharedChoice(owner,cursor);
+                else {
+                    const int command=int(plain);
+                    if(command>=1 && command<=kChoicePanelPageSize)
+                        applySharedChoice(owner,cursor/kChoicePanelPageSize*kChoicePanelPageSize+command-1);
+                    else if(command==11 || command==12)
+                        showSharedChoice(owner,cursor+(command==11?-kChoicePanelPageSize:kChoicePanelPageSize));
+                    else if(command==13) {
+                        pendingChoiceCommands_[size_t(owner)].store(0,std::memory_order_release);
+                        closeSharedChoice();
+                    }
+                }
+            } else values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),
+                                                 std::memory_order_relaxed);
+            return true;
+        }
+        if(panel>=0) {
+            const auto& binding=kChoicePanelBindings[size_t(panel)];
+            if(index==binding.open || index==binding.confirm) {
+                if(hostProxyEcho(index)) {
+                    values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),
+                                                  std::memory_order_relaxed);
+                } else if(choiceRestoreInProgress() || loadingBrowser_)writeChoiceUI(index,0);
+                else if(index==binding.confirm && panel==owner)applySharedChoice(panel,getInt(binding.cursor));
+                else if(index==binding.confirm || getBool(index))openSharedChoice(panel);
+                else if(panel==owner)closeSharedChoice();
+                return true;
+            }
+            if(index==binding.cursor && panel==owner && !hostProxyEcho(index) && !choiceRestoreInProgress()) {
+                showSharedChoice(panel,int(plain));
+                return true;
+            }
+        }
+        if(owner>=0 && index==kChoicePanelBindings[size_t(owner)].target && !hostProxyEcho(index))
+            closeSharedChoice();
+        return false;
     }
     int matrixChoiceGroup(int panel) const {
         if(panel<0)return -1;
@@ -2122,7 +2357,10 @@ private:
             const int index=hostUpdateCursor_;hostUpdateCursor_=(hostUpdateCursor_+1)%kParamCount;
             if(!kWorkerVisualParameters[size_t(index)] && pendingHostUpdates_[size_t(index)].exchange(false,std::memory_order_acq_rel)) {
                 const int shared=sharedKnobSlot(index);
-                const bool proxy=shared>=0 || arpVelocityKnobStep(index)>=0 || matrixChoiceHostMirror(index) || isLfoWaveParameter(index) ||
+                const bool picker=sharedChoiceHandle(index) ||
+                    (kChoicePanelForControl[size_t(index)]>=0 && hostParameter(kSharedChoiceOpen)>=0);
+                const bool proxy=picker || matrixQLinkSlot(index)>=0 || index==kMatrixNativeView ||
+                    shared>=0 || arpVelocityKnobStep(index)>=0 || matrixChoiceHostMirror(index) || isLfoWaveParameter(index) ||
                     virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none ||
                     std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)!=kUIQLinkParameters.end();
                 if(proxy){publishingProxyIndex_.store(index,std::memory_order_relaxed);publishingProxyThread_.store(std::this_thread::get_id(),std::memory_order_release);}
@@ -2891,6 +3129,11 @@ private:
         for(const int index:kBrowserRows)result[size_t(index)]=true;
         result[kBrowserCountIndex]=true;result[kBrowserStatusIndex]=true;
         result[kBrowserCommandIndex]=true;
+        for(const int index:{kSharedChoiceOpen,kSharedChoiceCursor,kSharedChoiceCommand,
+                             kSharedChoiceConfirm,kSharedChoicePage,kSharedChoiceTitle,kSharedChoiceCount,kMatrixNativeView})
+            result[size_t(index)]=true;
+        for(const int index:kSharedChoiceRows)result[size_t(index)]=true;
+        for(const int index:kMatrixQLinks)result[size_t(index)]=true;
         result[kTIMatrixOptionPick]=true;
         for(const int index:kTIMatrixOptionRows)result[size_t(index)]=true;
         for(const auto& controls:kMatrixChoiceControls) {
@@ -3043,13 +3286,15 @@ private:
     std::atomic<bool> stopVisuals_{false},visualDirty_{true};
     std::atomic<double> visualRate_{48000};
     std::vector<int> canonicalHostParameters_,projectedHostParameters_;
-    std::atomic<int> matrixChoiceOwner_{-1};
+    std::atomic<int> matrixChoiceOwner_{-1},sharedChoiceOwner_{-1};
     bool hostProjectionValid_=true;
     std::array<bool,kMatrixChoiceControls.size()> sharedMatrixChoices_{};
     std::atomic<unsigned> tiMatrixEditSequence_{0};
     std::atomic<bool> tiMatrixReadbacksDirty_{false};
     std::atomic<std::thread::id> tiMatrixRestoreThread_{};
     bool tiMatrixInputsRestored_=false;
+    bool savedSharedChoiceOpen_=false;
+    int savedSharedChoiceOwner_=-1,savedSharedChoiceCursor_=0;
     const bool nativeTabs_;
     const bool automaticGraphs_;
     std::thread visualThread_;
@@ -3136,7 +3381,7 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     if(!plugin)return;
     index=plugin->canonicalHostParameter(index);
     if(index<0)return;
-    if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) && !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))
+    if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) && !plugin->setMatrixQLink(index,value) && !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))
         mpc::detail::setParameter(effect,index,value);
 }
 static float virionGetParameter(AEffect* effect,VstInt32 index) {

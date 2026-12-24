@@ -9,45 +9,6 @@ import mpc_skin_theme as theme
 PAGE_SIZE=10
 
 
-def reuse_ti_matrix_rows(ui, definitions, parameters, physical):
-    """Replace the compact host's static modulation lists with ten live rows."""
-    from mpc_navigation import get
-
-    by_name={get(item,'key'):get(item,'value') for item in definitions}
-    bodies=set()
-    for index, parameter in enumerate(parameters):
-        identity=parameter['id']
-        if not identity.startswith('ui.tiMatrix.') or identity.rsplit('.',1)[-1] not in ('source','dest0','dest1','dest2'):
-            continue
-        panel=by_name.get(f'ChoicePanel{index}')
-        if panel is None:
-            continue
-        body=next(node for node in get(panel,'componentsData')
-                  if get(get(node,'componentData'),'type').startswith('ModulationChoiceOptions'))
-        bodies.add(get(get(body,'componentData'),'type'))
-
-    pick=f"Parameter {physical['ui.tiMatrix.shared.pick']}"
-    for body in sorted(bodies):
-        children=get(by_name[body],'componentsData')
-        pages=[node for node in children
-               if get(get(node,'componentData'),'name').startswith('Option page ')]
-        rows=[]
-        for slot in range(PAGE_SIZE):
-            col,row=divmod(slot,5)
-            x,y=32+624*col,136+82*row
-            label=f"Parameter {physical[f'ui.tiMatrix.shared.row{slot}']}"
-            valid=[f'NonZero/{label}']
-            rows.append(ui.entry(f'Matrix option {slot+1} label','Label',
-                ui.label_data('Value','fff4f3ef',23,'left verticallyCentred'),
-                f'{x+18} {y} 556 72','No','Hide','Always',remap=[('Data',label)],
-                invalidating=valid))
-            rows.append(ui.entry(f'Matrix option {slot+1}','Button',
-                ui.button_data('choice-row-on.png','choice-row-off.png',slot+1,PAGE_SIZE+1),
-                f'{x} {y} 592 72','No','Hide','Always',remap=[('Data',pick)],
-                invalidating=valid))
-        children[:]=rows+pages
-
-
 def button_art(size,selected):
     """A shared flat button whose center reveals the native caption below it."""
     width,height=size
@@ -136,7 +97,9 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
     for key,index in triggers.items():
         actions=get(defs[key],'actions');new=[]
         for action in actions:
-            if get(action,'handler')=='Show Overlay' and get(action,'additionalData')=='menu overlay':
+            if key.startswith('MatrixSelector') and get(action,'onAction')=='Enter Pressed':
+                new.append(ui.action('Enter Pressed','Toggle Switch',confirm_handle(index)))
+            elif get(action,'handler')=='Show Overlay' and get(action,'additionalData')=='menu overlay':
                 # All tap, double-tap and Enter paths open the same concrete panel.
                 new.append(ui.action(get(action,'onAction'),'Toggle Switch',open_handle(index)))
             else:new.append(action)
@@ -195,7 +158,7 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
                 # Native source selectors keep their real parameter/focus and
                 # direct open action. Explicit option panels still provide
                 # labels, cursor browsing, Enter confirmation and tap-to-close.
-                if params[triggers[key]]['id'] not in direct_source_ids:
+                if params[triggers[key]]['id'] not in direct_source_ids and not key.startswith('MatrixSelector'):
                     children[position]=wheel_selector(node,triggers[key])
             elif key in sources and key not in transformed:
                 if key in stack:raise ValueError('Recursive selector parent: '+key)

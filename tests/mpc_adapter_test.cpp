@@ -1838,6 +1838,10 @@ void testFactoryPresetApply(bool filePreset=false) {
     for(const int index:kBrowserRows)transient[size_t(index)]=true;
     transient[size_t(kBrowserCountIndex)]=true;transient[size_t(kBrowserStatusIndex)]=true;
     transient[size_t(kBrowserCommandIndex)]=true;
+    for(const int index:{kSharedChoiceOpen,kSharedChoiceCursor,kSharedChoiceCommand,kSharedChoiceConfirm,
+                         kSharedChoicePage,kSharedChoiceTitle,kSharedChoiceCount,kMatrixNativeView})transient[size_t(index)]=true;
+    for(const int index:kSharedChoiceRows)transient[size_t(index)]=true;
+    for(const int index:kMatrixQLinks)transient[size_t(index)]=true;
     transient[size_t(kTIMatrixOptionPick)]=true;
     for(const int index:kTIMatrixOptionRows)transient[size_t(index)]=true;
     for(const auto& controls:kMatrixChoiceControls) {
@@ -3645,160 +3649,96 @@ void testPartialNativeSelection() {
     }
 }
 
-void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
-    const auto binding=[&](int target)->const ChoicePanelBinding& {
-        const auto it=std::find_if(kChoicePanelBindings.begin(),kChoicePanelBindings.end(),
-                                   [&](const auto& candidate){return candidate.target==target;});
-        check(it!=kChoicePanelBindings.end(),"matrix route has a menu binding");
-        return *it;
-    };
+void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     const auto write=[&](int index,float plain) {
         const int physical=plugin.hostParameter(index);
-        check(physical>=0,"matrix gesture has a published handle");
+        check(physical>=0,"shared picker gesture has a published handle");
         effect.setParameter(&effect,physical,plugin.param(index).toNormalised(plain));
     };
-    for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)
-        if(kMatrixChoiceGroup[panel]>=kTIFirstMatrixChoiceGroup) {
-        const auto& route=kChoicePanelBindings[panel];
-        check(plugin.hostParameter(route.cursor)<0 && plugin.hostParameter(route.page)<0 &&
-              plugin.hostParameter(route.open)>=0 && plugin.hostParameter(route.confirm)>=0 && plugin.hostParameter(route.target)>=0,
-              "all six TI slots share two cursor and page pairs, with per-field gesture handles");
-    }
-    const auto& firstSlot=kTIMatrixSlots.front();
-    const auto& lastSlot=kTIMatrixSlots.back();
-    const auto& first=binding(firstSlot.source.input);
-    const auto& last=binding(lastSlot.source.input);
-    const auto& destination=binding(lastSlot.destinations[2].input);
-    const auto& sourceUI=kMatrixChoiceControls[kTIFirstMatrixChoiceGroup];
-    const auto& destinationUI=kMatrixChoiceControls[kTIFirstMatrixChoiceGroup+1];
-    const auto optionText=[&](size_t row) {
-        char text[64]{};
-        const int physical=plugin.hostParameter(kTIMatrixOptionRows[row]);
-        check(physical>=0,"every visible matrix row has a published readout");
-        effect.dispatcher(&effect,effGetParamDisplay,physical,0,text,0);
-        return std::string(text);
+    const auto text=[&](int index) {
+        char display[64]{};
+        const int physical=plugin.hostParameter(index);
+        check(physical>=0,"shared picker label has a published handle");
+        effect.dispatcher(&effect,effGetParamDisplay,physical,0,display,0);
+        return std::string(display);
     };
-    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
     const auto process=[&]{mpc::detail::processReplacing(&effect,nullptr,outputs,32);};
-    int program=0;
-    for(;program<256;++program) {
-        plugin.setProgram(program);
-        if(plugin.getBool(firstSlot.source.available) && plugin.getBool(lastSlot.source.available) &&
-           plugin.getBool(lastSlot.destinations[0].available) && plugin.getBool(lastSlot.destinations[2].available))break;
-    }
-    check(program<256,"factory bank has editable first and last matrix slots");
+    plugin.setProgram(0);
     process();
-    write(first.target,2);write(last.target,10);write(destination.target,6);
-    write(first.confirm,1);
-    check(plugin.getBool(first.open) && plugin.getInt(sourceUI.cursor)==2,"Enter opens and seeds the focused matrix route");
-    check(optionText(2)=="> "+plugin.param(sourceUI.cursor).choices[2],
-          "opening a route shows its selected row and cursor");
-    write(sourceUI.cursor,10);
-    check(plugin.getInt(sourceUI.page)==1 && plugin.getInt(first.target)==2,"matrix wheel crosses a page without applying an option");
-    check(optionText(0)=="> "+plugin.param(sourceUI.cursor).choices[10],
-          "the first row is reused when the wheel browses to a new page");
-    write(sourceUI.page,0);
-    check(plugin.getInt(sourceUI.cursor)==0,"direct page taps retain the row offset");
-    write(sourceUI.cursor,7);write(first.confirm,0);
-    write(last.open,1);
-    check(!plugin.getBool(first.open) && plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==10,
-          "opening another route closes the first and seeds the shared cursor with the new source");
-    write(first.open,0); // The host can echo the closed popup after the new one opens.
-    process();
-    check(plugin.getInt(first.target)==7 && plugin.getInt(last.target)==10 && plugin.getBool(last.open),
-          "audio applies a queued wheel confirmation to its original route without changing the new owner");
-    write(destination.open,1);write(destinationUI.cursor,2);write(destination.open,0);process();
-    check(!plugin.getBool(last.open) && plugin.getInt(last.target)==10 && plugin.getInt(destination.target)==6,
-          "switching columns and dismissing a staged edit retains both route values");
-    write(destination.open,1);
-    write(destinationUI.page,(destination.count-1)/kChoicePanelPageSize);
-    check(optionText(kChoicePanelPageSize-1).empty(),"the last destination page hides its unused rows");
-    write(kTIMatrixOptionPick,kChoicePanelPageSize);
-    process();
-    check(plugin.getBool(destination.open) && plugin.getInt(destination.target)==6,
-          "an unused menu row cannot edit the current route");
-    write(destinationUI.page,0);
-    write(kTIMatrixOptionPick,4);
-    process();
-    check(!plugin.getBool(destination.open) && plugin.getInt(destination.target)==3 &&
-          plugin.getInt(lastSlot.destinations[2].label)==4,
-          "tapping an option commits the original destination code and closes its popup");
-    check(optionText(0).empty(),"closing the popup clears the shared row readouts");
-    write(lastSlot.destinations[0].input,1);
-    write(lastSlot.amounts[0],24);
-    write(lastSlot.amounts[2],20);
-    process();
-    const auto legValue=[&](size_t leg, unsigned destination, int amount) {
-        const auto& group=plugin.audiblePatch().tiModulation.slots.back();
-        return group.source==39 && group.destinations[leg]==destination && group.amounts[leg]==amount;
+    const auto choosePanel=[&](int index) {
+        const int opener=kChoiceOpenForParameter[size_t(index)];
+        const auto& binding=kChoicePanelBindings[size_t(kChoicePanelForControl[size_t(opener)])];
+        write(opener,1);
+        check(plugin.getBool(kSharedChoiceOpen) && text(kSharedChoiceTitle)==plugin.param(index).name,
+              "choosing a field opens the shared picker with the correct title");
+        check(!text(kSharedChoiceRows.front()).empty(),"the opened menu has readable items");
+        return binding;
     };
-    check(legValue(0,1,24) && legValue(2,4,20),
-          "one TI source drives separate canonical destination legs");
-    const auto& turnOff=binding(lastSlot.destinations[0].input);
-    write(turnOff.open,1);
-    write(destinationUI.cursor,0);
-    write(turnOff.confirm,plugin.getBool(turnOff.confirm)?0.f:1.f);
-    write(destinationUI.cursor,5);
-    const auto offState=plugin.internalSaveState();
-    check(plugin.getInt(turnOff.target)==1 && legValue(0,1,24),
-          "saving a queued Off choice leaves the live route unchanged");
-    check(plugin.internalLoadState(offState.data(),offState.size()) && plugin.getInt(turnOff.target)==0 &&
-          plugin.getInt(lastSlot.amounts[0])==24 && !plugin.getBool(turnOff.open),
-          "a queued Off choice restores the disabled leg, inactive amount, and closed menu");
-    process();
-    write(turnOff.open,1);
-    check(plugin.getInt(destinationUI.cursor)==0,"reopening a saved confirmed menu highlights its applied value");
-    write(turnOff.open,0);
-    check(legValue(0,0,24) && legValue(2,4,20),
-          "an Off destination clears only its own audible route");
-    write(lastSlot.amounts[2],-64);process();
-    check(legValue(2,4,-64),"minimum signed TI detent reaches its exact native depth");
-    write(lastSlot.amounts[2],63);process();
-    check(legValue(2,4,63),"maximum signed TI detent reaches its exact native depth");
-    write(lastSlot.amounts[2],20);process();
-    write(last.open,1);write(sourceUI.cursor,6);
-    const auto state=plugin.internalSaveState();
-    plugin.setProgram((program+1)%256);
-    check(!plugin.getBool(last.open),"preset selection dismisses the previous matrix menu");
-    check(effect.dispatcher(&effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1 &&
-          plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==6 && plugin.getInt(last.target)==10 &&
-          plugin.getInt(lastSlot.destinations[0].input)==0 && plugin.getInt(lastSlot.amounts[0])==24,
-          "project restore preserves the Off leg, active route, and uncommitted wheel highlight");
-    check(optionText(6)=="> "+plugin.param(sourceUI.cursor).choices[6],
-          "restoring an open menu rebuilds its visible rows");
-    process();
-    check(plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==6,"audio reset keeps the restored menu and cursor");
-    write(destination.confirm,1);
-    check(!plugin.getBool(last.open) && plugin.getBool(destination.open) && plugin.getInt(destinationUI.cursor)==3,
-          "the next route seeds its cursor from the restored patch");
+    const auto& ti=kTIMatrixSlots.front();
+    const auto& tiRaw=kTIRawMatrixSlots.front();
+    check(plugin.getBool(kTIRawMatrixEnabledIndex) && !plugin.getBool(kMatrixNativeView),
+          "factory presets open the TI matrix view");
+    auto source=choosePanel(ti.source.input);
+    write(kSharedChoiceCursor,12);
+    check(plugin.getInt(kSharedChoicePage)==2 &&
+          text(kSharedChoiceRows[2])=="> "+plugin.param(source.cursor).choices[12],
+          "wheel browsing populates and highlights the second source page");
+    const auto openState=plugin.internalSaveState();
+    write(kSharedChoiceCommand,13);
+    check(plugin.internalLoadState(openState.data(),openState.size()) &&
+          plugin.getBool(kSharedChoiceOpen) && plugin.getInt(kSharedChoiceCursor)==12 &&
+          text(kSharedChoiceRows[2])=="> "+plugin.param(source.cursor).choices[12],
+          "project restoration rebuilds the shared picker from its saved field and cursor");
+    write(kSharedChoiceConfirm,1);process();
+    check(!plugin.getBool(kSharedChoiceOpen) && plugin.getInt(tiRaw.source)==int(kTIMatrixSourceCodes[12]),
+          "wheel confirmation applies the TI source to the canonical patch");
+    auto destination=choosePanel(ti.destinations[0].input);
+    write(kSharedChoiceCursor,float(destination.count-1));
+    const int valid=(destination.count-1)%kChoicePanelPageSize+1;
+    check(plugin.getInt(kSharedChoiceCount)==valid &&
+          text(kSharedChoiceRows[size_t(valid-1)])=="> "+plugin.param(destination.cursor).choices.back(),
+          "last destination page exposes its valid choices");
+    write(kSharedChoiceCommand,float(valid));process();
+    check(!plugin.getBool(kSharedChoiceOpen) &&
+          plugin.getInt(tiRaw.destinations[0])==int(kTIMatrixDestinationCodes.back()),
+          "touch applies the selected canonical destination");
 
-    for(int candidate=0;candidate<256;++candidate) {
-        plugin.setProgram(candidate);
-        for(const auto& slot:kTIMatrixSlots) {
-            check(plugin.getBool(slot.source.available),"every original matrix source has an editable ordinal");
-            for(const auto& leg:slot.destinations)
-                check(plugin.getBool(leg.available),"every original matrix destination is retained in the editor");
-        }
+    const int link=kMatrixQLinks[13];
+    effect.setParameter(&effect,plugin.hostParameter(link),plugin.param(ti.amounts[0]).toNormalised(23));
+    process();
+    check(plugin.getInt(tiRaw.amounts[0])==23,"Q-Link edits the visible TI depth");
+    write(kMatrixNativeView,1);
+    const int nativeAmount=indexOf(plugin,"matrix0.target0.amount");
+    effect.setParameter(&effect,plugin.hostParameter(link),plugin.param(nativeAmount).toNormalised(-.75f));
+    process();
+    check(std::abs(plugin.audiblePatch().modulationMatrix[0].targets[0].amount+.75)<1e-4 &&
+          plugin.getInt(tiRaw.amounts[0])==23,"the same Q-Link edits the native depth in its view");
+    const int nativeDestination=indexOf(plugin,"matrix0.target0.destination");
+    choosePanel(nativeDestination);
+    write(kSharedChoiceCursor,6);write(kSharedChoiceConfirm,1);process();
+    check(plugin.getInt(nativeDestination)==6 && !plugin.getBool(kSharedChoiceOpen),
+          "the native matrix uses the same picker with its original destination range");
+
+    const int filter=indexOf(plugin,"filter1Mode");
+    auto filterChoice=choosePanel(filter);
+    const int original=plugin.getInt(filter);
+    write(kSharedChoiceCursor,float((original+1)%filterChoice.count));
+    write(kSharedChoiceCommand,13);
+    process();
+    check(plugin.getInt(filter)==original && !plugin.getBool(kSharedChoiceOpen),
+          "closing the filter picker cancels a browsed choice");
+    const int oscillator=indexOf(plugin,"wavetable0.id");
+    if(plugin.hostParameter(kChoiceOpenForParameter[size_t(oscillator)])>=0) {
+        const auto tableChoice=choosePanel(oscillator);
+        write(kSharedChoiceCursor,95);
+        check(text(kSharedChoiceRows[5])=="> "+plugin.param(tableChoice.cursor).choices[95],
+              "the oscillator picker fills its tenth page");
+        write(kSharedChoiceCommand,6);process();
+        check(plugin.getInt(oscillator)==95 && !plugin.getBool(kSharedChoiceOpen),
+              "oscillator touch selection closes the picker");
     }
-    process();
-    check(!plugin.getBool(destination.open),"a completed program change leaves the matrix menus closed");
-
-    const auto& nativeSource=binding(indexOf(plugin,"matrix5.source"));
-    const auto& nativeDestination=binding(indexOf(plugin,"matrix5.target2.destination"));
-    write(nativeSource.open,1);
-    write(kMatrixChoiceControls[0].cursor,8);
-    write(nativeSource.confirm,0);
-    process();
-    check(plugin.getInt(nativeSource.target)==8,"the saved native route source accepts wheel selection");
-    write(nativeDestination.target,6);
-    write(nativeDestination.open,1);
-    write(kMatrixChoiceControls[2].cursor,13);
-    write(nativeDestination.confirm,0);
-    process();
-    check(plugin.getInt(nativeDestination.target)==13 && !plugin.getBool(nativeDestination.open),
-          "the saved native route destination can be disabled with the wheel");
-    std::cout<<"PASS: TI matrix grouping, routing, shared wheel menus, project restore, and all 256 original assignments\n";
+    std::cout<<"PASS: shared picker labels, wheel paging, touch, cancel, both matrix banks and matrix Q-Links\n";
 }
 
 void testArpVelocityKnobs(AEffect& effect,Virion& plugin) {
@@ -3929,7 +3869,7 @@ void testCompactHostParameters() {
               plugin.currentProgram()==int(slot),"each existing portable factory reference reaches its original program");
     }
     testArpVelocityKnobs(*effect,plugin);
-    testSharedMatrixMenus(*effect,plugin);
+    testCompactChoicePicker(*effect,plugin);
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
     const auto click=[&](int index) {
         const int physical=plugin.hostParameter(index);
