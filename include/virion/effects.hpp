@@ -2,6 +2,7 @@
 #include "patch.hpp"
 #include "effects_common.hpp"
 #include "extended_effects.hpp"
+#include "ti2_distortion.hpp"
 
 namespace virion {
 // Original stereo algorithmic effects, not a model of Virus effects.
@@ -23,13 +24,17 @@ public:
         }
         for (auto& value : controls_) value.prepare(rate_);
         extended_.prepare(rate_);
+        tiDistortion_.prepare(rate_);
         matrixOffsets_ = {};
         setSettings(EffectsSettings{}, 120.0, true); reset();
     }
-    void setSettings(EffectsSettings settings, double tempo = 120.0, bool immediate = false) {
+    void setSettings(EffectsSettings settings, double tempo = 120.0, bool immediate = false,
+                     bool importedTI = false) {
         baseSettings_ = sanitized(settings);
         tempo_ = tempo;
         expanded_ = baseSettings_.expanded;
+        tiDistortion_.configure(importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
+                                baseSettings_.distortionHighCutHz);
         const auto effective = modulatedSettings();
         extended_.setSettings(expanded_ || legacyModules_ ? effective : baseSettings_, tempo);
         setLegacyControls(effective, immediate);
@@ -99,6 +104,7 @@ public:
         }
         if (hadModulation) applyMatrixModulation(true);
         extended_.reset(clearDelayBuffers);
+        tiDistortion_.reset();
         if(clearDelayBuffers) {
             for (auto& line : chorus_) line.reset();
             chorusHistorySafe_ = true;
@@ -196,11 +202,20 @@ private:
     }
 public:
     Stereo process(Stereo input) {
-        if (expanded_) return extended_.process(input);
+        return process(input, [](Stereo signal) { return signal; });
+    }
+    template <typename BusHighpass>
+    Stereo process(Stereo input, BusHighpass busHighpass) {
+        if (expanded_) return extended_.process(busHighpass(input));
         std::array<double, controlCount> c{};
         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
+        const bool rateBeforeHighpass = tiDistortion_.oldRateReducer() && !(legacyModules_ & eqModule);
+        if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
+        input = busHighpass(input);
         Stereo result = legacyModules_ & eqModule ? extended_.processTIEqualizer(input) : input;
-        if (c[distortionMix] > 0.0) {
+        if (tiDistortion_.enabled()) {
+            if (!rateBeforeHighpass) result = processTIDistortion(result, c[drive], c[distortionMix]);
+        } else if (c[distortionMix] > 0.0) {
             // The observed smoothed drive changes only while this control moves.
             // Retain the original tanh expression and do not skip smoother steps.
             if(!normalizationValid_ || normalizationDrive_!=c[drive] ||
@@ -291,10 +306,19 @@ private:
         62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 78, 81, 92, 95, 96,
         102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 117, 118, 119, 127
     }};
+    Stereo processTIDistortion(Stereo input, double drive, double mix) {
+        const auto wet = tiDistortion_.process({input.left, input.right}, drive);
+        if (mix == 0.0) return input;
+        if (mix == 1.0) return {wet[0], wet[1]};
+        const auto weight = ti2::LegacyDistortion::mixWeight(mix);
+        return {blend(input.left, wet[0], weight), blend(input.right, wet[1], weight)};
+    }
+
     EffectsSettings baseSettings_{};
     std::array<double, 128> matrixOffsets_{};
     double tempo_ = 120.0;
     ExtendedEffects extended_;
+    ti2::LegacyDistortion tiDistortion_;
     bool expanded_ = false;
     bool legacyClassicDelaySend_ = false;
     double legacyDelayMix_ = -1.0;

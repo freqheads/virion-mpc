@@ -411,7 +411,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     if (fx.delayMix > 0.0) warn("Virus delay routing, ratios, color and send law are approximated by native ping-pong delay.");
     if (get(228)) {
         fx.drive = 1.0 + 19.0 * normal(get(229)); fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
-        warn("Virus distortion curve is approximated by tanh waveshaping.");
+        warn("Virus distortion playback uses native approximations.");
     }
     if (source.parameterCount == 512) {
         const auto mode = get(257); fx.reverbMix = mode ? normal(get(258)) : 0.0;

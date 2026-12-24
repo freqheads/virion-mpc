@@ -28,6 +28,68 @@ double response(double hz,double low,double high){
     double power=0;for(unsigned i=0;i<24000;++i){auto v=fx.process({.1*std::sin(2*pi*hz*i/48000),0});if(i>=12000)power+=v.left*v.left;}
     return std::sqrt(power/12000/.005);
 }
+void verifyLegacyTIDistortion() {
+    Effects fx, dryReference;
+    fx.prepare(48000);
+    dryReference.prepare(48000);
+    auto settings = dry();
+    settings.expanded = false;
+    settings.distortionType = 11;
+    settings.distortionHighCutHz = 20.0;
+    settings.drive = 1.0 + 19.0 * (64.0 / 127.0);
+    fx.setSettings(settings,120,true,true);
+    dryReference.setSettings(settings,120,true);
+    check(difference(render(fx),render(dryReference))==0,
+          "imported distortion maintains exact dry audio at zero Mix");
+
+    settings.distortionMix = 1.0;
+    fx.reset();
+    settings.distortionType = 11;
+    fx.setSettings(settings,120,true,true);
+    for (unsigned i = 0; i < 3000; ++i) fx.process({.125,0.0});
+    const auto high = fx.process({.125,0.0});
+    check(std::abs(high.left)<1e-12 && high.right==0.0,
+          "imported High Pass rejects DC without coupling stereo channels");
+    settings.distortionType = 10;
+    fx.setSettings(settings,120,true,true);
+    for (unsigned i = 0; i < 3000; ++i) fx.process({.125,0.0});
+    const auto low = fx.process({.125,0.0});
+    check(std::abs(low.left-.125)<1e-12 && low.right==0.0,
+          "imported Low Pass retains DC without coupling stereo channels");
+
+    settings.distortionType = 9;
+    settings.drive = 1.0;
+    settings.distortionMix = 64.0 / 127.0;
+    fx.setSettings(settings,120,true,true);
+    Stereo observed{};
+    auto bus = [&](Stereo frame) { observed = frame; return frame; };
+    fx.process({.25,-.125},bus);
+    check(observed.left==.125 && observed.right==-.0625,
+          "Old Rate Reducer mixes half wet before the bus high pass");
+    fx.process({-.125,.25},bus);
+    check(observed.left==.0625 && observed.right==.0625,
+          "Old Rate Reducer retains independent previous stereo samples");
+    fx.reset();
+    fx.process({0,0},bus);
+    check(observed.left==0.0 && observed.right==0.0,
+          "effect reset clears the reducer history");
+
+    for (unsigned type : {1u,2u,3u,4u,5u,7u,8u,9u,10u,11u,12u}) {
+        settings.distortionType = static_cast<std::uint8_t>(type);
+        settings.distortionMix = 1.0;
+        settings.drive = 20.0;
+        fx.reset();
+        fx.setSettings(settings,120,true,true);
+        const auto wet = render(fx,1024);
+        fx.reset();
+        check(difference(wet,render(fx,1024))==0,
+              "TI distortion selector reset reproduces its response exactly");
+        dryReference.setSettings(settings,120,true);
+        dryReference.reset();
+        check(difference(wet,render(dryReference,1024))>.01,
+              "the imported selector has a distinct response from native distortion");
+    }
+}
 void verifyTIMatrixEffects() {
     for (const bool expanded : {false, true}) {
         Effects base, modulated;
@@ -306,6 +368,7 @@ int main(){
     // Rate extremes and maximum settings must not produce nonfinite output.
     for(double rate:{8000.,44100.,48000.,96000.,192000.}){fx.prepare(rate);all.filterBankType=3;all.filterBankResonanceQ=20;all.phaserFeedback=.95;all.chorusFeedback=.95;all.delayFeedback=.95;all.reverbFeedback=.95;all.reverbSize=1;fx.setSettings(all);for(unsigned i=0;i<12000;++i){auto v=fx.process({i==0?1.:0,0});check(std::isfinite(v.left)&&std::isfinite(v.right),"extreme rate and feedback finite");}}
     verifyTIMatrixEffects();
+    verifyLegacyTIDistortion();
     verifySelectiveTIModules();
     verifySelectiveTITailModules();
     std::cout<<"PASS: "<<variants<<" native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n";

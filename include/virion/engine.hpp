@@ -547,6 +547,18 @@ public:
         renderScalar(left,right,frames);
     }
 private:
+    Stereo processEffects(Stereo ingress) {
+        return effects_.process(ingress, [this](Stereo signal) {
+            if (!patch_.ti2OutputHighpass || !ti2OscillatorsLoaded_ || !ti2Oscillators_.hasOutputHighpass)
+                return signal;
+            const auto read = [this](unsigned channel, double sample) {
+                const auto value = bounded(sample, -1.0, 8388607.0 / 8388608.0, 0.0);
+                const auto word = int32_t(std::clamp(std::llround(value * 8388608.0), -8388608LL, 8388607LL));
+                return outputHighpass_[channel].sample(outputHighpassCoefficients_, word) / 8388608.0;
+            };
+            return Stereo{read(0, signal.left), read(1, signal.right)};
+        });
+    }
     void renderScalar(float* left, float* right, std::size_t frames) {
         if(frames)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
@@ -821,22 +833,13 @@ private:
                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
-            Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
-            if(patch_.ti2OutputHighpass&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasOutputHighpass) {
-                const auto read=[&](unsigned channel,double value){
-                    const auto word=int32_t(std::clamp(std::llround(bounded(value,-1.0,8388607.0/8388608.0,0.0)*8388608.0),-8388608LL,8388607LL));
-                    return outputHighpass_[channel].sample(outputHighpassCoefficients_,word)/8388608.0;
-                };
-                ingress={read(0,ingress.left),read(1,ingress.right)};
-            }
-            // The recovered global bus HP precedes further firmware processing.
-            // Its placement relative to all approximate native effects is unproved.
+            const Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
             if (globalTick && newestGlobalVoice) {
                 const auto& offsets = newestGlobalVoice->tiOffsets;
                 if (tiEffectRoutes_) effects_.setTIMatrixModulation(offsets);
                 if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(offsets[114], offsets[115], offsets[116]);
             }
-            const Stereo output = effects_.process(ingress);
+            const Stereo output = processEffects(ingress);
             left[i] = static_cast<float>(std::clamp(output.left, -1.0, 1.0));
             right[i] = static_cast<float>(std::clamp(output.right, -1.0, 1.0));
         }
@@ -1151,22 +1154,13 @@ private:
                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
-            Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
-            if(patch_.ti2OutputHighpass&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasOutputHighpass) {
-                const auto read=[&](unsigned channel,double value){
-                    const auto word=int32_t(std::clamp(std::llround(bounded(value,-1.0,8388607.0/8388608.0,0.0)*8388608.0),-8388608LL,8388607LL));
-                    return outputHighpass_[channel].sample(outputHighpassCoefficients_,word)/8388608.0;
-                };
-                ingress={read(0,ingress.left),read(1,ingress.right)};
-            }
-            // The recovered global bus HP precedes further firmware processing.
-            // Its placement relative to all approximate native effects is unproved.
+            const Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
             if (globalTick && newestGlobalVoice) {
                 const auto& offsets = newestGlobalVoice->tiOffsets;
                 if (tiEffectRoutes_) effects_.setTIMatrixModulation(offsets);
                 if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(offsets[114], offsets[115], offsets[116]);
             }
-            const Stereo output = effects_.process(ingress);
+            const Stereo output = processEffects(ingress);
             left[i] = static_cast<float>(std::clamp(output.left, -1.0, 1.0));
             right[i] = static_cast<float>(std::clamp(output.right, -1.0, 1.0));
         }
@@ -2067,7 +2061,7 @@ private:
             if (immediate) controls_[i].reset(values[i]); else controls_[i].target(values[i]);
         }
         effects_.setTILegacyModules(tiLegacyEffectModules_);
-        effects_.setSettings(patch_.effects, tempo_, immediate);
+        effects_.setSettings(patch_.effects, tempo_, immediate, patch_.tiModulation.enabled);
     }
     Modulation modulation(const Voice& voice, const std::array<double, 3>& lfo,
         const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, bool updateControls = true) const {
