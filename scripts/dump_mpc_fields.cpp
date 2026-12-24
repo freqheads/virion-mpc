@@ -39,10 +39,13 @@ int main(int argc,char** argv) {
     virion::detail::visitPatch(patch,[&](const auto& name,const auto& field) {
         using T=std::decay_t<decltype(field)>;
         if(!first)std::cout << ",\n";first=false;
+        std::string labels=choices<T>();
+        if constexpr(std::is_same_v<T,virion::ModDestination>)
+            if(virion::detail::isModulationMatrixField(name))labels+="|Off";
         std::cout << "{\"field\":" << std::quoted(std::string(name))
           << ",\"default\":" << std::setprecision(17) << double(field)
           << ",\"kind\":" << std::quoted(std::is_same_v<T,bool>?"bool":std::is_enum_v<T>?"choice":std::is_integral_v<T>?"int":"float")
-          << ",\"choices\":" << std::quoted(choices<T>()) << "}";
+          << ",\"choices\":" << std::quoted(labels) << "}";
     });
     std::cout << "\n]\n";
 }

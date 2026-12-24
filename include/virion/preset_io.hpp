@@ -15,6 +15,22 @@
 // use them outside the audio callback, then hand a Patch to the audio thread.
 namespace virion {
 namespace detail {
+inline constexpr std::size_t modMatrixFieldCount=ModMatrix{}.size()*(1+2*ModMatrixSlot{}.targets.size());
+template<class Visitor> void visitModulationMatrix(ModMatrix& matrix, const Visitor& visit) {
+    for (std::size_t i = 0; i < matrix.size(); ++i) {
+        const auto key = "matrix" + std::to_string(i);
+        auto& slot = matrix[i];
+        visit(key + ".source", slot.source);
+        for (std::size_t n = 0; n < slot.targets.size(); ++n) {
+            const auto target = key + ".target" + std::to_string(n);
+            visit(target + ".destination", slot.targets[n].destination);
+            visit(target + ".amount", slot.targets[n].amount);
+        }
+    }
+}
+inline bool isModulationMatrixField(const std::string& name) {
+    return name.rfind("matrix",0)==0;
+}
 template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanced = true) {
 #define VIRION_FIELD(field) visit(#field, patch.field)
     if (advanced) {
@@ -119,6 +135,7 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         visit(prefix + ".source", slot.source); visit(prefix + ".destination", slot.destination);
         visit(prefix + ".amount", slot.amount);
     }
+    if (advanced) visitModulationMatrix(patch.modulationMatrix,visit);
 }
 inline bool validDiscreteField(const std::string& name, double value) {
 #define VIRION_VALIDATE_FX(type,field,initial,low,high) if(name=="effects." #field) return value>=low&&value<=high;
@@ -132,6 +149,8 @@ inline bool validDiscreteField(const std::string& name, double value) {
     if (name == "arpeggiator.octaves") return value >= 1 && value <= 4;
     if (name == "arpeggiator.clock") return value >= 0 && value <= 17;
     if (name == "arpeggiator.userLength") return value >= 1 && value <= 32;
+    if (name.rfind("mod",0)==0 && name.size()>12 && name.substr(name.size()-12)==".destination")
+        return value <= static_cast<int>(ModDestination::classicShape3);
     return true;
 }
 template<class T> constexpr int enumMaximum() {
@@ -144,7 +163,7 @@ template<class T> constexpr int enumMaximum() {
     else if constexpr (std::is_same_v<T, FilterRouting>) return static_cast<int>(FilterRouting::split);
     else if constexpr (std::is_same_v<T, LfoWave>) return static_cast<int>(LfoWave::sampleHold);
     else if constexpr (std::is_same_v<T, ModSource>) return static_cast<int>(ModSource::arpeggiator);
-    else return static_cast<int>(ModDestination::classicShape3);
+    else return static_cast<int>(ModDestination::none);
 }
 template<class T> bool assign(T& target, double value) {
     if (!std::isfinite(value)) return false;
@@ -177,6 +196,10 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
         std::string key;
         double value;
         while(input>>key>>value) values.emplace(key,value);
+        ModMatrix matrix{};
+        visitModulationMatrix(matrix,[&](const auto& name,const auto& field) {
+            values.emplace(name,static_cast<double>(field));
+        });
         return values;
     }();
     return defaults;
@@ -199,12 +222,19 @@ inline bool writePreset(std::ostream& output, Patch patch, bool sparse) {
     if (!valid) return false;
     std::ostringstream text;
     text.imbue(std::locale::classic()); text << (sparse?"VirionPatch 3\n":"VirionPatch 2\n") << std::setprecision(17);
-    const auto* defaults=sparse?&sparsePresetDefaults():nullptr;
+    const auto& defaults=sparsePresetDefaults();
+    bool hasMatrix=false;
+    visitModulationMatrix(patch.modulationMatrix,[&](const auto& name,const auto& field) {
+        const double value=static_cast<double>(field);
+        const double initial=defaults.at(name);
+        hasMatrix=hasMatrix || value!=initial || std::signbit(value)!=std::signbit(initial);
+    });
     detail::visitPatch(patch, [&](const auto& name, auto& field) {
         const double value=static_cast<double>(field);
-        if(defaults) {
-            const auto entry=defaults->find(name);
-            if(entry==defaults->end()){valid=false;return;}
+        if(!sparse && !hasMatrix && isModulationMatrixField(name))return;
+        if(sparse) {
+            const auto entry=defaults.find(name);
+            if(entry==defaults.end()){valid=false;return;}
             if(entry->second==value && std::signbit(entry->second)==std::signbit(value))return;
         }
         text << name << ' ' << value << '\n';
@@ -291,6 +321,7 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if (!seen.count("pulseWidth2")) { --expected; candidate.pulseWidth2 = candidate.pulseWidth; }
     if (advanced && !seen.count("subWaveform")) --expected;
     if (advanced && !seen.count("amplitudeVelocityAmount")) --expected;
+    if(advanced && std::none_of(seen.begin(),seen.end(),detail::isModulationMatrixField))expected-=detail::modMatrixFieldCount;
     if (!advanced) {
         if (!seen.count("oscillator1Semitones")) --expected;
         if (!seen.count("oscillator2Semitones")) --expected;

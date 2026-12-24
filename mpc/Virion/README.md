@@ -101,12 +101,11 @@ keeps its numeric mapping. The SDK requires a contiguous index space.
 Desktop builds retain the full list. To build the standalone package with
 the original numeric interface, pass `--full-host-parameters` to `scripts/build_mpc.py`.
 
-The modulation matrix shares Source and Destination popup artwork across
-routes and reuses one Amount widget across its eight pages. Each route keeps
-its own Source, Destination, and Amount. The standalone editor uses one
-wheel cursor and page per column, seeded from the route being edited. The
-popup keeps its own Open and Confirm actions so wheel presses still select
-the intended route. The in-skin preset picker binds each row and the page
+The modulation editor shares option rows and amount controls across the
+matrix and legacy pages. The standalone editor shares wheel cursors and
+pages for controls that have the same list of choices. Each popup owns its
+Open and Confirm actions, so pressing the wheel applies the choice to the
+active slot or destination. The in-skin preset picker binds each row and the page
 buttons to their native MPC actions. Its caption bindings provide the live
 factory and user preset names to the MPC skin.
 
@@ -265,7 +264,7 @@ There are **23 editing views in six groups**:
 | MAIN | 1 | Eight macros, filter 1/2 cutoff and resonance knobs, category filter and preset grid |
 | OSC | 5 | OSC Mix overview, OSC1, OSC2, OSC3, and shared More settings. Each source is type-adaptive |
 | FILTER / ENV / LFO | 5 | Two filter panels, four envelopes, two LFO panels, and filter/envelope More settings |
-| MOD | 8 | Four routes per page, with source/destination dropdowns and amount controls |
+| MOD | 8 | Six-slot modulation matrix, followed by the legacy route editor |
 | FX | 3 | Effects 1: Reverb, Delay, Chorus; Effects 2: Distortion & Analog Coloration, Atomizer, EQ; More: filter bank |
 | ARP | 1 | All 32 steps with individual enable, length and velocity controls |
 
@@ -347,6 +346,13 @@ defaults. Older Virion formats still load. Files over
 - **Width:** post-effects stereo width, from mono at 0% to unchanged at 100%.
 
 Macros leave base parameter values intact and never consume a modulation slot.
+
+The first MOD tab has six slots. Each row has one source, three destinations
+and three signed amounts. Set a destination to **Off** to disable that route.
+TI SysEx imports keep supported assignments in their original slot. The
+following MOD tabs expose the independent routes used by older Virion
+presets. Both kinds of routing are saved with the MPC project and Virion
+preset files.
 Attack/Release macros also adjust the raw TI2 stage controls when optional TI2
 amplitude mode is selected. Width changes an existing stereo
 image; it does not turn a mono patch into a stereo source.
@@ -405,9 +411,8 @@ visitor inside the audio callback.
 ## Current limits
 
 Full Virus TI control/algorithm and sound compatibility is not implemented. Missing
-families include LFO 3, the complete TI routing
-vocabulary, vocoder and exact TI effect algorithms and Atomizer external-input behavior. This
-native engine's 32 routes are not equivalent to the TI's entire modulation system.
+families include LFO 3, the remaining TI modulation sources and destinations,
+vocoder, exact TI effect algorithms and Atomizer external-input behavior.
 No external audio-input path or 16-part multi mode is implemented by this wrapper.
 TI SysEx/MIDI bank import is available through the fixed drive-root Virion/ folder
 and repository CLI tools. Host project/preset state is also supported.

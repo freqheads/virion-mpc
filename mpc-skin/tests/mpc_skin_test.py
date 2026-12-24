@@ -1776,6 +1776,13 @@ class MpcSkinTests(unittest.TestCase):
             for row in range(32):
                 self.assertTrue({f'mod{row}.{field}',f'ui.choice.mod{row}.{field}.open',
                                  f'ui.choice.mod{row}.{field}.confirm'} <= published)
+        self.assertTrue({f'ui.modulation.matrixDestination.{part}' for part in ('cursor','page')} <= published)
+        for slot in range(6):
+            self.assertIn(f'matrix{slot}.source',published)
+            for target in range(3):
+                prefix=f'matrix{slot}.target{target}'
+                self.assertTrue({prefix+'.destination',prefix+'.amount',f'ui.choice.{prefix}.destination.open',
+                                 f'ui.choice.{prefix}.destination.confirm'} <= published)
         self.assertLess(len(mapping),len(self.params))
 
     def test_native_tab_source_and_filter_dropdowns_target_canonical_parameters(self):

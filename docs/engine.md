@@ -119,7 +119,10 @@ Rates range from 0.01–40 Hz. Tempo sync uses `beatsPerCycle` (0.0625–64 beat
 host tempo (20–300 BPM), clamped to the same LFO rate range. Notes do not retrigger
 the LFOs. `prepare()` and `panic()` reset their phases.
 
-Thirty-two matrix slots add a source multiplied by an amount to a destination:
+The matrix has six slots. Each slot multiplies one source by three
+independent amounts and sends the results to its three destinations.
+The engine also evaluates the independent routes saved by older Virion
+presets and the dedicated LFO depths from Virus imports.
 
 | Sources | Value |
 | --- | --- |
@@ -264,8 +267,10 @@ firmware's fixed-point tick rounding. The matrix-source transfer function and
 host PPQ start/seek behavior are not TI-validated; current sync follows tempo.
 
 Version 1 native patches remain readable with advanced features disabled.
-Version 2 files preserve the new settings and 32 modulation slots; older builds
-reject that version. Classic/wavetable resource readers and preset bank I/O
+Current dense version 2 and sparse version 3 presets store six shared-source
+matrix slots with three destination/amount pairs each. Older files keep their
+independent routes and load the grouped slots at their defaults.
+Classic/wavetable resource readers and preset bank I/O
 allocate and must not run in an audio callback.
 
 Later version 2 files also store `subWaveform` and `amplitudeVelocityAmount`.

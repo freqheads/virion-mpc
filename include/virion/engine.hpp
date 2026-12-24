@@ -1487,14 +1487,27 @@ private:
         const auto controlOnly = [](ModDestination destination) {
             return destination == ModDestination::cutoff1 || destination == ModDestination::cutoff2 || destination == ModDestination::pan;
         };
+        const auto appendRoutes = [&](bool onControlTick) {
+            const auto add = [&](ModSource source, ModDestination destination, double amount) {
+                if (source != ModSource::none && destination != ModDestination::none &&
+                    amount != 0.0 && controlOnly(destination) == onControlTick)
+                    modulationRoutes_[modulationCount_++] = {source,destination,amount};
+            };
+            for (const auto& slot : patch_.modulation) add(slot.source,slot.destination,slot.amount);
+            for (bool extension : {false,true}) {
+                for (std::size_t slot=0;slot<patch_.modulationMatrix.size();++slot) {
+                    const auto& group=patch_.modulationMatrix[slot];
+                    const auto split=tiMatrixOriginalTargetCounts[slot];
+                    const auto begin=extension?split:0;
+                    const auto end=extension?group.targets.size():split;
+                    for (auto i=begin;i<end;++i) add(group.source,group.targets[i].destination,group.targets[i].amount);
+                }
+            }
+        };
         modulationCount_ = 0;
-        for (const auto& slot : patch_.modulation)
-            if (slot.source != ModSource::none && slot.amount != 0.0 && !controlOnly(slot.destination))
-                modulationRoutes_[modulationCount_++] = slot;
+        appendRoutes(false);
         modulationAudioCount_ = modulationCount_;
-        for (const auto& slot : patch_.modulation)
-            if (slot.source != ModSource::none && slot.amount != 0.0 && controlOnly(slot.destination))
-                modulationRoutes_[modulationCount_++] = slot;
+        appendRoutes(true);
         // Prepare type-safe scalar/array destinations once; preserve route order.
         for(std::size_t route=0;route<modulationCount_;++route) {
             auto& destination=modulationDestinations_[route];destination={};
@@ -1515,6 +1528,7 @@ private:
             default:break;
             }
         }
+
         // Derive only value admission; all existing routes, clocks and RNG
         // advances remain unchanged, including control-only destinations.
         lfoOutputNeeded_.fill(false);
@@ -1958,13 +1972,15 @@ private:
     const WavetableLibrary* wavetables_ = nullptr;
     const ClassicWaveLibrary* classicWaves_ = nullptr;
     WavetableBackend wavetableBackend_=WavetableBackend::scalar;
-    std::array<ModSlot, 32> modulationRoutes_{};
+    static constexpr std::size_t modulationRouteCapacity=Patch{}.modulation.size()+ModMatrix{}.size()*ModMatrixSlot{}.targets.size();
+    std::array<ModSlot,modulationRouteCapacity> modulationRoutes_{};
     struct PreparedModDestination {
-        double Modulation::* scalar=nullptr;
-        std::array<double,3> Modulation::* vector=nullptr;
+        double Modulation::*scalar=nullptr;
+        std::array<double,3> Modulation::*vector=nullptr;
         std::size_t index=0;
     };
-    std::array<PreparedModDestination,32> modulationDestinations_{};
+    std::array<PreparedModDestination,modulationRouteCapacity> modulationDestinations_{};
+
     // Keep the total for scope/admission guards, including control-only plans.
     std::size_t modulationCount_ = 0, modulationAudioCount_ = 0;
     Patch patch_;

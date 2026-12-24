@@ -7628,122 +7628,388 @@
   },
   {
     "section": "MOD",
-    "title": "MODULATION 01 - 04",
+    "title": "MODULATION MATRIX",
     "params": [
-      210,
-      211,
-      212,
-      null,
-      213,
-      214,
-      215,
-      null,
-      216,
-      217,
-      218,
-      null,
-      219,
-      220,
-      221,
-      null
+      5161,
+      5162,
+      5163,
+      5164,
+      5165,
+      5166,
+      5167,
+      5168,
+      5169,
+      5170,
+      5171,
+      5172,
+      5173,
+      5174,
+      5175,
+      5176,
+      5177,
+      5178,
+      5179,
+      5180,
+      5181,
+      5182,
+      5183,
+      5184,
+      5185,
+      5186,
+      5187,
+      5188,
+      5189,
+      5190,
+      5191,
+      5192,
+      5193,
+      5194,
+      5195,
+      5196,
+      5197,
+      5198,
+      5199,
+      5200,
+      5201,
+      5202
     ],
-    "kind": "modlist",
+    "kind": "modmatrix",
     "slots": [
       {
-        "index": 210,
-        "x": 100,
-        "y": 130,
-        "w": 318,
-        "h": 72,
-        "style": "dropdown"
+        "index": 5161,
+        "x": 68,
+        "y": 125,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
       },
       {
-        "index": 211,
-        "x": 438,
-        "y": 130,
-        "w": 398,
-        "h": 72,
-        "style": "dropdown"
+        "index": 5162,
+        "x": 266,
+        "y": 125,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
       },
       {
-        "index": 212,
-        "x": 856,
-        "y": 130,
-        "w": 370,
-        "h": 72,
-        "style": "amount"
+        "index": 5163,
+        "x": 484,
+        "y": 125,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
       },
       {
-        "index": 213,
-        "x": 100,
-        "y": 238,
-        "w": 318,
-        "h": 72,
-        "style": "dropdown"
+        "index": 5164,
+        "x": 596,
+        "y": 125,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
       },
       {
-        "index": 214,
-        "x": 438,
-        "y": 238,
-        "w": 398,
-        "h": 72,
-        "style": "dropdown"
+        "index": 5165,
+        "x": 814,
+        "y": 125,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
       },
       {
-        "index": 215,
-        "x": 856,
-        "y": 238,
-        "w": 370,
-        "h": 72,
-        "style": "amount"
+        "index": 5166,
+        "x": 926,
+        "y": 125,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
       },
       {
-        "index": 216,
-        "x": 100,
-        "y": 346,
-        "w": 318,
-        "h": 72,
-        "style": "dropdown"
+        "index": 5167,
+        "x": 1144,
+        "y": 125,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
       },
       {
-        "index": 217,
-        "x": 438,
-        "y": 346,
-        "w": 398,
-        "h": 72,
-        "style": "dropdown"
+        "index": 5168,
+        "x": 68,
+        "y": 202,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
       },
       {
-        "index": 218,
-        "x": 856,
-        "y": 346,
-        "w": 370,
-        "h": 72,
-        "style": "amount"
+        "index": 5169,
+        "x": 266,
+        "y": 202,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
       },
       {
-        "index": 219,
-        "x": 100,
-        "y": 454,
-        "w": 318,
-        "h": 72,
-        "style": "dropdown"
+        "index": 5170,
+        "x": 484,
+        "y": 202,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
       },
       {
-        "index": 220,
-        "x": 438,
-        "y": 454,
-        "w": 398,
-        "h": 72,
-        "style": "dropdown"
+        "index": 5171,
+        "x": 596,
+        "y": 202,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
       },
       {
-        "index": 221,
-        "x": 856,
-        "y": 454,
-        "w": 370,
-        "h": 72,
-        "style": "amount"
+        "index": 5172,
+        "x": 814,
+        "y": 202,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5173,
+        "x": 926,
+        "y": 202,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5174,
+        "x": 1144,
+        "y": 202,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5175,
+        "x": 68,
+        "y": 279,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5176,
+        "x": 266,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5177,
+        "x": 484,
+        "y": 279,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5178,
+        "x": 596,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5179,
+        "x": 814,
+        "y": 279,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5180,
+        "x": 926,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5181,
+        "x": 1144,
+        "y": 279,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5182,
+        "x": 68,
+        "y": 356,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5183,
+        "x": 266,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5184,
+        "x": 484,
+        "y": 356,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5185,
+        "x": 596,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5186,
+        "x": 814,
+        "y": 356,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5187,
+        "x": 926,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5188,
+        "x": 1144,
+        "y": 356,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5189,
+        "x": 68,
+        "y": 433,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5190,
+        "x": 266,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5191,
+        "x": 484,
+        "y": 433,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5192,
+        "x": 596,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5193,
+        "x": 814,
+        "y": 433,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5194,
+        "x": 926,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5195,
+        "x": 1144,
+        "y": 433,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5196,
+        "x": 68,
+        "y": 510,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5197,
+        "x": 266,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5198,
+        "x": 484,
+        "y": 510,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5199,
+        "x": 596,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5200,
+        "x": 814,
+        "y": 510,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5201,
+        "x": 926,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5202,
+        "x": 1144,
+        "y": 510,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
       }
     ],
     "background": "page-11.png",
@@ -7768,7 +8034,7 @@
         ]
       },
       {
-        "text": "MODULATION 01 - 04",
+        "text": "MODULATION MATRIX",
         "xy": [
           226,
           25
@@ -7781,15 +8047,15 @@
         "ink_bbox": [
           226,
           29,
-          430,
+          444,
           44
         ]
       },
       {
         "text": "SOURCE",
         "xy": [
-          100,
-          94
+          76,
+          97
         ],
         "anchor": null,
         "fill": "#aeb0b7",
@@ -7797,17 +8063,17 @@
         "font_size": 17,
         "bold": true,
         "ink_bbox": [
-          100,
-          98,
-          171,
-          110
+          76,
+          101,
+          147,
+          113
         ]
       },
       {
-        "text": "DESTINATION",
+        "text": "DESTINATION 1",
         "xy": [
-          438,
-          94
+          268,
+          97
         ],
         "anchor": null,
         "fill": "#aeb0b7",
@@ -7815,17 +8081,17 @@
         "font_size": 17,
         "bold": true,
         "ink_bbox": [
-          438,
-          98,
-          551,
-          110
+          268,
+          101,
+          395,
+          113
         ]
       },
       {
         "text": "AMOUNT",
         "xy": [
-          860,
-          94
+          486,
+          97
         ],
         "anchor": null,
         "fill": "#aeb0b7",
@@ -7833,118 +8099,190 @@
         "font_size": 17,
         "bold": true,
         "ink_bbox": [
-          860,
-          98,
-          934,
-          110
+          486,
+          101,
+          560,
+          113
         ]
       },
       {
-        "text": "PAGE 1 / 8",
+        "text": "DESTINATION 2",
         "xy": [
-          1250,
-          94
+          598,
+          97
         ],
-        "anchor": "ra",
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          598,
+          101,
+          725,
+          113
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          816,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          816,
+          101,
+          890,
+          113
+        ]
+      },
+      {
+        "text": "DESTINATION 3",
+        "xy": [
+          928,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          928,
+          101,
+          1055,
+          113
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          1146,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1146,
+          101,
+          1220,
+          113
+        ]
+      },
+      {
+        "text": "1",
+        "xy": [
+          34,
+          143
+        ],
+        "anchor": null,
         "fill": "#f4f3ef",
         "colour": "fff4f3ef",
-        "font_size": 17,
+        "font_size": 23,
         "bold": true,
         "ink_bbox": [
-          1165,
-          98,
-          1250,
-          110
+          34,
+          147,
+          47,
+          164
         ]
       },
       {
-        "text": "01",
+        "text": "2",
         "xy": [
-          28,
-          158
+          34,
+          220
         ],
         "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 24,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
         "bold": true,
         "ink_bbox": [
-          28,
-          163,
-          54,
-          180
+          34,
+          224,
+          47,
+          241
         ]
       },
       {
-        "text": "02",
+        "text": "3",
         "xy": [
-          28,
-          266
+          34,
+          297
         ],
         "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 24,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
         "bold": true,
         "ink_bbox": [
-          28,
-          271,
-          54,
-          288
+          34,
+          301,
+          47,
+          318
         ]
       },
       {
-        "text": "03",
+        "text": "4",
         "xy": [
-          28,
+          34,
           374
         ],
         "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 24,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
         "bold": true,
         "ink_bbox": [
-          28,
-          379,
-          54,
-          396
+          34,
+          378,
+          47,
+          395
         ]
       },
       {
-        "text": "04",
+        "text": "5",
         "xy": [
-          28,
-          482
+          34,
+          451
         ],
         "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 24,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
         "bold": true,
         "ink_bbox": [
-          28,
-          487,
-          54,
-          504
+          34,
+          455,
+          47,
+          472
         ]
       },
       {
-        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
+        "text": "6",
         "xy": [
-          28,
-          570
+          34,
+          528
         ],
         "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 14,
-        "bold": false,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
+        "bold": true,
         "ink_bbox": [
-          28,
-          573,
-          543,
-          583
+          34,
+          532,
+          47,
+          549
         ]
       }
     ],
@@ -7952,10 +8290,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          100,
-          130,
-          418,
-          202
+          68,
+          125,
+          248,
+          177
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -7965,10 +8303,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          438,
-          130,
-          836,
-          202
+          266,
+          125,
+          474,
+          177
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -7978,10 +8316,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          856,
-          130,
-          1226,
-          202
+          484,
+          125,
+          592,
+          177
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -7991,10 +8329,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          100,
-          238,
-          418,
-          310
+          596,
+          125,
+          804,
+          177
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8004,10 +8342,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          438,
-          238,
-          836,
-          310
+          814,
+          125,
+          922,
+          177
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8017,10 +8355,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          856,
-          238,
-          1226,
-          310
+          926,
+          125,
+          1134,
+          177
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8030,10 +8368,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          100,
-          346,
-          418,
-          418
+          1144,
+          125,
+          1252,
+          177
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8043,10 +8381,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          438,
-          346,
-          836,
-          418
+          68,
+          202,
+          248,
+          254
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8056,10 +8394,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          856,
-          346,
-          1226,
-          418
+          266,
+          202,
+          474,
+          254
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8069,10 +8407,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          100,
-          454,
-          418,
-          526
+          484,
+          202,
+          592,
+          254
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8082,10 +8420,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          438,
-          454,
-          836,
-          526
+          596,
+          202,
+          804,
+          254
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8095,10 +8433,400 @@
       {
         "kind": "rectangle",
         "xy": [
-          856,
-          454,
-          1226,
-          526
+          814,
+          202,
+          922,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          202,
+          1134,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          202,
+          1252,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          279,
+          248,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          279,
+          474,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          279,
+          592,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          279,
+          804,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          279,
+          922,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          279,
+          1134,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          279,
+          1252,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          356,
+          248,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          356,
+          474,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          356,
+          592,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          356,
+          804,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          356,
+          922,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          356,
+          1134,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          356,
+          1252,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          433,
+          248,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          433,
+          474,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          433,
+          592,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          433,
+          804,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          433,
+          922,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          433,
+          1134,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          433,
+          1252,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          510,
+          248,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          510,
+          474,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          510,
+          592,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          510,
+          804,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          510,
+          922,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          510,
+          1134,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          510,
+          1252,
+          562
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8108,27 +8836,22 @@
     ],
     "function_key": 3,
     "subtab": 0,
-    "qlink_rects": [
-      "92 122 1142 88",
-      "92 230 1142 88",
-      "92 338 1142 88",
-      "92 446 1142 88"
-    ],
+    "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [
       {
-        "component": "Extra-Mod list control-210",
-        "parameter": 210,
-        "x": 100,
-        "y": 130,
-        "w": 318,
-        "h": 72,
+        "component": "Extra-Mod list control-5161",
+        "parameter": 5161,
+        "x": 68,
+        "y": 125,
+        "w": 180,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          318,
-          72
+          180,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -8139,12 +8862,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              134,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8155,12 +8878,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              158,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8169,18 +8892,18 @@
         ]
       },
       {
-        "component": "Extra-Mod list control-211",
-        "parameter": 211,
-        "x": 438,
-        "y": 130,
-        "w": 398,
-        "h": 72,
+        "component": "Extra-Mod list control-5162",
+        "parameter": 5162,
+        "x": 266,
+        "y": 125,
+        "w": 208,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          398,
-          72
+          208,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -8191,12 +8914,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              162,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8207,12 +8930,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              186,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8221,18 +8944,18 @@
         ]
       },
       {
-        "component": "Extra-Mod list control-213",
-        "parameter": 213,
-        "x": 100,
-        "y": 238,
-        "w": 318,
-        "h": 72,
+        "component": "Extra-Mod list control-5164",
+        "parameter": 5164,
+        "x": 596,
+        "y": 125,
+        "w": 208,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          318,
-          72
+          208,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -8243,12 +8966,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              162,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8259,12 +8982,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              186,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8273,18 +8996,18 @@
         ]
       },
       {
-        "component": "Extra-Mod list control-214",
-        "parameter": 214,
-        "x": 438,
-        "y": 238,
-        "w": 398,
-        "h": 72,
+        "component": "Extra-Mod list control-5166",
+        "parameter": 5166,
+        "x": 926,
+        "y": 125,
+        "w": 208,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          398,
-          72
+          208,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -8295,12 +9018,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              162,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8311,12 +9034,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              186,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8325,18 +9048,18 @@
         ]
       },
       {
-        "component": "Extra-Mod list control-216",
-        "parameter": 216,
-        "x": 100,
-        "y": 346,
-        "w": 318,
-        "h": 72,
+        "component": "Extra-Mod list control-5168",
+        "parameter": 5168,
+        "x": 68,
+        "y": 202,
+        "w": 180,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          318,
-          72
+          180,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -8347,12 +9070,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              134,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8363,12 +9086,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              158,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8377,18 +9100,18 @@
         ]
       },
       {
-        "component": "Extra-Mod list control-217",
-        "parameter": 217,
-        "x": 438,
-        "y": 346,
-        "w": 398,
-        "h": 72,
+        "component": "Extra-Mod list control-5169",
+        "parameter": 5169,
+        "x": 266,
+        "y": 202,
+        "w": 208,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          398,
-          72
+          208,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -8399,12 +9122,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              162,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8415,12 +9138,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              186,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8429,18 +9152,18 @@
         ]
       },
       {
-        "component": "Extra-Mod list control-219",
-        "parameter": 219,
-        "x": 100,
-        "y": 454,
-        "w": 318,
-        "h": 72,
+        "component": "Extra-Mod list control-5171",
+        "parameter": 5171,
+        "x": 596,
+        "y": 202,
+        "w": 208,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          318,
-          72
+          208,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -8451,12 +9174,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              162,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8467,12 +9190,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              186,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8481,18 +9204,18 @@
         ]
       },
       {
-        "component": "Extra-Mod list control-220",
-        "parameter": 220,
-        "x": 438,
-        "y": 454,
-        "w": 398,
-        "h": 72,
+        "component": "Extra-Mod list control-5173",
+        "parameter": 5173,
+        "x": 926,
+        "y": 202,
+        "w": 208,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          398,
-          72
+          208,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -8503,12 +9226,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              162,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8519,12 +9242,844 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              186,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5175",
+        "parameter": 5175,
+        "x": 68,
+        "y": 279,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5176",
+        "parameter": 5176,
+        "x": 266,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5178",
+        "parameter": 5178,
+        "x": 596,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5180",
+        "parameter": 5180,
+        "x": 926,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5182",
+        "parameter": 5182,
+        "x": 68,
+        "y": 356,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5183",
+        "parameter": 5183,
+        "x": 266,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5185",
+        "parameter": 5185,
+        "x": 596,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5187",
+        "parameter": 5187,
+        "x": 926,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5189",
+        "parameter": 5189,
+        "x": 68,
+        "y": 433,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5190",
+        "parameter": 5190,
+        "x": 266,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5192",
+        "parameter": 5192,
+        "x": 596,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5194",
+        "parameter": 5194,
+        "x": 926,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5196",
+        "parameter": 5196,
+        "x": 68,
+        "y": 510,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5197",
+        "parameter": 5197,
+        "x": 266,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5199",
+        "parameter": 5199,
+        "x": 596,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5201",
+        "parameter": 5201,
+        "x": 926,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -8540,122 +10095,227 @@
   },
   {
     "section": "MOD",
-    "title": "MODULATION 05 - 08",
+    "title": "LEGACY ROUTES 01 - 08",
     "params": [
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
       222,
       223,
       224,
-      null,
       225,
       226,
       227,
-      null,
       228,
       229,
       230,
-      null,
       231,
       232,
-      233,
-      null
+      233
     ],
     "kind": "modlist",
+    "first_route": 0,
     "slots": [
       {
+        "index": 210,
+        "x": 66,
+        "y": 131,
+        "w": 181,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 211,
+        "x": 259,
+        "y": 131,
+        "w": 216,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 212,
+        "x": 494,
+        "y": 131,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 213,
+        "x": 66,
+        "y": 230,
+        "w": 181,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 214,
+        "x": 259,
+        "y": 230,
+        "w": 216,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 215,
+        "x": 494,
+        "y": 230,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 216,
+        "x": 66,
+        "y": 329,
+        "w": 181,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 217,
+        "x": 259,
+        "y": 329,
+        "w": 216,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 218,
+        "x": 494,
+        "y": 329,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 219,
+        "x": 66,
+        "y": 428,
+        "w": 181,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 220,
+        "x": 259,
+        "y": 428,
+        "w": 216,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 221,
+        "x": 494,
+        "y": 428,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
         "index": 222,
-        "x": 100,
-        "y": 130,
-        "w": 318,
-        "h": 72,
-        "style": "dropdown"
+        "x": 692,
+        "y": 131,
+        "w": 181,
+        "h": 52,
+        "style": "modSelect"
       },
       {
         "index": 223,
-        "x": 438,
-        "y": 130,
-        "w": 398,
-        "h": 72,
-        "style": "dropdown"
+        "x": 885,
+        "y": 131,
+        "w": 216,
+        "h": 52,
+        "style": "modSelect"
       },
       {
         "index": 224,
-        "x": 856,
-        "y": 130,
-        "w": 370,
-        "h": 72,
-        "style": "amount"
+        "x": 1120,
+        "y": 131,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
       },
       {
         "index": 225,
-        "x": 100,
-        "y": 238,
-        "w": 318,
-        "h": 72,
-        "style": "dropdown"
+        "x": 692,
+        "y": 230,
+        "w": 181,
+        "h": 52,
+        "style": "modSelect"
       },
       {
         "index": 226,
-        "x": 438,
-        "y": 238,
-        "w": 398,
-        "h": 72,
-        "style": "dropdown"
+        "x": 885,
+        "y": 230,
+        "w": 216,
+        "h": 52,
+        "style": "modSelect"
       },
       {
         "index": 227,
-        "x": 856,
-        "y": 238,
-        "w": 370,
-        "h": 72,
-        "style": "amount"
+        "x": 1120,
+        "y": 230,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
       },
       {
         "index": 228,
-        "x": 100,
-        "y": 346,
-        "w": 318,
-        "h": 72,
-        "style": "dropdown"
+        "x": 692,
+        "y": 329,
+        "w": 181,
+        "h": 52,
+        "style": "modSelect"
       },
       {
         "index": 229,
-        "x": 438,
-        "y": 346,
-        "w": 398,
-        "h": 72,
-        "style": "dropdown"
+        "x": 885,
+        "y": 329,
+        "w": 216,
+        "h": 52,
+        "style": "modSelect"
       },
       {
         "index": 230,
-        "x": 856,
-        "y": 346,
-        "w": 370,
-        "h": 72,
-        "style": "amount"
+        "x": 1120,
+        "y": 329,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
       },
       {
         "index": 231,
-        "x": 100,
-        "y": 454,
-        "w": 318,
-        "h": 72,
-        "style": "dropdown"
+        "x": 692,
+        "y": 428,
+        "w": 181,
+        "h": 52,
+        "style": "modSelect"
       },
       {
         "index": 232,
-        "x": 438,
-        "y": 454,
-        "w": 398,
-        "h": 72,
-        "style": "dropdown"
+        "x": 885,
+        "y": 428,
+        "w": 216,
+        "h": 52,
+        "style": "modSelect"
       },
       {
         "index": 233,
-        "x": 856,
-        "y": 454,
-        "w": 370,
-        "h": 72,
-        "style": "amount"
+        "x": 1120,
+        "y": 428,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
       }
     ],
     "background": "page-12.png",
@@ -8680,7 +10340,7 @@
         ]
       },
       {
-        "text": "MODULATION 05 - 08",
+        "text": "LEGACY ROUTES 01 - 08",
         "xy": [
           226,
           25
@@ -8693,15 +10353,15 @@
         "ink_bbox": [
           226,
           29,
-          430,
+          465,
           44
         ]
       },
       {
         "text": "SOURCE",
         "xy": [
-          100,
-          94
+          68,
+          95
         ],
         "anchor": null,
         "fill": "#aeb0b7",
@@ -8709,17 +10369,17 @@
         "font_size": 17,
         "bold": true,
         "ink_bbox": [
-          100,
-          98,
-          171,
-          110
+          68,
+          99,
+          139,
+          111
         ]
       },
       {
         "text": "DESTINATION",
         "xy": [
-          438,
-          94
+          261,
+          95
         ],
         "anchor": null,
         "fill": "#aeb0b7",
@@ -8727,17 +10387,17 @@
         "font_size": 17,
         "bold": true,
         "ink_bbox": [
-          438,
-          98,
-          551,
-          110
+          261,
+          99,
+          374,
+          111
         ]
       },
       {
         "text": "AMOUNT",
         "xy": [
-          860,
-          94
+          496,
+          95
         ],
         "anchor": null,
         "fill": "#aeb0b7",
@@ -8745,118 +10405,208 @@
         "font_size": 17,
         "bold": true,
         "ink_bbox": [
-          860,
-          98,
-          934,
-          110
+          496,
+          99,
+          570,
+          111
         ]
       },
       {
-        "text": "PAGE 2 / 8",
+        "text": "01",
         "xy": [
-          1250,
-          94
+          24,
+          146
         ],
-        "anchor": "ra",
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 22,
+        "bold": true,
+        "ink_bbox": [
+          24,
+          150,
+          48,
+          166
+        ]
+      },
+      {
+        "text": "02",
+        "xy": [
+          24,
+          245
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 22,
+        "bold": true,
+        "ink_bbox": [
+          24,
+          249,
+          48,
+          265
+        ]
+      },
+      {
+        "text": "03",
+        "xy": [
+          24,
+          344
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 22,
+        "bold": true,
+        "ink_bbox": [
+          24,
+          348,
+          48,
+          364
+        ]
+      },
+      {
+        "text": "04",
+        "xy": [
+          24,
+          443
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 22,
+        "bold": true,
+        "ink_bbox": [
+          24,
+          447,
+          48,
+          463
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          694,
+          95
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
         "font_size": 17,
         "bold": true,
         "ink_bbox": [
-          1165,
-          98,
-          1250,
-          110
+          694,
+          99,
+          765,
+          111
+        ]
+      },
+      {
+        "text": "DESTINATION",
+        "xy": [
+          887,
+          95
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          887,
+          99,
+          1000,
+          111
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          1122,
+          95
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1122,
+          99,
+          1196,
+          111
         ]
       },
       {
         "text": "05",
         "xy": [
-          28,
-          158
+          650,
+          146
         ],
         "anchor": null,
         "fill": "#aeb0b7",
         "colour": "ffaeb0b7",
-        "font_size": 24,
+        "font_size": 22,
         "bold": true,
         "ink_bbox": [
-          28,
-          163,
-          54,
-          180
+          650,
+          150,
+          674,
+          166
         ]
       },
       {
         "text": "06",
         "xy": [
-          28,
-          266
+          650,
+          245
         ],
         "anchor": null,
         "fill": "#aeb0b7",
         "colour": "ffaeb0b7",
-        "font_size": 24,
+        "font_size": 22,
         "bold": true,
         "ink_bbox": [
-          28,
-          271,
-          54,
-          288
+          650,
+          249,
+          674,
+          265
         ]
       },
       {
         "text": "07",
         "xy": [
-          28,
-          374
+          650,
+          344
         ],
         "anchor": null,
         "fill": "#aeb0b7",
         "colour": "ffaeb0b7",
-        "font_size": 24,
+        "font_size": 22,
         "bold": true,
         "ink_bbox": [
-          28,
-          379,
-          54,
-          396
+          650,
+          348,
+          674,
+          364
         ]
       },
       {
         "text": "08",
         "xy": [
-          28,
-          482
+          650,
+          443
         ],
         "anchor": null,
         "fill": "#aeb0b7",
         "colour": "ffaeb0b7",
-        "font_size": 24,
+        "font_size": 22,
         "bold": true,
         "ink_bbox": [
-          28,
-          487,
-          54,
-          504
-        ]
-      },
-      {
-        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
-        "xy": [
-          28,
-          570
-        ],
-        "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 14,
-        "bold": false,
-        "ink_bbox": [
-          28,
-          573,
-          543,
-          583
+          650,
+          447,
+          674,
+          463
         ]
       }
     ],
@@ -8864,10 +10614,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          100,
-          130,
-          418,
-          202
+          66,
+          131,
+          247,
+          183
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8877,10 +10627,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          438,
-          130,
-          836,
-          202
+          259,
+          131,
+          475,
+          183
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8890,10 +10640,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          856,
-          130,
-          1226,
-          202
+          494,
+          131,
+          602,
+          183
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8903,10 +10653,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          100,
-          238,
-          418,
-          310
+          66,
+          230,
+          247,
+          282
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8916,10 +10666,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          438,
-          238,
-          836,
-          310
+          259,
+          230,
+          475,
+          282
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8929,10 +10679,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          856,
-          238,
-          1226,
-          310
+          494,
+          230,
+          602,
+          282
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8942,10 +10692,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          100,
-          346,
-          418,
-          418
+          66,
+          329,
+          247,
+          381
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8955,10 +10705,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          438,
-          346,
-          836,
-          418
+          259,
+          329,
+          475,
+          381
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8968,10 +10718,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          856,
-          346,
-          1226,
-          418
+          494,
+          329,
+          602,
+          381
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8981,10 +10731,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          100,
-          454,
-          418,
-          526
+          66,
+          428,
+          247,
+          480
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -8994,10 +10744,10 @@
       {
         "kind": "rectangle",
         "xy": [
-          438,
-          454,
-          836,
-          526
+          259,
+          428,
+          475,
+          480
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -9007,10 +10757,166 @@
       {
         "kind": "rectangle",
         "xy": [
-          856,
-          454,
-          1226,
-          526
+          494,
+          428,
+          602,
+          480
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          692,
+          131,
+          873,
+          183
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          885,
+          131,
+          1101,
+          183
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1120,
+          131,
+          1228,
+          183
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          692,
+          230,
+          873,
+          282
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          885,
+          230,
+          1101,
+          282
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1120,
+          230,
+          1228,
+          282
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          692,
+          329,
+          873,
+          381
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          885,
+          329,
+          1101,
+          381
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1120,
+          329,
+          1228,
+          381
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          692,
+          428,
+          873,
+          480
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          885,
+          428,
+          1101,
+          480
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1120,
+          428,
+          1228,
+          480
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -9020,27 +10926,22 @@
     ],
     "function_key": 3,
     "subtab": 1,
-    "qlink_rects": [
-      "92 122 1142 88",
-      "92 230 1142 88",
-      "92 338 1142 88",
-      "92 446 1142 88"
-    ],
+    "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [
       {
-        "component": "Extra-Mod list control-222",
-        "parameter": 222,
-        "x": 100,
-        "y": 130,
-        "w": 318,
-        "h": 72,
+        "component": "Extra-Mod list control-210",
+        "parameter": 210,
+        "x": 66,
+        "y": 131,
+        "w": 181,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          318,
-          72
+          181,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -9051,12 +10952,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              135,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9067,12 +10968,428 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              159,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-211",
+        "parameter": 211,
+        "x": 259,
+        "y": 131,
+        "w": 216,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          216,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              170,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              194,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-213",
+        "parameter": 213,
+        "x": 66,
+        "y": 230,
+        "w": 181,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          181,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              135,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              159,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-214",
+        "parameter": 214,
+        "x": 259,
+        "y": 230,
+        "w": 216,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          216,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              170,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              194,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-216",
+        "parameter": 216,
+        "x": 66,
+        "y": 329,
+        "w": 181,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          181,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              135,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              159,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-217",
+        "parameter": 217,
+        "x": 259,
+        "y": 329,
+        "w": 216,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          216,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              170,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              194,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-219",
+        "parameter": 219,
+        "x": 66,
+        "y": 428,
+        "w": 181,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          181,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              135,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              159,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-220",
+        "parameter": 220,
+        "x": 259,
+        "y": 428,
+        "w": 216,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          216,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              170,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              194,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-222",
+        "parameter": 222,
+        "x": 692,
+        "y": 131,
+        "w": 181,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          181,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              135,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              159,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9083,16 +11400,16 @@
       {
         "component": "Extra-Mod list control-223",
         "parameter": 223,
-        "x": 438,
-        "y": 130,
-        "w": 398,
-        "h": 72,
+        "x": 885,
+        "y": 131,
+        "w": 216,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          398,
-          72
+          216,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -9103,12 +11420,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              170,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9119,12 +11436,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              194,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9135,16 +11452,16 @@
       {
         "component": "Extra-Mod list control-225",
         "parameter": 225,
-        "x": 100,
-        "y": 238,
-        "w": 318,
-        "h": 72,
+        "x": 692,
+        "y": 230,
+        "w": 181,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          318,
-          72
+          181,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -9155,12 +11472,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              135,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9171,12 +11488,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              159,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9187,16 +11504,16 @@
       {
         "component": "Extra-Mod list control-226",
         "parameter": 226,
-        "x": 438,
-        "y": 238,
-        "w": 398,
-        "h": 72,
+        "x": 885,
+        "y": 230,
+        "w": 216,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          398,
-          72
+          216,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -9207,12 +11524,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              170,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9223,12 +11540,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              194,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9239,16 +11556,16 @@
       {
         "component": "Extra-Mod list control-228",
         "parameter": 228,
-        "x": 100,
-        "y": 346,
-        "w": 318,
-        "h": 72,
+        "x": 692,
+        "y": 329,
+        "w": 181,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          318,
-          72
+          181,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -9259,12 +11576,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              135,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9275,12 +11592,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              159,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9291,16 +11608,16 @@
       {
         "component": "Extra-Mod list control-229",
         "parameter": 229,
-        "x": 438,
-        "y": 346,
-        "w": 398,
-        "h": 72,
+        "x": 885,
+        "y": 329,
+        "w": 216,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          398,
-          72
+          216,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -9311,12 +11628,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              170,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9327,12 +11644,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              194,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9343,16 +11660,16 @@
       {
         "component": "Extra-Mod list control-231",
         "parameter": 231,
-        "x": 100,
-        "y": 454,
-        "w": 318,
-        "h": 72,
+        "x": 692,
+        "y": 428,
+        "w": 181,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          318,
-          72
+          181,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -9363,12 +11680,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              135,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9379,12 +11696,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              159,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9395,16 +11712,16 @@
       {
         "component": "Extra-Mod list control-232",
         "parameter": 232,
-        "x": 438,
-        "y": 454,
-        "w": 398,
-        "h": 72,
+        "x": 885,
+        "y": 428,
+        "w": 216,
+        "h": 52,
         "conditions": [],
         "body": [
           0,
           0,
-          398,
-          72
+          216,
+          52
         ],
         "image": "",
         "background_colour": "ff212225",
@@ -9415,12 +11732,12 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              170,
+              48
             ],
-            "size": 24.0,
+            "size": 18.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9431,12 +11748,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              194,
+              2,
+              20,
+              48
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -9452,26 +11769,23 @@
   },
   {
     "section": "MOD",
-    "title": "MODULATION 09 - 12",
+    "title": "LEGACY ROUTES 09 - 12",
     "params": [
       234,
       235,
       236,
-      null,
       237,
       238,
       239,
-      null,
       240,
       241,
       242,
-      null,
       243,
       244,
-      245,
-      null
+      245
     ],
     "kind": "modlist",
+    "first_route": 8,
     "slots": [
       {
         "index": 234,
@@ -9592,7 +11906,7 @@
         ]
       },
       {
-        "text": "MODULATION 09 - 12",
+        "text": "LEGACY ROUTES 09 - 12",
         "xy": [
           226,
           25
@@ -9605,7 +11919,7 @@
         "ink_bbox": [
           226,
           29,
-          430,
+          465,
           44
         ]
       },
@@ -9660,24 +11974,6 @@
           860,
           98,
           934,
-          110
-        ]
-      },
-      {
-        "text": "PAGE 3 / 8",
-        "xy": [
-          1250,
-          94
-        ],
-        "anchor": "ra",
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          1165,
-          98,
-          1250,
           110
         ]
       },
@@ -9751,24 +12047,6 @@
           487,
           54,
           504
-        ]
-      },
-      {
-        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
-        "xy": [
-          28,
-          570
-        ],
-        "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 14,
-        "bold": false,
-        "ink_bbox": [
-          28,
-          573,
-          543,
-          583
         ]
       }
     ],
@@ -9963,10 +12241,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -9979,12 +12257,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10015,10 +12293,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10031,12 +12309,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10067,10 +12345,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10083,12 +12361,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10119,10 +12397,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10135,12 +12413,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10171,10 +12449,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10187,12 +12465,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10223,10 +12501,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10239,12 +12517,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10275,10 +12553,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10291,12 +12569,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10327,10 +12605,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10343,12 +12621,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10364,26 +12642,23 @@
   },
   {
     "section": "MOD",
-    "title": "MODULATION 13 - 16",
+    "title": "LEGACY ROUTES 13 - 16",
     "params": [
       246,
       247,
       248,
-      null,
       249,
       250,
       251,
-      null,
       252,
       253,
       254,
-      null,
       255,
       256,
-      257,
-      null
+      257
     ],
     "kind": "modlist",
+    "first_route": 12,
     "slots": [
       {
         "index": 246,
@@ -10504,7 +12779,7 @@
         ]
       },
       {
-        "text": "MODULATION 13 - 16",
+        "text": "LEGACY ROUTES 13 - 16",
         "xy": [
           226,
           25
@@ -10517,7 +12792,7 @@
         "ink_bbox": [
           226,
           29,
-          430,
+          465,
           44
         ]
       },
@@ -10572,24 +12847,6 @@
           860,
           98,
           934,
-          110
-        ]
-      },
-      {
-        "text": "PAGE 4 / 8",
-        "xy": [
-          1250,
-          94
-        ],
-        "anchor": "ra",
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          1165,
-          98,
-          1250,
           110
         ]
       },
@@ -10663,24 +12920,6 @@
           487,
           54,
           504
-        ]
-      },
-      {
-        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
-        "xy": [
-          28,
-          570
-        ],
-        "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 14,
-        "bold": false,
-        "ink_bbox": [
-          28,
-          573,
-          543,
-          583
         ]
       }
     ],
@@ -10875,10 +13114,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10891,12 +13130,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10927,10 +13166,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10943,12 +13182,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -10979,10 +13218,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -10995,12 +13234,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11031,10 +13270,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -11047,12 +13286,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11083,10 +13322,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -11099,12 +13338,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11135,10 +13374,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -11151,12 +13390,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11187,10 +13426,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -11203,12 +13442,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11239,10 +13478,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -11255,12 +13494,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11276,26 +13515,23 @@
   },
   {
     "section": "MOD",
-    "title": "MODULATION 17 - 20",
+    "title": "LEGACY ROUTES 17 - 20",
     "params": [
       258,
       259,
       260,
-      null,
       261,
       262,
       263,
-      null,
       264,
       265,
       266,
-      null,
       267,
       268,
-      269,
-      null
+      269
     ],
     "kind": "modlist",
+    "first_route": 16,
     "slots": [
       {
         "index": 258,
@@ -11416,7 +13652,7 @@
         ]
       },
       {
-        "text": "MODULATION 17 - 20",
+        "text": "LEGACY ROUTES 17 - 20",
         "xy": [
           226,
           25
@@ -11429,7 +13665,7 @@
         "ink_bbox": [
           226,
           29,
-          430,
+          465,
           44
         ]
       },
@@ -11484,24 +13720,6 @@
           860,
           98,
           934,
-          110
-        ]
-      },
-      {
-        "text": "PAGE 5 / 8",
-        "xy": [
-          1250,
-          94
-        ],
-        "anchor": "ra",
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          1165,
-          98,
-          1250,
           110
         ]
       },
@@ -11575,24 +13793,6 @@
           487,
           54,
           504
-        ]
-      },
-      {
-        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
-        "xy": [
-          28,
-          570
-        ],
-        "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 14,
-        "bold": false,
-        "ink_bbox": [
-          28,
-          573,
-          543,
-          583
         ]
       }
     ],
@@ -11787,10 +13987,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -11803,12 +14003,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11839,10 +14039,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -11855,12 +14055,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11891,10 +14091,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -11907,12 +14107,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11943,10 +14143,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -11959,12 +14159,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -11995,10 +14195,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12011,12 +14211,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -12047,10 +14247,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12063,12 +14263,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -12099,10 +14299,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12115,12 +14315,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -12151,10 +14351,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12167,12 +14367,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -12188,26 +14388,23 @@
   },
   {
     "section": "MOD",
-    "title": "MODULATION 21 - 24",
+    "title": "LEGACY ROUTES 21 - 24",
     "params": [
       270,
       271,
       272,
-      null,
       273,
       274,
       275,
-      null,
       276,
       277,
       278,
-      null,
       279,
       280,
-      281,
-      null
+      281
     ],
     "kind": "modlist",
+    "first_route": 20,
     "slots": [
       {
         "index": 270,
@@ -12328,7 +14525,7 @@
         ]
       },
       {
-        "text": "MODULATION 21 - 24",
+        "text": "LEGACY ROUTES 21 - 24",
         "xy": [
           226,
           25
@@ -12341,7 +14538,7 @@
         "ink_bbox": [
           226,
           29,
-          430,
+          465,
           44
         ]
       },
@@ -12396,24 +14593,6 @@
           860,
           98,
           934,
-          110
-        ]
-      },
-      {
-        "text": "PAGE 6 / 8",
-        "xy": [
-          1250,
-          94
-        ],
-        "anchor": "ra",
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          1165,
-          98,
-          1250,
           110
         ]
       },
@@ -12487,24 +14666,6 @@
           487,
           54,
           504
-        ]
-      },
-      {
-        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
-        "xy": [
-          28,
-          570
-        ],
-        "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 14,
-        "bold": false,
-        "ink_bbox": [
-          28,
-          573,
-          543,
-          583
         ]
       }
     ],
@@ -12699,10 +14860,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12715,12 +14876,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -12751,10 +14912,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12767,12 +14928,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -12803,10 +14964,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12819,12 +14980,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -12855,10 +15016,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12871,12 +15032,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -12907,10 +15068,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12923,12 +15084,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -12959,10 +15120,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -12975,12 +15136,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13011,10 +15172,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13027,12 +15188,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13063,10 +15224,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13079,12 +15240,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13100,26 +15261,23 @@
   },
   {
     "section": "MOD",
-    "title": "MODULATION 25 - 28",
+    "title": "LEGACY ROUTES 25 - 28",
     "params": [
       282,
       283,
       284,
-      null,
       285,
       286,
       287,
-      null,
       288,
       289,
       290,
-      null,
       291,
       292,
-      293,
-      null
+      293
     ],
     "kind": "modlist",
+    "first_route": 24,
     "slots": [
       {
         "index": 282,
@@ -13240,7 +15398,7 @@
         ]
       },
       {
-        "text": "MODULATION 25 - 28",
+        "text": "LEGACY ROUTES 25 - 28",
         "xy": [
           226,
           25
@@ -13253,7 +15411,7 @@
         "ink_bbox": [
           226,
           29,
-          430,
+          465,
           44
         ]
       },
@@ -13308,24 +15466,6 @@
           860,
           98,
           934,
-          110
-        ]
-      },
-      {
-        "text": "PAGE 7 / 8",
-        "xy": [
-          1250,
-          94
-        ],
-        "anchor": "ra",
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          1165,
-          98,
-          1250,
           110
         ]
       },
@@ -13399,24 +15539,6 @@
           487,
           54,
           504
-        ]
-      },
-      {
-        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
-        "xy": [
-          28,
-          570
-        ],
-        "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 14,
-        "bold": false,
-        "ink_bbox": [
-          28,
-          573,
-          543,
-          583
         ]
       }
     ],
@@ -13611,10 +15733,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13627,12 +15749,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13663,10 +15785,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13679,12 +15801,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13715,10 +15837,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13731,12 +15853,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13767,10 +15889,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13783,12 +15905,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13819,10 +15941,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13835,12 +15957,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13871,10 +15993,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13887,12 +16009,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13923,10 +16045,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13939,12 +16061,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -13975,10 +16097,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -13991,12 +16113,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -14012,26 +16134,23 @@
   },
   {
     "section": "MOD",
-    "title": "MODULATION 29 - 32",
+    "title": "LEGACY ROUTES 29 - 32",
     "params": [
       294,
       295,
       296,
-      null,
       297,
       298,
       299,
-      null,
       300,
       301,
       302,
-      null,
       303,
       304,
-      305,
-      null
+      305
     ],
     "kind": "modlist",
+    "first_route": 28,
     "slots": [
       {
         "index": 294,
@@ -14152,7 +16271,7 @@
         ]
       },
       {
-        "text": "MODULATION 29 - 32",
+        "text": "LEGACY ROUTES 29 - 32",
         "xy": [
           226,
           25
@@ -14165,7 +16284,7 @@
         "ink_bbox": [
           226,
           29,
-          430,
+          465,
           44
         ]
       },
@@ -14220,24 +16339,6 @@
           860,
           98,
           934,
-          110
-        ]
-      },
-      {
-        "text": "PAGE 8 / 8",
-        "xy": [
-          1250,
-          94
-        ],
-        "anchor": "ra",
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          1165,
-          98,
-          1250,
           110
         ]
       },
@@ -14311,24 +16412,6 @@
           487,
           54,
           504
-        ]
-      },
-      {
-        "text": "PRESS THE MOD PAGE KEY AGAIN TO ADVANCE THROUGH ALL 32 ROUTES",
-        "xy": [
-          28,
-          570
-        ],
-        "anchor": null,
-        "fill": "#aeb0b7",
-        "colour": "ffaeb0b7",
-        "font_size": 14,
-        "bold": false,
-        "ink_bbox": [
-          28,
-          573,
-          543,
-          583
         ]
       }
     ],
@@ -14523,10 +16606,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -14539,12 +16622,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -14575,10 +16658,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -14591,12 +16674,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -14627,10 +16710,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -14643,12 +16726,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -14679,10 +16762,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -14695,12 +16778,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -14731,10 +16814,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -14747,12 +16830,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -14783,10 +16866,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -14799,12 +16882,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -14835,10 +16918,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              254,
-              64
+              10,
+              2,
+              272,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -14851,12 +16934,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              276,
-              6,
-              32,
-              60
+              296,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
@@ -14887,10 +16970,10 @@
             "kind": "Value",
             "text": "",
             "bounds": [
-              14,
-              4,
-              334,
-              64
+              10,
+              2,
+              352,
+              68
             ],
             "size": 24.0,
             "bold": false,
@@ -14903,12 +16986,12 @@
             "kind": "Text",
             "text": "v",
             "bounds": [
-              356,
-              6,
-              32,
-              60
+              376,
+              2,
+              20,
+              68
             ],
-            "size": 20.0,
+            "size": 16.0,
             "bold": false,
             "colour": "fff4f3ef",
             "align": "left",
