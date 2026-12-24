@@ -10,6 +10,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'mpc-skin/scripts'))
 import mpc_graphics as graphics
 import mpc_effects
 import mpc_source_grid
+from mpc_choice_panels import PAGE_SIZE
 import argparse
 import json
 from pathlib import Path
@@ -84,6 +85,12 @@ def add_ti_matrix_parameters(parameters):
     # opening a panel seeds its default cursor.
     for role, options in TI_MATRIX_CHOICES.items():
         choice_controls('ui.tiMatrix.shared.'+role, [label for _, label in options])
+
+    # One command and ten derived labels serve all compact TI matrix menus.
+    add('ui.tiMatrix.shared.pick', 'Matrix Option Touch', 'int', PAGE_SIZE)
+    for row in range(PAGE_SIZE):
+        add(f'ui.tiMatrix.shared.row{row}', f'Matrix Option {row+1}', 'int',
+            2*sum(len(options) for options in TI_MATRIX_CHOICES.values()))
 
 
 def add_soft_knob_label_parameters(parameters):
@@ -525,7 +532,7 @@ def generate_header(parameters):
         ti_route=re.fullmatch(r'ui\.tiMatrix\.\d+\.(source|dest[0-2])',parameter['id'])
         modulation_groups.append((3 if ti_route[1]=='source' else 4) if ti_route else
                                  MATRIX_CHOICE_GROUPS.index(group) if group else -1)
-    lines.append('constexpr int kChoicePanelPageSize=10;')
+    lines.append(f'constexpr int kChoicePanelPageSize={PAGE_SIZE};')
     lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count,valueCount; };')
     lines.append(f'inline constexpr std::array<ChoicePanelBinding,{len(choice_panels)}> kChoicePanelBindings{{{{'+','.join(choice_panels)+'}};')
     lines.append('inline constexpr std::array<int,kParamCount> kChoicePanelForControl{'+','.join(map(str,choice_controls))+'};')
@@ -535,6 +542,9 @@ def generate_header(parameters):
     shared=','.join('{'+','.join(str(byid[f'{key}.{part}']) for part in ('cursor','page'))+'}' for key in shared_keys)
     lines.append('inline constexpr std::array<ChoiceControls,5> kMatrixChoiceControls{{'+shared+'}};')
     lines.append('constexpr int kTIFirstMatrixChoiceGroup=3;')
+    lines.append(f'constexpr int kTIMatrixOptionPick={byid["ui.tiMatrix.shared.pick"]};')
+    lines.append('inline constexpr std::array<int,kChoicePanelPageSize> kTIMatrixOptionRows{'+
+                 ','.join(str(byid[f'ui.tiMatrix.shared.row{row}']) for row in range(PAGE_SIZE))+'};')
     lines.append('inline constexpr std::array<int,kChoicePanelBindings.size()> kMatrixChoiceGroup{'+','.join(map(str,modulation_groups))+'};')
     matrix=[i for i,p in enumerate(parameters) if p['id'].startswith('matrix')]
     lines.append(f'inline constexpr std::array<int,{len(matrix)}> kModulationMatrixParameters{{{{'+','.join(map(str,matrix))+'}};')

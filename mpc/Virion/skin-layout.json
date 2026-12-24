@@ -19380,7 +19380,7 @@
         ]
       },
       {
-        "text": "VELOCITY  /  Q-LINKS 13-16",
+        "text": "VELOCITY  /  Q-LINKS 1-4",
         "xy": [
           178,
           552
@@ -19391,14 +19391,14 @@
         "font_size": 14,
         "bold": false,
         "ink_bbox": [
-          85,
+          93,
           547,
-          271,
+          263,
           558
         ]
       },
       {
-        "text": "VELOCITY  /  Q-LINKS 9-12",
+        "text": "VELOCITY  /  Q-LINKS 5-8",
         "xy": [
           482,
           552
@@ -19409,14 +19409,14 @@
         "font_size": 14,
         "bold": false,
         "ink_bbox": [
-          393,
+          397,
           547,
-          571,
+          567,
           558
         ]
       },
       {
-        "text": "VELOCITY  /  Q-LINKS 5-8",
+        "text": "VELOCITY  /  Q-LINKS 9-12",
         "xy": [
           786,
           552
@@ -19427,14 +19427,14 @@
         "font_size": 14,
         "bold": false,
         "ink_bbox": [
-          701,
+          697,
           547,
-          871,
+          875,
           558
         ]
       },
       {
-        "text": "VELOCITY  /  Q-LINKS 1-4",
+        "text": "VELOCITY  /  Q-LINKS 13-16",
         "xy": [
           1090,
           552
@@ -19445,9 +19445,9 @@
         "font_size": 14,
         "bold": false,
         "ink_bbox": [
-          1005,
+          997,
           547,
-          1175,
+          1183,
           558
         ]
       }
@@ -19592,7 +19592,7 @@
       "634 206 304 326",
       "938 206 304 326"
     ],
-    "bank_direction": "RowTopDown",
+    "bank_direction": "Row",
     "dropdowns": [
       {
         "component": "Extra-Arp setting-41",
@@ -20464,7 +20464,7 @@
         ]
       },
       {
-        "text": "VELOCITY  /  Q-LINKS 13-16",
+        "text": "VELOCITY  /  Q-LINKS 1-4",
         "xy": [
           178,
           552
@@ -20475,14 +20475,14 @@
         "font_size": 14,
         "bold": false,
         "ink_bbox": [
-          85,
+          93,
           547,
-          271,
+          263,
           558
         ]
       },
       {
-        "text": "VELOCITY  /  Q-LINKS 9-12",
+        "text": "VELOCITY  /  Q-LINKS 5-8",
         "xy": [
           482,
           552
@@ -20493,14 +20493,14 @@
         "font_size": 14,
         "bold": false,
         "ink_bbox": [
-          393,
+          397,
           547,
-          571,
+          567,
           558
         ]
       },
       {
-        "text": "VELOCITY  /  Q-LINKS 5-8",
+        "text": "VELOCITY  /  Q-LINKS 9-12",
         "xy": [
           786,
           552
@@ -20511,14 +20511,14 @@
         "font_size": 14,
         "bold": false,
         "ink_bbox": [
-          701,
+          697,
           547,
-          871,
+          875,
           558
         ]
       },
       {
-        "text": "VELOCITY  /  Q-LINKS 1-4",
+        "text": "VELOCITY  /  Q-LINKS 13-16",
         "xy": [
           1090,
           552
@@ -20529,9 +20529,9 @@
         "font_size": 14,
         "bold": false,
         "ink_bbox": [
-          1005,
+          997,
           547,
-          1175,
+          1183,
           558
         ]
       }
@@ -20676,7 +20676,7 @@
       "634 206 304 326",
       "938 206 304 326"
     ],
-    "bank_direction": "RowTopDown",
+    "bank_direction": "Row",
     "dropdowns": [
       {
         "component": "Extra-Arp setting-41",

@@ -9,6 +9,45 @@ import mpc_skin_theme as theme
 PAGE_SIZE=10
 
 
+def reuse_ti_matrix_rows(ui, definitions, parameters, physical):
+    """Replace the compact host's static modulation lists with ten live rows."""
+    from mpc_navigation import get
+
+    by_name={get(item,'key'):get(item,'value') for item in definitions}
+    bodies=set()
+    for index, parameter in enumerate(parameters):
+        identity=parameter['id']
+        if not identity.startswith('ui.tiMatrix.') or identity.rsplit('.',1)[-1] not in ('source','dest0','dest1','dest2'):
+            continue
+        panel=by_name.get(f'ChoicePanel{index}')
+        if panel is None:
+            continue
+        body=next(node for node in get(panel,'componentsData')
+                  if get(get(node,'componentData'),'type').startswith('ModulationChoiceOptions'))
+        bodies.add(get(get(body,'componentData'),'type'))
+
+    pick=f"Parameter {physical['ui.tiMatrix.shared.pick']}"
+    for body in sorted(bodies):
+        children=get(by_name[body],'componentsData')
+        pages=[node for node in children
+               if get(get(node,'componentData'),'name').startswith('Option page ')]
+        rows=[]
+        for slot in range(PAGE_SIZE):
+            col,row=divmod(slot,5)
+            x,y=32+624*col,136+82*row
+            label=f"Parameter {physical[f'ui.tiMatrix.shared.row{slot}']}"
+            valid=[f'NonZero/{label}']
+            rows.append(ui.entry(f'Matrix option {slot+1} label','Label',
+                ui.label_data('Value','fff4f3ef',23,'left verticallyCentred'),
+                f'{x+18} {y} 556 72','No','Hide','Always',remap=[('Data',label)],
+                invalidating=valid))
+            rows.append(ui.entry(f'Matrix option {slot+1}','Button',
+                ui.button_data('choice-row-on.png','choice-row-off.png',slot+1,PAGE_SIZE+1),
+                f'{x} {y} 592 72','No','Hide','Always',remap=[('Data',pick)],
+                invalidating=valid))
+        children[:]=rows+pages
+
+
 def button_art(size,selected):
     """A shared flat button whose center reveals the native caption below it."""
     width,height=size
