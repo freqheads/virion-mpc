@@ -20,6 +20,7 @@
 #include <fstream>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <thread>
 #include <chrono>
 #include "PresetLibrary.hpp"
@@ -30,7 +31,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=117;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=118;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -879,7 +880,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.17";return true;}
+        if(index==kVisualFrameIndex){out="0.1.18";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -969,6 +970,8 @@ public:
     }
     uint64_t visualWorkerTick()const{return visualWorkerTicks_.load(std::memory_order_acquire);}
     uint64_t visualComputeCount()const{return visualComputeCount_.load(std::memory_order_acquire);}
+    uint64_t visualFilterEvaluations(size_t filter)const{return visualFilterEvaluations_.at(filter).load(std::memory_order_acquire);}
+    uint64_t visualFilterConfigurations(size_t filter)const{return visualFilterConfigurations_.at(filter).load(std::memory_order_acquire);}
     bool visualFramePending()const{return visualTransferState_.load(std::memory_order_acquire)==1;}
 #endif
 private:
@@ -2044,18 +2047,36 @@ private:
             },true,true);
         }
         for(int filter=0;filter<2;++filter)if(graphs&(1u<<(filter+3))) {
-            virion::Filter measuredFilter;
-            const bool measured=engine_.configureStaticFilter(measuredFilter,patch,filter,rate);
             const auto mode=filter?patch.filter2Mode:patch.filter1Mode;
             const auto cutoff=filter?patch.cutoff2Hz:patch.cutoffHz;
             const auto resonance=filter?patch.resonance2Q:patch.resonanceQ;
             const bool cascade=filter==0 && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6);
-            const virion_visual::ConfiguredFilterResponse configured(measuredFilter,mode,rate);
+            // Main, preview and detail all address this same normalized grid.
+            // Keep its pure display model across page requests and reuse the
+            // preview's already-solved bins when detail is requested later.
+            auto& cache=filterVisualCache_[size_t(filter)];
+            const auto key=virion_native_graph::inputs(patch,filter+3,rate,tempo);
+            if(!cache.valid || cache.key!=key) {
+                virion::Filter measuredFilter;
+                cache.measured=engine_.configureStaticFilter(measuredFilter,patch,filter,rate);
+                cache.configured.emplace(measuredFilter,mode,rate);
+                cache.key=key;cache.present.fill(false);cache.valid=true;
+#ifdef VIRION_ADAPTER_TEST
+                visualFilterConfigurations_[size_t(filter)].fetch_add(1,std::memory_order_release);
+#endif
+            }
             const auto response=[&](int point,int count){
+                const bool reusable=count==virion_visual::filterPoints && point>=0 && point<=count;
+                if(reusable && cache.present[size_t(point)])return cache.values[size_t(point)];
                 const double frequency=20*std::pow(900.0,double(point)/count);
-                const double magnitude=measured?configured(frequency):
+                const double magnitude=cache.measured?(*cache.configured)(frequency):
                     virion_visual::response(mode,cutoff,resonance,frequency,rate,cascade);
-                return std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
+                const double result=std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
+                if(reusable){cache.values[size_t(point)]=result;cache.present[size_t(point)]=true;}
+#ifdef VIRION_ADAPTER_TEST
+                visualFilterEvaluations_[size_t(filter)].fetch_add(1,std::memory_order_release);
+#endif
+                return result;
             };
             float* output=visualBuffer_.data()+virion_native_graph::offset(filter+3);
             if(previewFilter) {
@@ -2609,6 +2630,15 @@ private:
     std::atomic<int> resourceStatus_{0};
     std::array<float,virion_native_graph::pointCount> visualBuffer_{};
     std::array<std::array<float,virion_native_graph::nativeFilterPreviewPoints.size()>,2> filterPreviewValues_{};
+    struct FilterVisualCache {
+        virion_native_graph::Inputs key{};
+        std::array<double,virion_visual::filterPoints+1> values{};
+        std::array<bool,virion_visual::filterPoints+1> present{};
+        std::optional<virion_visual::ConfiguredFilterResponse> configured;
+        bool valid=false,measured=false;
+    };
+    // Display-worker ownership only; no audio state or serialized data.
+    std::array<FilterVisualCache,2> filterVisualCache_{};
     struct TableSurface {
         std::array<float,(kNativeTableLayers+1)*kNativeTablePoints> points{};
         const virion::ti2::WaveLibrary* decoded=nullptr;
@@ -2626,6 +2656,8 @@ private:
 #ifdef VIRION_ADAPTER_TEST
     std::atomic<uint64_t> hostUpdateScanCount_{0},browserRefreshCount_{0},visualWorkerTicks_{0};
     std::atomic<uint64_t> visualComputeCount_{0};
+    std::array<std::atomic<uint64_t>,2> visualFilterEvaluations_{};
+    std::array<std::atomic<uint64_t>,2> visualFilterConfigurations_{};
     void (*parameterObserver_)(int)=nullptr;
 #endif
     std::atomic<bool> stopVisuals_{false},visualDirty_{true};

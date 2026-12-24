@@ -1000,7 +1000,7 @@ void testLazyGraphPages() {
         const int index=virion_native_graph::parameter(1,point);
         check(host.values[size_t(index)].load()==plugin->getNormalised(index),"the final visible source cache matches the latest preset");
     }
-    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.17","the visible runtime version comes from the loaded binary");
+    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.18","the visible runtime version comes from the loaded binary");
 }
 void testNativeGraphDemand() {
     CachedHost host;AEffect effect{};effect.user=&host;
@@ -1341,6 +1341,61 @@ void testNativeFilterLatestFrame() {
           host.audioCallbacks.load()==0 && host.rebuilds.load()==0,
           "coherent filter snapshots retain the16-callback cap, low physical indices and no audio/global display callback");
     std::cout<<"PASS: native hidden A/B filter snapshots, complete selector commits, no visible-layer callbacks, motion fairness, canceled-frame ownership and final detailed endpoints\n";
+}
+
+void testSharedVisualCurveCache() {
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>(true,false);
+    virion::Patch patch;
+    patch.filter1Mode=patch.filter2Mode=virion::FilterMode::lowpass12;
+    patch.filterCutoffLink=false;patch.cutoffHz=450;patch.cutoff2Hz=850;
+    patch.resonanceQ=.9;patch.resonance2Q=1.2;patch.ti2ClassicFilters=false;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    effect.object=plugin.get();effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
+    effect.dispatcher=&virionDispatcher;plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+    for(int index=0;index<kParamCount;++index)host.values[size_t(index)].store(plugin->getNormalised(index));
+    plugin->internalSetSampleRate(48000);plugin->internalSetBlockSize(32);plugin->internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&]{mpc::detail::processReplacing(&effect,nullptr,outputs,32);};
+    const auto plain=[&](int index,float value){effect.setParameter(&effect,plugin->hostParameter(index),plugin->param(index).toNormalised(value));};
+    const auto wait=[&](auto predicate){for(int i=0;i<3500;++i){if(predicate())return true;std::this_thread::sleep_for(std::chrono::milliseconds(2));}return false;};
+    const auto request=[&](size_t page){const int index=kUIGraphRequestParameters[page];plain(index,plugin->getBool(index)?0.f:1.f);};
+    const auto levels=[&]{
+        std::vector<float> result;
+        for(int graph=3;graph<5;++graph)for(int point:virion_native_graph::nativeFilterPoints)
+            result.push_back(plugin->getNormalised(virion_native_graph::parameter(graph,point)));
+        return result;
+    };
+    constexpr auto points=virion_native_graph::nativeFilterPoints.size();
+    process();check(wait([&]{return plugin->visualsReady();}),"shared visual fixture starts without demand");
+    request(4);
+    check(wait([&]{return plugin->visualsReady() && plugin->visualFilterEvaluations(0)==points && plugin->visualFilterEvaluations(1)==points;}),
+          "preview and detail jointly evaluate each filter-grid frequency exactly once");
+    check(plugin->visualFilterConfigurations(0)==1 && plugin->visualFilterConfigurations(1)==1,
+          "both sizes share one configured filter model per parameter snapshot");
+    const auto original=levels();const auto beforeSource=plugin->visualComputeCount();
+    request(0);
+    check(wait([&]{return plugin->visualsReady() && plugin->visualComputeCount()>beforeSource;}),"Main source geometry is requested independently");
+    request(4);check(wait([&]{return plugin->visualsReady();}),"detail can be requested again after Main");
+    check(levels()==original && plugin->visualFilterEvaluations(0)==points && plugin->visualFilterEvaluations(1)==points,
+          "page switches reuse the exact cached normalized filter curves without solving them again");
+    int attack=-1;for(int i=0;i<kParamCount;++i)if(plugin->param(i).id=="amplitude.attack")attack=i;
+    check(attack>=0,"shared envelope attack has its original control");plain(attack,.3f);request(4);
+    check(wait([&]{return plugin->visualsReady();}),"envelope edit and cached filter frame settle");
+    check(levels()==original && plugin->visualFilterConfigurations(0)==1 && plugin->visualFilterConfigurations(1)==1,
+          "envelope edits do not invalidate an unrelated static filter response");
+    plain(kFilterBaseCutoffParameters[0],1200);
+    check(wait([&]{return plugin->visualsReady() && plugin->visualFilterEvaluations(0)==2*points;}),"cutoff edit replaces only its own cached model and samples");
+    check(levels()!=original && plugin->visualFilterConfigurations(0)==2 && plugin->visualFilterConfigurations(1)==1 &&
+          plugin->visualFilterEvaluations(1)==points,"the other filter retains its independent curve cache");
+    const bool fixedNativeRate=plugin->nativeOscillatorsReady();
+    plugin->internalSetSampleRate(44100);plugin->internalResume();process();request(4);
+    const uint64_t extra=fixedNativeRate?0:1;
+    check(wait([&]{return plugin->visualsReady() && plugin->visualFilterConfigurations(0)==2+extra && plugin->visualFilterConfigurations(1)==1+extra;}),
+          "a changed analysis rate invalidates both models while fixed48k SRC retains its valid geometry");
+    check(host.maxTickNotifications.load()<=16 && host.audioCallbacks.load()==0,
+          "shared cached geometry keeps bounded worker notifications off the audio thread");
+    std::cout<<"PASS: shared Main/detail curve cache, preview-bin reuse, independent invalidation, unchanged page geometry and rate/reset behavior\n";
 }
 
 void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths=false) {
@@ -3615,6 +3670,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--page-proxy-test"){testLazyGraphPages();testPageQLinkProxies();return 0;}
     if(argc==2 && (std::string(argv[1])=="--native-tab-graphs-test" || std::string(argv[1])=="--native-graph-demand-test")){testNativeGraphDemand();return 0;}
     if(argc==2 && (std::string(argv[1])=="--native-filter-latest-frame-test" || std::string(argv[1])=="--native-filter-frame-test")){testNativeFilterLatestFrame();return 0;}
+    if(argc==2 && std::string(argv[1])=="--shared-visual-cache-test"){testSharedVisualCurveCache();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-surface-test"){testAutomaticNativeOscillatorPlots(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-path-test"){testAutomaticNativeOscillatorPlots(true,true);return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-echo-test"){testImportedQLinkMirrorEcho();return 0;}
@@ -3770,7 +3826,7 @@ int main(int argc,char** argv) {
     testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
     testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
-    testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testPageQLinkProxies();testImportedQLinkMirrorEcho();
+    testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

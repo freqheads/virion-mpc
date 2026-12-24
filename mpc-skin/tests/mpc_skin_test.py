@@ -12,7 +12,7 @@ import sys
 import unittest
 
 from PIL import Image
-from mpc_choice_test_support import choice_panel_children
+from mpc_choice_test_support import choice_panel_children,visual_instance_children
 
 ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
@@ -148,9 +148,10 @@ class MpcSkinTests(unittest.TestCase):
             kind=node['componentData']['type']
             if kind.startswith('VisualBank'):
                 result.extend(self._graphic_children(self.defs[kind]['componentsData'],(x,y),handles))
-            elif kind.startswith('NativeCurveCell'):
-                children=self._graphic_children(self.defs[kind]['componentsData'],(x,y),handles)
-                for child in children:child['_native_curve_cell']=node
+            elif kind.startswith(('NativeCurveCell','SharedADSREnvelope')):
+                children=self._graphic_children(visual_instance_children(node,self.defs),(x,y),handles)
+                if kind.startswith('NativeCurveCell'):
+                    for child in children:child['_native_curve_cell']=node
                 result.extend(children)
             elif kind.startswith('WheelSelector'):
                 original=self.defs[kind]['componentsData'][0]
@@ -179,7 +180,7 @@ class MpcSkinTests(unittest.TestCase):
             kind=node['componentData']['type']
             if kind in self.defs:
                 self.assertNotIn(kind,stack,'Recursive native component definition')
-                children=self._native_leaves(self.defs[kind]['componentsData'],(x,y),handles,stack|{kind})
+                children=self._native_leaves(visual_instance_children(node,self.defs),(x,y),handles,stack|{kind})
                 if kind.startswith('NativeCurveCell'):
                     for child in children:child['_native_curve_cell']=node
                 result.extend(children)
@@ -1434,6 +1435,30 @@ class MpcSkinTests(unittest.TestCase):
               f'{native_curves} direct curve widgets, no per-Path bitmap caches. '
               f'Native wrapper estimate {native_curves*18320:,} bytes excludes child objects and actual host RAM.')
 
+    def test_native_tab_main_and_detail_reuse_visual_definitions_with_independent_bindings(self):
+        placements=[value for _,value in self.sdk_validation.walk(self.tui)
+                    if isinstance(value,dict) and value.get('componentData',{}).get('type','').startswith('NativeCurveCell')]
+        keys={node['componentData']['type'] for node in placements}
+        self.assertGreater(len(placements),10*len(keys))
+        shared_across_sizes=False
+        for key in keys:
+            widgets=[node for node in placements if node['componentData']['type']==key]
+            proto=self.defs[key]['componentsData'][0]
+            self.assertEqual(proto['bounds']['boundsType'],'Relative')
+            self.assertEqual(proto['bounds']['relativeBounds'],mpc_native_curves.CELL_RELATIVE_BOUNDS)
+            self.assertEqual([proto['componentData']['data'][k] for k in mpc_native_curves.LEVEL_KEYS],
+                             [*mpc_native_curves.LEVEL_HANDLES,mpc_native_curves.LEVEL_HANDLES[-1]])
+            sizes={tuple(node['bounds']['bounds'].split()[2:]) for node in widgets}
+            bindings={tuple(pair['value'] for pair in node['handle remapping']['map'] if pair['key'] in mpc_native_curves.LEVEL_HANDLES) for node in widgets}
+            shared_across_sizes|=len(sizes)>1 and len(bindings)>1
+            self.assertTrue(all(len([v for v in node['handle remapping']['map'] if v['key'] in mpc_native_curves.LEVEL_HANDLES])==4 for node in widgets))
+        self.assertTrue(shared_across_sizes,'The same drawing definition must serve Main and detail sizes')
+        adsrs=[value for _,value in self.sdk_validation.walk(self.tui)
+               if isinstance(value,dict) and value.get('componentData',{}).get('type','').startswith('SharedADSREnvelope')]
+        self.assertEqual(len(adsrs),6)
+        self.assertEqual(len({node['componentData']['type'] for node in adsrs}),2)
+        self.assertEqual(len({tuple(pair['value'] for pair in node['handle remapping']['map'][1:]) for node in adsrs}),4)
+
     def test_overlay_duplicate_version_keys_survive_generation(self):
         text=(PROJECT/'skins/TUI.json').read_text()
         self.assertRegex(text,r'"version": 2,\s*"version": 1,\s*"actions"')
@@ -1507,12 +1532,13 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual((param['min'],param['max'],param['unit']),(.5,10,'Q'))
         for title,prefix in [('AMP ENVELOPE','amplitude'),('FILTER ENVELOPE','filterEnvelope')]:
             node=next(n for n in children if n['componentData']['name']==title)
-            self.assertEqual(node['componentData']['type'],'Envelope')
-            self.assertEqual(node['componentData']['data']['envelopeType'],'ADSR')
+            self.assertTrue(node['componentData']['type'].startswith('SharedADSREnvelope'))
+            data=visual_instance_children(node,self.defs)[0]['componentData']['data']
+            self.assertEqual(data['envelopeType'],'ADSR')
             self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
             self.assertIn(browser,node['bounds']['additionalInvalidatingHandles'])
             for stage in ('attack','decay','sustain','release'):
-                self.assertEqual(node['componentData']['data'][stage+'Handle'],f'Parameter {byid[prefix+"."+stage]}')
+                self.assertEqual(data[stage+'Handle'],f'Parameter {byid[prefix+"."+stage]}')
             shield=next(n for n in children if n['componentData']['name']==title+' read only')
             self.assertEqual(shield['componentData']['type'],'NativeGraphReadOnlyShield')
             self.assertEqual(shield['bounds']['bounds'],node['bounds']['bounds'])
@@ -1903,8 +1929,9 @@ class MpcSkinTests(unittest.TestCase):
                                     self.assertEqual(clip['bounds']['bounds'],
                                         f'{x+left+period*period_width+3*sum(steps[:cell])} {y} {3*step+1} {height}')
                                     raw=raw_defs[first_key]['componentsData'][0]['componentData']['data']
-                                    physical=[f'Parameter {self.native_aliases.get(i,i)}' for i in expected]
-                                    self.assertEqual([raw[key] for key in mpc_native_curves.LEVEL_KEYS],physical+[physical[-1]])
+                                    remap={item['key']:item['value'] for item in clip['handle remapping']['map']}
+                                    canonical=[f'Parameter {i}' for i in expected]
+                                    self.assertEqual([remap.get(raw[key],raw[key]) for key in mpc_native_curves.LEVEL_KEYS],canonical+[canonical[-1]])
                             expected_cells+=2*cells
                         self.assertEqual(len(curves),expected_cells)
                         total_cells+=expected_cells

@@ -15,7 +15,7 @@ ENV_WIDTH = 360
 PANEL_Y = 457
 
 
-def envelope_data(ui, byid, prefix, title, *, read_only=False):
+def envelope_data(ui, byid, prefix, title, *, read_only=False, handles=None):
     env = ui.obj(
         ('version', 1), ('envelopeType', 'ADSR'), ('envelopeStyle', 'WithoutHeader'),
         ('envelopeName', title), ('backgroundColour', 'ff111213'), ('scaleColour', 'ff393b40'),
@@ -29,11 +29,29 @@ def envelope_data(ui, byid, prefix, title, *, read_only=False):
         ('handleFillColourOnPressed', 'ffed2443'), ('handleTextColourOnPressed', 'ffffffff'),
         ('handleArrowLineColourOnPressed', 'ffffffff'), ('handleArrowFillColourOnPressed', 'ffed2443'))
     for stage in ('attack', 'decay', 'sustain', 'release'):
-        env.append((stage + 'Handle', f'Parameter {byid[prefix + "." + stage]}'))
+        env.append((stage + 'Handle', handles[stage] if handles else f'Parameter {byid[prefix + "." + stage]}'))
     for stage in ('attack', 'decay', 'release'):
         env.append((stage + 'ShapeHandle', 'Invalid'))
     env.extend([('forceHideShapeHandles', True), ('forceCurveShape', .5), ('curveType', 'Quadratic')])
     return env
+
+
+def envelope_component(ui,definitions,byid,prefix,title,bounds,*,read_only=False):
+    """The same bound ADSR drawing on Main and ENV, with placement-only bindings."""
+    _,_,width,height=map(int,bounds.split())
+    key=f'SharedADSREnvelope_{int(read_only)}'
+    stages=('attack','decay','sustain','release')
+    handles={stage:'Envelope'+stage.title() for stage in stages}
+    if not any(next(value for field,value in item if field=='key')==key for item in definitions):
+        data=envelope_data(ui,byid,prefix,'',read_only=read_only,handles=handles)
+        node=ui.entry('Shared ADSR envelope','Envelope',data,f'0 0 {width} {height}','No','Show','Always')
+        area=next(value for field,value in node if field=='bounds')
+        area[:]=ui.Obj([(field,'Relative' if field=='boundsType' else value)
+                       for field,value in area if field!='bounds']+
+                      [('relativeBounds','0, 0, parent.width, parent.height')])
+        definitions.append(ui.obj(('key',key),('value',ui.component_definition([], [node], '00000000',ignore_mouse=True))))
+    remap=[('Data',mpc_native_curves.FIXED_TIME)]+[(handles[stage],f'Parameter {byid[prefix+"."+stage]}') for stage in stages]
+    return ui.entry(title,key,ui.obj(('version',1),('handleName','Data')),bounds,'No','Show','Always',remap=remap)
 
 
 def build(c):
@@ -136,8 +154,7 @@ def build(c):
         d.rounded_rectangle((ENV_X, top, ENV_X + ENV_WIDTH, top + 79), radius=6, fill='#212225')
         d.text((ENV_X + 12, top + 6), title, font=c.font(13, True), fill='#f4f3ef')
         bounds = f'{ENV_X + 10} {top + 25} {ENV_WIDTH - 20} 46'
-        c.children.append(ui.entry(title, 'Envelope', envelope_data(ui, b, prefix, title, read_only=True),
-                                   bounds, 'No', 'Show', 'Always'))
+        c.children.append(envelope_component(ui,c.definitions,b,prefix,title,bounds,read_only=True))
         c.children.append(c.graph_shield(title + ' read only', bounds))
 
     # The preset list overlays all Main controls below the browser header.

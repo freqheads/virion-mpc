@@ -455,8 +455,7 @@ def build(sdk, *, native_tabs=False):
                 d.text((panel_x+14,y+10),title+' ENVELOPE',font=font(21,True),fill=WHITE)
                 d.rounded_rectangle((panel_x+12,y+34,panel_x+592,y+130),radius=4,fill='#18191d')
                 prefix=['amplitude','filterEnvelope','modEnvelope0','modEnvelope1'][row]
-                env=mpc_main_panel.envelope_data(ui,byid,prefix,title)
-                children.append(ui.entry(title+' envelope','Envelope',env,f'{panel_x+14} {y+36} 576 92','No','Show','Always'))
+                children.append(mpc_main_panel.envelope_component(ui,definitions,byid,prefix,title+' envelope',f'{panel_x+14} {y+36} 576 92'))
                 for col,index in enumerate(page['params'][row*4:row*4+4]):
                     x=panel_x+14+144*col;cy=y+130
                     children.append(control(index,x,cy,136,104,'envmini'));slots.append(dict(index=index,x=x,y=cy,w=136,h=104,style='envmini'))

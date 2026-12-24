@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sys
 import unittest
+from mpc_choice_test_support import visual_instance_children
 
 ROOT=Path(__file__).resolve().parents[2]
 PROJECT=ROOT/'mpc/Virion'
@@ -134,7 +135,7 @@ class NativeVisibilityTests(unittest.TestCase):
                 if key in definitions:
                     self.assertNotIn(key,stack)
                     current_clip=(*position,*map(float,bounds['bounds'].split()[2:])) if key.startswith('NativeCurveCell') else clip
-                    yield from flatten(definitions[key]['componentsData'],position,conditions,stack+(key,),current_clip)
+                    yield from flatten(visual_instance_children(node,definitions),position,conditions,stack+(key,),current_clip)
                 else:yield node,position,conditions,clip
         def allowed(gates,values):
             for gate in gates:

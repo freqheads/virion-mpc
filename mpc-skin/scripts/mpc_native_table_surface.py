@@ -108,7 +108,6 @@ def build(c,osc,left,top,width,mode_gate,projection):
         return ui.entry(name,key,ui.obj(('version',1),('handleName','Data')),
             area,'No','Show','Always',remap=[('Data',mpc_native_curves.FIXED_TIME)],invalidating=gates)
 
-    focus_cells={}
 
     def curve_slice(layer,focus_depth=None):
         points,left,steps,colour=_trace(projection,layer,focus_depth)
@@ -118,16 +117,12 @@ def build(c,osc,left,top,width,mode_gate,projection):
             start=3*cell
             levels=[c.byid[_sample_key(osc,layer,i)] for i in points[start:start+4]]
             name=f'Wavetable {"active" if layer is None else layer} slice {points[start]}'
-            cell_shape=(cell,step)
-            key=focus_cells.get(cell_shape) if layer is None else None
-            if key is None:
-                first_period.append(mpc_native_curves.cell(ui,c.definitions,name,left,0,step,height,
-                    levels,c.byid[graphics.TIME_KEY],colour,line_width=4 if layer is None else 2))
-                key=next(value for field,value in c.definitions[-1] if field=='key')
-                if layer is None:focus_cells[cell_shape]=key
-            else:
-                first_period.append(mpc_native_curves.place_cell(ui,name,key,left,0,step,height))
-            second_period.append(mpc_native_curves.place_cell(ui,name,key,left+period_width,0,step,height))
+            first=mpc_native_curves.cell(ui,c.definitions,name,left,0,step,height,
+                levels,c.byid[graphics.TIME_KEY],colour,line_width=4 if layer is None else 2)
+            first_period.append(first)
+            data=next(value for field,value in first if field=='componentData')
+            key=next(value for field,value in data if field=='type')
+            second_period.append(mpc_native_curves.place_cell(ui,name,key,left+period_width,0,step,height,levels=levels))
             left+=3*step
         return first_period+second_period
 
