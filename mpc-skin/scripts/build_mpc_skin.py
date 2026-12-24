@@ -960,7 +960,7 @@ def render_previews(skins,out,pages,params,sections):
         for i,section in enumerate(sections):
             left=round(i*1280/len(sections));right=round((i+1)*1280/len(sections))-2
             hd.rectangle((left,742,right,798),fill='#a21931' if len(sections)==1 or section==page['section'] else '#26282d')
-            hd.text(((left+right)/2,770),'FLT/ENV/LFO' if section=='SHAPE' else section,font=font(20,True),fill=WHITE,anchor='mm')
+            hd.text(((left+right)/2,770),section,font=font(20,True),fill=WHITE,anchor='mm')
         screen.save(out/f'{n:02d}-{page["section"].lower()}-screen.png')
     visible=[(n,p) for n,p in enumerate(pages) if not p.get('native_hidden')]
     cards='\n'.join(f'<button data-group="{p["section"]}" onclick="show({i})">{html.escape(p["title"])}</button>'

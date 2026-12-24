@@ -369,20 +369,21 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(params['effects.atomizerTranspose']['unit'],'st')
         self.assertEqual(params['effects.frequencyShiftHz']['min'],-20000)
 
-    def test_filter_envelope_lfo_share_exactly_three_native_states(self):
-        pages=[p for p in self.layout if p['section']=='SHAPE' and not p.get('is_more')]
-        self.assertEqual([p['state_name'] for p in pages],['FILTER','ENVELOPE','LFO'])
-        self.assertEqual([p['logical_subtab'] for p in pages],[0,1,2])
-        self.assertEqual({p['logical_function_key'] for p in pages},{2})
-        tabs=[t for t in self.logical_pages if t['fnKeyIndex']==2]
-        self.assertEqual([t['fnKeySubIndex'] for t in tabs],[0,1,2])
+    def test_legacy_filter_and_mod_views_keep_their_page_targets(self):
+        self.assertFalse(NATIVE_TABS)
+        pages={p['title']:p for p in self.layout}
+        for title,position in [('DUAL FILTERS',(2,0)),('FOUR ENVELOPES',(3,0)),
+                               ('LOW FREQUENCY OSCILLATORS',(3,1))]:
+            page=pages[title]
+            self.assertEqual((page['logical_function_key'],page['logical_subtab']),position)
         self.assertEqual(len(self.qlinks['Screen Mode Q-Links']['map']),1)
-        for detail_index,tab in enumerate(tabs[:2]):
+        for title,detail_title in [('DUAL FILTERS','FILTER COMMON'),('FOUR ENVELOPES','AMPLITUDE DETAIL')]:
+            tab=self._page_tab(pages[title])
             nodes=self._graphic_children(tab['componentDefinition']['componentsData'])
             more=next(n for n in nodes if n['componentData']['name']=='MORE  >')
-            detail=next(p for p in self.layout if p['page_id']==more['componentData']['data']['buttonId'])
+            detail=pages[detail_title]
+            self.assertEqual(detail['page_id'],more['componentData']['data']['buttonId'])
             self.assertTrue(detail['is_more'])
-            self.assertEqual(detail['title'],'FILTER COMMON' if detail_index==0 else 'AMPLITUDE DETAIL')
             children=self._page_tab(detail)['componentDefinition']['componentsData']
             self.assertTrue(any(n['componentData']['name']=='<  BACK' for n in children))
 
@@ -1413,14 +1414,14 @@ class MpcSkinTests(unittest.TestCase):
 
     def test_signal_views_use_native_geometry_and_four_bound_editable_envelopes(self):
         byid={p['id']:i for i,p in enumerate(self.params)}
-        envelope=next(t for t in self.logical_pages if t['fnKeyIndex']==2 and t['fnKeySubIndex']==1)
+        envelope=next(t for t in self.logical_pages if t['fnKeyIndex']==3 and t['fnKeySubIndex']==0)
         widgets=[n for n in self._native_leaves(envelope['componentDefinition']['componentsData']) if n['componentData']['type']=='Envelope']
         self.assertEqual(len(widgets),4)
         for node,prefix in zip(widgets,('amplitude','filterEnvelope','modEnvelope0','modEnvelope1')):
             data=node['componentData']['data'];self.assertEqual(data['envelopeType'],'ADSR')
             self.assertEqual(data['lineWidth'],5)
             for stage in ('attack','decay','sustain','release'):self.assertEqual(data[stage+'Handle'],f'Parameter {byid[prefix+"."+stage]}')
-        lfo=next(t for t in self.logical_pages if t['fnKeyIndex']==2 and t['fnKeySubIndex']==2)
+        lfo=next(t for t in self.logical_pages if t['fnKeyIndex']==3 and t['fnKeySubIndex']==1)
         curves=[n for n in self._native_leaves(lfo['componentDefinition']['componentsData']) if n['componentData']['type']=='Envelope' and n['componentData']['data']['envelopeType']=='Pitch']
         self.assertEqual(len(curves),2*32)
         self.assertTrue(all(tuple(map(float,n['_native_curve_cell']['bounds']['bounds'].split()))[2:]==(19,192) for n in curves))
@@ -1722,9 +1723,20 @@ class MpcSkinTests(unittest.TestCase):
         self._require_native_tabs()
         byid={param['id']:index for index,param in enumerate(self.params)}
         page,=[page for page in self.layout if page['kind']=='tiMatrix']
-        tab,=[tab for tab in self.logical_pages if tab['fnKeyIndex']==3]
-        self.assertEqual(self._page_tab(page),tab)
-        self.assertEqual(tab['fnKeySubIndex'],0)
+        modulation_tabs=[tab for tab in self.logical_pages if tab['fnKeyIndex']==3]
+        self.assertEqual([(tab['tabName'],tab['fnKeySubIndex']) for tab in modulation_tabs],
+                         [('MOD ENV',0),('MOD LFO',1),('MOD',2)])
+        pages_by_title={entry['title']:entry for entry in self.layout}
+        envelope=pages_by_title['FOUR ENVELOPES']
+        lfo=pages_by_title['LOW FREQUENCY OSCILLATORS']
+        self.assertEqual([self._page_tab(entry) for entry in (envelope,lfo,page)],modulation_tabs)
+        filters=[tab for tab in self.logical_pages if tab['fnKeyIndex']==2]
+        self.assertEqual([(tab['tabName'],tab['fnKeySubIndex']) for tab in filters],[('FILTER',0)])
+        self.assertEqual(self._page_tab(pages_by_title['FILTER COMMON']),filters[0])
+        self.assertEqual(self._page_tab(pages_by_title['AMPLITUDE DETAIL']),modulation_tabs[0])
+        self.assertEqual(len(self._native_screen_qlinks(modulation_tabs[0])),16)
+        self.assertEqual(len(self._native_screen_qlinks(modulation_tabs[1])),16)
+        tab=modulation_tabs[2]
         hidden=[entry['page_id'] for entry in self.layout if entry['section']=='MOD' and entry.get('native_hidden')]
         self.assertEqual(hidden,list(range(12,19)))
         slots={self.params[control['index']]['id']:control for control in page['slots']}

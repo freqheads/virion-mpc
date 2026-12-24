@@ -6,6 +6,13 @@ import mpc_choice_panels
 import mpc_extra_panels
 
 
+FUNCTION_KEYS=('MAIN','OSC','FILTER','MOD','FX','ARP')
+
+
+def function_section(editor):
+    return 'MOD' if editor in ('ENV','LFO') else editor
+
+
 def get(node,key,default=None):
     return next((value for name,value in node if name==key),default)
 
@@ -64,7 +71,6 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
     The hardware selects and constructs a tab. Preserve the original direct
     controls and Q-Link bindings instead of routing them through UI proxies.
     """
-    sections=['MAIN','OSC','SHAPE','MOD','FX','ARP']
     counts={}
     if len(tabs)!=len(layout) or len(qlinks)!=len(layout):
         raise ValueError('Mismatched native tab, layout and Q-Link counts')
@@ -118,8 +124,8 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
     native_tabs=[];native_qlinks=[]
     for page_id,(tab,qlink,page) in enumerate(zip(tabs,qlinks,layout)):
         original=page['section']
-        section='SHAPE' if original in ('FILTER','ENV','LFO') else original
-        function=sections.index(section)
+        section=function_section(original)
+        function=FUNCTION_KEYS.index(section)
         if page.get('native_hidden'):
             page.update(page_id=page_id,section=section,function_key=function,subtab=-1,is_more=False)
             continue
@@ -133,8 +139,8 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
         counts[section]=subtab+1
         page.update(page_id=page_id,section=section,function_key=function,subtab=subtab,
                     logical_function_key=function,logical_subtab=subtab,is_more=False)
-        if original in ('FILTER','ENV','LFO'):
-            page['state_name']={'FILTER':'FILTER','ENV':'ENVELOPE','LFO':'LFO'}[original]
+        if original in ('FILTER','ENV','LFO') or page['kind']=='tiMatrix':
+            page['state_name']=original
         if page['kind']=='filterpanels':
             put(get(qlink,'Q-Links'),'Q-Link 14',by_id['ui.filter2.cutoffOrOffset'])
         if 'arp_steps' in page:
@@ -144,6 +150,10 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
             page['bank_direction']='Row'
             put(qlink,'Q-Links',ui.Obj([(f'Q-Link {slot}',index) for slot,index in enumerate(targets,1)]))
             put(tab,'tabName',f'ARP{start+1}-{stop}')
+        elif original in ('ENV','LFO'):
+            put(tab,'tabName',f'MOD {original}')
+        elif page['kind']=='tiMatrix':
+            put(tab,'tabName','MOD')
         else:
             put(tab,'tabName',section if subtab==0 else page['title'])
         put(tab,'fnKeyIndex',function)
@@ -151,7 +161,7 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
         put(qlink,'Tab',function+1)
         put(qlink,'SubTab',subtab+1)
         native_tabs.append(tab);native_qlinks.append(qlink)
-    return native_tabs,native_qlinks,sections
+    return native_tabs,native_qlinks,list(FUNCTION_KEYS)
 
 
 def install(ui,definitions,tabs,qlinks,layout,params,out,label):
@@ -237,9 +247,9 @@ def install(ui,definitions,tabs,qlinks,layout,params,out,label):
         page['is_more']=page_id in details
         page['navigation_component']=f'NavigationPage{page_id}'
         if page['section'] in ('FILTER','ENV','LFO'):
-            page['state_name']={'FILTER':'FILTER','ENV':'ENVELOPE','LFO':'LFO'}[page['section']]
-            page['section']='SHAPE'
-        page['logical_function_key']=['MAIN','OSC','SHAPE','MOD','FX','ARP'].index(page['section'])
+            page['state_name']=page['section']
+        page['section']=function_section(page['section'])
+        page['logical_function_key']=FUNCTION_KEYS.index(page['section'])
         if page_id in back_targets:
             page['logical_subtab']=logical_locations[back_targets[page_id]]
         else:

@@ -4529,7 +4529,7 @@
     "is_more": true
   },
   {
-    "section": "SHAPE",
+    "section": "FILTER",
     "title": "DUAL FILTERS",
     "params": [
       163,
@@ -5957,7 +5957,7 @@
     "state_name": "FILTER"
   },
   {
-    "section": "SHAPE",
+    "section": "FILTER",
     "title": "FILTER COMMON",
     "params": [
       4134,
@@ -6649,7 +6649,7 @@
     "is_more": true
   },
   {
-    "section": "SHAPE",
+    "section": "MOD",
     "title": "FOUR ENVELOPES",
     "params": [
       186,
@@ -7018,20 +7018,20 @@
         "radius": 4
       }
     ],
-    "function_key": 2,
-    "subtab": 1,
+    "function_key": 3,
+    "subtab": 0,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [],
     "has_more": true,
     "page_id": 8,
-    "logical_function_key": 2,
-    "logical_subtab": 1,
+    "logical_function_key": 3,
+    "logical_subtab": 0,
     "is_more": false,
-    "state_name": "ENVELOPE"
+    "state_name": "ENV"
   },
   {
-    "section": "SHAPE",
+    "section": "MOD",
     "title": "AMPLITUDE DETAIL",
     "params": [
       16,
@@ -7346,8 +7346,8 @@
         "radius": 8
       }
     ],
-    "function_key": 2,
-    "subtab": 1,
+    "function_key": 3,
+    "subtab": 0,
     "qlink_rects": [
       "16 86 614 126",
       "16 208 1234 126",
@@ -7357,12 +7357,12 @@
     "bank_direction": "RowTopDown",
     "dropdowns": [],
     "page_id": 9,
-    "logical_function_key": 2,
-    "logical_subtab": 1,
+    "logical_function_key": 3,
+    "logical_subtab": 0,
     "is_more": true
   },
   {
-    "section": "SHAPE",
+    "section": "MOD",
     "title": "LOW FREQUENCY OSCILLATORS",
     "params": [
       5574,
@@ -7627,8 +7627,8 @@
         "width": 1
       }
     ],
-    "function_key": 2,
-    "subtab": 2,
+    "function_key": 3,
+    "subtab": 1,
     "qlink_rects": [
       "20 84 612 496",
       "648 84 612 496"
@@ -7773,8 +7773,8 @@
       }
     ],
     "page_id": 10,
-    "logical_function_key": 2,
-    "logical_subtab": 2,
+    "logical_function_key": 3,
+    "logical_subtab": 1,
     "is_more": false,
     "state_name": "LFO"
   },
@@ -8981,7 +8981,7 @@
       }
     ],
     "function_key": 3,
-    "subtab": 0,
+    "subtab": 2,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [
@@ -11604,8 +11604,9 @@
     ],
     "page_id": 11,
     "logical_function_key": 3,
-    "logical_subtab": 0,
-    "is_more": false
+    "logical_subtab": 2,
+    "is_more": false,
+    "state_name": "MOD"
   },
   {
     "section": "MOD",

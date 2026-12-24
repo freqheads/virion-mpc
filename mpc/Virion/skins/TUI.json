@@ -406897,7 +406897,7 @@
       },
       {
         "version": 1,
-        "tabName": "SHAPE",
+        "tabName": "FILTER",
         "fnKeyIndex": 2,
         "fnKeySubIndex": 0,
         "componentDefinition": {
@@ -408346,9 +408346,9 @@
       },
       {
         "version": 1,
-        "tabName": "FOUR ENVELOPES",
-        "fnKeyIndex": 2,
-        "fnKeySubIndex": 1,
+        "tabName": "MOD ENV",
+        "fnKeyIndex": 3,
+        "fnKeySubIndex": 0,
         "componentDefinition": {
           "version": 2,
           "actions": [],
@@ -409255,9 +409255,9 @@
       },
       {
         "version": 1,
-        "tabName": "LOW FREQUENCY OSCILLATORS",
-        "fnKeyIndex": 2,
-        "fnKeySubIndex": 2,
+        "tabName": "MOD LFO",
+        "fnKeyIndex": 3,
+        "fnKeySubIndex": 1,
         "componentDefinition": {
           "version": 2,
           "actions": [],
@@ -412784,7 +412784,7 @@
         "version": 1,
         "tabName": "MOD",
         "fnKeyIndex": 3,
-        "fnKeySubIndex": 0,
+        "fnKeySubIndex": 2,
         "componentDefinition": {
           "version": 2,
           "actions": [],

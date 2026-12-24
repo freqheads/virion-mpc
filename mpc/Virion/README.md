@@ -290,8 +290,8 @@ The MPC groups the editing views into six tabs.
 | --- | --- | --- |
 | MAIN | 1 | Three Soft Knobs, oscillator summaries, filter 1/2 plots and controls, amp and filter envelope previews, and the preset browser |
 | OSC | 1 + More | OSC 1, OSC 2 and OSC 3 editors, mixer, and shared oscillator controls |
-| FILTER / ENV / LFO | 5 | Two filter panels, four envelopes, two LFO panels, and filter/envelope More settings |
-| MOD | 8 | Six-slot modulation matrix, followed by the legacy route editor |
+| FILTER | 1 + More | Two filter panels and filter settings |
+| MOD | 3 + ENV More | ENV with four envelopes, LFO with two panels, and MOD with the six-slot matrix |
 | FX | 3 | Effects 1: Reverb, Delay, Chorus; Effects 2: Distortion & Analog Coloration, Atomizer, EQ; More: filter bank |
 | ARP | 1 | All 32 steps with individual enable, length and velocity controls |
 
@@ -374,12 +374,11 @@ defaults. Older Virion formats still load. Files over
 
 Macros leave base parameter values intact and never consume a modulation slot.
 
-The first MOD tab has six slots. Each row has one source, three destinations
-and three signed amounts. Set a destination to **Off** to disable that route.
-TI SysEx imports keep supported assignments in their original slot. The
-following MOD tabs expose the independent routes used by older Virion
-presets. Both kinds of routing are saved with the MPC project and Virion
-preset files.
+The MOD function key cycles through **ENV**, **LFO**, and **MOD**. The
+matrix has six slots. Each row has one source, three destinations, and three
+signed amounts. Set a destination to **Off** to disable that route. TI SysEx
+imports keep supported assignments in their original slot. Routing is saved
+with the MPC project and Virion preset files.
 Attack/Release macros also adjust the raw TI2 stage controls when optional TI2
 amplitude mode is selected. Width changes an existing stereo
 image; it does not turn a mono patch into a stereo source.
@@ -465,7 +464,7 @@ views: Per-filter (independent polarity and velocity depths), Routing / Voice
 (routing, balance, cutoff link, filter-2 offset, keyfollow base and saturation),
 and Envelope / Legacy (filter ADSR, experimental raw TI2 envelope controls,
 sustain slope and compatibility controls).
-These local views preserve the three-state Filter/Envelope/LFO host tab.
+These local views open from the dedicated FILTER tab.
 
 [filter-coverage.json](filter-coverage.json) maps all 27 referenced controls in
 the main TI2 filter/filter-envelope section to skin parameters. Per-filter
