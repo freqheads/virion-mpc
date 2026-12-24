@@ -347,7 +347,8 @@ def generate_header(parameters):
         lines.append('inline constexpr std::array<int,21> kBrowserLoads{'+','.join(str(byid[f'browser.load.{i}']) for i in range(21))+'};')
         lines.append(f'constexpr int kBrowserCommandIndex={byid["browser.command"]};')
     lines+=['constexpr int kArpPatternIndex='+str(byid['arpeggiator.pattern'])+';',
-            'inline constexpr std::array<int,96> kArpStepParameters{'+','.join(str(byid[f'arpStep{i}.{field}']) for i in range(32) for field in ['length','velocity','enabled'])+'};']
+            'inline constexpr std::array<int,96> kArpStepParameters{'+','.join(str(byid[f'arpStep{i}.{field}']) for i in range(32) for field in ['length','velocity','enabled'])+'};',
+            'inline constexpr std::array<int,32> kArpVelocityKnobParameters{'+','.join(str(byid[f'ui.arp.velocity.{i}']) for i in range(32))+'};']
     (PROJECT/'src/Parameters.hpp').write_text('\n'.join(lines)+'\n')
 
 
@@ -612,6 +613,11 @@ def main():
             spec=dict(original,id=identity,name=f'Modulation {field.title()} {part.title()}')
             if identity in byid:byid[identity].update(spec)
             else:parameters.append(spec)
+    for step in range(32):
+        identity=f'ui.arp.velocity.{step}'
+        if identity not in byid:
+            parameters.append(dict(id=identity,name=f'Step {step+1:02d} Velocity',kind='int',
+                                   min=-1,max=127,default=0,scale=1,unit='',readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

@@ -1,10 +1,16 @@
-"""Native LFO/FX cards, one-page arp and modulation dropdown list widgets."""
+"""Native LFO/FX cards, arp steps and modulation dropdown list widgets."""
 from PIL import Image,ImageDraw
 import mpc_skin_theme as theme
 import mpc_effects
 from itertools import product
 
 WHITE='#f4f3ef';MUTED='#aeb0b7';RED='#ed2443';PANEL='#212225';EDGE='#393b40'
+
+def arp_step_geometry(page):
+    start,stop=page.get('arp_steps',(0,32))
+    banked='arp_steps' in page
+    for step in range(start,stop):
+        yield step,28+76*(step%16),208 if banked else 208+194*(step//16),256 if banked else 112
 
 # The two FX substates share this grouping in native controls and previews.
 FX_STAGES = [
@@ -103,8 +109,9 @@ def build(c):
     def add(index,x,y,w,h,style):
         c.slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style))
     def mapq(q,index):c.mapping[f'Q-Link {q}']=index
-    def custom(index,name,kids,bounds,actions):
-        key=f'Extra-{name}-{index}';c.define(key,kids,actions)
+    def custom(index,name,kids,bounds,actions,*,define_here=True):
+        key=f'Extra-{name}-{index}'
+        if define_here:c.define(key,kids,actions)
         c.children.append(ui.entry(name,key,ui.obj(('version',1),('handleName','Data')),bounds,'Yes','Hide','Always',remap=[('Data',f'Parameter {index}')]))
     if kind=='lfopanels':
         for channel in range(2):
@@ -183,6 +190,8 @@ def build(c):
                     mapq(1+i,index);c.rects.append(f'{xx} {yy} {cell} 72')
         return True
     if kind=='arpgrid':
+        start,stop=page.get('arp_steps',(0,32))
+        banked='arp_steps' in page
         for n,index in enumerate(page['params'][:10]):
             p=c.params[index];x=28+122*n;y=90;caption=theme.title(p).replace('ARP ','').upper()
             kids=[c.label('name',caption,'4 0 104 20',12)]
@@ -191,19 +200,33 @@ def build(c):
             else:kids.extend([c.label('value',None,'4 20 104 24',15,'fff4f3ef','Value',unit=p['unit']),ui.entry('fader','Knob',ui.knob_filmstrip_data('chip-fader.png',127,'Horizontal'),'6 22 100 48','No','Show','Always')])
             overlay='menu overlay' if p['kind']=='choice' else 'knob overlay'
             actions=[ui.action('Mouse Down','Show Overlay','Data','menu overlay')] if p['kind']=='choice' or p.get('menuChoices') else ui.control_actions(overlay)
-            custom(index,'Arp setting',kids,f'{x} {y} 112 72',actions);add(index,x,y,112,72,'chip');mapq(13+n%4-4*(n//4),index)
+            custom(index,'Arp setting',kids,f'{x} {y} 112 72',actions,define_here=start==0)
+            add(index,x,y,112,72,'chip');mapq(13+n%4-4*(n//4),index)
             d.rounded_rectangle((x-2,y-2,x+114,y+74),radius=5,fill=PANEL,outline=EDGE)
-        for group,start in enumerate((0,4,8)):
-            count=min(4,10-start);c.rects.append(f'{24+122*start} 86 {122*(count-1)+120} 80')
-        d.text((28,180),'32 USER STEPS   /   TAP NUMBER: ON/OFF   /   DRAG RIGHT: LONGER   /   DRAG UP: LOUDER',font=c.font(14),fill=MUTED)
+        if banked:
+            hint=f'STEPS {start+1}-{stop}   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY'
+        else:
+            for group_start in (0,4,8):
+                count=min(4,10-group_start)
+                c.rects.append(f'{24+122*group_start} 86 {122*(count-1)+120} 80')
+            hint='32 USER STEPS   /   TAP NUMBER: ON/OFF   /   DRAG RIGHT: LONGER   /   DRAG UP: LOUDER'
+        d.text((28,180),hint,font=c.font(14),fill=MUTED)
         editor='ArpStepEditor'
-        axes=ui.obj(('version',1),('xPositionHandle','StepLength'),('yPositionHandle','Data'),('image','puck-red.png'))
-        readout=ui.label_data('Value','ffb8bac0',11,'horizontallyCentred verticallyCentred')
-        readout=ui.Obj([(key,'WithPrefix[L ]/StepLength' if key=='handleName' else value) for key,value in readout])
-        c.define(editor,[ui.entry('Step length velocity','XYPad',axes,'0 0 72 112','No','Show','Always'),
-                         ui.entry('Step length readout','Label',readout,'0 112 72 18','No','Show','Always')],[])
-        for step in range(32):
-            x=28+76*(step%16);y=208+194*(step//16);enabled=byid[f'arpStep{step}.enabled'];length=byid[f'arpStep{step}.length'];velocity=byid[f'arpStep{step}.velocity']
+        if start==0:
+            height=256 if banked else 112
+            axes=ui.obj(('version',1),('xPositionHandle','StepLength'),('yPositionHandle','Data'),('image','puck-red.png'))
+            readout=ui.label_data('Value','ffb8bac0',11,'horizontallyCentred verticallyCentred')
+            readout=ui.Obj([(key,'WithPrefix[L ]/StepLength' if key=='handleName' else value) for key,value in readout])
+            actions=[ui.action('Mouse Down','Q-Link','VelocityQLink')] if banked else []
+            children=[ui.entry('Step length velocity','XYPad',axes,f'0 0 72 {height}','No','Show','Always'),
+                      ui.entry('Step length readout','Label',readout,f'0 {height} {36 if banked else 72} 18','No','Show','Always')]
+            if banked:
+                value=ui.label_data('Value','fff4f3ef',11,'horizontallyCentred verticallyCentred')
+                value=ui.Obj([(key,'VelocityQLink' if key=='handleName' else item) for key,item in value])
+                children.append(ui.entry('Step velocity readout','Label',value,f'36 {height} 36 18','No','Show','Always'))
+            c.define(editor,children,actions)
+        for step,x,y,height in arp_step_geometry(page):
+            enabled=byid[f'arpStep{step}.enabled'];length=byid[f'arpStep{step}.length'];velocity=byid[f'arpStep{step}.velocity']
             c.children.append(ui.entry(f'Step {step+1} enabled','Button',ui.button_data(f'step-{step+1:02d}-on.png',f'step-{step+1:02d}-off.png',1,1),f'{x} {y} 72 48','Yes','Show','Always',remap=[('Data',f'Parameter {enabled}')]))
             add(enabled,x,y,72,48,'step.enabled')
             # Native ColourBar visibility uses a concrete handle on the tab.
@@ -212,11 +235,19 @@ def build(c):
                 display=ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',image),
                                ('numFrames',128),('handleName',f'Parameter {velocity}'))
                 c.children.append(ui.entry(f'Step {step+1} velocity display {state}','Image',display,
-                    f'{x} {y+48} 72 112','No','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/Parameter {enabled}']))
+                    f'{x} {y+48} 72 {height}','No','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/Parameter {enabled}']))
+            remap=[('Data',f'Parameter {velocity}'),('StepLength',f'Parameter {length}')]
+            if banked:remap.append(('VelocityQLink',f'Parameter {byid[f"ui.arp.velocity.{step}"]}'))
             c.children.append(ui.entry(f'Step {step+1} editor',editor,ui.obj(('version',1),('handleName','Data')),
-                f'{x} {y+48} 72 130','No','Show','Always',remap=[('Data',f'Parameter {velocity}'),
-                    ('StepLength',f'Parameter {length}')]))
-            add(length,x,y+48,72,112,'step.length');add(velocity,x,y+48,72,112,'step.velocity')
+                f'{x} {y+48} 72 {height+18}','No','Show','Always',remap=remap))
+            add(length,x,y+48,72,height,'step.length');add(velocity,x,y+48,72,height,'step.velocity')
+        if banked:
+            for row in range(4):
+                x=26+304*row
+                c.rects.append(f'{x} 206 304 {48+height+22}')
+                first=13-4*row
+                d.text((x+152,552),f'VELOCITY  /  Q-LINKS {first}-{first+3}',
+                       font=c.font(14),fill=MUTED,anchor='mm')
         return True
     if kind=='modlist':
         amount_component='ModulationAmount'
@@ -281,6 +312,14 @@ def render(c):
         elif style=='dropdown':d.text((x+14,y+24),c.value(p),font=c.font(24),fill=WHITE);d.text((x+w-30,y+22),'v',font=c.font(20),fill=WHITE)
         elif style=='amount':paste(im,'fader-268.png',x+10,y+18,c.norm(p),40);d.text((x+w-8,y+24),c.value(p),font=c.font(21),fill=WHITE,anchor='ra')
     if page['kind']=='arpgrid':
-        for step in range(32):
-            x=28+76*(step%16);y=208+194*(step//16);on=params[byid[f'arpStep{step}.enabled']]['default']>=.5;length=params[byid[f'arpStep{step}.length']];velocity=params[byid[f'arpStep{step}.velocity']]
-            paste(im,f'step-{step+1:02d}-{"on" if on else "off"}.png',x,y);paste(im,f'step-velocity-{"on" if on else "off"}.png',x,y+48,c.norm(velocity),112,128);paste(im,'puck-red.png',x+round(c.norm(length)*48),y+48+round((1-c.norm(velocity))*88));d.text((x+36,y+169),'L '+c.value(length),font=c.font(11),fill=MUTED,anchor='mm')
+        for step,x,y,height in arp_step_geometry(page):
+            on=params[byid[f'arpStep{step}.enabled']]['default']>=.5
+            length=params[byid[f'arpStep{step}.length']];velocity=params[byid[f'arpStep{step}.velocity']]
+            state='on' if on else 'off'
+            paste(im,f'step-{step+1:02d}-{state}.png',x,y)
+            paste(im,f'step-velocity-{state}.png',x,y+48,c.norm(velocity),height,128)
+            paste(im,'puck-red.png',x+round(c.norm(length)*48),y+48+round((1-c.norm(velocity))*(height-24)))
+            banked='arp_steps' in page
+            d.text((x+(18 if banked else 36),y+height+57),'L '+c.value(length),font=c.font(11),fill=MUTED,anchor='mm')
+            if banked:d.text((x+54,y+height+57),c.value(velocity) if on else 'OFF',
+                             font=c.font(11),fill=WHITE,anchor='mm')
