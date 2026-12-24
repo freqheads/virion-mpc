@@ -45,6 +45,53 @@ The measured performance domain and adverse callback results are recorded in
 [the round3 report](research/polyphonic-cpu-round3.md); this is not a claim of
 universal spike reduction, hardware qualification or new TI2 sonic parity.
 
+## Integral output-rate clock
+
+`NativeOutputRate` uses `dsp_lab::runtime::IntegerRateFrameMapper` from
+`<dsp_lab/runtime_clock.hpp>` for eligible host-rate coordinates. The mapper
+owns checked rational floor/fraction and ceiling arithmetic; Virion retains
+its 48-kHz backend, FIR coefficients/interpolation/history, event segmentation
+and declared host latency. No generic rate arithmetic is copied into Virion.
+
+The two-argument `prepare(rate, enabled)` contract remains valid. Its optional
+third argument is `NativeOutputRate::ClockMode`: `platformDefault`, `legacy` or
+`integerIfIntegral`. The platform default enables integer mapping only on
+AArch64 when `LDBL_MANT_DIG > 64`, where the legacy per-output `long double`
+expression otherwise uses software binary128. Apple AArch64 and other targets
+retain the legacy default. Forced integer mode is for explicit qualification;
+it admits integral rates from 8,000 through 192,000 Hz. Nonintegral rates and
+checked-mapper failures retain the original floating expression. Disabled
+conversion and 48 kHz remain direct. Reset, history clearing, allocation
+behavior and event ordering are unchanged.
+
+For host frame `h`, the output coordinate is `(h - latency) * 48000 / rate`;
+negative preroll uses mathematical floor with a fraction in `[0,1)`. Events
+reach native frame `ceil(h * 48000 / rate)`. Fractions are rounded separately
+to double, so this is numerical compatibility under the declared C1 gate,
+not universal legacy bit identity. At enormous absolute counts, legacy
+binary64 ceiling can differ by one frame; the retained test documents a
+44.1-kHz counterexample after about 9,234 days. Mapping failures do not extend
+the old converter's supported lifetime through counter wrap or out-of-range
+floating-to-integer conversion.
+
+The round4 standalone qualification compared forced integer and legacy modes
+on 414 authored cases: 17 rates, blocks 1/37/256, impulse, DC, tones, chirps,
+noise, transients, timed gain changes and four-second decaying tails. All
+passed the raw error/level/pitch portions of C1 with unchanged event/native
+counts, first activation and latency. The spectral-band gate remains preliminary
+until the shared normalized dBFS/mask API is qualified; raw captures are retained
+for reanalysis without recapture. 370 cases were Float32 byte-identical; 44 retained differences, maximum
+absolute error `1.1641532182693481e-10`. All 414 candidate legacy outputs and
+metadata exactly matched the unchanged frozen header. Optimized and
+ASan/UBSan tests include no-allocation and history/reset checks. These are
+standalone macOS results, not ARM execution, full SDK/bank qualification,
+listening acceptance or measured CPU gains.
+
+This staged integration was developed with an explicit include override to
+shared commit `dcf2325209287ade07a76de687528e79b7240f1a`. It requires that
+API; the combined integration must update the published dependency pin before
+a normal clean build. The old installed dependency is not a fallback.
+
 ## Optional Vital interpolation prototype
 
 The [Vital prototype](VITAL_PROTOTYPE.md) adds a default-OFF instance profile

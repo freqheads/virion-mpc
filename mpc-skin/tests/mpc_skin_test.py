@@ -1567,10 +1567,12 @@ class MpcSkinTests(unittest.TestCase):
         pages=[page for page in self.layout if page['kind']=='tiMatrix']
         self.assertEqual([page['ti_matrix_slot'] for page in pages],list(range(6)))
         physical_tabs=[tab for tab in self.logical_pages if tab['fnKeyIndex']==3]
-        self.assertEqual([self._page_tab(page) for page in pages],physical_tabs)
-        self.assertEqual([tab['fnKeySubIndex'] for tab in physical_tabs],list(range(6)))
+        self.assertEqual([self._page_tab(page) for page in pages],physical_tabs[:6])
+        self.assertEqual([tab['fnKeySubIndex'] for tab in physical_tabs],list(range(7)))
+        saved=next(page for page in self.layout if page['kind']=='modmatrix')
+        self.assertEqual(self._page_tab(saved),physical_tabs[6])
         hidden=[page for page in self.layout if page['section']=='MOD' and page.get('native_hidden')]
-        self.assertEqual([(page['page_id'],page['subtab']) for page in hidden],[(17,-1),(18,-1)])
+        self.assertEqual([(page['page_id'],page['subtab']) for page in hidden],[(18,-1)])
         for slot,page in enumerate(pages):
             tab=self._page_tab(page)
             prefix=f'ui.tiMatrix.{slot}.'
@@ -1991,7 +1993,7 @@ class MpcSkinTests(unittest.TestCase):
         for field in ('source','destination'):
             for part in ('cursor','page'):
                 self.assertIn(f'ui.tiMatrix.shared.{field}.{part}',published)
-                self.assertNotIn(f'ui.modulation.{field}.{part}',published)
+                self.assertEqual(f'ui.modulation.{field}.{part}' in published,field=='source')
             for row in range(32):
                 self.assertIn(f'mod{row}.{field}',published)
                 self.assertFalse(any(f'ui.choice.mod{row}.{field}.{part}' in published
@@ -2004,7 +2006,14 @@ class MpcSkinTests(unittest.TestCase):
         self.assertIn('ui.tiMatrix.shared.pick',published)
         for row in range(10):
             self.assertIn(f'ui.tiMatrix.shared.row{row}',published)
-        bodies=[scene for name,scene in definitions.items() if name.startswith('ModulationChoiceOptions')]
+        for slot in range(6):
+            self.assertIn(f'matrix{slot}.source',published)
+            for target in range(3):
+                prefix=f'matrix{slot}.target{target}'
+                self.assertTrue({prefix+'.destination',prefix+'.amount',
+                                 f'ui.choice.{prefix}.destination.open',f'ui.choice.{prefix}.destination.confirm'} <= published)
+        bodies=[scene for name,scene in definitions.items() if name.startswith('ModulationChoiceOptions')
+                and any(node['componentData']['name']=='Matrix option 1 label' for node in scene['componentsData'])]
         self.assertEqual(len(bodies),2)
         for scene in bodies:
             nodes=[node['componentData'] for node in scene['componentsData']
@@ -2018,7 +2027,7 @@ class MpcSkinTests(unittest.TestCase):
                            if node['componentData']['type'] in definitions else 0)
                        for node in scene['componentsData'])
         self.assertTrue(all(mounted(tab['componentDefinition'])<400 for tab in page['tabs']
-                            if tab['fnKeyIndex']==3))
+                            if tab['fnKeyIndex']==3 and tab['fnKeySubIndex']<6))
         self.assertLess(len(mapping),len(self.params))
 
     def test_native_tab_dense_wavetable_paths_fit_the_live_main_projection(self):

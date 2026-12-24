@@ -29,7 +29,7 @@ int main(int argc, char** argv) {
         bool explicitTempo=false;double requestedTempo=120;
         bool explicitWavetableBackend=false;
         auto wavetableBackend=virion::WavetableBackend::scalar;
-        int effectSendsOverride=-1;
+        int effectSendsOverride=-1,pairedFiltersOverride=-1;
         int filterEnvelopeOverride=-1,sectionGainOverride=-1,classicKeyfollowOverride=-1,highFineOverride=-1,residentWaveOverride=-1,classicPitchOverride=-1,fineBaseOverride=-1,classicCyclePitchOverride=-1,classicCycleShapesOverride=-1,fineDriftOverride=-1;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
@@ -52,6 +52,7 @@ int main(int argc, char** argv) {
             else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
             else if(flag=="--ti2-filters" && filterPath.empty())filterPath=argv[argc-1];
             else if(flag=="--ti2-section-gain" && sectionGainOverride<0)sectionGainOverride=int(integer(argv[argc-1],0,1));
+            else if(flag=="--paired-filters" && pairedFiltersOverride<0)pairedFiltersOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-effect-sends" && effectSendsOverride<0)effectSendsOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-classic-keyfollow" && classicKeyfollowOverride<0)classicKeyfollowOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-classic-pitch" && classicPitchOverride<0)classicPitchOverride=int(integer(argv[argc-1],0,1));
@@ -66,7 +67,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -122,6 +123,8 @@ int main(int argc, char** argv) {
         // not depend on arbitrary preroll. No output fade or gain override is applied.
         virion::ArpPatternLibrary arpPatterns; virion::WavetableLibrary wavetables; virion::ClassicWaveLibrary classicWaves;
         virion::Engine engine(static_cast<double>(rate));
+        if(pairedFiltersOverride>=0&&!engine.setPairedFilterProcessing(pairedFiltersOverride!=0))
+            throw std::runtime_error("Cannot change paired filter processing while voices are active");
         if(explicitWavetableBackend&&!engine.setWavetableBackend(wavetableBackend))
             throw std::runtime_error("Requested wavetable backend is unavailable in this build");
         if(wavetableBackend==virion::WavetableBackend::vitalFloat4)

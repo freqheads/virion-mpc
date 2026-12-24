@@ -551,6 +551,7 @@ private:
         if(frames)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
+        const auto sourceLevels=prepareSourceLevels();
         // Remember pure components only when a later gain/FM consumer can
         // reuse them. Ordinary Classic rendering needs no memo writes.
         const bool classicGainMemo=patch_.ti2ClassicSourceGain&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic;
@@ -748,9 +749,12 @@ private:
                         else lane.sub.advance(lane.dtSub);
                         const double thirdPhase=lane.osc3.phase();
                         const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
-                        const auto audibleA=oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]);
-                        const auto audibleB=oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
-                        const auto audibleThird=thirdVoice>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
+                        const auto audibleA=wave1!=patch_.oscillator1 || sourceLevels[0]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]):scalarSourceLevel(sourceLevels[0],a);
+                        const auto audibleB=wave2!=patch_.oscillator2 || sourceLevels[1]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]):scalarSourceLevel(sourceLevels[1],b);
+                        const auto audibleThird=thirdVoice>0.0?(sourceLevels[2]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
                         double mixed;
                         if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
@@ -841,6 +845,7 @@ private:
         if(frames)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
+        const auto sourceLevels=prepareSourceLevels();
         // Remember pure components only when a later gain/FM consumer can
         // reuse them. Ordinary Classic rendering needs no memo writes.
         const bool classicGainMemo=patch_.ti2ClassicSourceGain&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic;
@@ -1042,9 +1047,12 @@ private:
                         else lane.sub.advance(lane.dtSub);
                         const double thirdPhase=lane.osc3.phase();
                         const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
-                        const auto audibleA=oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]);
-                        const auto audibleB=oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
-                        const auto audibleThird=thirdVoice>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
+                        const auto audibleA=wave1!=patch_.oscillator1 || sourceLevels[0]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]):scalarSourceLevel(sourceLevels[0],a);
+                        const auto audibleB=wave2!=patch_.oscillator2 || sourceLevels[1]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]):scalarSourceLevel(sourceLevels[1],b);
+                        const auto audibleThird=thirdVoice>0.0?(sourceLevels[2]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
                         double mixed;
                         if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
@@ -1411,6 +1419,34 @@ private:
         return (patch_.ti2WavePhase || (sourcePhaseRoutingMask_&(1u<<index)))&&wave==Waveform::wavetable&&ti2WavesLoaded_&&
             ti2Waves_.has(patch_.wavetableIds[index])&&ti2OscillatorsLoaded_;
     }
+    // Patch/type/resource admission is constant within a render segment. Keep
+    // the per-sample Classic morph on its original path, and hoist only the
+    // routing checks for the three fixed scalar level laws.
+    enum class SourceLevelKind {direct,saw,pulse,classicMorph,advanced};
+    std::array<SourceLevelKind,3> prepareSourceLevels() const {
+        const std::array<Waveform,3> waves{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3};
+        std::array<SourceLevelKind,3> levels{};
+        for(std::size_t index=0;index<waves.size();++index) {
+            const auto wave=waves[index];
+            const bool originalHyper=ti2OscillatorsLoaded_&&patch_.ti2HyperSaw[index]&&wave==Waveform::saw;
+            if(patch_.ti2ClassicSourceGain&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic&&!originalHyper) {
+                if(wave==Waveform::saw){levels[index]=SourceLevelKind::saw;continue;}
+                if(wave==Waveform::pulse){levels[index]=SourceLevelKind::pulse;continue;}
+                if(wave==Waveform::classic){levels[index]=SourceLevelKind::classicMorph;continue;}
+            }
+            levels[index]=patch_.ti2LevelCalibration&&(nativeWavePhase(index,wave)||originalHyper)?
+                SourceLevelKind::advanced:SourceLevelKind::direct;
+        }
+        return levels;
+    }
+    static double scalarSourceLevel(SourceLevelKind kind,double value) {
+        switch(kind) {
+        case SourceLevelKind::saw:return -value*ti2::classicAudibleWeights(0x400000)[1];
+        case SourceLevelKind::pulse:return value*ti2::classicAudibleWeights(0x7fffff)[0];
+        case SourceLevelKind::advanced:return value*(-2.8284271247461900976);
+        default:return value;
+        }
+    }
     double oscillatorLevel(std::size_t index,Waveform wave,double value,double phase,double increment,double width,
                            const std::array<double,controlCount>& controls,const Modulation* mod,ClassicComponents* classic=nullptr,const ClassicGain* preparedGain=nullptr) const {
         const bool originalHyper=ti2OscillatorsLoaded_&&patch_.ti2HyperSaw[index]&&wave==Waveform::saw;
@@ -1633,14 +1669,48 @@ private:
         const auto controlOnly = [](ModDestination destination) {
             return destination == ModDestination::cutoff1 || destination == ModDestination::cutoff2 || destination == ModDestination::pan;
         };
+        const auto appendRoutes = [&](bool onControlTick) {
+            const auto add = [&](ModSource source, ModDestination destination, double amount) {
+                if (source != ModSource::none && destination != ModDestination::none &&
+                    amount != 0.0 && controlOnly(destination) == onControlTick)
+                    modulationRoutes_[modulationCount_++] = {source,destination,amount};
+            };
+            for (const auto& slot : patch_.modulation) add(slot.source,slot.destination,slot.amount);
+            for (bool extension : {false,true}) {
+                for (std::size_t slot=0;slot<patch_.modulationMatrix.size();++slot) {
+                    const auto& group=patch_.modulationMatrix[slot];
+                    const auto split=tiMatrixOriginalTargetCounts[slot];
+                    const auto begin=extension?split:0;
+                    const auto end=extension?group.targets.size():split;
+                    for (auto i=begin;i<end;++i) add(group.source,group.targets[i].destination,group.targets[i].amount);
+                }
+            }
+        };
         modulationCount_ = 0;
-        for (const auto& slot : patch_.modulation)
-            if (slot.source != ModSource::none && slot.amount != 0.0 && !controlOnly(slot.destination))
-                modulationRoutes_[modulationCount_++] = slot;
+        appendRoutes(false);
         modulationAudioCount_ = modulationCount_;
-        for (const auto& slot : patch_.modulation)
-            if (slot.source != ModSource::none && slot.amount != 0.0 && controlOnly(slot.destination))
-                modulationRoutes_[modulationCount_++] = slot;
+        appendRoutes(true);
+        // Prepare type-safe scalar/array destinations once; preserve route order.
+        for(std::size_t route=0;route<modulationCount_;++route) {
+            auto& destination=modulationDestinations_[route];destination={};
+            switch(modulationRoutes_[route].destination) {
+            case ModDestination::pitch:destination.scalar=&Modulation::pitch;break;
+            case ModDestination::cutoff1:destination.scalar=&Modulation::cutoff1;break;
+            case ModDestination::cutoff2:destination.scalar=&Modulation::cutoff2;break;
+            case ModDestination::pulseWidth:destination.scalar=&Modulation::pulseWidth;break;
+            case ModDestination::oscillatorMix:destination.scalar=&Modulation::oscillatorMix;break;
+            case ModDestination::amplitude:destination.scalar=&Modulation::amplitude;break;
+            case ModDestination::pan:destination.scalar=&Modulation::pan;break;
+            case ModDestination::wavetablePosition1:destination.vector=&Modulation::wavetable;destination.index=0;break;
+            case ModDestination::wavetablePosition2:destination.vector=&Modulation::wavetable;destination.index=1;break;
+            case ModDestination::wavetablePosition3:destination.vector=&Modulation::wavetable;destination.index=2;break;
+            case ModDestination::classicShape1:destination.vector=&Modulation::classic;destination.index=0;break;
+            case ModDestination::classicShape2:destination.vector=&Modulation::classic;destination.index=1;break;
+            case ModDestination::classicShape3:destination.vector=&Modulation::classic;destination.index=2;break;
+            default:break;
+            }
+        }
+
         // Derive only value admission; all existing routes, clocks and RNG
         // advances remain unchanged, including control-only destinations.
         lfoOutputNeeded_.fill(false);
@@ -2021,22 +2091,9 @@ private:
             default: break;
             }
             const double value = source * slot.amount;
-            switch (slot.destination) {
-            case ModDestination::pitch: result.pitch += value; break;
-            case ModDestination::cutoff1: result.cutoff1 += value; break;
-            case ModDestination::cutoff2: result.cutoff2 += value; break;
-            case ModDestination::pulseWidth: result.pulseWidth += value; break;
-            case ModDestination::oscillatorMix: result.oscillatorMix += value; break;
-            case ModDestination::amplitude: result.amplitude += value; break;
-            case ModDestination::pan: result.pan += value; break;
-            case ModDestination::wavetablePosition1: result.wavetable[0] += value; break;
-            case ModDestination::wavetablePosition2: result.wavetable[1] += value; break;
-            case ModDestination::wavetablePosition3: result.wavetable[2] += value; break;
-            case ModDestination::classicShape1: result.classic[0] += value; break;
-            case ModDestination::classicShape2: result.classic[1] += value; break;
-            case ModDestination::classicShape3: result.classic[2] += value; break;
-            default: break;
-            }
+            const auto& destination=modulationDestinations_[route];
+            if(destination.scalar)result.*destination.scalar += value;
+            else if(destination.vector)(result.*destination.vector)[destination.index] += value;
         }
         if (tiRoutingActive_) {
             result.tiOffsets = &voice.tiOffsets;
@@ -2463,7 +2520,15 @@ private:
     const WavetableLibrary* wavetables_ = nullptr;
     const ClassicWaveLibrary* classicWaves_ = nullptr;
     WavetableBackend wavetableBackend_=WavetableBackend::scalar;
-    std::array<ModSlot, 32> modulationRoutes_{};
+    static constexpr std::size_t modulationRouteCapacity=Patch{}.modulation.size()+ModMatrix{}.size()*ModMatrixSlot{}.targets.size();
+    std::array<ModSlot,modulationRouteCapacity> modulationRoutes_{};
+    struct PreparedModDestination {
+        double Modulation::*scalar=nullptr;
+        std::array<double,3> Modulation::*vector=nullptr;
+        std::size_t index=0;
+    };
+    std::array<PreparedModDestination,modulationRouteCapacity> modulationDestinations_{};
+
     // Keep the total for scope/admission guards, including control-only plans.
     std::size_t modulationCount_ = 0, modulationAudioCount_ = 0;
     Patch patch_;

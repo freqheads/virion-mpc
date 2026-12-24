@@ -1,5 +1,6 @@
 #include "virion/preset_io.hpp"
 #include "virion/presets.hpp"
+#include "virion/patch_equal.hpp"
 #include <cstdlib>
 #include <iostream>
 
@@ -30,6 +31,11 @@ int main() {
     sparsePatch.tiModulation.lfos[0].extraWave=63;
     sparsePatch.tiModulation.lfos[1].amount=-35;
     sparsePatch.tiModulation.lfos[2].amount=127;
+    sparsePatch.ti2FilterEnvelopeControls[3]=48;
+    sparsePatch.modulationMatrix[5] = {virion::ModSource::aftertouch,
+        {{{virion::ModDestination::pan,-.5},{virion::ModDestination::none,2},
+          {virion::ModDestination::pitch,7.5}}}};
+    sparsePatch.modulation[31] = {virion::ModSource::lfo1,virion::ModDestination::cutoff2,.25};
     std::ostringstream sparse;
     check(virion::saveSparsePreset(sparse,sparsePatch) &&
           sparse.str().find("pulseWidth2 ")==std::string::npos && sparse.str().find("effects.delayMix ")==std::string::npos,
@@ -37,10 +43,24 @@ int main() {
     std::istringstream sparseInput(sparse.str());
     auto sparseLoaded=virion::presets::make("motion");
     check(virion::loadPreset(sparseInput,sparseLoaded) && saved(sparseLoaded)==saved(sparsePatch) &&
-          sparseLoaded.ti2FilterEnvelopeControls[3]==48,"sparse load reconstructs defaults and normalizes filter slope");
+          sparseLoaded.ti2FilterEnvelopeControls[3]==48 &&
+          virion::samePatch(sparseLoaded,virion::sanitized(sparsePatch,192000)),
+          "sparse load restores grouped and legacy routes and normalizes filter slope");
+    auto dense=virion::Patch{};std::istringstream matrixDense(saved(sparsePatch));
+    check(virion::loadPreset(matrixDense,dense) && virion::samePatch(dense,sparseLoaded),"dense presets restore the same grouped matrix");
+    auto legacyPatch=virion::Patch{};
+    legacyPatch.modulation[31]=sparsePatch.modulation[31];
+    const auto legacyBytes=saved(legacyPatch);
+    std::istringstream matrixLegacy(legacyBytes);
+    check(legacyBytes.find("matrix0.source")==std::string::npos && virion::loadPreset(matrixLegacy,dense) &&
+          virion::samePatch(dense,legacyPatch),"older flat presets clear grouped settings and retain their routes");
+    auto modified=sparseLoaded;modified.modulationMatrix[5].targets[2].amount=0;
+    check(!virion::samePatch(modified,sparseLoaded),"changing one grouped amount invalidates the engine patch cache");
     rejected("VirionPatch 3\nunknown 1\n");
     rejected("VirionPatch 3\ngain 0.25\ngain 0.5\n");
     rejected("VirionPatch 3\neffects.expanded 2\n");
+    rejected("VirionPatch 3\nmatrix5.target2.destination 14\n");
+    rejected("VirionPatch 3\nmod31.destination 13\n");
     rejected("VirionPatch 3\ngain 0.5 extra\n");
 
     // Both branches published earlier schemas: retain the independent controls

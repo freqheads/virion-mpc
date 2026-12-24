@@ -829,6 +829,16 @@ public:
         setNormalised(kTIRawMatrixEnabledIndex,0);
         tiMatrixInputsRestored_=false;
         tiMatrixRestoreThread_.store(std::this_thread::get_id(),std::memory_order_release);
+        // Older project chunks contain none of the grouped matrix controls.
+        // Defaults here also prevent an old preset from inheriting live routes.
+        std::array<float,kModulationMatrixParameters.size()> priorMatrix{};
+        for(size_t i=0;i<priorMatrix.size();++i) {
+            const int index=kModulationMatrixParameters[i];
+            const auto& control=param(index);
+            priorMatrix[i]=getNormalised(index);
+            const float initial=control.toNormalised(control.def);
+            if(!sameNormal(priorMatrix[i],initial))setNormalised(index,initial);
+        }
         const bool restored=mpc::Plugin::internalLoadState(data,size);
         tiMatrixRestoreThread_.store(std::thread::id{},std::memory_order_release);
         if(restored)refreshTIMatrix(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),tiMatrixInputsRestored_);
@@ -839,6 +849,12 @@ public:
         if(!restored)for(size_t lfo=0;lfo<kLfoWaveBindings.size();++lfo)
             setNormalised(kLfoWaveBindings[lfo].extra,priorLfoExtras[lfo]);
         syncLfoWaveforms();
+        for(size_t i=0;i<priorMatrix.size();++i) {
+            const int index=kModulationMatrixParameters[i];
+            if(sameNormal(getNormalised(index),priorMatrix[i]))continue;
+            if(restored)queueHostUpdate(index);
+            else setNormalised(index,priorMatrix[i]);
+        }
         return restored;
     }
     void saveExtraState(std::vector<uint8_t>& out) override {
@@ -1744,7 +1760,7 @@ private:
         if (hostParameter(kTIMatrixOptionPick)<0) return;
         const int panel=matrixChoiceOwner_.load(std::memory_order_acquire);
         const int group=matrixChoiceGroup(panel);
-        if (group<2 || !getBool(kChoicePanelBindings[size_t(panel)].open)) {
+        if ((group!=2 && group!=3) || !getBool(kChoicePanelBindings[size_t(panel)].open)) {
             for (const int index:kTIMatrixOptionRows) writeChoiceUI(index,0);
             return;
         }
@@ -1762,7 +1778,7 @@ private:
     void pickTIMatrixOption(int row) {
         const int panel=matrixChoiceOwner_.load(std::memory_order_acquire);
         const int group=matrixChoiceGroup(panel);
-        if (group<2) return;
+        if (group!=2 && group!=3) return;
         const auto& binding=kChoicePanelBindings[size_t(panel)];
         if (!getBool(binding.open)) return;
         const int option=getInt(kMatrixChoiceControls[size_t(group)].page)*kChoicePanelPageSize+row;
@@ -1799,7 +1815,7 @@ private:
         for(size_t i=0;i<kChoicePanelBindings.size();++i) {
             const int group=kMatrixChoiceGroup[i];
             const int open=kChoicePanelBindings[i].open;
-            if(group>=2 && !sharedMatrixChoices_[size_t(group)] && getBool(open))writeChoiceUI(open,0);
+            if((group==2 || group==3) && !sharedMatrixChoices_[size_t(group)] && getBool(open))writeChoiceUI(open,0);
         }
     }
     void updateMatrixChoice(int group,int index,float plain) {

@@ -1,2 +1,2 @@
 # Shared runtime headers and experiment tools; preserve behavior when updating.
-freqheads-dsp-lab[analysis,midi] @ git+https://github.com/freqheads/dsp-lab.git@37bac0f92baed862bcf12d641eea78cb0faa24bb
+freqheads-dsp-lab[analysis,midi] @ git+https://github.com/freqheads/dsp-lab.git@2425a71abe5b4e9b3790d04cccf1d2d6c0ee2e36

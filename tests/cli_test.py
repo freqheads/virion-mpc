@@ -180,6 +180,23 @@ def main():
         run(SEQUENCE,combined,midi,events,48000,24000,256,'--ti2-filters',filters,'--ti2-envelopes',resource)
         run(SEQUENCE,combined_native,native,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-filters',filters)
         assert combined.read_bytes()==combined_native.read_bytes()
+        # Setup-only opt-in: normal and paired processing preserve the same
+        # authored four-lane resource-backed render across callback sizes.
+        paired_preset=work/'paired.virion'
+        paired_preset.write_text(preset_setting(native.read_text(),'unison',4))
+        scalar_out=work/'paired-off.wav';paired_out=work/'paired-on.wav'
+        run(SEQUENCE,scalar_out,paired_preset,events,48000,24000,256,
+            '--ti2-filters',filters,'--paired-filters',0)
+        run(SEQUENCE,paired_out,paired_preset,events,48000,24000,37,
+            '--paired-filters',1,'--ti2-filters',filters)
+        assert scalar_out.read_bytes()==paired_out.read_bytes()
+        rejected_pair=work/'invalid-paired.wav'
+        for value in ('2','-1','invalid'):
+            run(SEQUENCE,rejected_pair,paired_preset,events,48000,24000,256,
+                '--paired-filters',value,success=False)
+        run(SEQUENCE,rejected_pair,paired_preset,events,48000,24000,256,
+            '--paired-filters',0,'--paired-filters',1,success=False)
+        assert not rejected_pair.exists()
         recovered_filter=work/'experimental-filter.wav';recovered_native=work/'experimental-filter-native.wav'
         run(SEQUENCE,recovered_filter,midi,events,48000,24000,256,'--ti2-envelopes',resource,'--ti2-filter-envelope',1)
         run(SEQUENCE,recovered_native,native,events,48000,24000,37,'--ti2-filter-envelope',1,'--ti2-envelopes',resource)

@@ -308,22 +308,20 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     // Preserve the old projected route addresses for project chunks whose
     // saved editor predates the canonical TI group. New imports use only the
     // original group for playback.
-    std::size_t legacySlots = 0;
     if (ti.enabled) {
+        std::size_t legacySlots = 0;
         for (unsigned offset : {76u,88u,89u,90u}) legacySlots += source.parameters[offset] != 64;
         legacySlots += source.parameters[74] == source.parameters[75] && source.parameters[74] != 64;
-    }
-    struct MatrixRoute {
-        std::size_t sourceOffset, destinationOffset, amountOffset;
-        std::size_t slot, leg;
-    };
-    const auto matrix = [&](const MatrixRoute& row) {
-        const auto [sourceOffset, destinationOffset, amountOffset, slot, leg] = row;
-        const auto from = source.parameters[sourceOffset], to = source.parameters[destinationOffset];
-        const auto rawAmount = source.parameters[amountOffset];
-        auto& originalSlot = result.performance.matrix[slot];
-        auto& originalLeg = originalSlot.legs[leg];
-        if (ti.enabled) {
+        struct MatrixRoute {
+            std::size_t sourceOffset, destinationOffset, amountOffset;
+            std::size_t slot, leg;
+        };
+        const auto matrix = [&](const MatrixRoute& row) {
+            const auto [sourceOffset, destinationOffset, amountOffset, slot, leg] = row;
+            const auto from = source.parameters[sourceOffset], to = source.parameters[destinationOffset];
+            const auto rawAmount = source.parameters[amountOffset];
+            auto& originalSlot = result.performance.matrix[slot];
+            auto& originalLeg = originalSlot.legs[leg];
             originalSlot.source = from;
             originalLeg.destination = to;
             originalLeg.amount = rawAmount;
@@ -333,31 +331,15 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
             group.amounts[leg] = rawDepth(amountOffset);
             if (rawAmount != 64 && to && virusMatrixDestination(to) && virusMatrixSource(from) != ModSource::none)
                 originalLeg.nativeRoute = static_cast<std::int8_t>(legacySlots++);
-            return;
-        }
-        const double amount = bipolar(rawAmount);
-        if (!from || !to || amount == 0.0) return;
-        const auto nativeSource = virusMatrixSource(from);
-        const auto nativeDestination = virusMatrixDestination(to);
-        if (nativeSource == ModSource::none || !nativeDestination) {
-            warn("Unsupported matrix source/destination " + std::to_string(from) + "/" + std::to_string(to)); return;
-        }
-        const auto previous = slots;
-        route(nativeSource, nativeDestination->destination, amount * nativeDestination->scale);
-        if (slots != previous) {
-            mapped[sourceOffset] = mapped[destinationOffset] = mapped[amountOffset] = true;
-            if (result.performance.present) originalLeg.nativeRoute = static_cast<std::int8_t>(previous);
-        }
-    };
-    // Keep the original visits in wire-page order for playback. Ordinal
-    // slot/leg tags recover the designer's matrix without changing routing.
-    constexpr std::array<MatrixRoute, 9> classicRoutes{{
-        {192,193,194,0,0}, {195,196,197,1,0}, {195,198,199,1,1},
-        {200,201,202,2,0}, {200,203,204,2,1}, {200,205,206,2,2},
-        {231,232,233,3,0}, {234,235,236,4,0}, {237,238,239,5,0}
-    }};
-    for (const auto& row : classicRoutes) matrix(row);
-    if (source.parameterCount == 512) {
+        };
+        // Keep the original visits in wire-page order for playback. Ordinal
+        // slot/leg tags recover the designer's matrix without changing routing.
+        constexpr std::array<MatrixRoute, 9> classicRoutes{{
+            {192,193,194,0,0}, {195,196,197,1,0}, {195,198,199,1,1},
+            {200,201,202,2,0}, {200,203,204,2,1}, {200,205,206,2,2},
+            {231,232,233,3,0}, {234,235,236,4,0}, {237,238,239,5,0}
+        }};
+        for (const auto& row : classicRoutes) matrix(row);
         patch.modulationEnvelopes[0] = envelope(336); patch.modulationEnvelopes[1] = envelope(341);
         constexpr std::array<MatrixRoute, 9> extraRoutes{{
             {192,346,347,0,1}, {192,348,349,0,2}, {195,350,351,1,2},
@@ -366,6 +348,56 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         }};
         for (const auto& row : extraRoutes) matrix(row);
         result.performance.nativeRouteCount = static_cast<std::uint8_t>(legacySlots);
+    } else {
+        const auto matrixSource = [](unsigned from) {
+            switch (from) {
+            case 2: return ModSource::aftertouch;
+            case 3: return ModSource::modWheel;
+            case 19: return ModSource::amplitudeEnvelope;
+            case 20: return ModSource::filterEnvelope;
+            case 21: return ModSource::lfo1;
+            case 22: return ModSource::lfo2;
+            case 24: return ModSource::velocity;
+            case 26: return ModSource::key;
+            case 38: return ModSource::envelope1;
+            case 39: return ModSource::envelope2;
+            default: return ModSource::none;
+            }
+        };
+        struct MatrixOffsets { std::size_t source; std::array<std::size_t,3> destinations; };
+        constexpr std::array<MatrixOffsets,6> matrixOffsets{{
+            {192,{{193,346,348}}}, {195,{{196,198,350}}}, {200,{{201,203,205}}},
+            {231,{{232,352,354}}}, {234,{{235,356,358}}}, {237,{{238,360,362}}}
+        }};
+        const auto matrixTarget = [&](ModMatrixSlot& slot, std::size_t target, std::size_t sourceOffset, std::size_t destinationOffset) {
+            const auto from = source.parameters[sourceOffset], to = source.parameters[destinationOffset];
+            if (!to) return;
+            const double amount = bipolar(source.parameters[destinationOffset+1]);
+            ModDestination nativeDestination = ModDestination::none;
+            double scale = 1.0;
+            switch (to) {
+            case 1: nativeDestination = ModDestination::amplitude; break;
+            case 3: nativeDestination = ModDestination::pan; break;
+            case 4: nativeDestination = ModDestination::pitch; scale = 48; break;
+            case 20: nativeDestination = ModDestination::oscillatorMix; break;
+            case 24: nativeDestination = ModDestination::cutoff1; scale = 8; break;
+            case 25: nativeDestination = ModDestination::cutoff2; scale = 8; break;
+            default: break;
+            }
+            if (nativeDestination != ModDestination::none) slot.targets[target] = {nativeDestination,amount*scale};
+            if (from && amount!=0.0) {
+                if (slot.source==ModSource::none || nativeDestination==ModDestination::none)
+                    warn("Unsupported matrix source/destination " + std::to_string(from) + "/" + std::to_string(to));
+                else mapped[sourceOffset] = mapped[destinationOffset] = mapped[destinationOffset+1] = true;
+            }
+        };
+        for (std::size_t i=0;i<matrixOffsets.size();++i) {
+            const auto& offsets=matrixOffsets[i];
+            auto& slot=patch.modulationMatrix[i];
+            slot.source=matrixSource(source.parameters[offsets.source]);
+            const auto targets=tiMatrixOriginalTargetCounts[i];
+            for (std::size_t n=0;n<targets;++n) matrixTarget(slot,n,offsets.source,offsets.destinations[n]);
+        }
     }
 
     auto& fx = patch.effects;

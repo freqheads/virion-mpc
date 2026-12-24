@@ -153,7 +153,7 @@ def build_pages(parameters,*,native_tabs=False):
         page('OSC',f'OSC {osc+1}',mpc_source_panels.source_keys(osc)+['unison'],'sources')
         pages[-1].update(source_ids=[osc],mixer=False)
     other=[p['id'] for i,p in enumerate(parameters) if i not in used and p['id'] not in ('ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
-           not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
+           not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','matrix','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
     other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2','oscillator2Semitones']))
     assert len(other)<=16,'OSC More must fit one scene'
     page('OSC','OSC COMMON',other)
@@ -164,6 +164,8 @@ def build_pages(parameters,*,native_tabs=False):
     used.update(table[f'lfo{i}.waveform'] for i in range(2))  # Legacy automation remains published.
     page('LFO','LOW FREQUENCY OSCILLATORS',[key for i in range(2) for key in
          (f'ui.lfo{i}.waveform',f'lfo{i}.rateHz',f'lfo{i}.tempoSync',f'lfo{i}.beatsPerCycle')],'lfopanels')
+    native_matrix=[key for slot in range(6) for key in [f'matrix{slot}.source',
+        *(f'matrix{slot}.target{leg}.{field}' for leg in range(3) for field in ('destination','amount'))]]
     for start in range(0,32,4):
         slot=start//4
         legacy=[f'mod{i}.{field}' if field else None
@@ -175,11 +177,15 @@ def build_pages(parameters,*,native_tabs=False):
                 page('MOD',f'MOD SLOT {slot+1}',[prefix+'.source']+
                      [f'{prefix}.{field}{leg}' for leg in range(3) for field in ('dest','amount')],'tiMatrix')
                 pages[-1]['ti_matrix_slot']=slot
+            elif slot==6:
+                page('MOD','SAVED NATIVE ROUTES',native_matrix,'modmatrix')
             else:
                 page('MOD',f'MODULATION {start+1:02d} - {start+4:02d}',[],'reserved')
                 pages[-1]['native_hidden']=True
         else:
             page('MOD',f'MODULATION {start+1:02d} - {start+4:02d}',legacy,'modlist')
+    if not native_tabs:
+        used.update(table[key] for key in native_matrix)
     for stage,groups in enumerate(mpc_extra_panels.FX_STAGES):
         page('FX',f'STEP {stage+1} / 2', ['effects.expanded']+['effects.'+key for _,keys in groups for key in keys],'effectpanels')
         pages[-1]['fx_stage']=stage
@@ -746,7 +752,7 @@ def render_previews(skins,out,pages,params,sections):
             if slot.get('link_state') is not None and round(params[byid['filterCutoffLink']]['default'])!=slot['link_state']:continue
             if slot.get('filter_modes') is not None and round(params[byid[f"filter{slot['filter']+1}Mode"]]['default']) not in slot['filter_modes']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
-            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','browser','source.mode','source.tableSelector','source.smooth','subWaveSwitch') or style.startswith('step.'):continue
+            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','modSelect','modDepth','browser','source.mode','source.tableSelector','source.smooth','subWaveSwitch') or style.startswith('step.'):continue
             if style in ('sourceFMMode','filterSelect'):
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
             elif style=='mixerSelect':

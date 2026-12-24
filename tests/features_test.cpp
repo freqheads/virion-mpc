@@ -99,10 +99,41 @@ void panicResetDefaults() {
     trackAllocations=false;
     check(allocations==0,"full-polyphony panic and replay allocate nothing");
 }
+void fullMatrixCapacity() {
+    using namespace virion;
+    auto grouped=std::make_unique<Engine>(),reference=std::make_unique<Engine>();
+    Patch full,combined;
+    full.oscillator1=full.oscillator2=Waveform::sine;full.gain=.02;
+    full.amplitude={0,0,1,.02};full.filter1Mode=full.filter2Mode=FilterMode::bypass;
+    for(auto& route:full.modulation)route={ModSource::velocity,ModDestination::amplitude,1.0/128};
+    for(auto& slot:full.modulationMatrix) {
+        slot.source=ModSource::velocity;
+        for(auto& target:slot.targets)target={ModDestination::amplitude,1.0/128};
+    }
+    combined=full;combined.modulation={};combined.modulationMatrix={};
+    combined.modulation[0]={ModSource::velocity,ModDestination::amplitude,50.0/128};
+    check(grouped->setPatch(full)&&reference->setPatch(combined),"all fifty legacy/matrix routes configure");
+    for(auto* e:{grouped.get(),reference.get()}){e->prepare(48000);e->noteOn(69,127);}
+    std::array<float,512> left{},right{},expectedLeft{},expectedRight{};
+    allocations=0;trackAllocations=true;
+    for(unsigned block=0;block<16;++block) {
+        if(block==8) {
+            full.modulationMatrix.back().targets.back()={ModDestination::none,20};
+            combined.modulation[0].amount=49.0/128;
+            check(grouped->setPatch(full)&&reference->setPatch(combined),"NONE destination removes a held matrix route");
+        }
+        grouped->render(left.data(),right.data(),left.size());
+        reference->render(expectedLeft.data(),expectedRight.data(),left.size());
+        check(left==expectedLeft&&right==expectedRight,"fifty prepared routes and live NONE edit preserve exact amplitude");
+    }
+    trackAllocations=false;
+    check(allocations==0,"maximum matrix rendering and live update allocate nothing");
+}
 }
 
 int main() {
     using namespace virion;
+    fullMatrixCapacity();
     check(filterPower(FilterMode::lowpass12, 100) > 1000 * filterPower(FilterMode::lowpass12, 5000), "LP12 response");
     check(filterPower(FilterMode::lowpass12, 5000) > 100 * filterPower(FilterMode::lowpass24, 5000), "LP24 steeper slope");
     check(filterPower(FilterMode::highpass12, 5000) > 500 * filterPower(FilterMode::highpass12, 100), "HP12 response");
@@ -128,6 +159,29 @@ int main() {
     panned.setPatch(patch); panned.modWheel(1.0); panned.noteOn(60, 100); render(panned, 16000);
     const auto pan = render(panned, 4096);
     check(power(pan.left, 0, 4096) < 1e-10 && power(pan.right, 0, 4096) > 0.001, "controller modulation pans voice");
+
+    auto grouped=std::make_unique<Engine>(),flat=std::make_unique<Engine>();
+    patch={};
+    patch.modulationMatrix[5]={ModSource::modWheel,
+        {{{ModDestination::pan,.6},{ModDestination::pitch,-4},{ModDestination::cutoff1,2}}}};
+    check(grouped->setPatch(patch),"sixth modulation slot loads with all three targets");
+    for(std::size_t i=0;i<3;++i) {
+        const auto target=patch.modulationMatrix[5].targets[i];
+        patch.modulation[i]={ModSource::modWheel,target.destination,target.amount};
+    }
+    patch.modulationMatrix={};
+    check(flat->setPatch(patch),"reference loads the three independent routes");
+    for(auto* engine:{grouped.get(),flat.get()}){engine->modWheel(.8);engine->noteOn(60,100);}
+    const auto groupAudio=render(*grouped,4096),flatAudio=render(*flat,4096);
+    check(groupAudio.left==flatAudio.left && groupAudio.right==flatAudio.right &&
+          power(groupAudio.right,0,4096)>power(groupAudio.left,0,4096),
+          "one source drives all three outputs exactly like three legacy routes");
+    check(grouped->setPatch(Patch{}),"a held-note edit clears the grouped matrix");
+    for(auto& route:patch.modulation)route={};
+    check(flat->setPatch(patch),"the equivalent held-note edit clears the legacy routes");
+    const auto clearedGroup=render(*grouped,1024),clearedFlat=render(*flat,1024);
+    check(clearedGroup.left==clearedFlat.left && clearedGroup.right==clearedFlat.right,
+          "reloading a patch with no matrix clears the live grouped route cache");
 
     Engine serial, parallel; patch = {}; patch.filter1Mode = FilterMode::lowpass24;
     patch.filter2Mode = FilterMode::highpass12; patch.cutoffHz = 1000; patch.cutoff2Hz = 800;

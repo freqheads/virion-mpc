@@ -7282,11 +7282,11 @@
     "section": "SHAPE",
     "title": "LOW FREQUENCY OSCILLATORS",
     "params": [
-      5434,
+      5574,
       199,
       200,
       201,
-      5435,
+      5575,
       207,
       208,
       209
@@ -7294,7 +7294,7 @@
     "kind": "lfopanels",
     "slots": [
       {
-        "index": 5434,
+        "index": 5574,
         "x": 30,
         "y": 92,
         "w": 592,
@@ -7326,7 +7326,7 @@
         "style": "normal"
       },
       {
-        "index": 5435,
+        "index": 5575,
         "x": 658,
         "y": 92,
         "w": 592,
@@ -7553,8 +7553,8 @@
     "bank_direction": "Column",
     "dropdowns": [
       {
-        "component": "Extra-LFO shape-5434",
-        "parameter": 5434,
+        "component": "Extra-LFO shape-5574",
+        "parameter": 5574,
         "x": 30,
         "y": 92,
         "w": 592,
@@ -7621,8 +7621,8 @@
         ]
       },
       {
-        "component": "Extra-LFO shape-5435",
-        "parameter": 5435,
+        "component": "Extra-LFO shape-5575",
+        "parameter": 5575,
         "x": 658,
         "y": 92,
         "w": 592,
@@ -7699,87 +7699,87 @@
     "section": "MOD",
     "title": "MOD SLOT 1",
     "params": [
-      5161,
-      5168,
-      5189,
-      5175,
-      5190,
-      5182,
-      5191
+      5301,
+      5308,
+      5329,
+      5315,
+      5330,
+      5322,
+      5331
     ],
     "kind": "tiMatrix",
     "ti_matrix_slot": 0,
     "slots": [
       {
-        "index": 5161,
+        "index": 5301,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "style": "dropdown",
-        "matrix_available": 5162,
-        "matrix_original": 5163
+        "matrix_available": 5302,
+        "matrix_original": 5303
       },
       {
-        "index": 5168,
+        "index": 5308,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5169,
-        "matrix_original": 5170
+        "matrix_available": 5309,
+        "matrix_original": 5310
       },
       {
-        "index": 5189,
+        "index": 5329,
         "x": 770,
         "y": 230,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5169,
+        "matrix_available": 5309,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5175,
+        "index": 5315,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5176,
-        "matrix_original": 5177
+        "matrix_available": 5316,
+        "matrix_original": 5317
       },
       {
-        "index": 5190,
+        "index": 5330,
         "x": 770,
         "y": 340,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5176,
+        "matrix_available": 5316,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5182,
+        "index": 5322,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5183,
-        "matrix_original": 5184
+        "matrix_available": 5323,
+        "matrix_original": 5324
       },
       {
-        "index": 5191,
+        "index": 5331,
         "x": 770,
         "y": 450,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5183,
+        "matrix_available": 5323,
         "bar_width": 342,
         "bar_height": 24
       }
@@ -8065,13 +8065,13 @@
     "dropdowns": [
       {
         "component": "TIMatrix0source",
-        "parameter": 5161,
+        "parameter": 5301,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5162"
+          "IndexedEnabling/1/2/Parameter 5302"
         ],
         "body": [
           0,
@@ -8119,13 +8119,13 @@
       },
       {
         "component": "TIMatrix0dest0",
-        "parameter": 5168,
+        "parameter": 5308,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5169"
+          "IndexedEnabling/1/2/Parameter 5309"
         ],
         "body": [
           0,
@@ -8173,13 +8173,13 @@
       },
       {
         "component": "TIMatrix0dest1",
-        "parameter": 5175,
+        "parameter": 5315,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5176"
+          "IndexedEnabling/1/2/Parameter 5316"
         ],
         "body": [
           0,
@@ -8227,13 +8227,13 @@
       },
       {
         "component": "TIMatrix0dest2",
-        "parameter": 5182,
+        "parameter": 5322,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5183"
+          "IndexedEnabling/1/2/Parameter 5323"
         ],
         "body": [
           0,
@@ -8289,87 +8289,87 @@
     "section": "MOD",
     "title": "MOD SLOT 2",
     "params": [
-      5192,
-      5199,
-      5220,
-      5206,
-      5221,
-      5213,
-      5222
+      5332,
+      5339,
+      5360,
+      5346,
+      5361,
+      5353,
+      5362
     ],
     "kind": "tiMatrix",
     "ti_matrix_slot": 1,
     "slots": [
       {
-        "index": 5192,
+        "index": 5332,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "style": "dropdown",
-        "matrix_available": 5193,
-        "matrix_original": 5194
+        "matrix_available": 5333,
+        "matrix_original": 5334
       },
       {
-        "index": 5199,
+        "index": 5339,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5200,
-        "matrix_original": 5201
+        "matrix_available": 5340,
+        "matrix_original": 5341
       },
       {
-        "index": 5220,
+        "index": 5360,
         "x": 770,
         "y": 230,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5200,
+        "matrix_available": 5340,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5206,
+        "index": 5346,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5207,
-        "matrix_original": 5208
+        "matrix_available": 5347,
+        "matrix_original": 5348
       },
       {
-        "index": 5221,
+        "index": 5361,
         "x": 770,
         "y": 340,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5207,
+        "matrix_available": 5347,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5213,
+        "index": 5353,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5214,
-        "matrix_original": 5215
+        "matrix_available": 5354,
+        "matrix_original": 5355
       },
       {
-        "index": 5222,
+        "index": 5362,
         "x": 770,
         "y": 450,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5214,
+        "matrix_available": 5354,
         "bar_width": 342,
         "bar_height": 24
       }
@@ -8655,13 +8655,13 @@
     "dropdowns": [
       {
         "component": "TIMatrix1source",
-        "parameter": 5192,
+        "parameter": 5332,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5193"
+          "IndexedEnabling/1/2/Parameter 5333"
         ],
         "body": [
           0,
@@ -8709,13 +8709,13 @@
       },
       {
         "component": "TIMatrix1dest0",
-        "parameter": 5199,
+        "parameter": 5339,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5200"
+          "IndexedEnabling/1/2/Parameter 5340"
         ],
         "body": [
           0,
@@ -8763,13 +8763,13 @@
       },
       {
         "component": "TIMatrix1dest1",
-        "parameter": 5206,
+        "parameter": 5346,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5207"
+          "IndexedEnabling/1/2/Parameter 5347"
         ],
         "body": [
           0,
@@ -8817,13 +8817,13 @@
       },
       {
         "component": "TIMatrix1dest2",
-        "parameter": 5213,
+        "parameter": 5353,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5214"
+          "IndexedEnabling/1/2/Parameter 5354"
         ],
         "body": [
           0,
@@ -8879,87 +8879,87 @@
     "section": "MOD",
     "title": "MOD SLOT 3",
     "params": [
-      5223,
-      5230,
-      5251,
-      5237,
-      5252,
-      5244,
-      5253
+      5363,
+      5370,
+      5391,
+      5377,
+      5392,
+      5384,
+      5393
     ],
     "kind": "tiMatrix",
     "ti_matrix_slot": 2,
     "slots": [
       {
-        "index": 5223,
+        "index": 5363,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "style": "dropdown",
-        "matrix_available": 5224,
-        "matrix_original": 5225
+        "matrix_available": 5364,
+        "matrix_original": 5365
       },
       {
-        "index": 5230,
+        "index": 5370,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5231,
-        "matrix_original": 5232
+        "matrix_available": 5371,
+        "matrix_original": 5372
       },
       {
-        "index": 5251,
+        "index": 5391,
         "x": 770,
         "y": 230,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5231,
+        "matrix_available": 5371,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5237,
+        "index": 5377,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5238,
-        "matrix_original": 5239
+        "matrix_available": 5378,
+        "matrix_original": 5379
       },
       {
-        "index": 5252,
+        "index": 5392,
         "x": 770,
         "y": 340,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5238,
+        "matrix_available": 5378,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5244,
+        "index": 5384,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5245,
-        "matrix_original": 5246
+        "matrix_available": 5385,
+        "matrix_original": 5386
       },
       {
-        "index": 5253,
+        "index": 5393,
         "x": 770,
         "y": 450,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5245,
+        "matrix_available": 5385,
         "bar_width": 342,
         "bar_height": 24
       }
@@ -9245,13 +9245,13 @@
     "dropdowns": [
       {
         "component": "TIMatrix2source",
-        "parameter": 5223,
+        "parameter": 5363,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5224"
+          "IndexedEnabling/1/2/Parameter 5364"
         ],
         "body": [
           0,
@@ -9299,13 +9299,13 @@
       },
       {
         "component": "TIMatrix2dest0",
-        "parameter": 5230,
+        "parameter": 5370,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5231"
+          "IndexedEnabling/1/2/Parameter 5371"
         ],
         "body": [
           0,
@@ -9353,13 +9353,13 @@
       },
       {
         "component": "TIMatrix2dest1",
-        "parameter": 5237,
+        "parameter": 5377,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5238"
+          "IndexedEnabling/1/2/Parameter 5378"
         ],
         "body": [
           0,
@@ -9407,13 +9407,13 @@
       },
       {
         "component": "TIMatrix2dest2",
-        "parameter": 5244,
+        "parameter": 5384,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5245"
+          "IndexedEnabling/1/2/Parameter 5385"
         ],
         "body": [
           0,
@@ -9469,87 +9469,87 @@
     "section": "MOD",
     "title": "MOD SLOT 4",
     "params": [
-      5254,
-      5261,
-      5282,
-      5268,
-      5283,
-      5275,
-      5284
+      5394,
+      5401,
+      5422,
+      5408,
+      5423,
+      5415,
+      5424
     ],
     "kind": "tiMatrix",
     "ti_matrix_slot": 3,
     "slots": [
       {
-        "index": 5254,
+        "index": 5394,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "style": "dropdown",
-        "matrix_available": 5255,
-        "matrix_original": 5256
+        "matrix_available": 5395,
+        "matrix_original": 5396
       },
       {
-        "index": 5261,
+        "index": 5401,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5262,
-        "matrix_original": 5263
+        "matrix_available": 5402,
+        "matrix_original": 5403
       },
       {
-        "index": 5282,
+        "index": 5422,
         "x": 770,
         "y": 230,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5262,
+        "matrix_available": 5402,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5268,
+        "index": 5408,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5269,
-        "matrix_original": 5270
+        "matrix_available": 5409,
+        "matrix_original": 5410
       },
       {
-        "index": 5283,
+        "index": 5423,
         "x": 770,
         "y": 340,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5269,
+        "matrix_available": 5409,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5275,
+        "index": 5415,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5276,
-        "matrix_original": 5277
+        "matrix_available": 5416,
+        "matrix_original": 5417
       },
       {
-        "index": 5284,
+        "index": 5424,
         "x": 770,
         "y": 450,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5276,
+        "matrix_available": 5416,
         "bar_width": 342,
         "bar_height": 24
       }
@@ -9835,13 +9835,13 @@
     "dropdowns": [
       {
         "component": "TIMatrix3source",
-        "parameter": 5254,
+        "parameter": 5394,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5255"
+          "IndexedEnabling/1/2/Parameter 5395"
         ],
         "body": [
           0,
@@ -9889,13 +9889,13 @@
       },
       {
         "component": "TIMatrix3dest0",
-        "parameter": 5261,
+        "parameter": 5401,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5262"
+          "IndexedEnabling/1/2/Parameter 5402"
         ],
         "body": [
           0,
@@ -9943,13 +9943,13 @@
       },
       {
         "component": "TIMatrix3dest1",
-        "parameter": 5268,
+        "parameter": 5408,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5269"
+          "IndexedEnabling/1/2/Parameter 5409"
         ],
         "body": [
           0,
@@ -9997,13 +9997,13 @@
       },
       {
         "component": "TIMatrix3dest2",
-        "parameter": 5275,
+        "parameter": 5415,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5276"
+          "IndexedEnabling/1/2/Parameter 5416"
         ],
         "body": [
           0,
@@ -10059,87 +10059,87 @@
     "section": "MOD",
     "title": "MOD SLOT 5",
     "params": [
-      5285,
-      5292,
-      5313,
-      5299,
-      5314,
-      5306,
-      5315
+      5425,
+      5432,
+      5453,
+      5439,
+      5454,
+      5446,
+      5455
     ],
     "kind": "tiMatrix",
     "ti_matrix_slot": 4,
     "slots": [
       {
-        "index": 5285,
+        "index": 5425,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "style": "dropdown",
-        "matrix_available": 5286,
-        "matrix_original": 5287
+        "matrix_available": 5426,
+        "matrix_original": 5427
       },
       {
-        "index": 5292,
+        "index": 5432,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5293,
-        "matrix_original": 5294
+        "matrix_available": 5433,
+        "matrix_original": 5434
       },
       {
-        "index": 5313,
+        "index": 5453,
         "x": 770,
         "y": 230,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5293,
+        "matrix_available": 5433,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5299,
+        "index": 5439,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5300,
-        "matrix_original": 5301
+        "matrix_available": 5440,
+        "matrix_original": 5441
       },
       {
-        "index": 5314,
+        "index": 5454,
         "x": 770,
         "y": 340,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5300,
+        "matrix_available": 5440,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5306,
+        "index": 5446,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5307,
-        "matrix_original": 5308
+        "matrix_available": 5447,
+        "matrix_original": 5448
       },
       {
-        "index": 5315,
+        "index": 5455,
         "x": 770,
         "y": 450,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5307,
+        "matrix_available": 5447,
         "bar_width": 342,
         "bar_height": 24
       }
@@ -10425,13 +10425,13 @@
     "dropdowns": [
       {
         "component": "TIMatrix4source",
-        "parameter": 5285,
+        "parameter": 5425,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5286"
+          "IndexedEnabling/1/2/Parameter 5426"
         ],
         "body": [
           0,
@@ -10479,13 +10479,13 @@
       },
       {
         "component": "TIMatrix4dest0",
-        "parameter": 5292,
+        "parameter": 5432,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5293"
+          "IndexedEnabling/1/2/Parameter 5433"
         ],
         "body": [
           0,
@@ -10533,13 +10533,13 @@
       },
       {
         "component": "TIMatrix4dest1",
-        "parameter": 5299,
+        "parameter": 5439,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5300"
+          "IndexedEnabling/1/2/Parameter 5440"
         ],
         "body": [
           0,
@@ -10587,13 +10587,13 @@
       },
       {
         "component": "TIMatrix4dest2",
-        "parameter": 5306,
+        "parameter": 5446,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5307"
+          "IndexedEnabling/1/2/Parameter 5447"
         ],
         "body": [
           0,
@@ -10649,87 +10649,87 @@
     "section": "MOD",
     "title": "MOD SLOT 6",
     "params": [
-      5316,
-      5323,
-      5344,
-      5330,
-      5345,
-      5337,
-      5346
+      5456,
+      5463,
+      5484,
+      5470,
+      5485,
+      5477,
+      5486
     ],
     "kind": "tiMatrix",
     "ti_matrix_slot": 5,
     "slots": [
       {
-        "index": 5316,
+        "index": 5456,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "style": "dropdown",
-        "matrix_available": 5317,
-        "matrix_original": 5318
+        "matrix_available": 5457,
+        "matrix_original": 5458
       },
       {
-        "index": 5323,
+        "index": 5463,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5324,
-        "matrix_original": 5325
+        "matrix_available": 5464,
+        "matrix_original": 5465
       },
       {
-        "index": 5344,
+        "index": 5484,
         "x": 770,
         "y": 230,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5324,
+        "matrix_available": 5464,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5330,
+        "index": 5470,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5331,
-        "matrix_original": 5332
+        "matrix_available": 5471,
+        "matrix_original": 5472
       },
       {
-        "index": 5345,
+        "index": 5485,
         "x": 770,
         "y": 340,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5331,
+        "matrix_available": 5471,
         "bar_width": 342,
         "bar_height": 24
       },
       {
-        "index": 5337,
+        "index": 5477,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "style": "dropdown",
-        "matrix_available": 5338,
-        "matrix_original": 5339
+        "matrix_available": 5478,
+        "matrix_original": 5479
       },
       {
-        "index": 5346,
+        "index": 5486,
         "x": 770,
         "y": 450,
         "w": 462,
         "h": 72,
         "style": "amount",
-        "matrix_available": 5338,
+        "matrix_available": 5478,
         "bar_width": 342,
         "bar_height": 24
       }
@@ -11015,13 +11015,13 @@
     "dropdowns": [
       {
         "component": "TIMatrix5source",
-        "parameter": 5316,
+        "parameter": 5456,
         "x": 178,
         "y": 101,
         "w": 1054,
         "h": 54,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5317"
+          "IndexedEnabling/1/2/Parameter 5457"
         ],
         "body": [
           0,
@@ -11069,13 +11069,13 @@
       },
       {
         "component": "TIMatrix5dest0",
-        "parameter": 5323,
+        "parameter": 5463,
         "x": 104,
         "y": 230,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5324"
+          "IndexedEnabling/1/2/Parameter 5464"
         ],
         "body": [
           0,
@@ -11123,13 +11123,13 @@
       },
       {
         "component": "TIMatrix5dest1",
-        "parameter": 5330,
+        "parameter": 5470,
         "x": 104,
         "y": 340,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5331"
+          "IndexedEnabling/1/2/Parameter 5471"
         ],
         "body": [
           0,
@@ -11177,13 +11177,13 @@
       },
       {
         "component": "TIMatrix5dest2",
-        "parameter": 5337,
+        "parameter": 5477,
         "x": 104,
         "y": 450,
         "w": 642,
         "h": 72,
         "conditions": [
-          "IndexedEnabling/1/2/Parameter 5338"
+          "IndexedEnabling/1/2/Parameter 5478"
         ],
         "body": [
           0,
@@ -11237,11 +11237,390 @@
   },
   {
     "section": "MOD",
-    "title": "MODULATION 25 - 28",
-    "params": [],
-    "kind": "reserved",
-    "native_hidden": true,
-    "slots": [],
+    "title": "SAVED NATIVE ROUTES",
+    "params": [
+      5161,
+      5162,
+      5163,
+      5164,
+      5165,
+      5166,
+      5167,
+      5168,
+      5169,
+      5170,
+      5171,
+      5172,
+      5173,
+      5174,
+      5175,
+      5176,
+      5177,
+      5178,
+      5179,
+      5180,
+      5181,
+      5182,
+      5183,
+      5184,
+      5185,
+      5186,
+      5187,
+      5188,
+      5189,
+      5190,
+      5191,
+      5192,
+      5193,
+      5194,
+      5195,
+      5196,
+      5197,
+      5198,
+      5199,
+      5200,
+      5201,
+      5202
+    ],
+    "kind": "modmatrix",
+    "slots": [
+      {
+        "index": 5161,
+        "x": 68,
+        "y": 125,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5162,
+        "x": 266,
+        "y": 125,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5163,
+        "x": 484,
+        "y": 125,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5164,
+        "x": 596,
+        "y": 125,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5165,
+        "x": 814,
+        "y": 125,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5166,
+        "x": 926,
+        "y": 125,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5167,
+        "x": 1144,
+        "y": 125,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5168,
+        "x": 68,
+        "y": 202,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5169,
+        "x": 266,
+        "y": 202,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5170,
+        "x": 484,
+        "y": 202,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5171,
+        "x": 596,
+        "y": 202,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5172,
+        "x": 814,
+        "y": 202,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5173,
+        "x": 926,
+        "y": 202,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5174,
+        "x": 1144,
+        "y": 202,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5175,
+        "x": 68,
+        "y": 279,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5176,
+        "x": 266,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5177,
+        "x": 484,
+        "y": 279,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5178,
+        "x": 596,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5179,
+        "x": 814,
+        "y": 279,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5180,
+        "x": 926,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5181,
+        "x": 1144,
+        "y": 279,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5182,
+        "x": 68,
+        "y": 356,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5183,
+        "x": 266,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5184,
+        "x": 484,
+        "y": 356,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5185,
+        "x": 596,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5186,
+        "x": 814,
+        "y": 356,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5187,
+        "x": 926,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5188,
+        "x": 1144,
+        "y": 356,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5189,
+        "x": 68,
+        "y": 433,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5190,
+        "x": 266,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5191,
+        "x": 484,
+        "y": 433,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5192,
+        "x": 596,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5193,
+        "x": 814,
+        "y": 433,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5194,
+        "x": 926,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5195,
+        "x": 1144,
+        "y": 433,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5196,
+        "x": 68,
+        "y": 510,
+        "w": 180,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5197,
+        "x": 266,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5198,
+        "x": 484,
+        "y": 510,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5199,
+        "x": 596,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5200,
+        "x": 814,
+        "y": 510,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      },
+      {
+        "index": 5201,
+        "x": 926,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "style": "modSelect"
+      },
+      {
+        "index": 5202,
+        "x": 1144,
+        "y": 510,
+        "w": 108,
+        "h": 52,
+        "style": "modDepth"
+      }
+    ],
     "background": "page-17.png",
     "native_background": "",
     "static_text": [
@@ -11264,7 +11643,7 @@
         ]
       },
       {
-        "text": "MODULATION 25 - 28",
+        "text": "SAVED NATIVE ROUTES",
         "xy": [
           226,
           25
@@ -11277,18 +11656,2050 @@
         "ink_bbox": [
           226,
           29,
-          430,
+          459,
           44
+        ]
+      },
+      {
+        "text": "SOURCE",
+        "xy": [
+          76,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          76,
+          101,
+          147,
+          113
+        ]
+      },
+      {
+        "text": "DESTINATION 1",
+        "xy": [
+          268,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          268,
+          101,
+          395,
+          113
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          486,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          486,
+          101,
+          560,
+          113
+        ]
+      },
+      {
+        "text": "DESTINATION 2",
+        "xy": [
+          598,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          598,
+          101,
+          725,
+          113
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          816,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          816,
+          101,
+          890,
+          113
+        ]
+      },
+      {
+        "text": "DESTINATION 3",
+        "xy": [
+          928,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          928,
+          101,
+          1055,
+          113
+        ]
+      },
+      {
+        "text": "AMOUNT",
+        "xy": [
+          1146,
+          97
+        ],
+        "anchor": null,
+        "fill": "#aeb0b7",
+        "colour": "ffaeb0b7",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          1146,
+          101,
+          1220,
+          113
+        ]
+      },
+      {
+        "text": "1",
+        "xy": [
+          34,
+          143
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
+        "bold": true,
+        "ink_bbox": [
+          34,
+          147,
+          47,
+          164
+        ]
+      },
+      {
+        "text": "2",
+        "xy": [
+          34,
+          220
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
+        "bold": true,
+        "ink_bbox": [
+          34,
+          224,
+          47,
+          241
+        ]
+      },
+      {
+        "text": "3",
+        "xy": [
+          34,
+          297
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
+        "bold": true,
+        "ink_bbox": [
+          34,
+          301,
+          47,
+          318
+        ]
+      },
+      {
+        "text": "4",
+        "xy": [
+          34,
+          374
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
+        "bold": true,
+        "ink_bbox": [
+          34,
+          378,
+          47,
+          395
+        ]
+      },
+      {
+        "text": "5",
+        "xy": [
+          34,
+          451
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
+        "bold": true,
+        "ink_bbox": [
+          34,
+          455,
+          47,
+          472
+        ]
+      },
+      {
+        "text": "6",
+        "xy": [
+          34,
+          528
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 23,
+        "bold": true,
+        "ink_bbox": [
+          34,
+          532,
+          47,
+          549
         ]
       }
     ],
-    "static_shapes": [],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          125,
+          248,
+          177
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          125,
+          474,
+          177
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          125,
+          592,
+          177
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          125,
+          804,
+          177
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          125,
+          922,
+          177
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          125,
+          1134,
+          177
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          125,
+          1252,
+          177
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          202,
+          248,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          202,
+          474,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          202,
+          592,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          202,
+          804,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          202,
+          922,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          202,
+          1134,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          202,
+          1252,
+          254
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          279,
+          248,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          279,
+          474,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          279,
+          592,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          279,
+          804,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          279,
+          922,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          279,
+          1134,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          279,
+          1252,
+          331
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          356,
+          248,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          356,
+          474,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          356,
+          592,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          356,
+          804,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          356,
+          922,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          356,
+          1134,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          356,
+          1252,
+          408
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          433,
+          248,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          433,
+          474,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          433,
+          592,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          433,
+          804,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          433,
+          922,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          433,
+          1134,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          433,
+          1252,
+          485
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          68,
+          510,
+          248,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          266,
+          510,
+          474,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          484,
+          510,
+          592,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          596,
+          510,
+          804,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          814,
+          510,
+          922,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          926,
+          510,
+          1134,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          1144,
+          510,
+          1252,
+          562
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 6
+      }
+    ],
     "function_key": 3,
-    "subtab": -1,
+    "subtab": 6,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
-    "dropdowns": [],
+    "dropdowns": [
+      {
+        "component": "Extra-Mod list control-5161",
+        "parameter": 5161,
+        "x": 68,
+        "y": 125,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5162",
+        "parameter": 5162,
+        "x": 266,
+        "y": 125,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5164",
+        "parameter": 5164,
+        "x": 596,
+        "y": 125,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5166",
+        "parameter": 5166,
+        "x": 926,
+        "y": 125,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5168",
+        "parameter": 5168,
+        "x": 68,
+        "y": 202,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5169",
+        "parameter": 5169,
+        "x": 266,
+        "y": 202,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5171",
+        "parameter": 5171,
+        "x": 596,
+        "y": 202,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5173",
+        "parameter": 5173,
+        "x": 926,
+        "y": 202,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5175",
+        "parameter": 5175,
+        "x": 68,
+        "y": 279,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5176",
+        "parameter": 5176,
+        "x": 266,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5178",
+        "parameter": 5178,
+        "x": 596,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5180",
+        "parameter": 5180,
+        "x": 926,
+        "y": 279,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5182",
+        "parameter": 5182,
+        "x": 68,
+        "y": 356,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5183",
+        "parameter": 5183,
+        "x": 266,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5185",
+        "parameter": 5185,
+        "x": 596,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5187",
+        "parameter": 5187,
+        "x": 926,
+        "y": 356,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5189",
+        "parameter": 5189,
+        "x": 68,
+        "y": 433,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5190",
+        "parameter": 5190,
+        "x": 266,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5192",
+        "parameter": 5192,
+        "x": 596,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5194",
+        "parameter": 5194,
+        "x": 926,
+        "y": 433,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5196",
+        "parameter": 5196,
+        "x": 68,
+        "y": 510,
+        "w": 180,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          180,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              134,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              158,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5197",
+        "parameter": 5197,
+        "x": 266,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5199",
+        "parameter": 5199,
+        "x": 596,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "Extra-Mod list control-5201",
+        "parameter": 5201,
+        "x": 926,
+        "y": 510,
+        "w": 208,
+        "h": 52,
+        "conditions": [],
+        "body": [
+          0,
+          0,
+          208,
+          52
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              10,
+              2,
+              162,
+              48
+            ],
+            "size": 18.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              186,
+              2,
+              20,
+              48
+            ],
+            "size": 16.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      }
+    ],
     "page_id": 17,
+    "logical_function_key": 3,
+    "logical_subtab": 6,
     "is_more": false
   },
   {

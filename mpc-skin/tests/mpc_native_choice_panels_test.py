@@ -156,7 +156,6 @@ class NativeChoicePanelTests(unittest.TestCase):
 
     def test_modulation_routes_share_options_and_amounts(self):
         bodies={key for key in self.definitions if key.startswith('ModulationChoiceOptions')}
-        self.assertEqual(len(bodies),2)
         def handle(identity):
             index=self.byid[identity]
             return f'Parameter {self.aliases.get(index,index)}'
@@ -170,6 +169,12 @@ class NativeChoicePanelTests(unittest.TestCase):
         else:
             groups=[[f'mod{route}.{field}' for route in range(32)] for field in ('source','destination')]
             amounts_expected=[handle(f'mod{route}.amount') for route in range(32)]
+        if dedicated:
+            groups.extend([[f'matrix{slot}.source' for slot in range(6)],
+                           [f'matrix{slot}.target{leg}.destination' for slot in range(6) for leg in range(3)]])
+            amounts_expected.extend(handle(f'matrix{slot}.target{leg}.amount')
+                                    for slot in range(6) for leg in range(3))
+        self.assertEqual(len(bodies),len(groups))
         for group in groups:
             used=set()
             for identity in group:
@@ -184,8 +189,9 @@ class NativeChoicePanelTests(unittest.TestCase):
 
         scenes=[tab['componentDefinition'] for tab in self.tui['tabs']]+list(self.definitions.values())
         amounts=[node for scene in scenes for node in scene['componentsData']
-                 if (node['componentData']['name']=='Modulation amount' if dedicated else
-                     node['componentData']['type'].split('--')[-1]=='ModulationAmount')]
+                 if node['componentData']['type'].split('--')[-1]=='ModulationDepth' or
+                 (node['componentData']['name']=='Modulation amount' if dedicated else
+                  node['componentData']['type'].split('--')[-1]=='ModulationAmount')]
         amount_targets=[next(pair['value'] for pair in node['handle remapping']['map']
                              if pair['key']=='Data') for node in amounts]
         self.assertCountEqual(amount_targets,amounts_expected)

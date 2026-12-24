@@ -2,9 +2,12 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cfloat>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <stdexcept>
+#include <dsp_lab/runtime_clock.hpp>
 
 namespace virion {
 // Causal, streaming output converter for the fixed 48-kHz synthesis backend.
@@ -14,10 +17,20 @@ namespace virion {
 // ceil(h * 48000 / hostRate), independently of host block boundaries.
 class NativeOutputRate {
 public:
-    void prepare(double hostRate,bool enabled) {
+    enum class ClockMode {platformDefault,legacy,integerIfIntegral};
+    // The explicit modes permit same-platform qualification. Apple AArch64
+    // has binary64 long double, so it retains the legacy default. Linux
+    // AArch64 binary128 would otherwise require software quad per output.
+    void prepare(double hostRate,bool enabled,ClockMode clock=ClockMode::platformDefault) {
         if(!std::isfinite(hostRate)||hostRate<8000||hostRate>192000)
             throw std::invalid_argument("Unsupported output sample rate");
         rate_=hostRate;active_=enabled&&hostRate!=48000;
+        bool useInteger=clock==ClockMode::integerIfIntegral;
+#if defined(__aarch64__) && LDBL_MANT_DIG > 64
+        useInteger=useInteger||clock==ClockMode::platformDefault;
+#endif
+        integerClock_=active_&&useInteger&&std::floor(hostRate)==hostRate;
+        if(integerClock_)mapper_.configure(uint32_t(hostRate),48000);
         // 192 native input frames at 48 kHz permit floor(hostRate / 250)
         // event-free host frames. Integer product correction prevents a
         // rounded quotient just below a 250-Hz boundary rounding upward.
@@ -49,15 +62,15 @@ public:
         if(!active_){source(left,right,count);hostFrames_+=count;nativeFrames_+=count;return;}
         while(count) {
             size_t chunk=std::min(count,maxHostChunk_);
-            // Multiply before dividing: integer-rate boundary coincidences stay
-            // exact, rather than accumulating a rounded per-block ratio.
-            auto target=uint64_t(std::ceil((static_cast<long double>(hostFrames_+chunk)*48000)/rate_));
+            // Map the absolute event boundary, never an accumulated block
+            // ratio. The legacy fallback retains its multiply-before-divide.
+            auto target=nativeTarget(chunk);
             size_t needed=size_t(target-nativeFrames_);
             // Guard rounded absolute-clock boundaries without changing the
             // absolute target formula or the per-output FIR calculation.
             while(needed>input_[0].size()&&chunk>1) {
                 --chunk;
-                target=uint64_t(std::ceil((static_cast<long double>(hostFrames_+chunk)*48000)/rate_));
+                target=nativeTarget(chunk);
                 needed=size_t(target-nativeFrames_);
             }
             source(input_[0].data(),input_[1].data(),needed);
@@ -65,9 +78,20 @@ public:
                 history_[ch][size_t(nativeFrames_+i)%historySize]=input_[ch][i];
             nativeFrames_=target;
             for(size_t i=0;i<chunk;++i) {
-                const long double position=(static_cast<long double>(hostFrames_+i)-latency_)*48000/rate_;
-                const auto center=int64_t(std::floor(position));
-                const double f=double(position-center)*phases;
+                dsp_lab::runtime::FrameLocation location;
+                // The checked mapper supplies a mathematical floor even in
+                // negative preroll. Keep the original floating expression for
+                // nonintegral rates and unrepresentable mapper/FIR coordinates.
+                const bool mapped=integerClock_&&i<=std::numeric_limits<uint64_t>::max()-hostFrames_&&
+                    mapper_.locate(hostFrames_+i,uint64_t(latency_),location)&&
+                    location.frame>=std::numeric_limits<int64_t>::min()+half&&
+                    location.frame<=std::numeric_limits<int64_t>::max()-(taps-1);
+                int64_t center;double f;
+                if(mapped){center=location.frame;f=location.fraction*phases;}
+                else {
+                    const long double position=(static_cast<long double>(hostFrames_+i)-latency_)*48000/rate_;
+                    center=int64_t(std::floor(position));f=double(position-center)*phases;
+                }
                 const size_t phase=std::min(size_t(f),phases-1);const double blend=f-phase;
                 double l=0,r=0;
                 for(int tap=0;tap<taps;++tap) {
@@ -83,10 +107,17 @@ public:
         }
     }
 private:
+    uint64_t nativeTarget(size_t chunk) const {
+        uint64_t target;
+        if(integerClock_&&chunk<=std::numeric_limits<uint64_t>::max()-hostFrames_&&
+            mapper_.ceil(hostFrames_+chunk,target))return target;
+        return uint64_t(std::ceil((static_cast<long double>(hostFrames_+chunk)*48000)/rate_));
+    }
     static constexpr int half=128,taps=2*half+1;
     static constexpr size_t phases=256,historySize=1024;
     size_t maxHostChunk_=192;
-    double rate_=48000;bool active_=false;int latency_=0;
+    double rate_=48000;bool active_=false,integerClock_=false;int latency_=0;
+    dsp_lab::runtime::IntegerRateFrameMapper mapper_;
     uint64_t hostFrames_=0,nativeFrames_=0;
     std::array<std::array<float,taps>,phases+1> coefficients_{};
     std::array<std::array<float,historySize>,2> history_{};

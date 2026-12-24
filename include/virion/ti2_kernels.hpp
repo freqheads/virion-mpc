@@ -31,14 +31,17 @@ struct Cascade {
         const auto zs=dsp_lab::runtime::dot5I32x2(first,
             {{{{x0,x1}},{{a.hx[0],b.hx[0]}},{{a.hx[1],b.hx[1]}},
               {{a.hz[0],b.hz[0]}},{{a.hz[1],b.hz[1]}}}});
-        const std::array<int32_t,2> z{{quantize(zs[0]),quantize(zs[1])}};
+        // The five signed24 products provide the shared transfer's positive
+        // headroom. Their shifted sum also fits signed32, so native narrowing
+        // does not set the architecture's cumulative saturation flag here.
+        const auto z=dsp_lab::runtime::roundShiftEvenClampI64x2<22,24>(zs);
         auto y=z;
         if(secondStage) {
             const std::array<int32_t,5> second{{a.c[5],a.c[6],a.c[7],a.c[8],a.c[9]}};
             const auto ys=dsp_lab::runtime::dot5I32x2(second,
                 {{{{z[0],z[1]}},{{a.hz[0],b.hz[0]}},{{a.hz[1],b.hz[1]}},
                   {{a.hy[0],b.hy[0]}},{{a.hy[1],b.hy[1]}}}});
-            y={{quantize(ys[0]),quantize(ys[1])}};
+            y=dsp_lab::runtime::roundShiftEvenClampI64x2<22,24>(ys);
         }
         a.hx={{x0,a.hx[0]}};b.hx={{x1,b.hx[0]}};
         a.hz={{z[0],a.hz[0]}};b.hz={{z[1],b.hz[0]}};

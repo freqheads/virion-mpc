@@ -2,6 +2,7 @@
 import math
 import hashlib
 import copy
+import re
 from PIL import Image,ImageDraw
 import mpc_skin_theme as theme
 
@@ -245,9 +246,7 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
             label('instruction','TURN WHEEL TO BROWSE · PRESS TO APPLY · TAP AN OPTION TO APPLY','40 94 1192 30',16)]
         close=[caption('Close caption','×',1176,12,64,64,centered=True,font_size=32),
             ui.entry('Close','Button',ui.button_data('choice-close-on.png','choice-close-off.png',1,1),'1176 12 64 64','No','Show','Always',remap=[('Data',opened)])]
-        route,_,field=identity.partition('.')
-        legacy_matrix=route.startswith('mod') and route[3:].isdigit() and field in ('source','destination')
-        if legacy_matrix or identity.startswith('ui.tiMatrix.'):
+        if re.fullmatch(r'(?:mod|matrix)\d+(?:\.target\d+)?\.(?:source|destination)',identity) or identity.startswith('ui.tiMatrix.'):
             # All routes reuse the same option rows. The shell owns the
             # route-specific title, close action, and hardware-wheel focus.
             signature=tuple(choices)

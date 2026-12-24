@@ -119,7 +119,8 @@ the original numeric interface, pass `--full-host-parameters` to `scripts/build_
 The six modulation slots each have a source and three destination and amount
 pairs. The standalone editor reuses ten option rows across the Source and
 Destination menus. Turning the data wheel browses the current route's options.
-Press the wheel or tap an option to apply it. The in-skin preset picker uses
+Press the wheel or tap an option to apply it. Saved Native Routes exposes the
+grouped routes saved by earlier Virion builds. The in-skin preset picker uses
 native MPC actions and displays the live factory and user preset names.
 
 The three Soft Knobs on Main follow the loaded TI preset's assignments. An
@@ -281,7 +282,7 @@ There are **23 editing views in six groups**:
 | MAIN | 1 | Eight macros, filter 1/2 cutoff and resonance knobs, category filter and preset grid |
 | OSC | 5 | OSC Mix overview, OSC1, OSC2, OSC3, and shared More settings. Each source is type-adaptive |
 | FILTER / ENV / LFO | 5 | Two filter panels, four envelopes, two LFO panels, and filter/envelope More settings |
-| MOD | 8 | Four routes per page, with source/destination dropdowns and amount controls |
+| MOD | 8 | Six-slot modulation matrix, followed by the legacy route editor |
 | FX | 3 | Effects 1: Reverb, Delay, Chorus; Effects 2: Distortion & Analog Coloration, Atomizer, EQ; More: filter bank |
 | ARP | 1 | All 32 steps with individual enable, length and velocity controls |
 
@@ -363,6 +364,13 @@ defaults. Older Virion formats still load. Files over
 - **Width:** post-effects stereo width, from mono at 0% to unchanged at 100%.
 
 Macros leave base parameter values intact and never consume a modulation slot.
+
+The first MOD tab has six slots. Each row has one source, three destinations
+and three signed amounts. Set a destination to **Off** to disable that route.
+TI SysEx imports keep supported assignments in their original slot. The
+following MOD tabs expose the independent routes used by older Virion
+presets. Both kinds of routing are saved with the MPC project and Virion
+preset files.
 Attack/Release macros also adjust the raw TI2 stage controls when optional TI2
 amplitude mode is selected. Width changes an existing stereo
 image; it does not turn a mono patch into a stereo source.

@@ -250,6 +250,40 @@ def build(c):
                 d.text((x+152,552),f'VELOCITY  /  Q-LINKS {first}-{first+3}',
                        font=c.font(14),fill=MUTED,anchor='mm')
         return True
+    if kind=='modmatrix':
+        def selector(index,x,y,w,h):
+            d.rounded_rectangle((x,y,x+w,y+h),radius=6,fill=PANEL,outline=EDGE)
+            kids=[c.label('value',None,f'10 2 {w-33} {h-4}',18,'fff4f3ef','Value'),
+                  c.label('arrow','v',f'{w-22} 2 20 {h-4}',16,'fff4f3ef')]
+            actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
+            custom(index,'Mod list control',kids,f'{x} {y} {w} {h}',actions)
+            add(index,x,y,w,h,'modSelect')
+        def depth(index,x,y,w,h):
+            d.rounded_rectangle((x,y,x+w,y+h),radius=6,fill=PANEL,outline=EDGE)
+            c.children.append(ui.entry('Mod list control','ModulationDepth',ui.obj(('version',1),('handleName','Data')),
+                f'{x} {y} {w} {h}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')]))
+            add(index,x,y,w,h,'modDepth')
+        c.define('ModulationDepth',[
+            ui.entry('amount','Knob',ui.knob_filmstrip_data('knob-48-bi.png',127),'2 2 48 48','No','Show','Always'),
+            c.label('value',None,'49 2 56 48',16,'fff4f3ef','Value',align='right')],
+            ui.control_actions('knob bipolar'))
+        d.text((76,97),'SOURCE',font=c.font(17,True),fill=MUTED)
+        for target in range(3):
+            x=268+330*target
+            d.text((x,97),f'DESTINATION {target+1}',font=c.font(17,True),fill=MUTED)
+            d.text((x+218,97),'AMOUNT',font=c.font(17,True),fill=MUTED)
+        for row in range(6):
+            y=125+77*row
+            d.text((34,y+18),str(row+1),font=c.font(23,True),fill=WHITE)
+            source,*targets=page['params'][7*row:7*(row+1)]
+            selector(source,68,y,180,52)
+            if row<4:mapq(13-4*row,source)
+            for target in range(3):
+                dest,amount=targets[2*target:2*target+2];x=266+330*target
+                selector(dest,x,y,208,52)
+                depth(amount,x+218,y,108,52)
+                if row<4:mapq(14+target-4*row,amount)
+        return True
     if kind=='modlist':
         amount_component='ModulationAmount'
         if c.sub==0:
@@ -312,6 +346,12 @@ def render(c):
             else:d.text((x+4,y+20),c.value(p),font=c.font(15),fill=WHITE);paste(im,'chip-fader.png',x+6,y+22,c.norm(p),48)
         elif style=='dropdown':d.text((x+14,y+24),c.value(p),font=c.font(24),fill=WHITE);d.text((x+w-30,y+22),'v',font=c.font(20),fill=WHITE)
         elif style=='amount':paste(im,'fader-268.png',x+10,y+18,c.norm(p),40);d.text((x+w-8,y+24),c.value(p),font=c.font(21),fill=WHITE,anchor='ra')
+        elif style=='modSelect':
+            d.text((x+10,y+25),c.value(p),font=c.font(18),fill=WHITE,anchor='lm')
+            d.text((x+w-19,y+25),'v',font=c.font(16),fill=WHITE,anchor='lm')
+        elif style=='modDepth':
+            paste(im,'knob-48-bi.png',x+2,y+2,c.norm(p))
+            d.text((x+w-3,y+25),c.value(p),font=c.font(16),fill=WHITE,anchor='rm')
     if page['kind']=='arpgrid':
         for step,x,y,height in arp_step_geometry(page):
             on=params[byid[f'arpStep{step}.enabled']]['default']>=.5

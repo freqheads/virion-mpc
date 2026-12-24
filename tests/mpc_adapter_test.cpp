@@ -468,7 +468,7 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455+98,"only TI modulation and LFO state extends the native patch fields");
+    check(kNativeFieldCount==455+98+int(kModulationMatrixParameters.size()),"both matrix formats extend the native patch fields");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -1845,7 +1845,8 @@ void testFactoryPresetApply(bool filePreset=false) {
     for(int index=0;index<kParamCount;++index)
         if(virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none)
             transient[size_t(index)]=true;
-    for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)if(kMatrixChoiceGroup[panel]>=2) {
+    for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)
+        if(kMatrixChoiceGroup[panel]==2 || kMatrixChoiceGroup[panel]==3) {
         const auto& choice=kChoicePanelBindings[panel];
         for(int index:{choice.open,choice.page,choice.cursor,choice.confirm})transient[size_t(index)]=true;
     }
@@ -3571,7 +3572,8 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
         check(physical>=0,"matrix gesture has a published handle");
         effect.setParameter(&effect,physical,plugin.param(index).toNormalised(plain));
     };
-    for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)if(kMatrixChoiceGroup[panel]>=2) {
+    for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)
+        if(kMatrixChoiceGroup[panel]==2 || kMatrixChoiceGroup[panel]==3) {
         const auto& route=kChoicePanelBindings[panel];
         check(plugin.hostParameter(route.cursor)<0 && plugin.hostParameter(route.page)<0 &&
               plugin.hostParameter(route.open)>=0 && plugin.hostParameter(route.confirm)>=0 && plugin.hostParameter(route.target)>=0,
@@ -3696,6 +3698,21 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     }
     process();
     check(!plugin.getBool(destination.open),"a completed program change leaves the matrix menus closed");
+
+    const auto& nativeSource=binding(indexOf(plugin,"matrix5.source"));
+    const auto& nativeDestination=binding(indexOf(plugin,"matrix5.target2.destination"));
+    write(nativeSource.open,1);
+    write(kMatrixChoiceControls[0].cursor,8);
+    write(nativeSource.confirm,0);
+    process();
+    check(plugin.getInt(nativeSource.target)==8,"the saved native route source accepts wheel selection");
+    write(nativeDestination.target,6);
+    write(nativeDestination.open,1);
+    write(kMatrixChoiceControls[4].cursor,13);
+    write(nativeDestination.confirm,0);
+    process();
+    check(plugin.getInt(nativeDestination.target)==13 && !plugin.getBool(nativeDestination.open),
+          "the saved native route destination can be disabled with the wheel");
     std::cout<<"PASS: TI matrix grouping, routing, shared wheel menus, project restore, and all 256 original assignments\n";
 }
 
@@ -3821,6 +3838,25 @@ void testCompactHostParameters() {
     check(effect->getParameter(effect,amountHost)==edit,"published automation still reaches the last modulation route");
     check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1 &&
           effect->getParameter(effect,amountHost)==saved,"an old ID-based chunk restores through the compact interface");
+    const int matrixSource=indexOf(plugin,"matrix5.source");
+    const int matrixDestination=indexOf(plugin,"matrix5.target2.destination");
+    const int matrixAmount=indexOf(plugin,"matrix5.target2.amount");
+    const auto legacy=parameterPrefixState(plugin,kModulationMatrixParameters.front());
+    const auto write=[&](int index,float plain) {
+        const int physical=plugin.hostParameter(index);
+        check(physical>=0,"grouped sound automation is published");
+        effect->setParameter(effect,physical,plugin.param(index).toNormalised(plain));
+    };
+    write(matrixSource,8);write(matrixDestination,6);write(matrixAmount,-.75);
+    const auto grouped=plugin.internalSaveState();
+    const auto load=[&](const auto& chunk) {
+        return effect->dispatcher(effect,effSetChunk,1,VstIntPtr(chunk.size()),const_cast<uint8_t*>(chunk.data()),0)==1;
+    };
+    check(load(legacy) && plugin.getInt(matrixSource)==0 && plugin.getInt(matrixDestination)==13 &&
+          plugin.get(matrixAmount)==0 && effect->getParameter(effect,amountHost)==saved,
+          "loading a project predating the matrix clears all new settings and restores legacy routes");
+    check(load(grouped) && plugin.getInt(matrixSource)==8 && plugin.getInt(matrixDestination)==6 &&
+          plugin.get(matrixAmount)==-.75,"MPC state restores grouped source, destination and signed amount");
     for(uint32_t slot=0;slot<VirionPresetLibrary::factoryCount;++slot) {
         const auto preset=factoryPresetReference(slot);
         check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(preset.size()),const_cast<uint8_t*>(preset.data()),0)==1 &&

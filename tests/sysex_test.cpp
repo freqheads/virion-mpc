@@ -101,6 +101,8 @@ int main() {
     patch.parameters[88]=patch.parameters[89]=patch.parameters[90]=64; patch.parameters[144]=57;
     patch.parameters[161]=60;for(int index:{182,183,184,185})patch.parameters[size_t(index)]=64;
     patch.parameters[192]=3; patch.parameters[193]=24; patch.parameters[194]=80;
+    patch.parameters[346]=3; patch.parameters[347]=32;
+    patch.parameters[348]=4; patch.parameters[349]=64;
     patch.parameters[257]=1; patch.parameters[258]=20;
     const std::string name="VIRIONTEST";
     std::copy(name.begin(),name.end(),patch.parameters.begin()+240);
@@ -114,6 +116,17 @@ int main() {
     check(converted.patch.tiModulation.enabled && converted.patch.tiModulation.slots[0].source==3 &&
           converted.patch.tiModulation.slots[0].destinations[0]==24,
           "original Mod Wheel to Cutoff route is retained independently of the dedicated filter controls");
+    check(converted.patch.tiModulation.slots[0].destinations==std::array<std::uint8_t,3>{{24,3,4}} &&
+          converted.patch.tiModulation.slots[0].amounts==std::array<std::int8_t,3>{{16,-32,0}} &&
+          converted.patch.modulationMatrix[0].source==ModSource::none,
+          "TI2 extended targets preserve signed depths without adding duplicate native routes");
+    auto oldPatch=patch;oldPatch.parameterCount=256;
+    const auto oldConverted=importVirusSingle(oldPatch);
+    const auto& matrixSlot=oldConverted.patch.modulationMatrix[0];
+    check(!oldConverted.patch.tiModulation.enabled && matrixSlot.source==ModSource::modWheel &&
+          matrixSlot.targets[0].destination==ModDestination::cutoff1 && matrixSlot.targets[0].amount==2.0 &&
+          matrixSlot.targets[1].destination==ModDestination::none && matrixSlot.targets[2].destination==ModDestination::none,
+          "older SysEx keeps the native primary route and leaves TI-only targets off");
     check(!converted.warnings.empty() && !converted.unmappedParameters.empty(),"approximation and unmapped parameters reported");
     Engine engine; engine.setPatch(converted.patch); engine.setTempo(converted.tempo); engine.noteOn(60,100);
     std::array<float,4096> left{},right{}; engine.render(left.data(),right.data(),left.size());
