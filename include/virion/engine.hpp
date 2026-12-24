@@ -87,7 +87,7 @@ public:
         // Nonzero coefficients are required to leave attack/release stages.
         if(tables.attack.back()==0 || tables.decay[32]==0)return false;
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
-        if(ti2EffectSends_)effects_.setTI2SendCurve(&ti2Tables_.sustain);
+        refreshTI2EffectSends();
         if(ti2SectionGain_)setTargets(false);
         return true;
     }
@@ -99,12 +99,12 @@ public:
         if(enabled==ti2SectionGain_)return true;
         ti2SectionGain_=enabled;setTargets(false);return true;
     }
-    // Experimental expanded Classic Delay/Reverb-mode1 return Send curve.
-    // Default OFF; other topology, ramps and Tape modes remain independent.
+    // Explicit comparison override. Without it, imported presets use the
+    // recovered weights for ordinary legacy Classic Delay mode 1 only.
     bool setTI2EffectSends(bool enabled){
         if(activeVoices()||(enabled&&!ti2TablesLoaded_))return false;
-        ti2EffectSends_=enabled;
-        effects_.setTI2SendCurve(enabled?&ti2Tables_.sustain:nullptr);return true;
+        ti2EffectSends_=enabled?EffectSendMode::all:EffectSendMode::off;
+        refreshTI2EffectSends();return true;
     }
     // Instance-only comparison profile. Isolated pitch is verified; complete
     // preset gain/phase composition still has a known clipping regression.
@@ -236,7 +236,7 @@ public:
         classicWaves_ = library; return true;
     }
     bool setArpPatterns(const ArpPatternLibrary* patterns) {
-        if (!arpeggiator_.configure(patch_.arpeggiator, patterns)) return false;
+        if (!arpeggiator_.configure(patch_.arpeggiator, patterns, patch_.tiModulation.enabled)) return false;
         arpPatterns_ = patterns; return true;
     }
     bool setPatch(Patch patch) {
@@ -262,7 +262,7 @@ public:
         if(ti2OscillatorsLoaded_&&!oscillatorResourcesReady(patch,ti2Oscillators_))return false;
         if (!waveResourcesReady(patch, wavetables_, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
         if(samePatch(patch,patch_))return true;
-        if (!arpeggiator_.configure(patch.arpeggiator, arpPatterns_)) return false;
+        if (!arpeggiator_.configure(patch.arpeggiator, arpPatterns_, patch.tiModulation.enabled)) return false;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool addedUnisonLanes = unsigned(patch.unison) > unsigned(patch_.unison);
         const bool modesChanged = patch.filter1Mode != patch_.filter1Mode ||
@@ -300,7 +300,9 @@ public:
         const bool filterEnvelopeParametersChanged=
             patch.ti2FilterEnvelopeControls!=patch_.ti2FilterEnvelopeControls ||
             patch.filterEnvelopeSlope!=patch_.filterEnvelopeSlope;
+        const bool sendProvenanceChanged = patch.tiModulation.enabled!=patch_.tiModulation.enabled;
         patch_ = patch;
+        if (sendProvenanceChanged) refreshTI2EffectSends();
         if (midiBendValue_ != 0.) midiPitchBend(midiBendValue_);
         if(genericEnvelopeRatesChanged)refreshEnvelopeRates();
         refreshTI2Envelope(filterEnvelopeParametersChanged,amplitudeControlsChanged);
@@ -380,6 +382,11 @@ public:
         if (patch_.arpeggiator.mode == ArpMode::off || patch_.arpeggiator.mode == ArpMode::matrix) stopVoice(note, releaseVelocity);
     }
 private:
+    void refreshTI2EffectSends() {
+        const bool expanded=ti2EffectSends_==EffectSendMode::all;
+        const bool legacy=expanded || (ti2EffectSends_==EffectSendMode::imported && patch_.tiModulation.enabled);
+        effects_.setTI2SendCurve(ti2TablesLoaded_?&ti2Tables_.sustain:nullptr,legacy,expanded);
+    }
     void refreshEnvelopeRates() {
         envelopeRates_[0]=prepareEnvelopeRates(patch_.amplitude,sampleRate_);
         envelopeRates_[1]=prepareEnvelopeRates(patch_.filterEnvelope,sampleRate_);
@@ -2436,7 +2443,8 @@ private:
     // Replaced with the tables; lane histories remain in the Voice.
     std::vector<HyperSawLaneCoefficients> hyperSawCoefficients_;
     bool ti2SectionGain_=false;
-    bool ti2EffectSends_=false;
+    enum class EffectSendMode { imported, off, all };
+    EffectSendMode ti2EffectSends_=EffectSendMode::imported;
     std::array<double,3> classicFreePhase_{{0,.2718281828,.6180339887}},classicFreeFrequency_{{440,440,440}};
     bool ti2ClassicKeyfollow_=false;
     bool ti2ClassicPitch_=false;

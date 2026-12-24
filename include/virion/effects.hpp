@@ -83,7 +83,12 @@ public:
         applyMatrixModulation(false);
     }
     void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value); }
-    void setTI2SendCurve(const std::array<std::int32_t,33>* sustain){extended_.setTI2SendCurve(sustain);}
+    void setTI2SendCurve(const std::array<std::int32_t,33>* sustain,
+                         bool legacy = true, bool expanded = true){
+        extended_.setTI2SendCurve(sustain,expanded);
+        legacyClassicDelaySend_=sustain!=nullptr && legacy;
+        legacyDelayMix_=-1.0;
+    }
     // clearDelayBuffers may be false only while every ring retains its
     // prepared/full-reset contents and cursor (no intervening process call).
     void reset(bool clearDelayBuffers = true) {
@@ -237,8 +242,18 @@ public:
             const double delayedRight = delay_[1].read(rate_ * c[delayTime]);
             delay_[0].write(result.left + delayedRight * c[delayFeedback]);
             delay_[1].write(result.right + delayedLeft * c[delayFeedback]);
-            result.left = blend(result.left, delayedLeft, c[delayMix]);
-            result.right = blend(result.right, delayedRight, c[delayMix]);
+            if (legacyClassicDelaySend_ && baseSettings_.delayType==0 &&
+                baseSettings_.delayMode==1 && c[delayMix]>0.0) {
+                if (legacyDelayMix_!=c[delayMix]) {
+                    legacyDelayMix_=c[delayMix];
+                    legacyDelaySend_=extended_.classicDelaySendWeights(legacyDelayMix_);
+                }
+                result.left = result.left*legacyDelaySend_[0] + delayedLeft*legacyDelaySend_[1];
+                result.right = result.right*legacyDelaySend_[0] + delayedRight*legacyDelaySend_[1];
+            } else {
+                result.left = blend(result.left, delayedLeft, c[delayMix]);
+                result.right = blend(result.right, delayedRight, c[delayMix]);
+            }
         }
 
         const bool useTIReverb = (legacyModules_ & reverbModule) && baseSettings_.reverbMode;
@@ -281,6 +296,9 @@ private:
     double tempo_ = 120.0;
     ExtendedEffects extended_;
     bool expanded_ = false;
+    bool legacyClassicDelaySend_ = false;
+    double legacyDelayMix_ = -1.0;
+    std::array<double,2> legacyDelaySend_{};
     bool chorusHistorySafe_ = true;
     enum Control : std::size_t { drive, distortionMix, chorusRate, chorusDepth, chorusMix,
         delayTime, delayFeedback, delayMix, reverbSize, reverbDamping, reverbMix, controlCount };

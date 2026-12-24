@@ -39,7 +39,8 @@ inline bool loadArpPatterns(std::istream& input, ArpPatternLibrary& destination,
 class Arpeggiator {
 public:
     struct Step { unsigned duration = 0, gate = 0; int velocityOffset = 0; bool active = false; };
-    bool configure(ArpSettings settings, const ArpPatternLibrary* library) {
+    bool configure(ArpSettings settings, const ArpPatternLibrary* library,
+                   bool repeatTIKeyOctaveEndpoints = false) {
         settings = sanitized(settings);
         std::array<ArpPatternEvent, 512> raw{}; std::size_t count = 0;
         std::array<ArpPatternEvent, 32> user{}; std::size_t userCount = 0;
@@ -74,6 +75,7 @@ public:
         const bool preserveModulatedCursor = running_ && patternOffset_ &&
             activePattern_ != settings_.pattern && settings.pattern == settings_.pattern;
         settings_ = settings; program_ = compiled; stepCount_ = count;
+        repeatTIKeyOctaveEndpoints_ = repeatTIKeyOctaveEndpoints;
         baseEvents_ = raw;
         userEvents_ = user;
         userEventCount_ = userCount;
@@ -346,7 +348,14 @@ private:
         }
         if (settings_.mode == ArpMode::upDown) {
             auto next = goingDown_ ? lower() : higher();
-            if (next == sequenceCount_) { goingDown_ = !goingDown_; next = goingDown_ ? lower() : higher(); }
+            if (next == sequenceCount_) {
+                goingDown_ = !goingDown_;
+                // TI2 retriggers the turning octave for one held key. A
+                // chord reverses directly to the next distinct pitch.
+                if (repeatTIKeyOctaveEndpoints_ && sequenceCount_ > 1 && held_.count() == 1 &&
+                    lastIndex_ < sequenceCount_ && sequence_[lastIndex_] == lastPitch_) return lastIndex_;
+                next = goingDown_ ? lower() : higher();
+            }
             return next < sequenceCount_ ? next : 0;
         }
         const auto next = higher(); return next < sequenceCount_ ? next : 0;
@@ -393,6 +402,7 @@ private:
     std::uint64_t rawPosition_ = 0;
     unsigned activePattern_ = 64, checkedPattern_ = 64, checkedSwing_ = 0;
     bool checkedPatternPlayable_ = false;
+    bool repeatTIKeyOctaveEndpoints_ = false;
     double lengthOffset_ = 0, swingOffset_ = 0, patternOffset_ = 0;
     std::size_t stepCount_ = 0, patternIndex_ = 0, noteIndex_ = 0;
     std::array<std::uint16_t, 128> keys_{};
