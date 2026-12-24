@@ -157,26 +157,38 @@ class NativeChoicePanelTests(unittest.TestCase):
     def test_modulation_routes_share_options_and_amounts(self):
         bodies={key for key in self.definitions if key.startswith('ModulationChoiceOptions')}
         self.assertEqual(len(bodies),2)
-        for field in ('source','destination'):
+        def handle(identity):
+            index=self.byid[identity]
+            return f'Parameter {self.aliases.get(index,index)}'
+
+        dedicated=any(self.params[index]['id'].startswith('ui.tiMatrix.') for index in self.panels)
+        if dedicated:
+            groups=[[f'ui.tiMatrix.{slot}.source' for slot in range(6)],
+                    [f'ui.tiMatrix.{slot}.dest{leg}' for slot in range(6) for leg in range(3)]]
+            amounts_expected=[handle(f'ui.tiMatrix.{slot}.amount{leg}')
+                              for slot in range(6) for leg in range(3)]
+        else:
+            groups=[[f'mod{route}.{field}' for route in range(32)] for field in ('source','destination')]
+            amounts_expected=[handle(f'mod{route}.amount') for route in range(32)]
+        for group in groups:
             used=set()
-            for route in range(32):
-                identity=f'mod{route}.{field}'
+            for identity in group:
                 panel=self.panels[self.byid[identity]]
                 options=[node for node in panel['componentsData'] if node['componentData']['type'] in bodies]
                 self.assertEqual(len(options),1)
                 used.add(options[0]['componentData']['type'])
                 target=next(pair['value'] for pair in options[0]['handle remapping']['map']
                             if pair['key']=='ChoiceValue')
-                self.assertEqual(target,f'Parameter {self.byid[identity]}')
+                self.assertEqual(target,handle(identity))
             self.assertEqual(len(used),1)
 
         scenes=[tab['componentDefinition'] for tab in self.tui['tabs']]+list(self.definitions.values())
         amounts=[node for scene in scenes for node in scene['componentsData']
-                 if node['componentData']['type']=='ModulationAmount' or
-                    node['componentData']['type'].endswith('--ModulationAmount')]
+                 if (node['componentData']['name']=='Modulation amount' if dedicated else
+                     node['componentData']['type'].split('--')[-1]=='ModulationAmount')]
         amount_targets=[next(pair['value'] for pair in node['handle remapping']['map']
                              if pair['key']=='Data') for node in amounts]
-        self.assertCountEqual(amount_targets,[f'Parameter {self.byid[f"mod{route}.amount"]}' for route in range(32)])
+        self.assertCountEqual(amount_targets,amounts_expected)
 
     def test_no_caption_specific_png_is_referenced(self):
         def image_names(value):

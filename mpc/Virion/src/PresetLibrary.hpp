@@ -7,6 +7,7 @@ struct VirionPresetEntry {
     std::string name;
     std::array<unsigned,2> categories{};
     bool user=false;
+    virion::VirusPerformance performance{};
 };
 struct VirionPresetLibrary {
     inline static constexpr size_t patchesPerFactoryBank=128;
@@ -89,7 +90,8 @@ private:
             const auto& source=data.patches[i];
             char prefix[16];std::snprintf(prefix,sizeof(prefix),"%d:%03u ",bank,unsigned(i+1));
             const auto name=user?"USER "+std::filesystem::path(path).stem().string().substr(0,12)+": "+source.name():std::string(prefix)+source.name();
-            addEntry({name,{{source.parameters[251],source.parameters[252]}},user},virion::importVirusSingle(source).patch,visit);
+            const auto imported=virion::importVirusSingle(source);
+            addEntry({name,{{source.parameters[251],source.parameters[252]}},user,imported.performance},imported.patch,visit);
         }
         return true;
     }

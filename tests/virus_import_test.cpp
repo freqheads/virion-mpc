@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <string_view>
 
 namespace {
 void check(bool value,const char* message) {
@@ -21,6 +22,74 @@ virion::VirusSingle source() {
 }
 int main() {
     using namespace virion;
+    const auto checkPerformance = [] {
+        auto original = source();
+        for (const auto offset : {74, 75, 76, 88, 89, 90}) original.parameters[offset] = 64;
+        original.parameters[76] = 86; // One separate LFO route precedes the matrix.
+        original.parameters[179] = 12;
+        original.parameters[190] = 42;
+        original.parameters[191] = 89;
+        original.parameters[284] = 3;
+
+        constexpr std::array<unsigned, 6> sources{{192, 195, 200, 231, 234, 237}};
+        constexpr std::array<unsigned, 6> sourceCodes{{3, 19, 20, 21, 22, 24}};
+        constexpr std::array<ModSource, 6> nativeSources{{ModSource::modWheel,
+            ModSource::amplitudeEnvelope, ModSource::filterEnvelope, ModSource::lfo1,
+            ModSource::lfo2, ModSource::velocity}};
+        constexpr std::array<std::array<unsigned, 3>, 6> destinations{{
+            {{193, 346, 348}}, {{196, 198, 350}}, {{201, 203, 205}},
+            {{232, 352, 354}}, {{235, 356, 358}}, {{238, 360, 362}},
+        }};
+        constexpr std::array<std::array<int, 3>, 6> nativeRoutes{{
+            {{1, 10, 11}}, {{2, 3, 12}}, {{4, 5, 6}}, {{7, 13, 14}},
+            {{8, 15, 16}}, {{9, 17, 18}},
+        }};
+        for (std::size_t slot = 0; slot < sources.size(); ++slot) {
+            original.parameters[sources[slot]] = static_cast<std::uint8_t>(sourceCodes[slot]);
+            const auto code = slot < 3 ? 24 : 4;
+            for (const auto destination : destinations[slot]) {
+                original.parameters[destination] = static_cast<std::uint8_t>(code);
+                original.parameters[destination + 1] = 80;
+            }
+        }
+
+        const auto imported = importVirusSingle(original);
+        check(imported.performance.present && imported.performance.nativeRouteCount == 19,
+              "TI matrix metadata tracks the unchanged implicit/native route order");
+        const auto& knobs = imported.performance.softKnobs;
+        check(std::string_view(virusSoftKnobLabel(knobs[0])) == "Cutoff" && knobs[0].destination == 42,
+              "first Soft Knob uses the stored name and target");
+        check(std::string_view(virusSoftKnobLabel(knobs[1])) == "Osc 3 Volume"
+              && std::string_view(virusSoftKnobLabel(knobs[2])) == "Control 03",
+              "second and third Soft Knobs use their stored assignment labels");
+        for (std::size_t slot = 0; slot < sources.size(); ++slot) {
+            const auto& performanceSlot = imported.performance.matrix[slot];
+            check(performanceSlot.source == sourceCodes[slot], "TI matrix keeps each stored source code");
+            for (std::size_t leg = 0; leg < nativeRoutes[slot].size(); ++leg) {
+                const auto& metadata = performanceSlot.legs[leg];
+                const auto route = nativeRoutes[slot][leg];
+                check(metadata.nativeRoute == route && metadata.amount == 80
+                      && metadata.destination == (slot < 3 ? 24 : 4),
+                      "TI matrix keeps all eighteen source-grouped destinations and original amounts");
+                const auto& native = imported.patch.modulation[std::size_t(route)];
+                check(native.source == nativeSources[slot] && native.amount == (slot < 3 ? 2.0 : 12.0)
+                      && native.destination == (slot < 3 ? ModDestination::cutoff1 : ModDestination::pitch),
+                      "TI matrix metadata points to the matching native route and scale");
+            }
+        }
+
+        original.parameters[346] = 26; // Known original target with no native route.
+        original.parameters[349] = 64; // A mapped target with neutral amounts is retained too.
+        const auto partial = importVirusSingle(original).performance;
+        check(partial.matrix[0].legs[1].destination == 26 && partial.matrix[0].legs[1].nativeRoute == -1
+              && partial.matrix[0].legs[2].destination == 24 && partial.matrix[0].legs[2].amount == 64
+              && partial.matrix[0].legs[2].nativeRoute == -1 && !partial.routesFullyMapped(3),
+              "TI matrix retains unsupported and neutral routes without attaching them to native playback");
+        original.parameterCount = 256;
+        check(!importVirusSingle(original).performance.present, "legacy layouts keep native fallback metadata");
+    };
+    checkPerformance();
+
     auto volume=source();volume.parameters[36]=0;check(importVirusSingle(volume).patch.oscillatorSectionGain==0,"osc volume zero mutes the complete section");
     volume.parameters[36]=64;check(importVirusSingle(volume).patch.oscillatorSectionGain==1,"osc volume 64 is neutral");
     auto parallelProfile=source();parallelProfile.parameters[53]=2;

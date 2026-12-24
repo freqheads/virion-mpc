@@ -59,9 +59,14 @@ header and function-key region. Layouts must fit the content area without
 stretching the generated concept art or drawing fake preset/navigation controls
 over MPC's own chrome. Physical-device verification remains required.
 
-MAIN retains the eight performance macros. OSC, FILTER, ENV, MOD, FX and ARP
-must use additional subpages and mode-dependent panels to expose the full
-inventory. System/multi controls need explicit pages or meaningful host
+The native MPC Main page uses the three preset-assigned TI Soft Knobs and
+shows the three oscillator waveforms, mixer, two filter control pairs and
+read-only envelope previews. The old macro parameters retain their saved
+values and automation. OSC has an editor for each oscillator. MOD shows the
+six original slots with three destination and amount pairs per slot. The
+Soft Knobs and matrix use the native sound controls where a mapping exists.
+Original controller assignments that need a missing route or audio model
+remain visible with their preset labels. System/multi controls need explicit pages or meaningful host
 equivalents; none may disappear merely because the original concept had seven
 screens. Four-Q-Link banks and the XL's larger knob arrangement require valid
 per-page mappings. The SDK allows up to 32 tabs and 8 sub-tabs per function key;

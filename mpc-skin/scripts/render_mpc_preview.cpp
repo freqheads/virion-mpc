@@ -59,8 +59,16 @@ int main(int argc,const char* argv[]) {
     for(int i=0;i<plugin->numPrograms();++i){if(i)std::cout<<',';std::cout<<std::quoted(plugin->programName(i));}
     std::cout<<"],\"values\":[";
     for(int i=0;i<plugin->numParams();++i){if(i)std::cout<<',';std::cout<<std::setprecision(10)<<plugin->get(i);}
-    std::cout<<"],\"table_values\":[";
+    std::cout<<"],\"soft_knobs\":[";
     plugin=std::make_unique<Virion>(true);plugin->prepare(48000,128);
+    for(int slot=0;slot<virion_ti_soft::count;++slot) {
+        if(slot)std::cout<<',';
+        std::cout<<"{\"label\":"<<std::quoted(plugin->displayText(virion_ti_soft::caption(slot)))
+                 <<",\"value\":"<<std::quoted(plugin->displayText(virion_ti_soft::readout(slot)))
+                 <<",\"available\":"<<(plugin->previewSoftKnobEnabled(slot)?"true":"false")
+                 <<",\"normal\":"<<plugin->previewSoftKnobNormal(slot)<<'}';
+    }
+    std::cout<<"],\"table_values\":[";
     const auto captureAutomatic=[&] {
         for(int n=0;n<400;++n) {
             plugin->process(ctx);

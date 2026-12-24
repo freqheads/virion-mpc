@@ -397,6 +397,10 @@ void testChoiceWheel() {
         plugin->process(ctx);
         check(plugin->getNormalised(choice.target)==reference->getNormalised(choice.target) && !plugin->getBool(choice.open),"every generated wheel binding applies the normal normalized target and closes");
         check(loaded->internalLoadState(saved.data(),saved.size()),"every generated queued-confirm snapshot loads");loaded->reset();loaded->process(ctx);
+        const auto matrix=virion_ti_matrix::addresses[size_t(choice.target)].field;
+        if(matrix==virion_ti_matrix::Field::source || matrix==virion_ti_matrix::Field::destination)
+            check(loaded->getNormalised(choice.target)==reference->getNormalised(choice.target),
+                  "a queued TI matrix choice restores its editable value");
         for(const int index:kPatchParameters)if(loaded->getNormalised(index)!=reference->getNormalised(index)) {
             std::cerr<<"wheel saved mismatch target="<<plugin->param(choice.target).id<<" field="<<plugin->param(index).id<<" loaded="<<loaded->getNormalised(index)<<" reference="<<reference->getNormalised(index)<<'\n';
             check(false,"every generated queued-confirm snapshot matches normal processed canonical state");
@@ -1052,11 +1056,12 @@ void testNativeGraphDemand() {
     check(plugin->visualComputeCount()==0 && host.graphCallbacks.load()==0,"native cold startup has no graph demand or scalar callbacks");
     const int macro=indexOf(*plugin,"macro.character");
     const float character=plugin->getNormalised(macro);
-    for(const int index:kUIQLinkParameters)set(index,.94338f);
+    for(const int index:kUIQLinkParameters)
+        if(virion_ti_soft::forHandle(index)<0)set(index,.94338f);
     process();quiet();
-    for(const int index:kUIQLinkParameters) {
+    for(const int index:kUIQLinkParameters)if(virion_ti_soft::forHandle(index)<0) {
         check(plugin->getNormalised(index)==.94338f,"unused native Q-Link proxies round-trip without rebinding");
-        check(host.parameterCallbacks[size_t(index)].load()==0,"native tabs never publish legacy proxy callbacks");
+        check(host.parameterCallbacks[size_t(index)].load()==0,"unused proxies produce no native callbacks");
     }
     check(plugin->getNormalised(macro)==character,"native legacy proxy writes cannot alter the direct sound controls");
     for(const int index:requests)set(index,plugin->getNormalised(index));
@@ -1655,6 +1660,13 @@ void testFactoryPresetApply(bool filePreset=false) {
     for(const auto& controls:kMatrixChoiceControls) {
         transient[size_t(controls.cursor)]=true;transient[size_t(controls.page)]=true;
     }
+    for(int index=0;index<kParamCount;++index)
+        if(virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none)
+            transient[size_t(index)]=true;
+    for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)if(kMatrixChoiceGroup[panel]>=2) {
+        const auto& choice=kChoicePanelBindings[panel];
+        for(int index:{choice.open,choice.page,choice.cursor,choice.confirm})transient[size_t(index)]=true;
+    }
     const auto state=[&](Virion& plugin) {
         auto bytes=plugin.internalSaveState();size_t position=12;
         for(int index=0;index<kParamCount;++index) {
@@ -1947,6 +1959,114 @@ void testNativePresetHeaderRefresh() {
     check(host.highParameterCallbacks.load()==0,"native preset operations deliver no parameter callback above the MPC limit");
     std::cout<<"PASS: native preset header "<<(fileCatalogue?"indexed XPL":"program")<<
         " metadata, committed burst coalescing, same-identity suppression and host/chunk cancellation off audio\n";
+}
+
+void testNativeSoftKnobs() {
+    using namespace virion_ti_soft;
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>(true,false);
+    effect.object=plugin.get();effect.getParameter=&virionGetParameter;
+    effect.setParameter=&virionSetParameter;effect.dispatcher=&virionDispatcher;
+    plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+    plugin->internalSetSampleRate(48000);plugin->internalSetBlockSize(32);plugin->internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&]{mpc::detail::processReplacing(&effect,nullptr,outputs,32);};
+    const auto load=[&](const char* name) {
+        for(int program=0;program<plugin->presetCount();++program)if(plugin->presetName(program).find(name)!=std::string::npos) {
+            effect.dispatcher(&effect,effSetProgram,0,program,nullptr,0);
+            process();return;
+        }
+        check(false,"find TI Soft Knob fixture preset");
+    };
+    const auto wait=[](auto predicate) {
+        for(int tick=0;tick<800;++tick) {
+            if(predicate())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    const auto text=[&](int index,int opcode) {
+        char output[64]{};
+        effect.dispatcher(&effect,opcode,plugin->hostParameter(index),0,output,0);
+        return std::string(output);
+    };
+    const auto edit=[&](int slot,float value) {
+        effect.setParameter(&effect,plugin->hostParameter(knob(slot)),value);
+        process();
+    };
+    for(const auto& route:std::array<std::pair<unsigned,const char*>,5>{{
+            {42,"resonanceQ"},{82,"ringModLevel"},{89,"oscillator3Level"},
+            {105,"arpeggiator.mode"},{118,"effects.reverbMix"}}})
+        check(kTISoftSoundTargets[route.first]==indexOf(*plugin,route.second),
+              "direct Soft Knob targets use the TI destination ordinals");
+    const int delay=indexOf(*plugin,"effects.delayMix");
+    load("Squashy");
+    check(wait([&]{return host.values[enabled(1)].load()==1.f && host.parameterCallbacks[readout(1)].load()>0;}) &&
+          text(knob(1),effGetParamName)=="Delay" && text(caption(1),effGetParamDisplay)=="Delay",
+          "Soft Knob 2 uses the imported custom caption in the skin and Q-Link name");
+    check(std::abs(effect.getParameter(&effect,plugin->hostParameter(knob(1)))-plugin->getNormalised(delay))<1e-6,
+          "Soft Knob reads the existing delay mix parameter");
+    check(effect.dispatcher(&effect,effCanBeAutomated,plugin->hostParameter(knob(1)),0,nullptr,0)==0,
+          "TI Soft Knob proxy has no independent automation lane");
+    edit(1,.25f);
+    check(wait([&]{return std::abs(plugin->getNormalised(delay)-.25f)<1e-6;}),
+          "Soft Knob edits the canonical delay mix");
+    const auto saved=plugin->internalSaveState();
+    load("Cut KS");
+    const float unassignedDelay=plugin->getNormalised(delay);
+    check(wait([&]{return host.values[enabled(1)].load()==0.f;}) &&
+          text(caption(1),effGetParamDisplay)=="Cutoff" && text(readout(1),effGetParamDisplay)=="Unavailable",
+          "unsupported CC assignment retains its authored name and is unavailable");
+    edit(1,.85f);
+    check(plugin->getNormalised(delay)==unassignedDelay,
+          "the previous assignment cannot receive a gesture after a preset change");
+    check(plugin->internalLoadState(saved.data(),saved.size()),"restore saved Soft Knob preset");
+    plugin->reset();process();
+    check(wait([&]{return host.values[enabled(1)].load()==1.f && std::abs(host.values[knob(1)].load()-.25f)<1e-6;}) &&
+          text(knob(1),effGetParamName)=="Delay",
+          "old chunk mechanism restores canonical sound values and reprojects the TI assignment");
+    const auto waitForAssignment=[&](int slot,unsigned prior,const char* expected,int target) {
+        const auto expectedNormal=[&]{return target>=0?plugin->getNormalised(target):0.f;};
+        const bool ready=wait([&]{return host.parameterCallbacks[readout(slot)].load()>prior &&
+                              host.values[enabled(slot)].load()==1.f &&
+                              text(caption(slot),effGetParamDisplay)==expected &&
+                              std::abs(host.values[knob(slot)].load()-expectedNormal())<1e-6;});
+        if(!ready)std::cerr<<"Soft slot "<<slot+1<<" caption "<<text(caption(slot),effGetParamDisplay)
+                           <<", value "<<host.values[knob(slot)].load()<<", expected "<<expectedNormal()
+                           <<", enabled "<<host.values[enabled(slot)].load()<<'\n';
+        return ready;
+    };
+    const int resonance=indexOf(*plugin,"resonanceQ");
+    auto prior=host.parameterCallbacks[readout(1)].load();
+    load("BassdrumBB");
+    check(waitForAssignment(1,prior,"Sharpen",resonance),
+          "the imported Sharpen caption reads its assigned Filter 1 Resonance");
+    edit(1,.375f);
+    check(std::abs(plugin->getNormalised(resonance)-.375f)<1e-6,
+          "the custom name edits the actual assigned destination");
+    const int reverb=indexOf(*plugin,"effects.reverbMix");
+    prior=host.parameterCallbacks[readout(1)].load();
+    load("BaliaRp BB");
+    check(waitForAssignment(1,prior,"Reverb",reverb),
+          "the TI reverb-send destination binds to the canonical reverb amount");
+    edit(1,.625f);
+    check(std::abs(plugin->getNormalised(reverb)-.625f)<1e-6,
+          "TI Reverb Send updates the same sound value as the FX page");
+    prior=host.parameterCallbacks[readout(0)].load();
+    load("KM Plk2");
+    check(waitForAssignment(0,prior,"Tone",modWheel) && text(readout(0),effGetParamDisplay)=="0",
+          "the fully mapped multi-leg Mod Wheel assignment is enabled");
+    edit(0,.5f);
+    check(wait([&]{return std::abs(host.values[knob(0)].load()-64.f/127)<1e-6;}),
+          "Soft Knob and Mod Wheel share the same quantized controller state");
+    prior=host.parameterCallbacks[readout(1)].load();
+    load("HyperLd QR");
+    const int wave=kWavetableIdParameters[1];
+    check(waitForAssignment(1,prior,"Mutate",wave) && plugin->getInt(wave)==57,
+          "Osc 2 Wave Select resolves to the Wavetable selector in table mode");
+    edit(1,.25f);
+    check(plugin->getInt(wave)==25,"the mode-aware TI Wave Select changes the existing wavetable identity");
+    std::cout<<"PASS: TI Soft Knob per-preset name, unavailable routes, gesture and saved canonical value\n";
 }
 
 void testNativeParameterAliases() {
@@ -2584,8 +2704,12 @@ void testLegacyClassicControls() {
     const auto legacyPatch=plugin->audiblePatch();const auto legacyState=plugin->internalSaveState();
     check(plugin->internalLoadState(legacyState.data(),legacyState.size()),"valid noncanonical normalized legacy choices reload");
     plugin->reset();plugin->process(ctx);plugin->process(ctx);
-    for(int index=0;index<kParamCount;++index)if(plugin->param(index).id.rfind("visual.",0)!=0)
-        check(plugin->getNormalised(index)==legacyNormals[size_t(index)],"legacy choice state retains every nonvisual normalized value exactly");
+    for(int index=0;index<kParamCount;++index)if(plugin->param(index).id.rfind("visual.",0)!=0 &&
+        (!kUISkinUsesNativeTabs || virion_ti_soft::forHandle(index)<0) &&
+        plugin->getNormalised(index)!=legacyNormals[size_t(index)]) {
+        std::cerr<<"Legacy choice round-trip changed "<<plugin->param(index).id<<'\n';
+        check(false,"legacy choice state retains every nonvisual normalized value exactly");
+    }
     check(samePatch(legacyPatch,plugin->audiblePatch()),"preserving legacy normalized choice bits does not alter the audible patch");
     for(size_t osc=0;osc<3;++osc)for(int mode=0;mode<4;++mode) {
         load(mode);
@@ -3166,8 +3290,7 @@ void testPartialNativeSelection() {
 }
 
 void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
-    const auto binding=[&](const char* id)->const ChoicePanelBinding& {
-        const int target=indexOf(plugin,id);
+    const auto binding=[&](int target)->const ChoicePanelBinding& {
         const auto it=std::find_if(kChoicePanelBindings.begin(),kChoicePanelBindings.end(),
                                    [&](const auto& candidate){return candidate.target==target;});
         check(it!=kChoicePanelBindings.end(),"matrix route has a menu binding");
@@ -3178,53 +3301,130 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
         check(physical>=0,"matrix gesture has a published handle");
         effect.setParameter(&effect,physical,plugin.param(index).toNormalised(plain));
     };
-    for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)if(kMatrixChoiceGroup[panel]>=0) {
+    for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)if(kMatrixChoiceGroup[panel]>=2) {
         const auto& route=kChoicePanelBindings[panel];
         check(plugin.hostParameter(route.cursor)<0 && plugin.hostParameter(route.page)<0 &&
               plugin.hostParameter(route.open)>=0 && plugin.hostParameter(route.confirm)>=0 && plugin.hostParameter(route.target)>=0,
-              "all matrix routes keep their own sound and gesture handles and use a shared cursor and page");
+              "all six TI slots share two cursor and page pairs, with per-field gesture handles");
     }
-    const auto& first=binding("mod0.source");
-    const auto& last=binding("mod31.source");
-    const auto& destination=binding("mod31.destination");
-    const auto& sourceUI=kMatrixChoiceControls[0];
-    const auto& destinationUI=kMatrixChoiceControls[1];
+    const auto& firstSlot=kTIMatrixSlots.front();
+    const auto& lastSlot=kTIMatrixSlots.back();
+    const auto& first=binding(firstSlot.source.input);
+    const auto& last=binding(lastSlot.source.input);
+    const auto& destination=binding(lastSlot.destinations[2].input);
+    const auto& sourceUI=kMatrixChoiceControls[2];
+    const auto& destinationUI=kMatrixChoiceControls[3];
     plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
     const auto process=[&]{mpc::detail::processReplacing(&effect,nullptr,outputs,32);};
+    int program=0;
+    for(;program<256;++program) {
+        plugin.setProgram(program);
+        if(plugin.getBool(firstSlot.source.available) && plugin.getBool(lastSlot.source.available) &&
+           plugin.getBool(lastSlot.destinations[0].available) && plugin.getBool(lastSlot.destinations[2].available))break;
+    }
+    check(program<256,"factory bank has editable first and last matrix slots");
     process();
-    write(first.target,2);write(last.target,11);write(destination.target,8);
+    write(first.target,2);write(last.target,10);write(destination.target,6);
     write(first.confirm,1);
     check(plugin.getBool(first.open) && plugin.getInt(sourceUI.cursor)==2,"Enter opens and seeds the focused matrix route");
-    write(sourceUI.cursor,11);
+    write(sourceUI.cursor,10);
     check(plugin.getInt(sourceUI.page)==1 && plugin.getInt(first.target)==2,"matrix wheel crosses a page without applying an option");
     write(sourceUI.page,0);
-    check(plugin.getInt(sourceUI.cursor)==1,"direct page taps retain the row offset");
+    check(plugin.getInt(sourceUI.cursor)==0,"direct page taps retain the row offset");
     write(sourceUI.cursor,7);write(first.confirm,0);
     write(last.open,1);
-    check(!plugin.getBool(first.open) && plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==11,
+    check(!plugin.getBool(first.open) && plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==10,
           "opening another route closes the first and seeds the shared cursor with the new source");
     write(first.open,0); // The host can echo the closed popup after the new one opens.
     process();
-    check(plugin.getInt(first.target)==7 && plugin.getInt(last.target)==11 && plugin.getBool(last.open),
+    check(plugin.getInt(first.target)==7 && plugin.getInt(last.target)==10 && plugin.getBool(last.open),
           "audio applies a queued wheel confirmation to its original route without changing the new owner");
-    write(destination.open,1);write(destinationUI.cursor,12);write(destination.open,0);process();
-    check(!plugin.getBool(last.open) && plugin.getInt(last.target)==11 && plugin.getInt(destination.target)==8,
+    write(destination.open,1);write(destinationUI.cursor,2);write(destination.open,0);process();
+    check(!plugin.getBool(last.open) && plugin.getInt(last.target)==10 && plugin.getInt(destination.target)==6,
           "switching columns and dismissing a staged edit retains both route values");
-    write(destination.open,1);write(destination.target,4);
-    check(!plugin.getBool(destination.open) && plugin.getInt(destination.target)==4,
+    write(destination.open,1);write(destination.target,3);
+    check(!plugin.getBool(destination.open) && plugin.getInt(destination.target)==3,
           "tapping an option commits and closes its own popup");
+    write(lastSlot.destinations[0].input,1);
+    write(lastSlot.amounts[0],24);
+    write(lastSlot.amounts[2],20);
+    process();
+    const auto hasRoute=[&](virion::ModDestination native,double amount) {
+        const auto& routes=plugin.audiblePatch().modulation;
+        return std::any_of(routes.begin(),routes.end(),[&](const auto& route) {
+            return route.source==virion::ModSource::envelope2 && route.destination==native &&
+                   std::abs(route.amount-amount)<1e-4;
+        });
+    };
+    check(hasRoute(virion::ModDestination::amplitude,.375) && hasRoute(virion::ModDestination::pitch,15),
+          "one TI source drives independently scaled canonical destination legs");
+    const auto& routes=plugin.audiblePatch().modulation;
+    const auto authored=std::find_if(routes.begin(),routes.end(),[](const auto& route) {
+        return route.source==virion::ModSource::envelope2 && route.destination==virion::ModDestination::amplitude &&
+               std::abs(route.amount-.375)<1e-4;
+    });
+    check(authored!=routes.end(),"find the canonical route edited by the first TI destination");
+    write(kTIMatrixNativeRoutes[size_t(authored-routes.begin())].amount,.376f);
+    process();
+    write(lastSlot.amounts[0],24);
+    process();
+    check(hasRoute(virion::ModDestination::amplitude,.376),
+          "a same-detent gesture does not quantize legacy continuous modulation");
+    const auto& turnOff=binding(lastSlot.destinations[0].input);
+    write(turnOff.open,1);
+    write(destinationUI.cursor,0);
+    write(turnOff.confirm,plugin.getBool(turnOff.confirm)?0.f:1.f);
+    write(destinationUI.cursor,5);
+    const auto offState=plugin.internalSaveState();
+    check(plugin.getInt(turnOff.target)==1 && hasRoute(virion::ModDestination::amplitude,.376),
+          "saving a queued Off choice leaves the live route unchanged");
+    check(plugin.internalLoadState(offState.data(),offState.size()) && plugin.getInt(turnOff.target)==0 &&
+          plugin.getInt(lastSlot.amounts[0])==24 && !plugin.getBool(turnOff.open),
+          "a queued Off choice restores the disabled leg, inactive amount, and closed menu");
+    process();
+    write(turnOff.open,1);
+    check(plugin.getInt(destinationUI.cursor)==0,"reopening a saved confirmed menu highlights its applied value");
+    write(turnOff.open,0);
+    check(!hasRoute(virion::ModDestination::amplitude,.376) && hasRoute(virion::ModDestination::pitch,15),
+          "an Off destination clears only its own audible route");
+    write(lastSlot.amounts[2],-64);process();
+    check(hasRoute(virion::ModDestination::pitch,-48),"minimum signed TI detent reaches its exact native depth");
+    write(lastSlot.amounts[2],63);process();
+    check(hasRoute(virion::ModDestination::pitch,47.25),"maximum signed TI detent reaches its exact native depth");
+    write(lastSlot.amounts[2],20);process();
     write(last.open,1);write(sourceUI.cursor,6);
     const auto state=plugin.internalSaveState();
+    plugin.setProgram((program+1)%256);
+    check(!plugin.getBool(last.open),"preset selection dismisses the previous matrix menu");
     check(effect.dispatcher(&effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1 &&
-          plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==6 && plugin.getInt(last.target)==11,
-          "project restore preserves the active route and its uncommitted wheel highlight");
+          plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==6 && plugin.getInt(last.target)==10 &&
+          plugin.getInt(lastSlot.destinations[0].input)==0 && plugin.getInt(lastSlot.amounts[0])==24,
+          "project restore preserves the Off leg, active route, and uncommitted wheel highlight");
     process();
     check(plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==6,"audio reset keeps the restored menu and cursor");
     write(destination.confirm,1);
-    check(!plugin.getBool(last.open) && plugin.getBool(destination.open) && plugin.getInt(destinationUI.cursor)==4,
+    check(!plugin.getBool(last.open) && plugin.getBool(destination.open) && plugin.getInt(destinationUI.cursor)==3,
           "the next route seeds its cursor from the restored patch");
-    std::cout<<"PASS: shared matrix cursor and page, route handoff, close, wheel, direct option and state restore\n";
+
+    bool reviewedUnavailable=false;
+    for(int candidate=0;candidate<256 && !reviewedUnavailable;++candidate) {
+        plugin.setProgram(candidate);
+        for(const auto& slot:kTIMatrixSlots)for(const auto& leg:slot.destinations) {
+            if(plugin.getBool(leg.available) || !plugin.getInt(leg.label) || reviewedUnavailable)continue;
+            const auto before=plugin.getNormalised(leg.input);
+            std::string label;
+            check(plugin.formatValue(leg.label,plugin.get(leg.label),label) && !label.empty(),
+                  "unsupported original matrix routes have a display label");
+            write(leg.input,1);
+            check(plugin.getNormalised(leg.input)==before,"an unavailable routing remains read-only");
+            reviewedUnavailable=true;
+        }
+    }
+    check(reviewedUnavailable,"the factory bank exercises unsupported original matrix routing");
+    process();
+    check(!plugin.getBool(destination.open),"a completed program change leaves the matrix menus closed");
+    std::cout<<"PASS: TI matrix grouping, routing, shared wheel menus, project restore and unavailable labels\n";
 }
 
 void testArpVelocityKnobs(AEffect& effect,Virion& plugin) {
@@ -3422,6 +3622,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--factory-xpl-test"){testFactoryPresetFiles();testFactoryPresetApply(true);testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-preset-header-test"){testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-parameter-alias-test"){testNativeParameterAliases();return 0;}
+    if(argc==2 && std::string(argv[1])=="--native-soft-knob-test"){testNativeSoftKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--shared-knob-test"){testSharedKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--amp-envelope-live-edit-test"){testHeldAmpEnvelopeEdits();return 0;}
     if(argc==2 && std::string(argv[1])=="--amp-envelope-live-edit-probe")return testHeldAmpEnvelopeEdits(true)?0:1;
@@ -3568,7 +3769,7 @@ int main(int argc,char** argv) {
     testSourceLayoutAliases();
     testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
-    testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testSharedKnobs();testHeldAmpEnvelopeEdits();
+    testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";

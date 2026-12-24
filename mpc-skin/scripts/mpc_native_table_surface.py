@@ -1,5 +1,5 @@
-"""Native wavetable stacks shared by the source editors and OSC Mix."""
-from dataclasses import dataclass
+"""Native wavetable stacks shared by the source editors and overview."""
+from dataclasses import dataclass, replace
 
 import mpc_extra_panels
 import mpc_graphics as graphics
@@ -61,6 +61,13 @@ class Projection:
 
 DETAIL=Projection('',416,15,264,144,2,18)
 OVERVIEW=Projection('Overview',316,8,144,72,4,16)
+MAIN_OVERVIEW=replace(OVERVIEW,height=144)
+
+
+def overview_projection(height):
+    if height==MAIN_OVERVIEW.height:return MAIN_OVERVIEW
+    if height==OVERVIEW.height:return OVERVIEW
+    raise ValueError(f'Unexpected wavetable overview height: {height}')
 
 
 def _trace(projection,layer,focus_depth):
@@ -125,17 +132,17 @@ def build(c,osc,left,top,width,mode_gate,projection):
         return first_period+second_period
 
     plot=[]
-    for index,((left,level1),(right,level2)) in enumerate(projection.guides()):
+    for index,((guide_left,level1),(guide_right,level2)) in enumerate(projection.guides()):
         name=f'Wavetable phase guide {index}'
-        if left==right:
+        if guide_left==guide_right:
             ys=[round(mpc_native_curves.native_y(level,height)) for level in (level1,level2)]
             guide=ui.entry(name,'Separator',
                 ui.obj(('version',1),('colour',TABLE_GUIDE_COLOUR),('separatorType',0)),
-                f'{left} {min(ys)} 1 {abs(ys[1]-ys[0])+1}','No','Show','Always')
+                f'{guide_left} {min(ys)} 1 {abs(ys[1]-ys[0])+1}','No','Show','Always')
         else:
             levels=[mpc_native_curves.fixed(level1+(level2-level1)*third/3) for third in range(4)]
-            guide=mpc_native_curves.cell(ui,c.definitions,name,left,0,
-                (right-left)//3,height,levels,c.byid[graphics.TIME_KEY],TABLE_GUIDE_COLOUR,line_width=1)
+            guide=mpc_native_curves.cell(ui,c.definitions,name,guide_left,0,
+                (guide_right-guide_left)//3,height,levels,c.byid[graphics.TIME_KEY],TABLE_GUIDE_COLOUR,line_width=1)
         mpc_extra_panels.when(guide,multiple,ui)
         plot.append(guide)
     reference_key=f'{TABLE_REFERENCE_COMPONENT}{suffix}{osc}'

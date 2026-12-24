@@ -67,12 +67,13 @@ def browser(c):
     status=ui.label_data('Value','ffb8bac0',17,'horizontallyCentred verticallyCentred')
     nodes.append(ui.entry('Browser page count','Label',status,'210 386 810 48','No','Show','Always',remap=[('Data',f'Parameter {b["browser.count"]}')]))
     c.define('PresetListPanel',nodes,[])
-    # Opaque background hides macro artwork while the dropdown list is open.
+    # Opaque background covers the controls behind the open preset list.
     panel_def=next(x for x in c.definitions if next(v for k,v in x if k=='key')=='PresetListPanel')
     definition=next(v for k,v in panel_def if k=='value')
     for i,(key,value) in enumerate(definition):
         if key=='backgroundData':definition[i]=(key,ui.background_data('ff141517'))
-    panel=ui.entry('Preset dropdown','PresetListPanel',ui.obj(('version',1),('handleName','Data')),'24 150 1232 438','No','Show','Always',remap=[('Data','Parameter 0')],invalidating=['IndexedEnabling/1/2/'+open_handle])
+    height=470 if c.page.get('main_overview') else 438
+    panel=ui.entry('Preset dropdown','PresetListPanel',ui.obj(('version',1),('handleName','Data')),f'24 150 1232 {height}','No','Show','Always',remap=[('Data','Parameter 0')],invalidating=['IndexedEnabling/1/2/'+open_handle])
     c.children.append(panel)
 
 

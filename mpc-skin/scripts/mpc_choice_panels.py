@@ -207,7 +207,8 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
         close=[caption('Close caption','×',1176,12,64,64,centered=True,font_size=32),
             ui.entry('Close','Button',ui.button_data('choice-close-on.png','choice-close-off.png',1,1),'1176 12 64 64','No','Show','Always',remap=[('Data',opened)])]
         route,_,field=identity.partition('.')
-        if route.startswith('mod') and route[3:].isdigit() and field in ('source','destination'):
+        legacy_matrix=route.startswith('mod') and route[3:].isdigit() and field in ('source','destination')
+        if legacy_matrix or identity.startswith('ui.tiMatrix.'):
             # All routes reuse the same option rows. The shell owns the
             # route-specific title, close action, and hardware-wheel focus.
             signature=tuple(choices)
@@ -230,7 +231,12 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
     for tab,indices in zip(tabs,tab_choices):
         children=get(get(tab,'componentDefinition'),'componentsData')
         for index in sorted(indices):
-            children.append(ui.entry('Selection options',f'ChoicePanel{index}',ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','Yes','Hide','Always',remap=[('Data',cursor_handle(index))],invalidating=[f'IndexedEnabling/1/2/{open_handle(index)}']))
+            invalidating=[f'IndexedEnabling/1/2/{open_handle(index)}']
+            identity=params[index]['id']
+            if identity.startswith('ui.tiMatrix.'):
+                available=byid[identity+'.available']
+                invalidating.append(f'IndexedEnabling/1/2/Parameter {available}')
+            children.append(ui.entry('Selection options',f'ChoicePanel{index}',ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','Yes','Hide','Always',remap=[('Data',cursor_handle(index))],invalidating=invalidating))
     # Insert generated dependencies before their first original parent while
     # retaining the order (and duplicate-key behavior) of existing definitions.
     added=set(defs)-initial_keys;entries={get(item,'key'):item for item in definitions}

@@ -25,6 +25,53 @@ UI_PAGES=[('Main',0),('Osc Mix',7),('Osc 1',1),('Osc 2',2),('Osc 3',4),('Osc Mor
 UI_GRAPH_REQUEST_PAGES={'oscMix':1,'osc1':2,'osc2':3,'osc3':4,'filters':6,'lfos':10}
 
 
+TI_MATRIX_CHOICES={
+    'source': [(0,'Off'),(2,'Chan Pressure'),(3,'Mod Wheel'),(19,'Amp Envelope'),
+               (20,'Filter Envelope'),(21,'LFO 1 bipolar'),(22,'LFO 2 bipolar'),
+               (24,'Velocity On'),(26,'Key Follow'),(38,'Envelope 3'),(39,'Envelope 4')],
+    'destination': [(0,'Off'),(1,'Patch Volume'),(3,'Panorama'),(4,'Transpose'),
+                    (20,'Osc Balance'),(24,'Filter 1 Cutoff'),(25,'Filter 2 Cutoff')],
+}
+
+
+def add_ti_matrix_parameters(parameters):
+    existing={parameter['id']:parameter for parameter in parameters}
+
+    def add(identity, name, kind, maximum, minimum=0, default=0, **values):
+        spec=dict(id=identity,name=name,kind=kind,min=minimum,max=maximum,
+                  default=default,scale=1,unit='',readonly=True,**values)
+        if identity in existing:
+            existing[identity].clear()
+            existing[identity].update(spec)
+        else:parameters.append(spec)
+
+    def choice_controls(prefix, labels):
+        add(prefix+'.cursor', 'Matrix Highlight', 'choice', len(labels)-1, choices=labels)
+        max_page=max(1,(len(labels)-1)//10)
+        add(prefix+'.page', 'Matrix Menu Page', 'int', max_page,
+            menuChoices=[str(page+1) for page in range(max_page+1)])
+
+    for slot in range(6):
+        prefix=f'ui.tiMatrix.{slot}'
+        for suffix, role in [('source','source'),*((f'dest{leg}','destination') for leg in range(3))]:
+            identity=f'{prefix}.{suffix}'
+            name=f'Slot {slot+1} '+('Source' if role=='source' else f'Destination {int(suffix[-1])+1}')
+            labels=[label for _, label in TI_MATRIX_CHOICES[role]]
+            add(identity,name,'choice',len(labels)-1,choices=labels)
+            add(identity+'.available',name+' Available','bool',1,default=1)
+            add(identity+'.label',name+' Original','int',255)
+            panel='ui.choice.'+identity
+            choice_controls(panel,labels)
+            add(panel+'.open','Matrix Menu Open','bool',1)
+            add(panel+'.confirm','Matrix Menu Confirm','bool',1)
+        for leg in range(3):
+            add(f'{prefix}.amount{leg}',f'Slot {slot+1} Amount {leg+1}', 'int',63,minimum=-64)
+    # The SDK restores in parameter order. Apply the saved highlight after
+    # opening a panel seeds its default cursor.
+    for role, options in TI_MATRIX_CHOICES.items():
+        choice_controls('ui.tiMatrix.shared.'+role, [label for _, label in options])
+
+
 def expression(key):
     patterns=[
         (r'ti2FilterEnvelope(\d+)',r'ti2FilterEnvelopeControls[\1]'),
@@ -300,6 +347,45 @@ def generate_header(parameters):
     lines.append('inline constexpr std::array<int,6> kUIGraphRequestParameters{'+','.join(str(byid[f'ui.graphRequest.{name}']) for name in UI_GRAPH_REQUEST_PAGES)+'};')
     lines.append('inline constexpr std::array<unsigned,6> kUIGraphRequestMasks{'+','.join(str(UI_PAGES[page][1]) for page in UI_GRAPH_REQUEST_PAGES.values())+'};')
     lines.append('inline constexpr std::array<int,16> kUIQLinkParameters{'+','.join(str(byid[f'ui.qlink.{i}']) for i in range(16))+'};')
+    # TI destination ordinals. Only map controls with an existing sound path.
+    soft_targets={
+        14:'gain',16:'pan',19:'unisonDetuneCents',20:'unisonStereoSpread',
+        22:'effects.chorusMix',23:'effects.chorusRateHz',24:'effects.chorusDepthMs',
+        25:'effects.chorusDelayMs',26:'effects.chorusFeedback',
+        27:'effects.delayMix',28:'effects.delaySeconds',29:'effects.delayFeedback',
+        30:'effects.delayModRateHz',31:'effects.delayModDepthMs',
+        41:'noiseLevel',42:'resonanceQ',43:'resonance2Q',
+        44:'filter1EnvelopeOctaves',45:'filter2EnvelopeOctaves',
+        46:'filter1KeyTracking',47:'filter2KeyTracking',
+        66:'filter1VelocityEnvelope',67:'filter2VelocityEnvelope',
+        68:'filter1VelocityResonance',69:'filter2VelocityResonance',
+        82:'ringModLevel',84:'effects.delayColor',87:'effects.drive',
+        89:'oscillator3Level',90:'oscillator3Semitones',91:'oscillator3DetuneCents',
+        94:'effects.phaserMix',95:'effects.phaserRateHz',96:'effects.phaserDepth',
+        97:'effects.phaserFrequencyHz',98:'effects.phaserFeedback',99:'effects.phaserSpread',
+        100:'effects.reverbSize',101:'effects.reverbDamping',102:'effects.reverbColor',103:'effects.reverbFeedback',
+        105:'arpeggiator.mode',106:'arpeggiator.pattern',107:'arpeggiator.clock',
+        108:'arpeggiator.noteLength',109:'arpeggiator.swing',110:'arpeggiator.octaves',
+        111:'arpeggiator.hold',112:'effects.eqMidGainDb',113:'effects.eqMidFrequencyHz',
+        114:'effects.eqMidQ',118:'effects.reverbMix',
+        121:'grain0.shift',122:'grain1.shift',123:'grain0.spread',124:'grain1.spread',
+        125:'wavetable0.sharpness',126:'wavetable1.sharpness',127:'effects.filterBankMix',
+    }
+    lines.append('inline constexpr std::array<int,128> kTISoftSoundTargets{'+
+                 ','.join(str(byid[soft_targets[code]]) if code in soft_targets else '-1'
+                          for code in range(128))+'};')
+    overview=['gain','browser.current','ui.presets.open','oscillatorMix','oscillator12Level','oscillator3Level',
+              'subLevel','subWaveform','noiseLevel','ringModLevel','unison','cutoffHz','resonanceQ',
+              'cutoff2Hz','resonance2Q','filterCutoffLink','filter1.graph.offset']
+    overview += [f'{prefix}.{stage}' for prefix in ('amplitude','filterEnvelope')
+                 for stage in ('attack','decay','sustain','release')]
+    overview += [identity for osc in range(3) for identity in (f'source{osc}.algorithm',f'wavetable{osc}.id')]
+    lines.append(f'inline constexpr std::array<int,{len(overview)}> kMainOverviewParameters{{'+
+                 ','.join(str(byid[key]) for key in overview)+'};')
+    for key,identity in [('ExpandedFX','effects.expanded'),('DelayMode','effects.delayMode'),
+                         ('DelaySync','effects.delaySync'),('ReverbMode','effects.reverbMode'),
+                         ('MainFilter2QLink','ui.filter2.cutoffOrOffset')]:
+        lines.append(f'inline constexpr int kTI{key}Index={byid[identity]};')
     lines.append('constexpr int kUINavigationOpenIndex='+str(byid['ui.nav.open'])+';')
     lines.append('constexpr int kUIBrowserOpenIndex='+str(byid['ui.presets.open'])+';')
     knob_routes=list(mpc_source_grid.knob_routes())
@@ -330,16 +416,36 @@ def generate_header(parameters):
         for control in binding[1:5]:choice_controls[control]=len(choice_panels)
         choice_panels.append('{'+','.join(map(str,binding))+'}')
         route=re.fullmatch(r'mod\d+\.(source|destination)',parameter['id'])
-        modulation_groups.append(('source','destination').index(route[1]) if route else -1)
+        ti_route=re.fullmatch(r'ui\.tiMatrix\.\d+\.(source|dest[0-2])',parameter['id'])
+        modulation_groups.append(('source','destination').index(route[1]) if route else
+                                 (2 if ti_route[1]=='source' else 3) if ti_route else -1)
     lines.append('constexpr int kChoicePanelPageSize=10;')
     lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count; };')
     lines.append(f'inline constexpr std::array<ChoicePanelBinding,{len(choice_panels)}> kChoicePanelBindings{{{{'+','.join(choice_panels)+'}};')
     lines.append('inline constexpr std::array<int,kParamCount> kChoicePanelForControl{'+','.join(map(str,choice_controls))+'};')
     lines.append('struct ChoiceControls { int cursor,page; };')
-    shared=','.join('{'+','.join(str(byid[f'ui.modulation.{field}.{part}']) for part in ('cursor','page'))+'}'
-                    for field in ('source','destination'))
-    lines.append('inline constexpr std::array<ChoiceControls,2> kMatrixChoiceControls{{'+shared+'}};')
+    shared=','.join('{'+','.join(str(byid[f'{prefix}.{field}.{part}']) for part in ('cursor','page'))+'}'
+                    for prefix in ('ui.modulation','ui.tiMatrix.shared') for field in ('source','destination'))
+    lines.append('inline constexpr std::array<ChoiceControls,4> kMatrixChoiceControls{{'+shared+'}};')
     lines.append('inline constexpr std::array<int,kChoicePanelBindings.size()> kMatrixChoiceGroup{'+','.join(map(str,modulation_groups))+'};')
+    lines.append('struct TIMatrixControl { int input, available, label; };')
+    lines.append('struct TIMatrixSlotControls { TIMatrixControl source; std::array<TIMatrixControl,3> destinations; std::array<int,3> amounts; };')
+    lines.append('inline constexpr std::array<TIMatrixSlotControls,6> kTIMatrixSlots{{')
+    for slot in range(6):
+        prefix=f'ui.tiMatrix.{slot}.'
+        controls={field:'{'+','.join(str(byid[prefix+field+suffix]) for suffix in ('','.available','.label'))+'}'
+                  for field in ('source',*(f'dest{leg}' for leg in range(3)))}
+        destinations=','.join(controls[f'dest{leg}'] for leg in range(3))
+        amounts=','.join(str(byid[prefix+f'amount{leg}']) for leg in range(3))
+        lines.append('    {'+controls['source']+',{{'+destinations+'}},{{'+amounts+'}}},')
+    lines.append('}};')
+    for name, options in TI_MATRIX_CHOICES.items():
+        lines.append(f'inline constexpr std::array<unsigned,{len(options)}> kTIMatrix{name.title()}Codes{{'+
+                     ','.join(str(code) for code,_ in options)+'};')
+    lines.append('struct TIMatrixNativeRoute { int source, destination, amount; };')
+    lines.append('inline constexpr std::array<TIMatrixNativeRoute,32> kTIMatrixNativeRoutes{{'+
+                 ','.join('{'+','.join(str(byid[f'mod{route}.{field}']) for field in ('source','destination','amount'))+'}'
+                          for route in range(32))+'}};')
     if 'browser.category' in byid:
         for key,cpp in [('category','Category'),('page','Page'),('previous','Previous'),('next','Next'),('current','Current'),('count','Count'),('status','Status')]:
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
@@ -618,6 +724,7 @@ def main():
         if identity not in byid:
             parameters.append(dict(id=identity,name=f'Step {step+1:02d} Velocity',kind='int',
                                    min=-1,max=127,default=0,scale=1,unit='',readonly=True))
+    add_ti_matrix_parameters(parameters)
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095
