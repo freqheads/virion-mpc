@@ -162,9 +162,114 @@ void engineParity() {
         check(test.energy>0,"authored Engine parity includes audible output");
     }
 }
+void sharedUnisonFilter() {
+    const auto tables = filterFixture();
+    for (const auto routing : {FilterRouting::serial, FilterRouting::parallel}) {
+        for (const auto mode : {FilterMode::lowpass24, FilterMode::analog4}) {
+            auto perLane = std::make_unique<Engine>();
+            auto shared = std::make_unique<Engine>();
+            auto splitBlocks = std::make_unique<Engine>();
+            const Patch initial = [] {
+                Patch patch;
+                patch.oscillator1 = Waveform::saw;
+                patch.oscillator2 = Waveform::triangle;
+                patch.unison = UnisonCount::eight;
+                patch.unisonDetuneCents = 20;
+                patch.unisonStereoSpread = .8;
+                patch.gain = .04;
+                patch.amplitude = {0, .003, .7, .003};
+                patch.ti2ClassicFilters = false;
+                return patch;
+            }();
+            auto patch = initial;
+            patch.filter1Mode = mode;
+            patch.filter2Mode = FilterMode::lowpass12;
+            patch.filterRouting = routing;
+            patch.filterBalance = .37;
+            for (auto* engine : {perLane.get(), shared.get(), splitBlocks.get()}) {
+                check(engine->setTI2FilterTables(tables) && engine->setPatch(patch),
+                      "shared filter fixture configures");
+                check(engine->setSharedUnisonFilter(engine != perLane.get()), "policy sets while idle");
+                engine->prepare(48000);
+                engine->noteOn(60, 100);
+            }
+            check(!shared->setSharedUnisonFilter(false), "shared filter policy rejects held-note changes");
+            std::array<float, 1000> left{}, right{}, refLeft{}, refRight{}, splitLeft{}, splitRight{};
+            allocation_probe::allocations=0;
+            allocation_probe::trackAllocations=true;
+            const auto render = [&] {
+                perLane->render(refLeft.data(), refRight.data(), refLeft.size());
+                shared->render(left.data(), right.data(), left.size());
+                for (std::size_t at=0; at<left.size(); at+=37) {
+                    const auto frames=std::min<std::size_t>(37,left.size()-at);
+                    splitBlocks->render(splitLeft.data()+at,splitRight.data()+at,frames);
+                }
+                check(left==splitLeft && right==splitRight,"shared stereo is independent of block segmentation");
+            };
+            render();
+            double error=0, spread=0, energy=0;
+            for (std::size_t i=0; i<left.size(); ++i) {
+                check(std::isfinite(left[i]) && std::isfinite(right[i]),"shared output stays finite");
+                error=std::max({error,std::abs(double(left[i])-refLeft[i]),std::abs(double(right[i])-refRight[i])});
+                spread+=std::abs(left[i]-right[i]);
+                energy+=std::abs(left[i])+std::abs(right[i]);
+            }
+            check(energy>.001 && spread>.001,"shared filtering keeps audible stereo spread");
+            if(mode==FilterMode::analog4)check(error>1e-6,"shared Analog has a distinct nonlinear response");
+            else check(error<1e-7,"linear filters commute with the fixed stereo mix");
+            for (auto lanes : {UnisonCount::one, UnisonCount::two, UnisonCount::eight}) {
+                patch.unison=lanes;
+                for(auto* engine : {perLane.get(), shared.get(), splitBlocks.get()})
+                    check(engine->setPatch(patch),"held unison transitions configure");
+                render();
+            }
+            for(auto* engine : {perLane.get(), shared.get(), splitBlocks.get()}) {
+                engine->panic();
+                patch.unison=UnisonCount::one;
+                check(engine->setPatch(patch),"one-lane null fixture configures");
+                engine->noteOn(60,100);
+            }
+            render();
+            check(left==refLeft && right==refRight,"Unison 1 is unchanged by shared filtering");
+            allocation_probe::trackAllocations=false;
+            check(allocation_probe::allocations==0,"shared filter events and rendering allocate nothing");
+        }
+    }
+}
+
+void adaptivePolyphony() {
+    auto engine=std::make_unique<Engine>();
+    check(engine->setAdaptivePolyphony(true),"adaptive policy sets while idle");
+    Patch light;
+    check(engine->setPatch(light),"light preset configures");
+    const auto lightCost=engine->patchComplexity();
+    check(engine->adaptiveVoiceLimit()==Engine::voiceCount,"light preset keeps full polyphony");
+    auto heavy=light;
+    heavy.unison=UnisonCount::eight;
+    heavy.filter1Mode=FilterMode::analog4;
+    heavy.filter2Mode=FilterMode::lowpass24;
+    const auto tables=filterFixture();
+    check(engine->setTI2FilterTables(tables) && engine->setPatch(heavy),"heavy preset configures");
+    const auto heavyCost=engine->patchComplexity();
+    const auto heavyLimit=engine->adaptiveVoiceLimit();
+    check(heavyCost>lightCost && heavyLimit<Engine::voiceCount,"heavy preset gets a lower limit");
+    for(int note=40;note<65;++note)engine->noteOn(note,100);
+    check(engine->activeVoices()==heavyLimit,"adaptive note-on steals instead of exceeding its cap");
+    check(!engine->setAdaptivePolyphony(false),"voice budget policy rejects held-note changes");
+    engine->panic();
+    check(engine->setSharedUnisonFilter(true),"adaptive policy can use shared filtering");
+    check(engine->patchComplexity()<heavyCost && engine->adaptiveVoiceLimit()>heavyLimit,
+          "shared chains reduce the estimate and allow more notes");
+    check(engine->setPatch(light),"light preset restores full cap");
+    for(int note=40;note<56;++note)engine->noteOn(note,100);
+    check(engine->setPatch(heavy) && engine->activeVoices()==16,"live edit does not cut held notes");
+    engine->noteOn(56,100);
+    check(engine->activeVoices()==16,"new notes replace existing notes while above the lower cap");
+}
+
 }
 int main() {
-    cascadePairs();engineParity();
+    cascadePairs();engineParity();sharedUnisonFilter();adaptivePolyphony();
     std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 Engine cases and noalloc";
 #if defined(__aarch64__) && defined(__ARM_NEON)
     std::cout<<" (AArch64 NEON Unison-lane and independent-note admission exercised)\n";

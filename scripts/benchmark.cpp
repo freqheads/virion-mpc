@@ -23,6 +23,13 @@ int main(int argc, char** argv) {
         std::string envelopePath,filterPath,wavePath,oscillatorPath;
         std::string wavetableBackend="scalar";bool explicitWavetableBackend=false;
         int firstNote=48;bool explicitFirstNote=false;
+        bool sharedFilter=false, adaptivePolyphony=false;
+        const auto toggle = [](const char* value) {
+            const std::string text(value);
+            if (text == "0") return false;
+            if (text == "1") return true;
+            throw std::runtime_error("Expected 0 or 1");
+        };
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
             if(flag=="--wavetable-backend"&&!explicitWavetableBackend) {
@@ -32,6 +39,8 @@ int main(int argc, char** argv) {
                 if(wavetableBackend=="vital-float4"&&!virion::wavetableBackendAvailable(virion::WavetableBackend::vitalFloat4))
                     throw std::runtime_error("Vital wavetable backend is not compiled in");
             }
+            else if(flag=="--shared-filter") sharedFilter=toggle(argv[argc-1]);
+            else if(flag=="--adaptive-polyphony") adaptivePolyphony=toggle(argv[argc-1]);
             else if(flag=="--first-note"&&!explicitFirstNote){firstNote=number(argv[argc-1],0,127);explicitFirstNote=true;}
             else if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
             else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
@@ -41,7 +50,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 7 || argc > 11) throw std::runtime_error(
-            "Usage: benchmark factory-name|preset|bank rate block voices seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--first-note midi-note] [--wavetable-backend scalar|vital-float4]");
+            "Usage: benchmark factory-name|preset|bank rate block voices seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--first-note midi-note] [--wavetable-backend scalar|vital-float4] [--shared-filter 0|1] [--adaptive-polyphony 0|1]");
         const int rate = number(argv[2], 8000, 192000), block = number(argv[3], 1, 65536);
         const int voices = number(argv[4], 0, 16), seconds = number(argv[5], 1, 600), trials = number(argv[6], 1, 30);
         if(voices&&firstNote+voices-1>127)throw std::runtime_error("Requested note range exceeds MIDI127");
@@ -104,9 +113,14 @@ int main(int argc, char** argv) {
                   << ",\"ti2_wave_resource\":" << (!wavePath.empty()?"true":"false")
                   << ",\"ti2_envelope_resource\":" << (!envelopePath.empty()?"true":"false")
                   << ",\"ti2_filter_resource_version\":" << (filterPath.empty()?0:filterTables.hasParallelMix?3:filterTables.hasAnalog?2:1)
+                  << ",\"shared_filter\":" << (sharedFilter?"true":"false")
+                  << ",\"adaptive_polyphony\":" << (adaptivePolyphony?"true":"false")
                   << ",\"trials\":[";
         for (int trial = 0; trial < trials; ++trial) {
             virion::Engine engine(static_cast<double>(rate));
+            if (!engine.setSharedUnisonFilter(sharedFilter) ||
+                !engine.setAdaptivePolyphony(adaptivePolyphony))
+                throw std::runtime_error("Unable to configure the benchmark voice policies");
             if(!engine.setWavetableBackend(wavetableBackend=="scalar"?virion::WavetableBackend::scalar:virion::WavetableBackend::vitalFloat4))
                 throw std::runtime_error("Wavetable backend selection failed");
             if (haveArp) engine.setArpPatterns(&arpPatterns);
@@ -148,6 +162,8 @@ int main(int argc, char** argv) {
             std::cout << "{\"wall_seconds\":" << wall << ",\"cpu_seconds\":" << cpu
                       << ",\"core_percent\":" << cpu / seconds * 100 << ",\"realtime_load_percent\":"
                       << wall / seconds * 100 << ",\"active_voices\":" << engine.activeVoices()
+                      << ",\"patch_complexity\":" << engine.patchComplexity()
+                      << ",\"estimated_adaptive_voice_limit\":" << engine.adaptiveVoiceLimit()
                       << ",\"peak_final_block\":" << peak << ",\"checksum\":" << checksum << '}';
         }
         std::cout << "]}\n";

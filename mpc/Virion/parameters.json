@@ -77422,7 +77422,7 @@
     "kind": "bool",
     "min": 0,
     "max": 1,
-    "default": 0,
+    "default": 1,
     "scale": 1,
     "unit": "",
     "readonly": true
@@ -77433,7 +77433,29 @@
     "kind": "bool",
     "min": 0,
     "max": 1,
-    "default": 0,
+    "default": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "project.sharedUnisonFilter",
+    "name": "Shared Unison Filter",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 1,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "project.adaptivePolyphony",
+    "name": "Adaptive Polyphony",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 1,
     "scale": 1,
     "unit": "",
     "readonly": true

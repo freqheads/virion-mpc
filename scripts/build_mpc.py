@@ -132,6 +132,8 @@ def main():
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_engine_thread_test.cpp',
          ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-engine-thread-test'])
     run([ROOT/'build/mpc-engine-thread-test'],environment=testenv)
+    run([ROOT/'build/mpc-engine-thread-test','--unpaced-host'],
+        environment=dict(testenv,VIRION_SYNC_HOST_TEST='1'))
     with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-xpl-fixture-') as path:
         xpl_fixture=Path(path)
         shutil.copytree(fixture/'Content/Presets',xpl_fixture/'Content/Presets')
@@ -163,7 +165,10 @@ def main():
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_static_panels_test.py'])
     native=PROJECT/'build/native'/('virion.dylib' if platform.system()=='Darwin' else 'virion.dll' if platform.system()=='Windows' else 'virion.so')
     host=sdk/'.sdk-tools'/('host_sim.exe' if platform.system()=='Windows' else 'host_sim')
-    run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-host.wav'])
+    # The SDK's correctness pass renders unpaced. The engine-thread test above
+    # exercises the actual worker, latency and queue recovery separately.
+    offline_host_env=dict(env,VIRION_SYNC_HOST_TEST='1')
+    run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-host.wav'],environment=offline_host_env)
     if args.target=='all':
         folder=PROJECT/'build/FreqHeads - VST - Virion'
         if (folder/'Content'/PROFILE_FILE).exists() or (folder/'Presets').exists():
@@ -177,7 +182,8 @@ def main():
             if json.loads(compact_params.read_text())['numPrograms']!=FACTORY_PROGRAMS:
                 raise ValueError(f'The default MPC bundle must expose its {FACTORY_PROGRAMS} built-in factory presets')
             run([sys.executable,sdk/'tools/validate.py',folder,'--params',compact_params])
-            run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-compact-host.wav'],environment=compact_env)
+            offline_compact_env=dict(compact_env,VIRION_SYNC_HOST_TEST='1')
+            run([host,native,'test','--seconds','3','--wav',ROOT/'build/virion-mpc-compact-host.wav'],environment=offline_compact_env)
         else:
             run([sys.executable,sdk/'tools/validate.py',PROJECT])
         # Preserve the framework's required notice with the compiled plugin.

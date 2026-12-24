@@ -163,7 +163,7 @@ void append(Stream& stream, const Block& block, int frames) {
 
 void testAlignedPlayback(double rate, bool requireNative) {
     Instance direct, threaded;
-    check(!threaded.virion().engineThreadRequested(), "the real factory defaults Engine Thread to Off");
+    check(threaded.virion().engineThreadRequested(), "the real factory defaults Engine Thread to On");
     direct.loadTone();
     threaded.loadTone();
     direct.start(rate, maxFrames, false);
@@ -316,9 +316,24 @@ void testOneFrameCallbacks() {
     }
 }
 
+void testUnpacedHost() {
+    Instance instance;
+    instance.loadTone();
+    instance.start(44100, maxFrames, true);
+    check(instance.virion().engineThreadRequested(), "the offline host keeps the project setting");
+    check(instance.effect->initialDelay == 0, "the unpaced host uses synchronous playback");
+    check(!instance.process(maxFrames, {{0, 0x90, 60, 100}}).silent(),
+          "the unpaced host receives the rendered note in its first block");
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc == 2 && std::strcmp(argv[1], "--unpaced-host") == 0) {
+        testUnpacedHost();
+        std::cout << "PASS: synchronous playback for the SDK's unpaced host test\n";
+        return 0;
+    }
     const bool requireNative = argc == 2 && std::strcmp(argv[1], "--actual-resources") == 0;
     check(argc == 1 || requireNative, "optional argument is --actual-resources");
     testAlignedPlayback(48000, requireNative);

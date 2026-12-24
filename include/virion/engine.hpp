@@ -64,6 +64,7 @@ public:
         for (auto& control : controls_) control.prepare(sampleRate_);
         tailDecay_ = std::exp(-1.0 / (0.003 * sampleRate_));
         patch_ = sanitized(patch_, sampleRate_);
+        refreshPatchComplexity();
         refreshEnvelopeRates();
         if(ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch)pitchAllocation_.initialize(ti2Oscillators_);
         refreshTI2Envelope(); refreshModulation(); panic(); setTargets(true); resetFineDriftLifetime();
@@ -265,7 +266,8 @@ public:
         if (!arpeggiator_.configure(patch.arpeggiator, arpPatterns_, patch.tiModulation.enabled)) return false;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool addedUnisonLanes = unsigned(patch.unison) > unsigned(patch_.unison);
-        const bool modesChanged = patch.filter1Mode != patch_.filter1Mode ||
+        const bool modesChanged = useSharedUnisonFilter(patch) != useSharedUnisonFilter(patch_) ||
+            patch.filter1Mode != patch_.filter1Mode ||
             patch.filter2Mode != patch_.filter2Mode || patch.filterRouting != patch_.filterRouting ||
             patch.ti2ClassicFilters!=patch_.ti2ClassicFilters || patch.ti2Serial6!=patch_.ti2Serial6;
         const bool classicChanged=patch.ti2ClassicCoupled!=patch_.ti2ClassicCoupled || (patch.ti2ClassicCoupled&&patch.classicShapes[0]!=patch_.classicShapes[0]);
@@ -302,6 +304,7 @@ public:
             patch.filterEnvelopeSlope!=patch_.filterEnvelopeSlope;
         const bool sendProvenanceChanged = patch.tiModulation.enabled!=patch_.tiModulation.enabled;
         patch_ = patch;
+        refreshPatchComplexity();
         if (sendProvenanceChanged) refreshTI2EffectSends();
         if (midiBendValue_ != 0.) midiPitchBend(midiBendValue_);
         if(genericEnvelopeRatesChanged)refreshEnvelopeRates();
@@ -424,11 +427,13 @@ private:
             }
         }
         Voice* selected = nullptr;
-        for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
+        if (!adaptivePolyphony_ || activeVoices() < adaptiveVoiceLimit()) {
+            for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
+        }
         if (!selected) for (auto& voice : voices_) if (voice.envelope.releasing() &&
             (!selected || voice.envelope.level() < selected->envelope.level())) selected = &voice;
-        if (!selected) selected = &*std::min_element(voices_.begin(), voices_.end(),
-            [](const Voice& a, const Voice& b) { return a.serial < b.serial; });
+        if (!selected) for (auto& voice : voices_) if (voice.envelope.active() &&
+            (!selected || voice.serial < selected->serial)) selected = &voice;
         const Stereo tail = selected->last;
         // Only lanes admitted by the old note can contain oscillator or
         // filter histories. Every lane still receives the new phase, noise
@@ -447,6 +452,7 @@ private:
         }
         selected->usedLanes = std::uint8_t(patch_.unison);
         const auto voiceIndex = std::size_t(selected - voices_.data());
+        if (adaptivePolyphony_) selected->controlPhase = unsigned(voiceIndex);
         filterCopyStamps_[voiceIndex] = {};
         // Coupled Classic uses only lane zero. Entering or leaving that
         // mode already resets every sidecar before it can be consumed.
@@ -543,6 +549,30 @@ public:
         neonVoiceBatching_ = enabled;
         return true;
     }
+    // Like NEON batching, this is an instance preference applied while idle.
+    bool setSharedUnisonFilter(bool enabled) noexcept {
+        if (enabled == sharedUnisonFilter_) return true;
+        if (activeVoices()) return false;
+        sharedUnisonFilter_ = enabled;
+        refreshPatchComplexity();
+        return true;
+    }
+    bool setAdaptivePolyphony(bool enabled) noexcept {
+        if (enabled == adaptivePolyphony_) return true;
+        if (activeVoices()) return false;
+        adaptivePolyphony_ = enabled;
+        return true;
+    }
+    // Relative work per note, independent of wall-clock scheduling and block size.
+    unsigned patchComplexity() const noexcept {
+        return patchComplexity_;
+    }
+    std::size_t adaptiveVoiceLimit() const noexcept {
+        // Work units reserve room for a dense stack but leave inexpensive
+        // patches at the full voice count. This is not a device CPU percentage.
+        constexpr unsigned voiceBudget = 384;
+        return std::clamp<std::size_t>(voiceBudget / patchComplexity_, 1, voiceCount);
+    }
     std::size_t activeVoices() const {
         std::size_t count = 0;
         for (const auto& voice : voices_) if (voice.envelope.active()) ++count;
@@ -552,7 +582,7 @@ public:
     void render(float* left,float* right,std::size_t frames) {
 #if defined(__aarch64__) && defined(__ARM_NEON)
         // Only ordinary recovered filters can use the shared integer kernel.
-        const bool eligible=(pairedFilterProcessing_ || neonVoiceBatching_) &&
+        const bool eligible=!useSharedUnisonFilter(patch_) && (pairedFilterProcessing_ || neonVoiceBatching_) &&
             ti2FiltersLoaded_ && patch_.ti2ClassicFilters &&
             patch_.filter1Mode!=FilterMode::bypass && patch_.filter2Mode!=FilterMode::bypass &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
@@ -572,8 +602,47 @@ public:
         renderScalar(left,right,frames);
     }
 private:
+    bool useSharedUnisonFilter(const Patch& patch) const noexcept {
+        return sharedUnisonFilter_ && patch.unison != UnisonCount::one &&
+            (patch.filter1Mode != FilterMode::bypass || patch.filter2Mode != FilterMode::bypass);
+    }
+    void refreshPatchComplexity() noexcept {
+        const auto filterCost = [](FilterMode mode) -> unsigned {
+            if (mode == FilterMode::bypass) return 0;
+            if (analogFilterMode(mode)) return 10;
+            if (mode == FilterMode::lowpass24 || mode == FilterMode::highpass24) return 4;
+            return 2;
+        };
+        const unsigned lanes = unsigned(patch_.unison);
+        const unsigned filterPaths = useSharedUnisonFilter(patch_) ? 2 : lanes;
+        const std::array<Waveform,3> waves{{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3}};
+        unsigned sourceCost = 0;
+        for (unsigned i=0; i<waves.size(); ++i) {
+            if (i==2 && patch_.oscillator3Level==0 && !patch_.tiModulation.enabled) break;
+            sourceCost += 2;
+            if (patch_.ti2HyperSaw[i])
+                sourceCost += 1 + 8 * unsigned(patch_.hyperDensity[i]) / 127;
+            if (waves[i]==Waveform::wavetable || waves[i]==Waveform::classic) sourceCost += 2;
+            if (patch_.ti2WavePWM[i]) sourceCost += 2;
+            if (patch_.ti2GrainMode[i]) sourceCost += 4;
+        }
+        sourceCost += patch_.oscillatorSync ? 2 : 0;
+        sourceCost += patch_.fmMode != FmMode::off ? 2 : 0;
+        sourceCost += patch_.subLevel > 0 ? 1 : 0;
+        unsigned modulationCost = patch_.tiModulation.enabled ? 4 : 0;
+        for (const auto& route : patch_.modulation)
+            modulationCost += route.source != ModSource::none && route.amount != 0;
+        for (const auto& slot : patch_.modulationMatrix)
+            if (slot.source != ModSource::none)
+                for (const auto& target : slot.targets)
+                    modulationCost += target.destination != ModDestination::none && target.amount != 0;
+        patchComplexity_ = 4 + lanes * sourceCost + modulationCost +
+            filterPaths * (filterCost(patch_.filter1Mode) + filterCost(patch_.filter2Mode)) +
+            (patch_.filterRouting == FilterRouting::serial6 ? 2 * filterPaths : 0);
+    }
     void renderScalar(float* left, float* right, std::size_t frames) {
         if(frames)effectsProcessed_=true;
+        const bool sharedFilter = useSharedUnisonFilter(patch_);
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
         const auto sourceLevels=prepareSourceLevels();
@@ -683,7 +752,10 @@ private:
                     }
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
                     if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
-                    voice.tick = (voice.tick + 1) % 16;
+                    // Initialize every note immediately, then spread subsequent
+                    // control passes across the 16-sample interval.
+                    voice.tick = (voice.tick + 1 + voice.controlPhase) % 16;
+                    voice.controlPhase = 0;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
                     const double width = std::clamp(c[pulse] + mod.pulseWidth + .5*mod.ti(7), minWidth, maxWidth);
                     const double width2 = std::clamp(c[pulse2] + mod.pulseWidth + .5*mod.ti(12), minWidth, maxWidth);
@@ -729,6 +801,30 @@ private:
                     }();
                     const auto firstLane=std::size_t(&voice-voices_.data())*voice.lanes.size();
                     auto* hyperSawCoefficients=hyperSawCoefficients_.empty()?nullptr:hyperSawCoefficients_.data()+firstLane;
+                    const auto filterLane = [&](Lane& lane, double input) {
+                        double first,second;
+                        if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
+                            const auto word=Filter::inputWord(input);
+                            const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
+                            first=firstWord/1048576.0;
+                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
+                        } else {
+                            first=lane.filter1.process(input,patch_.filter1Mode);
+                            second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
+                        }
+                        double filtered = 0.0;
+                        if (parallelFilters) {
+                            if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
+                            else filtered = first + balanceVoice * (second - first);
+                        } else {
+                            // Serial balance0 selects F1; keep F2 history running.
+                            // Other serial balance coordinates remain approximate.
+                            const double tapMix = serialTap;
+                            filtered = tapMix >= 1.0 ? first : tapMix <= 0.0 ? second :
+                                first * tapMix + second * (1.0 - tapMix);
+                        }
+                        return filtered;
+                    };
                     for (std::size_t index = 0; index < count; ++index) {
                         auto& lane = voice.lanes[index];
                         const double masterPhase = lane.osc1.phase();
@@ -796,29 +892,21 @@ private:
                                 c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
-                        double first,second;
-                        if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
-                            const auto word=Filter::inputWord(input);
-                            const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
-                            first=firstWord/1048576.0;
-                            second=lane.filter2.processWord(parallelFilters?word:firstWord,patch_.filter2Mode)/1048576.0;
+                        if (sharedFilter) {
+                            sample.left += input * lane.panLeft;
+                            sample.right += input * lane.panRight;
                         } else {
-                            first=lane.filter1.process(input,patch_.filter1Mode);
-                            second=lane.filter2.process(parallelFilters?input:first,patch_.filter2Mode);
+                            const double filtered = filterLane(lane, input);
+                            sample.left += filtered * lane.panLeft;
+                            sample.right += filtered * lane.panRight;
                         }
-                        double filtered = 0.0;
-                        if (parallelFilters) {
-                            if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
-                            else filtered = first + balanceVoice * (second - first);
-                        } else {
-                            // Serial balance0 selects F1; keep F2 history running.
-                            // Other serial balance coordinates remain approximate.
-                            const double tapMix = serialTap;
-                            filtered = tapMix >= 1.0 ? first : tapMix <= 0.0 ? second :
-                                first * tapMix + second * (1.0 - tapMix);
-                        }
-                        sample.left += filtered * lane.panLeft;
-                        sample.right += filtered * lane.panRight;
+                    }
+                    const auto unisonDivisor = patch_.ti2UnisonMix ? 1 : count;
+                    if (sharedFilter) {
+                        // Reuse the first two filter states as left and right.
+                        // Normalize the mix before it reaches nonlinear drive.
+                        sample.left = filterLane(voice.lanes[0], sample.left / unisonDivisor);
+                        sample.right = filterLane(voice.lanes[1], sample.right / unisonDivisor);
                     }
                     const double velocityAmount = patch_.amplitudeVelocityAmount;
                     double velocityGain = velocityAmount >= 0 ? 1-velocityAmount*(1-voice.velocity) :
@@ -832,7 +920,7 @@ private:
                         }
                         velocityGain=voice.ti2VelocityGain;
                     }
-                    const double scale = amp * velocityGain * punchGain(voice,mod) * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (patch_.ti2UnisonMix?1:count);
+                    const double scale = amp * velocityGain * punchGain(voice,mod) * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (sharedFilter ? 1 : unisonDivisor);
                     sample.left *= scale; sample.right *= scale;
                 }
                 sample.left += voice.tail.left * voice.fade; sample.right += voice.tail.right * voice.fade;
@@ -1026,7 +1114,10 @@ private:
                     }
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
                     if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
-                    voice.tick = (voice.tick + 1) % 16;
+                    // Initialize every note immediately, then spread subsequent
+                    // control passes across the 16-sample interval.
+                    voice.tick = (voice.tick + 1 + voice.controlPhase) % 16;
+                    voice.controlPhase = 0;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
                     const double width = std::clamp(c[pulse] + mod.pulseWidth + .5*mod.ti(7), minWidth, maxWidth);
                     const double width2 = std::clamp(c[pulse2] + mod.pulseWidth + .5*mod.ti(12), minWidth, maxWidth);
@@ -1335,7 +1426,7 @@ private:
         std::uint8_t usedLanes = 0;
         double frequency = 0.0, velocity = 0.0, fade = 0.0;
         Stereo tail{}, last{};
-        unsigned tick = 0,ti2VelocityDepth=128;
+        unsigned tick = 0, controlPhase = 0, ti2VelocityDepth=128;
         double ti2VelocityGain=1.0;
         std::uint64_t serial = 0;
         double releaseVelocity = 0, tiRandom = 0;
@@ -2320,8 +2411,8 @@ private:
             for(size_t index=0;index<count;++index)
                 detuneRatios.ratios[index]=std::exp2(lanePosition(index)*unisonCents/1200.0);
         }
-        // Skip only unchanged coefficient payload copies. Every lane retains
-        // its original processing, clocks and analog-noise injection tick.
+        // Shared stereo needs two filter histories regardless of lane count.
+        const auto filterCount = useSharedUnisonFilter(patch_) ? 2 : count;
         const auto voiceIndex=std::size_t(&voice-voices_.data());
         const auto cacheBase=voiceIndex*2;
         const std::array<const FilterDesignEntry*,2> filterTemplates{{
@@ -2332,8 +2423,8 @@ private:
             static_cast<std::uint8_t>(filterTemplates[0]-filterDesignCache_.data()),
             static_cast<std::uint8_t>(filterTemplates[1]-filterDesignCache_.data())}};
         const std::array<bool,2> copyTemplates{{
-            stamp.count!=count || stamp.indices[0]!=designIndices[0] || stamp.versions[0]!=filterTemplates[0]->version,
-            stamp.count!=count || stamp.indices[1]!=designIndices[1] || stamp.versions[1]!=filterTemplates[1]->version}};
+            stamp.count!=filterCount || stamp.indices[0]!=designIndices[0] || stamp.versions[0]!=filterTemplates[0]->version,
+            stamp.count!=filterCount || stamp.indices[1]!=designIndices[1] || stamp.versions[1]!=filterTemplates[1]->version}};
         const std::array<bool,2> applyTemplates{{
             copyTemplates[0] || analogFilterMode(patch_.filter1Mode),
             copyTemplates[1] || analogFilterMode(patch_.filter2Mode)}};
@@ -2496,8 +2587,14 @@ private:
                     } else target.copyGenericConfigurationFrom(model);
                 }
             };
-            if(applyTemplates[0])applyTemplate(lane.filter1,filterTemplates[0]->model,patch_.filter1Mode,copyTemplates[0]);
-            if(applyTemplates[1])applyTemplate(lane.filter2,filterTemplates[1]->model,patch_.filter2Mode,copyTemplates[1]);
+            if (index < filterCount) {
+                if(applyTemplates[0])applyTemplate(lane.filter1,filterTemplates[0]->model,patch_.filter1Mode,copyTemplates[0]);
+                if(applyTemplates[1])applyTemplate(lane.filter2,filterTemplates[1]->model,patch_.filter2Mode,copyTemplates[1]);
+            } else {
+                // Keep the analog dither sequence for other notes and edits.
+                if (analogFilterMode(patch_.filter1Mode)) (void)analogDither_.next();
+                if (analogFilterMode(patch_.filter2Mode)) (void)analogDither_.next();
+            }
             const auto spread = std::clamp(c[unisonSpread] + mod.ti(60), 0., 1.);
             const double panPosition = std::clamp(c[pan] + mod.pan + position * spread, -1.0, 1.0);
             lane.panLeft = std::sqrt(1.0 - panPosition); lane.panRight = std::sqrt(1.0 + panPosition);
@@ -2514,7 +2611,7 @@ private:
                 lane.panLeft=taper*p.left/0x50c49c;lane.panRight=taper*p.right/0x50c49c;
             }
         }
-        stamp.count=count;stamp.indices=designIndices;
+        stamp.count=filterCount;stamp.indices=designIndices;
         for(unsigned i=0;i<2;++i)stamp.versions[i]=filterTemplates[i]->version;
     }
     void apply(const Event& event) {
@@ -2641,5 +2738,7 @@ private:
     // Keep the shipping policy scalar while callback extremes remain mixed.
     bool pairedFilterProcessing_=false;
     bool neonVoiceBatching_=false;
+    bool sharedUnisonFilter_=false,adaptivePolyphony_=false;
+    unsigned patchComplexity_=1;
 };
 } // namespace virion

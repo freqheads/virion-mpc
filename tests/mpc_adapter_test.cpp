@@ -1772,10 +1772,20 @@ void testEngineProjectSettings() {
     effect.object=plugin.get();
     const int worker=plugin->hostParameter(kEngineThreadIndex);
     const int neon=plugin->hostParameter(kNeonVoiceBatchingIndex);
-    check(worker>=0 && neon>=0 && worker!=neon,"both engine settings have distinct MPC bindings");
-    for(int host:{worker,neon})
+    const int shared=plugin->hostParameter(kSharedUnisonFilterIndex);
+    const int adaptive=plugin->hostParameter(kAdaptivePolyphonyIndex);
+    std::array<int,4> settings{{worker,neon,shared,adaptive}};
+    std::sort(settings.begin(),settings.end());
+    check(settings.front()>=0 && std::adjacent_find(settings.begin(),settings.end())==settings.end(),
+          "engine settings have distinct MPC bindings");
+    for(int host:settings)
         check(!virionDispatcher(&effect,effCanBeAutomated,host,0,nullptr,0),"engine settings are not automatable");
-    check(!plugin->engineThreadRequested() && !plugin->neonVoiceBatchingRequested(),"engine settings start off");
+    const auto allSettingsAre = [&](float value) {
+        return std::all_of(settings.begin(),settings.end(),[&](int host) {
+            return virionGetParameter(&effect,host)==value;
+        });
+    };
+    check(allSettingsAre(1),"all engine optimizations default On");
     const auto save=[&](int preset) {
         void* data=nullptr;
         const auto size=virionDispatcher(&effect,effGetChunk,preset,0,&data,0);
@@ -1786,27 +1796,28 @@ void testEngineProjectSettings() {
     const auto load=[&](int preset,auto& bytes) {
         return virionDispatcher(&effect,effSetChunk,preset,VstIntPtr(bytes.size()),bytes.data(),0)==1;
     };
-    virionSetParameter(&effect,worker,1);
-    check(plugin->engineThreadRequested() && !plugin->neonVoiceBatchingRequested(),"requesting the worker is independent of NEON");
-    auto project=save(0),preset=save(1);
-    for(int setting:{kEngineThreadIndex,kNeonVoiceBatchingIndex}) {
+    auto enabled=save(0),preset=save(1);
+    for(int setting:{kEngineThreadIndex,kNeonVoiceBatchingIndex,kSharedUnisonFilterIndex,kAdaptivePolyphonyIndex}) {
         const auto& id=plugin->param(setting).id;
         const auto contains=[&id](const auto& bytes) {
             return std::search(bytes.begin(),bytes.end(),id.begin(),id.end())!=bytes.end();
         };
-        check(contains(project) && !contains(preset),"both engine settings are saved with the project only");
+        check(contains(enabled) && !contains(preset),"engine settings are saved with the project only");
     }
     virionSetParameter(&effect,worker,0);
-    virionSetParameter(&effect,neon,1);
-    check(!plugin->engineThreadRequested() && plugin->neonVoiceBatchingRequested(),"requesting NEON is independent of the worker");
+    check(!plugin->engineThreadRequested() && plugin->neonVoiceBatchingRequested(),
+          "the worker and NEON can be configured independently");
+    for(int host:settings)virionSetParameter(&effect,host,0);
+    auto disabled=save(0);
     virionDispatcher(&effect,effSetProgram,0,5,nullptr,0);
-    check(!plugin->engineThreadRequested() && plugin->neonVoiceBatchingRequested(),"factory program keeps engine settings");
+    check(allSettingsAre(0),"factory program keeps engine settings");
     auto factory=factoryPresetReference(3);
-    check(load(1,factory) && load(1,preset) && load(1,project) &&
-          !plugin->engineThreadRequested() && plugin->neonVoiceBatchingRequested(),"preset loads keep engine settings");
-    check(load(0,project) && plugin->engineThreadRequested() && !plugin->neonVoiceBatchingRequested(),"project reload restores engine settings");
+    check(load(1,factory) && load(1,preset) && load(1,enabled) && allSettingsAre(0),
+          "preset loads keep engine settings");
     auto old=parameterPrefixState(*plugin,kEngineThreadIndex);
-    check(load(0,old) && !plugin->engineThreadRequested() && !plugin->neonVoiceBatchingRequested(),"older projects reopen with engine settings off");
+    check(load(0,old) && allSettingsAre(1),"projects missing engine settings use the current defaults");
+    check(load(0,disabled) && allSettingsAre(0),"explicitly disabled optimizations stay disabled");
+    check(load(0,enabled) && allSettingsAre(1),"project reload restores enabled optimizations");
 }
 void testMasterVolume() {
     auto plugin=std::make_unique<Virion>(true,false);

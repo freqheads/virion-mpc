@@ -356,6 +356,8 @@ def generate_header(parameters):
            f'constexpr double kMasterVolumeMaximumDb={parameters[byid["project.masterVolume"]]["maximumDb"]};',
            f'constexpr int kEngineThreadIndex={byid["project.engineThread"]};',
            f'constexpr int kNeonVoiceBatchingIndex={byid["project.neonVoiceBatching"]};',
+           f'constexpr int kSharedUnisonFilterIndex={byid["project.sharedUnisonFilter"]};',
+           f'constexpr int kAdaptivePolyphonyIndex={byid["project.adaptivePolyphony"]};',
            'constexpr int kMacroStart=1;', 'inline void declareParameters(mpc::Plugin& plugin) {']
     for p in parameters:
         args=[json.dumps(p['id']),json.dumps(p['name'])]
@@ -921,10 +923,15 @@ def main():
         parameters.append(dict(id='project.masterVolume',name='Master',kind='int',min=0,max=127,
                                default=unity,unity=unity,scale=1,unit='dB',minimumDb=-60,maximumDb=12,readonly=True))
     for identity,name in [('project.engineThread','Engine Thread'),
-                          ('project.neonVoiceBatching','NEON Voice Batching')]:
-        if not any(p['id']==identity for p in parameters):
+                          ('project.neonVoiceBatching','NEON Voice Batching'),
+                          ('project.sharedUnisonFilter','Shared Unison Filter'),
+                          ('project.adaptivePolyphony','Adaptive Polyphony')]:
+        parameter = next((p for p in parameters if p['id']==identity), None)
+        if parameter is None:
             parameters.append(dict(id=identity,name=name,kind='bool',min=0,max=1,
-                                   default=0,scale=1,unit='',readonly=True))
+                                   default=1,scale=1,unit='',readonly=True))
+        else:
+            parameter['default']=1
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

@@ -1516,11 +1516,11 @@ class MpcSkinTests(unittest.TestCase):
         page=next(page for page in self.layout if page.get('main_overview'))
         tab=self._page_tab(page)
         children=tab['componentDefinition']['componentsData']
-        for identity in ('project.engineThread','project.neonVoiceBatching'):
+        for identity in ('project.engineThread','project.neonVoiceBatching','project.sharedUnisonFilter','project.adaptivePolyphony'):
             index=byid[identity]
             parameter=self.params[index]
             self.assertEqual((parameter['kind'],parameter['default'],parameter['readonly']),
-                             ('bool',0,True))
+                             ('bool',1,True))
             toggle=next(node for node in children if node['componentData']['name']==parameter['name'])
             self.assertEqual(toggle['handle remapping']['map'],[{'key':'Data','value':f'Parameter {index}'}])
             self.assertEqual(toggle['bounds']['acceptsHWFocus'],'Yes')

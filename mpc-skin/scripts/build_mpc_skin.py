@@ -50,8 +50,10 @@ def norm(p):
 # Each header uses the same two controls and keeps their hit areas separate
 # from the legacy Pages button.
 HEADER_LEVELS=(('gain','Patch','PATCH',1056,'uni'),('project.masterVolume','Master','MASTER',1156,'uni'))
-ENGINE_SETTINGS=(('project.engineThread','EngineThread','ENGINE THREAD','Applies on audio restart',450,204),
-                 ('project.neonVoiceBatching','NeonVoiceBatching','NEON VOICE BATCHING','ARM64 only · On audio restart',666,228))
+ENGINE_SETTINGS=(('project.engineThread','EngineThread','ENGINE THREAD','On audio restart',427,146),
+                 ('project.neonVoiceBatching','NeonVoiceBatching','NEON BATCHING','ARM64 · On restart',581,151),
+                 ('project.sharedUnisonFilter','SharedUnisonFilter','SHARED FILTER','On audio restart',740,146),
+                 ('project.adaptivePolyphony','AdaptivePolyphony','VOICE BUDGET','On audio restart',894,150))
 
 
 def value(p):
