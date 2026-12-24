@@ -114,3 +114,9 @@ in both implementations while retaining all other imported controls. Its
 contraction. This is a neutralized-domain compatibility check, not a new stock
 fidelity or clipping measurement. The adjacent integration JSON records the
 final validation results.
+
+The final integration also preserves `91767c01f3ef9ad72fed6e7a15fe4a99f8e663d0`
+(MOD/ARP UI and TI playback/send updates). The same full suite, 24-case
+red/green stability matrix, two exact neutral-domain streams and resource-backed
+MPC adapter checks passed again against that newer tip. Both validation
+receipts are retained; no older cohort statistics were substituted.

@@ -1,5 +1,5 @@
 {
-  "main_baseline": "dfd0104821ed384563834cadf8699cc407859e5c",
+  "main_baseline": "91767c01f3ef9ad72fed6e7a15fe4a99f8e663d0",
   "clipping_source_commit": "b041e7e61af61433f84eb61a623b3937cb39a048",
   "r5_cpu_candidate_merged": false,
   "ui_and_core_interfaces_unchanged": true,
@@ -10,19 +10,19 @@
       "profile": "production",
       "baseline_expected_failures": 24,
       "candidate_failures": 0,
-      "result_sha256": "7215ffa714bdf05dcd09dc6609a04b499d28999e15a285cf05086add6c4fcb75"
+      "result_sha256": "f2ffd0178413566c9cce7fb549e67848066d03a5d9be0e599595b65724834365"
     },
     {
       "profile": "contraction-off",
       "baseline_expected_failures": 24,
       "candidate_failures": 0,
-      "result_sha256": "6db0c2f265c03ae1b2d394b61f6c8a731b8ebc0244d010b4aa4b228595558109"
+      "result_sha256": "6be64e0625fffda2b5fbf21de2ca08a138982b8ef7784b4a0cfd0100ccea41f7"
     },
     {
       "profile": "sanitized",
       "baseline_expected_failures": 24,
       "candidate_failures": 0,
-      "result_sha256": "c5d1d8ad1bf6c79c53f46bbee6b1d78ecdddf13a88556a3ac7df3f23122b9e87"
+      "result_sha256": "a4d3b73d974ce06977a8c683c18b64e7576ef21c259f47d3ac66273c79f583bd"
     }
   ],
   "neutral_domain": [
@@ -30,47 +30,47 @@
       "profile": "production",
       "equal": true,
       "bytes": 33562628,
-      "reference_sha256": "5e8ef4b227f7dacc7d138be8ebc2d81750517707aaab54553f843f8cddccc0e3",
-      "candidate_sha256": "5e8ef4b227f7dacc7d138be8ebc2d81750517707aaab54553f843f8cddccc0e3",
-      "result_sha256": "224c5fb728be66a4be792c95c58b4e2ed5a05a3fcacb8d0fdcc64bff758eb3c3"
+      "reference_sha256": "ba10e083e7d866c455a45d28f89a532b0c46817e1a2fbb101c0dbe89a3b5e371",
+      "candidate_sha256": "ba10e083e7d866c455a45d28f89a532b0c46817e1a2fbb101c0dbe89a3b5e371",
+      "result_sha256": "74ced4c3c5c522a868bff9fc0da9aa6739491d9bda1edbeb10fc2841675a6784"
     },
     {
       "profile": "contraction-off",
       "equal": true,
       "bytes": 33562628,
-      "reference_sha256": "dfc93c58ffc67cfc75ca4af2382e48336075411fa9b14cc07241901a5b375ab5",
-      "candidate_sha256": "dfc93c58ffc67cfc75ca4af2382e48336075411fa9b14cc07241901a5b375ab5",
-      "result_sha256": "e3fc2b0d6582d1a120c2ed2b40fd516334283014e27c143c113ea4c0a88a3a3b"
+      "reference_sha256": "99fefe1c65d91dad615567b430995029490585450aca6332e593365f57ec907b",
+      "candidate_sha256": "99fefe1c65d91dad615567b430995029490585450aca6332e593365f57ec907b",
+      "result_sha256": "f45e188f35995c49ef76b680fe2baabdd1eba4fda336184189154d4f04a4711b"
     }
   ],
   "neutralization": "Both implementations: three EQ base gains=0; delayMode=1; other original preset controls preserved. All256/two source profiles. Not a stock audio-preservation or new fidelity claim.",
   "native_cli_comparison_suites": {
     "returncode": 0,
-    "stdout_sha256": "6aa44dd80edeae8019935cc1e424cc8443d91fb7f80582179fa78d847f6efea7",
-    "stderr_sha256": "6a9d002a21a4f059faca3fa33d1a8f77ff9d36db80f3f83339de4544b4a40e00"
+    "stdout_sha256": "8219d986712331cc19662e6f1ac377d6c931ae7b043c51da9a8119ef0955e662",
+    "stderr_sha256": "e37a9aa1f0806de809d4b873758ce5ab87cfaab166496519cc5fcc82e86e81d9"
   },
   "mpc_source_adapter_checks": {
     "adapter": {
       "returncode": 0,
-      "result_sha256": "cf402852ca4107aeda1ff2fa848abbd35febc27c67802dde8cc9e918339f9cbb",
-      "stdout_sha256": "f4fd2ae96d7d40dbfb2971b07d9f2050846f3b8d58ff1e685680fa7202ebf8aa",
+      "result_sha256": "47dd13810b8e312a67c8c2ac189342d8e2804c8af034a540a4337bfe05cfb13e",
+      "stdout_sha256": "4fab69de66b8f869f6fc5c94c47908c7980d26b581b9c24047038a9404cd9171",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "native-missing": {
       "returncode": 0,
-      "result_sha256": "1599a1e6bae055fce03c9b58d187477380eabf9355434d8cc4ff8d6550ae6368",
+      "result_sha256": "a47dda798ccc592517b8d20fe5dec2442df9e503b06f7bcb3739acbfd82ecdf5",
       "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     "native-resources": {
       "returncode": 0,
-      "result_sha256": "b5228da1771c68cea6fa906f602fca0f744ff6cef3d6f9cdf1a94401338bfc2d",
+      "result_sha256": "a22b47a0ea862860de23c8fc8dc25b4dc9f51407a63076ba155f43b7b5836633",
       "stdout_sha256": "b58100766bdd1bfa2bf51336b51eddf95521f2fc02310e0f4c621e47c02fdc9c",
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },
   "actual_resource_scope": "Private native pair plus arp/wave/classic/envelope/filter/effects;256 snapshots,44.1/48k lifecycle,block/MIDI invariance and noalloc.",
-  "private_result_sha256": "5063a9634f8fd7a3cce92cc7aedc3f72652cec2325eb9bdac27e8c3499336b9b",
+  "private_result_sha256": "051da950db01431a7c295a9ca63967c92f388d96a8f5195f9b37cb03c035a293",
   "resource_sha256": {
     "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
     "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
@@ -87,7 +87,7 @@
     "source_commit": "2425a71abe5b4e9b3790d04cccf1d2d6c0ee2e36"
   },
   "source_sha256": {
-    "include/virion/extended_effects.hpp": "54070bc68ef669a9401336b74ae2b82563c89f317576818556ee7fcc20e7c276",
+    "include/virion/extended_effects.hpp": "656eeaa75c5b43fc9ce967f942aa1f147a28e62ab492ca2429ecc0174a8787a1",
     "include/virion/virus_import.hpp": "7b3df2c8a358b6ef37f326fd99593de51651d47314521865e6e680664d2523a1",
     "tests/virus_import_test.cpp": "a11f0349b0617c55fff29a3005b77bfd6eb88a597dcc5375938b272ac8e2eafe",
     "tests/rhythm_delay_stability_test.cpp": "6176bcd1dfc2a2c34277931a5569d158959b5e878e9e8f77431a6408b81a76a5"
@@ -97,5 +97,107 @@
     "No CPU-performance claim; research-only R5 CPU code excluded.",
     "Historical clipping/parity counts remain in their original explicitly named cohort.",
     "Native-authored EQ ranges/values retained; reload original SysEx to obtain corrected import."
-  ]
+  ],
+  "prior_main_validation": {
+    "main_baseline": "dfd0104821ed384563834cadf8699cc407859e5c",
+    "clipping_source_commit": "b041e7e61af61433f84eb61a623b3937cb39a048",
+    "r5_cpu_candidate_merged": false,
+    "ui_and_core_interfaces_unchanged": true,
+    "shared_delay_history_preserved": true,
+    "legacy_bridge_regressions_added": 4,
+    "red_green": [
+      {
+        "profile": "production",
+        "baseline_expected_failures": 24,
+        "candidate_failures": 0,
+        "result_sha256": "7215ffa714bdf05dcd09dc6609a04b499d28999e15a285cf05086add6c4fcb75"
+      },
+      {
+        "profile": "contraction-off",
+        "baseline_expected_failures": 24,
+        "candidate_failures": 0,
+        "result_sha256": "6db0c2f265c03ae1b2d394b61f6c8a731b8ebc0244d010b4aa4b228595558109"
+      },
+      {
+        "profile": "sanitized",
+        "baseline_expected_failures": 24,
+        "candidate_failures": 0,
+        "result_sha256": "c5d1d8ad1bf6c79c53f46bbee6b1d78ecdddf13a88556a3ac7df3f23122b9e87"
+      }
+    ],
+    "neutral_domain": [
+      {
+        "profile": "production",
+        "equal": true,
+        "bytes": 33562628,
+        "reference_sha256": "5e8ef4b227f7dacc7d138be8ebc2d81750517707aaab54553f843f8cddccc0e3",
+        "candidate_sha256": "5e8ef4b227f7dacc7d138be8ebc2d81750517707aaab54553f843f8cddccc0e3",
+        "result_sha256": "224c5fb728be66a4be792c95c58b4e2ed5a05a3fcacb8d0fdcc64bff758eb3c3"
+      },
+      {
+        "profile": "contraction-off",
+        "equal": true,
+        "bytes": 33562628,
+        "reference_sha256": "dfc93c58ffc67cfc75ca4af2382e48336075411fa9b14cc07241901a5b375ab5",
+        "candidate_sha256": "dfc93c58ffc67cfc75ca4af2382e48336075411fa9b14cc07241901a5b375ab5",
+        "result_sha256": "e3fc2b0d6582d1a120c2ed2b40fd516334283014e27c143c113ea4c0a88a3a3b"
+      }
+    ],
+    "neutralization": "Both implementations: three EQ base gains=0; delayMode=1; other original preset controls preserved. All256/two source profiles. Not a stock audio-preservation or new fidelity claim.",
+    "native_cli_comparison_suites": {
+      "returncode": 0,
+      "stdout_sha256": "6aa44dd80edeae8019935cc1e424cc8443d91fb7f80582179fa78d847f6efea7",
+      "stderr_sha256": "6a9d002a21a4f059faca3fa33d1a8f77ff9d36db80f3f83339de4544b4a40e00"
+    },
+    "mpc_source_adapter_checks": {
+      "adapter": {
+        "returncode": 0,
+        "result_sha256": "cf402852ca4107aeda1ff2fa848abbd35febc27c67802dde8cc9e918339f9cbb",
+        "stdout_sha256": "f4fd2ae96d7d40dbfb2971b07d9f2050846f3b8d58ff1e685680fa7202ebf8aa",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "native-missing": {
+        "returncode": 0,
+        "result_sha256": "1599a1e6bae055fce03c9b58d187477380eabf9355434d8cc4ff8d6550ae6368",
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "native-resources": {
+        "returncode": 0,
+        "result_sha256": "b5228da1771c68cea6fa906f602fca0f744ff6cef3d6f9cdf1a94401338bfc2d",
+        "stdout_sha256": "b58100766bdd1bfa2bf51336b51eddf95521f2fc02310e0f4c621e47c02fdc9c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "actual_resource_scope": "Private native pair plus arp/wave/classic/envelope/filter/effects;256 snapshots,44.1/48k lifecycle,block/MIDI invariance and noalloc.",
+    "private_result_sha256": "5063a9634f8fd7a3cce92cc7aedc3f72652cec2325eb9bdac27e8c3499336b9b",
+    "resource_sha256": {
+      "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+      "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+      "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+      "ti2-envelope.tables": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+      "ti2-filter.tables": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+      "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+      "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+      "ti2-effect-presets.tables": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b"
+    },
+    "shared": {
+      "package": "freqheads-dsp-lab",
+      "version": "1.2.0.dev5",
+      "source_commit": "2425a71abe5b4e9b3790d04cccf1d2d6c0ee2e36"
+    },
+    "source_sha256": {
+      "include/virion/extended_effects.hpp": "54070bc68ef669a9401336b74ae2b82563c89f317576818556ee7fcc20e7c276",
+      "include/virion/virus_import.hpp": "7b3df2c8a358b6ef37f326fd99593de51651d47314521865e6e680664d2523a1",
+      "tests/virus_import_test.cpp": "a11f0349b0617c55fff29a3005b77bfd6eb88a597dcc5375938b272ac8e2eafe",
+      "tests/rhythm_delay_stability_test.cpp": "6176bcd1dfc2a2c34277931a5569d158959b5e878e9e8f77431a6408b81a76a5"
+    },
+    "limits": [
+      "No device installation/restart or hardware acceptance.",
+      "No CPU-performance claim; research-only R5 CPU code excluded.",
+      "Historical clipping/parity counts remain in their original explicitly named cohort.",
+      "Native-authored EQ ranges/values retained; reload original SysEx to obtain corrected import."
+    ]
+  },
+  "preserves_latest_main": "MOD/Arp Q-Link UI, TI playback endpoint and effect-send changes at91767c0 retained unchanged."
 }

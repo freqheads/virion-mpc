@@ -89,6 +89,24 @@ int main(int argc,char** argv){
             check(std::get<0>(events[0])==0&&std::get<0>(events[1])==3000&&std::get<0>(events[2])==6000,"Sample-timed gate and subdivision");
         }
     }
+    {
+        auto s=settings(ArpMode::upDown);
+        s.octaves=3;
+        virion::Arpeggiator arp;
+        check(arp.configure(s,nullptr,true),"TI imported Up Down configures");
+        arp.noteOn(60,100);
+        check(pitches(run(arp,42001))==std::vector<int>({60,72,84,84,72,60,60,72}),
+              "TI single-key octave sweep repeats both turning pitches");
+        arp.reset();
+        arp.noteOn(60,100);arp.noteOn(64,100);
+        check(pitches(run(arp,42001))==std::vector<int>({60,64,72,76,84,88,84,76}),
+              "TI chords reverse without repeating the turning pitch");
+        arp.reset();
+        check(arp.configure(s,nullptr),"Native Up Down configures");
+        arp.noteOn(60,100);
+        check(pitches(run(arp,42001))==std::vector<int>({60,72,84,72,60,72,84,72}),
+              "Native single-key Up Down retains its existing order");
+    }
     virion::Arpeggiator arp;auto s=settings(ArpMode::up);s.octaves=2;
     check(arp.configure(s,nullptr),"Octave config");arp.noteOn(60,90);arp.noteOn(64,90);
     check(pitches(run(arp,18001))==std::vector<int>({60,64,72,76}),"Octave expansion");

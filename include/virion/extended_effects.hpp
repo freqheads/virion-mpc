@@ -46,10 +46,14 @@ public:
     }
     void setPresets(const ti2::EffectPresets& presets){presets_=presets;hasPresets_=true;configureReverb();}
     bool hasPresets()const{return hasPresets_;}
-    // Setup/comparison profile only. No borrowed resource pointer or Patch ID.
-    void setTI2SendCurve(const std::array<std::int32_t,33>* sustain){
-        sendCurve_=sustain!=nullptr;if(sustain)sendSustain_=*sustain;
+    // Copy the table for both return paths. Expanded Effects remains an
+    // independent comparison option.
+    void setTI2SendCurve(const std::array<std::int32_t,33>* sustain, bool expanded){
+        sendCurve_=sustain!=nullptr && expanded;if(sustain)sendSustain_=*sustain;
         configureSendWeights();
+    }
+    std::array<double,2> classicDelaySendWeights(double mix) const {
+        return ti2::effectSendWeights(sendSustain_,mix,true);
     }
     void setSettings(const EffectsSettings& value,double tempo){
         const auto next=sanitized(value);
@@ -313,7 +317,7 @@ private:
     }
     void configureSendWeights(){
         if(!sendCurve_)return;
-        delaySend_=ti2::effectSendWeights(sendSustain_,settings_.delayMix,true);
+        delaySend_=classicDelaySendWeights(settings_.delayMix);
         reverbSend_=ti2::effectSendWeights(sendSustain_,settings_.reverbMix,false);
     }
     void configureReverb(){

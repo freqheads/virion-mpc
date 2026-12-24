@@ -120,7 +120,7 @@ the original numeric interface, pass `--full-host-parameters` to `scripts/build_
 
 The modulation editor shares option rows and amount controls across the
 matrix and legacy pages. The standalone editor shares wheel cursors and
-pages for controls that have the same list of choices. Each popup owns its
+pages for controls that have the same list of choices and reuses ten visible option rows across the TI slots. Each popup owns its
 Open and Confirm actions, so pressing the wheel applies the choice to the
 active slot or destination. The in-skin preset picker binds each row and the page
 buttons to their native MPC actions. Its caption bindings provide the live
@@ -134,9 +134,9 @@ project. Direct assignments edit the same sound settings as the dedicated
 controls, and controller assignments drive the preset's modulation routes.
 The **Native Matrix** page retains access to Virion's existing native routes.
 
-The ARP key cycles between steps 1–16 and 17–32. On each page, the 16 Screen
-Q-Links edit the visible steps' velocity offsets in order, reading the physical
-knobs left to right and top to bottom. Tap a numbered step to toggle it, or drag
+The ARP key cycles between steps 1–16 and 17–32. Screen Q-Links 1–16 edit
+steps 1–16 on the first page and steps 17–32 on the second. Tap a numbered
+step to toggle it, or drag
 its pad horizontally for length and vertically for velocity. The settings
 above the steps are touch controls. Each step retains its own automation.
 The lowest Q-Link detent reads **OFF** and stores velocity 0 with the step
