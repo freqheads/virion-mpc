@@ -110,9 +110,11 @@ the intended route. The in-skin preset picker binds each row and the page
 buttons to their native MPC actions. Its caption bindings provide the live
 factory and user preset names to the MPC skin.
 
-The arpeggiator draws each step's velocity bar directly on the ARP tab. The
-velocity bar and touch pad use the same step velocity. Each step's enable,
-length, and velocity can be edited and automated independently.
+The ARP key cycles between steps 1–16 and 17–32. On each page, the 16 Screen
+Q-Links edit the visible steps' velocity offsets in order, reading the physical
+knobs left to right and top to bottom. Tap a numbered step to toggle it, or drag
+its pad horizontally for length and vertically for velocity. The settings
+above the steps are touch controls. Each step retains its own automation.
 
 The earlier 0.1.12 single-root **PAGES** candidate (`6279399`) locked an MPC XL
 during loading and required a hard reboot. The failing thread and cause were
@@ -301,8 +303,8 @@ All 455 native patch fields and eight macros remain available. Predefined choice
 lists open explicit option panels with radio buttons and native captions, page buttons for
 long lists, and a × close button. These replace the stock MenuOverlay editor, which
 showed blank pages on the MPC XL. Touch behavior still needs hardware verification. MAIN's preset grid shows 21 names in three columns, sorted by category/name, with
-Previous / Next controls. The original program indices remain stable. Browser controls, arp steps and the extra delay control
-use touch; Q-Links cover the principal controls on those pages.
+Previous / Next controls. The original program indices remain stable. Browser
+controls, arp step toggles and the extra delay control use touch.
 
 ## Presets and user files
 

@@ -614,45 +614,59 @@ class MpcSkinTests(unittest.TestCase):
 
     def _assert_arp_step_editors(self):
         byid={p['id']:i for i,p in enumerate(self.params)}
-        arp=next(t for t in self.logical_pages if t['fnKeyIndex']==5)
-        nodes=arp['componentDefinition']['componentsData']
-        editors=[n for n in nodes if n['componentData']['type']=='ArpStepEditor']
-        self.assertEqual(len(editors),32)
+        pages=[t for t in self.logical_pages if t['fnKeyIndex']==5]
+        bank_size,height=(16,256) if NATIVE_TABS else (32,112)
+        self.assertEqual(len(pages),32//bank_size)
         template=self.defs['ArpStepEditor']['componentsData']
         self.assertEqual([n['componentData']['type'] for n in template],['XYPad','Label'])
         pad,readout=template
-        self.assertEqual(pad['bounds']['bounds'],'0 0 72 112')
-        self.assertEqual(readout['bounds']['bounds'],'0 112 72 18')
-        for step,node in enumerate(editors):
-            x=28+76*(step%16);y=208+194*(step//16)
-            length=f'Parameter {byid[f"arpStep{step}.length"]}'
-            velocity=f'Parameter {byid[f"arpStep{step}.velocity"]}'
-            enabled=f'Parameter {byid[f"arpStep{step}.enabled"]}'
-            remap={pair['key']:pair['value'] for pair in node['handle remapping']['map']}
-            self.assertEqual(node['bounds']['bounds'],f'{x} {y+48} 72 130')
-            self.assertEqual(remap,{'Data':velocity,'StepLength':length})
-            data=pad['componentData']['data']
-            self.assertEqual(remap[data['xPositionHandle']],length)
-            self.assertEqual(remap[data['yPositionHandle']],velocity)
-            display_prefix,display_handle=readout['componentData']['data']['handleName'].split('/',1)
-            self.assertEqual((display_prefix,remap[display_handle]),('WithPrefix[L ]',length))
-            toggle=next(n for n in nodes if n['componentData']['name']==f'Step {step+1} enabled')
-            self.assertEqual(toggle['bounds']['bounds'],f'{x} {y} 72 48')
-            self.assertEqual(toggle['handle remapping']['map'],[{'key':'Data','value':enabled}])
-            self.assertEqual(toggle['componentData']['data']['onImage'],f'step-{step+1:02d}-on.png')
-            for state,colour in enumerate(('ff62666e','ffed2443')):
-                bar=next(n for n in nodes if n['componentData']['name']==f'Step {step+1} velocity display {state}')
-                self.assertEqual(bar['componentData']['type'],'Slider')
-                data=bar['componentData']['data']
-                self.assertEqual((data['sliderType'],data['direction']),('ColourBar','Vertical'))
-                self.assertEqual((data['handleName'],data['valueColour']),(velocity,colour))
-                self.assertEqual(bar['bounds']['bounds'],f'{x} {y+48} 72 112')
-                self.assertEqual(bar['bounds']['additionalInvalidatingHandles'],[f'IndexedEnabling/{state}/2/{enabled}'])
-                self.assertLess(nodes.index(bar),nodes.index(node))
+        self.assertEqual(pad['bounds']['bounds'],f'0 0 72 {height}')
+        self.assertEqual(readout['bounds']['bounds'],f'0 {height} 72 18')
+        for bank,arp in enumerate(pages):
+            nodes=arp['componentDefinition']['componentsData']
+            editors=[n for n in nodes if n['componentData']['type']=='ArpStepEditor']
+            self.assertEqual(len(editors),bank_size)
+            for step,node in enumerate(editors,bank*bank_size):
+                x=28+76*(step%16);y=208 if NATIVE_TABS else 208+194*(step//16)
+                length=f'Parameter {byid[f"arpStep{step}.length"]}'
+                velocity=f'Parameter {byid[f"arpStep{step}.velocity"]}'
+                enabled=f'Parameter {byid[f"arpStep{step}.enabled"]}'
+                remap={pair['key']:pair['value'] for pair in node['handle remapping']['map']}
+                self.assertEqual(node['bounds']['bounds'],f'{x} {y+48} 72 {height+18}')
+                self.assertEqual(remap,{'Data':velocity,'StepLength':length})
+                data=pad['componentData']['data']
+                self.assertEqual(remap[data['xPositionHandle']],length)
+                self.assertEqual(remap[data['yPositionHandle']],velocity)
+                display_prefix,display_handle=readout['componentData']['data']['handleName'].split('/',1)
+                self.assertEqual((display_prefix,remap[display_handle]),('WithPrefix[L ]',length))
+                toggle=next(n for n in nodes if n['componentData']['name']==f'Step {step+1} enabled')
+                self.assertEqual(toggle['bounds']['bounds'],f'{x} {y} 72 48')
+                self.assertEqual(toggle['handle remapping']['map'],[{'key':'Data','value':enabled}])
+                self.assertEqual(toggle['componentData']['data']['onImage'],f'step-{step+1:02d}-on.png')
+                for state,colour in enumerate(('ff62666e','ffed2443')):
+                    bar=next(n for n in nodes if n['componentData']['name']==f'Step {step+1} velocity display {state}')
+                    self.assertEqual(bar['componentData']['type'],'Slider')
+                    data=bar['componentData']['data']
+                    self.assertEqual((data['sliderType'],data['direction']),('ColourBar','Vertical'))
+                    self.assertEqual((data['handleName'],data['valueColour']),(velocity,colour))
+                    self.assertEqual(bar['bounds']['bounds'],f'{x} {y+48} 72 {height}')
+                    self.assertEqual(bar['bounds']['additionalInvalidatingHandles'],[f'IndexedEnabling/{state}/2/{enabled}'])
+                    self.assertLess(nodes.index(bar),nodes.index(node))
 
     def test_native_tab_arp_steps_share_one_editor(self):
         self._require_native_tabs()
         self._assert_arp_step_editors()
+        tabs=[tab for tab in self.native_tui['tabs'] if tab['fnKeyIndex']==5]
+        self.assertEqual([tab['tabName'] for tab in tabs],['ARP1-16','ARP17-32'])
+        rows=[row for row in self.native_qlinks['Screen Mode Q-Links']['map'] if row['Tab']==6]
+        self.assertEqual([row['SubTab'] for row in rows],[1,2])
+        for bank,(tab,row) in enumerate(zip(tabs,rows)):
+            self.assertEqual(len(tab['qlinkBoundsData']),4)
+            self.assertEqual(row['Bank Direction'],'RowTopDown')
+            step_order=[row['Q-Links'][f'Q-Link {number}'] for first in (13,9,5,1)
+                        for number in range(first,first+4)]
+            self.assertEqual([self.params[index]['id'] for index in step_order],
+                             [f'arpStep{step}.velocity' for step in range(bank*16,bank*16+16)])
 
     def test_ti_filter_inventory_is_exposed(self):
         coverage=json.loads((PROJECT/'filter-coverage.json').read_text())
