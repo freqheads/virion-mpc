@@ -79,10 +79,10 @@ They must not be used for DSP calibration or CPU conclusions.
 
 The importer now connects classic spectral morphs, sampled wavetable identities
 and positions, oscillator 3, unison count/spread, sync, ring modulation and the
-stored arpeggiator controls, including all 32 user steps. The stored arp mode is
-at parameter 129, rather than its live-control alias at 143. Missing local wave
-or factory-pattern resources fail patch loading rather than silently replacing
-that resource. Unsupported HyperSaw, Wave PWM, grain/formant modes still produce
+stored arpeggiator controls, including all 32 user steps. See the
+[SysEx mapping](virus-sysex.md) for version-specific Arp mode addresses. A patch
+that uses a missing wave or factory-pattern resource fails to load. Unsupported
+HyperSaw, Wave PWM, grain/formant modes still produce
 explicit saw-fallback warnings; they are not sound-compatible implementations.
 
 Square and triangle sub-oscillators now replace the imported sine approximation.

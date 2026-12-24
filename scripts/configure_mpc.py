@@ -34,6 +34,19 @@ TI_MATRIX_CHOICES={
 }
 
 
+def ti_matrix_labels(table):
+    text=(ROOT/'include/virion/virus_performance.hpp').read_text()
+    codes=text.split(table+'{{',1)[1].split('}}',1)[0]
+    return [label or f'Reserved TI {code}' for code,(label,_) in
+            enumerate(re.findall(r'"([^"]+)"|(nullptr)',codes))]
+
+
+for role,table in [('source','matrixSources'),('destination','matrixDestinations')]:
+    existing={code for code,_ in TI_MATRIX_CHOICES[role]}
+    TI_MATRIX_CHOICES[role].extend((code,label) for code,label in enumerate(ti_matrix_labels(table))
+                                   if code not in existing)
+
+
 def add_ti_matrix_parameters(parameters):
     existing={parameter['id']:parameter for parameter in parameters}
 
@@ -74,6 +87,11 @@ def add_ti_matrix_parameters(parameters):
 
 def expression(key):
     patterns=[
+        (r'tiModulation.soft(Destination|Name)(\d+)',r'tiModulation.soft\1s[\2]'),
+        (r'tiModulation.slot(\d+)\.(destination|amount)(\d+)',r'tiModulation.slots[\1].\2s[\3]'),
+        (r'tiModulation.slot(\d+)\.source',r'tiModulation.slots[\1].source'),
+        (r'tiModulation.lfo(\d+)\.(\w+)',r'tiModulation.lfos[\1].\2'),
+        (r'tiModulation.lfo([12])Depth(\d+)',r'tiModulation.lfo\1Depths[\2]'),
         (r'ti2FilterEnvelope(\d+)',r'ti2FilterEnvelopeControls[\1]'),
         (r'ti2Amplitude(\d+)',r'ti2AmplitudeControls[\1]'),
         (r'ti2CoarseRaw(\d+)',r'ti2CoarseRaw[\1]'),
@@ -159,6 +177,20 @@ def descriptor(field):
     if extended:return extended
     key=field['field'];kind=field['kind'];default=field['default']
     d=dict(id=key,name=human(key),field=key,expression=expression(key),kind=kind,default=default,min=0,max=1,scale=1,unit='')
+    if key.startswith('tiModulation.'):
+        if key.endswith(('.enabled','.envelope','.mono')) or key=='tiModulation.lfo3Sync':
+            return dict(d,readonly=True)
+        if key.endswith('.source'):d.update(max=39)
+        elif key in ('tiModulation.lfo2.destination','tiModulation.classicFmSource'):d.update(max=6)
+        elif key in ('tiModulation.filterFmDepth','tiModulation.velocityFmDepth'):d.update(min=-64,max=63)
+        elif key.endswith('.extraWave'):d.update(max=63)
+        elif key=='tiModulation.lfo3Wave':d.update(max=67)
+        elif key=='tiModulation.lfo3Rate':d.update(kind='log',min=.01,max=40,unit='Hz')
+        elif key=='tiModulation.lfo3Beats':d.update(kind='log',min=.0625,max=64,unit='beats')
+        elif key!='tiModulation.lfo2.amount' and (re.search(r'(\.amount\d*|Depth\d|\.contour)$',key)):
+            d.update(min=-64,max=63)
+        else:d.update(max=127)
+        return dict(d,readonly=True)
     if internal_dsp_metadata(key):d['readonly']=True
     if kind=='choice':
         d['choices']=field['choices'].split('|');d['max']=len(d['choices'])-1
@@ -253,6 +285,10 @@ def generate_header(parameters):
            f'constexpr int kFilterOffsetIndex={byid["filter2OffsetSemitones"]};',
            f'constexpr int kFilterCutoffLinkIndex={byid["filterCutoffLink"]};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
+           'struct LfoWaveBinding { int basic,extra,editor; };',
+           'inline constexpr std::array<LfoWaveBinding,2> kLfoWaveBindings{{'+','.join(
+               '{'+','.join(str(byid[key]) for key in (f'lfo{i}.waveform',f'tiModulation.lfo{i}.extraWave',f'ui.lfo{i}.waveform'))+'}'
+               for i in range(2))+'}};',
            'inline constexpr std::array<int,2> kClassicKeyFollowParameters{'+','.join(str(byid[f'classic{i}.keyFollow']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kClassicKeyFollowOverrideParameters{'+','.join(str(byid[f'classic{i}.keyFollowOverride']) for i in range(2))+'};',
            'inline constexpr std::array<int,3> kClassicBlendParameters{'+','.join(str(byid[f'classic{i}.blend']) for i in range(3))+'};',
@@ -289,6 +325,9 @@ def generate_header(parameters):
     lines+=['}','inline std::vector<float> valuesForPatch(const virion::Patch& patch) {','    std::vector<float> values(kParamCount);']
     for i,p in enumerate(parameters):
         value=f'float(double(patch.{p["expression"]})/{p["scale"]})' if 'expression' in p else str(p['default'])
+        if p['id'] in ('ui.lfo0.waveform','ui.lfo1.waveform'):
+            lfo=int(p['id'][6])
+            value=f'float(virion::tiLfoWaveform(patch.lfos[{lfo}].waveform,patch.tiModulation.lfos[{lfo}].extraWave))'
         if p['id'].startswith('source') and p['id'].endswith(('.type','.waveform')):
             osc=int(p['id'][6])+1
             mode=f'int(patch.oscillator{osc})'
@@ -349,18 +388,24 @@ def generate_header(parameters):
     lines.append('inline constexpr std::array<int,16> kUIQLinkParameters{'+','.join(str(byid[f'ui.qlink.{i}']) for i in range(16))+'};')
     # TI destination ordinals. Only map controls with an existing sound path.
     soft_targets={
-        14:'gain',16:'pan',19:'unisonDetuneCents',20:'unisonStereoSpread',
+        14:'gain',16:'pan',17:'ti2TransposeRaw',18:'tiModulation.portamento',19:'unisonDetuneCents',20:'unisonStereoSpread',
         22:'effects.chorusMix',23:'effects.chorusRateHz',24:'effects.chorusDepthMs',
         25:'effects.chorusDelayMs',26:'effects.chorusFeedback',
         27:'effects.delayMix',28:'effects.delaySeconds',29:'effects.delayFeedback',
         30:'effects.delayModRateHz',31:'effects.delayModDepthMs',
+        34:'oscillator1Semitones',39:'tiModulation.filterFmDepth',
         41:'noiseLevel',42:'resonanceQ',43:'resonance2Q',
         44:'filter1EnvelopeOctaves',45:'filter2EnvelopeOctaves',
         46:'filter1KeyTracking',47:'filter2KeyTracking',
-        66:'filter1VelocityEnvelope',67:'filter2VelocityEnvelope',
+        48:'tiModulation.lfo0.contour',54:'tiModulation.lfo1.contour',
+        60:'tiModulation.lfo3Rate',61:'tiModulation.lfo2.amount',
+        62:'tiModulation.bendUp',63:'tiModulation.bendDown',
+        65:'tiModulation.velocityFmDepth',66:'filter1VelocityEnvelope',67:'filter2VelocityEnvelope',
         68:'filter1VelocityResonance',69:'filter2VelocityResonance',
-        82:'ringModLevel',84:'effects.delayColor',87:'effects.drive',
+        80:'ti2OscInitPhase',81:'tiModulation.punch',82:'ringModLevel',83:'tiModulation.noiseColor',
+        84:'effects.delayColor',87:'effects.drive',
         89:'oscillator3Level',90:'oscillator3Semitones',91:'oscillator3DetuneCents',
+        92:'tiModulation.lfo0.amount',93:'tiModulation.lfo1.amount',
         94:'effects.phaserMix',95:'effects.phaserRateHz',96:'effects.phaserDepth',
         97:'effects.phaserFrequencyHz',98:'effects.phaserFeedback',99:'effects.phaserSpread',
         100:'effects.reverbSize',101:'effects.reverbDamping',102:'effects.reverbColor',103:'effects.reverbFeedback',
@@ -371,9 +416,13 @@ def generate_header(parameters):
         121:'grain0.shift',122:'grain1.shift',123:'grain0.spread',124:'grain1.spread',
         125:'wavetable0.sharpness',126:'wavetable1.sharpness',127:'effects.filterBankMix',
     }
+    for lfo, first in [(1,49),(2,55)]:
+        for depth in range(5):
+            soft_targets[first+depth]=f'tiModulation.lfo{lfo}Depth{depth}'
     lines.append('inline constexpr std::array<int,128> kTISoftSoundTargets{'+
                  ','.join(str(byid[soft_targets[code]]) if code in soft_targets else '-1'
                           for code in range(128))+'};')
+    lines.append(f'constexpr int kTISoftClassicFMModeIndex={byid["tiModulation.classicFmSource"]};')
     overview=['gain','browser.current','ui.presets.open','oscillatorMix','oscillator12Level','oscillator3Level',
               'subLevel','subWaveform','noiseLevel','ringModLevel','unison','cutoffHz','resonanceQ',
               'cutoff2Hz','resonance2Q','filterCutoffLink','filter1.graph.offset']
@@ -386,6 +435,24 @@ def generate_header(parameters):
                          ('DelaySync','effects.delaySync'),('ReverbMode','effects.reverbMode'),
                          ('MainFilter2QLink','ui.filter2.cutoffOrOffset')]:
         lines.append(f'inline constexpr int kTI{key}Index={byid[identity]};')
+    for selector in ('chorusType','delayMode','delayType','reverbType','filterBankType','distortionType'):
+        label=selector[0].upper()+selector[1:]
+        choices=mpc_effects.CHOICES[selector]
+        if selector!='delayMode':
+            lines.append(f'inline constexpr int kTISoft{label}Index={byid["effects."+selector]};')
+        lines.append(f'inline constexpr std::array<const char*,{len(choices)}> kTISoft{label}Names{{'+
+                     ','.join(json.dumps(name) for name in choices)+'};')
+    lines.append('inline constexpr std::array<int,5> kTISoftFilterBankFrequencyTargets{-1,'+
+                 ','.join(str(byid[f'effects.{key}'])
+                          for key in ('filterBankFrequencyHz','frequencyShiftHz','vowelMorph','combNote'))+'};')
+    lines.append('inline constexpr std::array<std::array<int,4>,2> kTISoftPulseWidthTargets{{')
+    for osc in range(2):
+        classic=byid[f'source{osc}.classic.width']
+        hypersaw=byid[f'hyper{osc}.spread']
+        pwm=byid[f'wavePWM{osc}.width']
+        lines.append(f'    {{{{{classic},{hypersaw},-1,{pwm}}}}},')
+    lines.append('}};')
+    lines.append(f'inline constexpr int kTISoftChorusBalanceIndex={byid["effects.chorusBalance"]};')
     lines.append('constexpr int kUINavigationOpenIndex='+str(byid['ui.nav.open'])+';')
     lines.append('constexpr int kUIBrowserOpenIndex='+str(byid['ui.presets.open'])+';')
     knob_routes=list(mpc_source_grid.knob_routes())
@@ -438,6 +505,21 @@ def generate_header(parameters):
         destinations=','.join(controls[f'dest{leg}'] for leg in range(3))
         amounts=','.join(str(byid[prefix+f'amount{leg}']) for leg in range(3))
         lines.append('    {'+controls['source']+',{{'+destinations+'}},{{'+amounts+'}}},')
+    lines.append('}};')
+    lines.append(f'constexpr int kTISoftTransposeIndex={byid["ti2TransposeRaw"]};')
+    lines.append('inline constexpr std::array<int,3> kTISoftTransposeParameters{'+
+                 ','.join(str(byid[f'oscillator{osc}Semitones']) for osc in range(1,4))+'};')
+    for name in ('Name','Destination'):
+        indices=','.join(str(byid[f'tiModulation.soft{name}{slot}']) for slot in range(3))
+        lines.append(f'inline constexpr std::array<int,3> kTISoft{name}Parameters{{'+indices+'};')
+    lines.append(f'constexpr int kTIRawMatrixEnabledIndex={byid["tiModulation.enabled"]};')
+    lines.append('struct TIRawMatrixSlot { int source; std::array<int,3> destinations,amounts; };')
+    lines.append('inline constexpr std::array<TIRawMatrixSlot,6> kTIRawMatrixSlots{{')
+    for slot in range(6):
+        prefix=f'tiModulation.slot{slot}.'
+        destinations=','.join(str(byid[prefix+f'destination{leg}']) for leg in range(3))
+        amounts=','.join(str(byid[prefix+f'amount{leg}']) for leg in range(3))
+        lines.append(f'    {{{byid[prefix+"source"]},{{{{{destinations}}}}},{{{{{amounts}}}}}}},')
     lines.append('}};')
     for name, options in TI_MATRIX_CHOICES.items():
         lines.append(f'inline constexpr std::array<unsigned,{len(options)}> kTIMatrix{name.title()}Codes{{'+
@@ -526,6 +608,12 @@ def main():
                dict(id=f'source{osc}.grain.spread',name=f'Osc {osc+1} Formant Spread',kind='float',min=0,max=127,default=0)]
         for spec in specs:
             if spec['id'] not in existing:parameters.append(dict(**spec,scale=1,unit='',readonly=True,ui_control=True))
+    lfo_shapes=['Sine','Triangle','Saw','Square','Sample Hold','Sample & Glide']+[f'Spectral {n}' for n in range(3,65)]
+    for lfo in range(2):
+        identity=f'ui.lfo{lfo}.waveform'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'LFO {lfo+1} Waveform',kind='choice',min=0,max=len(lfo_shapes)-1,
+                                   default=0,choices=lfo_shapes.copy(),scale=1,unit='',readonly=True,ui_control=True))
     ui_specs=[]
     for parameter in parameters:
         if (parameter.get('readonly') and not parameter.get('ui_control')) or (parameter['id'].startswith('browser.') and parameter['id']!='browser.category'):continue

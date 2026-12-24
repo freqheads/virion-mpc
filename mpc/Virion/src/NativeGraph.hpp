@@ -17,7 +17,7 @@ constexpr size_t tableReferenceSize=kNativeTableReferenceLayers*kNativeTableRefe
 constexpr size_t tableFocusDepth=tableReferenceSize;
 static_assert(tableFocusDepth<tableActiveStart);
 constexpr unsigned nativeFilterMask=(1u<<3)|(1u<<4);
-constexpr unsigned nativeAutomaticMask=(1u<<5)-1;
+constexpr unsigned nativeAutomaticMask=(1u<<graphCount)-1;
 // Use alternate bins on most of the log axis and preserve the original
 // spacing near the upper edge, where high-Q responses can narrow sharply.
 // The skin uses the same breakpoint and retains the original Y parameter IDs.
@@ -66,6 +66,14 @@ inline constexpr auto kParameters=[] {
 constexpr const std::array<int,pointCount>& parameters(){return kParameters;}
 using Inputs=std::array<double,9>;
 
+inline double lfoFrequency(const virion::LfoSettings& settings,double tempo) {
+    return settings.tempoSync?std::clamp(tempo/(60.0*settings.beatsPerCycle),0.01,40.0):settings.rateHz;
+}
+
+inline virion::LfoWave lfoWave(const virion::Patch& patch,size_t channel) {
+    return virion::tiLfoWaveform(patch.lfos[channel].waveform,patch.tiModulation.lfos[channel].extraWave);
+}
+
 // Match the static render inputs so edits only recalculate requested graphs
 // whose waveform, small-signal response or LFO curve has changed.
 inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tempo) {
@@ -93,8 +101,8 @@ inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tem
                 double(!second && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6)),
                 double(patch.ti2ClassicFilters),double(virion::analogFilterMode(mode)?patch.analogDriveRaw:0)};
     }
-    const auto& lfo=patch.lfos[size_t(graph-5)];
-    return {double(lfo.waveform),lfo.tempoSync?tempo/60/lfo.beatsPerCycle:lfo.rateHz,rate};
+    const size_t channel=size_t(graph-5);
+    return {double(lfoWave(patch,channel)),lfoFrequency(patch.lfos[channel],tempo)};
 }
 
 // Use the same immutable source tables as the oscillator. The display is a
@@ -160,6 +168,19 @@ template<class Sample> inline void curve(float* output,int count,Sample sample,b
         output[point]=float(code/levels)/float(levels-1);
     }
     output[count]=float(code%levels)/float(levels-1);
+}
+
+inline void lfoScope(float* output,virion::LfoWave wave,double hz,
+                     const virion::ti2::OscillatorTables* tables) {
+    virion::Lfo generator;
+    const bool spectral=unsigned(wave)>unsigned(virion::LfoWave::sampleGlide);
+    curve(output,virion_visual::wavePoints,[&](int,int count) {
+        if(!spectral || !tables || !tables->hasClassic)
+            return generator.process(spectral?virion::LfoWave::sine:wave,hz,count);
+        const auto phase=virion::ti2::oscillatorPhaseWord(generator.phase());
+        generator.advance(hz,count);
+        return virion::ti2::classicSpectralSample(*tables,unsigned(wave)-4,phase)/8388608.0;
+    },true);
 }
 
 inline void hyperSawScope(float* output,const virion::ti2::OscillatorTables& tables,

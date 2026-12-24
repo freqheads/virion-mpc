@@ -17,6 +17,24 @@ inline bool patchValueEqual(const LfoSettings& a,const LfoSettings& b) {
         patchValueEqual(a.tempoSync,b.tempoSync) &&
         patchValueEqual(a.beatsPerCycle,b.beatsPerCycle);
 }
+inline bool patchValueEqual(const TIMatrixSlot& a, const TIMatrixSlot& b) {
+    return a.source == b.source && a.destinations == b.destinations && a.amounts == b.amounts;
+}
+inline bool patchValueEqual(const TILfoControls& a, const TILfoControls& b) {
+    return a.envelope == b.envelope && a.mono == b.mono && a.contour == b.contour &&
+        a.keyFollow == b.keyFollow && a.trigger == b.trigger && a.fade == b.fade &&
+        a.destination == b.destination && a.extraWave == b.extraWave && a.amount == b.amount;
+}
+inline bool patchValueEqual(const TIModulationSettings& a, const TIModulationSettings& b) {
+    return a.enabled == b.enabled && patchValueEqual(a.slots, b.slots) &&
+        patchValueEqual(a.lfos, b.lfos) && a.softDestinations == b.softDestinations &&
+        a.softNames == b.softNames && a.lfo1Depths == b.lfo1Depths && a.lfo2Depths == b.lfo2Depths &&
+        a.portamento == b.portamento && a.noiseColor == b.noiseColor &&
+        a.bendUp == b.bendUp && a.bendDown == b.bendDown &&
+        a.classicFmSource == b.classicFmSource && a.classicFmAmount == b.classicFmAmount &&
+        a.filterFmDepth == b.filterFmDepth && a.velocityFmDepth == b.velocityFmDepth && a.punch == b.punch && a.lfo3Rate == b.lfo3Rate && a.lfo3Wave == b.lfo3Wave && a.lfo3Sync == b.lfo3Sync &&
+        a.lfo3Beats == b.lfo3Beats;
+}
 inline bool patchValueEqual(const ModSlot& a,const ModSlot& b) {
     return patchValueEqual(a.source,b.source) &&
         patchValueEqual(a.destination,b.destination) &&
@@ -175,6 +193,7 @@ inline bool samePatch(const Patch& a,const Patch& b) {
         detail::patchValueEqual(a.modulationEnvelopes,b.modulationEnvelopes) &&
         detail::patchValueEqual(a.lfos,b.lfos) &&
         detail::patchValueEqual(a.modulation,b.modulation) &&
+        detail::patchValueEqual(a.tiModulation,b.tiModulation) &&
         detail::patchValueEqual(a.effects,b.effects) &&
         detail::patchValueEqual(a.arpeggiator,b.arpeggiator);
 }

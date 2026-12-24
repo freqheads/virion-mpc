@@ -82,18 +82,6 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
                 '0 0 1280 628','No','Show','Always'))
     by_title={page['title']:index for index,page in enumerate(layout)}
     by_id={parameter['id']:index for index,parameter in enumerate(params)}
-    # Source and filter plots are automatic. LFO plots still use the
-    # request button so their separate display cost stays opt-in.
-    page_id=by_title['LOW FREQUENCY OSCILLATORS']
-    handle=f'Parameter {by_id["ui.graphRequest.lfos"]}'
-    caption='SHOW WAVEFORM'
-    key=f'NativeGraphRequest{page_id}'
-    actions=[ui.action(event,'Toggle Switch',handle) for event in ('Mouse Down','Enter Pressed')]
-    text=label(key+' caption',caption,'0 0 152 48',15,'fff4f3ef',align='horizontallyCentred verticallyCentred')
-    definitions.append(ui.obj(('key',key),('value',ui.component_definition(actions,[text],'ff354054'))))
-    children=get(get(tabs[page_id],'componentDefinition'),'componentsData')
-    children.append(ui.entry(caption,key,ui.obj(('version',1),('handleName',handle)),
-        '904 12 152 48','Yes','Show','Always'))
     details=[('OSC COMMON','ui.osc.details',('OSC 2',)),
              ('FILTER COMMON','ui.filter.details',('DUAL FILTERS',)),
              ('AMPLITUDE DETAIL','ui.envelope.details',('FOUR ENVELOPES',)),

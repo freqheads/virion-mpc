@@ -161,7 +161,9 @@ def build_pages(parameters,*,native_tabs=False):
     page('FILTER','FILTER COMMON',mpc_filter_panels.detail_keys(),'filterdetails')
     page('ENV','FOUR ENVELOPES',[prefix+'.'+stage for prefix in ['amplitude','filterEnvelope','modEnvelope0','modEnvelope1'] for stage in ['attack','decay','sustain','release']],'envelopepanels')
     page('ENV','AMPLITUDE DETAIL',['amplitudeVelocityAmount','ti2Amplitude',None,None]+[f'ti2Amplitude{i}' for i in range(5)]+['ti2FilterEnvelope']+[f'ti2FilterEnvelope{i}' for i in (0,1,2,4)])
-    page('LFO','LOW FREQUENCY OSCILLATORS',[f'lfo{i}.{s}' for i in range(2) for s in ['waveform','rateHz','tempoSync','beatsPerCycle']],'lfopanels')
+    used.update(table[f'lfo{i}.waveform'] for i in range(2))  # Legacy automation remains published.
+    page('LFO','LOW FREQUENCY OSCILLATORS',[key for i in range(2) for key in
+         (f'ui.lfo{i}.waveform',f'lfo{i}.rateHz',f'lfo{i}.tempoSync',f'lfo{i}.beatsPerCycle')],'lfopanels')
     for start in range(0,32,4):
         slot=start//4
         legacy=[f'mod{i}.{field}' if field else None

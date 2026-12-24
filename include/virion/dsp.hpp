@@ -332,7 +332,7 @@ private:
     std::uint32_t state_ = 1;
 };
 
-enum class LfoWave { sine, triangle, saw, square, sampleHold };
+enum class LfoWave { sine, triangle, saw, square, sampleHold, sampleGlide };
 struct LfoSettings {
     LfoWave waveform = LfoWave::sine;
     double rateHz = 1.0;
@@ -348,17 +348,23 @@ public:
         case LfoWave::saw: output = 2.0 * phase_ - 1.0; break;
         case LfoWave::square: output = phase_ < 0.5 ? 1.0 : -1.0; break;
         case LfoWave::sampleHold: output = held_; break;
+        case LfoWave::sampleGlide: output = previous_ + (held_ - previous_) * phase_; break;
         default: output = std::sin(2.0 * pi * phase_); break;
         }
         advance(hz,sampleRate);
         return output;
     }
+    double phase() const { return phase_; }
+    bool wrapped() const { return wrapped_; }
+    void resetPhase(double phase) { phase_ = phase; wrapped_ = false; }
     void advance(double hz, double sampleRate) {
         phase_ += hz / sampleRate;
-        if (phase_ >= 1.0) { phase_ -= 1.0; held_ = noise_.next(); }
+        wrapped_ = phase_ >= 1.0;
+        if (wrapped_) { phase_ -= 1.0; previous_ = held_; held_ = noise_.next(); }
     }
 private:
-    double phase_ = 0.0, held_ = 0.0;
+    double phase_ = 0.0, held_ = 0.0, previous_ = 0.0;
+    bool wrapped_ = false;
     Noise noise_;
 };
 } // namespace virion

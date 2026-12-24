@@ -28,6 +28,237 @@ double response(double hz,double low,double high){
     double power=0;for(unsigned i=0;i<24000;++i){auto v=fx.process({.1*std::sin(2*pi*hz*i/48000),0});if(i>=12000)power+=v.left*v.left;}
     return std::sqrt(power/12000/.005);
 }
+void verifyTIMatrixEffects() {
+    for (const bool expanded : {false, true}) {
+        Effects base, modulated;
+        base.prepare(48000);
+        modulated.prepare(48000);
+        auto settings = dry();
+        settings.expanded = expanded;
+        settings.delaySeconds = .03;
+        settings.delayFeedback = 0;
+        base.setSettings(settings,120,true);
+        modulated.setSettings(settings,120,true);
+        std::array<double,128> offsets{};
+        // The delayed impulse is already in the ring when its send is raised.
+        for (unsigned i=0; i<1440; ++i) {
+            const Stereo input{i==0 ? .75 : 0.,0.};
+            const auto dryFrame=base.process(input);
+            modulated.setTIMatrixModulation(offsets);
+            const auto wetFrame=modulated.process(input);
+            check(dryFrame.left==wetFrame.left && dryFrame.right==wetFrame.right,
+                  "neutral effect modulation preserves audio exactly");
+            if (i==99) offsets[67]=1;
+        }
+        check(std::abs(modulated.process({0,0}).left)>.25,
+              "live delay send reveals the existing echo without clearing delay history");
+        modulated.reset();
+        base.reset();
+        check(difference(render(base),render(modulated))==0,
+              "effect reset restores the unmodulated settings");
+
+        settings.delayMode=0;
+        settings.chorusType=0;
+        settings.reverbMode=0;
+        settings.distortionType=0;
+        base.setSettings(settings,120,true);
+        modulated.setSettings(settings,120,true);
+        offsets[62]=offsets[72]=offsets[127]=1;
+        modulated.setTIMatrixModulation(offsets);
+        check(difference(render(base),render(modulated))==0,
+              "effect matrix modulation respects disabled effect modes");
+    }
+    Effects base, modulated;
+    base.prepare(48000);
+    modulated.prepare(48000);
+    auto settings=dry();
+    settings.eqMidGainDb=12;
+    settings.eqMidQ=std::pow(120.,.25);
+    base.setSettings(settings,120,true);
+    modulated.setSettings(dry(),120,true);
+    std::array<double,128> offsets{};
+    offsets[117]=.25;
+    offsets[119]=.25;
+    modulated.setTIMatrixModulation(offsets);
+    check(difference(render(modulated),render(base))==0,
+          "expanded matrix EQ matches the native settings path");
+    allocation_probe::allocations=0;
+    allocation_probe::trackAllocations=true;
+    for (unsigned i=0; i<128; ++i) {
+        offsets[117]=double(i)/128;
+        offsets[72]=double(i)/128;
+        modulated.setTIMatrixModulation(offsets);
+        modulated.process({.25,-.125});
+    }
+    allocation_probe::trackAllocations=false;
+    check(allocation_probe::allocations==0,"effect modulation updates without allocating");
+}
+
+void verifySelectiveTIModules() {
+    Effects legacy, expanded;
+    legacy.prepare(48000);
+    expanded.prepare(48000);
+    auto s=dry();
+    s.expanded=false;
+    const auto mixedProgram=[&](unsigned matrixId, unsigned softId, const EffectsSettings& targeted,
+                                const std::array<double,128>& offsets) {
+        const unsigned mask=Effects::tiLegacyModuleForMatrixDestination(matrixId);
+        check(mask && Effects::tiLegacyModuleForSoftDestination(softId)==mask,
+              "matrix and Soft Knob destinations select the same legacy module");
+        check(Effects::supportsTIMatrixDestination(matrixId,false,mask) &&
+              !Effects::supportsTIMatrixDestination(matrixId,false),
+              "legacy matrix admission is selective");
+        legacy.reset();
+        legacy.setTILegacyModules(mask);
+        legacy.setSettings(targeted,120,true);
+        legacy.setTIMatrixModulation(offsets);
+        auto reference=targeted;
+        reference.expanded=true;
+        expanded.reset();
+        expanded.setSettings(reference,120,true);
+        expanded.setTIMatrixModulation(offsets);
+        check(difference(render(legacy),render(expanded))<1e-10,
+              "selective legacy module reuses Expanded processing and reacts to the same modulation");
+    };
+    std::array<double,128> offsets{};
+    auto targeted=s;
+    offsets[102]=.5;
+    mixedProgram(102,94,targeted,offsets);
+    offsets={};
+    offsets[117]=.25;
+    mixedProgram(117,112,targeted,offsets);
+    offsets={};
+    offsets[96]=.1;
+    targeted.filterBankType=1;
+    targeted.filterBankFrequencyHz=220;
+    mixedProgram(96,88,targeted,offsets);
+
+    legacy.reset();
+    legacy.setTILegacyModules(0);
+    s.delaySeconds=.03;
+    s.delayMix=1;
+    legacy.setSettings(s,120,true);
+    legacy.process({.75,0});
+    for (unsigned frame=1; frame<1440; ++frame) {
+        if (frame==1000) {
+            legacy.setTILegacyModules(Effects::tiLegacyModuleForSoftDestination(94));
+            legacy.setSettings(s,120);
+        }
+        legacy.process({0,0});
+    }
+    check(legacy.process({0,0}).left==.75,
+          "changing a selective legacy module preserves the separate effect's delay history");
+}
+
+void verifySelectiveTITailModules() {
+    Effects fx, reference;
+    fx.prepare(48000);
+    reference.prepare(48000);
+    auto s=dry();
+    s.expanded=false;
+    s.chorusDepthMs=0;
+    s.chorusDelayMs=12;
+    s.delaySeconds=.03;
+    s.delayFeedback=0;
+    const auto setModule=[&](unsigned matrixId,unsigned softId) {
+        const auto mask=Effects::tiLegacyModuleForMatrixDestination(matrixId);
+        check(mask && Effects::tiLegacyModuleForSoftDestination(softId)==mask,
+              "matrix and Soft Knob select the same TI tail module");
+        fx.setTILegacyModules(mask);
+    };
+    fx.setSettings(s,120,true);
+    fx.process({.75,0});
+    for (unsigned frame=1; frame<576; ++frame) {
+        if (frame==500) {
+            setModule(65,25);
+            s.chorusMix=1;
+            fx.setSettings(s,120,true);
+        }
+        fx.process({0,0});
+    }
+    check(fx.process({0,0}).left==.75,
+          "live TI chorus activation reads the impulse from the original chorus ring");
+
+    fx.reset();
+    fx.setTILegacyModules(0);
+    s.chorusMix=0;
+    s.delayMix=1;
+    fx.setSettings(s,120,true);
+    fx.process({.75,0});
+    for (unsigned frame=1; frame<1440; ++frame) {
+        if (frame==1000) {
+            setModule(70,30);
+            fx.setSettings(s,120,true);
+        }
+        fx.process({0,0});
+    }
+    check(fx.process({0,0}).left==.75,
+          "live TI delay activation reads the impulse from the original delay ring");
+
+    fx.reset();
+    fx.setTILegacyModules(0);
+    s.delayMix=0;
+    s.reverbMix=1;
+    s.reverbColor=0;
+    s.reverbPredelayMs=0;
+    fx.setSettings(s,120,true);
+    reference.setSettings(s,120,true);
+    fx.process({.75,0});
+    reference.process({.75,0});
+    for (unsigned frame=1; frame<1426; ++frame) {
+        if (frame==1000) {
+            setModule(110,102);
+            fx.setSettings(s,120,true);
+            std::array<double,128> offsets{};
+            offsets[110]=.25;
+            fx.setTIMatrixModulation(offsets);
+        }
+        fx.process({0,0});
+        reference.process({0,0});
+    }
+    const auto wet=reference.process({0,0});
+    const auto colored=fx.process({0,0});
+    check(std::abs(wet.left)>.001 && std::abs(wet.left*1.2-colored.left)<1e-12,
+          "live TI reverb color retains the existing reverb network tail");
+
+    fx.reset();
+    reference.reset();
+    s.chorusType=0;s.delayType=0;s.delayMode=0;s.reverbMode=0;s.reverbMix=0;
+    fx.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(65) |
+                         Effects::tiLegacyModuleForMatrixDestination(70) |
+                         Effects::tiLegacyModuleForMatrixDestination(110));
+    fx.setSettings(s,120,true);
+    reference.setSettings(s,120,true);
+    std::array<double,128> offsets{};
+    offsets[65]=offsets[66]=offsets[70]=offsets[71]=offsets[92]=offsets[110]=offsets[111]=offsets[112]=1;
+    fx.setTIMatrixModulation(offsets);
+    check(difference(render(fx),render(reference))==0,
+          "the selected TI tail processors remain gated when the preset effect is off");
+
+    for (const unsigned id : {65u,66u,70u,71u,92u,110u,111u,112u}) {
+        fx.reset();
+        reference.reset();
+        auto enabled=dry();
+        enabled.expanded=false;
+        enabled.chorusMix=.65;
+        enabled.chorusFeedback=.4;
+        enabled.delayMix=.7;
+        enabled.delaySeconds=.035;
+        enabled.delayModDepthMs=4;
+        enabled.reverbMix=.65;
+        enabled.reverbMode=2;
+        const auto mask=Effects::tiLegacyModuleForMatrixDestination(id);
+        fx.setTILegacyModules(mask);
+        reference.setTILegacyModules(mask);
+        fx.setSettings(enabled,120,true);
+        reference.setSettings(enabled,120,true);
+        offsets={};
+        offsets[id]=.25;
+        fx.setTIMatrixModulation(offsets);
+        check(difference(render(fx),render(reference))>.05,
+              "each selected TI chorus, delay and reverb matrix destination changes output");
+    }
+}
 }
 int main(){
     using namespace virion;
@@ -74,5 +305,8 @@ int main(){
     fx.reset();allocation_probe::trackAllocations=false;check(allocation_probe::allocations==0,"expanded effects realtime path allocation-free");
     // Rate extremes and maximum settings must not produce nonfinite output.
     for(double rate:{8000.,44100.,48000.,96000.,192000.}){fx.prepare(rate);all.filterBankType=3;all.filterBankResonanceQ=20;all.phaserFeedback=.95;all.chorusFeedback=.95;all.delayFeedback=.95;all.reverbFeedback=.95;all.reverbSize=1;fx.setSettings(all);for(unsigned i=0;i<12000;++i){auto v=fx.process({i==0?1.:0,0});check(std::isfinite(v.left)&&std::isfinite(v.right),"extreme rate and feedback finite");}}
+    verifyTIMatrixEffects();
+    verifySelectiveTIModules();
+    verifySelectiveTITailModules();
     std::cout<<"PASS: "<<variants<<" native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n";
 }

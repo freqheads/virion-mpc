@@ -119,9 +119,9 @@ inline constexpr std::array<const char*, 128> matrixDestinations{{
     "Slot 2 Amount 2", "Slot 3 Amount 1", "Slot 3 Amount 2", "Slot 3 Amount 3", nullptr, "Punch Intensity",
     "Ring Modulator", "Noise Color", "Delay Coloration", "Slot 1 Amount 2", "Slot 1 Amount 3", "Distortion Intensity",
     "Filterbank Freq", "Osc 3 Volume", "Osc 3 Pitch", "Osc 3 Detune", "LFO 1 Assign Amt", "LFO 2 Assign Amt",
-    "Phaser Mix", "Phaser Mod Rate", "Phaser Mod Depth", "Phaser Frequency", "Phaser Feedback", nullptr,
-    "Reverb Time", "Reverb Damping", "Reverb Color", "Reverb PreDelay", nullptr, "Surround Balance",
-    "Arp Note Length", "Arp Swing Factor", "Arp Pattern", "EQ Mid Gain", "EQ Mid Frequency", nullptr,
+    "Phaser Mix", "Phaser Mod Rate", "Phaser Mod Depth", "Phaser Frequency", "Phaser Feedback", "Phaser Spread",
+    "Reverb Time", "Reverb Damping", "Reverb Color", "Reverb PreDelay", "Reverb Feedback", "Surround Balance",
+    "Arp Note Length", "Arp Swing Factor", "Arp Pattern", "EQ Mid Gain", "EQ Mid Frequency", "EQ Mid Q-Factor",
     "Slot 4 Amount 1", "Slot 5 Amount 1", "Slot 6 Amount 1", "Osc 1 F-Shift", "Osc 2 F-Shift", "Osc 1 F-Spread",
     "Osc 2 F-Spread", "Distortion Mix",
 }};

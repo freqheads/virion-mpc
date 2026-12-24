@@ -468,7 +468,7 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455,"display layout choices add no native patch fields");
+    check(kNativeFieldCount==455+98,"only TI modulation and LFO state extends the native patch fields");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -1409,6 +1409,9 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
     patch.oscillator2=Waveform::saw;patch.oscillator3=Waveform::triangle;
     patch.wavetableIds[0]=1;
     patch.filter1Mode=FilterMode::lowpass12;patch.ti2ClassicFilters=false;patch.cutoffHz=900;
+    patch.lfos[0].waveform=LfoWave::sine;
+    patch.lfos[1].waveform=LfoWave::square;
+    patch.lfos[0].rateHz=patch.lfos[1].rateHz=1;
     loadPatchFixture(*plugin,valuesForPatch(patch));
     effect.object=plugin.get();effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
     effect.dispatcher=&virionDispatcher;plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
@@ -1438,8 +1441,79 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
     };
     const int filterRequest=kUIGraphRequestParameters[4];
     const float filterRequestState=plugin->getNormalised(filterRequest);
-    check(wait([&]{return plugin->visualsReady() && scopePublished(1) && scopePublished(2) && scopePublished(3);}),
-          "native waveforms and the filter response publish before any graph request button is used");
+    check(wait([&]{return plugin->visualsReady() && scopePublished(1) && scopePublished(2) &&
+                          scopePublished(3) && scopePublished(5) && scopePublished(6);}),
+          "native oscillator, filter and LFO plots publish without a graph request");
+    const auto graphPoints=[&](int graph) {
+        std::array<float,virion_visual::wavePoints+1> result{};
+        for(size_t point=0;point<result.size();++point)
+            result[point]=cached(virion_native_graph::parameter(graph,int(point)));
+        return result;
+    };
+    const auto sine=graphPoints(5),square=graphPoints(6);
+    check(std::abs(sine[0]-.5f)<.01f && sine[24]>.93f && sine[72]<.07f &&
+          square[0]>.93f && square[24]>.93f && square[72]<.07f,
+          "the two LFO plots use their independent selected waveforms");
+    const auto& waveBinding=kLfoWaveBindings[0];
+    const int shape=waveBinding.editor;
+    const auto setLfoShape=[&](LfoWave wave) {
+        effect.setParameter(&effect,plugin->hostParameter(shape),plugin->param(shape).toNormalised(float(wave)));
+    };
+    setLfoShape(LfoWave::triangle);
+    check(wait([&]{return plugin->visualsReady() && graphPoints(5)[0]<.07f;}) && graphPoints(6)==square,
+          "an LFO waveform edit refreshes only its own automatic plot");
+    const int lfoRate=indexOf(*plugin,"lfo0.rateHz");
+    effect.setParameter(&effect,plugin->hostParameter(lfoRate),plugin->param(lfoRate).toNormalised(2.f));
+    setLfoShape(LfoWave::sampleGlide);
+    check(wait([&] {
+        const auto glide=graphPoints(5);
+        return plugin->visualsReady() && std::abs(glide[24]-.5f)<.01f &&
+               glide[60]<.45f && glide[72]<glide[60] && glide[84]<glide[72];
+    }) && graphPoints(6)==square,"Sample & Glide renders a ramp on just the selected LFO");
+    auto tables=std::make_unique<ti2::OscillatorTables>();
+    std::ifstream tableInput(mpc::contentPath("ti2-oscillators.tables"));
+    const bool hasSpectral=plugin->nativeOscillatorsReady() && tableInput &&
+        ti2::loadOscillatorTables(tableInput,*tables) && tables->hasClassic;
+    std::array<float,virion_visual::wavePoints+1> expectedLfo{};
+    const double displayRate=plugin->get(lfoRate);
+    Lfo oscillator;
+    virion_native_graph::curve(expectedLfo.data(),virion_visual::wavePoints,[&](int,int count) {
+        if(!hasSpectral)return oscillator.process(LfoWave::sine,displayRate,count);
+        const auto phase=ti2::oscillatorPhaseWord(oscillator.phase());
+        oscillator.advance(displayRate,count);
+        return ti2::classicSpectralSample(*tables,63,phase)/8388608.0;
+    },true);
+    const int open=kChoiceOpenForParameter[size_t(shape)];
+    const auto& menu=kChoicePanelBindings[size_t(kChoicePanelForControl[size_t(open)])];
+    plugin->set(menu.open,1);plugin->setNormalised(menu.cursor,1);
+    check(plugin->getInt(menu.cursor)==67 && plugin->getInt(menu.page)==6,
+          "the LFO wheel reaches the last spectral wave across menu pages");
+    plugin->set(menu.confirm,1);
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(!plugin->getBool(menu.open) && plugin->getInt(shape)==67 &&
+          plugin->audiblePatch().tiModulation.lfos[0].extraWave==63,
+          "confirming the wheel's last LFO choice updates the playback patch");
+    check(wait([&]{return plugin->visualsReady() && graphPoints(5)==expectedLfo;}) && graphPoints(6)==square,
+          "the spectral LFO uses wave 64 with a sine fallback when the spectral resource is absent");
+    const auto spectralState=plugin->internalSaveState();
+    const auto legacyLfoState=parameterPrefixState(*plugin,kBrowserCommandIndex);
+    check(plugin->param(waveBinding.basic).max==4 && plugin->getInt(waveBinding.basic)==1,
+          "the legacy LFO automation control retains its five waveforms");
+    effect.setParameter(&effect,plugin->hostParameter(waveBinding.basic),.25f);
+    check(plugin->getInt(shape)==1 && plugin->getInt(waveBinding.extra)==0,
+          "same-value legacy Triangle automation clears the editor's spectral override");
+    check(plugin->internalLoadState(spectralState.data(),spectralState.size()) &&
+          plugin->getInt(shape)==67 && plugin->getInt(waveBinding.extra)==63,
+          "a saved project restores the spectral selection through its canonical fields");
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && graphPoints(5)==expectedLfo;}),
+          "restoring the spectral selection refreshes its plot automatically");
+    check(plugin->internalLoadState(legacyLfoState.data(),legacyLfoState.size()) &&
+          plugin->getInt(shape)==1 && plugin->getInt(waveBinding.extra)==0,
+          "old chunks restore their basic waveform and discard an unrelated prior override");
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && graphPoints(5)[0]<.07f;}),
+          "old chunks refresh the graph using the original waveform");
     check(cached(kNativeTableAvailableParameters[0])==(hasTables?1.f:0.f),
           "the host sees whether the selected wavetable surface is available");
     check(scopePublished(0)==!hasTables,
@@ -1690,6 +1764,57 @@ std::array<uint8_t,28> factoryPresetReference(uint32_t program) {
     std::array<uint8_t,28> chunk{{'M','P','C','P',2,0,0,0,0,0,0,0,12,0,0,0,'V','R','F','P',1,0,0,0}};
     for(size_t i=0;i<4;++i)chunk[24+i]=uint8_t(program>>(8*i));
     return chunk;
+}
+void testFactoryArpRestore(bool withResources=false) {
+    auto* effect=createVirionEffect(nullptr);
+    check(effect && effect->numPrograms==256,"Arp regression opens the built-in factory program catalogue");
+    auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+    const int mode=indexOf(plugin,"arpeggiator.mode");
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(256);plugin.internalResume();
+    std::array<float,256> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&]{effect->processReplacing(effect,nullptr,outputs,256);};
+    struct Case { int program; virion::ArpMode mode; int pattern; };
+    // Expectations come from the factory bank bytes, independently of importVirusSingle.
+    const Case cases[]{
+        {6,virion::ArpMode::up,0},       // BaliaRp BB, version 9, User pattern.
+        {1,virion::ArpMode::upDown,0},   // DirtyBitKS, version 11, B:15 = 3, User pattern.
+        {9,virion::ArpMode::chord,46},   // Milano KS, version 11, B:15 = 6.
+        {0,virion::ArpMode::off,2},      // Cut KS, mode Off with a retained pattern.
+        {172,virion::ArpMode::off,0},    // DayZero TU, version 12, B:1 = 3 but B:15 = 0.
+        {3,virion::ArpMode::asPlayed,42} // ES Groovy, version 9, Factory pattern 42.
+    };
+    process();
+    for(const auto& fixture:cases) {
+        effect->dispatcher(effect,effSetProgram,0,fixture.program,nullptr,0);
+        const auto matchesControls=[&] {
+            return plugin.getInt(mode)==int(fixture.mode) && plugin.getInt(kArpPatternIndex)==fixture.pattern;
+        };
+        check(matchesControls(),"factory selection projects the stored Arp mode and pattern to the controls");
+        if(withResources) {
+            VstMidiEvent note{};
+            note.type=kVstMidiType;note.byteSize=sizeof(note);
+            note.midiData[0]=char(0x90);note.midiData[1]=60;note.midiData[2]=100;
+            VstEvents events{};
+            events.numEvents=1;events.events[0]=reinterpret_cast<VstEvent*>(&note);
+            effect->dispatcher(effect,effProcessEvents,0,0,&events,0);
+        }
+        // Only the SDK's pending reset may run. The new preset's step values
+        // must never be treated as a step edit that switches the pattern to User.
+        process();
+        check(matchesControls(),"the first host block preserves the selected mode and pattern");
+        if(withResources) {
+            const auto& arp=plugin.audiblePatch().arpeggiator;
+            check(plugin.ready() && arp.mode==fixture.mode && arp.pattern==fixture.pattern && plugin.activeVoices()>0,
+                  "the restored Arp settings reach the engine before the host's first note");
+        }
+    }
+    const int velocity=kArpStepParameters[1];
+    effect->setParameter(effect,plugin.hostParameter(velocity),plugin.param(velocity).toNormalised(plugin.getInt(velocity)==1?2.f:1.f));
+    process();
+    check(plugin.getInt(mode)==int(virion::ArpMode::asPlayed) && plugin.getInt(kArpPatternIndex)==0,
+          "a genuine step edit selects the User pattern and retains the active mode");
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: host factory presets restore active User and Factory Arps and preserve deliberate Off\n";
 }
 void testFactoryPresetApply(bool filePreset=false) {
     std::array<bool,kParamCount> transient{};
@@ -2049,16 +2174,23 @@ void testNativeSoftKnobs() {
         effect.setParameter(&effect,plugin->hostParameter(knob(slot)),value);
         process();
     };
-    for(const auto& route:std::array<std::pair<unsigned,const char*>,5>{{
+    for(const auto& route:std::array<std::pair<unsigned,const char*>,16>{{
             {42,"resonanceQ"},{82,"ringModLevel"},{89,"oscillator3Level"},
+            {39,"tiModulation.filterFmDepth"},{65,"tiModulation.velocityFmDepth"},{81,"tiModulation.punch"},
+            {48,"tiModulation.lfo0.contour"},{49,"tiModulation.lfo1Depth0"},
+            {53,"tiModulation.lfo1Depth4"},{58,"tiModulation.lfo2Depth3"},
+            {60,"tiModulation.lfo3Rate"},{61,"tiModulation.lfo2.amount"},
+            {92,"tiModulation.lfo0.amount"},{93,"tiModulation.lfo1.amount"},
             {105,"arpeggiator.mode"},{118,"effects.reverbMix"}}})
         check(kTISoftSoundTargets[route.first]==indexOf(*plugin,route.second),
               "direct Soft Knob targets use the TI destination ordinals");
+    check(matrixMixEffect(101)==MixEffect::none && matrixMixEffect(102)==MixEffect::phaser,
+          "Phaser Mix captions use the matrix destination ordinal");
     const int delay=indexOf(*plugin,"effects.delayMix");
     load("Squashy");
     check(wait([&]{return host.values[enabled(1)].load()==1.f && host.parameterCallbacks[readout(1)].load()>0;}) &&
-          text(knob(1),effGetParamName)=="Delay" && text(caption(1),effGetParamDisplay)=="Delay",
-          "Soft Knob 2 uses the imported custom caption in the skin and Q-Link name");
+          text(knob(1),effGetParamName)=="Simple Delay" && text(caption(1),effGetParamDisplay)=="Simple Delay",
+          "effect Soft Knob names use the selected delay in the skin and Q-Link");
     check(std::abs(effect.getParameter(&effect,plugin->hostParameter(knob(1)))-plugin->getNormalised(delay))<1e-6,
           "Soft Knob reads the existing delay mix parameter");
     check(effect.dispatcher(&effect,effCanBeAutomated,plugin->hostParameter(knob(1)),0,nullptr,0)==0,
@@ -2067,19 +2199,33 @@ void testNativeSoftKnobs() {
     check(wait([&]{return std::abs(plugin->getNormalised(delay)-.25f)<1e-6;}),
           "Soft Knob edits the canonical delay mix");
     const auto saved=plugin->internalSaveState();
+    const auto priorControllerReadout=host.parameterCallbacks[readout(1)].load();
     load("Cut KS");
     const float unassignedDelay=plugin->getNormalised(delay);
-    check(wait([&]{return host.values[enabled(1)].load()==0.f;}) &&
-          text(caption(1),effGetParamDisplay)=="Cutoff" && text(readout(1),effGetParamDisplay)=="Unavailable",
-          "unsupported CC assignment retains its authored name and is unavailable");
+    check(wait([&]{return host.parameterCallbacks[readout(1)].load()>priorControllerReadout &&
+                          host.values[enabled(1)].load()==1.f &&
+                          text(caption(1),effGetParamDisplay)=="Cutoff" &&
+                          text(readout(1),effGetParamDisplay)=="0";}),
+          "the preset cutoff controller has its authored name and a live readout");
     edit(1,.85f);
-    check(plugin->getNormalised(delay)==unassignedDelay,
-          "the previous assignment cannot receive a gesture after a preset change");
+    check(wait([&]{return text(readout(1),effGetParamDisplay)=="108" &&
+                          std::abs(host.values[knob(1)].load()-108.f/127)<1e-6;}) &&
+          plugin->getNormalised(delay)==unassignedDelay,
+          "the gesture drives the current preset's CC15 route after the assignment changes");
     check(plugin->internalLoadState(saved.data(),saved.size()),"restore saved Soft Knob preset");
     plugin->reset();process();
     check(wait([&]{return host.values[enabled(1)].load()==1.f && std::abs(host.values[knob(1)].load()-.25f)<1e-6;}) &&
-          text(knob(1),effGetParamName)=="Delay",
+          text(knob(1),effGetParamName)=="Simple Delay",
           "old chunk mechanism restores canonical sound values and reprojects the TI assignment");
+    const unsigned captionCallbacks=host.parameterCallbacks[caption(1)].load();
+    plugin->set(kTISoftDelayTypeIndex,3.f);
+    process();
+    check(wait([&]{return host.parameterCallbacks[caption(1)].load()>captionCallbacks &&
+                          text(knob(1),effGetParamName)=="Tape Doppler Delay" &&
+                          text(caption(1),effGetParamDisplay)=="Tape Doppler Delay";}),
+          "an effect-type edit refreshes both Soft Knob names at the same mix value");
+    check(std::abs(plugin->getNormalised(delay)-.25f)<1e-6,
+          "changing the caption does not change the canonical mix control");
     const auto waitForAssignment=[&](int slot,unsigned prior,const char* expected,int target) {
         const auto expectedNormal=[&]{return target>=0?plugin->getNormalised(target):0.f;};
         const bool ready=wait([&]{return host.parameterCallbacks[readout(slot)].load()>prior &&
@@ -2102,11 +2248,76 @@ void testNativeSoftKnobs() {
     const int reverb=indexOf(*plugin,"effects.reverbMix");
     prior=host.parameterCallbacks[readout(1)].load();
     load("BaliaRp BB");
-    check(waitForAssignment(1,prior,"Reverb",reverb),
+    check(waitForAssignment(1,prior,"Ambience Reverb",reverb),
           "the TI reverb-send destination binds to the canonical reverb amount");
     edit(1,.625f);
     check(std::abs(plugin->getNormalised(reverb)-.625f)<1e-6,
           "TI Reverb Send updates the same sound value as the FX page");
+    load("Droplet");
+    check(text(caption(2),effGetParamDisplay)=="Large Room Reverb",
+          "a controller with one reverb mix target displays the selected reverb type");
+    load("Plugged KS");
+    check(text(knob(1),effGetParamName)=="Mix" && text(caption(1),effGetParamDisplay)=="Mix",
+          "an authored oscillator balance Mix label remains distinct from effect wet/dry controls");
+    prior=host.parameterCallbacks[readout(0)].load();
+    load("BadWasp");
+    const int amount=kTIRawMatrixSlots[0].amounts[0];
+    check(waitForAssignment(0,prior,"Depth",amount),
+          "the TI Assign 1 Amount 1 destination binds to the first signed matrix amount");
+    edit(0,.75f);
+    check(std::abs(plugin->get(amount)-plugin->param(amount).toPlain(.75f))<1e-6,
+          "an assignment amount Soft Knob edits the existing matrix control");
+    const auto priorAmountCaption=host.parameterCallbacks[caption(0)].load();
+    plugin->set(kTIRawMatrixSlots[0].destinations[0],67.f);
+    process();
+    check(wait([&]{return host.parameterCallbacks[caption(0)].load()>priorAmountCaption &&
+                           text(caption(0),effGetParamDisplay)=="Simple Delay";}),
+          "a change to the mix destination updates a matrix amount Soft Knob caption");
+    prior=host.parameterCallbacks[readout(0)].load();
+    load("GaceBs  BB");
+    const int cutoffDepth=indexOf(*plugin,"tiModulation.lfo2Depth3");
+    check(waitForAssignment(0,prior,"Modulate",cutoffDepth),
+          "the imported Soft Knob reads the signed LFO 2 to Cutoff 2 depth");
+    edit(0,.25f);
+    check(plugin->get(cutoffDepth)==plugin->param(cutoffDepth).toPlain(.25f),
+          "the Soft Knob changes the canonical LFO depth");
+    prior=host.parameterCallbacks[readout(2)].load();
+    load("ChillEP dt");
+    const int vibratoDepth=indexOf(*plugin,"tiModulation.lfo2.amount");
+    check(waitForAssignment(2,prior,"Mutate",vibratoDepth),
+          "a factory Soft Knob reads the unipolar LFO 3 assignment depth");
+    edit(2,.75f);
+    check(plugin->get(vibratoDepth)==plugin->param(vibratoDepth).toPlain(.75f),
+          "the Soft Knob updates the canonical LFO 3 assignment depth");
+    prior=host.parameterCallbacks[readout(2)].load();
+    load("JB TriLead");
+    const int filterFmDepth=indexOf(*plugin,"tiModulation.filterFmDepth");
+    check(waitForAssignment(2,prior,"Sharpen",filterFmDepth) && plugin->getInt(filterFmDepth)==0,
+          "the Classic Soft Knob reads the signed filter-envelope FM amount");
+    edit(2,.25f);
+    check(plugin->get(filterFmDepth)==plugin->param(filterFmDepth).toPlain(.25f),
+          "the Classic Soft Knob updates the filter-envelope FM amount");
+    plugin->set(kTISoftClassicFMModeIndex,4.f);
+    process();
+    check(wait([&]{return host.values[enabled(2)].load()==0.f &&
+                         text(readout(2),effGetParamDisplay)=="Unavailable";}),
+          "the FM Soft Knob disables when the source switches to external audio");
+    prior=host.parameterCallbacks[readout(2)].load();
+    load("Tech   UXS");
+    const int velocityFmDepth=indexOf(*plugin,"tiModulation.velocityFmDepth");
+    check(waitForAssignment(2,prior,"FM",velocityFmDepth) && plugin->getInt(velocityFmDepth)==-64,
+          "the Classic Soft Knob retains the preset's negative velocity FM depth");
+    edit(2,.75f);
+    check(plugin->get(velocityFmDepth)==plugin->param(velocityFmDepth).toPlain(.75f),
+          "the Classic Soft Knob updates the velocity FM depth");
+    prior=host.parameterCallbacks[readout(0)].load();
+    load("Lift   UXS");
+    const int punch=indexOf(*plugin,"tiModulation.punch");
+    check(waitForAssignment(0,prior,"Punch",punch) && plugin->getInt(punch)==0,
+          "the Punch Soft Knob reads the original unipolar amount");
+    edit(0,.75f);
+    check(plugin->get(punch)==plugin->param(punch).toPlain(.75f),
+          "the Soft Knob updates the canonical Punch amount");
     prior=host.parameterCallbacks[readout(0)].load();
     load("KM Plk2");
     check(waitForAssignment(0,prior,"Tone",modWheel) && text(readout(0),effGetParamDisplay)=="0",
@@ -2121,7 +2332,7 @@ void testNativeSoftKnobs() {
           "Osc 2 Wave Select resolves to the Wavetable selector in table mode");
     edit(1,.25f);
     check(plugin->getInt(wave)==25,"the mode-aware TI Wave Select changes the existing wavetable identity");
-    std::cout<<"PASS: TI Soft Knob per-preset name, unavailable routes, gesture and saved canonical value\n";
+    std::cout<<"PASS: TI Soft Knob effect captions, controller routes, direct edits and saved canonical value\n";
 }
 
 void testNativeParameterAliases() {
@@ -2761,6 +2972,8 @@ void testLegacyClassicControls() {
     plugin->reset();plugin->process(ctx);plugin->process(ctx);
     for(int index=0;index<kParamCount;++index)if(plugin->param(index).id.rfind("visual.",0)!=0 &&
         (!kUISkinUsesNativeTabs || virion_ti_soft::forHandle(index)<0) &&
+        virion_ti_matrix::addresses[size_t(index)].field==virion_ti_matrix::Field::none &&
+        plugin->param(index).id.rfind("ui.lfo",0)!=0 &&
         plugin->getNormalised(index)!=legacyNormals[size_t(index)]) {
         std::cerr<<"Legacy choice round-trip changed "<<plugin->param(index).id<<'\n';
         check(false,"legacy choice state retains every nonvisual normalized value exactly");
@@ -3399,40 +3612,26 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     check(!plugin.getBool(last.open) && plugin.getInt(last.target)==10 && plugin.getInt(destination.target)==6,
           "switching columns and dismissing a staged edit retains both route values");
     write(destination.open,1);write(destination.target,3);
-    check(!plugin.getBool(destination.open) && plugin.getInt(destination.target)==3,
-          "tapping an option commits and closes its own popup");
+    check(!plugin.getBool(destination.open) && plugin.getInt(destination.target)==3 &&
+          plugin.getInt(lastSlot.destinations[2].label)==4,
+          "tapping an option commits the original destination code and closes its popup");
     write(lastSlot.destinations[0].input,1);
     write(lastSlot.amounts[0],24);
     write(lastSlot.amounts[2],20);
     process();
-    const auto hasRoute=[&](virion::ModDestination native,double amount) {
-        const auto& routes=plugin.audiblePatch().modulation;
-        return std::any_of(routes.begin(),routes.end(),[&](const auto& route) {
-            return route.source==virion::ModSource::envelope2 && route.destination==native &&
-                   std::abs(route.amount-amount)<1e-4;
-        });
+    const auto legValue=[&](size_t leg, unsigned destination, int amount) {
+        const auto& group=plugin.audiblePatch().tiModulation.slots.back();
+        return group.source==39 && group.destinations[leg]==destination && group.amounts[leg]==amount;
     };
-    check(hasRoute(virion::ModDestination::amplitude,.375) && hasRoute(virion::ModDestination::pitch,15),
-          "one TI source drives independently scaled canonical destination legs");
-    const auto& routes=plugin.audiblePatch().modulation;
-    const auto authored=std::find_if(routes.begin(),routes.end(),[](const auto& route) {
-        return route.source==virion::ModSource::envelope2 && route.destination==virion::ModDestination::amplitude &&
-               std::abs(route.amount-.375)<1e-4;
-    });
-    check(authored!=routes.end(),"find the canonical route edited by the first TI destination");
-    write(kTIMatrixNativeRoutes[size_t(authored-routes.begin())].amount,.376f);
-    process();
-    write(lastSlot.amounts[0],24);
-    process();
-    check(hasRoute(virion::ModDestination::amplitude,.376),
-          "a same-detent gesture does not quantize legacy continuous modulation");
+    check(legValue(0,1,24) && legValue(2,4,20),
+          "one TI source drives separate canonical destination legs");
     const auto& turnOff=binding(lastSlot.destinations[0].input);
     write(turnOff.open,1);
     write(destinationUI.cursor,0);
     write(turnOff.confirm,plugin.getBool(turnOff.confirm)?0.f:1.f);
     write(destinationUI.cursor,5);
     const auto offState=plugin.internalSaveState();
-    check(plugin.getInt(turnOff.target)==1 && hasRoute(virion::ModDestination::amplitude,.376),
+    check(plugin.getInt(turnOff.target)==1 && legValue(0,1,24),
           "saving a queued Off choice leaves the live route unchanged");
     check(plugin.internalLoadState(offState.data(),offState.size()) && plugin.getInt(turnOff.target)==0 &&
           plugin.getInt(lastSlot.amounts[0])==24 && !plugin.getBool(turnOff.open),
@@ -3441,12 +3640,12 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     write(turnOff.open,1);
     check(plugin.getInt(destinationUI.cursor)==0,"reopening a saved confirmed menu highlights its applied value");
     write(turnOff.open,0);
-    check(!hasRoute(virion::ModDestination::amplitude,.376) && hasRoute(virion::ModDestination::pitch,15),
+    check(legValue(0,0,24) && legValue(2,4,20),
           "an Off destination clears only its own audible route");
     write(lastSlot.amounts[2],-64);process();
-    check(hasRoute(virion::ModDestination::pitch,-48),"minimum signed TI detent reaches its exact native depth");
+    check(legValue(2,4,-64),"minimum signed TI detent reaches its exact native depth");
     write(lastSlot.amounts[2],63);process();
-    check(hasRoute(virion::ModDestination::pitch,47.25),"maximum signed TI detent reaches its exact native depth");
+    check(legValue(2,4,63),"maximum signed TI detent reaches its exact native depth");
     write(lastSlot.amounts[2],20);process();
     write(last.open,1);write(sourceUI.cursor,6);
     const auto state=plugin.internalSaveState();
@@ -3462,24 +3661,17 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     check(!plugin.getBool(last.open) && plugin.getBool(destination.open) && plugin.getInt(destinationUI.cursor)==3,
           "the next route seeds its cursor from the restored patch");
 
-    bool reviewedUnavailable=false;
-    for(int candidate=0;candidate<256 && !reviewedUnavailable;++candidate) {
+    for(int candidate=0;candidate<256;++candidate) {
         plugin.setProgram(candidate);
-        for(const auto& slot:kTIMatrixSlots)for(const auto& leg:slot.destinations) {
-            if(plugin.getBool(leg.available) || !plugin.getInt(leg.label) || reviewedUnavailable)continue;
-            const auto before=plugin.getNormalised(leg.input);
-            std::string label;
-            check(plugin.formatValue(leg.label,plugin.get(leg.label),label) && !label.empty(),
-                  "unsupported original matrix routes have a display label");
-            write(leg.input,1);
-            check(plugin.getNormalised(leg.input)==before,"an unavailable routing remains read-only");
-            reviewedUnavailable=true;
+        for(const auto& slot:kTIMatrixSlots) {
+            check(plugin.getBool(slot.source.available),"every original matrix source has an editable ordinal");
+            for(const auto& leg:slot.destinations)
+                check(plugin.getBool(leg.available),"every original matrix destination is retained in the editor");
         }
     }
-    check(reviewedUnavailable,"the factory bank exercises unsupported original matrix routing");
     process();
     check(!plugin.getBool(destination.open),"a completed program change leaves the matrix menus closed");
-    std::cout<<"PASS: TI matrix grouping, routing, shared wheel menus, project restore and unavailable labels\n";
+    std::cout<<"PASS: TI matrix grouping, routing, shared wheel menus, project restore, and all 256 original assignments\n";
 }
 
 void testArpVelocityKnobs(AEffect& effect,Virion& plugin) {
@@ -3674,7 +3866,8 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--native-wavetable-surface-test"){testAutomaticNativeOscillatorPlots(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-path-test"){testAutomaticNativeOscillatorPlots(true,true);return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-echo-test"){testImportedQLinkMirrorEcho();return 0;}
-    if(argc==2 && std::string(argv[1])=="--factory-preset-test"){testFactoryPresetApply();testPresetNotificationCoalescing();return 0;}
+    if(argc==2 && std::string(argv[1])=="--factory-preset-test"){testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();return 0;}
+    if(argc==2 && std::string(argv[1])=="--factory-arp-test"){testFactoryArpRestore(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-xpl-test"){testFactoryPresetFiles();testFactoryPresetApply(true);testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-preset-header-test"){testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-parameter-alias-test"){testNativeParameterAliases();return 0;}
@@ -3825,7 +4018,7 @@ int main(int argc,char** argv) {
     testSourceLayoutAliases();
     testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
-    testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
+    testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";

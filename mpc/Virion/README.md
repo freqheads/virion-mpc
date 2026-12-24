@@ -69,16 +69,15 @@ the phase of a muted sub oscillator without evaluating its waveform.
 ### Native tabs and wavetable displays
 
 Use the MPC tabs to select an editing view. The host creates each view on
-demand. Oscillator and filter plots appear automatically and follow parameter
-edits. The display worker publishes changes through bounded host callbacks.
+demand. Oscillator, filter and LFO plots appear automatically and follow
+parameter edits. The display worker publishes changes through bounded host callbacks.
 The filter prepares a complete preview in a hidden layer before showing it,
-then restores the detailed curve when edits settle. Tap **Show Waveform** on
-the LFO page to start its plots.
+then restores the detailed curve when edits settle.
 
 Selecting a preset inside Virion applies its complete sound state and updates
 the preset label and visible controls. Virion asks the MPC to refresh its own
 preset header after the selection settles. The MPC manages the refresh for
-selections made in its preset browser. The oscillator and filter plots update
+selections made in its preset browser. The oscillator, filter and LFO plots update
 automatically after a brief pause in preset browsing.
 
 The plugin imports the built-in SysEx banks when an instance opens. It retains
@@ -125,6 +124,11 @@ popup keeps its own Open and Confirm actions so wheel presses still select
 the intended route. The in-skin preset picker binds each row and the page
 buttons to their native MPC actions. Its caption bindings provide the live
 factory and user preset names to the MPC skin.
+
+The three Soft Knobs on Main follow the loaded TI preset's assignments. An
+effect mix assignment displays the selected effect type. Direct assignments
+edit the same sound settings as the dedicated controls, and controller
+assignments drive the preset's modulation routes.
 
 The ARP key cycles between steps 1–16 and 17–32. On each page, the 16 Screen
 Q-Links edit the visible steps' velocity offsets in order, reading the physical
@@ -420,13 +424,13 @@ visitor inside the audio callback.
 
 ## Current limits
 
-Full Virus TI control/algorithm and sound compatibility is not implemented. Missing
-families include LFO 3, the complete TI routing
-vocabulary, vocoder and exact TI effect algorithms and Atomizer external-input behavior. This
-native engine's 32 routes are not equivalent to the TI's entire modulation system.
-No external audio-input path or 16-part multi mode is implemented by this wrapper.
-TI SysEx/MIDI bank import is available through the fixed drive-root Virion/ folder
-and repository CLI tools. Host project/preset state is also supported.
+TI imports use six matrix slots with three destinations each and three
+playback LFOs. The two LFO plots update automatically. Older Virion projects
+retain their saved native modulation routes. Exact TI2 transfer functions,
+external audio-input modulation, vocoder, Atomizer input and 16-part multi
+mode remain open. TI SysEx and MIDI banks load through the drive-root Virion/
+folder or repository CLI. Host project and preset state preserve the original
+TI assignments.
 
 Touch interaction, page navigation and CPU use still require an MPC XL OS 3.11
 hardware test. Desktop host timing does not establish MPC performance, especially

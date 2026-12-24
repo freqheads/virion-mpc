@@ -119,8 +119,71 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
         visit(prefix + ".source", slot.source); visit(prefix + ".destination", slot.destination);
         visit(prefix + ".amount", slot.amount);
     }
+    if (advanced) {
+        auto& ti = patch.tiModulation;
+        visit("tiModulation.enabled", ti.enabled);
+        for (unsigned row = 0; row < ti.slots.size(); ++row) {
+            const auto prefix = "tiModulation.slot" + std::to_string(row);
+            auto& slot = ti.slots[row];
+            visit(prefix + ".source", slot.source);
+            for (unsigned leg = 0; leg < slot.destinations.size(); ++leg) {
+                const auto index = std::to_string(leg);
+                visit(prefix + ".destination" + index, slot.destinations[leg]);
+                visit(prefix + ".amount" + index, slot.amounts[leg]);
+            }
+        }
+        for (unsigned i = 0; i < ti.lfos.size(); ++i) {
+            const auto prefix = "tiModulation.lfo" + std::to_string(i);
+            auto& lfo = ti.lfos[i];
+            visit(prefix + ".envelope", lfo.envelope); visit(prefix + ".mono", lfo.mono);
+            visit(prefix + ".contour", lfo.contour); visit(prefix + ".keyFollow", lfo.keyFollow);
+            visit(prefix + ".trigger", lfo.trigger); visit(prefix + ".fade", lfo.fade);
+            visit(prefix + ".destination", lfo.destination); visit(prefix + ".amount", lfo.amount);
+            if (i < 2) visit(prefix + ".extraWave", lfo.extraWave);
+        }
+        for (unsigned i = 0; i < ti.lfo1Depths.size(); ++i) {
+            const auto index = std::to_string(i);
+            visit("tiModulation.lfo1Depth" + index, ti.lfo1Depths[i]);
+            visit("tiModulation.lfo2Depth" + index, ti.lfo2Depths[i]);
+        }
+        for (unsigned i = 0; i < ti.softDestinations.size(); ++i) {
+            const auto index = std::to_string(i);
+            visit("tiModulation.softDestination" + index, ti.softDestinations[i]);
+            visit("tiModulation.softName" + index, ti.softNames[i]);
+        }
+        visit("tiModulation.portamento", ti.portamento); visit("tiModulation.noiseColor", ti.noiseColor);
+        visit("tiModulation.bendUp", ti.bendUp); visit("tiModulation.bendDown", ti.bendDown);
+        visit("tiModulation.classicFmSource", ti.classicFmSource);
+        visit("tiModulation.classicFmAmount", ti.classicFmAmount);
+        visit("tiModulation.filterFmDepth", ti.filterFmDepth);
+        visit("tiModulation.velocityFmDepth", ti.velocityFmDepth);
+        visit("tiModulation.punch", ti.punch);
+        visit("tiModulation.lfo3Rate", ti.lfo3Rate); visit("tiModulation.lfo3Wave", ti.lfo3Wave);
+        visit("tiModulation.lfo3Sync", ti.lfo3Sync); visit("tiModulation.lfo3Beats", ti.lfo3Beats);
+    }
 }
 inline bool validDiscreteField(const std::string& name, double value) {
+    if (name.rfind("tiModulation.", 0) == 0) {
+        if (name.find(".slot") != std::string::npos) {
+            if (name.find(".source") != std::string::npos) return value >= 0 && value < 40;
+            if (name.find(".amount") != std::string::npos) return value >= -64 && value <= 63;
+            return value >= 0 && value < 128;
+        }
+        if (name.find(".extraWave") != std::string::npos) return value >= 0 && value <= 63;
+        if (name == "tiModulation.classicFmSource") return value >= 0 && value <= 6;
+        if (name == "tiModulation.filterFmDepth" || name == "tiModulation.velocityFmDepth")
+            return value >= -64 && value <= 63;
+        if (name == "tiModulation.lfo3Wave") return value >= 0 && value <= 67;
+        if (name == "tiModulation.lfo2.destination") return value >= 0 && value <= 6;
+        if (name == "tiModulation.lfo2.amount") return value >= 0 && value <= 127;
+        if (name.find("Depth") != std::string::npos || name.find(".amount") != std::string::npos ||
+            name.find(".contour") != std::string::npos) return value >= -64 && value <= 63;
+        if (name.rfind("tiModulation.lfo", 0) == 0 &&
+            (name.find(".trigger") != std::string::npos || name.find(".keyFollow") != std::string::npos ||
+             name.find(".fade") != std::string::npos || name.find(".destination") != std::string::npos))
+            return value >= 0 && value < 128;
+        return true;
+    }
 #define VIRION_VALIDATE_FX(type,field,initial,low,high) if(name=="effects." #field) return value>=low&&value<=high;
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_VALIDATE_FX)
 #undef VIRION_VALIDATE_FX
@@ -142,7 +205,7 @@ template<class T> constexpr int enumMaximum() {
     else if constexpr (std::is_same_v<T, UnisonCount>) return 8;
     else if constexpr (std::is_same_v<T, FilterMode>) return static_cast<int>(FilterMode::analog4);
     else if constexpr (std::is_same_v<T, FilterRouting>) return static_cast<int>(FilterRouting::split);
-    else if constexpr (std::is_same_v<T, LfoWave>) return static_cast<int>(LfoWave::sampleHold);
+    else if constexpr (std::is_same_v<T, LfoWave>) return 4;
     else if constexpr (std::is_same_v<T, ModSource>) return static_cast<int>(ModSource::arpeggiator);
     else return static_cast<int>(ModDestination::classicShape3);
 }
@@ -153,7 +216,7 @@ template<class T> bool assign(T& target, double value) {
         if (value != 0.0 && value != 1.0) return false;
         target = value != 0.0;
     } else if constexpr (std::is_integral_v<T>) {
-        if (value < 0 || value > 127 || std::floor(value) != value) return false;
+        if (value < (std::is_signed_v<T> ? -64 : 0) || value > 127 || std::floor(value) != value) return false;
         target = static_cast<T>(value);
     } else {
         if (value < (std::is_same_v<T, UnisonCount> ? 1.0 : 0.0) || value > enumMaximum<T>() || std::floor(value) != value) return false;
@@ -289,6 +352,8 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     // Earlier version 1 files predate independent tuning/width; the first
     // version 2 files likewise predate the second pulse-width field.
     if (!seen.count("pulseWidth2")) { --expected; candidate.pulseWidth2 = candidate.pulseWidth; }
+    if (advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("tiModulation.",0)==0;}))
+        detail::visitPatch(candidate,[&](const std::string& key, const auto&){if(key.rfind("tiModulation.",0)==0)--expected;});
     if (advanced && !seen.count("subWaveform")) --expected;
     if (advanced && !seen.count("amplitudeVelocityAmount")) --expected;
     if (!advanced) {

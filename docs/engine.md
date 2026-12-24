@@ -114,6 +114,18 @@ the number of concurrently processed voices and therefore CPU load.
 
 ## LFOs and modulation
 
+TI presets use six source groups with three signed destination amounts each.
+Their three LFOs include clock division, dedicated destinations, independent
+oscillator pitch depths, and the original Assign targets. The playable shapes
+include Sample & Glide and the TI spectral waves when the resource is present.
+Voice and global effect controls update during playback. Where two matrix
+amount routes feed back into one another, playback uses the previous control
+tick to keep that feedback causal. Physical transfer laws for the recovered
+controls remain approximate.
+
+Native presets and legacy Virion projects also support the original flat
+routing format described below.
+
 Two global, free-running LFOs provide sine, triangle, saw, square and sample/hold.
 Rates range from 0.01–40 Hz. Tempo sync uses `beatsPerCycle` (0.0625–64 beats) and
 host tempo (20–300 BPM), clamped to the same LFO rate range. Notes do not retrigger

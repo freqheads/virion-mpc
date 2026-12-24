@@ -301,6 +301,7 @@ public:
             patch.ti2FilterEnvelopeControls!=patch_.ti2FilterEnvelopeControls ||
             patch.filterEnvelopeSlope!=patch_.filterEnvelopeSlope;
         patch_ = patch;
+        if (midiBendValue_ != 0.) midiPitchBend(midiBendValue_);
         if(genericEnvelopeRatesChanged)refreshEnvelopeRates();
         refreshTI2Envelope(filterEnvelopeParametersChanged,amplitudeControlsChanged);
         if(ti2TablesLoaded_ && envelopeReset)panic();
@@ -332,22 +333,51 @@ public:
         tempo_ = bounded(bpm, 20.0, 300.0, 120.0); setTargets(false);
     }
     void modWheel(double value) { controlsSettled_=false; controls_[wheel].target(bounded(value, 0.0, 1.0, 0.0)); }
+    void midiController(unsigned controller, double value) {
+        if (controller == 1) { modWheel(value); return; }
+        if (controller == 7) {
+            controlsSettled_ = false;
+            controls_[channelGain].target(bounded(value,0.,1.,1.));
+            return;
+        }
+        const auto it = std::find(tiMatrixControllers.begin(), tiMatrixControllers.end(), controller);
+        if (it != tiMatrixControllers.end())
+            tiControllers_[std::size_t(it - tiMatrixControllers.begin())] = bounded(value, 0., 1., 0.);
+        if (controller == 64) sustain(value >= .5);
+    }
     void aftertouch(double value) { controlsSettled_=false; controls_[pressure].target(bounded(value, 0.0, 1.0, 0.0)); }
+    void midiPitchBend(double wheelValue) {
+        midiBendValue_ = bounded(wheelValue,-1.,1.,0.);
+        const auto& ti = patch_.tiModulation;
+        const auto assignment = std::find_if(ti.softDestinations.begin(),ti.softDestinations.end(),
+            [](unsigned code){return code == 62 || code == 63;});
+        const double semitones = ti.enabled && assignment != ti.softDestinations.end() ?
+            (wheelValue < 0. ? -wheelValue * (int(ti.bendDown)-64) : wheelValue * (int(ti.bendUp)-64)) :
+            wheelValue * 2.;
+        setBend(semitones,midiBendValue_);
+    }
     void pitchBend(double semitones) {
+        midiBendValue_ = 0.;
+        setBend(semitones,bounded(semitones/2.,-1.,1.,0.));
+    }
+private:
+    void setBend(double semitones, double wheelValue) {
         const double value=bounded(semitones, -24.0, 24.0, 0.0);
         if(ti2FineDrift_ && value!=0)fineRuntime_.stopForUnsupportedScope();
         controlsSettled_=false;
         controls_[bend].target(value);
+        controls_[bendWheel].target(wheelValue);
     }
+public:
     void noteOn(int note, int velocity) {
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
         if (velocity == 0) { noteOff(note); return; }
         if (patch_.arpeggiator.mode != ArpMode::off) arpeggiator_.noteOn(note, velocity);
         if (patch_.arpeggiator.mode == ArpMode::off || patch_.arpeggiator.mode == ArpMode::matrix) startVoice(note, velocity);
     }
-    void noteOff(int note) {
+    void noteOff(int note, int releaseVelocity = 0) {
         if (patch_.arpeggiator.mode != ArpMode::off) arpeggiator_.noteOff(note);
-        if (patch_.arpeggiator.mode == ArpMode::off || patch_.arpeggiator.mode == ArpMode::matrix) stopVoice(note);
+        if (patch_.arpeggiator.mode == ArpMode::off || patch_.arpeggiator.mode == ArpMode::matrix) stopVoice(note, releaseVelocity);
     }
 private:
     void refreshEnvelopeRates() {
@@ -418,6 +448,17 @@ private:
         selected->tail = tail; selected->fade = std::max(std::abs(tail.left), std::abs(tail.right)) > 1e-12 ? 1.0 : 0.0;
         selected->note = note; selected->velocity = velocity / 127.0;
         selected->held = true; selected->serial = ++serial_;
+        if (tiPortamento_ && tiPreviousNote_ >= 0) selected->tiGlide = tiPreviousNote_ - note;
+        tiPreviousNote_ = note;
+        if (patch_.tiModulation.enabled && tiRoutingActive_) {
+            selected->tiRandom = Noise(static_cast<std::uint32_t>(serial_)).next();
+            for (unsigned i = 0; i < selected->tiLfo.size(); ++i) {
+                const auto& control = patch_.tiModulation.lfos[i];
+                const double phase = control.trigger ? (control.trigger - 1) / 127.0 :
+                    (control.envelope ? 0.0 : lfos_[i].phase());
+                selected->tiLfo[i].resetPhase(phase);
+            }
+        }
         selected->frequency = 440.0 * std::exp2((note - 69.0) / 12.0);
         classicFreeFrequency_={{selected->frequency*std::exp2(patch_.oscillator1Semitones/12),
             selected->frequency*std::exp2(patch_.oscillator2Semitones/12+patch_.detuneCents/1200),
@@ -441,11 +482,15 @@ private:
         selected->envelope.start(); selected->filterEnvelope.start();
         for (auto& env : selected->modEnvelopes) env.start();
     }
-    void stopVoice(int note) {
+    void stopVoice(int note, int releaseVelocity = 0) {
         Voice* selected = nullptr;
         for (auto& voice : voices_) if (voice.held && voice.note == note &&
             (!selected || voice.serial < selected->serial)) selected = &voice;
-        if (selected) { selected->held = false; if (!sustain_) release(*selected); }
+        if (selected) {
+            selected->held = false;
+            selected->releaseVelocity = bounded(releaseVelocity, 0., 127., 0.) / 127.0;
+            if (!sustain_) release(*selected);
+        }
     }
 public:
     void sustain(bool down) {
@@ -467,8 +512,9 @@ public:
                       std::is_nothrow_default_constructible<Voice>::value,
                       "Voice reset requires nonthrowing construction and trivial destruction");
         for (auto& voice : voices_) ::new (static_cast<void*>(&voice)) Voice{};
-        lfos_ = {}; effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
-        controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0);
+        lfos_ = {}; tiPreviousNote_ = -1; tiControllers_.fill(0); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
+        controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0); controls_[channelGain].reset(1.0);
+        midiBendValue_ = 0.; controls_[bendWheel].reset(0.);
         resetFineDriftLifetime();
     }
     bool setPairedFilterProcessing(bool enabled) {
@@ -561,13 +607,7 @@ private:
                     }
                 }
             }
-            std::array<double, 2> lfo{};
-            for (std::size_t index=0; index<lfo.size(); ++index) {
-                if (lfoOutputNeeded_[index])
-                    lfo[index]=lfos_[index].process(patch_.lfos[index].waveform,c[lfoRate1+index],sampleRate_);
-                else
-                    lfos_[index].advance(c[lfoRate1+index],sampleRate_);
-            }
+            const auto lfo = advanceLfos(c);
             const auto parallelWeights=useParallelMix?ti2::parallelMixWeights(ti2FilterTables_,
                 int32_t(std::llround(c[balance]*127*65536))):std::array<double,2>{0,0};
             // All lanes and voices use this frame's identical section balance.
@@ -580,30 +620,67 @@ private:
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
             Stereo sum{};
+            Voice* newestGlobalVoice = nullptr;
+            bool globalTick = false;
             for (auto& voice : voices_) {
                 if (!voice.envelope.active() && voice.fade == 0.0) continue;
                 Stereo sample{};
                 if (voice.envelope.active()) {
-                    const double amp = voice.envelope.process(patch_.amplitude, envelopeRates_[0]);
-                    const double filterEnv = voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
+                    const double amp = voice.tiAmpPrepared ?
+                        voice.envelope.process(voice.tiAmp, voice.tiAmpRates) :
+                        voice.envelope.process(patch_.amplitude, envelopeRates_[0]);
+                    const double filterEnv = voice.tiFilterEnvPrepared ?
+                        voice.filterEnvelope.process(voice.tiFilterEnv, voice.tiFilterEnvRates) :
+                        voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
                     const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], envelopeRates_[2]),
                         voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], envelopeRates_[3])}};
                     const bool updateControls = voice.tick == 0 || fineFrame.sourceAdmission;
+                    if (tiRoutingActive_) {
+                        prepareTILfoValues(voice, lfo, c);
+                        if (updateControls) {
+                            evaluateTIMatrix(voice, amp, filterEnv, modEnv, c);
+                            advanceTIPortamento(voice);
+                            if (tiAmpTargets_) prepareTIModulatedEnvelope(voice, true);
+                            if (tiFilterEnvTargets_) prepareTIModulatedEnvelope(voice, false);
+                        }
+                        if ((tiEffectRoutes_ || tiArpRoutes_) && (!newestGlobalVoice || voice.serial > newestGlobalVoice->serial)) {
+                            newestGlobalVoice = &voice;
+                            globalTick = updateControls;
+                        }
+                    }
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
                     if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     voice.tick = (voice.tick + 1) % 16;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
-                    const double width = std::clamp(c[pulse] + mod.pulseWidth, minWidth, maxWidth);
-                    const double width2 = std::clamp(c[pulse2] + mod.pulseWidth, minWidth, maxWidth);
+                    const double width = std::clamp(c[pulse] + mod.pulseWidth + .5*mod.ti(7), minWidth, maxWidth);
+                    const double width2 = std::clamp(c[pulse2] + mod.pulseWidth + .5*mod.ti(12), minWidth, maxWidth);
                     const double mix = std::clamp(c[oscMix] + mod.oscillatorMix, 0.0, 1.0);
+                    const auto subVoice = nativeHyperSub ? 0. : std::clamp(subMix + mod.ti(21), 0., 1.);
+                    const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
+                    const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
+                    const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
+                    const auto ringVoice = std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
+                    const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
+                    const auto dryReciprocal =
+                        subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
+                        c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
+                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix ? 0. : ringVoice));
+                    const auto voiceWeights = !useParallelMix || balanceVoice == c[balance] ? parallelWeights :
+                        ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
+                    const auto serialTap = balanceVoice == c[balance] ? c[serialFirst] :
+                        std::clamp(c[serialFirst] - mod.ti(32), 0., 1.);
+                    const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
+                    const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
+                    const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
+                    const auto wave2 = modulatedWaveform(patch_.oscillator2,1,mod);
                     // The gain mapping follows this voice's modulation, but
                     // does not depend on any lane's pitch or sample phase.
                     std::array<ClassicGain,3> classicGain;
                     std::array<const ClassicGain*,3> preparedGain{{nullptr,nullptr,nullptr}};
                     if(count>1 && patch_.ti2ClassicSourceGain && ti2OscillatorsLoaded_ && ti2Oscillators_.hasClassic) {
-                        const std::array<Waveform,3> kinds{{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3}};
+                        const std::array<Waveform,3> kinds{{wave1,wave2,patch_.oscillator3}};
                         for(std::size_t source=0;source<kinds.size();++source)
-                            if(kinds[source]==Waveform::classic && (source<2 || c[osc3Level]>0)) {
+                            if(kinds[source]==Waveform::classic && (source<2 || thirdVoice>0)) {
                                 classicGain[source]=prepareClassicGain(source,c,&mod);
                                 preparedGain[source]=&classicGain[source];
                             }
@@ -631,24 +708,27 @@ private:
                         double a=0;
                         const bool originalClassic=classicVoice&&recoveredClassicSample(lane,*classicVoice,voice.note,voice.frequency/sampleRate_,width,width2,c,mod,a);
                         if(!originalClassic)
-                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], patch_.oscillator1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
+                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], wave1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
+                        const auto noiseSample=oscillatorNoise(lane,voice);
                         double carrierStep = lane.dt2;
-                        if (!nativeSecondPhase&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + c[fmDepth] * a;
-                        else if (!nativeSecondPhase&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(c[fmDepth] * a / 12.0);
+                        if (mod.classicFm != 0. && patch_.fmMode == FmMode::off)
+                            carrierStep *= 1. + 4 * mod.classicFm * classicFmValue(masterPhase,a,noiseSample);
+                        if (!nativeSecondPhase&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + fmDepthVoice * a;
+                        else if (!nativeSecondPhase&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(fmDepthVoice * a / 12.0);
                         const double carrierPhase = lane.osc2.phase();
-                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&patch_.ti2WaveFmAmount?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
+                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
                         lane.syncCorrection = 0.0;
                         if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
                             const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
                             const double fraction = std::clamp((1.0 - masterPhase) / masterStep, 0.0, 1.0);
                             const double step = std::clamp(carrierStep, -0.45, 0.45);
                             const double effectiveWidth = std::clamp(width2, std::abs(step), 1.0 - std::abs(step));
-                            const double before = oscillatorAt(patch_.oscillator2, carrierPhase + fraction * step, step, effectiveWidth, 1, c, &mod);
-                            const double jump = oscillatorAt(patch_.oscillator2, 0.0, step, effectiveWidth, 1, c, &mod) - before;
+                            const double before = oscillatorAt(wave2, carrierPhase + fraction * step, step, effectiveWidth, 1, c, &mod);
+                            const double jump = oscillatorAt(wave2, mod.syncPhase, step, effectiveWidth, 1, c, &mod) - before;
                             // Fractional two-sample correction for the sync reset's value discontinuity.
                             b += 0.5 * jump * (1.0 - fraction) * (1.0 - fraction);
                             lane.syncCorrection = -0.5 * jump * fraction * fraction;
-                            lane.osc2.reset((1.0 - fraction) * step);
+                            lane.osc2.reset(mod.syncPhase + (1.0 - fraction) * step);
                             if(nativeSecondPhase) {
                                 lane.wavePhase[1].phase=ti2::oscillatorPhaseWord(lane.osc2.phase());
                                 lane.wavePhase[1].cursor=lane.wavePhase[1].blockFrames;lane.wavePhase[1].needsInitialization=false;
@@ -657,30 +737,29 @@ private:
                         // Preserve the inaudible sub's phase clock without
                         // evaluating its stateless waveform until it contributes.
                         double sub=0;
-                        if(subMix!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
+                        if(subVoice!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
                         else lane.sub.advance(lane.dtSub);
                         const double thirdPhase=lane.osc3.phase();
-                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
-                        const auto audibleA=oscillatorLevel(0,patch_.oscillator1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]);
-                        const auto audibleB=oscillatorLevel(1,patch_.oscillator2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
-                        const auto audibleThird=c[osc3Level]>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
+                        const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
+                        const auto audibleA=oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]);
+                        const auto audibleB=oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
+                        const auto audibleThird=thirdVoice>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
-                        const auto noiseSample=lane.noise.next();
                         double mixed;
-                        if (independentRing) {
+                        if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
                             // On TI2 the ring product enters after oscillator section gain.
                             const double dry = ti2SectionGain_?
-                                c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
-                                    c[sectionLevel]*c[osc3Level]*audibleThird:
-                                c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird);
-                            mixed=dry+c[ringLevel]*a*b+c[noiseLevel]*noiseSample;
+                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subVoice*sub)+
+                                    c[sectionLevel]*thirdVoice*audibleThird:
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird);
+                            mixed=dry+ringVoice*a*b+noiseVoice*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
-                                c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
-                                    c[sectionLevel]*c[osc3Level]*audibleThird+c[sectionLevel]*c[ringLevel]*a*b+c[noiseLevel]*noiseSample:
-                                c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample;
+                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subVoice*sub)+
+                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseVoice*noiseSample:
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
                         }
-                        const double input=mixed*inputReciprocal;
+                        const double input=mixed*dryReciprocal*filterGain;
                         double first,second;
                         if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
                             const auto word=Filter::inputWord(input);
@@ -693,12 +772,12 @@ private:
                         }
                         double filtered = 0.0;
                         if (parallelFilters) {
-                            if(useParallelMix)filtered=parallelWeights[0]*first+parallelWeights[1]*second;
-                            else filtered = first + c[balance] * (second - first);
+                            if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
+                            else filtered = first + balanceVoice * (second - first);
                         } else {
                             // Serial balance0 selects F1; keep F2 history running.
                             // Other serial balance coordinates remain approximate.
-                            const double tapMix = c[serialFirst];
+                            const double tapMix = serialTap;
                             filtered = tapMix >= 1.0 ? first : tapMix <= 0.0 ? second :
                                 first * tapMix + second * (1.0 - tapMix);
                         }
@@ -717,7 +796,7 @@ private:
                         }
                         velocityGain=voice.ti2VelocityGain;
                     }
-                    const double scale = amp * velocityGain * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (patch_.ti2UnisonMix?1:count);
+                    const double scale = amp * velocityGain * punchGain(voice,mod) * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (patch_.ti2UnisonMix?1:count);
                     sample.left *= scale; sample.right *= scale;
                 }
                 sample.left += voice.tail.left * voice.fade; sample.right += voice.tail.right * voice.fade;
@@ -731,7 +810,7 @@ private:
                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
-            Stereo ingress{sum.left*c[gain],sum.right*c[gain]};
+            Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
             if(patch_.ti2OutputHighpass&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasOutputHighpass) {
                 const auto read=[&](unsigned channel,double value){
                     const auto word=int32_t(std::clamp(std::llround(bounded(value,-1.0,8388607.0/8388608.0,0.0)*8388608.0),-8388608LL,8388607LL));
@@ -741,6 +820,11 @@ private:
             }
             // The recovered global bus HP precedes further firmware processing.
             // Its placement relative to all approximate native effects is unproved.
+            if (globalTick && newestGlobalVoice) {
+                const auto& offsets = newestGlobalVoice->tiOffsets;
+                if (tiEffectRoutes_) effects_.setTIMatrixModulation(offsets);
+                if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(offsets[114], offsets[115], offsets[116]);
+            }
             const Stereo output = effects_.process(ingress);
             left[i] = static_cast<float>(std::clamp(output.left, -1.0, 1.0));
             right[i] = static_cast<float>(std::clamp(output.right, -1.0, 1.0));
@@ -813,13 +897,7 @@ private:
                     }
                 }
             }
-            std::array<double, 2> lfo{};
-            for (std::size_t index=0; index<lfo.size(); ++index) {
-                if (lfoOutputNeeded_[index])
-                    lfo[index]=lfos_[index].process(patch_.lfos[index].waveform,c[lfoRate1+index],sampleRate_);
-                else
-                    lfos_[index].advance(c[lfoRate1+index],sampleRate_);
-            }
+            const auto lfo = advanceLfos(c);
             const auto parallelWeights=useParallelMix?ti2::parallelMixWeights(ti2FilterTables_,
                 int32_t(std::llround(c[balance]*127*65536))):std::array<double,2>{0,0};
             // All lanes and voices use this frame's identical section balance.
@@ -832,30 +910,67 @@ private:
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
             Stereo sum{};
+            Voice* newestGlobalVoice = nullptr;
+            bool globalTick = false;
             for (auto& voice : voices_) {
                 if (!voice.envelope.active() && voice.fade == 0.0) continue;
                 Stereo sample{};
                 if (voice.envelope.active()) {
-                    const double amp = voice.envelope.process(patch_.amplitude, envelopeRates_[0]);
-                    const double filterEnv = voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
+                    const double amp = voice.tiAmpPrepared ?
+                        voice.envelope.process(voice.tiAmp, voice.tiAmpRates) :
+                        voice.envelope.process(patch_.amplitude, envelopeRates_[0]);
+                    const double filterEnv = voice.tiFilterEnvPrepared ?
+                        voice.filterEnvelope.process(voice.tiFilterEnv, voice.tiFilterEnvRates) :
+                        voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
                     const std::array<double, 2> modEnv{{voice.modEnvelopes[0].process(patch_.modulationEnvelopes[0], envelopeRates_[2]),
                         voice.modEnvelopes[1].process(patch_.modulationEnvelopes[1], envelopeRates_[3])}};
                     const bool updateControls = voice.tick == 0 || fineFrame.sourceAdmission;
+                    if (tiRoutingActive_) {
+                        prepareTILfoValues(voice, lfo, c);
+                        if (updateControls) {
+                            evaluateTIMatrix(voice, amp, filterEnv, modEnv, c);
+                            advanceTIPortamento(voice);
+                            if (tiAmpTargets_) prepareTIModulatedEnvelope(voice, true);
+                            if (tiFilterEnvTargets_) prepareTIModulatedEnvelope(voice, false);
+                        }
+                        if ((tiEffectRoutes_ || tiArpRoutes_) && (!newestGlobalVoice || voice.serial > newestGlobalVoice->serial)) {
+                            newestGlobalVoice = &voice;
+                            globalTick = updateControls;
+                        }
+                    }
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
                     if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     voice.tick = (voice.tick + 1) % 16;
                     const double minWidth=patch_.ti2ClassicPulseWidth?0.0:0.05,maxWidth=patch_.ti2ClassicPulseWidth?1.0:0.95;
-                    const double width = std::clamp(c[pulse] + mod.pulseWidth, minWidth, maxWidth);
-                    const double width2 = std::clamp(c[pulse2] + mod.pulseWidth, minWidth, maxWidth);
+                    const double width = std::clamp(c[pulse] + mod.pulseWidth + .5*mod.ti(7), minWidth, maxWidth);
+                    const double width2 = std::clamp(c[pulse2] + mod.pulseWidth + .5*mod.ti(12), minWidth, maxWidth);
                     const double mix = std::clamp(c[oscMix] + mod.oscillatorMix, 0.0, 1.0);
+                    const auto subVoice = nativeHyperSub ? 0. : std::clamp(subMix + mod.ti(21), 0., 1.);
+                    const auto mainVoice = std::clamp(c[mainLevel] + mod.ti(22), 0., 1.);
+                    const auto noiseVoice = std::clamp(c[noiseLevel] + mod.ti(23), 0., 1.);
+                    const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
+                    const auto ringVoice = std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
+                    const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
+                    const auto dryReciprocal =
+                        subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
+                        c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
+                        1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix ? 0. : ringVoice));
+                    const auto voiceWeights = !useParallelMix || balanceVoice == c[balance] ? parallelWeights :
+                        ti2::parallelMixWeights(ti2FilterTables_, int32_t(std::llround(balanceVoice*127*65536)));
+                    const auto serialTap = balanceVoice == c[balance] ? c[serialFirst] :
+                        std::clamp(c[serialFirst] - mod.ti(32), 0., 1.);
+                    const auto fmDepthVoice = std::clamp(c[fmDepth] + 48 * mod.fm, 0., 48.);
+                    const auto filterGain = std::clamp(1. + mod.filterGain, 0., 2.);
+                    const auto wave1 = modulatedWaveform(patch_.oscillator1,0,mod);
+                    const auto wave2 = modulatedWaveform(patch_.oscillator2,1,mod);
                     // The gain mapping follows this voice's modulation, but
                     // does not depend on any lane's pitch or sample phase.
                     std::array<ClassicGain,3> classicGain;
                     std::array<const ClassicGain*,3> preparedGain{{nullptr,nullptr,nullptr}};
                     if(count>1 && patch_.ti2ClassicSourceGain && ti2OscillatorsLoaded_ && ti2Oscillators_.hasClassic) {
-                        const std::array<Waveform,3> kinds{{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3}};
+                        const std::array<Waveform,3> kinds{{wave1,wave2,patch_.oscillator3}};
                         for(std::size_t source=0;source<kinds.size();++source)
-                            if(kinds[source]==Waveform::classic && (source<2 || c[osc3Level]>0)) {
+                            if(kinds[source]==Waveform::classic && (source<2 || thirdVoice>0)) {
                                 classicGain[source]=prepareClassicGain(source,c,&mod);
                                 preparedGain[source]=&classicGain[source];
                             }
@@ -887,24 +1002,27 @@ private:
                         double a=0;
                         const bool originalClassic=classicVoice&&recoveredClassicSample(lane,*classicVoice,voice.note,voice.frequency/sampleRate_,width,width2,c,mod,a);
                         if(!originalClassic)
-                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], patch_.oscillator1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
+                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], wave1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
+                        const auto noiseSample=oscillatorNoise(lane,voice);
                         double carrierStep = lane.dt2;
-                        if (!nativeSecondPhase&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + c[fmDepth] * a;
-                        else if (!nativeSecondPhase&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(c[fmDepth] * a / 12.0);
+                        if (mod.classicFm != 0. && patch_.fmMode == FmMode::off)
+                            carrierStep *= 1. + 4 * mod.classicFm * classicFmValue(masterPhase,a,noiseSample);
+                        if (!nativeSecondPhase&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + fmDepthVoice * a;
+                        else if (!nativeSecondPhase&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(fmDepthVoice * a / 12.0);
                         const double carrierPhase = lane.osc2.phase();
-                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], patch_.oscillator2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&patch_.ti2WaveFmAmount?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
+                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
                         lane.syncCorrection = 0.0;
                         if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
                             const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
                             const double fraction = std::clamp((1.0 - masterPhase) / masterStep, 0.0, 1.0);
                             const double step = std::clamp(carrierStep, -0.45, 0.45);
                             const double effectiveWidth = std::clamp(width2, std::abs(step), 1.0 - std::abs(step));
-                            const double before = oscillatorAt(patch_.oscillator2, carrierPhase + fraction * step, step, effectiveWidth, 1, c, &mod);
-                            const double jump = oscillatorAt(patch_.oscillator2, 0.0, step, effectiveWidth, 1, c, &mod) - before;
+                            const double before = oscillatorAt(wave2, carrierPhase + fraction * step, step, effectiveWidth, 1, c, &mod);
+                            const double jump = oscillatorAt(wave2, mod.syncPhase, step, effectiveWidth, 1, c, &mod) - before;
                             // Fractional two-sample correction for the sync reset's value discontinuity.
                             b += 0.5 * jump * (1.0 - fraction) * (1.0 - fraction);
                             lane.syncCorrection = -0.5 * jump * fraction * fraction;
-                            lane.osc2.reset((1.0 - fraction) * step);
+                            lane.osc2.reset(mod.syncPhase + (1.0 - fraction) * step);
                             if(nativeSecondPhase) {
                                 lane.wavePhase[1].phase=ti2::oscillatorPhaseWord(lane.osc2.phase());
                                 lane.wavePhase[1].cursor=lane.wavePhase[1].blockFrames;lane.wavePhase[1].needsInitialization=false;
@@ -913,30 +1031,29 @@ private:
                         // Preserve the inaudible sub's phase clock without
                         // evaluating its stateless waveform until it contributes.
                         double sub=0;
-                        if(subMix!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
+                        if(subVoice!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
                         else lane.sub.advance(lane.dtSub);
                         const double thirdPhase=lane.osc3.phase();
-                        const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
-                        const auto audibleA=oscillatorLevel(0,patch_.oscillator1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]);
-                        const auto audibleB=oscillatorLevel(1,patch_.oscillator2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
-                        const auto audibleThird=c[osc3Level]>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
+                        const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
+                        const auto audibleA=oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]);
+                        const auto audibleB=oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
+                        const auto audibleThird=thirdVoice>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
-                        const auto noiseSample=lane.noise.next();
                         double mixed;
-                        if (independentRing) {
+                        if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
                             // On TI2 the ring product enters after oscillator section gain.
                             const double dry = ti2SectionGain_?
-                                c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
-                                    c[sectionLevel]*c[osc3Level]*audibleThird:
-                                c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird);
-                            mixed=dry+c[ringLevel]*a*b+c[noiseLevel]*noiseSample;
+                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subVoice*sub)+
+                                    c[sectionLevel]*thirdVoice*audibleThird:
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird);
+                            mixed=dry+ringVoice*a*b+noiseVoice*noiseSample;
                         } else {
                             mixed = ti2SectionGain_?
-                                c[sourceSectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub)+
-                                    c[sectionLevel]*c[osc3Level]*audibleThird+c[sectionLevel]*c[ringLevel]*a*b+c[noiseLevel]*noiseSample:
-                                c[sectionLevel]*(c[mainLevel]*oscillatorInput+subMix*sub+c[osc3Level]*audibleThird+c[ringLevel]*a*b)+c[noiseLevel]*noiseSample;
+                                c[sourceSectionLevel]*(mainVoice*oscillatorInput+subVoice*sub)+
+                                    c[sectionLevel]*thirdVoice*audibleThird+c[sectionLevel]*ringVoice*a*b+noiseVoice*noiseSample:
+                                c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
                         }
-                        const double input=mixed*inputReciprocal;
+                        const double input=mixed*dryReciprocal*filterGain;
                         if(paired){filterInputs[index]=input;continue;}
                         double first,second;
                         if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
@@ -950,12 +1067,12 @@ private:
                         }
                         double filtered = 0.0;
                         if (parallelFilters) {
-                            if(useParallelMix)filtered=parallelWeights[0]*first+parallelWeights[1]*second;
-                            else filtered = first + c[balance] * (second - first);
+                            if(useParallelMix)filtered=voiceWeights[0]*first+voiceWeights[1]*second;
+                            else filtered = first + balanceVoice * (second - first);
                         } else {
                             // Serial balance0 selects F1; keep F2 history running.
                             // Other serial balance coordinates remain approximate.
-                            const double tapMix = c[serialFirst];
+                            const double tapMix = serialTap;
                             filtered = tapMix >= 1.0 ? first : tapMix <= 0.0 ? second :
                                 first * tapMix + second * (1.0 - tapMix);
                         }
@@ -982,10 +1099,10 @@ private:
                         for(unsigned j=0;j<(pair?2u:1u);++j) {
                             double filtered;
                             if(parallelFilters) {
-                                if(useParallelMix)filtered=parallelWeights[0]*first[j]+parallelWeights[1]*second[j];
-                                else filtered=first[j]+c[balance]*(second[j]-first[j]);
+                                if(useParallelMix)filtered=voiceWeights[0]*first[j]+voiceWeights[1]*second[j];
+                                else filtered=first[j]+balanceVoice*(second[j]-first[j]);
                             } else {
-                                const double tapMix=c[serialFirst];
+                                const double tapMix=serialTap;
                                 filtered=tapMix>=1.0?first[j]:tapMix<=0.0?second[j]:
                                     first[j]*tapMix+second[j]*(1.0-tapMix);
                             }
@@ -1005,7 +1122,7 @@ private:
                         }
                         velocityGain=voice.ti2VelocityGain;
                     }
-                    const double scale = amp * velocityGain * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (patch_.ti2UnisonMix?1:count);
+                    const double scale = amp * velocityGain * punchGain(voice,mod) * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (patch_.ti2UnisonMix?1:count);
                     sample.left *= scale; sample.right *= scale;
                 }
                 sample.left += voice.tail.left * voice.fade; sample.right += voice.tail.right * voice.fade;
@@ -1019,7 +1136,7 @@ private:
                 const auto id=wavePending_[j];waveReadThisFrame_[id]=false;
                 if(waveWarmupFrames_[id]<64)++waveWarmupFrames_[id];
             }
-            Stereo ingress{sum.left*c[gain],sum.right*c[gain]};
+            Stereo ingress{sum.left*c[gain]*c[channelGain],sum.right*c[gain]*c[channelGain]};
             if(patch_.ti2OutputHighpass&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasOutputHighpass) {
                 const auto read=[&](unsigned channel,double value){
                     const auto word=int32_t(std::clamp(std::llround(bounded(value,-1.0,8388607.0/8388608.0,0.0)*8388608.0),-8388608LL,8388607LL));
@@ -1029,6 +1146,11 @@ private:
             }
             // The recovered global bus HP precedes further firmware processing.
             // Its placement relative to all approximate native effects is unproved.
+            if (globalTick && newestGlobalVoice) {
+                const auto& offsets = newestGlobalVoice->tiOffsets;
+                if (tiEffectRoutes_) effects_.setTIMatrixModulation(offsets);
+                if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(offsets[114], offsets[115], offsets[116]);
+            }
             const Stereo output = effects_.process(ingress);
             left[i] = static_cast<float>(std::clamp(output.left, -1.0, 1.0));
             right[i] = static_cast<float>(std::clamp(output.right, -1.0, 1.0));
@@ -1052,7 +1174,7 @@ public:
     }
 private:
     enum Control : std::size_t { oscMix, detune, pulse, pulse2, subLevel, noiseLevel, cutoff1, cutoff2, q1, q2,
-        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, sourceSectionLevel, serialFirst, classicPosition1,classicPosition2,classicPosition3,classicFollow1,classicFollow2, bend, wheel, pressure, controlCount };
+        gain, envAmount, keyTrack, velocityCutoff, balance, pan, lfoRate1, lfoRate2, osc3Level, osc1Transpose, osc2Transpose, osc3Transpose, osc3Detune, ringLevel, mainLevel, fmDepth, unisonDetune, unisonSpread, tablePosition1, tablePosition2, tablePosition3, classicShape1, classicShape2, classicShape3, sectionLevel, filterEnv1,filterEnv2,filterKey1,filterKey2,filterVelEnv1,filterVelEnv2,filterVelQ1,filterVelQ2, sourceSectionLevel, serialFirst, classicPosition1,classicPosition2,classicPosition3,classicFollow1,classicFollow2, bend, wheel, pressure, channelGain, bendWheel, controlCount };
     // Ephemeral, caller-owned components for one source sample. It never
     // stores oscillator clocks, random state or control history.
     struct ClassicComponents {
@@ -1085,7 +1207,7 @@ private:
         std::array<DecodedWaveLookup,3> decodedWave{};
         Filter filter1, filter2;
         Noise noise;
-        double dt1 = 0.0, dt2 = 0.0, dt3 = 0.0, dtSub = 0.0;
+        double dt1 = 0.0, dt2 = 0.0, dt3 = 0.0, dtSub = 0.0, noiseLow = 0.;
         double panLeft = 1.0, panRight = 1.0, syncCorrection = 0.0;
     };
     struct VoiceState {
@@ -1099,6 +1221,18 @@ private:
         unsigned tick = 0,ti2VelocityDepth=128;
         double ti2VelocityGain=1.0;
         std::uint64_t serial = 0;
+        double releaseVelocity = 0, tiRandom = 0;
+        std::array<Lfo, 3> tiLfo{};
+        std::array<double, 3> lfoOutput{{0., 0., 0.}};
+        std::array<double, 3> lfoAge{};
+        std::array<bool, 3> lfoComplete{};
+        std::array<double, 128> tiOffsets{};
+        std::array<double, 18> tiDepthOffsets{};
+        double tiSyncPhase = 0., tiFilterGain = 0., tiGlide = 0., tiNoiseMix = 0., tiNoisePole = 0.;
+        EnvelopeSettings tiAmp{}, tiFilterEnv{};
+        EnvelopeRates tiAmpRates{}, tiFilterEnvRates{};
+        bool tiAmpPrepared = false, tiFilterEnvPrepared = false;
+        unsigned punchFrames = 0;
     };
     struct Voice : VoiceState {
         std::array<Lane, 8> lanes{};
@@ -1106,6 +1240,13 @@ private:
     struct Modulation { double pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
         std::array<double, 3> wavetable{}, classic{};
+        const std::array<double, 128>* tiOffsets = nullptr;
+        double ti(unsigned index) const { return tiOffsets ? (*tiOffsets)[index] : 0.; }
+        double syncPhase = 0., filterGain = 0., fm = 0., classicFm = 0.;
+        double pitchFor(unsigned source, double env) const {
+            return source == 0 ? 12 * ti(9) : source == 1 ?
+                12 * (ti(14) + env * ti(17)) + ti(15) : 12 * ti(98) + ti(99);
+        }
     };
     ClassicGain prepareClassicGain(std::size_t index,const std::array<double,controlCount>& controls,const Modulation* mod) const {
         const auto rawShape=std::clamp(controls[classicShape1+index]+(mod?mod->classic[index]:0.0),0.0,1.0)*127;
@@ -1155,8 +1296,10 @@ private:
         }
         return true;
     }
-    double classicSpectralAt(std::size_t index,double phase,double increment,double width,const std::array<double,controlCount>& controls) const {
-        const double position=std::clamp(controls[classicPosition1+index],0.0,63.0);
+    double classicSpectralAt(std::size_t index,double phase,double increment,double width,
+                             const std::array<double,controlCount>& controls,const Modulation* mod=nullptr) const {
+        const auto offset = mod && index < 2 ? 63 * mod->ti(index ? 13 : 8) : 0.;
+        const double position=std::clamp(controls[classicPosition1+index] + offset,0.0,63.0);
         const unsigned first=unsigned(position);const double blend=position-first;
         const auto read=[&](unsigned id) {
             if(ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)return ti2::classicSpectralSample(ti2Oscillators_,id,ti2::oscillatorPhaseWord(phase))/8388608.0;
@@ -1165,11 +1308,35 @@ private:
         };
         const double a=read(first);return blend==0?a:a+blend*(read(std::min(first+1,63u))-a);
     }
+    static unsigned rawModulated(unsigned base, const Modulation* mod, unsigned target) {
+        if (!mod || !mod->tiOffsets || mod->ti(target) == 0.) return base;
+        return unsigned(std::clamp(std::lround(base + 64*mod->ti(target)), 0L, 127L));
+    }
+    unsigned waveSharpness(std::size_t source, const Modulation* mod) const {
+        return source < 2 ? rawModulated(patch_.wavetableSharpness[source], mod, source ? 19 : 2) :
+            patch_.wavetableSharpness[source];
+    }
+    unsigned waveWidth(std::size_t source, const Modulation* mod) const {
+        return source < 2 ? rawModulated(patch_.ti2WavePWMWidth[source], mod, source ? 12 : 7) :
+            patch_.ti2WavePWMWidth[source];
+    }
+    unsigned waveFmAmount(std::size_t source, const Modulation* mod) const {
+        if (source != 1) return 0;
+        if (!mod || mod->fm == 0.) return patch_.ti2WaveFmAmount;
+        return unsigned(std::clamp(std::lround(patch_.ti2WaveFmAmount + 64*mod->fm), 0L, 127L));
+    }
+    Waveform modulatedWaveform(Waveform wave, unsigned index, const Modulation& mod) const {
+        if (index > 1 || wave == Waveform::wavetable || wave == Waveform::classic ||
+            wave == Waveform::triangle || patch_.ti2HyperSaw[index]) return wave;
+        if (mod.classic[index] != 0. || (wave == Waveform::sine && mod.ti(index ? 13 : 8) != 0.))
+            return Waveform::classic;
+        return wave;
+    }
     double oscillatorAt(Waveform wave, double phase, double increment, double width, std::size_t index,
                         const std::array<double, controlCount>& controls, const Modulation* mod = nullptr,
                         DecodedWaveLookup* lookup=nullptr,ClassicComponents* classic=nullptr) const {
         if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
-            const unsigned id=patch_.wavetableIds[index],sharpness=patch_.wavetableSharpness[index];
+            const unsigned id=patch_.wavetableIds[index],sharpness=waveSharpness(index,mod);
             const auto& table=ti2Waves_.waves[id];
             const double position=std::clamp(controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),0.0,1.0);
             // Ordinary decoded waves use current controls on every sample.
@@ -1189,17 +1356,19 @@ private:
             const auto signedPhase=bits&0x800000u?int32_t(bits)-0x1000000:int32_t(bits);
             const auto first=ti2::waveSampleBounded(table,signedPhase,c);
             if(patch_.ti2WavePWM[index]) {
-                const auto offset=ti2::wavePWMWidth(int32_t(patch_.ti2WavePWMWidth[index])*66052,0);
+                const auto offset=ti2::wavePWMWidth(int32_t(waveWidth(index,mod))*66052,0);
                 return ti2::wavePWMMix(first,ti2::waveSampleBounded(table,ti2::OscillatorRandom::wrap(int64_t(signedPhase)+offset),c))/8388608.0;
             }
             return first/8388608.0;
         }
         if (wave == Waveform::wavetable) {
             const auto read=[&](double p){return wavetables_->tables[patch_.wavetableIds[index]].sample(p,increment,
-                controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),patch_.wavetableInterpolation[index],wavetableBackend_);};
+                controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),
+                index < 2 && mod && mod->ti(index ? 19 : 2) != 0. ? waveSharpness(index,mod) < 64 :
+                    patch_.wavetableInterpolation[index],wavetableBackend_);};
             const auto first=read(phase);
             if(!patch_.ti2WavePWM[index])return first;
-            const auto offset=ti2::wavePWMWidth(int32_t(patch_.ti2WavePWMWidth[index])*66052,0);
+            const auto offset=ti2::wavePWMWidth(int32_t(waveWidth(index,mod))*66052,0);
             return std::clamp(first-read(phase+offset/16777216.0),-1.0,1.0)*0.7071067811865476;
         }
         if(wave==Waveform::sine&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)
@@ -1216,7 +1385,7 @@ private:
             };
             const auto spectral=[&]() {
                 if(classic && (classic->ready&1))return classic->spectral;
-                const auto value=classicSpectralAt(index,phase,increment,width,controls);
+                const auto value=classicSpectralAt(index,phase,increment,width,controls,mod);
                 if(classic){classic->spectral=value;classic->ready|=1;}
                 return value;
             };
@@ -1252,7 +1421,7 @@ private:
                 // on different sides of the saw center. Keep both inputs
                 // when needed to preserve the original sync correction.
                 const auto spectral=lowerMix || morphRaw<64?
-                    classic && (classic->ready&1)?classic->spectral:classicSpectralAt(index,phase,increment,width,controls):0.0;
+                    classic && (classic->ready&1)?classic->spectral:classicSpectralAt(index,phase,increment,width,controls,mod):0.0;
                 const auto sawSample=[&]() {
                     if(classic && (classic->ready&2))return classic->saw;
                     Oscillator saw;saw.reset(phase);
@@ -1282,6 +1451,9 @@ private:
         if(!patch_.ti2ClassicCoupled)return false;
         const auto reject=[&](){classicSource.active=false;return false;};
         const auto shape=unsigned(std::llround(patch_.classicShapes[0]*127));
+        if (mod.classicFm != 0.) return reject();
+        if (mod.tiOffsets && (mod.pitchFor(0,0.) != 0. || mod.pitchFor(1,0.) != 0. ||
+            mod.ti(8) != 0. || mod.ti(13) != 0. || mod.ti(16) != 0.)) return reject();
         if(std::abs(controls[classicShape1]+mod.classic[0]-shape/127.0)>1e-12)return reject();
         if(shape&&std::abs(controls[oscMix]+mod.oscillatorMix-1)>1e-12)return reject();
         if(lane.rawPitchReady) {
@@ -1329,7 +1501,7 @@ private:
             const auto pulseWord=word(component(Waveform::pulse));
             return ti2::filterWord(2*(int64_t(pulseWord)*gains[0]+int64_t(sawWord)*gains[1]));
         }
-        const auto spectralSample=classic&&(classic->ready&1)?classic->spectral:classicSpectralAt(0,phase,increment,width,c);
+        const auto spectralSample=classic&&(classic->ready&1)?classic->spectral:classicSpectralAt(0,phase,increment,width,c,mod);
         if(classic){classic->spectral=spectralSample;classic->ready|=1;}
         const auto spectral=word(spectralSample);
         return ti2::filterWord(2*(int64_t(spectral)*gains[0]+int64_t(sawWord)*gains[1]));
@@ -1354,7 +1526,8 @@ private:
             const auto pitch=preparedPitch==ti2::unpreparedOscillatorPitch?ti2::oscillatorWorkingPitch(increment):preparedPitch;
             const auto frequency=ti2::oscillatorPitch(ti2Oscillators_,pitch,ti2Oscillators_.rateOffset);
             grain.controls=ti2::grainControls(ti2Oscillators_,patch_.ti2GrainMode[index],pitch,frequency,
-                patch_.ti2GrainShift[index],patch_.ti2GrainSpread[index]);
+                index < 2 ? rawModulated(patch_.ti2GrainShift[index], mod, 123 + unsigned(index)) : patch_.ti2GrainShift[index],
+                index < 2 ? rawModulated(patch_.ti2GrainSpread[index], mod, 125 + unsigned(index)) : patch_.ti2GrainSpread[index]);
             for(unsigned j=0;j<(grain.controls.complex?2u:1u);++j)grain.scale[j].begin(grain.controls.ratio[j]);
             grain.half.begin();grain.active=true;
         }
@@ -1362,10 +1535,10 @@ private:
         if(boundary||grain.identity!=identity) {
             grain.identity=identity;
             const auto position=int32_t(std::llround(std::clamp(controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),0.0,1.0)*8388604.0));
-            const auto sharpness=ti2::waveIndexSharpness(ti2Waves_,patch_.wavetableSharpness[index]);
+            const auto sharpness=ti2::waveIndexSharpness(ti2Waves_,waveSharpness(index,mod));
             for(unsigned j=0;j<(grain.controls.complex?2u:1u);++j)grain.lookup[j]=ti2::waveControls(table,grain.controls.increment[j],position,sharpness);
         }
-        const auto amount=index==1?ti2::wavetableFMAmount(patch_.ti2WaveFmAmount):0;
+        const auto amount=ti2::wavetableFMAmount(waveFmAmount(index,mod));
         const auto phase=phaseState.sample(fmInput,grain.controls.baseIncrement,amount,patch_.ti2WaveFmMode+1,
             ti2::wavetableInitialPhase(patch_.ti2OscInitPhase,index),oscillatorRandom_);
         if(boundary&&grain.controls.complex) {
@@ -1401,17 +1574,17 @@ private:
                 waveControlId=patch_.wavetableIds[index];
                 const double position=std::clamp(controls[tablePosition1+index]+(mod?mod->wavetable[index]:0.0),0.0,1.0);
                 waveControl=ti2::waveControls(table,incrementWord,int32_t(std::llround(position*8388604.0)),
-                    ti2::waveIndexSharpness(ti2Waves_,patch_.wavetableSharpness[index]));
+                    ti2::waveIndexSharpness(ti2Waves_,waveSharpness(index,mod)));
             }
             const bool pwmBoundary=phaseState.cursor==phaseState.blockFrames||!pwm.active;
-            const auto amount=index==1?ti2::wavetableFMAmount(patch_.ti2WaveFmAmount):0;
+            const auto amount=ti2::wavetableFMAmount(waveFmAmount(index,mod));
             const auto phase=phaseState.sample(fmInput,incrementWord,amount,patch_.ti2WaveFmMode+1,
                 ti2::wavetableInitialPhase(patch_.ti2OscInitPhase,index),oscillatorRandom_);
             if(patch_.ti2WavePWM[index]) {
                 if(pwmBoundary) {
                     const auto detune=ti2::wavePWMDetuneControl(ti2Oscillators_,patch_.ti2WavePWMDetune[index]);
                     const auto drift=pwm.drift.advance(ti2Oscillators_,detune,incrementWord,oscillatorRandom_);
-                    pwm.shift.begin(ti2::wavePWMWidth(int32_t(patch_.ti2WavePWMWidth[index])*66052,drift));pwm.active=true;
+                    pwm.shift.begin(ti2::wavePWMWidth(int32_t(waveWidth(index,mod))*66052,drift));pwm.active=true;
                 }
             } else pwm.active=false;
             oscillator.reset(double(uint32_t(phase)&0xffffffu)/16777216.0);
@@ -1420,8 +1593,10 @@ private:
         }
         if(ti2OscillatorsLoaded_ && patch_.ti2HyperSaw[index] && wave==Waveform::saw) {
             oscillator.advance(increment);
-            return hyper.process(ti2Oscillators_,increment,patch_.hyperDensity[index],patch_.hyperSpread[index],
-                index==0?unsigned(std::clamp(std::llround(controls[subLevel]*127),0LL,127LL)):0,
+            const auto density = index < 2 ? rawModulated(patch_.hyperDensity[index],mod,index ? 11 : 6) :
+                patch_.hyperDensity[index];
+            return hyper.process(ti2Oscillators_,increment,density,patch_.hyperSpread[index],
+                index==0?unsigned(std::clamp(std::llround((controls[subLevel]+(mod?mod->ti(21):0.))*127),0LL,127LL)):0,
                 patch_.hyperSync[index],oscillatorRandom_,preparedPitch,hyperCache?&(*hyperCache)[index]:nullptr);
         }
         if(wave==Waveform::sine&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic) {
@@ -1440,8 +1615,8 @@ private:
         return sample;
     }
     void release(Voice& voice) {
-        voice.envelope.stop(patch_.amplitude.release, sampleRate_);
-        voice.filterEnvelope.stop(patch_.filterEnvelope.release, sampleRate_);
+        voice.envelope.stop(voice.tiAmpPrepared ? voice.tiAmp.release : patch_.amplitude.release, sampleRate_);
+        voice.filterEnvelope.stop(voice.tiFilterEnvPrepared ? voice.tiFilterEnv.release : patch_.filterEnvelope.release, sampleRate_);
         for (std::size_t i = 0; i < 2; ++i) voice.modEnvelopes[i].stop(patch_.modulationEnvelopes[i].release, sampleRate_);
     }
     void refreshModulation() {
@@ -1467,6 +1642,329 @@ private:
             if (source==ModSource::lfo1) lfoOutputNeeded_[0]=true;
             if (source==ModSource::lfo2) lfoOutputNeeded_[1]=true;
         }
+        refreshTIModulation();
+    }
+
+    void refreshTIModulation() {
+        const auto& settings = patch_.tiModulation;
+        if (tiEffectRoutes_) effects_.setTIMatrixModulation({});
+        if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(0.,0.,0.);
+        tiLfoNeeded_.fill(false);
+        tiLfoRateModulated_.fill(false);
+        tiMatrixRouteCount_ = 0;
+        tiEffectRoutes_ = tiArpRoutes_ = tiAmpTargets_ = tiFilterEnvTargets_ = tiPortamento_ = tiNoiseColor_ = false;
+        tiLegacyEffectModules_ = 0;
+        tiPunch_ = tiFmDepths_ = false;
+        tiRoutingActive_ = false;
+        for (auto& voice : voices_) {
+            if (voice.tiAmpPrepared) voice.envelope.updateTI2(ti2Amplitude_);
+            if (voice.tiFilterEnvPrepared) voice.filterEnvelope.updateTI2(ti2FilterEnvelope_);
+            voice.tiAmpPrepared = voice.tiFilterEnvPrepared = false;
+            if (settings.enabled) { voice.tiOffsets.fill(0.); voice.tiDepthOffsets.fill(0.); }
+        }
+        if (!settings.enabled) return;
+        for (const auto id : settings.softDestinations) {
+            tiLegacyEffectModules_ |= Effects::tiLegacyModuleForSoftDestination(id);
+            tiPortamento_ |= id == 18;
+            tiNoiseColor_ |= id == 83;
+            tiPunch_ |= id == 81;
+            tiFmDepths_ |= id == 39 || id == 65;
+        }
+        for (const auto& slot : settings.slots) {
+            if (slot.source) for (const auto id : slot.destinations)
+                tiLegacyEffectModules_ |= Effects::tiLegacyModuleForMatrixDestination(id);
+        }
+        for (unsigned i = 0; i < 2; ++i)
+            tiLegacyEffectModules_ |= Effects::tiLegacyModuleForMatrixDestination(settings.lfos[i].destination);
+        const auto destination = [&](unsigned id) {
+            tiEffectRoutes_ |= Effects::supportsTIMatrixDestination(id, patch_.effects.expanded,tiLegacyEffectModules_);
+            tiArpRoutes_ |= patch_.arpeggiator.mode != ArpMode::off && id >= 114 && id <= 116;
+            tiPortamento_ |= id == 5;
+            tiNoiseColor_ |= id == 91;
+            tiPunch_ |= id == 89;
+            tiFmDepths_ |= id == 16 || id == 18 || id == 53;
+            tiFilterEnvTargets_ |= id >= 33 && id <= 37;
+            tiAmpTargets_ |= id >= 38 && id <= 42;
+            if (id >= 43 && id <= 49) tiLfoNeeded_[0] = true;
+            if (id >= 50 && id <= 56) tiLfoNeeded_[1] = true;
+            if (id == 57 || id == 58) tiLfoNeeded_[2] = true;
+            if (id == 43 || id == 50 || id == 57) tiLfoRateModulated_[(id - 43) / 7] = true;
+            if (id == 100 || id == 101) tiLfoNeeded_[id - 100] = true;
+        };
+        for (unsigned row = 0; row < settings.slots.size(); ++row) {
+            const auto& slot = settings.slots[row];
+            if (!slot.source) continue;
+            for (unsigned leg = 0; leg < slot.destinations.size(); ++leg) {
+                const auto id = slot.destinations[leg];
+                if (!id) continue;
+                // A zero base amount can receive a contribution from another
+                // slot. Prepare the leg so those edits can bring it in.
+                tiMatrixRoutes_[tiMatrixRouteCount_++] = 3 * row + leg;
+                if (slot.source >= 21 && slot.source <= 23) tiLfoNeeded_[slot.source - 21] = true;
+                if (slot.source >= 29 && slot.source <= 31) tiLfoNeeded_[slot.source - 29] = true;
+                destination(id);
+            }
+        }
+        for (unsigned i = 0; i < settings.lfos.size(); ++i) {
+            const auto& lfo = settings.lfos[i];
+            if (lfo.destination && i < 2) destination(lfo.destination);
+            if (lfo.amount != 0 && (i == 2 || lfo.destination)) tiLfoNeeded_[i] = true;
+        }
+        for (unsigned i = 0; i < settings.lfo1Depths.size(); ++i) {
+            tiLfoNeeded_[0] |= settings.lfo1Depths[i] != 0;
+            tiLfoNeeded_[1] |= settings.lfo2Depths[i] != 0;
+        }
+        tiRoutingActive_ = tiMatrixRouteCount_ || tiPortamento_ || tiNoiseColor_ || tiPunch_ || tiFmDepths_ ||
+            std::any_of(tiLfoNeeded_.begin(), tiLfoNeeded_.end(), [](bool active){return active;});
+    }
+
+    double sampleLfo(Lfo& oscillator, LfoWave wave, double rate) const {
+        if (unsigned(wave) < 6 || !ti2OscillatorsLoaded_ || !ti2Oscillators_.hasClassic)
+            return oscillator.process(wave, rate, sampleRate_);
+        const auto value = ti2::classicSpectralSample(ti2Oscillators_, unsigned(wave) - 4,
+            ti2::oscillatorPhaseWord(oscillator.phase()));
+        oscillator.advance(rate, sampleRate_);
+        return value / 8388608.0;
+    }
+
+    double tiLfoRate(unsigned index, const std::array<double,controlCount>& c) const {
+        if (index < 2) return c[lfoRate1 + index];
+        const auto& ti = patch_.tiModulation;
+        return ti.lfo3Sync ? std::clamp(tempo_ / (60 * ti.lfo3Beats), .01, 40.) : ti.lfo3Rate;
+    }
+    LfoWave tiLfoWave(unsigned index) const {
+        return index < 2 ? tiLfoWaveform(patch_.lfos[index].waveform,patch_.tiModulation.lfos[index].extraWave) :
+            LfoWave(patch_.tiModulation.lfo3Wave);
+    }
+
+    std::array<double, 3> advanceLfos(const std::array<double,controlCount>& c) {
+        std::array<double, 3> result{};
+        if (tiRoutingActive_) {
+            for (unsigned i = 0; i < lfos_.size(); ++i) {
+                const auto rate = tiLfoRate(i, c);
+                if ((i < lfoOutputNeeded_.size() && lfoOutputNeeded_[i]) ||
+                    (tiLfoNeeded_[i] && patch_.tiModulation.lfos[i].mono))
+                    result[i] = sampleLfo(lfos_[i], tiLfoWave(i), rate);
+                else if (i < 2 || tiLfoNeeded_[i]) lfos_[i].advance(rate, sampleRate_);
+            }
+        } else for (unsigned i = 0; i < lfoOutputNeeded_.size(); ++i) {
+            if (lfoOutputNeeded_[i]) result[i] = sampleLfo(lfos_[i], tiLfoWave(i), c[lfoRate1+i]);
+            else lfos_[i].advance(c[lfoRate1+i], sampleRate_);
+        }
+        return result;
+    }
+
+    void prepareTILfoValues(Voice& voice, const std::array<double,3>& global,
+                           const std::array<double,controlCount>& controls) {
+        const auto& ti = patch_.tiModulation;
+        constexpr std::array<unsigned,3> rateDestinations{{43,50,57}};
+        for (unsigned i = 0; i < ti.lfos.size(); ++i) {
+            if (!tiLfoNeeded_[i]) continue;
+            const auto& setup = ti.lfos[i];
+            const auto rateMod = voice.tiOffsets[rateDestinations[i]];
+            const bool shared = setup.mono && !setup.envelope && !setup.trigger &&
+                                !setup.keyFollow && !tiLfoRateModulated_[i];
+            double value = global[i];
+            if (!shared) {
+                if (voice.lfoComplete[i] && setup.envelope) value = 0.;
+                else {
+                    auto rate = tiLfoRate(i, controls);
+                    if (rateMod != 0. || setup.keyFollow) {
+                        const auto shift = 4 * rateMod + (voice.note - 60.) * setup.keyFollow / (12 * 127.);
+                        rate = std::clamp(rate * std::exp2(std::clamp(shift,-8.,8.)), .01, 40.);
+                    }
+                    value = sampleLfo(voice.tiLfo[i], tiLfoWave(i), rate);
+                    if (setup.envelope && voice.tiLfo[i].wrapped()) voice.lfoComplete[i] = true;
+                }
+            }
+            if (i < 2) {
+                const auto contour = std::clamp(setup.contour / 64. + voice.tiOffsets[i ? 51 : 44], -1., 1.);
+                value += contour * (1. - std::abs(value)) * value;
+            }
+            if (setup.fade) {
+                // Use an incremental fade so held notes follow a changed rate.
+                voice.lfoAge[i] += 1. / sampleRate_;
+                value *= std::min(1., voice.lfoAge[i] / (4. * setup.fade / 127.));
+            }
+            voice.lfoOutput[i] = value;
+        }
+    }
+
+    double tiSource(unsigned id, const Voice& voice, double amp, double filterEnv,
+                    const std::array<double,2>& env, const std::array<double,controlCount>& c) const {
+        if (id == 3) return c[wheel];
+        if (id >= 4 && id <= 18) return tiControllers_[id - 3];
+        if (id >= 21 && id <= 23) return voice.lfoOutput[id - 21];
+        if (id >= 29 && id <= 31) return (1 + voice.lfoOutput[id - 29]) * .5;
+        switch (id) {
+        case 1: return c[bendWheel];
+        case 2: return c[pressure];
+        case 19: return amp;
+        case 20: return filterEnv;
+        case 24: return voice.velocity;
+        case 25: return voice.releaseVelocity;
+        case 26: return std::clamp((voice.note - 60.) / 60., -1., 1.);
+        case 27: return voice.tiRandom;
+        case 28: return arpeggiator_.matrixValue();
+        case 32: return .01;
+        case 33: return .1;
+        case 38: return env[0];
+        case 39: return env[1];
+        default: return 0.;
+        }
+    }
+
+    void evaluateTIMatrix(Voice& voice, double amp, double filterEnv,
+                          const std::array<double,2>& env, const std::array<double,controlCount>& c) const {
+        const auto& setup = patch_.tiModulation;
+        std::array<double, 128> offsets{};
+        std::array<double, 18> amountOffsets{};
+        std::array<double, 6> sources{};
+        unsigned previousRow = setup.slots.size();
+        // Prepare depth modulation before applying the ordinary destinations.
+        // Depth-to-depth feedback observes the previous control tick.
+        for (unsigned i = 0; i < tiMatrixRouteCount_; ++i) {
+            const auto address = tiMatrixRoutes_[i];
+            const unsigned row = address / 3, leg = address % 3;
+            const auto& slot = setup.slots[row];
+            if (row != previousRow) {
+                sources[row] = tiSource(slot.source, voice, amp, filterEnv, env, c);
+                previousRow = row;
+            }
+            const auto destination = slot.destinations[leg];
+            const auto depthLeg = tiMatrixDepthLeg(destination);
+            if (depthLeg >= 0) {
+                const double depth = std::clamp(slot.amounts[leg]/64. + voice.tiDepthOffsets[address], -1., 1.);
+                amountOffsets[depthLeg] += sources[row] * depth;
+            }
+        }
+        for (unsigned i = 0; i < 2; ++i) {
+            const auto& lfo = setup.lfos[i];
+            const auto depthLeg = tiMatrixDepthLeg(lfo.destination);
+            if (depthLeg >= 0) amountOffsets[depthLeg] += voice.lfoOutput[i] *
+                std::clamp(lfo.amount/64. + voice.tiOffsets[100+i], -1., 1.);
+        }
+        for (unsigned i = 0; i < tiMatrixRouteCount_; ++i) {
+            const auto address = tiMatrixRoutes_[i];
+            const unsigned row = address / 3, leg = address % 3;
+            const auto& slot = setup.slots[row];
+            const auto destination = slot.destinations[leg];
+            const auto depth = std::clamp(slot.amounts[leg]/64. + amountOffsets[address], -1., 1.);
+            offsets[destination] += sources[row] * depth;
+        }
+
+        const auto l1 = voice.lfoOutput[0];
+        const auto l2 = voice.lfoOutput[1];
+        const auto l3 = voice.lfoOutput[2];
+        const auto depth = [&](unsigned i, unsigned n, unsigned id) {
+            const auto& values = i ? setup.lfo2Depths : setup.lfo1Depths;
+            return std::clamp(values[n]/64. + offsets[id], -1., 1.);
+        };
+        offsets[9] += l1 * depth(0,0,45); offsets[14] += l1 * depth(0,1,46);
+        const auto width = l1 * depth(0,2,47);
+        offsets[7] += width; offsets[12] += width;
+        const auto resonance = l1 * depth(0,3,48);
+        offsets[26] += resonance; offsets[27] += resonance;
+        voice.tiFilterGain = l1 * depth(0,4,49);
+        const auto shape = l2 * depth(1,0,52);
+        offsets[6] += shape; offsets[11] += shape;
+        offsets[16] += l2 * depth(1,1,53);
+        offsets[24] += l2 * depth(1,2,54); offsets[25] += l2 * depth(1,3,55);
+        offsets[3] += l2 * depth(1,4,56);
+        for (unsigned i = 0; i < 2; ++i) {
+            if (setup.lfos[i].destination && tiMatrixDepthLeg(setup.lfos[i].destination) < 0)
+                offsets[setup.lfos[i].destination] +=
+                voice.lfoOutput[i] * std::clamp(setup.lfos[i].amount/64. + offsets[100+i], -1., 1.);
+        }
+        const auto fixed = l3 * std::clamp(setup.lfos[2].amount/127. + offsets[58], 0., 1.);
+        const auto lfo3Target = setup.lfos[2].destination;
+        if (lfo3Target < 2) offsets[9] += fixed;
+        if (lfo3Target == 1 || lfo3Target == 2) offsets[14] += fixed;
+        if (lfo3Target == 3 || lfo3Target == 4) offsets[7] += fixed;
+        if (lfo3Target == 4 || lfo3Target == 5) offsets[12] += fixed;
+        voice.tiSyncPhase = lfo3Target == 6 ? fixed : 0.;
+        if (tiNoiseColor_) {
+            const auto color = std::clamp((int(setup.noiseColor) - 64)/64. + offsets[91], -1., 1.);
+            if (voice.tiNoiseMix != color || voice.tiNoisePole == 0.) {
+                // White at center, with a progressive low or high emphasis
+                // on either side. Use the same original RNG word in all cases.
+                const double cutoff = color < 0. ? 6000*std::exp2(7*color) : 300*std::exp2(4*color);
+                voice.tiNoisePole = 1 - std::exp(-2*pi*std::min(cutoff,sampleRate_*.45)/sampleRate_);
+                voice.tiNoiseMix = color;
+            }
+        }
+        voice.tiOffsets = offsets;
+        voice.tiDepthOffsets = amountOffsets;
+    }
+
+    void advanceTIPortamento(Voice& voice) const {
+        if (!tiPortamento_ || voice.tiGlide == 0.) return;
+        const auto time = std::clamp(patch_.tiModulation.portamento/127. + voice.tiOffsets[5], 0., 1.);
+        if (time == 0. || std::abs(voice.tiGlide) < 1e-5) { voice.tiGlide = 0.; return; }
+        // Advance once per voice-control interval. Recovered and portable
+        // oscillators share the resulting note-pitch offset.
+        const auto coefficient = 1 - std::exp(-16. / (sampleRate_ * .005 * std::exp2(8*time)));
+        voice.tiGlide = dsp_lab::runtime::smooth(voice.tiGlide,0.,coefficient);
+    }
+
+    double classicFmValue(double phase, double oscillator, double noise) const {
+        switch (patch_.tiModulation.classicFmSource) {
+        case 0: return (1 + Oscillator::raw(Waveform::triangle,phase,.5))*.5;
+        case 1: return Oscillator::raw(Waveform::triangle,phase,.5);
+        case 2: return oscillator;
+        case 3: return noise;
+        default: return 0.;
+        }
+    }
+
+    double punchGain(Voice& voice, const Modulation& mod) const {
+        const auto length = unsigned(.008*sampleRate_);
+        if (voice.punchFrames >= length) return 1.;
+        const auto age = voice.punchFrames++;
+        if (!tiPunch_) return 1.;
+        const auto attack = voice.tiAmpPrepared ? voice.tiAmp.attack : patch_.amplitude.attack;
+        const auto shortAttack = std::clamp(1. - attack/.024, 0., 1.);
+        const auto decay = 1. - double(age) / length;
+        const auto depth = std::clamp(patch_.tiModulation.punch/127. + mod.ti(89), 0., 1.);
+        return 1. + depth*shortAttack*decay*decay;
+    }
+
+    double oscillatorNoise(Lane& lane, const Voice& voice) const {
+        const double white = lane.noise.next();
+        if (!tiNoiseColor_) return white;
+        lane.noiseLow = dsp_lab::runtime::smooth(lane.noiseLow,white,voice.tiNoisePole);
+        return voice.tiNoiseMix < 0. ? white + (-voice.tiNoiseMix) * (lane.noiseLow-white) :
+            white - voice.tiNoiseMix * lane.noiseLow;
+    }
+
+    void prepareTIModulatedEnvelope(Voice& voice, bool amplitude) {
+        const unsigned base = amplitude ? 38 : 33;
+        const auto& offsets = voice.tiOffsets;
+        auto& envelope = amplitude ? voice.envelope : voice.filterEnvelope;
+        auto& prepared = amplitude ? voice.tiAmpPrepared : voice.tiFilterEnvPrepared;
+        auto adjusted = amplitude ? patch_.amplitude : patch_.filterEnvelope;
+        const bool recovered = ti2TablesLoaded_ && (amplitude ? patch_.ti2Amplitude : patch_.ti2FilterEnvelope);
+        if (recovered) {
+            auto raw = amplitude ? patch_.ti2AmplitudeControls : patch_.ti2FilterEnvelopeControls;
+            if (!amplitude) raw[3] = patch_.filterEnvelopeSlope;
+            for (unsigned i = 0; i < raw.size(); ++i)
+                raw[i] = std::uint8_t(std::clamp(std::lround(raw[i] + 64*offsets[base+i]), 0L, 127L));
+            const auto scale = sampleRate_ == 44100 ? 0x4406f7 : 0x3e8000;
+            envelope.updateTI2(amplitude ? ti2::envelopeParameters(ti2Tables_, raw, scale) :
+                ti2::filterEnvelopeParameters(ti2Tables_, raw, scale));
+        } else {
+            const auto time = [](double seconds, double offset) {
+                return std::clamp((seconds + .001) * std::exp2(std::clamp(8*offset,-8.,8.)) - .001, 0., 30.);
+            };
+            adjusted.attack = time(adjusted.attack, offsets[base]);
+            adjusted.decay = time(adjusted.decay, offsets[base+1]);
+            adjusted.sustain = std::clamp(adjusted.sustain + offsets[base+2], 0., 1.);
+            adjusted.release = time(adjusted.release, offsets[base+4]);
+        }
+        auto& settings = amplitude ? voice.tiAmp : voice.tiFilterEnv;
+        settings = adjusted;
+        (amplitude ? voice.tiAmpRates : voice.tiFilterEnvRates) = prepareEnvelopeRates(settings, sampleRate_);
+        prepared = true;
     }
     double cutoffMaximum(unsigned which) const {
         return ti2FiltersLoaded_?filterCutoffMaximum(patch_,sampleRate_,which):sampleRate_*.45;
@@ -1491,9 +1989,10 @@ private:
         for (std::size_t i = 0; i < values.size(); ++i) {
             if (immediate) controls_[i].reset(values[i]); else controls_[i].target(values[i]);
         }
+        effects_.setTILegacyModules(tiLegacyEffectModules_);
         effects_.setSettings(patch_.effects, tempo_, immediate);
     }
-    Modulation modulation(const Voice& voice, const std::array<double, 2>& lfo,
+    Modulation modulation(const Voice& voice, const std::array<double, 3>& lfo,
         const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, bool updateControls = true) const {
         Modulation result;
         const auto count = updateControls ? modulationCount_ : modulationAudioCount_;
@@ -1531,6 +2030,30 @@ private:
             case ModDestination::classicShape3: result.classic[2] += value; break;
             default: break;
             }
+        }
+        if (tiRoutingActive_) {
+            result.tiOffsets = &voice.tiOffsets;
+            result.syncPhase = voice.tiSyncPhase * .5;
+            result.filterGain = voice.tiFilterGain;
+            result.fm = result.ti(16) + filterEnv*result.ti(18);
+            if (tiFmDepths_) {
+                const auto& ti = patch_.tiModulation;
+                result.fm += filterEnv*ti.filterFmDepth/64. + voice.velocity*ti.velocityFmDepth/64.;
+                if (patch_.oscillator2 != Waveform::wavetable && !patch_.ti2HyperSaw[1] && ti.classicFmSource < 4)
+                    result.classicFm = std::clamp(ti.classicFmAmount/127. + result.fm, 0., 1.);
+            }
+            result.pitch += 48 * result.ti(4) + (tiPortamento_ ? voice.tiGlide : 0.);
+            result.amplitude += result.ti(1);
+            result.pan += result.ti(3);
+            result.oscillatorMix += result.ti(20);
+            result.cutoff1 += 8 * result.ti(24);
+            result.cutoff2 += 8 * result.ti(25);
+            if (patch_.oscillator1 == Waveform::wavetable)
+                result.wavetable[0] += result.ti(6) + result.ti(73);
+            else result.classic[0] += result.ti(6);
+            if (patch_.oscillator2 == Waveform::wavetable)
+                result.wavetable[1] += result.ti(11) + result.ti(74);
+            else result.classic[1] += result.ti(11);
         }
         return result;
     }
@@ -1612,10 +2135,10 @@ private:
         const double common = c[envAmount] * filterEnv + c[keyTrack] * (voice.note - 60.0) / 12.0 +
             c[velocityCutoff] * voice.velocity;
         const double key=(voice.note-double(patch_.filterKeytrackBase))/12;
-        const double env1=c[filterEnv1]*(patch_.filter1EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv1]*(voice.velocity-1),0.,2.);
-        const double env2=c[filterEnv2]*(patch_.filter2EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv2]*(voice.velocity-1),0.,2.);
-        const double q1=std::clamp(c[Engine::q1]+9.5*c[filterVelQ1]*voice.velocity,.5,10.);
-        const double q2=std::clamp(c[Engine::q2]+9.5*c[filterVelQ2]*voice.velocity,.5,10.);
+        const double env1=std::clamp(c[filterEnv1]+8*mod.ti(28),0.,8.)*(patch_.filter1EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv1]*(voice.velocity-1),0.,2.);
+        const double env2=std::clamp(c[filterEnv2]+8*mod.ti(29),0.,8.)*(patch_.filter2EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv2]*(voice.velocity-1),0.,2.);
+        const double q1=std::clamp(c[Engine::q1]+9.5*c[filterVelQ1]*voice.velocity+9.5*mod.ti(26),.5,10.);
+        const double q2=std::clamp(c[Engine::q2]+9.5*c[filterVelQ2]*voice.velocity+9.5*mod.ti(27),.5,10.);
         const double hz1 = std::clamp(c[cutoff1] * std::exp2(std::clamp(common + env1*filterEnv+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, cutoffMaximum(0));
         const double hz2 = std::clamp(c[cutoff2] * std::exp2(std::clamp(common + env2*filterEnv+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, cutoffMaximum(1));
         const auto count = static_cast<std::size_t>(patch_.unison);
@@ -1624,11 +2147,12 @@ private:
         };
         // Pure ratios survive event-segment boundaries. The lane count and
         // cents are both keys; all voices share a matching preparation.
-        if(detuneRatios.count!=count || detuneRatios.cents!=c[unisonDetune]) {
+        const auto unisonCents = std::clamp(c[unisonDetune] + 100*mod.ti(59), 0., 100.);
+        if(detuneRatios.count!=count || detuneRatios.cents!=unisonCents) {
             detuneRatios.count=count;
-            detuneRatios.cents=c[unisonDetune];
+            detuneRatios.cents=unisonCents;
             for(size_t index=0;index<count;++index)
-                detuneRatios.ratios[index]=std::exp2(lanePosition(index)*c[unisonDetune]/1200.0);
+                detuneRatios.ratios[index]=std::exp2(lanePosition(index)*unisonCents/1200.0);
         }
         // Skip only unchanged coefficient payload copies. Every lane retains
         // its original processing, clocks and analog-noise injection tick.
@@ -1658,6 +2182,11 @@ private:
         const double sourcePitch1=sourcePitchRatio(0,(c[osc1Transpose]+sourceKeyfollow(0)) / 12.0);
         const double sourcePitch2=sourcePitchRatio(1,(c[osc2Transpose]+sourceKeyfollow(1)) / 12.0 + c[detune] / 1200.0);
         const double sourcePitch3=sourcePitchRatio(2,c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
+        std::array<double,3> pitchOffsets{}, pitchFactors{{1.,1.,1.}};
+        if (mod.tiOffsets) for (unsigned source = 0; source < 3; ++source) {
+            pitchOffsets[source] = std::clamp(mod.pitchFor(source, filterEnv), -48., 48.);
+            if (pitchOffsets[source] != 0.) pitchFactors[source] = std::exp2(pitchOffsets[source] / 12.);
+        }
         const auto follows=[&](unsigned source,Waveform wave) {
             if(!patch_.classicKeyFollowOverride[source] || (wave==Waveform::saw && patch_.ti2HyperSaw[source]))return false;
             return wave==Waveform::sine || wave==Waveform::saw || wave==Waveform::pulse ||
@@ -1685,7 +2214,7 @@ private:
             if(patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch&&(preparedSources[0]||preparedSources[1]||fineCandidate)) {
                 ti2::RawPitchInputs input;input.note=unsigned(voice.note);input.allocationWord=lane.allocationPhase;input.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);input.unisonIndex=ti2::rawUnisonIndex(unsigned(count),unsigned(index));input.unisonDetune=patch_.ti2UnisonDetuneRaw;
                 for(unsigned i=0;i<2;++i){input.coarse[i]=patch_.ti2CoarseRaw[i];input.keyfollow[i]=patch_.ti2KeyfollowRaw[i];}
-                input.commonOffset=c[bend]+std::clamp(mod.pitch,-48.0,48.0)+position*(c[unisonDetune]-100.0*patch_.ti2UnisonDetuneRaw/127.0)/100.0;
+                input.commonOffset=c[bend]+std::clamp(mod.pitch,-48.0,48.0)+position*(unisonCents-100.0*patch_.ti2UnisonDetuneRaw/127.0)/100.0;
                 input.sourceOffset[0]=c[osc1Transpose]-(int(patch_.ti2CoarseRaw[0])-64)-(int(patch_.ti2TransposeRaw)-64);
                 input.sourceOffset[1]=c[osc2Transpose]-(int(patch_.ti2CoarseRaw[1])-64)-(int(patch_.ti2TransposeRaw)-64);
                 ti2::RawPitchFrame frame;
@@ -1700,7 +2229,7 @@ private:
                         if(prepared){frame=next;finePrepared=true;}
                     }
                     const std::array<bool,2> effective{{preparedSources[0],preparedSources[1]||finePrepared}};
-                    for(unsigned i=0;i<2;++i)if(effective[i])lane.preparedPitch[i]=frame.advanced[i];
+                    for(unsigned i=0;i<2;++i)if(effective[i] && pitchOffsets[i] == 0.)lane.preparedPitch[i]=frame.advanced[i];
                     if(effective[0])lane.dt1=ti2::oscillatorPitch(ti2Oscillators_,frame.advanced[0],ti2Oscillators_.rateOffset)/16777216.0;
                     if(effective[1])lane.dt2=ti2::oscillatorPitch(ti2Oscillators_,frame.advanced[1],ti2Oscillators_.rateOffset)/16777216.0;
                     lane.rawPitchReady=effective[0]||effective[1];
@@ -1740,7 +2269,7 @@ private:
                        patch_.fmMode==FmMode::off&&patch_.ti2WaveFmAmount==0&&!patch_.oscillatorSync&&
                        zero(c[fmDepth])&&zero(c[oscMix])&&zero(mod.oscillatorMix)&&
                        zero(c[subLevel])&&zero(c[noiseLevel])&&zero(c[osc3Level])&&zero(c[ringLevel])&&
-                       zero(c[bend])&&zero(mod.pitch)&&zero(c[classicShape1]-shape)&&zero(mod.classic[0])&&
+                       zero(c[bend])&&zero(mod.pitch)&&zero(pitchOffsets[0])&&zero(c[classicShape1]-shape)&&zero(mod.classic[0])&&
                        zero(c[classicPosition1]-patch_.classicWaveIds[0])&&
                        zero(c[pulse]-patch_.pulseWidth)&&zero(c[pulse2]-patch_.pulseWidth2)&&zero(mod.pulseWidth)&&
                        zero(c[osc1Transpose]-(int(input.coarse)-64)-(int(input.transpose)-64))) {
@@ -1785,6 +2314,7 @@ private:
             // identical per-source exponential is shared across lanes.
             if(followEnabled[0])lane.dt1*=followFactor[0];
             if(followEnabled[1])lane.dt2*=followFactor[1];
+            lane.dt1 *= pitchFactors[0]; lane.dt2 *= pitchFactors[1]; lane.dt3 *= pitchFactors[2];
             lane.dtSub = lane.dt1 * 0.5;
             const auto applyTemplate=[&](Filter& target,const Filter& model,FilterMode mode,bool copy) {
                 // Do not cache this draw or injection; order is lane1/lane2
@@ -1802,13 +2332,14 @@ private:
             };
             if(applyTemplates[0])applyTemplate(lane.filter1,filterTemplates[0]->model,patch_.filter1Mode,copyTemplates[0]);
             if(applyTemplates[1])applyTemplate(lane.filter2,filterTemplates[1]->model,patch_.filter2Mode,copyTemplates[1]);
-            const double panPosition = std::clamp(c[pan] + mod.pan + position * c[unisonSpread], -1.0, 1.0);
+            const auto spread = std::clamp(c[unisonSpread] + mod.ti(60), 0., 1.);
+            const double panPosition = std::clamp(c[pan] + mod.pan + position * spread, -1.0, 1.0);
             lane.panLeft = std::sqrt(1.0 - panPosition); lane.panRight = std::sqrt(1.0 + panPosition);
             if(patch_.ti2UnisonMix) {
                 const auto sat=[](int64_t word){return int32_t(std::clamp(word,int64_t{-0x800000},int64_t{0x7fffff}));};
                 const auto indexWord=ti2::rawUnisonIndex(unsigned(count),unsigned(index));
                 const auto basePan=sat(ti2::rawPanWord(patch_.ti2PanRaw)+std::llround((c[pan]+mod.pan-(int(patch_.ti2PanRaw)-64)/64.0)*8388608.0));
-                const auto spreadWord=sat(int64_t(patch_.ti2UnisonSpreadRaw)*66052+std::llround((c[unisonSpread]-patch_.ti2UnisonSpreadRaw/127.0)*8388608.0));
+                const auto spreadWord=sat(int64_t(patch_.ti2UnisonSpreadRaw)*66052+std::llround((spread-patch_.ti2UnisonSpreadRaw/127.0)*8388608.0));
                 const auto p=ti2::unisonPan(basePan,spreadWord,indexWord);
                 const auto taper=ti2::unisonAmplitude(int64_t{0x400000}*(int64_t{1}<<24),indexWord)/4194304.0;
                 // Relative to the existing mono volume adapter. Full envelope,
@@ -1875,7 +2406,16 @@ private:
     std::array<double,3> sourcePitchRatios_{};
     std::array<bool,3> sourcePitchReady_{};
     std::array<Voice, voiceCount> voices_{};
-    std::array<Lfo, 2> lfos_{};
+    std::array<Lfo, 3> lfos_{};
+    std::array<double, tiMatrixControllers.size()> tiControllers_{};
+    std::array<bool, 3> tiLfoNeeded_{}, tiLfoRateModulated_{};
+    std::array<std::uint8_t, 18> tiMatrixRoutes_{};
+    unsigned tiMatrixRouteCount_ = 0, tiLegacyEffectModules_ = 0;
+    bool tiRoutingActive_ = false, tiEffectRoutes_ = false, tiArpRoutes_ = false;
+    bool tiAmpTargets_ = false, tiFilterEnvTargets_ = false, tiPortamento_ = false, tiNoiseColor_ = false;
+    bool tiPunch_ = false, tiFmDepths_ = false;
+    int tiPreviousNote_ = -1;
+    double midiBendValue_ = 0.;
     std::array<bool, 2> lfoOutputNeeded_{{false,false}};
     std::array<Smoother, controlCount> controls_{};
     std::array<double, controlCount> settledControls_{};

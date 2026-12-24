@@ -42,16 +42,19 @@ public:
     bool configure(ArpSettings settings, const ArpPatternLibrary* library) {
         settings = sanitized(settings);
         std::array<ArpPatternEvent, 512> raw{}; std::size_t count = 0;
+        std::array<ArpPatternEvent, 32> user{}; std::size_t userCount = 0;
         if (settings.mode != ArpMode::off) {
+            for (unsigned i = 0; i < settings.userLength; ++i) {
+                const auto& step = settings.steps[i];
+                if (i && !step.enabled) continue;
+                unsigned gap = 1;
+                while (i + gap < settings.userLength && !settings.steps[i+gap].enabled) ++gap;
+                user[userCount++] = {step.length * gap * 512U, gap * 65536U,
+                    static_cast<std::uint8_t>(step.enabled ? std::max<unsigned>(step.velocity, 1) : 0)};
+            }
             if (settings.pattern == 0) {
-                for (unsigned i = 0; i < settings.userLength; ++i) {
-                    const auto& step = settings.steps[i];
-                    if (i && !step.enabled) continue;
-                    unsigned gap = 1;
-                    while (i + gap < settings.userLength && !settings.steps[i+gap].enabled) ++gap;
-                    raw[count++] = {step.length * gap * 512U, gap * 65536U,
-                        static_cast<std::uint8_t>(step.enabled ? std::max<unsigned>(step.velocity, 1) : 0)};
-                }
+                count = userCount;
+                std::copy_n(user.begin(), userCount, raw.begin());
             } else {
                 if (!library) return false;
                 const auto& source = library->patterns[settings.pattern];
@@ -63,19 +66,20 @@ public:
         std::uint64_t total = 0, position = 0;
         const auto clock = clocks_[settings.clock];
         for (std::size_t i = 0; i < count; ++i) {
-            const auto& event = raw[i];
-            const auto finish = position + event.duration;
-            const auto warped = (warp(finish, settings.swing) - warp(position, settings.swing)) / (1LL << 22);
-            const auto duration = rounded(warped * clock * 64);
-            const auto gate = std::min<std::int64_t>(duration,
-                std::max<std::int64_t>(1, rounded(static_cast<std::int64_t>(event.length) * clock * settings.noteLength)));
-            compiled[i] = {static_cast<unsigned>(duration), static_cast<unsigned>(gate),
-                           static_cast<int>(event.velocity) - 100, event.velocity != 0};
-            total += static_cast<unsigned>(duration); position = finish;
+            compiled[i] = compileStep(raw[i], position, clock, settings.swing, settings.noteLength);
+            total += compiled[i].duration;
+            position += raw[i].duration;
         }
         if (count && !total) return false;
+        const bool preserveModulatedCursor = running_ && patternOffset_ &&
+            activePattern_ != settings_.pattern && settings.pattern == settings_.pattern;
         settings_ = settings; program_ = compiled; stepCount_ = count;
-        patternIndex_ = count ? patternIndex_ % count : 0;
+        baseEvents_ = raw;
+        userEvents_ = user;
+        userEventCount_ = userCount;
+        library_ = library;
+        if (!preserveModulatedCursor) patternIndex_ = count ? patternIndex_ % count : 0;
+        activePattern_ = checkedPattern_ = 64; // Rebind the pattern at the next scheduling boundary.
         dirty_ = true;
         return true;
     }
@@ -89,6 +93,8 @@ public:
         pendingChord_.reset(); chord_ = {}; previousChord_ = {}; previousFramesPerTick_ = 0; lead_ = 0; overflow_ = false;
         nextReleaseCheck_ = noRelease_;
         clockRate_ = clockTempo_ = 0;
+        lengthOffset_ = swingOffset_ = patternOffset_ = 0;
+        activePattern_ = 64;
     }
     void noteOn(int note, int velocity) {
         if (note < 0 || note > 127 || velocity <= 0 || velocity > 127) return;
@@ -106,7 +112,7 @@ public:
             running_ = true; nextFrame_ = static_cast<long double>(time_);
             nextStepFrame_ = static_cast<std::uint64_t>(std::llround(nextFrame_));
             noteIndex_ = settings_.mode == ArpMode::asPlayed ? 1 : 0;
-            patternIndex_ = 0; lastPitch_ = -1; lastIndex_ = 0; goingDown_ = false;
+            patternIndex_ = 0; rawPosition_ = 0; lastPitch_ = -1; lastIndex_ = 0; goingDown_ = false;
             chord_ = {}; previousChord_ = {};
             if (!playingCount_ && !scheduledCount_) lead_ = 0;
         }
@@ -120,6 +126,15 @@ public:
     }
     double matrixValue() const { return matrix_; }
     bool healthy() const { return !overflow_; }
+    // The offset is applied to the next unscheduled step. Already queued hits
+    // and playing note release timestamps retain their original timing.
+    // If using alternate factory patterns, the configured library must remain
+    // available while those patterns can be selected.
+    void setTIMatrixModulation(double length, double swing, double pattern) {
+        lengthOffset_ = bounded(length, -1., 1., 0.);
+        swingOffset_ = bounded(swing, -1., 1., 0.);
+        patternOffset_ = bounded(pattern, -1., 1., 0.);
+    }
     template<class Emit> void tick(double sampleRate, double hostTempo, Emit emit) {
         if (nextReleaseCheck_ <= time_ && playingCount_) {
             nextReleaseCheck_ = noRelease_;
@@ -173,7 +188,13 @@ public:
         const long double framesPerTick = previousFramesPerTick_;
         unsigned guard = 0;
         while (running_ && stepCount_ && nextStepFrame_ <= time_ + static_cast<std::uint64_t>(lead_) && guard++ < 512) {
-            const auto& step = program_[patternIndex_];
+            const auto length = modulatedControl(settings_.noteLength, lengthOffset_, 127);
+            auto swing = modulatedControl(settings_.swing, swingOffset_, 127);
+            const auto requested = modulatedControl(settings_.pattern, patternOffset_, 63);
+            const auto pattern = selectPattern(requested, swing);
+            const auto& event = pattern.events[patternIndex_];
+            const auto step = activePattern_ == settings_.pattern && length == settings_.noteLength && swing == settings_.swing ?
+                program_[patternIndex_] : compileStep(event, rawPosition_, clocks_[settings_.clock], swing, length);
             const auto due = nextStepFrame_;
             const auto gateEnd = std::max(due + 1, static_cast<std::uint64_t>(std::llround(nextFrame_ + step.gate * framesPerTick)));
             schedule({due, 0, 0, step.active ? std::clamp(100 + step.velocityOffset, 0, 127) : 0, true}, emit);
@@ -193,13 +214,72 @@ public:
             }
             nextFrame_ += step.duration * framesPerTick;
             nextStepFrame_ = static_cast<std::uint64_t>(std::llround(nextFrame_));
-            patternIndex_ = (patternIndex_ + 1) % stepCount_;
+            patternIndex_ = (patternIndex_ + 1) % pattern.count;
+            rawPosition_ = patternIndex_ ? rawPosition_ + event.duration : 0;
         }
         if (running_) lead_ = std::min<long double>(896, lead_ + leadPerFrame_);
         else if (!playingCount_ && !scheduledCount_) lead_ = 0;
         ++time_;
     }
 private:
+    static unsigned modulatedControl(unsigned base, double offset, int maximum) {
+        if (!offset) return base;
+        return unsigned(std::clamp(int(base) + int(std::lround(maximum * offset)), 0, maximum));
+    }
+    struct PatternView {
+        const ArpPatternEvent* events = nullptr;
+        std::size_t count = 0;
+    };
+    PatternView patternView(unsigned index) const {
+        if (index == settings_.pattern) return {baseEvents_.data(), stepCount_};
+        if (index == 0) return {userEvents_.data(), userEventCount_};
+        if (!library_) return {};
+        const auto& pattern = library_->patterns[index];
+        if (pattern.size() > baseEvents_.size()) return {};
+        return {pattern.data(), pattern.size()};
+    }
+    PatternView selectPattern(unsigned index, unsigned& swing) {
+        auto pattern = patternView(index);
+        if (index != settings_.pattern || swing != settings_.swing) {
+            if (index != checkedPattern_ || swing != checkedSwing_) {
+                checkedPattern_ = index;
+                checkedSwing_ = swing;
+                checkedPatternPlayable_ = false;
+                std::uint64_t position = 0;
+                for (std::size_t i = 0; i < pattern.count; ++i) {
+                    const auto& event = pattern.events[i];
+                    if (stepDuration(event, position, clocks_[settings_.clock], swing)) {
+                        checkedPatternPlayable_ = true;
+                        break;
+                    }
+                    position += event.duration;
+                }
+            }
+            if (!checkedPatternPlayable_) {
+                index = settings_.pattern;
+                swing = settings_.swing;
+                pattern = patternView(index);
+            }
+        }
+        if (index != activePattern_) {
+            activePattern_ = index;
+            patternIndex_ %= pattern.count;
+            rawPosition_ = 0;
+            for (std::size_t i = 0; i < patternIndex_; ++i) rawPosition_ += pattern.events[i].duration;
+        }
+        return pattern;
+    }
+    static unsigned stepDuration(const ArpPatternEvent& event, std::uint64_t position, unsigned clock, unsigned swing) {
+        const auto finish = position + event.duration;
+        const auto warped = (warp(finish, swing) - warp(position, swing)) / (1LL << 22);
+        return static_cast<unsigned>(rounded(warped * clock * 64));
+    }
+    static Step compileStep(const ArpPatternEvent& event, std::uint64_t position, unsigned clock, unsigned swing, unsigned length) {
+        const auto duration = stepDuration(event, position, clock, swing);
+        const auto gate = std::min<std::int64_t>(duration,
+            std::max<std::int64_t>(1, rounded(static_cast<std::int64_t>(event.length) * clock * length)));
+        return {duration, static_cast<unsigned>(gate), static_cast<int>(event.velocity) - 100, event.velocity != 0};
+    }
     static std::int64_t rounded(std::int64_t product) {
         const auto integral = product / (1LL << 23), remainder = product % (1LL << 23);
         return integral + (remainder > (1LL << 22) || (remainder == (1LL << 22) && integral % 2));
@@ -306,6 +386,14 @@ private:
     struct Playing { int note = 0; std::uint64_t off = 0; };
     ArpSettings settings_;
     std::array<Step, 512> program_{};
+    std::array<ArpPatternEvent, 512> baseEvents_{};
+    std::array<ArpPatternEvent, 32> userEvents_{};
+    const ArpPatternLibrary* library_ = nullptr;
+    std::size_t userEventCount_ = 0;
+    std::uint64_t rawPosition_ = 0;
+    unsigned activePattern_ = 64, checkedPattern_ = 64, checkedSwing_ = 0;
+    bool checkedPatternPlayable_ = false;
+    double lengthOffset_ = 0, swingOffset_ = 0, patternOffset_ = 0;
     std::size_t stepCount_ = 0, patternIndex_ = 0, noteIndex_ = 0;
     std::array<std::uint16_t, 128> keys_{};
     std::bitset<128> held_;

@@ -50,7 +50,7 @@ stages use native Fixed constants; the retained VST timing carrier is legacy
 state only. Adjacent cells share an endpoint handle and one pixel column. The existing four ADSR
 editors remain independent native controls.
 
-The display worker publishes changed source and filter scalar points
+The display worker publishes changed source, filter and LFO scalar points
 automatically through bounded host callbacks, including while audio is idle.
 The source overview and analytic editors share waveform samples. Filter previews
 alternate between two hidden staging layers so the worker can publish a complete
@@ -59,11 +59,12 @@ changes cancel outstanding plot work and refresh the automatic plots. Literal
 Text labels use a native Fixed binding so the renderer can resolve their caption.
 
 The MPC builds each native tab on demand and owns its parameter cache.
-Oscillator and filter updates run independently of tab changes because the
-host supplies no tab-open notification. **Show Waveform** enables the LFO
-plots on demand. The native skin maps canonical parameters 4096 and above
-through retired low-numbered graph slots. The mapping applies to skin and
-Q-Link handles. Saved projects and presets retain canonical parameter IDs.
+Oscillator, filter and LFO updates run independently of tab changes because
+the host supplies no tab-open notification. The two LFO plots show one second
+of the selected waveform, including Sample & Glide and the spectral waves.
+The native skin maps canonical parameters 4096 and above through retired
+low-numbered graph slots. The mapping applies to skin and Q-Link handles.
+Saved projects and presets retain canonical parameter IDs.
 
 The research **PAGES** picker supplies explicit page events, normalized Q-Link
 proxies and controls shared across modes. Its single native root still creates

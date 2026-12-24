@@ -7282,11 +7282,11 @@
     "section": "SHAPE",
     "title": "LOW FREQUENCY OSCILLATORS",
     "params": [
-      198,
+      5434,
       199,
       200,
       201,
-      206,
+      5435,
       207,
       208,
       209
@@ -7294,7 +7294,7 @@
     "kind": "lfopanels",
     "slots": [
       {
-        "index": 198,
+        "index": 5434,
         "x": 30,
         "y": 92,
         "w": 592,
@@ -7326,7 +7326,7 @@
         "style": "normal"
       },
       {
-        "index": 206,
+        "index": 5435,
         "x": 658,
         "y": 92,
         "w": 592,
@@ -7553,8 +7553,8 @@
     "bank_direction": "Column",
     "dropdowns": [
       {
-        "component": "Extra-LFO shape-198",
-        "parameter": 198,
+        "component": "Extra-LFO shape-5434",
+        "parameter": 5434,
         "x": 30,
         "y": 92,
         "w": 592,
@@ -7621,8 +7621,8 @@
         ]
       },
       {
-        "component": "Extra-LFO shape-206",
-        "parameter": 206,
+        "component": "Extra-LFO shape-5435",
+        "parameter": 5435,
         "x": 658,
         "y": 92,
         "w": 592,

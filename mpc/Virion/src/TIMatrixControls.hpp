@@ -38,6 +38,11 @@ inline constexpr auto nativeInputs = [] {
         result[route.destination]=true;
         result[route.amount]=true;
     }
+    for (const auto& slot : kTIRawMatrixSlots) {
+        result[slot.source] = true;
+        for (const auto destination : slot.destinations) result[destination] = true;
+        for (const auto amount : slot.amounts) result[amount] = true;
+    }
     return result;
 }();
 

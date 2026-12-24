@@ -1616,7 +1616,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertTrue(all(-1<=index<limit for index in layout['Q-Links'].values()))
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
         for key in ('source0.algorithm','ui.choice.source0.algorithm.open','visual.curve.wave.0.end',
-                    'ui.graphRequest.lfos','visual.filter0.available','filterCutoffLink','visual.filter.frame'):
+                    'visual.filter0.available','filterCutoffLink','visual.filter.frame'):
             self.assertIn(aliases[byid[key]],used,key)
         self.assertNotIn(aliases[byid['visual.filter.preview']],used)
         for bank in range(2):
@@ -1728,7 +1728,7 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual([child['data']['text'] for child in children if child['name']=='name'],[title])
                 self.assertEqual([child['data']['handleName'] for child in children if child['type']=='Knob'],['Data'])
 
-    def test_native_tab_source_and_filter_graphs_are_automatic(self):
+    def test_native_tab_source_filter_and_lfo_graphs_are_automatic(self):
         self._require_native_tabs()
         byid={p['id']:i for i,p in enumerate(self.params)}
         detail_points=mpc_graphics.filter_sample_points(True)
@@ -1747,23 +1747,8 @@ class MpcSkinTests(unittest.TestCase):
             with self.subTest(page=title):
                 page=pages[title]
                 children=self._page_tab(page)['componentDefinition']['componentsData']
-                key=f'NativeGraphRequest{page["page_id"]}'
-                buttons=[n for n in children if n['componentData']['type'].startswith('NativeGraphRequest')]
-                if title=='LOW FREQUENCY OSCILLATORS':
-                    self.assertEqual([node['componentData']['type'] for node in buttons],[key])
-                    index=byid['ui.graphRequest.lfos']
-                    self.assertEqual(self.params[index]['default'],0)
-                    handle=f'Parameter {index}'
-                    button=buttons[0]['componentData']
-                    self.assertEqual(button['name'],'SHOW WAVEFORM')
-                    self.assertEqual(button['data']['handleName'],handle)
-                    definition=self.defs[key]
-                    actions=[(action['onAction'],action['handler'],action['handleName']) for action in definition['actions']]
-                    self.assertCountEqual(actions,[(event,'Toggle Switch',handle)
-                                                   for event in ('Mouse Down','Enter Pressed')])
-                    self.assertEqual([n['componentData']['data']['text'] for n in definition['componentsData']],['SHOW WAVEFORM'])
-                else:
-                    self.assertEqual(buttons,[])
+                self.assertFalse(any(node['componentData']['type'].startswith('NativeGraphRequest')
+                                     for node in children))
                 curves=[node for node in self._native_leaves(children)
                         if node['componentData']['type']=='Envelope' and node['componentData']['data']['envelopeType']=='Pitch'
                         and not node['componentData']['name'].startswith('Wavetable ')]
@@ -1803,6 +1788,23 @@ class MpcSkinTests(unittest.TestCase):
                                 self._assert_native_curve(node,expected,line_width=2)
                                 self.assertEqual(node['_native_curve_cell']['bounds']['bounds'],
                                                  f'{x+30*index} 493 31 55')
+                    continue
+                if title=='LOW FREQUENCY OSCILLATORS':
+                    for channel in range(2):
+                        identity=f'ui.lfo{channel}.waveform'
+                        choices=self.params[byid[identity]]['choices']
+                        self.assertEqual(choices[5:],['Sample & Glide']+[f'Spectral {n}' for n in range(3,65)])
+                        self.assertEqual(self.params[byid[f'lfo{channel}.waveform']]['max'],4)
+                        self.assertEqual(self.params[byid[f'ui.choice.{identity}.cursor']]['max'],67)
+                        self.assertEqual(self.params[byid[f'ui.choice.{identity}.page']]['max'],6)
+                        self.assertTrue(any(n['componentData']['type']==f'ChoicePanel{byid[identity]}' for n in children))
+                        for point in range(0,96,3):
+                            name=f'LFO {channel+1} line {point} native envelope'
+                            node=next(node for node in curves if node['componentData']['name']==name)
+                            self._assert_native_curve(node,self._curve_ids(mpc_graphics,'lfo',channel,point,96))
+                            self.assertEqual(node['_native_curve_cell']['bounds']['bounds'],
+                                             f'{37+628*channel+6*point} 142 19 192')
+                            self.assertEqual(node['bounds'].get('additionalInvalidatingHandles',[]),[])
                     continue
                 if title!='DUAL FILTERS':
                     for curve in curves:self._assert_native_curve(curve)
@@ -1974,6 +1976,9 @@ class MpcSkinTests(unittest.TestCase):
             self.assertGreaterEqual(mapping[index],0)
         published={self.params[index]['id'] for index in mapping if index>=0}
         self.assertNotIn('browser.command',published)
+        self.assertNotIn('ui.graphRequest.lfos',published)
+        for channel in range(2):
+            self.assertTrue({f'lfo{channel}.waveform',f'ui.lfo{channel}.waveform',mpc_graphics.end_key('lfo',channel)}<=published)
         self.assertTrue({'browser.previous','browser.next','mod0.source','mod31.destination'} <= published)
         self.assertTrue({f'browser.load.{row}' for row in range(21)} <= published)
         for field in ('source','destination'):
