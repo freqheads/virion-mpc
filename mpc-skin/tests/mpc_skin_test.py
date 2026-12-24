@@ -618,10 +618,13 @@ class MpcSkinTests(unittest.TestCase):
         bank_size,height=(16,256) if NATIVE_TABS else (32,112)
         self.assertEqual(len(pages),32//bank_size)
         template=self.defs['ArpStepEditor']['componentsData']
-        self.assertEqual([n['componentData']['type'] for n in template],['XYPad','Label'])
-        pad,readout=template
+        self.assertEqual([n['componentData']['type'] for n in template],['XYPad','Label','Label'] if NATIVE_TABS else ['XYPad','Label'])
+        pad,readout=template[:2]
         self.assertEqual(pad['bounds']['bounds'],f'0 0 72 {height}')
-        self.assertEqual(readout['bounds']['bounds'],f'0 {height} 72 18')
+        self.assertEqual(readout['bounds']['bounds'],f'0 {height} {36 if NATIVE_TABS else 72} 18')
+        if NATIVE_TABS:
+            display=template[2]['componentData']['data']
+            self.assertEqual((display['type'],display['handleName']),('Value','VelocityQLink'))
         for bank,arp in enumerate(pages):
             nodes=arp['componentDefinition']['componentsData']
             editors=[n for n in nodes if n['componentData']['type']=='ArpStepEditor']
@@ -633,7 +636,9 @@ class MpcSkinTests(unittest.TestCase):
                 enabled=f'Parameter {byid[f"arpStep{step}.enabled"]}'
                 remap={pair['key']:pair['value'] for pair in node['handle remapping']['map']}
                 self.assertEqual(node['bounds']['bounds'],f'{x} {y+48} 72 {height+18}')
-                self.assertEqual(remap,{'Data':velocity,'StepLength':length})
+                expected={'Data':velocity,'StepLength':length}
+                if NATIVE_TABS:expected['VelocityQLink']=f'Parameter {byid[f"ui.arp.velocity.{step}"]}'
+                self.assertEqual(remap,expected)
                 data=pad['componentData']['data']
                 self.assertEqual(remap[data['xPositionHandle']],length)
                 self.assertEqual(remap[data['yPositionHandle']],velocity)
@@ -665,8 +670,13 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(row['Bank Direction'],'RowTopDown')
             step_order=[row['Q-Links'][f'Q-Link {number}'] for first in (13,9,5,1)
                         for number in range(first,first+4)]
-            self.assertEqual([self.params[index]['id'] for index in step_order],
-                             [f'arpStep{step}.velocity' for step in range(bank*16,bank*16+16)])
+            aliases={alias:index for index,alias in self.native_aliases.items()}
+            self.assertEqual([self.params[aliases.get(index,index)]['id'] for index in step_order],
+                             [f'ui.arp.velocity.{step}' for step in range(bank*16,bank*16+16)])
+            for index in step_order:
+                strings=[item['value'] for item in self.native_tui['replacementStrings']
+                         if item['key']==f'Parameter {index}']
+                self.assertEqual(strings,[['OFF']+[str(value) for value in range(128)]])
 
     def test_ti_filter_inventory_is_exposed(self):
         coverage=json.loads((PROJECT/'filter-coverage.json').read_text())

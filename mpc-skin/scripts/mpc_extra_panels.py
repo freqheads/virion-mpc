@@ -217,9 +217,14 @@ def build(c):
             axes=ui.obj(('version',1),('xPositionHandle','StepLength'),('yPositionHandle','Data'),('image','puck-red.png'))
             readout=ui.label_data('Value','ffb8bac0',11,'horizontallyCentred verticallyCentred')
             readout=ui.Obj([(key,'WithPrefix[L ]/StepLength' if key=='handleName' else value) for key,value in readout])
-            actions=[ui.action('Mouse Down','Q-Link','Data')] if banked else []
-            c.define(editor,[ui.entry('Step length velocity','XYPad',axes,f'0 0 72 {height}','No','Show','Always'),
-                             ui.entry('Step length readout','Label',readout,f'0 {height} 72 18','No','Show','Always')],actions)
+            actions=[ui.action('Mouse Down','Q-Link','VelocityQLink')] if banked else []
+            children=[ui.entry('Step length velocity','XYPad',axes,f'0 0 72 {height}','No','Show','Always'),
+                      ui.entry('Step length readout','Label',readout,f'0 {height} {36 if banked else 72} 18','No','Show','Always')]
+            if banked:
+                value=ui.label_data('Value','fff4f3ef',11,'horizontallyCentred verticallyCentred')
+                value=ui.Obj([(key,'VelocityQLink' if key=='handleName' else item) for key,item in value])
+                children.append(ui.entry('Step velocity readout','Label',value,f'36 {height} 36 18','No','Show','Always'))
+            c.define(editor,children,actions)
         for step,x,y,height in arp_step_geometry(page):
             enabled=byid[f'arpStep{step}.enabled'];length=byid[f'arpStep{step}.length'];velocity=byid[f'arpStep{step}.velocity']
             c.children.append(ui.entry(f'Step {step+1} enabled','Button',ui.button_data(f'step-{step+1:02d}-on.png',f'step-{step+1:02d}-off.png',1,1),f'{x} {y} 72 48','Yes','Show','Always',remap=[('Data',f'Parameter {enabled}')]))
@@ -231,9 +236,10 @@ def build(c):
                                ('numFrames',128),('handleName',f'Parameter {velocity}'))
                 c.children.append(ui.entry(f'Step {step+1} velocity display {state}','Image',display,
                     f'{x} {y+48} 72 {height}','No','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/Parameter {enabled}']))
+            remap=[('Data',f'Parameter {velocity}'),('StepLength',f'Parameter {length}')]
+            if banked:remap.append(('VelocityQLink',f'Parameter {byid[f"ui.arp.velocity.{step}"]}'))
             c.children.append(ui.entry(f'Step {step+1} editor',editor,ui.obj(('version',1),('handleName','Data')),
-                f'{x} {y+48} 72 {height+18}','No','Show','Always',remap=[('Data',f'Parameter {velocity}'),
-                    ('StepLength',f'Parameter {length}')]))
+                f'{x} {y+48} 72 {height+18}','No','Show','Always',remap=remap))
             add(length,x,y+48,72,height,'step.length');add(velocity,x,y+48,72,height,'step.velocity')
         if banked:
             for row in range(4):
@@ -313,4 +319,7 @@ def render(c):
             paste(im,f'step-{step+1:02d}-{state}.png',x,y)
             paste(im,f'step-velocity-{state}.png',x,y+48,c.norm(velocity),height,128)
             paste(im,'puck-red.png',x+round(c.norm(length)*48),y+48+round((1-c.norm(velocity))*(height-24)))
-            d.text((x+36,y+height+57),'L '+c.value(length),font=c.font(11),fill=MUTED,anchor='mm')
+            banked='arp_steps' in page
+            d.text((x+(18 if banked else 36),y+height+57),'L '+c.value(length),font=c.font(11),fill=MUTED,anchor='mm')
+            if banked:d.text((x+54,y+height+57),c.value(velocity) if on else 'OFF',
+                             font=c.font(11),fill=WHITE,anchor='mm')

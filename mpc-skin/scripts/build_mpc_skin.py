@@ -595,6 +595,10 @@ def build(sdk, *, native_tabs=False):
         for i,p in enumerate(params)
         if p['id'] not in ('visual.frame','visual.filter.preview','visual.filter.frame')
         and (p['kind'] in ('choice','bool') or p.get('menuChoices'))]
+    if native_tabs:
+        arp_detents=['OFF']+[str(value) for value in range(128)]
+        replacements.extend(ui.obj(('key',f'Parameter {byid[f"ui.arp.velocity.{step}"]}'),
+                                   ('value',arp_detents)) for step in range(32))
     tui=ui.obj(('pageData',ui.obj(('version',1),('componentDefinitions',ui.obj(('version',2),('importFiles',[]),('localComponentDefinitions',definitions))),
         ('replacementStrings',replacements),('info',ui.obj(('version',1),('type','CompleteDescription'))),('tabs',tabs))))
     if native_tabs:bind_native_mpc_parameters(tui,qlinks,params)

@@ -115,6 +115,8 @@ Q-Links edit the visible steps' velocity offsets in order, reading the physical
 knobs left to right and top to bottom. Tap a numbered step to toggle it, or drag
 its pad horizontally for length and vertically for velocity. The settings
 above the steps are touch controls. Each step retains its own automation.
+The lowest Q-Link detent reads **OFF** and stores velocity 0 with the step
+disabled. The next detent reads **0** and enables the step at zero velocity.
 
 The earlier 0.1.12 single-root **PAGES** candidate (`6279399`) locked an MPC XL
 during loading and required a hard reboot. The failing thread and cause were

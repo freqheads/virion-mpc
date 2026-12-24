@@ -126,7 +126,7 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
             page['state_name']={'FILTER':'FILTER','ENV':'ENVELOPE','LFO':'LFO'}[original]
         if 'arp_steps' in page:
             start,stop=page['arp_steps']
-            targets=[by_id[f'arpStep{start+4*row+col}.velocity']
+            targets=[by_id[f'ui.arp.velocity.{start+4*row+col}']
                      for row in reversed(range(4)) for col in range(4)]
             put(qlink,'Q-Links',ui.Obj([(f'Q-Link {slot}',index) for slot,index in enumerate(targets,1)]))
             put(tab,'tabName',f'ARP{start+1}-{stop}')
