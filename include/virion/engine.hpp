@@ -1459,6 +1459,26 @@ private:
         for (const auto& slot : patch_.modulation)
             if (slot.source != ModSource::none && slot.amount != 0.0 && controlOnly(slot.destination))
                 modulationRoutes_[modulationCount_++] = slot;
+        // Prepare type-safe scalar/array destinations once; preserve route order.
+        for(std::size_t route=0;route<modulationCount_;++route) {
+            auto& destination=modulationDestinations_[route];destination={};
+            switch(modulationRoutes_[route].destination) {
+            case ModDestination::pitch:destination.scalar=&Modulation::pitch;break;
+            case ModDestination::cutoff1:destination.scalar=&Modulation::cutoff1;break;
+            case ModDestination::cutoff2:destination.scalar=&Modulation::cutoff2;break;
+            case ModDestination::pulseWidth:destination.scalar=&Modulation::pulseWidth;break;
+            case ModDestination::oscillatorMix:destination.scalar=&Modulation::oscillatorMix;break;
+            case ModDestination::amplitude:destination.scalar=&Modulation::amplitude;break;
+            case ModDestination::pan:destination.scalar=&Modulation::pan;break;
+            case ModDestination::wavetablePosition1:destination.vector=&Modulation::wavetable;destination.index=0;break;
+            case ModDestination::wavetablePosition2:destination.vector=&Modulation::wavetable;destination.index=1;break;
+            case ModDestination::wavetablePosition3:destination.vector=&Modulation::wavetable;destination.index=2;break;
+            case ModDestination::classicShape1:destination.vector=&Modulation::classic;destination.index=0;break;
+            case ModDestination::classicShape2:destination.vector=&Modulation::classic;destination.index=1;break;
+            case ModDestination::classicShape3:destination.vector=&Modulation::classic;destination.index=2;break;
+            default:break;
+            }
+        }
         // Derive only value admission; all existing routes, clocks and RNG
         // advances remain unchanged, including control-only destinations.
         lfoOutputNeeded_.fill(false);
@@ -1515,22 +1535,9 @@ private:
             default: break;
             }
             const double value = source * slot.amount;
-            switch (slot.destination) {
-            case ModDestination::pitch: result.pitch += value; break;
-            case ModDestination::cutoff1: result.cutoff1 += value; break;
-            case ModDestination::cutoff2: result.cutoff2 += value; break;
-            case ModDestination::pulseWidth: result.pulseWidth += value; break;
-            case ModDestination::oscillatorMix: result.oscillatorMix += value; break;
-            case ModDestination::amplitude: result.amplitude += value; break;
-            case ModDestination::pan: result.pan += value; break;
-            case ModDestination::wavetablePosition1: result.wavetable[0] += value; break;
-            case ModDestination::wavetablePosition2: result.wavetable[1] += value; break;
-            case ModDestination::wavetablePosition3: result.wavetable[2] += value; break;
-            case ModDestination::classicShape1: result.classic[0] += value; break;
-            case ModDestination::classicShape2: result.classic[1] += value; break;
-            case ModDestination::classicShape3: result.classic[2] += value; break;
-            default: break;
-            }
+            const auto& destination=modulationDestinations_[route];
+            if(destination.scalar)result.*destination.scalar += value;
+            else if(destination.vector)(result.*destination.vector)[destination.index] += value;
         }
         return result;
     }
@@ -1916,6 +1923,12 @@ private:
     const ClassicWaveLibrary* classicWaves_ = nullptr;
     WavetableBackend wavetableBackend_=WavetableBackend::scalar;
     std::array<ModSlot, 32> modulationRoutes_{};
+    struct PreparedModDestination {
+        double Modulation::* scalar=nullptr;
+        std::array<double,3> Modulation::* vector=nullptr;
+        std::size_t index=0;
+    };
+    std::array<PreparedModDestination,32> modulationDestinations_{};
     // Keep the total for scope/admission guards, including control-only plans.
     std::size_t modulationCount_ = 0, modulationAudioCount_ = 0;
     Patch patch_;
