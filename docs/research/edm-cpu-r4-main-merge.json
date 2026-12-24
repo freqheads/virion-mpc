@@ -1,0 +1,79 @@
+{
+  "complete": true,
+  "previous_main": "5bade5a",
+  "r4": "da5e9d52c8d49710a82c25b342b81c96fdb1d420",
+  "merge": "a1202a94bf0aca0d52c8dc95e4016c99af8bddde",
+  "checks": {
+    "main-matrix-native-validation/result.json": {
+      "sha256": "bc8cd0e46e24c225dd739f9c4cb63abc781886bc915b6a57eed527c3ed9075f2",
+      "returncode": 0,
+      "checks": []
+    },
+    "main-matrix-mpc-validation/result.json": {
+      "sha256": "96eb3a3e7dedb9ec4f5d1ddb069248e0407d64f0c7b6f114aadb59c84ae1db4e",
+      "returncode": 0,
+      "checks": [
+        {
+          "label": "compile-adapter",
+          "returncode": 0
+        },
+        {
+          "label": "compile-resources",
+          "returncode": 0
+        },
+        {
+          "label": "adapter",
+          "returncode": 0
+        },
+        {
+          "label": "resources",
+          "returncode": 0
+        },
+        {
+          "label": "held-edits",
+          "returncode": 0
+        },
+        {
+          "label": "amp-edits",
+          "returncode": 0
+        },
+        {
+          "label": "sdk-host",
+          "returncode": 0
+        }
+      ]
+    },
+    "main-matrix-preservation/result.json": {
+      "sha256": "135dd87ace080ae455cb842181484858c0dfd120e044e03d776c8b67de7b7377",
+      "returncode": 0,
+      "checks": [
+        {
+          "label": "production",
+          "exact": true,
+          "bytes": 33562628,
+          "sha256": "72b9207f2ee22279960dcc67200c136ea50ccf3338b23b67614055aacec5c96b"
+        },
+        {
+          "label": "contraction-off",
+          "exact": true,
+          "bytes": 33562628,
+          "sha256": "e8a66f93952ab9bcd52a3889115d6b13467e02de35b8993eff8aa23b02daf6d5"
+        },
+        {
+          "label": "sanitizer-build",
+          "returncode": 0
+        },
+        {
+          "label": "sanitizer-run",
+          "returncode": 0
+        }
+      ]
+    }
+  },
+  "engine_sha256": "938094d76bb93d59d81abed5f8bd5064a4f0f1058c35e89e7630b7d35ce1096c",
+  "wrapper_sha256": "7ea8208f19d7dea960c7987a4feccdf3622841c17bb2ca0c95f6b1c6b5094ebd",
+  "schema_sha256": "ab2c01ada168578b34ff98a630408bed9fbf7fd49828c1821f12a8fdc03d3f3c",
+  "review_sha256": "b86cb22710f8bbc2facc8cfe177d1848e60b5bcaf69de61c7c4f0fe7473eb229",
+  "timing_scope": "No new CPU observation or transfer of historical R4 percentages to newmatrix baseline.",
+  "jobs_remaining": 0
+}
