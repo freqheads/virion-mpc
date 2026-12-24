@@ -153,6 +153,15 @@ public:
         return true;
     }
     void parameterChanged(int index,float plain) override {
+        if(arpVelocityKnobStep(index)>=0) {
+            // The SDK can restore these editor handles from a chunk. Their
+            // live positions come from the canonical Enable/Velocity pair.
+            values_[size_t(index)]->store(param(index).toNormalised(0),std::memory_order_relaxed);
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
+            return;
+        }
         const int panel=kChoicePanelForControl[size_t(index)];
         const int matrixGroup=matrixChoiceGroup(panel);
         const bool matrixOpen=matrixGroup>=0 && index==kChoicePanelBindings[size_t(panel)].open;
@@ -328,6 +337,8 @@ public:
         }
         const float normal=matrixOpen?getNormalised(index):param(index).toNormalised(plain);
         const bool changed=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel)!=normal;
+        if(changed && kArpKnobForParameter[size_t(index)]>=0 && !loadingBrowser_ && !choiceRestoreInProgress())
+            queueHostUpdate(kArpKnobForParameter[size_t(index)]);
         if(changed && kSharedKnobInputs[size_t(index)] && !loadingBrowser_ && !choiceRestoreInProgress())syncSharedKnobs(!nativeTabs_);
         const bool browserChanged=nativeTabs_ && index==kUIBrowserOpenIndex && changed;
         const bool browserOpened=browserChanged && getBool(index);
@@ -421,11 +432,13 @@ public:
         }
         syncOscillatorTypes(false);
         changed=syncWavetableControls(true) || changed;
+        const auto arpEdit=arpStepEditSequence_.load(std::memory_order_acquire);
         for(const int i:kPatchParameters) {
             normalized_[size_t(i)]=getNormalised(i);
             changed=changed || normalized_[size_t(i)]!=last_[size_t(i)];
         }
-        if(changed) {
+        if(changed)std::atomic_thread_fence(std::memory_order_acquire);
+        if(changed && !(arpEdit&1u) && arpEdit==arpStepEditSequence_.load(std::memory_order_relaxed)) {
             visualDirty_.store(true,std::memory_order_release);
             for(const int i:kPatchParameters)snapshot_[size_t(i)]=param(i).toPlain(normalized_[size_t(i)]);
             for(const int i:kArpStepParameters)if(std::isfinite(last_[size_t(i)]) && normalized_[size_t(i)]!=last_[size_t(i)]) {
@@ -545,6 +558,48 @@ public:
         const auto found=std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index);
         if(found==kUIQLinkParameters.end())return -1;
         return qLinkTargetAt(uiPage(),size_t(found-kUIQLinkParameters.begin()));
+    }
+    static int arpVelocityKnobStep(int index) {
+        const int first=kArpVelocityKnobParameters.front();
+        return index>=first && index<=kArpVelocityKnobParameters.back()?index-first:-1;
+    }
+    float hostParameterValue(int index) const {
+        const int step=arpVelocityKnobStep(index);
+        if(step>=0)return param(index).toNormalised(float(arpVelocityKnobValue(size_t(step))));
+        return index>=0 && index<kParamCount?getNormalised(index):0.f;
+    }
+    bool setArpVelocityKnob(int index,float normal) {
+        const int step=arpVelocityKnobStep(index);
+        if(step<0)return false;
+        if(!std::isfinite(normal) || choiceRestoreInProgress() ||
+           (publishingProxyThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
+            publishingProxyIndex_.load(std::memory_order_relaxed)==index) ||
+           choiceCommandGate_.test_and_set(std::memory_order_acquire))return true;
+        const size_t offset=3*size_t(step);
+        const int velocity=kArpStepParameters[offset+1],enabled=kArpStepParameters[offset+2];
+        const int detent=int(param(index).toPlain(std::clamp(normal,0.f,1.f)));
+        const bool clearOffVelocity=detent<0 && getInt(velocity)!=0;
+        if(!choiceRestoreInProgress() && (detent!=arpVelocityKnobValue(size_t(step)) || clearOffVelocity)) {
+            // Guard the patch snapshot while sending the two canonical edits.
+            // Disable first when going to OFF, enable last when leaving OFF.
+            arpStepEditSequence_.fetch_add(1,std::memory_order_acq_rel);
+            std::atomic_thread_fence(std::memory_order_release);
+            if(detent<0)publishParameter(enabled,0);
+            publishParameter(velocity,float(std::max(0,detent)));
+            if(detent>=0)publishParameter(enabled,1);
+            arpStepEditSequence_.fetch_add(1,std::memory_order_release);
+        }
+        choiceCommandGate_.clear(std::memory_order_release);
+        return true;
+    }
+    VstIntPtr setArpVelocityKnobText(int index,const char* text) {
+        if(arpVelocityKnobStep(index)<0)return -1;
+        if(!text)return 0;
+        if(std::strcmp(text,"OFF")==0)return setArpVelocityKnob(index,0.f);
+        char* end=nullptr;
+        const float value=std::strtof(text,&end);
+        if(end==text || *end || !std::isfinite(value) || value<0 || value>127)return 0;
+        return setArpVelocityKnob(index,param(index).toNormalised(value));
     }
     bool setSharedKnob(int index,float normal) {
         const int slot=sharedKnobSlot(index);
@@ -705,6 +760,12 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        const int arpStep=arpVelocityKnobStep(index);
+        if(arpStep>=0) {
+            const int detent=arpVelocityKnobValue(size_t(arpStep));
+            out=detent<0?"OFF":std::to_string(detent);
+            return true;
+        }
         const int shared=sharedKnobSlot(index);
         if(shared>=0) {
             const auto& binding=kSharedKnobs[size_t(shared)];
@@ -897,6 +958,10 @@ private:
         if(hostParameter(index)<0)return;
         pendingHostUpdates_[size_t(index)].store(true,std::memory_order_release);
         pendingHostUpdatesAny_.store(true,std::memory_order_release);
+    }
+    int arpVelocityKnobValue(size_t step) const {
+        const size_t offset=3*step;
+        return getBool(kArpStepParameters[offset+2])?getInt(kArpStepParameters[offset+1]):-1;
     }
     int qLinkTargetAt(int page,size_t slot)const {
         const int target=kUIPageQLinkTargets[size_t(page)][slot];
@@ -1292,7 +1357,8 @@ private:
         queueHostUpdate(index);
     }
     size_t flushHostUpdates(size_t budget) {
-        if(!hostReady_.load(std::memory_order_acquire) || !host_ || !effect_ || choiceRestoreInProgress())return 0;
+        if(!hostReady_.load(std::memory_order_acquire) || !host_ || !effect_ || choiceRestoreInProgress() ||
+           (arpStepEditSequence_.load(std::memory_order_acquire)&1u))return 0;
         if(!pendingHostUpdatesAny_.exchange(false,std::memory_order_acq_rel))return 0;
 #ifdef VIRION_ADAPTER_TEST
         hostUpdateScanCount_.fetch_add(1,std::memory_order_release);
@@ -1302,10 +1368,10 @@ private:
             const int index=hostUpdateCursor_;hostUpdateCursor_=(hostUpdateCursor_+1)%kParamCount;
             if(!kWorkerVisualParameters[size_t(index)] && pendingHostUpdates_[size_t(index)].exchange(false,std::memory_order_acq_rel)) {
                 const int shared=sharedKnobSlot(index);
-                const bool proxy=shared>=0 || matrixChoiceHostMirror(index) ||
+                const bool proxy=shared>=0 || arpVelocityKnobStep(index)>=0 || matrixChoiceHostMirror(index) ||
                     std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)!=kUIQLinkParameters.end();
                 if(proxy){publishingProxyIndex_.store(index,std::memory_order_relaxed);publishingProxyThread_.store(std::this_thread::get_id(),std::memory_order_release);}
-                const float delivered=getNormalised(index);
+                const float delivered=hostParameterValue(index);
                 host_(effect_,audioMasterAutomate,hostParameter(index),0,nullptr,delivered);++sent;
                 if(proxy)publishingProxyThread_.store(std::thread::id{},std::memory_order_release);
                 armSharedKnob(shared,index,delivered);
@@ -1562,7 +1628,9 @@ private:
                         return virion_native_graph::tableProjection(
                             table.sample(patch,size_t(osc),double(point)/count,position),surface.single?.5:position);
                     },false);
-                    surface.points[virion_native_graph::tableFocusDepth]=surface.single?.5f:float(std::round(2*position)*.5);
+                    constexpr int focusIntervals=kNativeTableReferenceLayers-1;
+                    surface.points[virion_native_graph::tableFocusDepth]=surface.single?.5f:
+                        float(std::round(position*focusIntervals)/focusIntervals);
                     surface.identity=id;
                     surface.decoded=table.decoded;
                     // Both native oscillator views use the surface for table
@@ -1977,6 +2045,16 @@ private:
     std::atomic<std::thread::id> applyingChoiceThread_{};
     std::atomic<int> applyingChoiceTarget_{-1};
     std::array<std::atomic<float>,kArpStepParameters.size()> processedArpNormals_{};
+    std::atomic<unsigned> arpStepEditSequence_{0};
+    inline static constexpr auto kArpKnobForParameter=[] {
+        std::array<int,kParamCount> result{};
+        for(auto& index:result)index=-1;
+        for(size_t step=0;step<kArpVelocityKnobParameters.size();++step) {
+            result[size_t(kArpStepParameters[3*step+1])]=kArpVelocityKnobParameters[step];
+            result[size_t(kArpStepParameters[3*step+2])]=kArpVelocityKnobParameters[step];
+        }
+        return result;
+    }();
     std::atomic<bool> syncingClassic_{false};
     std::atomic<int> publishingParameter_{-1};
     std::atomic<bool> nativeResourcesMissing_{false};
@@ -2011,6 +2089,7 @@ private:
         for(const auto& source:kNativeTablePathParameters)for(const int index:source)result[size_t(index)]=true;
         result[kUIPageIndex]=true;result[kUINavigationOpenIndex]=true;
         for(const int index:kUIQLinkParameters)result[size_t(index)]=true;
+        for(const int index:kArpVelocityKnobParameters)result[size_t(index)]=true;
         for(const int index:kUIGraphRequestParameters)result[size_t(index)]=true;
         for(const auto& binding:kSharedKnobs)for(const int index:{binding.knob,binding.caption,binding.readout})result[size_t(index)]=true;
         // The browser derives these outputs from its current page and library.
@@ -2165,7 +2244,10 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         }
     }
     if(effect && effect->object && opcode==effString2Parameter) {
-        const auto handled=static_cast<Virion*>(mpc::detail::self(effect))->setSharedKnobText(index,static_cast<const char*>(ptr));
+        auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        const auto arp=plugin.setArpVelocityKnobText(index,static_cast<const char*>(ptr));
+        if(arp>=0)return arp;
+        const auto handled=plugin.setSharedKnobText(index,static_cast<const char*>(ptr));
         if(handled>=0)return handled;
     }
     if(effect && effect->object && opcode==effGetParamName && ptr) {
@@ -2218,12 +2300,12 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     if(!plugin)return;
     index=plugin->canonicalHostParameter(index);
     if(index<0)return;
-    if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setSharedKnob(index,value))
+    if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) && !plugin->setSharedKnob(index,value))
         mpc::detail::setParameter(effect,index,value);
 }
 static float virionGetParameter(AEffect* effect,VstInt32 index) {
     const auto* plugin=effect?static_cast<Virion*>(mpc::detail::self(effect)):nullptr;
-    return plugin?mpc::detail::getParameter(effect,plugin->canonicalHostParameter(index)):0.f;
+    return plugin?plugin->hostParameterValue(plugin->canonicalHostParameter(index)):0.f;
 }
 [[maybe_unused]] static AEffect* createVirionEffect(audioMasterCallback host) {
     auto* effect=createVirionSdkEffect(host);

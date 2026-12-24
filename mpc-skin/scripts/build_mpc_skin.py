@@ -124,7 +124,7 @@ def native_controls(ui,definitions,tabs):
     for tab in tabs:convert(get(tab,'componentDefinition'))
 
 
-def build_pages(parameters):
+def build_pages(parameters,*,native_tabs=False):
     table={p['id']:i for i,p in enumerate(parameters)}
     used={i for i,p in enumerate(parameters) if p.get('readonly') or p['id'].startswith('browser.')};pages=[]
     def page(section,title,keys,kind='grid'):
@@ -154,10 +154,16 @@ def build_pages(parameters):
         page('FX',f'STEP {stage+1} / 2', ['effects.expanded']+['effects.'+key for _,keys in groups for key in keys],'effectpanels')
         pages[-1]['fx_stage']=stage
     page('FX','FX FILTER BANK',['effects.'+key for key in ['filterBankType','filterBankMix','filterBankFrequencyHz','frequencyShiftHz','combNote','vowelMorph','filterBankStereoPhase','filterBankShapeL','filterBankShapeR','filterBankResonanceQ','filterBankSlope']],'effectbank')
-    page('ARP','ARPEGGIATOR',[
+    arp_settings=[
         'arpeggiator.mode','arpeggiator.clock','arpeggiator.octaves','arpeggiator.hold',
         'arpeggiator.noteLength','arpeggiator.swing','arpeggiator.userLength','arpeggiator.pattern',
-        'arpeggiator.tempoSync','arpeggiator.tempo']+[f'arpStep{i}.{field}' for i in range(32) for field in ['length','velocity','enabled']],'arpgrid')
+        'arpeggiator.tempoSync','arpeggiator.tempo']
+    bank_size=16 if native_tabs else 32
+    for start in range(0,32,bank_size):
+        stop=start+bank_size
+        steps=[f'arpStep{i}.{field}' for i in range(start,stop) for field in ('length','velocity','enabled')]
+        page('ARP','ARPEGGIATOR' if start==0 else 'ARPEGGIATOR 17-32',arp_settings+steps,'arpgrid')
+        if native_tabs:pages[-1]['arp_steps']=(start,stop)
     missing=set(range(len(parameters)))-used
     if missing:raise ValueError('Unplaced parameters: '+str([parameters[i]['id'] for i in missing]))
     assert len(pages)<=32
@@ -194,7 +200,7 @@ def make_assets(out):
 
 def build(sdk, *, native_tabs=False):
     sys.path.insert(0,str(sdk/'tools'));import gen_ui as ui
-    params=json.loads((PROJECT/'parameters.json').read_text());pages=build_pages(params)
+    params=json.loads((PROJECT/'parameters.json').read_text());pages=build_pages(params,native_tabs=native_tabs)
     out=PROJECT/'skins';out.mkdir(exist_ok=True)
     previews=PROJECT/'build/previews';previews.mkdir(parents=True,exist_ok=True)
     make_assets(out)
@@ -589,6 +595,10 @@ def build(sdk, *, native_tabs=False):
         for i,p in enumerate(params)
         if p['id'] not in ('visual.frame','visual.filter.preview','visual.filter.frame')
         and (p['kind'] in ('choice','bool') or p.get('menuChoices'))]
+    if native_tabs:
+        arp_detents=['OFF']+[str(value) for value in range(128)]
+        replacements.extend(ui.obj(('key',f'Parameter {byid[f"ui.arp.velocity.{step}"]}'),
+                                   ('value',arp_detents)) for step in range(32))
     tui=ui.obj(('pageData',ui.obj(('version',1),('componentDefinitions',ui.obj(('version',2),('importFiles',[]),('localComponentDefinitions',definitions))),
         ('replacementStrings',replacements),('info',ui.obj(('version',1),('type','CompleteDescription'))),('tabs',tabs))))
     if native_tabs:bind_native_mpc_parameters(tui,qlinks,params)
@@ -634,8 +644,10 @@ def render_previews(skins,out,pages,params,sections):
             draw.rectangle((x+1,y+1,x+max(1,round((width-2)*float(pos or 0))),y+height-2),fill=RED)
             return
         if name.startswith('step-velocity-'):
-            draw=ImageDraw.Draw(im);draw.rectangle((x,y,x+71,y+111),fill='#18191d',outline='#62666e')
-            draw.rectangle((x+1,y+111-round(110*float(pos or 0)),x+70,y+110),fill=RED if '-on.' in name else '#62666e')
+            height=fh or 112
+            draw=ImageDraw.Draw(im);draw.rectangle((x,y,x+71,y+height-1),fill='#18191d',outline='#62666e')
+            fill_height=round((height-2)*float(pos or 0))
+            if fill_height:draw.rectangle((x+1,y+height-1-fill_height,x+70,y+height-2),fill=RED if '-on.' in name else '#62666e')
             return
         if name not in assets:
             with Image.open(skins/name) as source:assets[name]=source.convert('RGBA')

@@ -124,6 +124,7 @@ struct CachedHost {
         if(opcode==audioMasterGetTime)return 0;
         auto& host=*static_cast<CachedHost*>(effect->user);
         if(opcode==audioMasterAutomate && index>=0 && index<kParamCount) {
+            const int physical=index;
             host.physicalParameterCallbacks[size_t(index)].fetch_add(1);
             if(index>=kNativeMpcParameterLimit)host.highParameterCallbacks.fetch_add(1);
             auto* plugin=static_cast<Virion*>(effect->object);
@@ -199,7 +200,7 @@ struct CachedHost {
                 const int selector=host.sharedEchoSelector.load();
                 if(selector>=0)effect->setParameter(effect,selector,host.sharedEchoSelection.load());
                 // Exercise the real VST setter, including its readback guard.
-                effect->setParameter(effect,index,value);
+                effect->setParameter(effect,physical,value);
                 host.sharedEchoes.fetch_add(1);
             }
             int trigger=index;
@@ -1433,9 +1434,17 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
         check(std::none_of(ids.begin()+virion_native_graph::tableFocusDepth+1,ids.begin()+activeOffset,
               [&](int index){return callbacks(index)!=0;}),
               "unused reference slots generate no host traffic");
-        check(std::all_of(ids.begin(),ids.end(),[&](int index){
-              return plugin->hostParameter(index)<kNativeMpcParameterLimit && cached(index)==plugin->getNormalised(index);}),
-              "all surface levels reach the host under the MPC parameter limit");
+        const bool compactDense=densePaths && plugin->publishedParameterCount()<kParamCount;
+        for(size_t point=0;point<ids.size();++point) {
+            const int index=ids[point],physical=plugin->hostParameter(index);
+            const bool used=point==virion_native_graph::tableFocusDepth ||
+                (point>=activeOffset && (point-activeOffset)%2==0);
+            if(compactDense && !used)
+                check(physical<0 && callbacks(index)==0,"the compact dense skin omits unused surface levels");
+            else
+                check(physical>=0 && physical<kNativeMpcParameterLimit && cached(index)==plugin->getNormalised(index),
+                      "every bound surface level reaches the host under the MPC parameter limit");
+        }
         effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.82f);
         check(wait([&]{return plugin->visualsReady() && surface()!=before;}),
               "the surface highlight follows Position while the audio callback is idle");
@@ -1447,6 +1456,10 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
               tableCallbacks()-beforeCallbacks<=unsigned(kNativeTablePoints+1),
               "moving Position publishes only the visible wavetable highlight");
         if(densePaths) {
+            constexpr int focusIntervals=kNativeTableReferenceLayers-1;
+            const int focusIndex=ids[virion_native_graph::tableFocusDepth];
+            check(cached(focusIndex)==13.f/focusIntervals,
+                  "the wavetable highlight uses the layout nearest to the current Position");
             check(pathChosen(1) && callbacks(paths[0])==1 && callbacks(paths[1])==1,
                   "Position leaves both dense reference paths untouched");
             const int table=kWavetableIdParameters[0];
@@ -1626,6 +1639,7 @@ void testFactoryPresetApply(bool filePreset=false) {
     transient[kNativeCurveTimeIndex]=true;transient[kVisualFrameIndex]=true;
     transient[kUIPageIndex]=true;transient[kUINavigationOpenIndex]=true;
     for(const int index:kUIQLinkParameters)transient[size_t(index)]=true;
+    for(const int index:kArpVelocityKnobParameters)transient[size_t(index)]=true;
     for(const auto& binding:kSharedKnobs)for(const int index:{binding.knob,binding.caption,binding.readout})transient[size_t(index)]=true;
     for(const int index:kUIGraphRequestParameters)transient[size_t(index)]=true;
     transient[size_t(kNativeFilterPreviewIndex)]=true;
@@ -1971,7 +1985,7 @@ void testNativeParameterAliases() {
               "native aliases uniquely borrow retired second-bank display slots");
         used[size_t(alias)]=true;
         check(plugin->canonicalHostParameter(alias)==canonical &&
-              read(canonical)==plugin->getNormalised(canonical),"every low-index alias resolves and reads its original canonical parameter");
+              read(canonical)==plugin->hostParameterValue(canonical),"every low-index alias resolves and reads its original canonical parameter");
     }
     for(int index=0;index<kNativeMpcParameterLimit;++index) {
         const int canonical=plugin->canonicalHostParameter(index);
@@ -3213,6 +3227,86 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     std::cout<<"PASS: shared matrix cursor and page, route handoff, close, wheel, direct option and state restore\n";
 }
 
+void testArpVelocityKnobs(AEffect& effect,Virion& plugin) {
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&]{mpc::detail::processReplacing(&effect,nullptr,outputs,32);};
+    const auto set=[&](int index,int value) {
+        effect.setParameter(&effect,plugin.hostParameter(index),plugin.param(index).toNormalised(float(value)));
+    };
+    for(size_t step=0;step<kArpVelocityKnobParameters.size();++step) {
+        const int knob=kArpVelocityKnobParameters[step],physical=plugin.hostParameter(knob);
+        const int velocity=kArpStepParameters[3*step+1],enabled=kArpStepParameters[3*step+2];
+        check(physical>=0 && !effect.dispatcher(&effect,effCanBeAutomated,physical,0,nullptr,0),
+              "each step has a published editor knob outside automation");
+        const auto readback=[&](int value,const char* expected) {
+            char display[64]{};
+            effect.dispatcher(&effect,effGetParamDisplay,physical,0,display,0);
+            check(effect.getParameter(&effect,physical)==plugin.param(knob).toNormalised(float(value)) &&
+                  std::strcmp(display,expected)==0,"ARP knob readback matches the detent and its display");
+        };
+        set(enabled,1);set(velocity,127);
+        set(knob,-1);readback(-1,"OFF");
+        check(plugin.getInt(velocity)==0 && !plugin.getBool(enabled),"OFF writes disabled and velocity zero");
+        const auto off=plugin.internalSaveState();
+        set(knob,0);readback(0,"0");
+        check(plugin.getInt(velocity)==0 && plugin.getBool(enabled),"zero velocity is its own enabled detent");
+        process();
+        const auto& playing=plugin.audiblePatch().arpeggiator.steps[step];
+        check(playing.enabled && playing.velocity==0,"enabled zero velocity reaches the audio patch");
+        const auto zero=plugin.internalSaveState();
+        set(knob,127);readback(127,"127");
+        set(enabled,0);readback(-1,"OFF");
+        set(velocity,1);readback(-1,"OFF");
+        check(plugin.getInt(velocity)==1 && !plugin.getBool(enabled),"velocity automation keeps Enable independent");
+        set(knob,-1);
+        check(plugin.getInt(velocity)==0 && !plugin.getBool(enabled),"selecting OFF on an already disabled step clears saved velocity");
+        set(velocity,1);
+        set(enabled,1);readback(1,"1");
+        check(plugin.internalLoadState(off.data(),off.size()),"OFF project restores");
+        readback(-1,"OFF");
+        check(plugin.getInt(velocity)==0 && !plugin.getBool(enabled),"OFF restores its canonical pair");
+        process();
+        check(!plugin.audiblePatch().arpeggiator.steps[step].enabled,"disabled step reaches the audio patch");
+        std::stringstream preset;
+        virion::Patch restored;
+        check(virion::saveSparsePreset(preset,plugin.audiblePatch()) && virion::loadPreset(preset,restored) &&
+              !restored.arpeggiator.steps[step].enabled && restored.arpeggiator.steps[step].velocity==0,
+              "a sparse .virion preset stores the disabled step with velocity zero");
+        check(plugin.internalLoadState(zero.data(),zero.size()),"enabled zero project restores");
+        readback(0,"0");
+        check(plugin.getInt(knob)==0 && plugin.getInt(velocity)==0 && plugin.getBool(enabled),
+              "the editor sentinel is absent from canonical project state");
+    }
+    std::cout<<"PASS: all 32 ARP knobs distinguish OFF from velocity 0 through the host, audio patch and project state\n";
+}
+
+void testArpVelocityKnobEcho() {
+    CachedHost host;
+    auto* effect=createVirionEffect(nullptr);
+    check(effect,"ARP echo fixture opens");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    effect->user=&host;plugin.host_=&CachedHost::callback;
+    const int knob=kArpVelocityKnobParameters[0],velocity=kArpStepParameters[1],enabled=kArpStepParameters[2];
+    const auto wait=[](auto ready) {
+        for(int tick=0;tick<1500;++tick) {
+            if(ready())return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    plugin.set(velocity,95);plugin.set(enabled,1);
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    check(wait([&]{return host.values[size_t(knob)].load()==plugin.param(knob).toNormalised(95);}),
+          "the hosted knob mirrors canonical velocity");
+    host.echoSharedKnob.store(knob);
+    effect->setParameter(effect,plugin.hostParameter(enabled),0.f);
+    check(wait([&]{return host.sharedEchoes.load()==1 && host.values[size_t(knob)].load()==0.f;}) &&
+          !plugin.getBool(enabled) && plugin.getInt(velocity)==95,
+          "the MPC's synchronous OFF readback does not turn a touch toggle into a knob gesture");
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+}
+
 void testCompactHostParameters() {
     auto* effect=createVirionEffect(nullptr);
     check(effect && effect->numParams<kParamCount,"packaged MPC effect advertises the compact parameter count");
@@ -3236,7 +3330,7 @@ void testCompactHostParameters() {
             ++automation;
             check(alias==physical,"MPC sound automation retains its existing numeric index");
         }
-        check(plugin.hostParameter(canonical)==physical && effect->getParameter(effect,physical)==plugin.getNormalised(canonical),
+        check(plugin.hostParameter(canonical)==physical && effect->getParameter(effect,physical)==plugin.hostParameterValue(canonical),
               "published parameters have a reversible, readable canonical binding");
     }
     check(holes && reassigned && automation,"compact build exercises inert slots, moved editor bindings and pinned sound automation");
@@ -3260,6 +3354,7 @@ void testCompactHostParameters() {
         check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(preset.size()),const_cast<uint8_t*>(preset.data()),0)==1 &&
               plugin.currentProgram()==int(slot),"each existing portable factory reference reaches its original program");
     }
+    testArpVelocityKnobs(*effect,plugin);
     testSharedMatrixMenus(*effect,plugin);
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
     const auto click=[&](int index) {
@@ -3281,7 +3376,7 @@ void testCompactHostParameters() {
 }
 
 int main(int argc,char** argv) {
-    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testArpVelocityKnobEcho();return 0;}
     if(argc==2 && std::string(argv[1])=="--mixed-preset-bank-test") {
         auto plugin=std::make_unique<Virion>();
         check(plugin->numPrograms()==386,"factory, user MIDI, sparse native and legacy native programs coexist");
