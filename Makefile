@@ -9,6 +9,7 @@ PYTHON ?= python3
 all test: build/ti2-fine-runtime-test build/ti2-source-history-test build/ti2-classic-cycle-shapes-test
 all test: build/vital-wavetable-default-test
 all test: build/paired-filter-test
+all test: build/rhythm-delay-stability-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
 dsp_lab_empty :=
@@ -146,6 +147,7 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test
 	./build/effects-test
+	./build/rhythm-delay-stability-test
 	./build/unison-efficiency-test
 	./build/cpu-spike-efficiency-test
 	./build/ti2-effect-send-test
@@ -229,6 +231,9 @@ build/ti2-classic-test: tests/ti2_classic_test.cpp $(HEADERS) | build
 
 build/effects-test: tests/effects_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/rhythm-delay-stability-test: tests/rhythm_delay_stability_test.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/serial-filter-balance-test: tests/serial_filter_balance_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
