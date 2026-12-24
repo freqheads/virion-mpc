@@ -84,32 +84,27 @@ images and enforces a decoded PNG budget below 10,000,000 bytes. Native widget
 drawing buffers are separate from this asset budget. Gallery images
 are layout previews; the MPC supplies the actual native control theme.
 
-The MPC OSC tab provides the three-source OSC Mix overview plus OSC1, OSC2,
-and OSC3. The overview uses tall, read-only waveform panels with type/table
-labels above a single mixer row. Timing and C4 captions are omitted.
-Each individual source displays enabled controls only. One, two or three
-compact columns, with up to four parameters down each column, sit beside a
-464-pixel-tall read-only plot. The table, grain and formant editors share one
-perspective layout. Its 17 reference traces sample the decoded table from
-first to last at seven points per cycle. The red trace follows Position at
-25 points per cycle in the individual editor and 13 in OSC Mix. Each trace
-shows two periods. One-frame tables show only the centered red trace.
-Grain and formant plots show the source table before phase and
-window processing. The overview keeps its three-source layout and single
-mixer row, with larger 80px native knobs.
-The bottom status bar is omitted; OSC panels use that space for taller waveforms
-and more vertical separation between controls.
-The old four-choice type handles keep their stored ranges; appended algorithm
-aliases drive the eight-type editors. The six table-based modes expose a
-second dropdown beside Type. Classic Shape and Wave Type / PW stay adjacent.
+The native MPC OSC tab has three bordered sections for OSC 1, OSC 2 and OSC 3.
+Each section places a 204-pixel-tall waveform above two rows of controls for
+the selected type. The six table-based modes show a Wavetable menu under Type.
+OSC 2 places FM Mode beside Wavetable. Classic Shape and Wave Type / PW sit
+together. The mixer occupies its own row beneath the three sections, and
+**More** opens the shared OSC Common controls.
 
-Native tabs use a fixed waveform width for each oscillator. The single-root
-research view uses layout aliases to choose among three widths as the active
-controls change. Keep the source grid, curve bindings and geometry tests aligned.
+MAIN has read-only oscillator summaries, filter and envelope previews, filter
+controls, and the TI Soft Knobs. MAIN and OSC use the same source samples, with
+385 × 240 and 385 × 204 pixel wavetable projections, respectively. The standard
+skin draws 17 reference slices per oscillator. The dense option draws 100 per
+surface, using three native Path bindings in MAIN and three in OSC. Each slice
+shows two periods, and the red trace follows the active table position.
+One-frame tables show the centered red trace. Grain and formant plots show the
+source table before phase and window processing. The old four-choice type
+handles keep their stored ranges, and the algorithm aliases drive the eight-type
+editors. The single-root research view retains its OSC Mix and individual
+oscillator pages and varies the plot width with the active controls.
+
 Analytic oscillator traces fit their sampled minimum and maximum to the plot
-height. Silent or constant traces remain centered. The wavetable surfaces in
-the overview and individual editors project each slice's amplitude and
-position onto a common depth axis. Both views bind the same scalar samples.
+height. Silent or constant traces remain centered.
 
 Each filter panel has a 576 × 192 response graph and two rows of controls.
 The graph's dB grid follows the native scalar curve's pixel centres.

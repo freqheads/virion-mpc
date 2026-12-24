@@ -1477,7 +1477,7 @@ class MpcSkinTests(unittest.TestCase):
                  if (row['Tab'],row['SubTab'])==(tab['fnKeyIndex']+1,tab['fnKeySubIndex']+1))
         return {key:aliases.get(index,index) for key,index in row['Q-Links'].items()}
 
-    def test_native_tab_main_has_overview_mixer_soft_knobs_and_filter_controls(self):
+    def test_native_tab_main_has_overview_soft_knobs_and_filter_controls(self):
         self._require_native_tabs()
         byid={param['id']:index for index,param in enumerate(self.params)}
         page=next(page for page in self.layout if page.get('main_overview'))
@@ -1489,17 +1489,13 @@ class MpcSkinTests(unittest.TestCase):
                           if n['componentData']['name'].endswith('wavetable surface')},
                          {f'Overview source {osc} wavetable surface' for osc in (1,2,3)})
         qlinks=self._native_screen_qlinks(tab)
-        mixer=('oscillatorMix','oscillator12Level','oscillator3Level','subLevel','noiseLevel','ringModLevel')
-        for number,identity in enumerate(mixer,1):
-            self.assertEqual(qlinks[f'Q-Link {number}'],byid[identity])
-        self.assertEqual(qlinks['Q-Link 8'],byid['unison'])
-        self.assertNotIn(byid['subWaveform'],qlinks.values())
+        mixer=('oscillatorMix','oscillator12Level','oscillator3Level','subLevel',
+               'noiseLevel','ringModLevel','subWaveform','unison')
+        mixer_indices={byid[key] for key in mixer}
+        self.assertTrue(mixer_indices.isdisjoint(qlinks.values()))
+        self.assertTrue(mixer_indices.isdisjoint(slot['index'] for slot in page['slots']))
+        self.assertFalse(any(n['componentData']['name']=='Sub waveform' for n in children))
         browser=f'IndexedEnabling/0/2/Parameter {byid["ui.presets.open"]}'
-        sub_switches=[n for n in children if n['componentData']['name']=='Sub waveform']
-        self.assertEqual(len(sub_switches),2)
-        for node in sub_switches:
-            self.assertEqual(node['bounds']['bounds'],'644 356 146 94')
-            self.assertIn(browser,node['bounds']['additionalInvalidatingHandles'])
         aliases={alias:index for index,alias in self.native_aliases.items()}
         program_qlinks=self.native_qlinks['Program Mode Q-Links']
         for index in range(3):
@@ -1565,23 +1561,89 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(shield['bounds']['bounds'],node['bounds']['bounds'])
             self.assertGreater(children.index(shield),children.index(node))
 
-    def test_native_tab_osc_section_registers_only_the_three_oscillators(self):
+    def test_native_tab_osc_section_has_one_page_with_three_editors(self):
         self._require_native_tabs()
+        byid={param['id']:index for index,param in enumerate(self.params)}
         registered=[tab for tab in self.logical_pages if tab['fnKeyIndex']==1]
-        self.assertEqual([tab['fnKeySubIndex'] for tab in registered],[0,1,2])
-        sources=[page for page in self.layout if page['kind']=='sources']
-        self.assertEqual([(page['title'],page['source_ids']) for page in sources],
-                         [('OSC 1',[0]),('OSC 2',[1]),('OSC 3',[2])])
-        self.assertEqual([self._page_tab(page) for page in sources],registered)
-        previous=next(page for page in self.layout if page['title']=='OSC MIX')
-        self.assertTrue(previous['native_hidden'])
+        self.assertEqual([(tab['tabName'],tab['fnKeySubIndex']) for tab in registered],[('OSC',0)])
+        page=next(page for page in self.layout if page.get('combined_sources'))
+        self.assertEqual((page['title'],page['source_ids'],page['page_id']),('OSCILLATORS',[0,1,2],2))
+        self.assertEqual(self._page_tab(page),registered[0])
+        reserved=[(p['title'],p['page_id']) for p in self.layout
+                  if p['section']=='OSC' and p.get('native_hidden')]
+        self.assertEqual(reserved,[('OSC MIX',1),('OSC 2',3),('OSC 3',4)])
+        self.assertFalse(any(tab['tabName']=='OSC MIX' for tab in self.logical_pages))
+        self.assertFalse(any(node['componentData']['name']=='OSC COMMON'
+                             for tab in self.logical_pages if tab is not registered[0]
+                             for node in tab['componentDefinition']['componentsData']))
         more=next(page for page in self.layout if page['title']=='OSC COMMON')
         self.assertTrue(more['is_more'])
-        self.assertEqual(self._page_tab(more),registered[1])
-        for index,tab in enumerate(registered):
-            names={node['componentData']['name'] for node in tab['componentDefinition']['componentsData']}
-            self.assertEqual('MORE  >' in names,index==1)
-            self.assertEqual('OSC COMMON' in names,index==1)
+        self.assertEqual(self._page_tab(more),registered[0])
+        controls=registered[0]['componentDefinition']['componentsData']
+        names={node['componentData']['name'] for node in controls}
+        self.assertTrue({'MORE  >','OSC COMMON'}<=names)
+        alias_to_index={alias:index for index,alias in self.native_aliases.items()}
+        qlink_row=next(row for row in self.native_qlinks['Screen Mode Q-Links']['map']
+                       if (row['Tab'],row['SubTab'])==(2,1))
+        self.assertEqual(qlink_row['Bank Direction'],'Column')
+        links={key:alias_to_index.get(index,index) for key,index in qlink_row['Q-Links'].items()}
+        self.assertEqual(page['bank_direction'],'Column')
+        for osc,detune in enumerate((None,'detuneCents','oscillator3DetuneCents')):
+            self.assertTrue({f'Source {osc+1} type',f'Source {osc+1} wavetable'}<=names)
+            expected=[byid[f'source{osc}.algorithm'],byid[f'oscillator{osc+1}Semitones'],
+                      byid[detune] if detune else byid['noiseLevel']]
+            self.assertEqual([links[f'Q-Link {n+osc}'] for n in (13,9,5)],expected)
+        self.assertEqual(links['Q-Link 16'],byid['unison'])
+        mixer_parameters=('oscillatorMix','oscillator12Level','oscillator3Level','subLevel','noiseLevel','ringModLevel')
+        self.assertEqual([links[f'Q-Link {slot}'] for slot in (1,2,3,4,5,8)],
+                         [byid[key] for key in mixer_parameters])
+
+    def _assert_source_control_children_fit(self,children,width,height):
+        for child in children:
+            x,y,w,h=map(float,child['bounds']['bounds'].split())
+            self.assertGreaterEqual(min(x,y),0)
+            self.assertLessEqual(x+w,width)
+            self.assertLessEqual(y+h,height)
+
+    def test_native_tab_osc_mixer_is_one_bound_row_under_the_editors(self):
+        self._require_native_tabs()
+        page=next(page for page in self.layout if page.get('combined_sources'))
+        byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        keys=('oscillatorMix','oscillator12Level','oscillator3Level','subLevel',
+              'subWaveform','noiseLevel','ringModLevel')
+        indices=[byid[key] for key in keys]
+        mixer=sorted((slot for slot in page['slots'] if slot['index'] in indices),key=lambda slot:slot['x'])
+        self.assertEqual([slot['index'] for slot in mixer],indices)
+        self.assertEqual({(slot['y'],slot['h']) for slot in mixer},{(530,88)})
+        for first,second in zip(mixer,mixer[1:]):
+            self.assertLessEqual(first['x']+first['w'],second['x'])
+        for slot in mixer:
+            if slot['index']==byid['subWaveform']:continue
+            self.assertEqual(slot['style'],'sourceRow')
+            children=self._control_definition(page,slot)['componentsData']
+            self._assert_source_control_children_fit(children,slot['w'],slot['h'])
+            dials=[child['componentData']['data'] for child in children if child['componentData']['type']=='Knob']
+            self.assertEqual([dial['handleName'] for dial in dials],['Data'])
+
+        sub_index=byid['subWaveform']
+        self.assertEqual(mixer[4]['style'],'subWaveSwitch')
+        self.assertNotIn(f'ChoicePanel{sub_index}',self.defs)
+        children=self._page_tab(page)['componentDefinition']['componentsData']
+        switches=[node for node in children if node['componentData']['name']=='Sub waveform']
+        self.assertEqual(len(switches),2)
+        first=byid['source0.algorithm']
+        second=byid['source1.algorithm']
+        details=byid['ui.osc.details']
+        second_ranges=[]
+        for node in switches:
+            self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {sub_index}'}])
+            gates=node['bounds']['additionalInvalidatingHandles']
+            self.assertEqual(len(gates),3)
+            self.assertIn(f'IndexedEnabling/0/8/Parameter {first}',gates)
+            self.assertIn(f'IndexedEnabling/0/2/Parameter {details}',gates)
+            second_ranges.extend(gate for gate in gates if gate.endswith(f'/Parameter {second}'))
+        self.assertCountEqual(second_ranges,[f'IndexedEnabling/0/8/Parameter {second}',
+                                            f'RangedEnabling/2/7/8/Parameter {second}'])
 
     def test_native_tab_mod_matrix_has_six_slots_with_three_routes_each(self):
         self._require_native_tabs()
@@ -1653,7 +1715,7 @@ class MpcSkinTests(unittest.TestCase):
             keys.append(mpc_graphics.native_table_focus_depth_key(osc))
             keys.extend(mpc_graphics.native_table_key(osc,mpc_graphics.NATIVE_TABLE_LAYERS,point)
                         for point in range(0,mpc_graphics.NATIVE_TABLE_POINTS,
-                                           mpc_native_table_surface.DETAIL.active_stride))
+                                           mpc_native_table_surface.OSC_EDITOR.active_stride))
             for key in keys:
                 index=byid[key]
                 self.assertIn(aliases.get(index,index),used,key)
@@ -1662,10 +1724,14 @@ class MpcSkinTests(unittest.TestCase):
         self._require_native_tabs()
         import mpc_source_grid
         byid={p['id']:i for i,p in enumerate(self.params)}
-        for osc in range(3):
-            page=next(page for page in self.layout if page.get('source_ids')==[osc])
-            algorithm=byid[f'source{osc}.algorithm']
-            nodes=self._page_tab(page)['componentDefinition']['componentsData']
+        page=next(page for page in self.layout if page.get('combined_sources'))
+        nodes=self._page_tab(page)['componentDefinition']['componentsData']
+        more=f'IndexedEnabling/0/2/Parameter {byid["ui.osc.details"]}'
+        algorithms=tuple(f'/Parameter {byid[f"source{osc}.algorithm"]}' for osc in range(3))
+        for osc,algorithm in enumerate(algorithms):
+            section=mpc_source_grid.SECTION_LEFT[osc]
+            layout=[mpc_source_grid.section_layout(osc,mode) for mode in range(8)]
+            indices={byid[key] for controls in layout for key,_,_,_,_ in controls}
             bindings=[]
             for node in nodes:
                 kind=node['componentData']['type']
@@ -1674,11 +1740,18 @@ class MpcSkinTests(unittest.TestCase):
                 if not match:
                     continue
                 index=int(match[1]);style=match[2]
+                if index not in indices:
+                    continue
                 self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':f'Parameter {index}'}])
                 x,y,w,h=map(int,node['bounds']['bounds'].split())
-                self.assertEqual((w,h),(mpc_source_grid.WIDTH,mpc_source_grid.HEIGHT))
-                gates=[gate for gate in node['bounds'].get('additionalInvalidatingHandles',[])
-                       if gate.endswith(f'/Parameter {algorithm}')]
+                self.assertEqual((w,h),(mpc_source_grid.SECTION_CONTROL_WIDTH,84))
+                self.assertTrue(section<=x<x+w<=section+mpc_source_grid.SECTION_WIDTH)
+                self.assertIn(y,(352,438))
+                self.assertLessEqual(y+h,530)
+                self.assertIn(more,node['bounds']['additionalInvalidatingHandles'])
+                gates=[gate for gate in node['bounds']['additionalInvalidatingHandles']
+                       if gate.endswith(algorithms)]
+                self.assertTrue(all(gate.endswith(algorithm) for gate in gates))
                 self.assertLessEqual(len(gates),1)
                 minimum,maximum=0,7
                 if gates:
@@ -1690,6 +1763,7 @@ class MpcSkinTests(unittest.TestCase):
                         self.assertIsNotNone(ranged,gates[0])
                         minimum,maximum=map(int,ranged.groups())
                 children=self.defs[kind]['componentsData']
+                self._assert_source_control_children_fit(children,w,h)
                 if style!='sourceFMMode':
                     dials=[child['componentData']['data'] for child in children
                            if child['componentData']['type']=='Knob']
@@ -1705,9 +1779,12 @@ class MpcSkinTests(unittest.TestCase):
             for mode in range(8):
                 with self.subTest(oscillator=osc+1,mode=mode):
                     active=[(index,style,x,y) for index,style,x,y,lo,hi in bindings if lo<=mode<=hi]
-                    expected=[(byid[key],style,x,y) for key,_,style,x,y in mpc_source_grid.layout(osc,mode)]
+                    expected=[(byid[key],style,x,y) for key,_,style,x,y in layout[mode]]
                     slots=[(slot['index'],slot['style'],slot['x'],slot['y']) for slot in page['slots']
-                           if slot.get('family')==mode and slot['style']!='source.tableSelector']
+                           if slot.get('source')==osc and slot.get('family')==mode
+                           and slot['style'] not in ('source.tableSelector','source.fmSelector')]
+                    self.assertEqual(len({(x,y) for _,_,x,y in active}),len(active))
+                    self.assertEqual({y for _,_,_,y in active},set(mpc_source_grid.SECTION_GRID_Y))
                     self.assertCountEqual(active,expected)
                     self.assertCountEqual(slots,expected)
 
@@ -1762,7 +1839,7 @@ class MpcSkinTests(unittest.TestCase):
         filter_layers=[(None,'','',detail_points,52),
                        (0,'PreviewA',' preview A',preview_points,16),
                        (1,'PreviewB',' preview B',preview_points,16)]
-        graph_pages={'PERFORMANCE':144,'OSC 1':32,'OSC 2':32,'OSC 3':32,
+        graph_pages={'PERFORMANCE':144,'OSCILLATORS':96,
                      'DUAL FILTERS':168,'LOW FREQUENCY OSCILLATORS':64}
         pages={page['title']:page for page in self.layout}
         for title,count in graph_pages.items():
@@ -1784,7 +1861,7 @@ class MpcSkinTests(unittest.TestCase):
                             oscillator,point=map(int,match.groups())
                             self._assert_native_curve(node,self._curve_ids(mpc_graphics,'wave',oscillator-1,point,96))
                             self.assertEqual(node['_native_curve_cell']['bounds']['bounds'],
-                                             f'{31+416*(oscillator-1)+4*point} 200 13 144')
+                                             f'{31+416*(oscillator-1)+4*point} 200 13 240')
                         else:
                             self.assertRegex(name,r'^Main Filter [12] curve \d+ native envelope$')
                             self._assert_native_curve(node,line_width=2)
@@ -1886,18 +1963,18 @@ class MpcSkinTests(unittest.TestCase):
         raw_defs={item['key']:item['value'] for item in self.native_tui['componentDefinitions']['localComponentDefinitions']}
         more=f'IndexedEnabling/0/2/Parameter {byid["ui.osc.details"]}'
         browser=f'IndexedEnabling/0/2/Parameter {byid["ui.presets.open"]}'
+        detail=next(page for page in self.layout if page.get('combined_sources'))
+        overview=next(page for page in self.layout if page.get('main_overview'))
+        self.assertTrue(overview['native_overview_table_surface'])
         for osc in range(3):
-            detail=next(page for page in self.layout if page.get('source_ids')==[osc])
-            overview=next(page for page in self.layout if page.get('main_overview'))
-            self.assertTrue(overview['native_overview_table_surface'])
             for overview_mode,page,projection in (
-                (False,detail,mpc_native_table_surface.DETAIL),
+                (False,detail,mpc_native_table_surface.OSC_EDITOR),
                 (True,overview,mpc_native_table_surface.MAIN_OVERVIEW),
             ):
                 with self.subTest(oscillator=osc+1,overview=overview_mode):
                     children=self._page_tab(page)['componentDefinition']['componentsData']
-                    prefix=f'Overview source {osc+1} ' if overview_mode else ''
-                    name=f'{prefix}wavetable surface' if overview_mode else 'Wavetable surface'
+                    prefix=f'Overview source {osc+1} ' if overview_mode else f'Source {osc+1} '
+                    name=f'{prefix}wavetable surface'
                     surface=next(node for node in children if node['componentData']['name']==name)
                     key=f'{mpc_native_table_surface.TABLE_COMPONENT}{projection.suffix}{osc}'
                     self.assertEqual(surface['componentData']['type'],key)
@@ -1905,14 +1982,15 @@ class MpcSkinTests(unittest.TestCase):
                                      [{'key':'Data','value':mpc_native_curves.FIXED_TIME}])
                     x,y,width,height=map(int,surface['bounds']['bounds'].split())
                     self.assertEqual((width,height),(projection.span,projection.height))
-                    if overview_mode:self.assertEqual((x,y,width,height),(32+416*osc,200,385,144))
+                    self.assertEqual((x,y,width,height),
+                                     (32+416*osc,200,385,240) if overview_mode else (31+416*osc,144,385,204))
                     mode=byid[f'source{osc}.algorithm']
                     available=byid[mpc_graphics.native_table_available_key(osc)]
                     single=byid[mpc_graphics.native_table_single_key(osc)]
                     mode_gate=f'RangedEnabling/2/7/8/Parameter {mode}'
-                    page_gate=[browser] if overview_mode else [more] if osc==1 else []
+                    page_gate=browser if overview_mode else more
                     self.assertEqual(surface['bounds']['additionalInvalidatingHandles'],
-                                     [mode_gate,f'IndexedEnabling/1/2/Parameter {available}',*page_gate])
+                                     [mode_gate,f'IndexedEnabling/1/2/Parameter {available}',page_gate])
                     leafs=self.defs[key]['componentsData']
                     references=next(node for node in leafs if node['componentData']['name']=='Wavetable reference slices')
                     self.assertEqual(references['bounds']['additionalInvalidatingHandles'],[f'IndexedEnabling/0/2/Parameter {single}'])
@@ -1959,7 +2037,7 @@ class MpcSkinTests(unittest.TestCase):
                             expected_cells+=2*cells
                         self.assertEqual(len(curves),expected_cells)
                         total_cells+=expected_cells
-                    self.assertEqual(total_cells,136 if overview_mode else 204)
+                    self.assertEqual(total_cells,136)
                     for row in range(mpc_dense_table_paths.DEPTH_COUNT):
                         position=row/(mpc_dense_table_paths.DEPTH_COUNT-1)
                         depth=focus_depths[int(position*(len(focus_depths)-1)+.5)]
@@ -2018,7 +2096,7 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertFalse(any(f'ui.choice.{identity}.{part}' in published for part in ('cursor','page')))
         self.assertLess(len(mapping),len(self.params))
 
-    def test_native_tab_dense_wavetable_paths_fit_the_live_main_projection(self):
+    def test_native_tab_dense_wavetable_paths_fit_the_main_and_source_editor_projections(self):
         self._require_native_tabs()
         sys.path.insert(0,str(Path(SDK or os.environ['MPC_PLUGIN_SDK'])/'tools'))
         try:
@@ -2036,33 +2114,39 @@ class MpcSkinTests(unittest.TestCase):
         definitions={get(entry,'key'):get(entry,'value')
                      for entry in get(get(page,'componentDefinitions'),'localComponentDefinitions')}
         replacements={get(entry,'key'):get(entry,'value') for entry in get(page,'replacementStrings')}
-        projection=mpc_native_table_surface.MAIN_OVERVIEW
-        expected=mpc_dense_table_paths.encode_table_paths(tables,projection)[0]
-        self.assertEqual(expected.count(' z'),100)
-        for osc in range(3):
-            key=f'{mpc_native_table_surface.TABLE_COMPONENT}Overview{osc}'
-            dense=next(node for node in get(definitions[key],'componentsData')
-                       if get(get(node,'componentData'),'type')=='Path')
-            self.assertEqual(get(get(dense,'bounds'),'bounds'),'0 0 385 144')
-            handle=get(get(get(dense,'componentData'),'data'),'handleName')
-            self.assertEqual(replacements[handle][0],expected)
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        handles=set()
+        for overview,projection in ((True,mpc_native_table_surface.MAIN_OVERVIEW),
+                                    (False,mpc_native_table_surface.OSC_EDITOR)):
+            expected=mpc_dense_table_paths.encode_table_paths(tables,projection)[0]
+            self.assertEqual(expected.count(' z'),100)
+            for osc in range(3):
+                key=f'{mpc_native_table_surface.TABLE_COMPONENT}{projection.suffix}{osc}'
+                dense=next(node for node in get(definitions[key],'componentsData')
+                           if get(get(node,'componentData'),'type')=='Path')
+                self.assertEqual(get(get(dense,'bounds'),'bounds'),f'0 0 385 {projection.height}')
+                handle=get(get(get(dense,'componentData'),'data'),'handleName')
+                index=byid[mpc_graphics.native_table_path_key(osc,overview)]
+                self.assertEqual(handle,f'Parameter {self.native_aliases.get(index,index)}')
+                self.assertEqual(replacements[handle][0],expected)
+                handles.add(handle)
+        self.assertEqual(len(handles),6)
 
     def test_native_tab_source_and_filter_dropdowns_target_canonical_parameters(self):
         self._require_native_tabs()
         byid={p['id']:i for i,p in enumerate(self.params)}
         pages=[page for page in self.layout if page.get('source_ids') or page['kind']=='filterpanels']
-        self.assertEqual({page['title'] for page in pages},{'OSC 1','OSC 2','OSC 3','DUAL FILTERS'})
+        self.assertEqual({page['title'] for page in pages},{'OSCILLATORS','DUAL FILTERS'})
         selectors=self._native_dropdowns(pages)
         for page in pages:
             source=page.get('source_ids')
-            keys=[f'filter{i}Mode' for i in (1,2)]
+            keys=[(f'filter{i}Mode',None) for i in (1,2)]
             if source:
-                osc=source[0]
-                keys=[f'source{osc}.algorithm',f'wavetable{osc}.id']
-                if osc==1:keys.append('source1.wavetable.fmMode')
+                keys=[(key,osc) for osc in source for key in (f'source{osc}.algorithm',f'wavetable{osc}.id')]
+                keys.append(('source1.wavetable.fmMode',1))
             location=(page['function_key'],page['subtab'])
             root=self._page_tab(page)['componentDefinition']['componentsData']
-            for key in keys:
+            for key,osc in keys:
                 with self.subTest(page=page['title'],parameter=key):
                     index=byid[key];handle=f'Parameter {index}'
                     matches=[selector for selector in selectors if
@@ -2076,6 +2160,11 @@ class MpcSkinTests(unittest.TestCase):
                         self.assertIsNone(selector['wheel'])
                         if key!=f'source{osc}.algorithm':
                             self.assertIn(f'RangedEnabling/2/7/8/Parameter {byid[f"source{osc}.algorithm"]}',selector['conditions'])
+                        if key=='source1.wavetable.fmMode':
+                            slot=next(s for s in page['slots'] if s['style']=='source.fmSelector')
+                            table=next(s for s in page['slots'] if s['style']=='source.tableSelector' and s['source']==1)
+                            self.assertEqual(slot['y'],table['y'])
+                            self.assertLessEqual(table['x']+table['w'],slot['x'])
                     panel=f'ChoicePanel{index}'
                     self.assertEqual(sum(n['componentData']['type']==panel for n in root),1)
                     rows=[n for n in self.defs[panel]['componentsData'] if n['componentData']['type']=='Button'
@@ -2085,7 +2174,6 @@ class MpcSkinTests(unittest.TestCase):
                     self.assertEqual([n['componentData']['name'].split(' | ',1)[1] for n in rows],choices)
                     for row in rows:
                         self.assertEqual(row['handle remapping']['map'],[{'key':'Data','value':handle}])
-
 
 
 if __name__=='__main__':

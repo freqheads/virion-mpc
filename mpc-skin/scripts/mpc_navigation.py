@@ -40,6 +40,9 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
                                            'brightness','resonance','movement','character')])
         set_row(1,'OSC MIX',[None]*7+['unison','oscillatorMix','oscillator12Level',
                 'oscillator3Level','subLevel',None,'noiseLevel','ringModLevel',None])
+        for osc,detune in enumerate((None,'detuneCents','oscillator3DetuneCents')):
+            set_row(2+osc,f'OSC {osc+1}',[f'source{osc}.algorithm']+[None]*6+
+                    ['unison']+[None]*4+[f'oscillator{osc+1}Semitones',detune,None,None])
         for start in range(0,32,4):
             set_row(11+start//4,f'MODULATION {start+1:02d} - {start+4:02d}',
                     [f'mod{route}.{field}' if field else None for route in reversed(range(start,start+4))
@@ -82,7 +85,7 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
                 '0 0 1280 628','No','Show','Always'))
     by_title={page['title']:index for index,page in enumerate(layout)}
     by_id={parameter['id']:index for index,parameter in enumerate(params)}
-    details=[('OSC COMMON','ui.osc.details',('OSC 2',)),
+    details=[('OSC COMMON','ui.osc.details',('OSCILLATORS',)),
              ('FILTER COMMON','ui.filter.details',('DUAL FILTERS',)),
              ('AMPLITUDE DETAIL','ui.envelope.details',('FOUR ENVELOPES',)),
              ('FX FILTER BANK','ui.fx.details',('STEP 2 / 2',))]

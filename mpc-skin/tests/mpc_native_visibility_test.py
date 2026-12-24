@@ -149,36 +149,62 @@ class NativeVisibilityTests(unittest.TestCase):
                 step=round((value-parameter['min'])/(parameter['max']-parameter['min'])*(count-1))
                 if not minimum<=step<=maximum:return False
             return True
+        if native_tabs:
+            page=next(page for page in self.layout if page.get('combined_sources'))
+            self.assertEqual(page['source_ids'],[0,1,2])
+            components=self._native_components(page)
+            native_leaves=list(flatten(components))
+        details=byid['ui.osc.details']
         for osc in range(3):
-            page=next(page for page in self.layout if page.get('source_ids')==[osc])
             if native_tabs:
-                components=self._native_components(page)
-                table=next(node for node in components if node['componentData']['name']=='Wavetable surface')
-                missing=next(node for node in components if node['componentData']['name']=='Wavetable unavailable')
+                prefix=f'Source {osc+1} wavetable '
+                table=next(node for node in components if node['componentData']['name']==prefix+'surface')
+                missing=next(node for node in components if node['componentData']['name']==prefix+'unavailable')
                 table_key=table['componentData']['type']
+                projection=mpc_native_table_surface.OSC_EDITOR
+                self.assertEqual(table_key,f'{mpc_native_table_surface.TABLE_COMPONENT}{projection.suffix}{osc}')
                 self.assertTrue(definitions[table_key]['ignoreMousePresses'])
                 shield=next(node for node in definitions[table_key]['componentsData']
                             if node['componentData']['name']=='Read-only wavetable surface')
                 self.assertEqual(shield['bounds']['acceptsHWFocus'],'No')
-                projection=mpc_native_table_surface.DETAIL
                 available=byid[mpc_graphics.native_table_available_key(osc)]
+                plot_left=31+416*osc
+                plot_top=144
+                plot_height=projection.height
+                wave_step=4
+                leaves=native_leaves
             else:
+                page=next(page for page in self.layout if page.get('source_ids')==[osc])
                 components=definitions[page['navigation_component']]['componentsData']
-            leaves=list(flatten(components))
+                plot_left=43
+                plot_top=154
+                plot_height=416
+                leaves=list(flatten(components))
             algorithm=byid[f'source{osc}.algorithm'];layout=byid[f'source{osc}.ui.layout']
             for selected in range(8):
-                geometry=mpc_source_panels.source_plot_geometry(osc,selected,fixed=native_tabs)
-                values={algorithm:selected,layout:geometry['columns']-1,byid['ui.osc.details']:0}
+                if native_tabs:
+                    # The adjacent sections use different algorithm values.
+                    # The selected section's controls must follow its own ID.
+                    values={byid[f'source{other}.algorithm']:(selected+other-osc)%8 for other in range(3)}
+                    values[details]=0
+                else:
+                    geometry=mpc_source_panels.source_plot_geometry(osc,selected)
+                    wave_step=geometry['wave_step']
+                    values={algorithm:selected,layout:geometry['columns']-1,details:0}
                 active=[];captions=[]
                 for node,position,gates,clip in leaves:
                     name=node['componentData']['name']
                     match=re.fullmatch(rf'Source {osc+1} scope (\d+) native envelope',name)
-                    if match and allowed(gates,values):active.append((int(match[1]),node,position,clip))
-                    elif name in ('Waveform caption','Reference wave caption') and allowed(gates,values):captions.append(node['componentData']['data']['text'])
+                    if match and allowed(gates,values):
+                        active.append((int(match[1]),node,position,clip))
+                        if native_tabs:self.assertFalse(allowed(gates,{**values,details:1}))
+                    elif not native_tabs and name in ('Waveform caption','Reference wave caption') and allowed(gates,values):
+                        captions.append(node['componentData']['data']['text'])
                 with self.subTest(source=osc,algorithm=selected):
                     use_table=native_tabs and selected>=2
                     self.assertEqual(sorted(point for point,_,_,_ in active),[] if use_table else list(range(0,96,3)))
-                    self.assertEqual(captions,[] if use_table else ['REFERENCE WAVE' if selected>=2 else 'WAVEFORM PREVIEW'])
+                    if not native_tabs:
+                        self.assertEqual(captions,['REFERENCE WAVE' if selected>=2 else 'WAVEFORM PREVIEW'])
                     if native_tabs:
                         table_gates=table['bounds']['additionalInvalidatingHandles']
                         missing_gates=missing['bounds']['additionalInvalidatingHandles']
@@ -186,8 +212,10 @@ class NativeVisibilityTests(unittest.TestCase):
                         self.assertFalse(allowed(table_gates,{**values,available:0}))
                         self.assertFalse(allowed(missing_gates,{**values,available:1}))
                         self.assertEqual(allowed(missing_gates,{**values,available:0}),use_table)
-                        table_x=40+(geometry['width']-projection.span)//2
-                        self.assertEqual(table['bounds']['bounds'],f'{table_x} 154 {projection.span} 416')
+                        self.assertFalse(allowed(table_gates,{**values,details:1,available:1}))
+                        self.assertFalse(allowed(missing_gates,{**values,details:1,available:0}))
+                        self.assertEqual(table['bounds']['bounds'],
+                                         f'{plot_left} {plot_top} {projection.span} {plot_height}')
                     for point,node,position,clip in active:
                         data=node['componentData']['data']
                         self.assertEqual(node['componentData']['type'],'Envelope')
@@ -196,10 +224,10 @@ class NativeVisibilityTests(unittest.TestCase):
                         fields=('pitchEnvelopeLevel1Handle','pitchEnvelopeLevel2Handle','pitchEnvelopeLevel3Handle','pitchEnvelopeSustainHandle')
                         self.assertEqual([data[key] for key in fields],
                                          [f'Parameter {physical.get(index,index)}' for index in expected])
-                        self.assertEqual(position,(43+point*geometry['wave_step'],154))
-                        self.assertEqual(clip,(*position,3*geometry['wave_step']+1,416))
-                        self.assertEqual(float(node['bounds']['bounds'].split()[2]),5*geometry['wave_step']+1)
-                        self.assertEqual(float(node['bounds']['bounds'].split()[3]),416)
+                        self.assertEqual(position,(plot_left+point*wave_step,plot_top))
+                        self.assertEqual(clip,(*position,3*wave_step+1,plot_height))
+                        self.assertEqual(float(node['bounds']['bounds'].split()[2]),5*wave_step+1)
+                        self.assertEqual(float(node['bounds']['bounds'].split()[3]),plot_height)
                         self.assertEqual((data['handleWidth'],data['handleHeight']),(1,1))
                         self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
         encoded=json.dumps(self.tui)
@@ -214,20 +242,19 @@ class NativeVisibilityTests(unittest.TestCase):
             node=next(node for node in components if node['componentData']['name']==name)
             return tuple(map(int,node['bounds']['bounds'].split()))
 
-        main=next((page for page in self.layout if page.get('main_overview') or page.get('mixer')),None)
+        page=next(page for page in self.layout if page.get('combined_sources'))
+        nodes=self._native_components(page)
+        main=next(page for page in self.layout if page.get('main_overview'))
+        main_nodes=self._native_components(main)
         for osc in range(3):
-            page=next(page for page in self.layout if page.get('source_ids')==[osc])
-            nodes=self._native_components(page)
-            x,_,width,_=named(nodes,'Source waveform backdrop')
-            _,top,_,height=named(nodes,'Wavetable surface')
-            with self.subTest(page=page['title']):
-                self.assertEqual(named(nodes,'Wavetable unavailable'),(x,top+(height-36)//2,width,36))
-            if main:
-                nodes=self._native_components(main)
-                prefix=f'Overview source {osc+1} wavetable '
-                x,top,width,height=named(nodes,prefix+'surface')
-                with self.subTest(page=main['title'],source=osc+1):
-                    self.assertEqual(named(nodes,prefix+'unavailable'),(x,top+(height-36)//2,width,36))
+            prefix=f'Source {osc+1} wavetable '
+            x,top,width,height=named(nodes,prefix+'surface')
+            with self.subTest(page=page['title'],source=osc+1):
+                self.assertEqual(named(nodes,prefix+'unavailable'),(x,top+(height-36)//2,width,36))
+            prefix=f'Overview source {osc+1} wavetable '
+            x,top,width,height=named(main_nodes,prefix+'surface')
+            with self.subTest(page=main['title'],source=osc+1):
+                self.assertEqual(named(main_nodes,prefix+'unavailable'),(x,top+(height-36)//2,width,36))
 
 
 if __name__=='__main__':unittest.main()

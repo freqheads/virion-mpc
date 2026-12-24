@@ -61,12 +61,14 @@ class Projection:
 
 DETAIL=Projection('',416,15,264,144,2,18)
 OVERVIEW=Projection('Overview',316,8,144,72,4,16)
-MAIN_OVERVIEW=replace(OVERVIEW,height=144)
+MAIN_OVERVIEW=replace(OVERVIEW,height=240)
+OSC_EDITOR=replace(OVERVIEW,suffix='Editor',height=204)
 
 
 def overview_projection(height):
     if height==MAIN_OVERVIEW.height:return MAIN_OVERVIEW
     if height==OVERVIEW.height:return OVERVIEW
+    if height==144:return replace(OVERVIEW,height=height)
     raise ValueError(f'Unexpected wavetable overview height: {height}')
 
 
@@ -85,11 +87,13 @@ def _sample_key(osc,layer,point):
     return graphics.native_table_key(osc,graphics.NATIVE_TABLE_LAYERS,point)
 
 
-def build(c,osc,left,top,width,mode_gate,projection):
+def build(c,osc,left,top,width,mode_gate,projection,*,name_prefix=None):
     ui=c.ui
     suffix=projection.suffix
     height=projection.height
-    prefix=f'Overview source {osc+1} ' if suffix else ''
+    prefix=name_prefix
+    if prefix is None:
+        prefix=f'Overview source {osc+1} ' if suffix else ''
     plot_left=left+(width-projection.span)//2
     root_bounds=f'{plot_left} {top} {projection.span} {height}'
     bounds=f'0 0 {projection.span} {height}'
@@ -157,7 +161,7 @@ def build(c,osc,left,top,width,mode_gate,projection):
     unavailable_name=f'{prefix}wavetable unavailable' if prefix else 'Wavetable unavailable'
     c.children.append(group_entry(surface_name,surface_key,root_bounds,visible))
     unavailable=c.label(unavailable_name,'WAVETABLE UNAVAILABLE',
-        f'{left} {top+(height-36)//2} {width} 36',projection.caption_size,'ffaeb0b7',
+        f'{plot_left} {top+(height-36)//2} {projection.span} 36',projection.caption_size,'ffaeb0b7',
         align='horizontallyCentred verticallyCentred')
     mpc_extra_panels.when(unavailable,mode_gate,ui)
     mpc_extra_panels.when(unavailable,f'IndexedEnabling/0/2/Parameter {available}',ui)

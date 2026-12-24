@@ -7,7 +7,7 @@ import sys
 from mpc_dense_table_paths import DEPTH_COUNT, TABLE_COUNT, encode_table_paths
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases, native_table_path_key
 from mpc_navigation import get
-from mpc_native_table_surface import DETAIL, OVERVIEW, TABLE_COMPONENT, TABLE_REFERENCE_COMPONENT, overview_projection
+from mpc_native_table_surface import DETAIL, OSC_EDITOR, OVERVIEW, TABLE_COMPONENT, TABLE_REFERENCE_COMPONENT, overview_projection
 
 
 def install(ui, tui, parameters, samples):
@@ -30,7 +30,8 @@ def install(ui, tui, parameters, samples):
     reference=next(node for node in get(overview,'componentsData')
                    if get(get(node,'componentData'),'type')==f'{TABLE_REFERENCE_COMPONENT}{OVERVIEW.suffix}0')
     overview_height=int(get(get(reference,'bounds'),'bounds').split()[3])
-    for projection in (DETAIL,overview_projection(overview_height)):
+    detail=OSC_EDITOR if f'{TABLE_COMPONENT}{OSC_EDITOR.suffix}0' in definitions_by_key else DETAIL
+    for projection in (detail,overview_projection(overview_height)):
         paths=encode_table_paths(samples,projection)
         for table,path in zip(samples,paths,strict=True):
             if path.count(' z')!=(0 if table is None else DEPTH_COUNT):

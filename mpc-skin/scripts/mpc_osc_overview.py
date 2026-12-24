@@ -20,12 +20,8 @@ def assets(out):
 
 def _layout(page):
     if page.get('main_overview'):
-        return 152,157,179,200,350,mpc_native_table_surface.MAIN_OVERVIEW
+        return 152,157,179,200,448,mpc_native_table_surface.MAIN_OVERVIEW
     return 88,98,128,154,476,mpc_native_table_surface.OVERVIEW
-
-
-def _sub_wave_layout(main):
-    return (644,356,146,94,6,76) if main else (732,500,168,110,16,88)
 
 
 def build(c,*,native_tables=False):
@@ -65,31 +61,48 @@ def build(c,*,native_tables=False):
         c.children.extend(wave_nodes)
         if native_tables:
             mpc_native_table_surface.build(c,osc,x+8,plot_top,385,table_gate,projection)
-    row_top,spacing,width,row_height=(352,154,146,104) if main else (490,176,168,124)
-    d.rounded_rectangle((24,row_top if main else row_top-2,1256,row_top+row_height+(0 if main else 2)),radius=6,fill='#212225')
-    controls=[(0,'oscillatorMix','OSC 1/2 BAL'),(1,'oscillator12Level','OSC 1+2 VOL'),(2,'oscillator3Level','OSC 3'),(3,'subLevel','SUB'),(5,'noiseLevel','NOISE'),(6,'ringModLevel','RING MOD')]
-    if main:controls.append((7,'unison','UNISON'))
-    for qlink,(col,key,title) in enumerate(controls,1):
-        x=28+spacing*col
-        c.children.append(c.control(b[key],x,row_top,width,row_height,'sourceRow',title))
-        c.slots.append(dict(index=b[key],x=x,y=row_top,w=width,h=row_height,style='sourceRow',caption=title,source=None,family=None))
-        qlink=qlink+(col==7) if main else 9+col
-        c.mapping[f'Q-Link {qlink}']=b[key]
-    switch_x,switch_y,switch_w,switch_h,square_x,triangle_x=_sub_wave_layout(main)
-    d.text((switch_x+switch_w//2,row_top+11),'SUB Shape',font=c.font(16),fill='#f4f3ef',anchor='mm')
+    if not main:
+        build_mixer(c)
+
+
+def mixer_bounds(col,compact):
+    if compact:
+        return 126+160*col,530,152,88
+    return (732,500,168,110) if col==4 else (28+176*col,490,168,124)
+
+
+def build_mixer(c,*,compact=False):
+    ui=c.ui;b=c.byid;d=c.draw
+    if compact:
+        d.rounded_rectangle((24,530,1256,622),radius=6,fill='#292e36',outline='#626a77')
+        d.text((74,574),'OSC MIX',font=c.font(15,True),fill='#f4f3ef',anchor='mm')
+        d.line((118,544,118,608),fill='#505865')
+    else:
+        d.rounded_rectangle((24,488,1256,616),radius=6,fill='#212225')
+    controls=[(0,'oscillatorMix','OSC 1/2 BAL'),(1,'oscillator12Level','OSC 1+2 VOL'),
+              (2,'oscillator3Level','OSC 3'),(3,'subLevel','SUB'),
+              (5,'noiseLevel','NOISE'),(6,'ringModLevel','RING MOD')]
+    links=(1,2,3,4,5,8) if compact else (9,10,11,12,14,15)
+    for (col,key,title),link in zip(controls,links):
+        x,y,w,h=mixer_bounds(col,compact)
+        c.children.append(c.control(b[key],x,y,w,h,'sourceRow',title))
+        c.slots.append(dict(index=b[key],x=x,y=y,w=w,h=h,style='sourceRow',caption=title,source=None,family=None))
+        c.mapping[f'Q-Link {link}']=b[key]
+    x,y,w,h=mixer_bounds(4,compact)
+    d.text((x+w//2,y+(10 if compact else 1)),'SUB Shape',font=c.font(14 if compact else 16),
+           fill='#f4f3ef',anchor='mm')
     buttons=[]
-    for option,name,xx in [(1,'square',square_x),(2,'triangle',triangle_x)]:
+    for option,name,xx in [(1,'square',w//2-68),(2,'triangle',w//2+4)]:
         buttons.append(ui.entry('Sub '+name,'Button',ui.button_data('sub-'+name+'-on.png','sub-'+name+'-off.png',option,3),f'{xx} 30 64 48','Yes','Show','Always'))
+        c.children.append(ui.entry('Disabled sub '+name,'Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image','sub-'+name+'-disabled.png')),f'{x+xx} {y+30} 64 48','No','Show','Always'))
     c.define('SubWaveSwitch',buttons,[])
-    for name,xx in [('square',square_x),('triangle',triangle_x)]:
-        c.children.append(ui.entry('Disabled sub '+name,'Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image','sub-'+name+'-disabled.png')),f'{switch_x+xx} {switch_y+30} 64 48','No','Show','Always'))
     # OSC2 HyperSaw alone disables the Classic sub-shape choices. Its allowed
     # families are two disjoint ranges; each needs only one native switch.
     for second_gate in (f'IndexedEnabling/0/8/Parameter {b["source1.algorithm"]}',
                         f'RangedEnabling/2/7/8/Parameter {b["source1.algorithm"]}'):
         gates=[f'IndexedEnabling/0/8/Parameter {b["source0.algorithm"]}',second_gate]
-        c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),f'{switch_x} {switch_y} {switch_w} {switch_h}','Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))
-    c.slots.append(dict(index=b['subWaveform'],x=switch_x,y=switch_y,w=switch_w,h=switch_h,style='subWaveSwitch',caption=None,source=None,family=None))
+        c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))
+    c.slots.append(dict(index=b['subWaveform'],x=x,y=y,w=w,h=h,style='subWaveSwitch',caption=None,source=None,family=None))
 
 
 def render(c):
@@ -107,9 +120,15 @@ def render(c):
             mpc_native_table_surface.render(c,osc,x+8,plot_top,385,projection)
         else:
             for point in range(96):c.line_preview(im,'wave-overview.png',x+8+point*4,plot_top,projection.height,'wave',osc,point)
+    if not main:
+        render_mixer(c)
+
+
+def render_mixer(c,*,compact=False):
+    b=c.byid;params=c.params;im=c.image
+    x,y,w,_=mixer_bounds(4,compact)
     selected=round(params[b['subWaveform']]['default'])
     enabled=round(params[b['source0.algorithm']]['default'])==0 and round(params[b['source1.algorithm']]['default'])!=1
-    switch_x,switch_y,_,_,square_x,triangle_x=_sub_wave_layout(main)
-    for option,name,xx in [(1,'square',square_x),(2,'triangle',triangle_x)]:
+    for option,name,xx in [(1,'square',x+w//2-68),(2,'triangle',x+w//2+4)]:
         suffix='-disabled.png' if not enabled else '-on.png' if selected==option else '-off.png'
-        c.paste(im,'sub-'+name+suffix,switch_x+xx,switch_y+30)
+        c.paste(im,'sub-'+name+suffix,xx,y+30)

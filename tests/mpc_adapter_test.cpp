@@ -1573,7 +1573,7 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
         for(size_t point=0;point<ids.size();++point) {
             const int index=ids[point],physical=plugin->hostParameter(index);
             const bool used=point==virion_native_graph::tableFocusDepth ||
-                (point>=activeOffset && (point-activeOffset)%2==0);
+                (point>=activeOffset && (point-activeOffset)%4==0);
             if(compactDense && !used)
                 check(physical<0 && callbacks(index)==0,"the compact dense skin omits unused surface levels");
             else

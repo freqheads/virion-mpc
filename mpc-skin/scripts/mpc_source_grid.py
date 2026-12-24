@@ -5,6 +5,11 @@ WIDTH, HEIGHT = 128, 110
 PLOT_WIDTHS = (776,872,1064)
 GRID_X = (1112, 976, 840)
 GRID_Y = (142, 260, 378, 496)
+SECTION_LEFT = (24, 440, 856)
+SECTION_WIDTH = 400
+SECTION_CONTROL_WIDTH = 96
+SECTION_GRID_Y = (352, 438)
+SECTION_CONTROL_HEIGHT = 84
 
 
 def controls(osc,algorithm):
@@ -54,6 +59,25 @@ def layout(osc,algorithm):
         active.remove(fm)
         return [(*control, *pos) for control, pos in zip(active, positions)] + [(*fm, GRID_X[0], GRID_Y[-1])]
     return [(*control, *pos) for control, pos in zip(active, positions)]
+
+
+def section_layout(osc,algorithm):
+    """Lay out one of the three side-by-side native editors."""
+    left=SECTION_LEFT[osc]+8
+    positions=[(left+column*SECTION_CONTROL_WIDTH,y) for y in SECTION_GRID_Y for column in range(4)]
+    shape=iter(positions[:4]+positions[6:])
+    result=[]
+    for key,title,style in controls(osc,algorithm):
+        if title=='SEMITONE':
+            position=positions[4]
+        elif title=='DETUNE':
+            position=positions[5]
+        elif style=='sourceFMMode':
+            continue
+        else:
+            position=next(shape)
+        result.append((key,title,style,*position))
+    return result
 
 
 def shared_knobs(osc):
