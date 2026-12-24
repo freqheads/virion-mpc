@@ -535,6 +535,21 @@ public:
         if(activeVoices())return false;
         pairedFilterProcessing_=enabled;return true;
     }
+    static constexpr bool supportsNeonVoiceBatching() noexcept {
+#if defined(__aarch64__) && defined(__ARM_NEON)
+        return true;
+#else
+        return false;
+#endif
+    }
+    // Configure between renders while idle. This instance policy survives
+    // prepare/panic and is independent of the preset and the render thread.
+    bool setNeonVoiceBatching(bool enabled) noexcept {
+        if (enabled == neonVoiceBatching_) return true;
+        if ((enabled && !supportsNeonVoiceBatching()) || activeVoices()) return false;
+        neonVoiceBatching_ = enabled;
+        return true;
+    }
     std::size_t activeVoices() const {
         std::size_t count = 0;
         for (const auto& voice : voices_) if (voice.envelope.active()) ++count;
@@ -543,13 +558,23 @@ public:
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
     void render(float* left,float* right,std::size_t frames) {
 #if defined(__aarch64__) && defined(__ARM_NEON)
-        // Amortize packing only across at least two lane pairs. Other paths
-        // retain the complete original renderer, without per-voice scratch.
-        const bool eligible=pairedFilterProcessing_ && unsigned(patch_.unison)>=4 &&
+        // Only ordinary recovered filters can use the shared integer kernel.
+        const bool eligible=(pairedFilterProcessing_ || neonVoiceBatching_) &&
             ti2FiltersLoaded_ && patch_.ti2ClassicFilters &&
             patch_.filter1Mode!=FilterMode::bypass && patch_.filter2Mode!=FilterMode::bypass &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
-        if(eligible){renderPaired(left,right,frames);return;}
+        if (eligible) {
+            const auto count = unsigned(patch_.unison);
+            // Keep the established threshold for pairing Unison lanes.
+            if (count >= 4) {
+                renderPaired<false>(left, right, frames);
+                return;
+            }
+            if (neonVoiceBatching_ && count == 1 && activeVoices() > 1) {
+                renderPaired<true>(left, right, frames);
+                return;
+            }
+        }
 #endif
         renderScalar(left,right,frames);
     }
@@ -851,6 +876,7 @@ private:
             right[i] = static_cast<float>(std::clamp(output.right, -1.0, 1.0));
         }
     }
+    template<bool AcrossNotes>
     void renderPaired(float* left, float* right, std::size_t frames) {
         if(frames)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
@@ -871,7 +897,7 @@ private:
         const bool nativeHyperSub=ti2OscillatorsLoaded_&&ti2Oscillators_.hasSubMix&&patch_.ti2HyperSaw[0]&&patch_.oscillator1==Waveform::saw;
         const auto subWave=patch_.subWaveform==SubWaveform::square?Waveform::pulse:
             patch_.subWaveform==SubWaveform::triangle?Waveform::triangle:Waveform::sine;
-        const auto count=static_cast<std::size_t>(patch_.unison);
+        const auto count=AcrossNotes ? std::size_t{1} : static_cast<std::size_t>(patch_.unison);
         // Keep render reads local; restore a persisted admitted vector once.
         // Every Engine target/reset/coefficient writer still invalidates it;
         // event, voice, LFO, envelope and fine-runtime clocks still run below.
@@ -932,6 +958,54 @@ private:
             // rounding bit; the private reciprocal trial screens raw audio.
             const double inputReciprocal=1.0/inputDenominator;
             Stereo sum{};
+            // Cross-note batches defer only the recovered filter and mix
+            // for one note. Oscillators, RNG, envelopes, and modulation
+            // still run in voice order, and the mix commits in that order.
+            struct FilterVoice {
+                Voice* voice = nullptr;
+                int32_t input = 0;
+                double scale = 0.;
+                double balance = 0., serialTap = 0.;
+                std::array<double, 2> weights{};
+            };
+            FilterVoice pending;
+            const auto finishVoice = [&](Voice& voice, Stereo sample) {
+                sample.left += voice.tail.left * voice.fade;
+                sample.right += voice.tail.right * voice.fade;
+                voice.fade *= tailDecay_;
+                if (voice.fade < 1e-9) voice.fade = 0.0;
+                voice.last = sample;
+                sum.left += sample.left;
+                sum.right += sample.right;
+            };
+            const auto finishFilteredVoice = [&](const FilterVoice& note, int32_t firstWord, int32_t secondWord) {
+                const double first = firstWord / 1048576.0;
+                const double second = secondWord / 1048576.0;
+                double filtered;
+                if (parallelFilters) {
+                    if (useParallelMix) filtered = note.weights[0] * first + note.weights[1] * second;
+                    else filtered = first + note.balance * (second - first);
+                } else {
+                    const double tapMix = note.serialTap;
+                    filtered = tapMix >= 1.0 ? first : tapMix <= 0.0 ? second :
+                        first * tapMix + second * (1.0 - tapMix);
+                }
+                const auto& lane = note.voice->lanes[0];
+                Stereo sample{};
+                sample.left += filtered * lane.panLeft;
+                sample.right += filtered * lane.panRight;
+                sample.left *= note.scale;
+                sample.right *= note.scale;
+                finishVoice(*note.voice, sample);
+            };
+            const auto flushPending = [&] {
+                if (!pending.voice) return;
+                auto& lane = pending.voice->lanes[0];
+                const auto first = lane.filter1.processWord(pending.input, patch_.filter1Mode);
+                const auto second = lane.filter2.processWord(parallelFilters ? pending.input : first, patch_.filter2Mode);
+                finishFilteredVoice(pending, first, second);
+                pending.voice = nullptr;
+            };
             Voice* newestGlobalVoice = nullptr;
             bool globalTick = false;
             for (auto& voice : voices_) {
@@ -1008,10 +1082,10 @@ private:
                     }();
                     const auto firstLane=std::size_t(&voice-voices_.data())*voice.lanes.size();
                     auto* hyperSawCoefficients=hyperSawCoefficients_.empty()?nullptr:hyperSawCoefficients_.data()+firstLane;
-                    const bool paired=pairedFilterProcessing_ && count>1 &&
+                    const bool recovered=
                         voice.lanes[0].filter1.recoveredWordKernel(patch_.filter1Mode) &&
                         voice.lanes[0].filter2.recoveredWordKernel(patch_.filter2Mode);
-                    std::array<double,8> filterInputs{};
+                    std::array<double, AcrossNotes ? 1 : 8> filterInputs{};
                     for (std::size_t index = 0; index < count; ++index) {
                         auto& lane = voice.lanes[index];
                         const double masterPhase = lane.osc1.phase();
@@ -1079,7 +1153,7 @@ private:
                                 c[sectionLevel]*(mainVoice*oscillatorInput+subVoice*sub+thirdVoice*audibleThird+ringVoice*a*b)+noiseVoice*noiseSample;
                         }
                         const double input=mixed*dryReciprocal*filterGain;
-                        if(paired){filterInputs[index]=input;continue;}
+                        if(recovered){filterInputs[index]=input;continue;}
                         double first,second;
                         if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
                             const auto word=Filter::inputWord(input);
@@ -1104,7 +1178,7 @@ private:
                         sample.left += filtered * lane.panLeft;
                         sample.right += filtered * lane.panRight;
                     }
-                    if(paired)for(std::size_t index=0;index<count;index+=2) {
+                    if(!AcrossNotes && recovered)for(std::size_t index=0;index<count;index+=2) {
                         auto& a=voice.lanes[index];
                         std::array<double,2> first{},second{};
                         const auto x0=Filter::inputWord(filterInputs[index]);
@@ -1148,13 +1222,41 @@ private:
                         velocityGain=voice.ti2VelocityGain;
                     }
                     const double scale = amp * velocityGain * punchGain(voice,mod) * std::clamp(1.0 + mod.amplitude, 0.0, 2.0) / (patch_.ti2UnisonMix?1:count);
+                    if constexpr (AcrossNotes) {
+                        if (recovered) {
+                            const FilterVoice note{&voice, Filter::inputWord(filterInputs[0]),
+                                scale, balanceVoice, serialTap, voiceWeights};
+                            if (pending.voice) {
+                                const auto& a = filterCopyStamps_[std::size_t(pending.voice - voices_.data())];
+                                const auto& b = filterCopyStamps_[std::size_t(&voice - voices_.data())];
+                                // The shared NEON kernel needs the same
+                                // coefficient design and cascade mode.
+                                if (a.count == count && b.count == count &&
+                                    a.indices == b.indices && a.versions == b.versions) {
+                                    auto& pendingLane = pending.voice->lanes[0];
+                                    auto& currentLane = voice.lanes[0];
+                                    const auto first = Filter::processRecoveredPair(pendingLane.filter1,
+                                        currentLane.filter1, pending.input, note.input);
+                                    const auto second = Filter::processRecoveredPair(pendingLane.filter2,
+                                        currentLane.filter2, parallelFilters ? pending.input : first[0],
+                                        parallelFilters ? note.input : first[1]);
+                                    finishFilteredVoice(pending, first[0], second[0]);
+                                    finishFilteredVoice(note, first[1], second[1]);
+                                    pending.voice = nullptr;
+                                    continue;
+                                }
+                                flushPending();
+                            }
+                            pending = note;
+                            continue;
+                        }
+                    }
                     sample.left *= scale; sample.right *= scale;
                 }
-                sample.left += voice.tail.left * voice.fade; sample.right += voice.tail.right * voice.fade;
-                voice.fade *= tailDecay_; if (voice.fade < 1e-9) voice.fade = 0.0;
-                voice.last = sample;
-                sum.left += sample.left; sum.right += sample.right;
+                if constexpr (AcrossNotes) flushPending();
+                finishVoice(voice, sample);
             }
+            if constexpr (AcrossNotes) flushPending();
             // A cold shared wave identity returns the dimension-zero lookup for one
             // observed vector. Reads from multiple oscillators/voices share it.
             for(unsigned j=0;j<wavePendingCount_;++j) {
@@ -2539,5 +2641,6 @@ private:
     // Experimental: enable explicitly at setup after qualifying the workload.
     // Keep the shipping policy scalar while callback extremes remain mixed.
     bool pairedFilterProcessing_=false;
+    bool neonVoiceBatching_=false;
 };
 } // namespace virion

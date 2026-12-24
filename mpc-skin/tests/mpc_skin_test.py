@@ -1524,6 +1524,25 @@ class MpcSkinTests(unittest.TestCase):
                              if node['componentData']['name']=='name')
                 self.assertEqual(caption,name.upper())
 
+    def test_native_tab_main_has_project_engine_settings(self):
+        self._require_native_tabs()
+        byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        page=next(page for page in self.layout if page.get('main_overview'))
+        tab=self._page_tab(page)
+        children=tab['componentDefinition']['componentsData']
+        for identity in ('project.engineThread','project.neonVoiceBatching'):
+            index=byid[identity]
+            parameter=self.params[index]
+            self.assertEqual((parameter['kind'],parameter['default'],parameter['readonly']),
+                             ('bool',0,True))
+            toggle=next(node for node in children if node['componentData']['name']==parameter['name'])
+            self.assertEqual(toggle['handle remapping']['map'],[{'key':'Data','value':f'Parameter {index}'}])
+            self.assertEqual(toggle['bounds']['acceptsHWFocus'],'Yes')
+            actions=self.defs[toggle['componentData']['type']]['actions']
+            self.assertEqual([(action['onAction'],action['handler'],action['handleName']) for action in actions],
+                             [(event,'Toggle Switch','Data') for event in ('Mouse Down','Enter Pressed')])
+            self.assertNotIn(index,self._native_screen_qlinks(tab).values())
+
     def test_native_tab_main_has_overview_soft_knobs_and_filter_controls(self):
         self._require_native_tabs()
         byid={param['id']:index for index,param in enumerate(self.params)}

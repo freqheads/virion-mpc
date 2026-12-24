@@ -50,6 +50,8 @@ def norm(p):
 # Each header uses the same two controls and keeps their hit areas separate
 # from the legacy Pages button.
 HEADER_LEVELS=(('gain','Patch','PATCH',1056,'uni'),('project.masterVolume','Master','MASTER',1156,'uni'))
+ENGINE_SETTINGS=(('project.engineThread','EngineThread','ENGINE THREAD','Applies on audio restart',450,204),
+                 ('project.neonVoiceBatching','NeonVoiceBatching','NEON VOICE BATCHING','ARM64 only · On audio restart',666,228))
 
 
 def value(p):
@@ -281,8 +283,8 @@ def build(sdk, *, native_tabs=False):
         if kind=='Value' and unit:
             data=ui.Obj([(key,f'WithSuffix[ {unit}]/Data' if key=='handleName' else val) for key,val in data])
         return ui.entry(name,'Label',data,bounds,'No','Show','Always')
-    def define(name,children,actions):
-        definitions.append(ui.obj(('key',name),('value',ui.component_definition(actions,children,'00000000'))))
+    def define(name,children,actions,*,background='00000000'):
+        definitions.append(ui.obj(('key',name),('value',ui.component_definition(actions,children,background))))
     for name,data in [('knob overlay',ui.knob_overlay_data()),('knob bipolar',ui.knob_overlay_data(True)),('menu overlay',ui.menu_overlay_data())]:
         definitions.append(ui.obj(('key',name),('value',ui.overlay_component('MenuOverlay' if name=='menu overlay' else 'KnobOverlay',data,'ff141517'))))
     section_names=list(dict.fromkeys(p['section'] for p in pages));subcounts={};source_row_variants={}
@@ -465,6 +467,18 @@ def build(sdk, *, native_tabs=False):
         for identity,name,_,x,_ in HEADER_LEVELS:
             children.append(ui.entry(name,'Header'+name,ui.obj(('version',1),('handleName','Data')),
                 f'{x} 12 100 48','Yes','Hide','Always',remap=[('Data',f'Parameter {byid[identity]}')]))
+        if pi==0:
+            for identity,key,title,hint,x,width in ENGINE_SETTINGS:
+                define(key,[
+                    label('title',title,f'12 3 {width-58} 22',13,'fff4f3ef'),
+                    label('setting',None,f'{width-50} 3 38 22',14,'fff4f3ef','Value',align='right'),
+                    label('apply timing',hint,f'12 25 {width-24} 18',12),
+                    ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {width} 48','No','Show','WhenFocussed'),
+                ],[ui.action(event,'Toggle Switch','Data') for event in ('Mouse Down','Enter Pressed')],
+                    background='ff212225')
+                children.append(ui.entry(params[byid[identity]]['name'],key,
+                    ui.obj(('version',1),('handleName','Data')),f'{x} 12 {width} 48','Yes','Hide','Always',
+                    remap=[('Data',f'Parameter {byid[identity]}')]))
         if page['kind']=='performance':
             mpc_main_panel.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,
                 children=children,slots=slots,mapping=mapping,define=define,label=label,control=control,
@@ -945,6 +959,12 @@ def render_previews(skins,out,pages,params,sections):
             d.text((x+49,15),title,font=font(12),fill=WHITE,anchor='ra')
             d.text((x+49,34),value(p),font=font(12),fill=WHITE,anchor='ra')
             paste(im,f'knob-42-{polarity}.png',x+53,15,norm(p))
+        if n==0:
+            for identity,_,title,hint,x,width in ENGINE_SETTINGS:
+                d.rectangle((x,12,x+width-1,59),fill=PANEL)
+                d.text((x+12,20),title,font=font(13,True),fill=WHITE)
+                d.text((x+width-12,20),value(params[byid[identity]]),font=font(14),fill=WHITE,anchor='ra')
+                d.text((x+12,40),hint,font=font(12),fill=MUTED)
         content=im.convert('RGB')
         legacy_more=page.get('source_ids')==[1] or page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSC MIX','STEP 2 / 2')
         if page.get('is_more') or page.get('has_more') or legacy_more:

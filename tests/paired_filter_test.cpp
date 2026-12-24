@@ -77,8 +77,8 @@ ti2::FilterTables filterFixture() {
     return t;
 }
 struct EngineCase {
-    // 0: unchanged scalar renderer; 1: platform default; 2: explicit admission.
-    std::array<std::unique_ptr<Engine>,3> engines;
+    // Scalar oracle, platform default, Unison-lane policy, voice batching.
+    std::array<std::unique_ptr<Engine>,4> engines;
     double energy=0;
     EngineCase(const Patch& p,double rate,bool resource) {
         const auto tables=filterFixture();
@@ -89,15 +89,18 @@ struct EngineCase {
         }
         check(engines[0]->setPairedFilterProcessing(false),"scalar opt-out accepted while idle");
         check(engines[2]->setPairedFilterProcessing(true),"explicit admission accepted while idle");
+        check(engines[3]->setNeonVoiceBatching(true)==Engine::supportsNeonVoiceBatching(),
+              "NEON policy enabled only where supported");
+        engines[3]->prepare(rate);
     }
     void render(std::size_t frames) {
-        std::array<std::array<std::array<float,257>,2>,3> audio{};
+        std::array<std::array<std::array<float,257>,2>,4> audio{};
         // Different host segmentation also catches state lost at render entry.
         for(std::size_t at=0;at<frames;) {
             const auto n=std::min<std::size_t>(37,frames-at);
             engines[0]->render(audio[0][0].data()+at,audio[0][1].data()+at,n);at+=n;
         }
-        for(unsigned e=1;e<engines.size();++e) {
+        for(std::size_t e=1;e<engines.size();++e) {
             engines[e]->render(audio[e][0].data(),audio[e][1].data(),frames);
             check(engines[e]->activeVoices()==engines[0]->activeVoices(),"voice admission and retirement match");
             for(unsigned channel=0;channel<2;++channel)
@@ -117,6 +120,9 @@ void engineParity() {
         Patch p;p.oscillator1=Waveform::saw;p.oscillator2=Waveform::triangle;
         p.unison=UnisonCount(u);p.filterRouting=route;p.filterBalance=.37;
         p.cutoffHz=1700;p.cutoff2Hz=3100;p.gain=.05;p.amplitude={0,.003,.7,.003};
+        // The shared design admits pairs when keytracking is off. When
+        // enabled, different pitches can leave incompatible filter designs.
+        p.keyTracking=u%2 ? 0. : .75;
         p.filter1Mode=u%2?FilterMode::lowpass12:FilterMode::lowpass24;
         p.filter2Mode=u%3?FilterMode::highpass12:FilterMode::lowpass24;
         if(profile==1){p.filter1Mode=FilterMode::analog1;p.filter2Mode=FilterMode::analog4;}
@@ -127,6 +133,8 @@ void engineParity() {
         test.render(0);test.render(37);
         for(auto& e:test.engines){e->noteOn(60,100);e->noteOn(67,93);e->noteOn(72,111);}
         test.render(257);
+        check(!test.engines[3]->setNeonVoiceBatching(!Engine::supportsNeonVoiceBatching()),
+              "voice batching changes rejected during notes or on unsupported platforms");
         for(auto& e:test.engines) {
             check(e->activeVoices()==3,"three held voices admitted");
             check(!e->setPairedFilterProcessing(false),"dispatch policy change rejected during notes");
@@ -159,7 +167,7 @@ int main() {
     cascadePairs();engineParity();
     std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 Engine cases and noalloc";
 #if defined(__aarch64__) && defined(__ARM_NEON)
-    std::cout<<" (AArch64 NEON pair admission exercised)\n";
+    std::cout<<" (AArch64 NEON Unison-lane and independent-note admission exercised)\n";
 #else
     std::cout<<" (Engine dispatch scalar on this platform; direct Cascade pair fallback exercised)\n";
 #endif

@@ -25,7 +25,9 @@ Virion retains coefficient selection, filter topology, ties-to-even transfer,
 signed 24-bit saturation, each lane's histories and stage ordering. The two
 distinct filters passed to the pair adapter must have identical coefficients
 and cascade mode. Engine control updates establish that invariant across a
-voice's Unison lanes. No samples or histories are shared between lanes.
+voice's Unison lanes. Independent notes can also share a pair when the
+coefficient-copy stamps for both filters match. No samples or histories are
+shared between lanes.
 
 Paired processing is default-OFF. When explicitly enabled, the Engine admits
 it on AArch64 NEON at Unison 4–8 only when both
@@ -34,8 +36,18 @@ lower-Unison and other architectures use the original scalar renderer.
 `Engine::setPairedFilterProcessing(bool)` is a setup-time override: it rejects
 changes while AMP voices are active and is neither a Patch field nor a saved
 parameter. Enabling it cannot override the architecture/filter admission
-guards. Rebuild consumers after this header/pin change; Engine binary layout
-compatibility is not promised.
+guards.
+
+`Engine::supportsNeonVoiceBatching()` reports AArch64 NEON support.
+`Engine::setNeonVoiceBatching(bool)` enables the same Unison path and adds
+two-note groups at Unison 1 when two active notes use matching recovered
+filter designs. Unpaired notes use scalar filters. Oscillator, modulation,
+envelope and mix order remain unchanged. The setting defaults to off, is
+independent of the preset and survives preparation and panic. Configure it
+outside render, before playing notes. The API rejects changes during active
+notes and rejects enabling on unsupported targets.
+
+Consumers must rebuild against the updated Engine header.
 
 `make test` includes independent literal rounding/saturation cases, two-lane
 history and cross-excitation checks, plus 128 Engine comparisons across routes,
@@ -108,9 +120,18 @@ prototype guide for explicit build flags, setup guards, arithmetic limits and
 functional tests; do not infer MPC performance or TI2 sonic parity from this
 integration.
 
+## MPC Engine Thread
+
+The Engine Thread switch belongs to the project and is applied on an explicit host audio resume. With the switch off, the MPC callback renders synchronously. With it on, the callback copies sample-offset MIDI and changed patch settings into a preallocated `dsp_lab::rt::SpscQueue`. A dedicated worker owns mutable synth and sample-rate conversion state during playback. It uses the SDK denormal guard and returns audio tagged by host-rate sample position. Host calls and parameter mirroring stay on the callback or existing editor paths.
+
+The added reported latency is the greater of 256 host samples and the host's declared maximum block. The existing output converter reports its own latency in addition to this. Worker mode supports declared blocks up to 8192 frames. A host that sends a callback larger than its declared maximum may request samples before the worker has received them. Missing frames are silent and stale frames are discarded. If the input queue fills, dropped MIDI is recovered by clearing voices and restoring the latest accepted patch and controller state at the next admitted block. The callback never joins the worker. The host's suspension and reconfiguration operations stop it before transferring ownership.
+
 ## Build dependency
 
 Install `requirements-dsp-lab.txt` with the Python used by the build before compiling. The pin selects immutable shared source; no sibling-checkout include fallback or copied shared headers are used. Native binaries embed the code and need no Python/DSP Lab installation on a DAW or MPC. Rebuild after upgrading the pin. Retain the existing floating-point flags and denormal behavior.
+
+The MPC Engine Thread build uses the SPSC queue and its contiguous spans
+from DSP Lab commit `567bd58a2ed590b79abbea3cfca752ad74a2e2ac`.
 
 For CMake consumers, `DSPLab::runtime` works through the installed Python package or an explicit native `DSPLab_DIR`. SDK build entry points obtain the same include directory from DSP Lab. Direct compiler invocations must add `-I` followed by the directory from `dsp_lab.cpp.get_include()`. Virion Make users may instead set `DSP_LAB_INCLUDE` for a Python-free native header installation.
 
