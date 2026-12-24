@@ -56,7 +56,9 @@ def main():
     log=ROOT/'build/mpc-validation.txt'
     compiler=shutil.which('c++') or shutil.which('g++')
     if not compiler:parser.error('a C++17 compiler is required')
-    from dsp_lab.cpp import include_flags
+    from dsp_lab.cpp import get_include, include_flags
+    if not (Path(get_include())/'dsp_lab'/'rt_spsc_queue.hpp').is_file():
+        parser.error('The MPC Engine Thread build requires the DSP Lab SPSC queue revision in docs/RUNTIME_DSP.md')
     flags=include_flags()+['-std=c++17','-O2','-Wall','-Wextra','-Werror','-pedantic']
     if platform.system()=='Darwin':
         sdkroot=Path(subprocess.check_output(['xcrun','--show-sdk-path'],text=True).strip())
@@ -127,6 +129,9 @@ def main():
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
     testenv=env.copy();testenv['MPC_PLUGIN_FOLDER']=str(fixture)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_engine_thread_test.cpp',
+         ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-engine-thread-test'])
+    run([ROOT/'build/mpc-engine-thread-test'],environment=testenv)
     with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-xpl-fixture-') as path:
         xpl_fixture=Path(path)
         shutil.copytree(fixture/'Content/Presets',xpl_fixture/'Content/Presets')
@@ -143,6 +148,7 @@ def main():
         shutil.copytree(PROJECT/'Content',native_fixture/'Content')
         native_env=env.copy();native_env['MPC_PLUGIN_FOLDER']=str(native_fixture)
         run([ROOT/'build/mpc-native-resources-test'],environment=native_env)
+        run([ROOT/'build/mpc-engine-thread-test','--actual-resources'],environment=native_env)
         for test in ('--held-wavetable-position-test','--native-wavetable-surface-test'):
             run([ROOT/'build/mpc-adapter-test',test],environment=native_env)
         if args.dense_wavetable_paths:
