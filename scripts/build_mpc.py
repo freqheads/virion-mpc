@@ -58,7 +58,7 @@ def main():
     if not compiler:parser.error('a C++17 compiler is required')
     from dsp_lab.cpp import get_include, include_flags
     if not (Path(get_include())/'dsp_lab'/'rt_spsc_queue.hpp').is_file():
-        parser.error('The MPC Engine Thread build requires the DSP Lab SPSC queue revision in docs/RUNTIME_DSP.md')
+        parser.error('Install requirements-dsp-lab.txt to build MPC Engine Thread support')
     flags=include_flags()+['-std=c++17','-O2','-Wall','-Wextra','-Werror','-pedantic']
     if platform.system()=='Darwin':
         sdkroot=Path(subprocess.check_output(['xcrun','--show-sdk-path'],text=True).strip())

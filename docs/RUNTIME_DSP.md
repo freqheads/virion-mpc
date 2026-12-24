@@ -130,11 +130,8 @@ The added reported latency is the greater of 256 host samples and the host's dec
 
 Install `requirements-dsp-lab.txt` with the Python used by the build before compiling. The pin selects immutable shared source; no sibling-checkout include fallback or copied shared headers are used. Native binaries embed the code and need no Python/DSP Lab installation on a DAW or MPC. Rebuild after upgrading the pin. Retain the existing floating-point flags and denormal behavior.
 
-The local Engine Thread development build uses DSP Lab commit
-`567bd58a2ed590b79abbea3cfca752ad74a2e2ac` for the SPSC queue and its
-contiguous spans. Install that checkout into the MPC build environment before
-running `scripts/build_mpc.py`. Update the distribution pin once the shared
-revision is published.
+The MPC Engine Thread build uses the SPSC queue and its contiguous spans
+from DSP Lab commit `567bd58a2ed590b79abbea3cfca752ad74a2e2ac`.
 
 For CMake consumers, `DSPLab::runtime` works through the installed Python package or an explicit native `DSPLab_DIR`. SDK build entry points obtain the same include directory from DSP Lab. Direct compiler invocations must add `-I` followed by the directory from `dsp_lab.cpp.get_include()`. Virion Make users may instead set `DSP_LAB_INCLUDE` for a Python-free native header installation.
 
