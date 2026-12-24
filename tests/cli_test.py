@@ -93,7 +93,8 @@ def main():
         sequence_header=work/'sequence-header.wav'
         run(SEQUENCE,sequence_header,content_native,events,48000,24000,256)
         assert sequence_header.read_bytes()==sequence_native.read_bytes()
-        # Recovered effect data is optional; enabling the new chain is explicit.
+        # Recovered room data now affects active legacy reverb too. A genuine
+        # Off control must remain independent of the optional resource.
         effect_resource=work/'effects.tables'
         effect_lines=['VirionEffectPresets 1']
         for room in range(4):
@@ -103,7 +104,14 @@ def main():
         effect_resource.write_text('\n'.join(effect_lines)+'\n')
         with_effects=work/'with-effects.wav'
         run(SEQUENCE,with_effects,native,events,48000,24000,37,'--ti2-effects',effect_resource)
-        assert with_effects.read_bytes()==sequence_native.read_bytes()  # OFF preserves PCM
+        assert with_effects.read_bytes()!=sequence_native.read_bytes()
+        reverb_off=work/'reverb-off.virion'
+        reverb_off.write_text(preset_setting(native.read_text(),'effects.reverbMode',0))
+        without_resource=work/'off-without-resource.wav'
+        with_resource=work/'off-with-resource.wav'
+        run(SEQUENCE,without_resource,reverb_off,events,48000,24000,256)
+        run(SEQUENCE,with_resource,reverb_off,events,48000,24000,37,'--ti2-effects',effect_resource)
+        assert without_resource.read_bytes()==with_resource.read_bytes()
         expanded=work/'expanded.virion'
         expanded.write_text(preset_setting(native.read_text(),'effects.expanded',1))
         run(SEQUENCE,with_effects,expanded,events,48000,24000,256,'--ti2-effects',effect_resource)

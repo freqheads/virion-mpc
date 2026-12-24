@@ -217,18 +217,21 @@ int main() {
     Effects effect; effect.prepare(48000);
     EffectsSettings settings; settings.delaySeconds = 0.01; settings.delayFeedback = 0.5; settings.delayMix = 1.0;
     effect.setSettings(settings, 120, true);
-    double early = 0.0;
+    // The selected Stereo algorithm includes its bandwidth filter and keeps
+    // feedback in its own channel. The former generic fallback was an
+    // unfiltered ping-pong regardless of the selected mode.
+    double early = 0.0,firstTap=0.0;
     for (int i = 0; i <= 960; ++i) {
         const auto value = effect.process({i == 0 ? 1.0 : 0.0, 0.0});
         if (i < 480) early += std::abs(value.left) + std::abs(value.right);
-        if (i == 480) check(std::abs(value.left - 1) < 1e-10 && value.right == 0, "delay exact first tap");
-        if (i == 960) check(value.left == 0 && std::abs(value.right - 0.5) < 1e-10, "ping-pong feedback tap");
+        if (i == 480) {firstTap=value.left;check(firstTap>0 && firstTap<1 && value.right==0,"Stereo delay has a bandlimited first tap at the exact time");}
+        if (i == 960) check(value.left>0 && value.left<firstTap && value.right==0,"Stereo delay feedback decays in the selected channel");
     }
     check(early == 0.0, "delay silent before tap");
     effect.reset(); settings.delaySync = true; settings.delayBeats = 0.25; effect.setSettings(settings, 120, true);
     for (int i = 0; i <= 6000; ++i) {
         const auto value = effect.process({i == 0 ? 1.0 : 0.0, 0.0});
-        if (i == 6000) check(std::abs(value.left - 1) < 1e-10, "tempo-synced delay tap");
+        if (i == 6000) check(std::abs(value.left-firstTap)<1e-10 && value.right==0,"tempo sync preserves the selected delay's first-tap response");
     }
     effect.reset(); settings = {}; effect.setSettings(settings, 120, true);
     for (int i = 0; i < 1000; ++i) {

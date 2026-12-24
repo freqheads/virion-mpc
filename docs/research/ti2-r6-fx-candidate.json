@@ -1,0 +1,77 @@
+{
+  "status": "Local research candidate; remaining fidelity regressions prevent an overall-match or release claim",
+  "source_audio_commit": "4f74252",
+  "public_main_integrated": "c1f1e6119478dc6c206c32a482832e2f4336379a",
+  "dependency": {
+    "commit": "f0ea53cee4b6d337cccb13ffe4402716fb00cd16",
+    "draft_pr": "https://github.com/freqheads/dsp-lab/pull/23",
+    "published_noneditable_install_verified": true
+  },
+  "binding": {
+    "native_fields": 604,
+    "editable": 451,
+    "published_definitions_unchanged": 5659,
+    "appended_parameters": 45,
+    "total_parameters": 5704,
+    "compact_host_slots": 3970
+  },
+  "audio": {
+    "programs": 256,
+    "rate": 48000,
+    "block": 256,
+    "frames": 288000,
+    "offset_frames": 0,
+    "normalization": "none",
+    "source_section_gain": "default, experimental option not promoted",
+    "classic_keyfollow": true,
+    "spectral_median_db": 18.413023847864878,
+    "baseline_spectral_median_db": 18.94719895929599,
+    "improve": 141,
+    "regress": 115,
+    "unchanged": 0,
+    "near_full_scale_programs": 30,
+    "near_full_scale_samples": 499718,
+    "baseline_near_full_scale_programs": 21,
+    "baseline_near_full_scale_samples": 139650,
+    "new_near_full_scale_programs": 21,
+    "silent_programs": [],
+    "whole_plugin_cpu_claim": false,
+    "ti2_complete_match_claim": false
+  },
+  "native_checks": {
+    "full_make_test": true,
+    "sdk_host": {
+      "pass_count": 19,
+      "warnings": 0,
+      "failures": 0
+    },
+    "published_pin_native_build_and_host": true,
+    "full_and_compact_matrix_restore": true,
+    "bypass_routing_patch_fine_ASan_UBSan": true
+  },
+  "chorus_upgrade": {
+    "legacy_v9": 107,
+    "legacy_v10": 17,
+    "positive_mix_affected": 46,
+    "modern_off_preserved": true,
+    "all256_existing_original_readback_hashes_verified": true
+  },
+  "evidence_sha256": {
+    "candidates/fx-native-v3-joint/plan.json": "a67b4712a631f9b1a70a7bde559169858d9061210792e8d3524e3d283b14c5c2",
+    "candidates/fx-native-v3-joint/result.json": "563c33ba8baeb32e227298e9b9850406c7035dc44adb5c33f89f451cb13f05f4",
+    "candidates/fx-native-v3-joint/summary.json": "51672f0aa9f869f68ae226a5b1f938d55a0ecb1d483ee713f9945f4dff46345a",
+    "candidates/fx-native-v3-joint/native-comparison.json": "7671f92b8f55f1e05086cb3096ba01c9eba52951a7525cb23a65e05fe2de90c0",
+    "candidates/fx-native-v3-joint/chorus-upgrade-source-bound.json": "47f578a42554c814d7d6dbd906f1e9148663d9e6e68e7c64a194bb00cffa4e50",
+    "candidates/fx-native-v3-joint/la-bass-original-factorial-sealed/plan.json": "a758144287972eeb42e7496452f2dc8335f21ab1240e89ca8c61f1832c166357",
+    "candidates/fx-native-v3-joint/la-bass-original-factorial-sealed/result.json": "545e18568a2697003f4c4c32a7c6d9aa138827df1eab51bd558b9f2873a7152e",
+    "candidates/fx-native-v3-joint/la-bass-original-factorial-sealed/recipe-plan-addendum.json": "d5f1905ab57d2c455436cc917260c16f14fa03596f885b8470522a51ff3a5f08"
+  },
+  "campaign": {
+    "investigators": 100,
+    "unique_identities": 100,
+    "canonical_artifacts": 200,
+    "all_hashes_verified": true,
+    "ledger_sha256": "b0cf0e7cdf7b8cdd909a3c0fc8229c7e0c9d89c46f4d05090646ac7b101ead46",
+    "coordinator_final_audit_sha256": "fd03edb0f872acdc22d5e790cf8d5f6f8307d00e4815cdb18485c901f36eec56"
+  }
+}

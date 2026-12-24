@@ -130,8 +130,22 @@ The added reported latency is the greater of 256 host samples and the host's dec
 
 Install `requirements-dsp-lab.txt` with the Python used by the build before compiling. The pin selects immutable shared source; no sibling-checkout include fallback or copied shared headers are used. Native binaries embed the code and need no Python/DSP Lab installation on a DAW or MPC. Rebuild after upgrading the pin. Retain the existing floating-point flags and denormal behavior.
 
-The MPC Engine Thread build uses the SPSC queue and its contiguous spans
-from DSP Lab commit `567bd58a2ed590b79abbea3cfca752ad74a2e2ac`.
+The MPC Engine Thread build retains the SPSC queue and its contiguous spans
+from DSP Lab commit `567bd58a2ed590b79abbea3cfca752ad74a2e2ac`. The R6 candidate
+pins its descendant `f0ea53cee4b6d337cccb13ffe4402716fb00cd16`, published in
+[draft PR #23](https://github.com/freqheads/dsp-lab/pull/23), which adds optional
+logical delay reset without changing that queue.
+
+R6 effect histories select
+`DelayLine<double, double, DelayReset::logical>`: double samples/storage, linear
+interpolation, read-before-write latency and the existing `1e-20` denormal
+cutoff. Preparation allocates and initializes capacity off the callback. Reset
+invalidates the sequential valid span in constant time; reads mask each stale
+interpolation tap until written again. The default shared physical reset is
+unchanged. Virion owns effect admission, the existing effective-Mix smoothing
+policy, and cold re-enable after discarding a wet tail. Native wet-work and
+allocation tests validate that policy separately from TI2 equivalence or MPC
+CPU acceptance.
 
 For CMake consumers, `DSPLab::runtime` works through the installed Python package or an explicit native `DSPLab_DIR`. SDK build entry points obtain the same include directory from DSP Lab. Direct compiler invocations must add `-I` followed by the directory from `dsp_lab.cpp.get_include()`. Virion Make users may instead set `DSP_LAB_INCLUDE` for a Python-free native header installation.
 
