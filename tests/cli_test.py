@@ -93,8 +93,8 @@ def main():
         sequence_header=work/'sequence-header.wav'
         run(SEQUENCE,sequence_header,content_native,events,48000,24000,256)
         assert sequence_header.read_bytes()==sequence_native.read_bytes()
-        # Recovered room data now affects active legacy reverb too. A genuine
-        # Off control must remain independent of the optional resource.
+        # Broader legacy room models remain opt-in. A genuine Off control
+        # stays independent of the optional resource in the default path.
         effect_resource=work/'effects.tables'
         effect_lines=['VirionEffectPresets 1']
         for room in range(4):
@@ -104,7 +104,10 @@ def main():
         effect_resource.write_text('\n'.join(effect_lines)+'\n')
         with_effects=work/'with-effects.wav'
         run(SEQUENCE,with_effects,native,events,48000,24000,37,'--ti2-effects',effect_resource)
-        assert with_effects.read_bytes()!=sequence_native.read_bytes()
+        assert with_effects.read_bytes()==sequence_native.read_bytes()
+        research_effects=work/'research-effects.wav'
+        run(SEQUENCE,research_effects,native,events,48000,24000,37,'--ti2-effects',effect_resource,'--ti2-effect-research-models',1)
+        assert research_effects.read_bytes()!=sequence_native.read_bytes()
         reverb_off=work/'reverb-off.virion'
         reverb_off.write_text(preset_setting(native.read_text(),'effects.reverbMode',0))
         without_resource=work/'off-without-resource.wav'

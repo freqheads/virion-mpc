@@ -55,6 +55,7 @@ def render(args):
             ('ti2_waves',getattr(args,'ti2_wave_library',None)),('oscillator',getattr(args,'oscillator_library',None))] if path},
         'experimental_filter_envelope_override':getattr(args,'filter_envelope',None),
         'experimental_effect_sends_override':getattr(args,'effect_sends',None),
+        'experimental_effect_research_models_override':getattr(args,'effect_research_models',None),
         'experimental_section_gain_override':getattr(args,'section_gain',None),
         'experimental_classic_keyfollow_override':getattr(args,'classic_keyfollow',None),
         'experimental_paired_filters_override':getattr(args,'paired_filters',None),
@@ -92,6 +93,7 @@ def render(args):
         if getattr(args,'effect_library',None):command += ['--ti2-effects',str(args.effect_library.resolve())]
         if getattr(args,'filter_envelope',None) is not None:command += ['--ti2-filter-envelope',str(args.filter_envelope)]
         if getattr(args,'effect_sends',None) is not None:command += ['--ti2-effect-sends',str(args.effect_sends)]
+        if getattr(args,'effect_research_models',None) is not None:command += ['--ti2-effect-research-models',str(args.effect_research_models)]
         if getattr(args,'section_gain',None) is not None:command += ['--ti2-section-gain',str(args.section_gain)]
         if getattr(args,'classic_keyfollow',None) is not None:command += ['--ti2-classic-keyfollow',str(args.classic_keyfollow)]
         if getattr(args,'paired_filters',None) is not None:command += ['--paired-filters',str(args.paired_filters)]
@@ -139,6 +141,7 @@ def main():
     parser.add_argument('--envelope-library', type=Path)
     parser.add_argument('--filter-envelope',type=int,choices=(0,1),help='Explicit experimental raw filter-envelope override; default preserves preset mode')
     parser.add_argument('--effect-sends',type=int,choices=(0,1),help='Override effect Send weights (0 disables all, 1 includes expanded effects); default enables ordinary imported Classic Delay only with its resource')
+    parser.add_argument('--effect-research-models',type=int,choices=(0,1),help='Explicit broader legacy FX research profile; default off, not a full-bank fidelity qualification')
     parser.add_argument('--ti2-wave-library', type=Path)
     parser.add_argument('--oscillator-library', type=Path)
     parser.add_argument('--section-gain',type=int,choices=(0,1),help='Experimental recovered source-section gain; default off, requires envelope resource')

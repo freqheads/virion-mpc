@@ -165,7 +165,10 @@ public:
         }
     }
     Stereo processTIReverbIngress(Stereo input) {
-        if(!admit(EffectModule::reverb,settings_.reverbEnabled&&settings_.reverbMode&&settings_.reverbMix>0))return input;
+        return processTIReverbIngress(input,settings_.reverbMix);
+    }
+    Stereo processTIReverbIngress(Stereo input,double effectiveMix) {
+        if(!admit(EffectModule::reverb,settings_.reverbEnabled&&settings_.reverbMode&&effectiveMix>0))return input;
         delayStateDirty_=true;recordWetWork(EffectModule::reverb);
         const auto previous=reverbLast_;
         return {reverbInput(input.left,previous,0),reverbInput(input.right,previous,1)};

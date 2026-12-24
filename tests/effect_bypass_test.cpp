@@ -40,6 +40,7 @@ void process(Effects& fx,unsigned frames,Stereo input){for(unsigned i=0;i<frames
 void sleepContracts(){
     for(bool expanded:{false,true})for(const auto& c:cases){
         Effects fx;fx.prepare(48000);fx.setTILegacyModules(~0u);
+        if(!expanded && (c.module==EffectModule::character || c.module==EffectModule::atomizer))fx.setTI2ResearchModels(true);
         auto s=enabled(c,expanded);fx.setSettings(s,120,true);
         process(fx,4096,{.125,-.0625});
         const auto before=fx.wetWorkCounts();
@@ -75,7 +76,7 @@ void typeContracts(){
         if(kind==0){s.delayType=0;s.delayMode=1;s.delayMix=1;}
         if(kind==1){s.reverbType=0;s.reverbMode=1;s.reverbMix=1;}
         if(kind==2){s.characterType=0;s.characterAmount=1;}
-        Effects fx;fx.prepare(48000);fx.setSettings(s,120,true);process(fx,4096,{.125,-.0625});
+        Effects fx;fx.prepare(48000);if(!expanded && kind==2)fx.setTI2ResearchModels(true);fx.setSettings(s,120,true);process(fx,4096,{.125,-.0625});
         const auto work=fx.wetWorkCounts();
         check(work[unsigned(kind==0?EffectModule::delay:kind==1?EffectModule::reverb:EffectModule::character)]>0,"algorithm zero is not a universal Off value");
     }
@@ -136,6 +137,7 @@ void persistenceContracts(){
 void characterControlContracts(){
     for(bool expanded:{false,true})for(unsigned type=1;type<=6;++type){
         Effects left,right;left.prepare(48000);right.prepare(48000);
+        if(!expanded){left.setTI2ResearchModels(true);right.setTI2ResearchModels(true);}
         auto a=dry(expanded);a.characterType=std::uint8_t(type);a.characterAmount=0;a.characterTuneHz=20;
         auto b=a;b.characterAmount=1;b.characterTuneHz=1000;
         left.setSettings(a,120,true);right.setSettings(b,120,true);
@@ -155,6 +157,13 @@ void selectiveResetContracts(){
     for(unsigned i=0;i<128;++i){const auto out=fx.processTIReverbIngress({.125,-.0625});
         check(out.left==.125&&out.right==-.0625,"selective reverb ingress gates Off before processing");}
     check(fx.wetWork==before,"selective reverb ingress performs no wet work while Off");
+    s.reverbMode=1;s.reverbMix=0;fx.setSettings(s,120);
+    const auto zeroTarget=fx.wetWork;
+    fx.processTIReverbIngress({.125,-.0625},.5);
+    check(fx.wetWork[unsigned(EffectModule::reverb)]>zeroTarget[unsigned(EffectModule::reverb)],"legacy reverb ingress admits the effective nonzero mix during a target-zero fade");
+    const auto zeroEffective=fx.wetWork;
+    const auto dryInput=fx.processTIReverbIngress({.125,-.0625},0);
+    check(fx.wetWork==zeroEffective && dryInput.left==.125 && dryInput.right==-.0625,"effective zero reverb ingress sleeps exactly");
 }
 void algorithmRoutingContracts(){
     // A zero-depth modulation route must not choose a different native
@@ -164,6 +173,7 @@ void algorithmRoutingContracts(){
         const unsigned modeCount=family&&type==0?23u:1u;
         for(unsigned mode=0;mode<modeCount;++mode){
             Effects a,b;a.prepare(48000);b.prepare(48000);
+            a.setTI2ResearchModels(true);b.setTI2ResearchModels(true);
             b.setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(family?70:65));
             auto s=dry(false);
             if(family){s.delayMix=.6;s.delayType=std::uint8_t(type);s.delayMode=std::uint8_t(mode);s.delaySeconds=.005;s.delayFeedback=.4;s.tapeLeftClock=0;s.tapeRightClock=1;}
@@ -176,6 +186,7 @@ void algorithmRoutingContracts(){
     }
     for(const unsigned destination:{63u,64u,68u,69u}) {
         Effects modulated,explicitControl;modulated.prepare(48000);explicitControl.prepare(48000);
+        modulated.setTI2ResearchModels(true);explicitControl.setTI2ResearchModels(true);
         auto s=dry(false);s.chorusMix=.4;s.delayMix=.5;s.delaySeconds=.006;s.delayFeedback=.3;
         modulated.setSettings(s,120,true);explicitControl.setSettings(s,120,true);
         std::array<double,128> offsets{};offsets[destination]=.2;
@@ -190,5 +201,18 @@ void algorithmRoutingContracts(){
             check(x.left==y.left&&x.right==y.right,"common modulation reaches selective effective controls exactly once without extra route bits");}
     }
 }
+void defaultAdmissionContracts(){
+    Effects fx;fx.prepare(48000);
+    check(!fx.ti2ResearchModels(),"broader sonic research models are disabled by default");
+    auto s=dry(false);s.characterType=1;s.characterAmount=1;s.eqLowGainDb=12;
+    s.filterBankType=4;s.filterBankMix=.8;s.phaserMix=.7;s.atomizerMode=1;s.atomizerMix=1;
+    fx.setSettings(s,120,true);
+    for(unsigned i=0;i<4096;++i){const auto out=fx.process({.125,-.0625});
+        check(out.left==.125&&out.right==-.0625,"latent settings do not activate new legacy processors by default");}
+    const auto counts=fx.wetWorkCounts();
+    check(std::all_of(counts.begin(),counts.end(),[](auto count){return count==0;}),"default admission performs no work for unselected legacy processors");
+    fx.setTI2ResearchModels(true);process(fx,128,{.125,-.0625});
+    check(fx.wetWorkCounts()[unsigned(EffectModule::character)]>0,"explicit research selection remains available separately");
 }
-int main(){sleepContracts();typeContracts();smoothContracts();topologyContracts();persistenceContracts();characterControlContracts();selectiveResetContracts();algorithmRoutingContracts();std::cout<<"PASS: nine FX bypass/zero-wet work counters, cold re-enable, actual Off selectors, smoothing, algorithm/control routing, persistence and no allocations\n";}
+}
+int main(){sleepContracts();typeContracts();smoothContracts();topologyContracts();persistenceContracts();characterControlContracts();selectiveResetContracts();algorithmRoutingContracts();defaultAdmissionContracts();std::cout<<"PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, research routing and persistence\n";}

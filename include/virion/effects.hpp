@@ -8,10 +8,30 @@ namespace virion {
 // Original stereo algorithmic effects, not a model of Virus effects.
 class Effects : public EffectWork {
 public:
+    // Instance-only research profile. New whole-chain models remain opt-in
+    // while their full-preset fidelity and stage placement are investigated.
+    void setTI2ResearchModels(bool enabled) {
+        if(researchModels_==enabled)return;
+        const auto settings=baseSettings_;const auto tempo=tempo_;const bool imported=importedTI_;
+        researchModels_=enabled;
+        // Setup only: changing the experimental topology can resize histories.
+        prepare(rate_);setSettings(settings,tempo,true,imported);
+    }
+    bool ti2ResearchModels()const{return researchModels_;}
     void prepare(double rate) {
         rate_ = bounded(rate, 8000.0, 192000.0, 48000.0);
-        for (auto& line : chorus_) line.prepare(static_cast<std::size_t>(rate_ * 0.08) + 4);
-        for (auto& line : delay_) line.prepare(static_cast<std::size_t>(rate_ * 8.0) + 4);
+        for (auto& line : chorus_) line.prepare(static_cast<std::size_t>(rate_ * (researchModels_?.08:.04)) + 4);
+        for (auto& line : delay_) line.prepare(static_cast<std::size_t>(rate_ * (researchModels_?8.:2.)) + 4);
+        for(std::size_t channel=0;channel<2;++channel) {
+            for(std::size_t i=0;i<4;++i) {
+                combLength_[channel][i]=std::round(rate_*(combSeconds_[i]+channel*.00079));
+                comb_[channel][i].prepare(std::size_t(combLength_[channel][i])+4);
+            }
+            for(std::size_t i=0;i<2;++i) {
+                allpassLength_[channel][i]=std::round(rate_*(allpassSeconds_[i]+channel*.00031));
+                allpass_[channel][i].prepare(std::size_t(allpassLength_[channel][i])+4);
+            }
+        }
         for (auto& value : controls_) value.prepare(rate_);
         extended_.prepare(rate_);
         tiDistortion_.prepare(rate_);
@@ -21,12 +41,13 @@ public:
     void setSettings(EffectsSettings settings, double tempo = 120.0, bool immediate = false,
                      bool importedTI = false) {
         baseSettings_ = sanitized(settings);
+        importedTI_=importedTI;
         tempo_ = tempo;
         // The alternate processor topology owns different rings. Explicitly
         // changing it must not leave a dormant tail that reappears later.
         if(expanded_!=baseSettings_.expanded)reset();
         expanded_ = baseSettings_.expanded;
-        tiDistortion_.configure(importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
+        tiDistortion_.configure(researchModels_ && importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
                                 baseSettings_.distortionHighCutHz);
         const auto effective = modulatedSettings();
         extended_.setSettings(effective, tempo);
@@ -85,6 +106,7 @@ public:
                          bool legacy = true, bool expanded = true){
         extended_.setTI2SendCurve(sustain,expanded);
         legacyClassicDelaySend_=sustain!=nullptr && legacy;
+        legacyDelayMix_=-1.;
     }
     // clearDelayBuffers may be false only while every ring retains its
     // prepared/full-reset contents and cursor (no intervening process call).
@@ -100,8 +122,10 @@ public:
         if(clearDelayBuffers) {
             for (auto& line : chorus_) line.reset();
             for (auto& line : delay_) line.reset();
+            for(auto& channel:comb_)for(auto& line:channel)line.reset();
+            for(auto& channel:allpass_)for(auto& line:channel)line.reset();
         }
-        phase_ = 0.0; normalizationValid_=false; activeModules_=0;
+        damping_={};phase_ = 0.0; normalizationValid_=false; activeModules_=0;
     }
 private:
     void setLegacyControls(const EffectsSettings& settings, bool immediate) {
@@ -203,7 +227,8 @@ public:
         if(distortion)recordWetWork(EffectModule::distortion);
         if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
         input = busHighpass(input);
-        Stereo result=extended_.processTIEqualizer(extended_.processTICharacter(input));
+        Stereo result=researchModels_?extended_.processTICharacter(input):input;
+        if(researchModels_ || (legacyModules_ & eqModule))result=extended_.processTIEqualizer(result);
         if (distortion&&tiDistortion_.enabled()) {
             if (!rateBeforeHighpass) result = processTIDistortion(result, c[drive], c[distortionMix]);
         } else if (distortion) {
@@ -217,25 +242,69 @@ public:
             result.left = blend(result.left, std::tanh(c[drive] * result.left) / normal, c[distortionMix]);
             result.right = blend(result.right, std::tanh(c[drive] * result.right) / normal, c[distortionMix]);
         }
-        result=extended_.processTIFilterBank(result);
+        if(researchModels_ || (legacyModules_ & filterBankModule))result=extended_.processTIFilterBank(result);
         const bool chorus=admit(EffectModule::chorus,baseSettings_.chorusEnabled&&baseSettings_.chorusType&&c[chorusMix]>0);
-        if (chorus) {
+        if (chorus && (researchModels_ || (legacyModules_ & chorusModule))) {
             result = extended_.processTIChorus(result,chorus_,phase_,c[chorusDepth],c[chorusMix]);
+        } else if(chorus) {
+            recordWetWork(EffectModule::chorus);
+            const double modLeft=std::sin(2*pi*phase_);
+            const double modRight=std::sin(2*pi*(phase_+.25));
+            const double left=chorus_[0].read(rate_*(.012+.001*c[chorusDepth]*modLeft));
+            const double right=chorus_[1].read(rate_*(.012+.001*c[chorusDepth]*modRight));
+            chorus_[0].write(result.left);chorus_[1].write(result.right);
+            result.left=blend(result.left,left,c[chorusMix]);
+            result.right=blend(result.right,right,c[chorusMix]);
         }
         if(chorus){phase_ += c[chorusRate] / rate_; if (phase_ >= 1.0) phase_ -= 1.0;}
-        result=extended_.processTIPhaser(result);
+        if(researchModels_ || (legacyModules_ & phaserModule))result=extended_.processTIPhaser(result);
 
         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
-        if (delay) {
+        if (delay && (researchModels_ || (legacyModules_ & delayModule))) {
             // Keep the recovered ordinary-Classic return-gain profile within
             // its qualified scope; algorithm unification does not qualify
             // Tape/rhythm or selectively modulated return laws.
             const bool sendCurve=legacyClassicDelaySend_ && baseSettings_.delayType==0 &&
                 baseSettings_.delayMode==1 && !(legacyModules_ & delayModule);
             result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve);
+        } else if(delay) {
+            recordWetWork(EffectModule::delay);
+            const double left=delay_[0].read(rate_*c[delayTime]);
+            const double right=delay_[1].read(rate_*c[delayTime]);
+            delay_[0].write(result.left+right*c[delayFeedback]);
+            delay_[1].write(result.right+left*c[delayFeedback]);
+            if(legacyClassicDelaySend_ && baseSettings_.delayType==0 && baseSettings_.delayMode==1) {
+                if(legacyDelayMix_!=c[delayMix]) {
+                    legacyDelayMix_=c[delayMix];legacyDelaySend_=extended_.classicDelaySendWeights(legacyDelayMix_);
+                }
+                result={result.left*legacyDelaySend_[0]+left*legacyDelaySend_[1],
+                        result.right*legacyDelaySend_[0]+right*legacyDelaySend_[1]};
+            } else result={blend(result.left,left,c[delayMix]),blend(result.right,right,c[delayMix])};
         }
-
-        return extended_.processTIAtomizer(extended_.processTIReverb(result,c[reverbSize],c[reverbDamping],c[reverbMix]));
+        if(researchModels_)return extended_.processTIAtomizer(extended_.processTIReverb(result,c[reverbSize],c[reverbDamping],c[reverbMix]));
+        if(!admit(EffectModule::reverb,baseSettings_.reverbEnabled&&baseSettings_.reverbMode&&c[reverbMix]>0))return result;
+        recordWetWork(EffectModule::reverb);
+        const bool useTIReverb=(legacyModules_ & reverbModule) && baseSettings_.reverbMode;
+        const auto reverbInput=useTIReverb?extended_.processTIReverbIngress(result,c[reverbMix]):result;
+        const double feedback=.55+.4*c[reverbSize];std::array<double,2> wet{};
+        for(std::size_t channel=0;channel<2;++channel) {
+            const double signal=channel==0?reverbInput.left:reverbInput.right;
+            for(std::size_t i=0;i<4;++i) {
+                const double delayed=comb_[channel][i].read(combLength_[channel][i]);
+                auto& damp=damping_[channel][i];damp=delayed*(1-c[reverbDamping])+damp*c[reverbDamping];
+                if(std::abs(damp)<1e-20)damp=0;
+                comb_[channel][i].write(signal*.2+damp*feedback);wet[channel]+=delayed*.25;
+            }
+            for(std::size_t i=0;i<2;++i) {
+                const double delayed=allpass_[channel][i].read(allpassLength_[channel][i]);
+                const double value=delayed-.5*wet[channel];allpass_[channel][i].write(wet[channel]+.5*value);wet[channel]=value;
+            }
+        }
+        if(useTIReverb) {
+            const auto colored=extended_.processTIReverbColor({wet[0],wet[1]});
+            return {blend(result.left,colored.left,c[reverbMix]),blend(result.right,colored.right,c[reverbMix])};
+        }
+        return {blend(result.left,wet[0],c[reverbMix]),blend(result.right,wet[1],c[reverbMix])};
     }
 #ifdef VIRION_EFFECTS_TEST_COUNTERS
     auto wetWorkCounts()const {
@@ -254,6 +323,7 @@ private:
             if(module==EffectModule::chorus){for(auto& d:chorus_)d.reset();phase_=0;}
             else if(module==EffectModule::delay)for(auto& d:delay_)d.reset();
             else if(module==EffectModule::distortion){tiDistortion_.reset();normalizationValid_=false;}
+            else if(module==EffectModule::reverb){for(auto& c:comb_)for(auto& d:c)d.reset();for(auto& c:allpass_)for(auto& d:c)d.reset();damping_={};}
         }
         return enabled;
     }
@@ -279,12 +349,20 @@ private:
     ExtendedEffects extended_;
     ti2::LegacyDistortion tiDistortion_;
     bool expanded_ = false;
+    bool researchModels_=false,importedTI_=false;
     bool legacyClassicDelaySend_ = false;
+    double legacyDelayMix_=-1.;std::array<double,2> legacyDelaySend_{};
     enum Control : std::size_t { drive, distortionMix, chorusRate, chorusDepth, chorusMix,
         delayTime, delayFeedback, delayMix, reverbSize, reverbDamping, reverbMix, controlCount };
     static double blend(double dry, double wet, double mix) { return dry + mix * (wet - dry); }
     std::array<Smoother, controlCount> controls_{};
     std::array<DelayLine, 2> chorus_, delay_;
+    static constexpr std::array<double,4> combSeconds_{{.0297,.0371,.0411,.0437}};
+    static constexpr std::array<double,2> allpassSeconds_{{.005,.0017}};
+    std::array<std::array<DelayLine,4>,2> comb_;
+    std::array<std::array<DelayLine,2>,2> allpass_;
+    std::array<std::array<double,4>,2> damping_{},combLength_{};
+    std::array<std::array<double,2>,2> allpassLength_{};
     double rate_ = 48000.0, phase_ = 0.0;
     double normalizationDrive_=0,normalization_=0;bool normalizationValid_=false;
 };

@@ -56,6 +56,17 @@ void dryEffectsPreserveAmplitude(){
 }
 }
 int main(){
+    {
+        auto engine=std::make_unique<virion::Engine>();
+        check(!engine->ti2EffectResearchModels(),"unqualified sonic models are not enabled by a new Engine");
+        check(engine->setTI2EffectResearchModels(true),"research selection is explicit setup");
+        engine->prepare(48000);
+        check(engine->ti2EffectResearchModels(),"prepare retains the explicit research selection");
+        engine->noteOn(69,100);
+        check(!engine->setTI2EffectResearchModels(false),"research topology cannot reallocate histories for an active voice");
+        engine->panic();
+        check(engine->setTI2EffectResearchModels(false)&&!engine->ti2EffectResearchModels(),"stopped setup can restore validated defaults");
+    }
     using namespace virion;Patch a,b;
     check(samePatch(a,b),"default patches compare by value");unsigned fields=0;
     detail::visitPatch(b,[&](const auto&,auto& value){

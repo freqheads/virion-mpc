@@ -101,6 +101,13 @@ public:
     }
     // Explicit comparison override. Without it, imported presets use the
     // recovered weights for ordinary legacy Classic Delay mode 1 only.
+    // Instance-only sonic research. The validated reset/bypass, preset and
+    // control-lifetime fixes are automatic and do not need this profile.
+    bool setTI2EffectResearchModels(bool enabled){
+        if(activeVoices())return false;
+        effects_.setTI2ResearchModels(enabled);return true;
+    }
+    bool ti2EffectResearchModels()const{return effects_.ti2ResearchModels();}
     bool setTI2EffectSends(bool enabled){
         if(activeVoices()||(enabled&&!ti2TablesLoaded_))return false;
         ti2EffectSends_=enabled?EffectSendMode::all:EffectSendMode::off;
@@ -580,7 +587,7 @@ public:
     }
 private:
     Stereo processEffects(Stereo ingress) {
-        return effects_.process(ingress, [this](Stereo signal) {
+        const auto highpass=[this](Stereo signal) {
             if (!patch_.ti2OutputHighpass || !ti2OscillatorsLoaded_ || !ti2Oscillators_.hasOutputHighpass)
                 return signal;
             const auto read = [this](unsigned channel, double sample) {
@@ -589,7 +596,9 @@ private:
                 return outputHighpass_[channel].sample(outputHighpassCoefficients_, word) / 8388608.0;
             };
             return Stereo{read(0, signal.left), read(1, signal.right)};
-        });
+        };
+        if(effects_.ti2ResearchModels())return effects_.process(ingress,highpass);
+        return effects_.process(highpass(ingress));
     }
     void renderScalar(float* left, float* right, std::size_t frames) {
         if(frames)effectsProcessed_=true;

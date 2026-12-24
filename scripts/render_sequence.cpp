@@ -29,7 +29,7 @@ int main(int argc, char** argv) {
         bool explicitTempo=false;double requestedTempo=120;
         bool explicitWavetableBackend=false;
         auto wavetableBackend=virion::WavetableBackend::scalar;
-        int effectSendsOverride=-1,pairedFiltersOverride=-1;
+        int effectSendsOverride=-1,pairedFiltersOverride=-1,effectResearchOverride=-1;
         int filterEnvelopeOverride=-1,sectionGainOverride=-1,classicKeyfollowOverride=-1,highFineOverride=-1,residentWaveOverride=-1,classicPitchOverride=-1,fineBaseOverride=-1,classicCyclePitchOverride=-1,classicCycleShapesOverride=-1,fineDriftOverride=-1;
         while(argc>=3) {
             const std::string flag(argv[argc-2]);
@@ -54,6 +54,7 @@ int main(int argc, char** argv) {
             else if(flag=="--ti2-section-gain" && sectionGainOverride<0)sectionGainOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--paired-filters" && pairedFiltersOverride<0)pairedFiltersOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-effect-sends" && effectSendsOverride<0)effectSendsOverride=int(integer(argv[argc-1],0,1));
+            else if(flag=="--ti2-effect-research-models" && effectResearchOverride<0)effectResearchOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-classic-keyfollow" && classicKeyfollowOverride<0)classicKeyfollowOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-classic-pitch" && classicPitchOverride<0)classicPitchOverride=int(integer(argv[argc-1],0,1));
             else if(flag=="--ti2-classic-cycle-pitch" && classicCyclePitchOverride<0)classicCyclePitchOverride=int(integer(argv[argc-1],0,1));
@@ -67,7 +68,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 6 || argc > 11) throw std::runtime_error(
-            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
+            "Usage: render-sequence output.wav factory-name|preset|bank events.tsv rate frames [block-size] [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-effects private-resource] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--tempo bpm] [--wavetable-backend scalar|vital-float4] [--ti2-filter-envelope 0|1] [--ti2-section-gain 0|1] [--ti2-effect-sends 0|1] [--ti2-effect-research-models 0|1] [--paired-filters 0|1] [--ti2-classic-keyfollow 0|1] [--ti2-classic-pitch 0|1] [--ti2-classic-cycle-pitch 0|1] [--ti2-classic-cycle-shapes 0|1] [--ti2-fine-base 0|1] [--ti2-fine-drift 0|1] [--ti2-high-fine-pitch 0|1] [--ti2-resident-wave 0|1]");
         const auto rate = integer(argv[4], 8000, 192000);
         const auto frames = integer(argv[5], 1, 192000 * 600);
         const auto blockSize = argc >= 7 ? integer(argv[6], 1, 65536) : 256;
@@ -187,6 +188,8 @@ int main(int argc, char** argv) {
             throw std::runtime_error("TI2 section gain requires an installed envelope resource");
         if(effectSendsOverride>=0&&!engine.setTI2EffectSends(effectSendsOverride!=0))
             throw std::runtime_error("TI2 effect sends require an installed envelope resource and inactive voices");
+        if(effectResearchOverride>=0&&!engine.setTI2EffectResearchModels(effectResearchOverride!=0))
+            throw std::runtime_error("Experimental TI2 effect models require inactive voices; default OFF");
         if(classicKeyfollowOverride>=0&&!engine.setTI2ClassicKeyfollow(classicKeyfollowOverride!=0))
             throw std::runtime_error("Cannot change TI2 classic keyfollow while voices are active");
         if(classicPitchOverride>=0&&!engine.setTI2ClassicPitch(classicPitchOverride!=0))

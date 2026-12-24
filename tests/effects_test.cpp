@@ -31,6 +31,7 @@ double response(double hz,double low,double high){
 void verifyLegacyTIDistortion() {
     Effects fx, dryReference;
     fx.prepare(48000);
+    fx.setTI2ResearchModels(true);
     dryReference.prepare(48000);
     auto settings = dry();
     settings.expanded = false;
