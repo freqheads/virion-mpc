@@ -498,6 +498,7 @@ private:
         if(frames)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
+        const auto sourceLevels=prepareSourceLevels();
         // Remember pure components only when a later gain/FM consumer can
         // reuse them. Ordinary Classic rendering needs no memo writes.
         const bool classicGainMemo=patch_.ti2ClassicSourceGain&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic;
@@ -661,9 +662,12 @@ private:
                         else lane.sub.advance(lane.dtSub);
                         const double thirdPhase=lane.osc3.phase();
                         const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
-                        const auto audibleA=oscillatorLevel(0,patch_.oscillator1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]);
-                        const auto audibleB=oscillatorLevel(1,patch_.oscillator2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
-                        const auto audibleThird=c[osc3Level]>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
+                        const auto audibleA=sourceLevels[0]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(0,patch_.oscillator1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]):scalarSourceLevel(sourceLevels[0],a);
+                        const auto audibleB=sourceLevels[1]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(1,patch_.oscillator2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]):scalarSourceLevel(sourceLevels[1],b);
+                        const auto audibleThird=c[osc3Level]>0.0?(sourceLevels[2]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
                         const auto noiseSample=lane.noise.next();
                         double mixed;
@@ -750,6 +754,7 @@ private:
         if(frames)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
+        const auto sourceLevels=prepareSourceLevels();
         // Remember pure components only when a later gain/FM consumer can
         // reuse them. Ordinary Classic rendering needs no memo writes.
         const bool classicGainMemo=patch_.ti2ClassicSourceGain&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic;
@@ -917,9 +922,12 @@ private:
                         else lane.sub.advance(lane.dtSub);
                         const double thirdPhase=lane.osc3.phase();
                         const double third = c[osc3Level] > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
-                        const auto audibleA=oscillatorLevel(0,patch_.oscillator1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]);
-                        const auto audibleB=oscillatorLevel(1,patch_.oscillator2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]);
-                        const auto audibleThird=c[osc3Level]>0.0?oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):0.0;
+                        const auto audibleA=sourceLevels[0]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(0,patch_.oscillator1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]):scalarSourceLevel(sourceLevels[0],a);
+                        const auto audibleB=sourceLevels[1]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(1,patch_.oscillator2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]):scalarSourceLevel(sourceLevels[1],b);
+                        const auto audibleThird=c[osc3Level]>0.0?(sourceLevels[2]==SourceLevelKind::classicMorph?
+                            oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
                         const auto noiseSample=lane.noise.next();
                         double mixed;
@@ -1234,6 +1242,34 @@ private:
     bool nativeWavePhase(std::size_t index,Waveform wave) const {
         return (patch_.ti2WavePhase || (sourcePhaseRoutingMask_&(1u<<index)))&&wave==Waveform::wavetable&&ti2WavesLoaded_&&
             ti2Waves_.has(patch_.wavetableIds[index])&&ti2OscillatorsLoaded_;
+    }
+    // Patch/type/resource admission is constant within a render segment. Keep
+    // the per-sample Classic morph on its original path, and hoist only the
+    // routing checks for the three fixed scalar level laws.
+    enum class SourceLevelKind {direct,saw,pulse,classicMorph,advanced};
+    std::array<SourceLevelKind,3> prepareSourceLevels() const {
+        const std::array<Waveform,3> waves{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3};
+        std::array<SourceLevelKind,3> levels{};
+        for(std::size_t index=0;index<waves.size();++index) {
+            const auto wave=waves[index];
+            const bool originalHyper=ti2OscillatorsLoaded_&&patch_.ti2HyperSaw[index]&&wave==Waveform::saw;
+            if(patch_.ti2ClassicSourceGain&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic&&!originalHyper) {
+                if(wave==Waveform::saw){levels[index]=SourceLevelKind::saw;continue;}
+                if(wave==Waveform::pulse){levels[index]=SourceLevelKind::pulse;continue;}
+                if(wave==Waveform::classic){levels[index]=SourceLevelKind::classicMorph;continue;}
+            }
+            levels[index]=patch_.ti2LevelCalibration&&(nativeWavePhase(index,wave)||originalHyper)?
+                SourceLevelKind::advanced:SourceLevelKind::direct;
+        }
+        return levels;
+    }
+    static double scalarSourceLevel(SourceLevelKind kind,double value) {
+        switch(kind) {
+        case SourceLevelKind::saw:return -value*ti2::classicAudibleWeights(0x400000)[1];
+        case SourceLevelKind::pulse:return value*ti2::classicAudibleWeights(0x7fffff)[0];
+        case SourceLevelKind::advanced:return value*(-2.8284271247461900976);
+        default:return value;
+        }
     }
     double oscillatorLevel(std::size_t index,Waveform wave,double value,double phase,double increment,double width,
                            const std::array<double,controlCount>& controls,const Modulation* mod,ClassicComponents* classic=nullptr,const ClassicGain* preparedGain=nullptr) const {
