@@ -1,0 +1,1599 @@
+{
+  "baseline": "d3e7d93ddd74e63bdd2e50486edaf57194bfd857",
+  "requested_new": 100,
+  "actual_spawned": 100,
+  "terminal_count": 100,
+  "root_counted": false,
+  "same_identity_followups_counted_as_new": false,
+  "actual_identity_range": "/root/poly3_001 through /root/poly3_100",
+  "rows": [
+    {
+      "id": "001",
+      "identity": "/root/poly3_001",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "001",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "e2672955d2eea6fa56c3a84a32d7d35bcb826f8afb81dab586acf3c1a9c7baac",
+      "result_sha256": "27f7396f48f1220a26282a79c66be35b86c39c2bc798a0ecc8f2525784df49c3"
+    },
+    {
+      "id": "002",
+      "identity": "/root/poly3_002",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "002",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "d01304862670e4590bcb367dc872f88f0a60c996935b99d7b1256b281c39cba2",
+      "result_sha256": "6a7200e0ea8082170d31c113260c0a38c281896e29c0b26c9c06e39e9d38f09e"
+    },
+    {
+      "id": "003",
+      "identity": "/root/poly3_003",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "003",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "32b5e569ff229b1768c68d944bd7fe6fe1dd13430462a5c202197723eb8b2813",
+      "result_sha256": "88e914d5a72a1f7971fc78e0fb26680240b5334fc9ca465a037e1ebe674cadbb"
+    },
+    {
+      "id": "004",
+      "identity": "/root/poly3_004",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "004",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "34047781e6edf2945be689bc4609e92869eae9e61861354f8f97ee0a1c0dc188",
+      "result_sha256": "b5c331ad483ab48b80b8c1352beb690a623467cc1f88ad1a510bab63f073baaa"
+    },
+    {
+      "id": "005",
+      "identity": "/root/poly3_005",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "005",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "80bd1f11e500793ddfe64360eded58fe03e7872e3067c62104b45b5de964e404",
+      "result_sha256": "4188b6ac8e5c578f14513b88eb2a2830b60cc071cc2738cc8960a6ae654c5162"
+    },
+    {
+      "id": "006",
+      "identity": "/root/poly3_006",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "006",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "ad5698f82aae775123e7ea49f58c68c1ed5847096c3935188443b6f85b4c71a5",
+      "result_sha256": "f35c76e1474eab1f98507c05dfff87003dbccff25d5a961a3a40628465e60696"
+    },
+    {
+      "id": "007",
+      "identity": "/root/poly3_007",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "007",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "7e622f3cb4a508fb6eff85455a60a2ec0d9f34d070e44454dec02aa64472c932",
+      "result_sha256": "ca76203aa38f1e141bff46737e135fb47a07561bcac56efd007c6e4b8fe425dd"
+    },
+    {
+      "id": "008",
+      "identity": "/root/poly3_008",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "008",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "8f0bfad44de89ce1fa299affec6ee81135131aa00ac86e0dc49248b7ff421b8b",
+      "result_sha256": "985ab0ab47f26e8c600f408970d16cf026314b55d72bb58bc3966141620eb7aa"
+    },
+    {
+      "id": "009",
+      "identity": "/root/poly3_009",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "009",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "898f9ebe81dac15f36932625f7eff34dff56a85089e008e422152723959247c2",
+      "result_sha256": "ddc0a330604ad93d89c1cddfeca752a84593ec3c291af270f33225429b2d01bb"
+    },
+    {
+      "id": "010",
+      "identity": "/root/poly3_010",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "010",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "1d93df040658329c466704ca5322b6f11a40ccd45bd33680e6ded04c1c39aea6",
+      "result_sha256": "506cc5f034737d9f73e791473a3d0e4b491c38cdf1565bdfb076f52b58022ad1"
+    },
+    {
+      "id": "011",
+      "identity": "/root/poly3_011",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "011",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "0d14665b6a734e80af62a2f12255ba7f7927d7f56deb54973d2d55fec60bea75",
+      "result_sha256": "4fc07871de44e1e4c3ba32ff9eeec98a11679c67aa97691002dd2b32e5c23fbd"
+    },
+    {
+      "id": "012",
+      "identity": "/root/poly3_012",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "012",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "80c9e5a1f69aa04ab9c1d0ab554fd4b4d4f400cbb78eef793e79a10974719f4f",
+      "result_sha256": "3056ab9e23a874b087c55947bf9096caff4fab25c8e1daf318fb262cbaf27eee"
+    },
+    {
+      "id": "013",
+      "identity": "/root/poly3_013",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "013",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "da4b08b13ca0ef9ef46a1e3c54b6616ea61b3eca7f5c70a57f5ca518679d14f6",
+      "result_sha256": "a2bf8bc4dc618b6d3293e1ee9a1b2afaf5bd1f7c625d65ad16b474c95d79bc81"
+    },
+    {
+      "id": "014",
+      "identity": "/root/poly3_014",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "R3-014",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "0e9cdd4209d6e34e1b3be4430542d96359734ba5a8c364c05dfc5a7976a39be7",
+      "result_sha256": "4d156c2f7283ad5197e002272eb42054ffb7e1052908c96ddc096e348640ad60"
+    },
+    {
+      "id": "015",
+      "identity": "/root/poly3_015",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "015",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "85498387565cf78c286da29f515e18cea19d6f0e7822bf957737be481470eeb0",
+      "result_sha256": "02fd64e43aebca69e76ee167143255f6877182a313dc0c1c28a8842a218a15d2"
+    },
+    {
+      "id": "016",
+      "identity": "/root/poly3_016",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "016",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "43dc35f3a55096c882192c94ed20fd47a08409ac05e5ad98fd6e6c4d6e2137de",
+      "result_sha256": "7cfb49d7fe218797198ea4017aaf11a942dbc5ccb971f57d54ae2b24bc2ec9af"
+    },
+    {
+      "id": "017",
+      "identity": "/root/poly3_017",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "017",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "890615655fb029df08e538ec1556cf8fc1a7d8bef297233e4e257e7383f18a6f",
+      "result_sha256": "32bcaf4e005d6f542e4677e0d8c1013b7d5d08b7a71a51c7d9d78d94ad1602e5"
+    },
+    {
+      "id": "018",
+      "identity": "/root/poly3_018",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "018",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "780e19c1ba0e2502614153cc74cc73eaabfab377bfbbba611b4b16af9e411e45",
+      "result_sha256": "7c26b8abe307a96488fe3649d4d8c845e99d104f7030611e2097b380e06cc748"
+    },
+    {
+      "id": "019",
+      "identity": "/root/poly3_019",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "019",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "8470ea1ee0ca9f3120d4dd070b76985480b5ced3462fe74e11fe8ebdd025787a",
+      "result_sha256": "f38c84b2645cb37909889da4cc682d7af2bff7b13a9015da67064543b703eb5b"
+    },
+    {
+      "id": "020",
+      "identity": "/root/poly3_020",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "020",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "42900a12084ad780e81ac3ade35979bd22fb3f710cca75e3da2508b2599ff6f5",
+      "result_sha256": "5955057114761caa9a539c4b8a47bf4132de54b28aa731a90d0512bd391663b1"
+    },
+    {
+      "id": "021",
+      "identity": "/root/poly3_021",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "021",
+      "receipt_identity_field": "actual_identity",
+      "receipt_task_field_is_description": true,
+      "report_sha256": "217faee80520bffa532828c9563c0bd429dc0ffb339fece39811463835d01e1e",
+      "result_sha256": "d0f65fe53279ecf90ad471a3ce7275838febe9d5f7ef15a8320350f4a0fcc224",
+      "reviewed_original_presets": [
+        "bank01-patch000",
+        "bank01-patch001",
+        "bank01-patch002",
+        "bank01-patch003"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "022",
+      "identity": "/root/poly3_022",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "022",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "b5688db7fdc1c362cfe00cc733aadd76ac2bf33a8415d37c184327cf417b96bd",
+      "result_sha256": "3b2cc3a063e731a01ad4173e89e317299f41b7b1a0adc1fb219899bbfb08ec16",
+      "reviewed_original_presets": [
+        "bank01-patch004",
+        "bank01-patch005",
+        "bank01-patch006",
+        "bank01-patch007"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "023",
+      "identity": "/root/poly3_023",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "023",
+      "receipt_identity_field": "actual_identity",
+      "receipt_task_field_is_description": true,
+      "report_sha256": "4753596175fcb0c63fd97e204e162ac852f5c948cc32575b7a7d8982e969fd4c",
+      "result_sha256": "b4788d6cea0f08d75f67363d2f42c44ab13965f0592f9e74d7d5c804c2fd58db",
+      "reviewed_original_presets": [
+        "bank01-patch008",
+        "bank01-patch009",
+        "bank01-patch010",
+        "bank01-patch011"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "024",
+      "identity": "/root/poly3_024",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "024",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "40e8dae7c4016ab3ae535495dc61d63d4a9fc83bef2bf7ac0f9dcc198504555e",
+      "result_sha256": "03dbd613654cd1ed97135c157222fdcea3c9522651f6ea9074d84e5ff69f42a2",
+      "reviewed_original_presets": [
+        "bank01-patch012",
+        "bank01-patch013",
+        "bank01-patch014",
+        "bank01-patch015"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "025",
+      "identity": "/root/poly3_025",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "025",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "9a4b02e145c5475dde3d8177f38ebe5f8d86cea030f4ecc7f654e572bbf1b1f4",
+      "result_sha256": "13f1c04e02e0dd0802fdb44e341a275192c3e12a60be73ead68c69c9ad827a92",
+      "reviewed_original_presets": [
+        "bank01-patch016",
+        "bank01-patch017",
+        "bank01-patch018",
+        "bank01-patch019"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "026",
+      "identity": "/root/poly3_026",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "026",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "1adeebe4b60c653d670b8b212d51569ed4bcecaa703691f4de3f10a7631ab29a",
+      "result_sha256": "68a2b1f98b0d106cc6fe51766de3e5a34c2ff8c16824ef5473e0282460f7df98",
+      "reviewed_original_presets": [
+        "bank01-patch020",
+        "bank01-patch021",
+        "bank01-patch022",
+        "bank01-patch023"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "027",
+      "identity": "/root/poly3_027",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "027",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "f79bd23ee0e311b85c730fd4ea9d2235a09ef3b27aee8cb8674451b026dfa195",
+      "result_sha256": "61ffe6a01f4a979e525881d164dd511c1b48b0cbf69dfdc35d97a5306c599e58",
+      "reviewed_original_presets": [
+        "bank01-patch024",
+        "bank01-patch025",
+        "bank01-patch026",
+        "bank01-patch027"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "028",
+      "identity": "/root/poly3_028",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "028",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "1fad1909abb9f049a1e2e87b20fa9d3877d80bf329e81c96d13f429d488f1143",
+      "result_sha256": "3457e555a7d6b3bb440dc2fa16845bb7fff5e490791da729396977dd4cdb9013",
+      "reviewed_original_presets": [
+        "bank01-patch028",
+        "bank01-patch029",
+        "bank01-patch030",
+        "bank01-patch031"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "029",
+      "identity": "/root/poly3_029",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "029",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "670d7a9f855ace00504d5878cd2e82cc547afa05c9cfb272276cfe7b32e7701f",
+      "result_sha256": "9acde981f52a4ae15ddbc3f760f2c2539ce009c3ca8d2677783f7064dcd7f152",
+      "reviewed_original_presets": [
+        "bank01-patch032",
+        "bank01-patch033",
+        "bank01-patch034",
+        "bank01-patch035"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "030",
+      "identity": "/root/poly3_030",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "030",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "9204e1c7654da1c5d7da53425b0f1acc8e90a323460b09cd03b6a5d493192746",
+      "result_sha256": "5b5ef1c72de177332f38f1b2f7ae04713ee67e2505a9e4bb78be490d66176b63",
+      "reviewed_original_presets": [
+        "bank01-patch036",
+        "bank01-patch037",
+        "bank01-patch038",
+        "bank01-patch039"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "031",
+      "identity": "/root/poly3_031",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "031",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "67c806002bd6b6157cc2896e7313b7bb5274ec81cbae838b26cf239050474475",
+      "result_sha256": "8fd4587b72d6d4a7803f2db6f5e6622e7bfcc88759e6d1774db8a22e7e7b1813",
+      "reviewed_original_presets": [
+        "bank01-patch040",
+        "bank01-patch041",
+        "bank01-patch042",
+        "bank01-patch043"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "032",
+      "identity": "/root/poly3_032",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "032",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "8eb2580946452e7773383a8b89ded3be2397e24360939862a9d3abac8f3640a4",
+      "result_sha256": "e984f4d61f64d65b37d3ba6367d7f53253fa32345954a2e4876e48dffe649c37",
+      "reviewed_original_presets": [
+        "bank01-patch044",
+        "bank01-patch045",
+        "bank01-patch046",
+        "bank01-patch047"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "033",
+      "identity": "/root/poly3_033",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "033",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "5461c0cac48e2d675a8b057027581cef02d874bedf767d5214818565b1638b4e",
+      "result_sha256": "55810b16134b7c333df732bfeb772632068fd23295848c548c38addf36a68f61",
+      "reviewed_original_presets": [
+        "bank01-patch048",
+        "bank01-patch049",
+        "bank01-patch050",
+        "bank01-patch051"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "034",
+      "identity": "/root/poly3_034",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "034",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "8d77b50b3f9a353edc23dadd07e640f399f5ab3d236eedc5834651fe3bfe4c6b",
+      "result_sha256": "21ebcf13f62e04e8d20063b0d55848490db2ee3f4262b05eca0e1ae98a984698",
+      "reviewed_original_presets": [
+        "bank01-patch052",
+        "bank01-patch053",
+        "bank01-patch054",
+        "bank01-patch055"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "035",
+      "identity": "/root/poly3_035",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "035",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "749c76f00d53230cbda806d4746e828570d5e0b67f199c19e3caad76f76782ee",
+      "result_sha256": "8cb382c5518c2fa379565576b8e6a89a945e5ab56b45f98786cafd3372275a24",
+      "reviewed_original_presets": [
+        "bank01-patch056",
+        "bank01-patch057",
+        "bank01-patch058",
+        "bank01-patch059"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "036",
+      "identity": "/root/poly3_036",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "036",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "f2b2bbbc59884b804538b2b9caa58e1636c5b8610475a4382b16c826ccb651b9",
+      "result_sha256": "ea210971bcd11ef954224dab345b220497f6c241749e1678c28a166a8cd4d9a9",
+      "reviewed_original_presets": [
+        "bank01-patch060",
+        "bank01-patch061",
+        "bank01-patch062",
+        "bank01-patch063"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "037",
+      "identity": "/root/poly3_037",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "037",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "6b9a074d8937db623f6e31fb5bf4df390fa53967af081fd90605948a008da2bd",
+      "result_sha256": "35fdb742714c02fbb42190a87eb02641e50fda51b290ef2aa82b773358170968",
+      "reviewed_original_presets": [
+        "bank01-patch064",
+        "bank01-patch065",
+        "bank01-patch066",
+        "bank01-patch067"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "038",
+      "identity": "/root/poly3_038",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "038",
+      "receipt_identity_field": "actual_identity",
+      "receipt_task_field_is_description": true,
+      "report_sha256": "a1a454892bef91545e86266c7f1cee572ee50a97dc760af02e472b4cfc82d814",
+      "result_sha256": "e8e680f62b0d294fdbe840dfdd8103a519ce7b8f5921789479ee330634299332",
+      "reviewed_original_presets": [
+        "bank01-patch068",
+        "bank01-patch069",
+        "bank01-patch070",
+        "bank01-patch071"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "039",
+      "identity": "/root/poly3_039",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "039",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "21c529decc332e34b133b8354489073cd8855c7642cc0dc7a9ecaa39395b9146",
+      "result_sha256": "5edf68bcb881947a8e213a302d0afb4ecb949bea94281cbb4b74b55125cc89f5",
+      "reviewed_original_presets": [
+        "bank01-patch072",
+        "bank01-patch073",
+        "bank01-patch074",
+        "bank01-patch075"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "040",
+      "identity": "/root/poly3_040",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "040",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "daf280a72c70a71bc2e6f710e18d43bfd93722b268d331011c45a62e1a61d24e",
+      "result_sha256": "5e09b98cea59f40128ef3c82aec9916528bf68b2e6bf06cab185901ebc0295ee",
+      "reviewed_original_presets": [
+        "bank01-patch076",
+        "bank01-patch077",
+        "bank01-patch078",
+        "bank01-patch079"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "041",
+      "identity": "/root/poly3_041",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "041",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "9a2d8b2c9d78242d5f726a339474994e06370a7e0fba4df617b49e00a204a4d4",
+      "result_sha256": "872ede7e754494b944ce2d018171d2c6fb0dcea8f78818b5277189ba038fe9b3",
+      "reviewed_original_presets": [
+        "bank01-patch080",
+        "bank01-patch081",
+        "bank01-patch082",
+        "bank01-patch083"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "042",
+      "identity": "/root/poly3_042",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "042",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "cfd30e70047f8e680b9aa5c9cb8d86f26e44b0f90260f99ead273c8f108b141c",
+      "result_sha256": "a711eeb18985b7bdfcf0354d4ba243aeff8c4dea4337d88ae7dc9f85d063b33b",
+      "reviewed_original_presets": [
+        "bank01-patch084",
+        "bank01-patch085",
+        "bank01-patch086",
+        "bank01-patch087"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "043",
+      "identity": "/root/poly3_043",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "043",
+      "receipt_identity_field": "actual_identity",
+      "receipt_task_field_is_description": true,
+      "report_sha256": "81dd42a2044a20a28fc6c91c453f2d5a58095941841a0a0c49f031e33328f029",
+      "result_sha256": "4515518143894a53e790f32faf5481b6b2d6659fabc14704300119cc1ec359d9",
+      "reviewed_original_presets": [
+        "bank01-patch088",
+        "bank01-patch089",
+        "bank01-patch090",
+        "bank01-patch091"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "044",
+      "identity": "/root/poly3_044",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "044",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "1d57164d0ae71fc6b9a597d1d31e965e5888b91978c6b01d40680a6d136945be",
+      "result_sha256": "8e4dd5ffd0dfc40d0d2b475ce10bfa5646a793fe577723d80fcb376ecdbeb77f",
+      "reviewed_original_presets": [
+        "bank01-patch092",
+        "bank01-patch093",
+        "bank01-patch094",
+        "bank01-patch095"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "045",
+      "identity": "/root/poly3_045",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "045",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "7e0f3247d126b876ecc233947816c75d0d7270ee73f0f942eff3145130cdc98b",
+      "result_sha256": "0d72ad2cfce85fc8a7ecb69434741d9e37b8db539f4f6957caf7de0445f000e2",
+      "reviewed_original_presets": [
+        "bank01-patch096",
+        "bank01-patch097",
+        "bank01-patch098",
+        "bank01-patch099"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "046",
+      "identity": "/root/poly3_046",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "046",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "33797382707e5eeaa7e8555e68916026b167cb24085a2deefc4c587eb60c23e4",
+      "result_sha256": "39f8bccd6faaf21ec4007fc51530549a582a567800b2f9bfcb27668d34187a65",
+      "reviewed_original_presets": [
+        "bank01-patch100",
+        "bank01-patch101",
+        "bank01-patch102",
+        "bank01-patch103"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "047",
+      "identity": "/root/poly3_047",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "047",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "1106a525c5df7e78deca7f9fa93a29aa9d53e2680670e10693f1df53f89f7394",
+      "result_sha256": "bab00c76a22dbfe84021c96c8a6ff4cefc00149cd7439debc53073e5a279146b",
+      "reviewed_original_presets": [
+        "bank01-patch104",
+        "bank01-patch105",
+        "bank01-patch106",
+        "bank01-patch107"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "048",
+      "identity": "/root/poly3_048",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "048",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "a2838704e64b6007830aabdf170c2b8d1bd040b3033295507a3898145be2ede2",
+      "result_sha256": "5d3261250a638a1c6efb4c0ff66b832e3fa307c8f59a1275754e30d7a4252666",
+      "reviewed_original_presets": [
+        "bank01-patch108",
+        "bank01-patch109",
+        "bank01-patch110",
+        "bank01-patch111"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "049",
+      "identity": "/root/poly3_049",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "049",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "7187d1e6d29a974d0223bb9b76458440016c5876055050734ef90ab73faa415c",
+      "result_sha256": "9a9556a4513fb7cf488265fd5f26265018442bb5e7afda7ad8dde10637effd2d",
+      "reviewed_original_presets": [
+        "bank01-patch112",
+        "bank01-patch113",
+        "bank01-patch114",
+        "bank01-patch115"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "050",
+      "identity": "/root/poly3_050",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "050",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "35627cb4dd2be2ce8bb2a02259f6ece8ca51312c23de4baf7219fb0cfc0a742c",
+      "result_sha256": "ec5ceadef1b9caab517196638f1cf5efd0c6f75b896985fc637d4c8524b3b1d3",
+      "reviewed_original_presets": [
+        "bank01-patch116",
+        "bank01-patch117",
+        "bank01-patch118",
+        "bank01-patch119"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "051",
+      "identity": "/root/poly3_051",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "051",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "2ba7c9a6906c11a6a505ddd4b4da01eac00f1c7118141963128a9ee2c023a655",
+      "result_sha256": "45256e281a59acb6695106d7111f5a95f1b55a62443ddd20a874f9422ce39320",
+      "reviewed_original_presets": [
+        "bank01-patch120",
+        "bank01-patch121",
+        "bank01-patch122",
+        "bank01-patch123"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "052",
+      "identity": "/root/poly3_052",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "052",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "8a05338748f049af35a3170598cd222ab68211d45842e588ea413353116de62e",
+      "result_sha256": "42048926c952da365066c95d58347943b63e670d401505b9094239208bb4d78a",
+      "reviewed_original_presets": [
+        "bank01-patch124",
+        "bank01-patch125",
+        "bank01-patch126",
+        "bank01-patch127"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "053",
+      "identity": "/root/poly3_053",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "053",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "bd3c0c3d1488c4ab81096c6228bc8411a39dcac05dcc43fc8b535d709ee7bc02",
+      "result_sha256": "4182c0c88a1581b060f4ce4cea4d98a2c793510368ce9d5be122341d13130798",
+      "reviewed_original_presets": [
+        "bank02-patch000",
+        "bank02-patch001",
+        "bank02-patch002",
+        "bank02-patch003"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "054",
+      "identity": "/root/poly3_054",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "054",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "f75d47e6f3b80880ccc8be3f56ef2f1f1b5b27d66d30d6d372d16636b06aaf11",
+      "result_sha256": "bca77bdea7958423f94e4a04e08a15098a9cc607d28c86c4752277fd595cf012",
+      "reviewed_original_presets": [
+        "bank02-patch004",
+        "bank02-patch005",
+        "bank02-patch006",
+        "bank02-patch007"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "055",
+      "identity": "/root/poly3_055",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "055",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "1d01dc67689daaa8d12c5e6a4145c1455a2bb634d81bda06e5a6e4a262f5f1f6",
+      "result_sha256": "70eb4105a5e89aad60776dde7979b5808335ab1d17ae27e4898b120b6b67d18e",
+      "reviewed_original_presets": [
+        "bank02-patch008",
+        "bank02-patch009",
+        "bank02-patch010",
+        "bank02-patch011"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "056",
+      "identity": "/root/poly3_056",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "056",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "380861b7c6aad602ed2bfde4dfa458ac626d37a60be76f0a795666d144514cb6",
+      "result_sha256": "68ffae8d58c11c168ca795eb57fed8f93a7ad6f837e51bad5fb51a65c43f4126",
+      "reviewed_original_presets": [
+        "bank02-patch012",
+        "bank02-patch013",
+        "bank02-patch014",
+        "bank02-patch015"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "057",
+      "identity": "/root/poly3_057",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "057",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "96b089228d1a3235892e2e60a3e1457dc5ceeef561beb335d99121d02b9b2f0a",
+      "result_sha256": "3add1d5eeea8a3d44e2a922bc7efca39778a7505a86760fb4b6e3d2ba327c226",
+      "reviewed_original_presets": [
+        "bank02-patch016",
+        "bank02-patch017",
+        "bank02-patch018",
+        "bank02-patch019"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "058",
+      "identity": "/root/poly3_058",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "058",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "983d559522297d76ad2901b563ecea036362781066f3039d38a55d8efa1275b1",
+      "result_sha256": "d7ac488999899ba6929a385c151af85f8d7294313ec3e1dfcde4c509f90c675d",
+      "reviewed_original_presets": [
+        "bank02-patch020",
+        "bank02-patch021",
+        "bank02-patch022",
+        "bank02-patch023"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "059",
+      "identity": "/root/poly3_059",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "059",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "7acc1bd6d10b44dbf11549e161fff386f40f349d97f48cfff161c9cad98d2e78",
+      "result_sha256": "46f4f526405162f6e0b89fe0e7b7b5bc11c0b5f76cc7266919d0e0144669a32a",
+      "reviewed_original_presets": [
+        "bank02-patch024",
+        "bank02-patch025",
+        "bank02-patch026",
+        "bank02-patch027"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "060",
+      "identity": "/root/poly3_060",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "060",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "fee0b0271e6821efc95a3d64349285b0853bce3f7b4a03eb078c53428f3609e3",
+      "result_sha256": "468c0e83571df742c29112f8c2605706192184026ea6412f584243c700e4853a",
+      "reviewed_original_presets": [
+        "bank02-patch028",
+        "bank02-patch029",
+        "bank02-patch030",
+        "bank02-patch031"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "061",
+      "identity": "/root/poly3_061",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "061",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "9b2903c089f2abaecac84e7e16b8e257b01affdc024b264671e38e1b48f4cc89",
+      "result_sha256": "8c3156e59bbcfb219edefe71c7e23016dd7a8a8dbe0e287c04cd219c3d2999cf",
+      "reviewed_original_presets": [
+        "bank02-patch032",
+        "bank02-patch033",
+        "bank02-patch034",
+        "bank02-patch035"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "062",
+      "identity": "/root/poly3_062",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "062",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "385ef68be17bf65607b4b249718de6aeef1e51aecb4d3bccf6ef37a5fd0235cc",
+      "result_sha256": "c84669b888e8136ba70ee8682301d1c3cc3b2f821d7c15cf0aada2ca728994bd",
+      "reviewed_original_presets": [
+        "bank02-patch036",
+        "bank02-patch037",
+        "bank02-patch038",
+        "bank02-patch039"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "063",
+      "identity": "/root/poly3_063",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "063",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "8c7ee7afdcf9d72b0b3959d30adc43988a2e2cdd0e923b2728bd553d3b2ddd3b",
+      "result_sha256": "5edb6013d14aa569045902ea0fd7e55ed6e34ef784d44448a4c3f8dd136a35d2",
+      "reviewed_original_presets": [
+        "bank02-patch040",
+        "bank02-patch041",
+        "bank02-patch042",
+        "bank02-patch043"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "064",
+      "identity": "/root/poly3_064",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "064",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "a063854b7df1cbad2150539cccd26a5736d4c9ddd154ea923f2ed1ef76096f28",
+      "result_sha256": "48482f61d606cf2a348b1a0ddb018d0e13021cfa85a9fe1dfe28c9d45810e2c5",
+      "reviewed_original_presets": [
+        "bank02-patch044",
+        "bank02-patch045",
+        "bank02-patch046",
+        "bank02-patch047"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "065",
+      "identity": "/root/poly3_065",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "065",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "dd04ed748c48ec50d692a8e1998149e03cb4f4a1ebdad1ce13ad4473d674641c",
+      "result_sha256": "eab86272c0e335aaf4f5f75fda894abfa673eeb4ca18cf93236e60c26606d120",
+      "reviewed_original_presets": [
+        "bank02-patch048",
+        "bank02-patch049",
+        "bank02-patch050",
+        "bank02-patch051"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "066",
+      "identity": "/root/poly3_066",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "066",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "837a123c38464cc9e9ce1dc94f8323b07f2b2a4e1fcf60e96c0ba4714186dcfd",
+      "result_sha256": "d99cf2bcf0e5ea3b34b6a4d58eb0b45842aa0f42b9c50315331d51dedc446be3",
+      "reviewed_original_presets": [
+        "bank02-patch052",
+        "bank02-patch053",
+        "bank02-patch054",
+        "bank02-patch055"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "067",
+      "identity": "/root/poly3_067",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "067",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "064db06a1b810da48e7e3a5e15d8f077cb655ab2a54c56355abe54a721196fd6",
+      "result_sha256": "79afb10fc4bae69962e1ed86ad6d0cb0d455c2647da1be801ae45d6e50301578",
+      "reviewed_original_presets": [
+        "bank02-patch056",
+        "bank02-patch057",
+        "bank02-patch058",
+        "bank02-patch059"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "068",
+      "identity": "/root/poly3_068",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "068",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "3737fb3a594a01df5c7f3d01773e5b9886f4958436fb99e17370d54977431524",
+      "result_sha256": "c0c76b25b214ece0bc3db35a605b22d2cd90ad112b18c79f79f2da2a86cc26de",
+      "reviewed_original_presets": [
+        "bank02-patch060",
+        "bank02-patch061",
+        "bank02-patch062",
+        "bank02-patch063"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "069",
+      "identity": "/root/poly3_069",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "069",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "632c6d962b6aeb83120643fd4f36b6e25889870bc2ac0bc101f70eb26f075180",
+      "result_sha256": "c432994fb097618475f3e3c83b119845b2a168b96e1efc767a2f589c53fce8e5",
+      "reviewed_original_presets": [
+        "bank02-patch064",
+        "bank02-patch065",
+        "bank02-patch066",
+        "bank02-patch067"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "070",
+      "identity": "/root/poly3_070",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "070",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "af534ea28c55636c102cbb94059fe0bba864c4724cfb1e326d625645a22f2aec",
+      "result_sha256": "d95cba43b6cd3cf9e13786c5a03807234e2331605cb10acdd26d0a801d3684a5",
+      "reviewed_original_presets": [
+        "bank02-patch068",
+        "bank02-patch069",
+        "bank02-patch070",
+        "bank02-patch071"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "071",
+      "identity": "/root/poly3_071",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "071",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "1dbd87195e74d64ba13fb2aab306ea64054e57554970b1de795fa0b8af9f37fa",
+      "result_sha256": "11655783eec94c96caea80f5833ae6811429d9acbc5bf9bcece27c6c52dcd693",
+      "reviewed_original_presets": [
+        "bank02-patch072",
+        "bank02-patch073",
+        "bank02-patch074",
+        "bank02-patch075"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "072",
+      "identity": "/root/poly3_072",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "072",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "6e01a5791834584954ff89d702b04f7136d81440f6cd2af9ab0758e8e02878c7",
+      "result_sha256": "b2f2dc29f83c14fc92df8cd585f51d2aa1b64db104ae73d81cc5a90f993d312b",
+      "reviewed_original_presets": [
+        "bank02-patch076",
+        "bank02-patch077",
+        "bank02-patch078",
+        "bank02-patch079"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "073",
+      "identity": "/root/poly3_073",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "073",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "168490569967df6212745b571b2fe990360873948eb1b33cdd5e3bd34636ae12",
+      "result_sha256": "625425b8467597f0d23bf2b1d80b8e2b6bb20d4227b504d712c6445467b4df8d",
+      "reviewed_original_presets": [
+        "bank02-patch080",
+        "bank02-patch081",
+        "bank02-patch082",
+        "bank02-patch083"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "074",
+      "identity": "/root/poly3_074",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "074",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "b27f0a011665a2e991c3835378979365391d9ce0d991a3fa6852a22dad4badad",
+      "result_sha256": "adb4b1c5cc4ca5a6bf14b0733534d0875b9b530a510fb6899e68045a8cf69322",
+      "reviewed_original_presets": [
+        "bank02-patch084",
+        "bank02-patch085",
+        "bank02-patch086",
+        "bank02-patch087"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "075",
+      "identity": "/root/poly3_075",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "075",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "6e49b038ccce52585e5993343194621dec0195b66089fbc49904b589195df466",
+      "result_sha256": "2c244fb5f05337777f4a824c4c4376f72cc71e16430d586c6c0789f92cb1c41b",
+      "reviewed_original_presets": [
+        "bank02-patch088",
+        "bank02-patch089",
+        "bank02-patch090",
+        "bank02-patch091"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "076",
+      "identity": "/root/poly3_076",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "076",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "fcf83e9f0e12a1a76c9cea124710931e3c9d083d08d3373e449f9621aa752a7c",
+      "result_sha256": "ebad6a53ff7bbd6fbe2abdf36c5866548484a5a3a11886880f8566264942927a",
+      "reviewed_original_presets": [
+        "bank02-patch092",
+        "bank02-patch093",
+        "bank02-patch094",
+        "bank02-patch095"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "077",
+      "identity": "/root/poly3_077",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "077",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "1e3d66c6c005e92bd8d0c10140af3ebd4c9bb5179a306272990eb21385b9a861",
+      "result_sha256": "c18490d8b8dff9a0e2f302aabd827e713da878bdfd92861c599a51762a0dc5e6",
+      "reviewed_original_presets": [
+        "bank02-patch096",
+        "bank02-patch097",
+        "bank02-patch098",
+        "bank02-patch099"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "078",
+      "identity": "/root/poly3_078",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "078",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "730f4f5a5fd2e0bd4e5cd92231fe340a7c42059d94d62cd702b66e18f2ac36c0",
+      "result_sha256": "38d9257d0f6dcaa0e8d6e14e8fe4452dc50d773bf6c57987944383971c3195a7",
+      "reviewed_original_presets": [
+        "bank02-patch100",
+        "bank02-patch101",
+        "bank02-patch102",
+        "bank02-patch103"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "079",
+      "identity": "/root/poly3_079",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "079",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "aa4c4d70f0532749c2bcdcaf3627ddfedfbb6303ab238d14269cfb6e181e2bbc",
+      "result_sha256": "1ab4c27da93d4a00e89ed9e389b7458608fb50473d9626a2b391b5f3e626c990",
+      "reviewed_original_presets": [
+        "bank02-patch104",
+        "bank02-patch105",
+        "bank02-patch106",
+        "bank02-patch107"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "080",
+      "identity": "/root/poly3_080",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "080",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "a8415bff2383f46c61659b50bf8601fba0c27afb56874a4d82d3fd4f4277e864",
+      "result_sha256": "3b25e32e195004a7ca0fa5fe7ef4ee358b576b91755bf31dc9e27cf8eeb246f3",
+      "reviewed_original_presets": [
+        "bank02-patch108",
+        "bank02-patch109",
+        "bank02-patch110",
+        "bank02-patch111"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "081",
+      "identity": "/root/poly3_081",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "081",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "709f0be880299f6361d403639024677ef714221a2f4f7148ec2ffaa070fcbde0",
+      "result_sha256": "c3ddfdf8fda402e5dbf407e9b6483f25144c024ecafefd7977efdc16cc18117b",
+      "reviewed_original_presets": [
+        "bank02-patch112",
+        "bank02-patch113",
+        "bank02-patch114",
+        "bank02-patch115"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "082",
+      "identity": "/root/poly3_082",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "082",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "622d8c807a22b1dd5d5a584464f33c08e0a4eea97f848bb2f7444a23a2b04736",
+      "result_sha256": "20c1caeb011a8df7fe4f672eaf0c1af5c0473822f0f8f25f1a0a8cfe6535b12b",
+      "reviewed_original_presets": [
+        "bank02-patch116",
+        "bank02-patch117",
+        "bank02-patch118",
+        "bank02-patch119"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "083",
+      "identity": "/root/poly3_083",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "083",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "3947332991629b373b63eadedef5b4ef3fc538362b69ee9708a7434c472288dc",
+      "result_sha256": "d78713a4b6baf0f0a0543503c2d4c93315914a202a45a25de94f7ea291c129d9",
+      "reviewed_original_presets": [
+        "bank02-patch120",
+        "bank02-patch121",
+        "bank02-patch122",
+        "bank02-patch123"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "084",
+      "identity": "/root/poly3_084",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "084",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "f3e3ba10ec3c9aced4df3cb09bec3b8ad718a47f8e90fbf28e9aacd62abf33e7",
+      "result_sha256": "c17bae4fe4f40021434062dc873ee6f1434b8b25dd53b0c0275dacda6d9083b1",
+      "reviewed_original_presets": [
+        "bank02-patch124",
+        "bank02-patch125",
+        "bank02-patch126",
+        "bank02-patch127"
+      ],
+      "coverage_projection_source": "087 existing scalar join; original coverage files unchanged"
+    },
+    {
+      "id": "085",
+      "identity": "/root/poly3_085",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "085",
+      "receipt_identity_field": "actual_identity",
+      "receipt_task_field_is_description": true,
+      "report_sha256": "47c644253a23a24da2b254122f84511dac407d09119f5a3729599d0267f86f01",
+      "result_sha256": "9ff3f0e045d7553bcb0a5145bca59c584e43fffad507d5348e2f035f3fe7ccec"
+    },
+    {
+      "id": "086",
+      "identity": "/root/poly3_086",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "086",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "d1f3dc18e6024296578068480e2ce5d5c392edff29f3ccfa7cc1adc70b6ca395",
+      "result_sha256": "98775abccd030ae208f25d50da4fcc10af2caf28de8b7f3108bfcaa5d382fec1"
+    },
+    {
+      "id": "087",
+      "identity": "/root/poly3_087",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "087",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "498c48859ecaa7588ce7fb29e12e1779cef3bf1d6f433b41d44bca4bfd3727cf",
+      "result_sha256": "02ad79d75452582b9834a4f827175afdab53f2d26db20c34399426d3ac122ea6"
+    },
+    {
+      "id": "088",
+      "identity": "/root/poly3_088",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "088",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "3ab6185de4fe90cf861b76740f1c523498cd6977146753a6db7477243cfafec1",
+      "result_sha256": "b6534dcee1e7fad9cdaffb5377c81c6b16416ebda09dc4f72c0b42b0917d5985"
+    },
+    {
+      "id": "089",
+      "identity": "/root/poly3_089",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "089",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "c304f2b6b6664f05ac22de93ef3eb0fde841386aafe356a570a9cade28923220",
+      "result_sha256": "14769bc68ff2887782443d254e2646151bcb4da79508b13d813eb3d42ee762b5"
+    },
+    {
+      "id": "090",
+      "identity": "/root/poly3_090",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "090",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "0d88f5475ec9c7a32f6a207cda6702905eaa0adcecb4662b5d4930635a2e315d",
+      "result_sha256": "158afd2adfdb993d0a7894cc3b5cf5725cf472030d33b80307e8049c59565ef3"
+    },
+    {
+      "id": "091",
+      "identity": "/root/poly3_091",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "091",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "cf84180aff164ac0c0d268e4e79c02f2946d096fb6fbaf87b41057087363cb7c",
+      "result_sha256": "4a73ec53b7da2051c6ade9d4cdc116cc78596da14a87243c32cd11fe9fda8af8"
+    },
+    {
+      "id": "092",
+      "identity": "/root/poly3_092",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "092",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "b3aac5a6096f08d8fb10a8343fab5eede5fba97f62efa514a538681bf2be4957",
+      "result_sha256": "57a047ac35897cc4e80bdaf03305b350347382211684c48dfdb6dd41037ce8db"
+    },
+    {
+      "id": "093",
+      "identity": "/root/poly3_093",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "093",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "05093a4b5b1728ed57adc476c154e4d2c4b2a24ec3a6c5799333c91b97dcaa6f",
+      "result_sha256": "54222df3a38c1c4aa4b67fff3c0a461b87eea5df2d28f0281b9b00750c5a0e6b"
+    },
+    {
+      "id": "094",
+      "identity": "/root/poly3_094",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "R3-094",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "9c30cb3271b1acc7e0a0862c6381c447ff327fbfb0cbc99da83ed14032b31282",
+      "result_sha256": "dbb688ba6df2bfd7619feeb357886ead7b1c9cd24a7cb346e8a0f3d07c2af55d"
+    },
+    {
+      "id": "095",
+      "identity": "/root/poly3_095",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "R3-095",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "f7a63f91c5f3c3c5b51e23db8c77e73a734e86214e4439783f5265a2b5d1c8c2",
+      "result_sha256": "6e2a214bc493c648c40be2cabc05ddd6ef9a4cd22926930df016b0a846b8b74d"
+    },
+    {
+      "id": "096",
+      "identity": "/root/poly3_096",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "096",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "c59a743f90be4209a2e11eefdaabee84def342e3515acc864a094a54f804976b",
+      "result_sha256": "9f61a4e30f0426a9c08304730a24dc582e37bcfc3452bedbecffc358ea389633"
+    },
+    {
+      "id": "097",
+      "identity": "/root/poly3_097",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "097",
+      "receipt_identity_field": "actual_identity",
+      "receipt_task_field_is_description": true,
+      "report_sha256": "fd8052e26e3947d1354d217d87def91fe5096d839419e78cf50ed86d0ff2092c",
+      "result_sha256": "19906b152ef051acd27d8e52463113b685ad8f30fbf93a00b0b339b0c3c1381b"
+    },
+    {
+      "id": "098",
+      "identity": "/root/poly3_098",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "098",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "f25ec7edb7ca0953145b2a13e0e871388ee35f72325d19d0d482f1eb779ac904",
+      "result_sha256": "06c48e43735860e6e594aa286e131c20ad864bb840c9552d62eba44efd3aae02"
+    },
+    {
+      "id": "099",
+      "identity": "/root/poly3_099",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "099",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "78f102b9fe064256ca90273a5f31e640807456cd840247d8210383bc774b2b2b",
+      "result_sha256": "174b1464b51018dab9cae5293101a66f34357e024b24187e0a486e91ce712bcc"
+    },
+    {
+      "id": "100",
+      "identity": "/root/poly3_100",
+      "terminal": true,
+      "jobs_remaining": 0,
+      "receipt_assignment_id": "100",
+      "receipt_identity_field": "actual_task",
+      "receipt_task_field_is_description": false,
+      "report_sha256": "09ffefb13272195e91c2bca8f79f7e773c08c04afc66f9df4a5a06aa0acb0ec8",
+      "result_sha256": "11cbdd8d0f971f01a4c0e32b50ffcd0b1184e982ebb7bd3fb7515f0fee8b43bb"
+    }
+  ],
+  "normalization": "Canonical launched identity; raw receipt schemas are retained. Six receipts use actual_identity because actual_task is descriptive. R3-prefixed assignment IDs are retained.",
+  "historical_coverage_audit": {
+    "receipt_sha256": "ca31f3b687d4973fee5f4e4984cfcfb095b07844f6aa03fc5b7d0ddaa14fb77e",
+    "status_at_original_snapshot": "issues_found",
+    "counts": {
+      "case_assignments": 64,
+      "original_ids_exactly_once": 256,
+      "unique_tasks": 64,
+      "unique_report_hashes": 64,
+      "case_input_hashes_verified": 64,
+      "new001_factory_rows_joined": 4096,
+      "new001_per_id_rate_summaries_verified": 512,
+      "standalone_coverage_files": 7
+    },
+    "historical_errors": [
+      [
+        "081",
+        "actual_identity/launch"
+      ],
+      [
+        "082",
+        "actual_identity/launch"
+      ],
+      [
+        "083",
+        "actual_identity/launch"
+      ],
+      [
+        "084",
+        "actual_identity/launch"
+      ]
+    ],
+    "limits": "087 saw a stale80-launch snapshot for081..084. Final100 launch/receipt audit closes those identity rows without altering087.57 reviews use inline coverage and lack a standalonecoverage.json;023/027 standalonefiles lacked result-hash bindings. These gaps remain, not retroactively forged."
+  },
+  "final_independent_audit": {
+    "identity": "/root/poly3_100",
+    "report_sha256": "09ffefb13272195e91c2bca8f79f7e773c08c04afc66f9df4a5a06aa0acb0ec8",
+    "result_sha256": "11cbdd8d0f971f01a4c0e32b50ffcd0b1184e982ebb7bd3fb7515f0fee8b43bb"
+  },
+  "private_records": "Original reports/results, audio and acquisition evidence remain local; public index contains only identities, scalar review coverage and hashes."
+}
