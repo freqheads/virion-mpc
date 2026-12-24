@@ -139,7 +139,7 @@ def build_pages(parameters,*,native_tabs=False):
         page('OSC',f'OSC {osc+1}',mpc_source_panels.source_keys(osc)+['unison'],'sources')
         pages[-1].update(source_ids=[osc],mixer=False)
     other=[p['id'] for i,p in enumerate(parameters) if i not in used and p['id'] not in ('ti2ClassicFilters','ti2Serial6','analogDriveRaw') and
-           not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
+           not p['id'].startswith(('ti2Amplitude','ti2FilterEnvelope','amplitude','filter','mod','matrix','lfo','arp','effects','cutoff','resonance','keyTracking','velocityToCutoff','pan'))]
     other=list(dict.fromkeys(other+['detuneCents','oscillator3DetuneCents','pulseWidth','pulseWidth2','oscillator2Semitones']))
     assert len(other)<=16,'OSC More must fit one scene'
     page('OSC','OSC COMMON',other)
@@ -148,8 +148,15 @@ def build_pages(parameters,*,native_tabs=False):
     page('ENV','FOUR ENVELOPES',[prefix+'.'+stage for prefix in ['amplitude','filterEnvelope','modEnvelope0','modEnvelope1'] for stage in ['attack','decay','sustain','release']],'envelopepanels')
     page('ENV','AMPLITUDE DETAIL',['amplitudeVelocityAmount','ti2Amplitude',None,None]+[f'ti2Amplitude{i}' for i in range(5)]+['ti2FilterEnvelope']+[f'ti2FilterEnvelope{i}' for i in (0,1,2,4)])
     page('LFO','LOW FREQUENCY OSCILLATORS',[f'lfo{i}.{s}' for i in range(2) for s in ['waveform','rateHz','tempoSync','beatsPerCycle']],'lfopanels')
-    for start in range(0,32,4):
-        page('MOD',f'MODULATION {start+1:02d} - {start+4:02d}',[f'mod{i}.{s}' if s else None for i in range(start,start+4) for s in ['source','destination','amount',None]],'modlist')
+    page('MOD','MODULATION MATRIX',[
+        key for slot in range(6)
+        for key in [f'matrix{slot}.source',*(f'matrix{slot}.target{n}.{field}'
+            for n in range(3) for field in ('destination','amount'))]
+    ],'modmatrix')
+    for start,end in [(0,8),*((start,start+4) for start in range(8,32,4))]:
+        page('MOD',f'LEGACY ROUTES {start+1:02d} - {end:02d}',
+             [f'mod{i}.{field}' for i in range(start,end) for field in ('source','destination','amount')],'modlist')
+        pages[-1]['first_route']=start
     for stage,groups in enumerate(mpc_extra_panels.FX_STAGES):
         page('FX',f'STEP {stage+1} / 2', ['effects.expanded']+['effects.'+key for _,keys in groups for key in keys],'effectpanels')
         pages[-1]['fx_stage']=stage
@@ -696,7 +703,7 @@ def render_previews(skins,out,pages,params,sections):
             if slot.get('link_state') is not None and round(params[byid['filterCutoffLink']]['default'])!=slot['link_state']:continue
             if slot.get('filter_modes') is not None and round(params[byid[f"filter{slot['filter']+1}Mode"]]['default']) not in slot['filter_modes']:continue
             p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']
-            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','browser','source.mode','source.tableSelector','source.smooth','subWaveSwitch') or style.startswith('step.'):continue
+            if style in ('mode','fxmini','fxheader','fxenable','chip','dropdown','amount','modSelect','modDepth','browser','source.mode','source.tableSelector','source.smooth','subWaveSwitch') or style.startswith('step.'):continue
             if style in ('sourceFMMode','filterSelect'):
                 d.text((x+w/2,y+11),slot.get('caption') or theme.title(p),font=font(14),fill=WHITE,anchor='mm')
             elif style=='mixerSelect':

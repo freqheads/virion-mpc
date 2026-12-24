@@ -11,12 +11,24 @@ enum class FilterRouting { serial, parallel, serial6, split };
 enum class ModSource { none, lfo1, lfo2, filterEnvelope, envelope1, envelope2,
                        velocity, key, modWheel, aftertouch, amplitudeEnvelope, arpeggiator };
 enum class ModDestination { pitch, cutoff1, cutoff2, pulseWidth, oscillatorMix, amplitude, pan,
-    wavetablePosition1, wavetablePosition2, wavetablePosition3, classicShape1, classicShape2, classicShape3 };
+    wavetablePosition1, wavetablePosition2, wavetablePosition3, classicShape1, classicShape2, classicShape3, none };
 struct ModSlot {
     ModSource source = ModSource::none;
     ModDestination destination = ModDestination::cutoff1;
     double amount = 0.0;
 };
+struct ModMatrixTarget {
+    ModDestination destination = ModDestination::none;
+    double amount = 0.0;
+};
+struct ModMatrixSlot {
+    ModSource source = ModSource::none;
+    std::array<ModMatrixTarget,3> targets{};
+};
+// The TI added targets to the six slots of the earlier matrix. Retain the
+// original routing evaluation order for patches imported by earlier Virion.
+inline constexpr std::array<std::size_t,6> tiMatrixOriginalTargetCounts{{1,2,3,1,1,1}};
+using ModMatrix = std::array<ModMatrixSlot,tiMatrixOriginalTargetCounts.size()>;
 struct EffectsSettings {
     double drive = 1.0, distortionMix = 0.0;
     double chorusRateHz = 0.3, chorusDepthMs = 3.0, chorusMix = 0.0;
@@ -107,6 +119,7 @@ struct Patch {
     std::array<ModSlot, 32> modulation{};
     EffectsSettings effects;
     ArpSettings arpeggiator;
+    ModMatrix modulationMatrix{};
 };
 
 inline void sanitize(EnvelopeSettings& env) {
@@ -217,6 +230,8 @@ inline Patch sanitized(Patch patch, double sampleRate) {
         lfo.beatsPerCycle = bounded(lfo.beatsPerCycle, 0.0625, 64.0, 1.0);
     }
     for (auto& slot : patch.modulation) slot.amount = bounded(slot.amount, -48.0, 48.0, 0.0);
+    for (auto& slot : patch.modulationMatrix)
+        for (auto& target : slot.targets) target.amount = bounded(target.amount, -48.0, 48.0, 0.0);
     patch.effects = sanitized(patch.effects);
     patch.arpeggiator = sanitized(patch.arpeggiator);
     return patch;

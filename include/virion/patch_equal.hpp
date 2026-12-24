@@ -22,6 +22,12 @@ inline bool patchValueEqual(const ModSlot& a,const ModSlot& b) {
         patchValueEqual(a.destination,b.destination) &&
         patchValueEqual(a.amount,b.amount);
 }
+inline bool patchValueEqual(const ModMatrixTarget& a,const ModMatrixTarget& b) {
+    return a.destination==b.destination && patchValueEqual(a.amount,b.amount);
+}
+inline bool patchValueEqual(const ModMatrixSlot& a,const ModMatrixSlot& b) {
+    return a.source==b.source && patchValueEqual(a.targets,b.targets);
+}
 inline bool patchValueEqual(const EffectsSettings& a,const EffectsSettings& b) {
 #define VIRION_EQUAL_FX_FIELD(type,name,initial,minimum,maximum) if(!patchValueEqual(a.name,b.name))return false;
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_EQUAL_FX_FIELD)
@@ -175,6 +181,7 @@ inline bool samePatch(const Patch& a,const Patch& b) {
         detail::patchValueEqual(a.modulationEnvelopes,b.modulationEnvelopes) &&
         detail::patchValueEqual(a.lfos,b.lfos) &&
         detail::patchValueEqual(a.modulation,b.modulation) &&
+        detail::patchValueEqual(a.modulationMatrix,b.modulationMatrix) &&
         detail::patchValueEqual(a.effects,b.effects) &&
         detail::patchValueEqual(a.arpeggiator,b.arpeggiator);
 }

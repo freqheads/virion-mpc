@@ -685,10 +685,26 @@ public:
             priorChoices[osc]=getNormalised(index);
             setNormalised(index,0);
         }
+        // Older project chunks contain none of the grouped matrix controls.
+        // Defaults here also prevent an old preset from inheriting live routes.
+        std::array<float,kModulationMatrixParameters.size()> priorMatrix{};
+        for(size_t i=0;i<priorMatrix.size();++i) {
+            const int index=kModulationMatrixParameters[i];
+            const auto& control=param(index);
+            priorMatrix[i]=getNormalised(index);
+            const float initial=control.toNormalised(control.def);
+            if(!sameNormal(priorMatrix[i],initial))setNormalised(index,initial);
+        }
         const bool restored=mpc::Plugin::internalLoadState(data,size);
         for(size_t osc=0;osc<3;++osc)
             if(restored)pendingWavetableChoice_[osc].store(false);
             else setNormalised(kWavetableChosenParameters[osc],priorChoices[osc]);
+        for(size_t i=0;i<priorMatrix.size();++i) {
+            const int index=kModulationMatrixParameters[i];
+            if(sameNormal(getNormalised(index),priorMatrix[i]))continue;
+            if(restored)queueHostUpdate(index);
+            else setNormalised(index,priorMatrix[i]);
+        }
         return restored;
     }
     void saveExtraState(std::vector<uint8_t>& out) override {

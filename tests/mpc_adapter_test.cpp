@@ -464,7 +464,7 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455,"display layout choices add no native patch fields");
+    check(kNativeFieldCount==455+int(kModulationMatrixParameters.size()),"display layout choices add no native patch fields");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -3187,6 +3187,8 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     const auto& first=binding("mod0.source");
     const auto& last=binding("mod31.source");
     const auto& destination=binding("mod31.destination");
+    const auto& groupSource=binding("matrix5.source");
+    const auto& groupDestination=binding("matrix5.target2.destination");
     const auto& sourceUI=kMatrixChoiceControls[0];
     const auto& destinationUI=kMatrixChoiceControls[1];
     plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
@@ -3224,6 +3226,13 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     write(destination.confirm,1);
     check(!plugin.getBool(last.open) && plugin.getBool(destination.open) && plugin.getInt(destinationUI.cursor)==4,
           "the next route seeds its cursor from the restored patch");
+    write(groupSource.open,1);write(sourceUI.cursor,8);write(groupSource.confirm,0);process();
+    check(plugin.getInt(groupSource.target)==8,"the shared source for the sixth slot accepts wheel selection");
+    const auto& groupDestinationUI=kMatrixChoiceControls[2];
+    write(groupDestination.target,6);
+    write(groupDestination.open,1);write(groupDestinationUI.cursor,13);write(groupDestination.confirm,0);process();
+    check(plugin.getInt(groupDestination.target)==13 && !plugin.getBool(groupDestination.open),
+          "the grouped destination menu can disable an individual route");
     std::cout<<"PASS: shared matrix cursor and page, route handoff, close, wheel, direct option and state restore\n";
 }
 
@@ -3349,6 +3358,25 @@ void testCompactHostParameters() {
     check(effect->getParameter(effect,amountHost)==edit,"published automation still reaches the last modulation route");
     check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(state.size()),const_cast<uint8_t*>(state.data()),0)==1 &&
           effect->getParameter(effect,amountHost)==saved,"an old ID-based chunk restores through the compact interface");
+    const int matrixSource=indexOf(plugin,"matrix5.source");
+    const int matrixDestination=indexOf(plugin,"matrix5.target2.destination");
+    const int matrixAmount=indexOf(plugin,"matrix5.target2.amount");
+    const auto legacy=parameterPrefixState(plugin,kModulationMatrixParameters.front());
+    const auto write=[&](int index,float plain) {
+        const int physical=plugin.hostParameter(index);
+        check(physical>=0,"grouped sound automation is published");
+        effect->setParameter(effect,physical,plugin.param(index).toNormalised(plain));
+    };
+    write(matrixSource,8);write(matrixDestination,6);write(matrixAmount,-.75);
+    const auto grouped=plugin.internalSaveState();
+    const auto load=[&](const auto& chunk) {
+        return effect->dispatcher(effect,effSetChunk,1,VstIntPtr(chunk.size()),const_cast<uint8_t*>(chunk.data()),0)==1;
+    };
+    check(load(legacy) && plugin.getInt(matrixSource)==0 && plugin.getInt(matrixDestination)==13 &&
+          plugin.get(matrixAmount)==0 && effect->getParameter(effect,amountHost)==saved,
+          "loading a project predating the matrix clears all new settings and restores legacy routes");
+    check(load(grouped) && plugin.getInt(matrixSource)==8 && plugin.getInt(matrixDestination)==6 &&
+          plugin.get(matrixAmount)==-.75,"MPC state restores grouped source, destination and signed amount");
     for(uint32_t slot=0;slot<VirionPresetLibrary::factoryCount;++slot) {
         const auto preset=factoryPresetReference(slot);
         check(effect->dispatcher(effect,effSetChunk,1,VstIntPtr(preset.size()),const_cast<uint8_t*>(preset.data()),0)==1 &&

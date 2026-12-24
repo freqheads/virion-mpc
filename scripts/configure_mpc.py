@@ -20,7 +20,8 @@ PROJECT=ROOT/'mpc/Virion'
 OSCILLATOR_TYPES=['Classic','Hypersaw','Wavetable','Wavetable PWM','Simple Grain Table','Complex Grain Table','Simple Formant Table','Complex Formant Table']
 UI_PAGES=[('Main',0),('Osc Mix',7),('Osc 1',1),('Osc 2',2),('Osc 3',4),('Osc More',0),
           ('Filters',24),('Filter More',0),('Envelopes',0),('Envelope More',0),('LFOs',96),
-          *[(f'Mod {start+1:02d}-{start+4:02d}',0) for start in range(0,32,4)],
+          ('Mod Matrix',0),('Legacy Routes 01-08',0),
+          *[(f'Legacy Routes {start+1:02d}-{start+4:02d}',0) for start in range(8,32,4)],
           ('Effects 1',0),('Effects 2',0),('Effects More',0),('Arpeggiator',0)]
 UI_GRAPH_REQUEST_PAGES={'oscMix':1,'osc1':2,'osc2':3,'osc3':4,'filters':6,'lfos':10}
 
@@ -55,6 +56,8 @@ def expression(key):
         (r'modEnvelope(\d+)\.(\w+)',r'modulationEnvelopes[\1].\2'),
         (r'lfo(\d+)\.(\w+)',r'lfos[\1].\2'),
         (r'mod(\d+)\.(\w+)',r'modulation[\1].\2'),
+        (r'matrix(\d+)\.source',r'modulationMatrix[\1].source'),
+        (r'matrix(\d+)\.target(\d+)\.(\w+)',r'modulationMatrix[\1].targets[\2].\3'),
     ]
     for pattern,replacement in patterns:
         if re.fullmatch(pattern,key):return re.sub(pattern,replacement,key)
@@ -70,6 +73,7 @@ def human(key):
     key=re.sub(r'arpStep(\d+)\.',lambda m:f'Step {int(m[1])+1:02d} ',key)
     key=re.sub(r'modEnvelope(\d+)\.',lambda m:f'Mod Env {int(m[1])+1} ',key)
     key=re.sub(r'mod(\d+)\.',lambda m:f'Route {int(m[1])+1:02d} ',key)
+    key=re.sub(r'matrix(\d+)\.(?:target(\d+)\.)?',lambda m:f'Slot {int(m[1])+1} '+(f'Target {int(m[2])+1} ' if m[2] is not None else ''),key)
     key=re.sub(r'lfo(\d+)\.',lambda m:f'LFO {int(m[1])+1} ',key)
     key=re.sub(r'(wavetable|classic)(\d+)\.',lambda m:f'{m[1].title()} {int(m[2])+1} ',key)
     key=re.sub(r'ti2FilterEnvelope(\d+)',lambda m:'TI2 Filter '+{0:'Attack',1:'Decay',2:'Sustain',4:'Release'}[int(m[1])],key)
@@ -87,6 +91,16 @@ def internal_dsp_metadata(key):
         r'ti2(?:ParallelMix|UnisonMix|PanRaw|UnisonSpreadRaw|ClassicCoupled|PitchControls|TransposeRaw|FineRaw|UnisonDetuneRaw|CoarseRaw[01]|KeyfollowRaw[01]|ClassicPulseWidth|WaveBootstrap|OutputHighpass|LevelCalibration|OscillatorMix|ClassicSourceGain|WavePhase|WaveFmAmount|WaveFmMode|OscInitPhase|AmplitudeVelocity|AmplitudeVelocityDepth)'
         r'|classic[01]\.keyFollowOverride|wavetable[0-2]\.sharpness|grain[0-2]\.(?:mode|spread|shift|detune)'
         r'|wavePWM[0-2]\.(?:enabled|width|detune)|hyper[0-2]\.(?:enabled|density|spread|sync)', key))
+
+
+def matrix_choice_group(identity):
+    if re.fullmatch(r'(?:mod|matrix)\d+\.source',identity):return 'source'
+    if re.fullmatch(r'mod\d+\.destination',identity):return 'destination'
+    if re.fullmatch(r'matrix\d+\.target\d+\.destination',identity):return 'matrixDestination'
+    return None
+
+
+MATRIX_CHOICE_GROUPS=('source','destination','matrixDestination')
 
 
 def extended_effect_descriptor(field):
@@ -329,17 +343,19 @@ def generate_header(parameters):
         binding=[index,*[byid[prefix+'.'+suffix] for suffix in ('open','page','cursor','confirm')],len(options)]
         for control in binding[1:5]:choice_controls[control]=len(choice_panels)
         choice_panels.append('{'+','.join(map(str,binding))+'}')
-        route=re.fullmatch(r'mod\d+\.(source|destination)',parameter['id'])
-        modulation_groups.append(('source','destination').index(route[1]) if route else -1)
+        group=matrix_choice_group(parameter['id'])
+        modulation_groups.append(MATRIX_CHOICE_GROUPS.index(group) if group else -1)
     lines.append('constexpr int kChoicePanelPageSize=10;')
     lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count; };')
     lines.append(f'inline constexpr std::array<ChoicePanelBinding,{len(choice_panels)}> kChoicePanelBindings{{{{'+','.join(choice_panels)+'}};')
     lines.append('inline constexpr std::array<int,kParamCount> kChoicePanelForControl{'+','.join(map(str,choice_controls))+'};')
     lines.append('struct ChoiceControls { int cursor,page; };')
     shared=','.join('{'+','.join(str(byid[f'ui.modulation.{field}.{part}']) for part in ('cursor','page'))+'}'
-                    for field in ('source','destination'))
-    lines.append('inline constexpr std::array<ChoiceControls,2> kMatrixChoiceControls{{'+shared+'}};')
+                    for field in MATRIX_CHOICE_GROUPS)
+    lines.append(f'inline constexpr std::array<ChoiceControls,{len(MATRIX_CHOICE_GROUPS)}> kMatrixChoiceControls{{{{'+shared+'}};')
     lines.append('inline constexpr std::array<int,kChoicePanelBindings.size()> kMatrixChoiceGroup{'+','.join(map(str,modulation_groups))+'};')
+    matrix=[i for i,p in enumerate(parameters) if p['id'].startswith('matrix')]
+    lines.append(f'inline constexpr std::array<int,{len(matrix)}> kModulationMatrixParameters{{'+','.join(map(str,matrix))+'};')
     if 'browser.category' in byid:
         for key,cpp in [('category','Category'),('page','Page'),('previous','Previous'),('next','Next'),('current','Current'),('count','Count'),('status','Status')]:
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
@@ -533,6 +549,8 @@ def main():
     if 'ui.page' not in existing:
         parameters.append(dict(id='ui.page',name='Virion Page',kind='choice',min=0,max=22,default=0,
                                choices=[title for title,_ in UI_PAGES],scale=1,unit='',readonly=True))
+    else:
+        next(p for p in parameters if p['id']=='ui.page')['choices']=[title for title,_ in UI_PAGES]
     for link in range(16):
         identity=f'ui.qlink.{link}'
         if identity not in existing:
@@ -603,11 +621,15 @@ def main():
         parameters.append(dict(id='browser.command',name='Preset Browser Command',kind='int',
                                min=0,max=23,default=0,scale=1,unit='',readonly=True))
     byid={p['id']:p for p in parameters}
-    for field in ('source','destination'):
+    matrix_choices={group:[] for group in MATRIX_CHOICE_GROUPS}
+    for identity in byid:
+        group=matrix_choice_group(identity)
+        if group:matrix_choices[group].append('ui.choice.'+identity)
+    for field,choices in matrix_choices.items():
         for part in ('cursor','page'):
-            original=byid[f'ui.choice.mod0.{field}.{part}']
-            if any(byid[f'ui.choice.mod{row}.{field}.{part}'].get('choices')!=original.get('choices') or
-                   byid[f'ui.choice.mod{row}.{field}.{part}']['max']!=original['max'] for row in range(1,32)):
+            original=byid[f'{choices[0]}.{part}']
+            if any(byid[f'{prefix}.{part}'].get('choices')!=original.get('choices') or
+                   byid[f'{prefix}.{part}']['max']!=original['max'] for prefix in choices[1:]):
                 raise ValueError(f'Modulation {field} menus must use the same {part} range and labels')
             identity=f'ui.modulation.{field}.{part}'
             spec=dict(original,id=identity,name=f'Modulation {field.title()} {part.title()}')

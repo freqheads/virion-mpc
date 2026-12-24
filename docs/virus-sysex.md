@@ -80,15 +80,16 @@ These are noncryptographic MIDI error checks.
 | Filters | Cutoff/link, resonance, serial 4/6 and parallel, balance, modes, envelope/keyfollow depths |
 | Envelopes | Amplitude/filter ADSR and TI envelopes 3/4 |
 | LFOs | Two basic LFOs, rates/clocks, selected pitch/width/cutoff/pan depths |
-| Matrix | Six TI slots and extra destinations inspected; supported routes fill available native slots |
+| Matrix | Six shared-source slots, each with three destination/amount pairs; supported routes retain their original slot and target |
 | Effects | Approximate chorus, delay/sync/feedback, distortion and TI reverb controls |
 | Common | Name, device/bank/program, transpose, pan, calibrated patch volume, amp-velocity sensitivity and tempo |
 | Arpeggiator | Stored mode, pattern, octave/hold/clock/tempo/length/swing and 32 user steps |
 
 Supported matrix sources are wheel, pressure, amp/filter envelopes, bipolar LFO
 1/2, note-on velocity, key and envelopes 3/4. Destinations are amplitude, pan,
-common transpose, oscillator mix and cutoff 1/2. Dedicated filter/key/LFO routes
-use the 32 native slots first; unsupported/overflow routes warn.
+common transpose, oscillator mix and cutoff 1/2. Dedicated LFO depths remain
+independent of those six slots. Active unsupported assignments are reported
+and retained in the source dump.
 
 Every report states that playback is approximate and counts unmapped bytes.
 This count includes reserved/inactive bytes and is not a missing-feature count.

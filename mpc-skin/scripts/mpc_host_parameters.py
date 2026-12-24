@@ -61,9 +61,10 @@ def project(ui, tui, qlinks, parameters):
     physical = {p['id']: aliases.get(i, i) for i, p in enumerate(parameters)}
     matrix_handles = {}
     for identity, index in physical.items():
-        choice = re.fullmatch(r'ui\.choice\.mod\d+\.(source|destination)\.(cursor|page)', identity)
+        choice = re.fullmatch(r'ui\.choice\.(?:mod|matrix)\d+(?:\.target\d+)?\.(source|destination)\.(cursor|page)', identity)
         if choice:
-            matrix_handles[index] = physical[f'ui.modulation.{choice[1]}.{choice[2]}']
+            group='matrixDestination' if '.target' in identity else choice[1]
+            matrix_handles[index] = physical[f'ui.modulation.{group}.{choice[2]}']
 
     def rewrite(value, handles):
         if isinstance(value, ui.Obj):

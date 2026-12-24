@@ -129,6 +129,29 @@ int main() {
     const auto pan = render(panned, 4096);
     check(power(pan.left, 0, 4096) < 1e-10 && power(pan.right, 0, 4096) > 0.001, "controller modulation pans voice");
 
+    auto grouped=std::make_unique<Engine>(),flat=std::make_unique<Engine>();
+    patch={};
+    patch.modulationMatrix[5]={ModSource::modWheel,
+        {{{ModDestination::pan,.6},{ModDestination::pitch,-4},{ModDestination::cutoff1,2}}}};
+    check(grouped->setPatch(patch),"sixth modulation slot loads with all three targets");
+    for(std::size_t i=0;i<3;++i) {
+        const auto target=patch.modulationMatrix[5].targets[i];
+        patch.modulation[i]={ModSource::modWheel,target.destination,target.amount};
+    }
+    patch.modulationMatrix={};
+    check(flat->setPatch(patch),"reference loads the three independent routes");
+    for(auto* engine:{grouped.get(),flat.get()}){engine->modWheel(.8);engine->noteOn(60,100);}
+    const auto groupAudio=render(*grouped,4096),flatAudio=render(*flat,4096);
+    check(groupAudio.left==flatAudio.left && groupAudio.right==flatAudio.right &&
+          power(groupAudio.right,0,4096)>power(groupAudio.left,0,4096),
+          "one source drives all three outputs exactly like three legacy routes");
+    check(grouped->setPatch(Patch{}),"a held-note edit clears the grouped matrix");
+    for(auto& route:patch.modulation)route={};
+    check(flat->setPatch(patch),"the equivalent held-note edit clears the legacy routes");
+    const auto clearedGroup=render(*grouped,1024),clearedFlat=render(*flat,1024);
+    check(clearedGroup.left==clearedFlat.left && clearedGroup.right==clearedFlat.right,
+          "reloading a patch with no matrix clears the live grouped route cache");
+
     Engine serial, parallel; patch = {}; patch.filter1Mode = FilterMode::lowpass24;
     patch.filter2Mode = FilterMode::highpass12; patch.cutoffHz = 1000; patch.cutoff2Hz = 800;
     serial.setPatch(patch); patch.filterRouting = FilterRouting::parallel; parallel.setPatch(patch);
