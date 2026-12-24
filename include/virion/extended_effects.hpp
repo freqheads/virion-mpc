@@ -50,6 +50,7 @@ public:
     // independent comparison option.
     void setTI2SendCurve(const std::array<std::int32_t,33>* sustain, bool expanded){
         sendCurve_=sustain!=nullptr && expanded;if(sustain)sendSustain_=*sustain;
+        delaySendMix_=-1.;
         configureSendWeights();
     }
     std::array<double,2> classicDelaySendWeights(double mix) const {
@@ -207,7 +208,7 @@ public:
         x=filterBank(x);
         x=chorus(x,chorus_,phase_,s.chorusDepthMs,s.chorusMix);
         x=phaser(x);
-        x=delay(x,delay_,true,delayTime_,s.delayFeedback,s.delayMix);x=reverb(x);x=atomizer(x);
+        x=delay(x,delay_,sendCurve_,delayTime_,s.delayFeedback,s.delayMix);x=reverb(x);x=atomizer(x);
         if(active(EffectModule::chorus))phase_=fract(phase_+s.chorusRateHz/rate_);
         if(active(EffectModule::delay))delayPhase_=fract(delayPhase_+s.delayModRateHz/rate_);
         if(active(EffectModule::phaser))phaserPhase_=fract(phaserPhase_+s.phaserRateHz/rate_);
@@ -367,7 +368,7 @@ private:
         for(unsigned c=0;c<2;++c){delayLow_[c]+=.08*(wet[c]-delayLow_[c]);
             wet[c]=s.delayColor<0?blend(wet[c],delayLow_[c],-s.delayColor):blend(wet[c],wet[c]-delayLow_[c],s.delayColor);}
         if(s.delayMode==0&&s.delayType==0)return x;
-        if(applySendCurve&&sendCurve_&&s.delayType==0) {
+        if(applySendCurve&&s.delayType==0) {
             if(delaySendMix_!=mix){delaySendMix_=mix;delaySend_=classicDelaySendWeights(mix);}
             return {x[0]*delaySend_[0]+wet[0]*delaySend_[1],x[1]*delaySend_[0]+wet[1]*delaySend_[1]};
         }

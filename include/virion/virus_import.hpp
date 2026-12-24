@@ -432,7 +432,10 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     }
     // Preserve the established render path until Expanded Effects is enabled.
     // These physical mappings are native approximations, not recovered TI laws.
-    fx.chorusType=static_cast<std::uint8_t>(std::min(get(103),6u));
+    // v9/v10 store the old Classic chorus ordinal zero. The firmware upgrade
+    // moves it to modern Classic (one); v11/v12 zero remains actual Off.
+    // Keep the original source bytes and modern user-selected Off intact.
+    fx.chorusType=static_cast<std::uint8_t>(usesLegacyTIParameterLayout(source)&&get(103)==0?1:std::min(get(103),6u));
     fx.chorusSecondaryMix=normal(get(104));fx.chorusDelayMs=.05+39.95*normal(get(108));
     fx.chorusFeedback=.95*bipolar(get(109));fx.chorusBalance=bipolar(source.parameters[109]);
     fx.chorusWaveform=static_cast<std::uint8_t>(std::min(get(110),5u));fx.chorusCrossoverHz=cutoff(get(111));

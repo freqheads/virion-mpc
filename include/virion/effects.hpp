@@ -227,7 +227,12 @@ public:
 
         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
         if (delay) {
-            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],legacyClassicDelaySend_);
+            // Keep the recovered ordinary-Classic return-gain profile within
+            // its qualified scope; algorithm unification does not qualify
+            // Tape/rhythm or selectively modulated return laws.
+            const bool sendCurve=legacyClassicDelaySend_ && baseSettings_.delayType==0 &&
+                baseSettings_.delayMode==1 && !(legacyModules_ & delayModule);
+            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve);
         }
 
         return extended_.processTIAtomizer(extended_.processTIReverb(result,c[reverbSize],c[reverbDamping],c[reverbMix]));

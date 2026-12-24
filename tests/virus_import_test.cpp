@@ -22,6 +22,13 @@ virion::VirusSingle source() {
 }
 int main() {
     using namespace virion;
+    for(const unsigned version:{9u,10u,11u,12u}) {
+        auto original=source();original.parameterCount=512;original.parameters[0]=std::uint8_t(version);
+        original.parameters[103]=0;original.parameters[105]=63;
+        const auto result=importVirusSingle(original);
+        check(result.patch.effects.chorusType==(version<11?1:0),"legacy Classic chorus upgrades without turning modern Off on");
+        check(result.patch.effects.chorusMix==63./127 && result.source.parameters[103]==0,"chorus upgrade preserves wet amount and original export bytes");
+    }
     {
         auto original=source();original.parameterCount=512;
         original.parameters[112]=original.parameters[228]=original.parameters[257]=0;
