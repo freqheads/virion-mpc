@@ -1922,10 +1922,8 @@ private:
     double sampleRate_ = 48000.0, tempo_ = 120.0, tailDecay_ = 0.99;
     bool sustain_ = false;
     std::uint64_t serial_ = 0;
-#if defined(__aarch64__) && defined(__ARM_NEON)
-    bool pairedFilterProcessing_=true;
-#else
+    // Experimental: enable explicitly at setup after qualifying the workload.
+    // Keep the shipping policy scalar while callback extremes remain mixed.
     bool pairedFilterProcessing_=false;
-#endif
 };
 } // namespace virion

@@ -1,0 +1,51 @@
+{
+  "baseline_main": "d3e7d93ddd74e63bdd2e50486edaf57194bfd857",
+  "source_commit_before_default_policy": "3aff9b3d57d730623fada18bc80d4dc7382c81e3",
+  "reports_commit": "d5f285f7dbf822a9b4dfad1b1067a27ba56b4c15",
+  "engine_sha256": "ac4a55d5e10823ebb1732a128c74f07d015104e9847fa81df84564300bd75629",
+  "shared_pin": "37bac0f92baed862bcf12d641eea78cb0faa24bb",
+  "toolchain": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev5",
+    "source_commit": "37bac0f92baed862bcf12d641eea78cb0faa24bb"
+  },
+  "default_policy": "PairedfilterprocessingOFF on allarchitectures. Setup APIguarded, no UI/Patch/Voice/schema changes.",
+  "preservation": "Independent review: renderScalar literal bodymatchesd3, pairedmethods matchfrozenR3; only Engine flagdefaultchanged.",
+  "checks": [
+    {
+      "label": "native",
+      "argv": [
+        "make",
+        "-C",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-polyphonic-paired-dispatch",
+        "-j2",
+        "test",
+        "PYTHON=/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-edm-fidelity-cpu-round4-100/private/edm-fidelity-cpu-round4-100/consumer37-venv/bin/python",
+        "CXXFLAGS=-O2 -std=c++17 -Wall -Wextra -Werror -pedantic -isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1"
+      ],
+      "returncode": 0,
+      "log_sha256": "df2039734de7eb8702a93bfcf522d4beedafc8a97b2ca8567d66650531d7f85e"
+    },
+    {
+      "label": "comparison",
+      "argv": [
+        "make",
+        "-C",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-polyphonic-paired-dispatch",
+        "-j2",
+        "comparison-test",
+        "PYTHON=/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-edm-fidelity-cpu-round4-100/private/edm-fidelity-cpu-round4-100/consumer37-venv/bin/python",
+        "CXXFLAGS=-O2 -std=c++17 -Wall -Wextra -Werror -pedantic -isystem /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1"
+      ],
+      "returncode": 0,
+      "log_sha256": "e0690b9e59e22e782204d968cf6f95983d036781b5b9d88fe0718205ddf9376c"
+    }
+  ],
+  "independent_investigator": "/root/edm4_001",
+  "independent_receipt_sha256": "008abd0ccf011b1d4d6ecf5c33780972f7f81943d0d775f563590921af011024",
+  "independent_report_sha256": "bc0025ed5fb803e071e21bbc09ad901fe8e4c43ed16d90da70c8e929586b1e5c",
+  "independent_qualification_sha256": "22748691237611857a4048d834a42297b49ea6370ade6421eff577f35015a84e",
+  "scope": "Source integration only; originalCPUcohortsandrawmeasurements unchanged. ARMcompilationreceipts in priorreport refer tofrozenexperimentalbuild, notnewdefaultOFFbinary. No newtargetperformance/install/restart.",
+  "prior_100_ledger_unchanged_sha256": "226609a7cbd775c8f39228d3ddb39aef3c33b2ae9c646ef73335cfdd6547b00d",
+  "timing_projection_unchanged_sha256": "d77378a99a1350a48a12ec802e936ef424a2b49a42c575a62dd6a8b8574b4836"
+}

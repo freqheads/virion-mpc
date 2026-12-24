@@ -27,7 +27,8 @@ distinct filters passed to the pair adapter must have identical coefficients
 and cascade mode. Engine control updates establish that invariant across a
 voice's Unison lanes. No samples or histories are shared between lanes.
 
-The Engine admits paired processing on AArch64 NEON at Unison 4–8 only when both
+Paired processing is default-OFF. When explicitly enabled, the Engine admits
+it on AArch64 NEON at Unison 4–8 only when both
 filters use the ordinary recovered integer kernel. Analog, bypass, generic,
 lower-Unison and other architectures use the original scalar renderer.
 `Engine::setPairedFilterProcessing(bool)` is a setup-time override: it rejects

@@ -66,6 +66,12 @@ Baseline: `d3e7d93ddd74e63bdd2e50486edaf57194bfd857`. Shared runtime pin: `37bac
 
 Scalar summaries and input hashes are in [the report](polyphonic-cpu-round3.json) and [timing data](polyphonic-cpu-round3-timing.json). [The campaign ledger](polyphonic-cpu-round3-campaign.json) records 100 newly spawned actual investigator identities, excludes the coordinator and does not count followups as new agents. Raw firmware, tables, snapshots and audio remain private.
 
-The implementation is reviewable on the isolated `codex/virion-polyphonic-paired-dispatch` branch. It has not been merged into shipping main, deployed or released. Given the mixed callback results, retain the shipping scalar policy until targeted device qualification and an explicit promotion decision.
+The recorded measurements above apply to the frozen experimental build. At the
+user's subsequent request to merge these results, the integration keeps
+`pairedFilterProcessing_` default-OFF on every architecture. The implementation
+and evidence can therefore be merged while retaining the shipping scalar
+policy. Explicit setup-time enabling remains subject to the AArch64/filter/
+Unison guards; enabling that policy by default is a separate decision requiring
+targeted qualification. No device install or restart accompanies this merge.
 
 Local implementation commit: `3aff9b3d57d730623fada18bc80d4dc7382c81e3`. All 100 investigator receipts are terminal and hashed. The final independent audit verified all 99 prior receipts plus the public scalar projection. Historical coverage-file gaps and the earlier stale launch-ledger snapshot are declared in the final ledger; archived investigator files were not rewritten. Adding these closeout links/hashes after that review changed metadata only.

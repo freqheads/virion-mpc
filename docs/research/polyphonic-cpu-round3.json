@@ -2,12 +2,12 @@
   "schema": 1,
   "baseline": "d3e7d93ddd74e63bdd2e50486edaf57194bfd857",
   "objective": "Reduce sustained polyphonic/Unison CPU while preserving sound; investigate growing load separately from expected release overlap.",
-  "status": "Qualified experimental implementation; not promoted to shipping main or installed.",
+  "status": "Implementation, regression tests and100-investigator evidence integrated on userrequest; pairedprocessing remains setup-only opt-in/defaultOFF. No hardware install.",
   "implementation": {
     "engine_sha256": "bd0319044175bf385bae9aa66071bbd5c7cc5e98a552dbeb4434cceaa26afb72",
     "shared_pin": "37bac0f92baed862bcf12d641eea78cb0faa24bb",
     "shared_primitive": "dsp_lab::runtime::dot5I32x2",
-    "admission": "Experimental candidate auto-admits AArch64 NEON, Unison>=4, both ordinary recovered nonanalog/nonbypass filters. Scalar otherwise.",
+    "admission": "Measured prototype auto-admitted AArch64NEON/U4+ordinaryrecoveredbothfilters. Integration keeps setup flagdefaultOFF on all architectures; explicitenable retains the same guards.",
     "configuration": "Engine::setPairedFilterProcessing is setup-only, rejected while AMP voices active; no Patch/Voice/schema/UI changes.",
     "production_promotion": false
   },
@@ -157,5 +157,15 @@
   "actual_new_investigators": 100,
   "terminal_investigators": 100,
   "final_independent_audit_sha256": "11cbdd8d0f971f01a4c0e32b50ffcd0b1184e982ebb7bd3fb7515f0fee8b43bb",
-  "final_metadata_note": "100 reviewed the draft public report/timing; subsequent source-commit/ledger links and final receipt hashes are metadata-only additions. No measurements or DSP changed."
+  "final_metadata_note": "100 reviewed the draft public report/timing; subsequent source-commit/ledger links and final receipt hashes are metadata-only additions. No measurements or DSP changed.",
+  "integration": {
+    "measured_prototype_engine_sha256": "bd0319044175bf385bae9aa66071bbd5c7cc5e98a552dbeb4434cceaa26afb72",
+    "default_off_engine_sha256": "ac4a55d5e10823ebb1732a128c74f07d015104e9847fa81df84564300bd75629",
+    "parent_report_sha256": "e6366a814994f74fb8a86825a56f895bf6cd6d6e9677c1c80ae797a47dd60dd3",
+    "default_processing_policy": "scalar, allarchitectures",
+    "native_and_comparison_suites": "pass with fresh publishedGit37 environment",
+    "setup_optin_normal_and_asan_ubsan": "128Engine cases plusCascade histories/literalrounding/noalloc pass, AArch64pair exercised",
+    "integration_receipt": "polyphonic-cpu-round3-integration.json",
+    "no_new_cpu_timing_or_hardware_claim": true
+  }
 }
