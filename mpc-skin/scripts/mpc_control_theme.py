@@ -76,10 +76,12 @@ def install(ui,definitions,tabs,layout,params,out,label):
         # Reserve room for the shared chevron without reducing the touch area.
         right=min(w-36,min((rect(n)[0]-4 for n in arrows),default=w-36))
         if vx+vw>right:put(get(value,'bounds'),'bounds',f'{vx} {vy} {max(1,right-vx)} {vh}')
-        children.insert(0,ui.entry('dropdown body',BODY_COMPONENT,
-            ui.obj(('version',1),('handleName','Data')),' '.join(map(str,body)),
-            'No','Show','Always'))
-        put(definition,'backgroundData',ui.background_data(PANEL_COLOUR))
+        background=BODY_COLOUR if body==(0,0,w,h) else PANEL_COLOUR
+        if background!=BODY_COLOUR:
+            children.insert(0,ui.entry('dropdown body',BODY_COMPONENT,
+                ui.obj(('version',1),('handleName','Data')),' '.join(map(str,body)),
+                'No','Show','Always'))
+        put(definition,'backgroundData',ui.background_data(background))
         labels=[]
         for node in children:
             cd=get(node,'componentData')
@@ -88,7 +90,7 @@ def install(ui,definitions,tabs,layout,params,out,label):
             labels.append(dict(name=get(cd,'name'),kind=get(data,'type'),text=get(data,'text',''),
                 bounds=list(rect(node)),size=get(native_font,'height'),bold=get(native_font,'style')=='Bold',
                 colour=get(style,'colour'),align=get(style,'justification'),handle=get(data,'handleName')))
-        styled[key]=dict(body=list(body),image='',background_colour=PANEL_COLOUR,
+        styled[key]=dict(body=list(body),image='',background_colour=background,
                          body_colour=BODY_COLOUR,labels=labels)
     def collect(children,x,y,inherited,conditions,stack,records):
         for node in children:
@@ -110,6 +112,71 @@ def install(ui,definitions,tabs,layout,params,out,label):
         collect(get(get(tab,'componentDefinition'),'componentsData',[]),0,0,None,[],set(),records)
         page['dropdowns']=records
     return len(styled)
+
+
+
+def install_parameter_focus(ui, definitions, tabs, parameters):
+    """Give the native wheel's focus owner a visible, non-interactive outline."""
+    by_name={get(item,'key'):get(item,'value') for item in definitions}
+    visited=set()
+    owners=set()
+
+    def visit(children, inherited=None):
+        for node in children:
+            component=get(node,'componentData')
+            key=get(component,'type')
+            if key not in by_name:
+                continue
+            remap={get(pair,'key'):get(pair,'value')
+                   for pair in get(get(node,'handle remapping'),'map',[])}
+            handle=remap.get('Data',inherited)
+            if handle=='Data':
+                handle=inherited
+            definition=by_name[key]
+            nested=get(definition,'componentsData')
+            bounds=get(node,'bounds')
+            parameter=re.fullmatch(r'Parameter (\d+)',handle or '')
+            focusable=get(bounds,'acceptsHWFocus')=='Yes'
+            if parameter and focusable and not key.startswith('ChoicePanel'):
+                identity=parameters[int(parameter[1])]['id']
+                actions=get(definition,'actions',[])
+                # Readonly schema entries also carry writable native aliases.
+                # Admit alias controls by their actual edit and picker actions.
+                editable=not parameters[int(parameter[1])].get('readonly')
+                for action in actions:
+                    target=re.fullmatch(r'Parameter (\d+)',get(action,'handleName',''))
+                    if (get(action,'handler') in ('Q-Link','Show Overlay') or
+                        (target and parameters[int(target[1])]['id'].startswith('ui.choice.'))):
+                        editable=True
+                if editable and not identity.startswith('browser.'):
+                    owners.add(key)
+            visit_key=(key,handle)
+            if visit_key not in visited:
+                visited.add(visit_key)
+                visit(nested,handle)
+
+    for tab in tabs:
+        visit(get(get(tab,'componentDefinition'),'componentsData'))
+
+    for key in owners:
+        children=get(by_name[key],'componentsData')
+        outline=next((node for node in children
+                      if get(get(node,'componentData'),'type')=='Focus'),None)
+        if outline is None:
+            outline=ui.entry('focus','Focus',ui.focus_data('fff4f3ef'),
+                             '0 0 1 1','No','Show','WhenFocussed')
+            put(get(outline,'bounds'),'boundsType','Proportional')
+            # A selector's background must sit below its focus outline.
+            position=1 if children and get(get(children[0],'componentData'),'type')==BODY_COMPONENT else 0
+            children.insert(position,outline)
+        focus_data=get(get(outline,'componentData'),'data')
+        put(focus_data,'backgroundColour','00000000')
+        put(focus_data,'outlineColour','fff4f3ef')
+        put(focus_data,'outlineThickness',2.0)
+        for child in children:
+            component=get(child,'componentData')
+            if get(component,'type')=='Button' and get(get(component,'data'),'handleName')=='Data':
+                put(get(child,'bounds'),'acceptsHWFocus','No')
 
 
 def visible(record,params):

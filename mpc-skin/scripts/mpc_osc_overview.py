@@ -101,7 +101,7 @@ def build_mixer(c,*,compact=False):
     for second_gate in (f'IndexedEnabling/0/8/Parameter {b["source1.algorithm"]}',
                         f'RangedEnabling/2/7/8/Parameter {b["source1.algorithm"]}'):
         gates=[f'IndexedEnabling/0/8/Parameter {b["source0.algorithm"]}',second_gate]
-        c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))
+        c.children.append(ui.entry('Sub waveform','SubWaveSwitch',ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes' if compact else 'Children','Hide','Always',remap=[('Data',f'Parameter {b["subWaveform"]}')],invalidating=gates))
     c.slots.append(dict(index=b['subWaveform'],x=x,y=y,w=w,h=h,style='subWaveSwitch',caption=None,source=None,family=None))
 
 

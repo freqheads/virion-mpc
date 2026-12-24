@@ -135,6 +135,8 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
                     logical_function_key=function,logical_subtab=subtab,is_more=False)
         if original in ('FILTER','ENV','LFO'):
             page['state_name']={'FILTER':'FILTER','ENV':'ENVELOPE','LFO':'LFO'}[original]
+        if page['kind']=='filterpanels':
+            put(get(qlink,'Q-Links'),'Q-Link 14',by_id['ui.filter2.cutoffOrOffset'])
         if 'arp_steps' in page:
             start,stop=page['arp_steps']
             targets=[by_id[f'ui.arp.velocity.{step}'] for step in range(start,stop)]

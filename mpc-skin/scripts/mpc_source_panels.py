@@ -85,10 +85,11 @@ def build_selectors(c,osc,combined):
     menu_actions=[ui.action(event,'Show Overlay','Data','menu overlay')
                   for event in ('Mouse Down','Enter Pressed')]
     if combined:
+        mode_actions=[ui.action('Mouse Down','Q-Link','Data'),*menu_actions]
         c.define(selector,[c.label('osc',f'OSC {osc+1}','10 0 66 32',19,'fff4f3ef'),
             c.label('type','TYPE','86 0 48 32',13,'ffaeb0b7'),
             c.label('value',None,'144 0 218 32',17,'fff4f3ef','Value'),
-            c.label('arrow','v','368 0 20 32',16,'fff4f3ef')],menu_actions)
+            c.label('arrow','v','368 0 20 32',16,'fff4f3ef')],mode_actions)
         c.define(table_selector,[c.label('caption','WAVETABLE','10 0 82 32',13,'ffaeb0b7'),
             c.label('value',None,f'98 0 {table_width-134} 32',16,'fff4f3ef','Value'),
             c.label('arrow','v',f'{table_width-24} 0 20 32',16,'fff4f3ef')],menu_actions)

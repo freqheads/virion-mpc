@@ -286,7 +286,7 @@ def build(sdk, *, native_tabs=False):
     for name,data in [('knob overlay',ui.knob_overlay_data()),('knob bipolar',ui.knob_overlay_data(True)),('menu overlay',ui.menu_overlay_data())]:
         definitions.append(ui.obj(('key',name),('value',ui.overlay_component('MenuOverlay' if name=='menu overlay' else 'KnobOverlay',data,'ff141517'))))
     section_names=list(dict.fromkeys(p['section'] for p in pages));subcounts={};source_row_variants={}
-    def control(index,x,y,w,h,style='normal',caption=None):
+    def control(index,x,y,w,h,style='normal',caption=None,*,qlink=None):
         p=params[index];key=f'p{index}-{style}'
         if style=='sourceRow':
             variants=source_row_variants.setdefault(index,{})
@@ -423,6 +423,10 @@ def build(sdk, *, native_tabs=False):
             focus=ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {w} {h}','No','Show','WhenFocussed')
             actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')] if (p['kind']=='choice' or p.get('menuChoices')) and p['id'] not in ('unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel') else ui.control_actions(overlay)
             if style in ('sourceFMMode','filterSelect'):actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
+            if qlink is not None:
+                for action in actions:
+                    if mpc_navigation.get(action,'handler')=='Q-Link':
+                        mpc_navigation.put(action,'handleName',f'Parameter {qlink}')
             define(key,[focus]+children,actions)
         return ui.entry(theme.title(p),key,ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')])
     defined=set()
@@ -559,7 +563,9 @@ def build(sdk, *, native_tabs=False):
                     shared=component_index is not None
                     if shared:style='sharedKnob'
                     if not shared or component_index not in shared_filter_controls:
-                        node=control(component_index if shared else index,xx,yy,136,110,style,caption_parameter if shared else title)
+                        qlink=byid['ui.filter2.cutoffOrOffset'] if native_tabs and f==1 and position==0 else None
+                        node=control(component_index if shared else index,xx,yy,136,110,style,
+                                     caption_parameter if shared else title,qlink=qlink)
                         if link_state is not None and not shared:mpc_extra_panels.when(node,f'IndexedEnabling/{link_state}/2/Parameter {byid["filterCutoffLink"]}',ui)
                         if filter_modes is not None:mpc_extra_panels.when(node,f'RangedEnabling/7/10/11/Parameter {byid["filter1Mode"]}',ui)
                         children.append(node)
@@ -571,7 +577,8 @@ def build(sdk, *, native_tabs=False):
                 for f in range(2):
                     x=24+628*f;d.rounded_rectangle((x,88,x+604,616),radius=8,fill=PANEL,outline=EDGE)
                     mode=byid[f'filter{f+1}Mode'];selector=f'FilterMode{f}'
-                    define(selector,[label('filter',f'FILTER {f+1}   >','8 2 170 40',21,'fff4f3ef'),label('mode',None,'192 2 380 40',21,'fff4f3ef','Value')],[ui.action('Mouse Down','Show Overlay','Data','menu overlay')])
+                    define(selector,[label('filter',f'FILTER {f+1}   >','8 2 170 40',21,'fff4f3ef'),label('mode',None,'192 2 380 40',21,'fff4f3ef','Value')],
+                           [ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay')])
                     children.append(ui.entry(f'Filter {f+1} mode',selector,ui.obj(('version',1),('handleName','Data')),f'{x+6} 92 592 48','Yes','Show','Always',remap=[('Data',f'Parameter {mode}')]))
                     slots.append(dict(index=mode,x=x+6,y=92,w=592,h=48,style='mode'));mapping[f'Q-Link {15+f}']=mode
                     d.rounded_rectangle((x+12,142,x+592,338),radius=4,fill='#18191d')
@@ -669,6 +676,7 @@ def build(sdk, *, native_tabs=False):
     native_controls(ui,definitions,tabs)
     if native_tabs:
         tabs,qlinks,section_names=mpc_navigation.install_native(ui,definitions,tabs,qlinks,layout,params,label)
+        mpc_control_theme.install_parameter_focus(ui,definitions,tabs,params)
     else:
         tabs,qlinks,section_names=mpc_navigation.install(ui,definitions,tabs,qlinks,layout,params,out,label)
     replacements=[

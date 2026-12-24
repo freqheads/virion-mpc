@@ -13,12 +13,17 @@ def build(c):
     def gate(index, enabled):
         return f'IndexedEnabling/{int(enabled)}/2/Parameter {index}'
 
-    def selector(identity, rect, native):
+    def matrix_link(row, field):
+        return c.byid[f'ui.matrix.qlink{(3-row)*4+field}'] if row<4 else None
+
+    def selector(identity, rect, native, link=None):
         index = c.byid[identity]
         _, _, width, height = rect
         key = f'MatrixSelector{index}'
         actions = [ui.action('Mouse Down', 'Show Overlay', 'Data', 'menu overlay'),
                    ui.action('Enter Pressed', 'Show Overlay', 'Data', 'menu overlay')]
+        if link is not None:
+            actions.insert(0,ui.action('Mouse Down','Q-Link',f'Parameter {link}'))
         c.define(key, [c.label('Selected option', None, f'8 0 {width-16} {height}',
                               17, 'fff4f3ef', 'Value')], actions)
         visible = f'IndexedEnabling/{int(native)}/2/{view}'
@@ -37,10 +42,13 @@ def build(c):
     def rect_text(rect):
         return ' '.join(map(str, rect))
 
-    def place(name, kind, rect, index, conditions, *, focus='Yes', data=None):
+    def place(name, kind, rect, index, conditions, *, focus='Yes', data=None, link=None):
+        remap=[('Data',f'Parameter {index}')]
+        if link is not None:
+            remap.append(('DepthQLink',f'Parameter {link}'))
         c.children.append(ui.entry(name, kind, data or ui.obj(('version',1),('handleName','Data')),
                                    rect_text(rect), focus, 'Hide', 'Always',
-                                   remap=[('Data',f'Parameter {index}')], invalidating=conditions))
+                                   remap=remap, invalidating=conditions))
 
     def record(index, rect, style, native):
         x,y,w,h = rect
@@ -54,7 +62,7 @@ def build(c):
                  '3 29 94 14','No','Show','Always'),
         c.label('Depth value',None,'3 4 94 23',17,'fff4f3ef','Value',
                 align='horizontallyCentred verticallyCentred')
-    ], ui.control_actions('knob bipolar'))
+    ], [ui.action('Mouse Down','Q-Link','DepthQLink'),*ui.control_actions('knob bipolar')[1:]])
 
     for bank,text in enumerate(('TI', 'NATIVE')):
         x=780+112*bank
@@ -77,7 +85,7 @@ def build(c):
         source_rect=(68,y,180,52)
         for native in (False,True):
             prefix=f'matrix{row}' if native else f'ui.tiMatrix.{row}'
-            selector(prefix+'.source', source_rect, native)
+            selector(prefix+'.source', source_rect, native, matrix_link(row,0))
         for leg in range(3):
             x=266+330*leg
             destination_rect=(x,y,208,52)
@@ -92,7 +100,8 @@ def build(c):
                 conditions=[visible]
                 if not native:
                     conditions.append(gate(c.byid[destination+'.available'],True))
-                place(amount,'MatrixDepth',amount_rect,index,conditions)
+                link=matrix_link(row,leg+1)
+                place(amount,'MatrixDepth',amount_rect,index,conditions,link=index if link is None else link)
                 if not native:
                     place(amount+' stored value','Label',amount_rect,index,
                           [visible,gate(c.byid[destination+'.available'],False)],focus='No',

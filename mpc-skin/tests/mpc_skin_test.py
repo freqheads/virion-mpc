@@ -621,14 +621,15 @@ class MpcSkinTests(unittest.TestCase):
         pages=[t for t in self.logical_pages if t['fnKeyIndex']==5]
         bank_size,height=(16,256) if NATIVE_TABS else (32,112)
         self.assertEqual(len(pages),32//bank_size)
-        template=self.defs['ArpStepEditor']['componentsData']
+        editor=self.defs['ArpStepEditor']
+        template=[node for node in editor['componentsData'] if node['componentData']['type']!='Focus']
         self.assertEqual([n['componentData']['type'] for n in template],['XYPad','Label','Label'] if NATIVE_TABS else ['XYPad','Label'])
         pad,readout=template[:2]
         self.assertEqual(pad['bounds']['bounds'],f'0 0 72 {height}')
         self.assertEqual(readout['bounds']['bounds'],f'0 {height} {36 if NATIVE_TABS else 72} 18')
         if NATIVE_TABS:
             display=template[2]['componentData']['data']
-            self.assertEqual((display['type'],display['handleName']),('Value','VelocityQLink'))
+            self.assertEqual((display['type'],display['handleName']),('Value','Data'))
         for bank,arp in enumerate(pages):
             nodes=arp['componentDefinition']['componentsData']
             editors=[n for n in nodes if n['componentData']['type']=='ArpStepEditor']
@@ -641,7 +642,10 @@ class MpcSkinTests(unittest.TestCase):
                 remap={pair['key']:pair['value'] for pair in node['handle remapping']['map']}
                 self.assertEqual(node['bounds']['bounds'],f'{x} {y+48} 72 {height+18}')
                 expected={'Data':velocity,'StepLength':length}
-                if NATIVE_TABS:expected['VelocityQLink']=f'Parameter {byid[f"ui.arp.velocity.{step}"]}'
+                if NATIVE_TABS:
+                    step_link=f'Parameter {byid[f"ui.arp.velocity.{step}"]}'
+                    expected.update(Data=step_link,StepVelocity=velocity)
+                    self.assertEqual(node['bounds']['acceptsHWFocus'],'Yes')
                 self.assertEqual(remap,expected)
                 data=pad['componentData']['data']
                 self.assertEqual(remap[data['xPositionHandle']],length)
@@ -1317,10 +1321,14 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertLessEqual(x+w,item['w']);self.assertLessEqual(y+h,item['h'])
                 definition=self.defs[item['component']]
                 fills=[n for n in definition['componentsData'] if n['componentData']['name']=='dropdown body']
-                self.assertEqual(len(fills),1)
-                self.assertEqual(fills[0]['componentData']['type'],'NativeDropdownBody')
-                self.assertEqual(fills[0]['bounds']['bounds'],' '.join(map(str,item['body'])))
-                self.assertEqual(fills[0]['bounds']['acceptsHWFocus'],'No')
+                if (x,y,w,h)==(0,0,item['w'],item['h']):
+                    self.assertEqual(fills,[])
+                    self.assertEqual(item['background_colour'],item['body_colour'])
+                else:
+                    fill,=fills
+                    self.assertEqual(fill['componentData']['type'],'NativeDropdownBody')
+                    self.assertEqual(fill['bounds']['bounds'],' '.join(map(str,item['body'])))
+                    self.assertEqual(fill['bounds']['acceptsHWFocus'],'No')
                 for state in ('focussed','unfocussed'):
                     self.assertEqual(definition['backgroundData'][state]['image'],'')
                     self.assertEqual(definition['backgroundData'][state]['colour'],item['background_colour'])
@@ -1497,8 +1505,9 @@ class MpcSkinTests(unittest.TestCase):
                                  [{'key':'Data','value':f'Parameter {controls[key]}'}])
                 self.assertEqual(field['bounds']['acceptsHWFocus'],'Yes')
                 definition=self.defs[field['componentData']['type']]
-                self.assertEqual(definition['componentsData'][0]['componentData']['data']['text'],
-                                 name.upper())
+                caption=next(node['componentData']['data']['text'] for node in definition['componentsData']
+                             if node['componentData']['name']=='name')
+                self.assertEqual(caption,name.upper())
 
     def test_native_tab_main_has_overview_soft_knobs_and_filter_controls(self):
         self._require_native_tabs()
@@ -1583,6 +1592,47 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(shield['componentData']['type'],'NativeGraphReadOnlyShield')
             self.assertEqual(shield['bounds']['bounds'],node['bounds']['bounds'])
             self.assertGreater(children.index(shield),children.index(node))
+
+    def test_native_tab_parameter_focus_boxes_and_qlink_targets(self):
+        self._require_native_tabs()
+        byid={p['id']:i for i,p in enumerate(self.params)}
+        def parameter(identity):
+            return f'Parameter {byid[identity]}'
+
+        def outline(definition):
+            ring,=[node for node in definition['componentsData'] if node['componentData']['type']=='Focus']
+            self.assertEqual(ring['bounds']['whenVisible'],'WhenFocussed')
+            self.assertEqual(ring['bounds']['acceptsHWFocus'],'No')
+            self.assertEqual(ring['componentData']['data']['outlineThickness'],2.0)
+
+        for key in ('HeaderPatch','HeaderMaster','TISoftKnob0','SourceMode0','SourceTableSelector0',
+                    'SourceFMHeader','MatrixDepth','ArpStepEditor','SubWaveSwitch'):
+            with self.subTest(control=key):
+                outline(self.defs[key])
+
+        mod=next(tab for tab in self.logical_pages if tab['fnKeyIndex']==3)
+        source=parameter('ui.tiMatrix.0.source')
+        selector=self.defs[f'MatrixSelector{byid["ui.tiMatrix.0.source"]}']
+        outline(selector)
+        action=next(item for item in selector['actions'] if item['handler']=='Q-Link')
+        self.assertEqual(action['handleName'],parameter('ui.matrix.qlink12'))
+        for node in mod['componentDefinition']['componentsData']:
+            binding={p['key']:p['value'] for p in node.get('handle remapping',{}).get('map',[])}
+            if binding.get('Data')==source:
+                self.assertEqual(node['bounds']['acceptsHWFocus'],'Yes')
+            if (binding.get('Data')==parameter('ui.tiMatrix.0.amount0') and
+                node['componentData']['type']=='MatrixDepth'):
+                self.assertEqual(binding['DepthQLink'],parameter('ui.matrix.qlink13'))
+
+        native_links=self.native_qlinks['Screen Mode Q-Links']['map']
+        filters=next(row for row in native_links if (row['Tab'],row['SubTab'])==(3,1))
+        index=byid['ui.filter2.cutoffOrOffset']
+        self.assertEqual(filters['Q-Links']['Q-Link 14'],self.native_aliases.get(index,index))
+        for identity in ('cutoff2Hz','filter1.graph.offset'):
+            definition=self.defs[f'p{byid[identity]}-filtermini']
+            outline(definition)
+            action=next(item for item in definition['actions'] if item['handler']=='Q-Link')
+            self.assertEqual(action['handleName'],f'Parameter {index}')
 
     def test_native_tab_osc_section_has_one_page_with_three_editors(self):
         self._require_native_tabs()

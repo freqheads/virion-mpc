@@ -215,15 +215,15 @@ def build(c):
         editor='ArpStepEditor'
         if start==0:
             height=256 if banked else 112
-            axes=ui.obj(('version',1),('xPositionHandle','StepLength'),('yPositionHandle','Data'),('image','puck-red.png'))
+            axes=ui.obj(('version',1),('xPositionHandle','StepLength'),
+                        ('yPositionHandle','StepVelocity' if banked else 'Data'),('image','puck-red.png'))
             readout=ui.label_data('Value','ffb8bac0',11,'horizontallyCentred verticallyCentred')
             readout=ui.Obj([(key,'WithPrefix[L ]/StepLength' if key=='handleName' else value) for key,value in readout])
-            actions=[ui.action('Mouse Down','Q-Link','VelocityQLink')] if banked else []
+            actions=[ui.action('Mouse Down','Q-Link','Data')] if banked else []
             children=[ui.entry('Step length velocity','XYPad',axes,f'0 0 72 {height}','No','Show','Always'),
                       ui.entry('Step length readout','Label',readout,f'0 {height} {36 if banked else 72} 18','No','Show','Always')]
             if banked:
                 value=ui.label_data('Value','fff4f3ef',11,'horizontallyCentred verticallyCentred')
-                value=ui.Obj([(key,'VelocityQLink' if key=='handleName' else item) for key,item in value])
                 children.append(ui.entry('Step velocity readout','Label',value,f'36 {height} 36 18','No','Show','Always'))
             c.define(editor,children,actions)
         for step,x,y,height in arp_step_geometry(page):
@@ -237,10 +237,11 @@ def build(c):
                                ('numFrames',128),('handleName',f'Parameter {velocity}'))
                 c.children.append(ui.entry(f'Step {step+1} velocity display {state}','Image',display,
                     f'{x} {y+48} 72 {height}','No','Hide','Always',invalidating=[f'IndexedEnabling/{state}/2/Parameter {enabled}']))
-            remap=[('Data',f'Parameter {velocity}'),('StepLength',f'Parameter {length}')]
-            if banked:remap.append(('VelocityQLink',f'Parameter {byid[f"ui.arp.velocity.{step}"]}'))
+            focus_target=byid[f'ui.arp.velocity.{step}'] if banked else velocity
+            remap=[('Data',f'Parameter {focus_target}'),('StepLength',f'Parameter {length}')]
+            if banked:remap.append(('StepVelocity',f'Parameter {velocity}'))
             c.children.append(ui.entry(f'Step {step+1} editor',editor,ui.obj(('version',1),('handleName','Data')),
-                f'{x} {y+48} 72 {height+18}','No','Show','Always',remap=remap))
+                f'{x} {y+48} 72 {height+18}','Yes' if banked else 'No','Show','Always',remap=remap))
             add(length,x,y+48,72,height,'step.length');add(velocity,x,y+48,72,height,'step.velocity')
         if banked:
             for row in range(4):
