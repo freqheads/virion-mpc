@@ -116,24 +116,20 @@ keeps its numeric mapping. The SDK requires a contiguous index space.
 Desktop builds retain the full list. To build the standalone package with
 the original numeric interface, pass `--full-host-parameters` to `scripts/build_mpc.py`.
 
-The modulation matrix shares Source and Destination popup artwork across
-routes and reuses one Amount widget across its eight pages. Each route keeps
-its own Source, Destination, and Amount. The standalone editor uses one
-wheel cursor and page per column, seeded from the route being edited. The
-popup keeps its own Open and Confirm actions so wheel presses still select
-the intended route. The in-skin preset picker binds each row and the page
-buttons to their native MPC actions. Its caption bindings provide the live
-factory and user preset names to the MPC skin.
+The six modulation slots each have a source and three destination and amount
+pairs. The standalone editor reuses ten option rows across the Source and
+Destination menus. Turning the data wheel browses the current route's options.
+Press the wheel or tap an option to apply it. The in-skin preset picker uses
+native MPC actions and displays the live factory and user preset names.
 
 The three Soft Knobs on Main follow the loaded TI preset's assignments. An
 effect mix assignment displays the selected effect type. Direct assignments
 edit the same sound settings as the dedicated controls, and controller
 assignments drive the preset's modulation routes.
 
-The ARP key cycles between steps 1–16 and 17–32. On each page, the 16 Screen
-Q-Links edit the visible steps' velocity offsets in order, reading the physical
-knobs left to right and top to bottom. Tap a numbered step to toggle it, or drag
-its pad horizontally for length and vertically for velocity. The settings
+The ARP key cycles between steps 1–16 and 17–32. Screen Q-Links 1–16 edit
+steps 1–16 on the first page and steps 17–32 on the second. Tap a numbered step
+to toggle it, or drag its pad horizontally for length and vertically for velocity. The settings
 above the steps are touch controls. Each step retains its own automation.
 The lowest Q-Link detent reads **OFF** and stores velocity 0 with the step
 disabled. The next detent reads **0** and enables the step at zero velocity.

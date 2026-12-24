@@ -246,7 +246,7 @@ def build(c):
             for row in range(4):
                 x=26+304*row
                 c.rects.append(f'{x} 206 304 {48+height+22}')
-                first=13-4*row
+                first=1+4*row
                 d.text((x+152,552),f'VELOCITY  /  Q-LINKS {first}-{first+3}',
                        font=c.font(14),fill=MUTED,anchor='mm')
         return True

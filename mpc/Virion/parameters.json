@@ -73737,5 +73737,126 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.pick",
+    "name": "Matrix Option Touch",
+    "kind": "int",
+    "min": 0,
+    "max": 10,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row0",
+    "name": "Matrix Option 1",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row1",
+    "name": "Matrix Option 2",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row2",
+    "name": "Matrix Option 3",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row3",
+    "name": "Matrix Option 4",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row4",
+    "name": "Matrix Option 5",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row5",
+    "name": "Matrix Option 6",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row6",
+    "name": "Matrix Option 7",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row7",
+    "name": "Matrix Option 8",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row8",
+    "name": "Matrix Option 9",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.tiMatrix.shared.row9",
+    "name": "Matrix Option 10",
+    "kind": "int",
+    "min": 0,
+    "max": 336,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

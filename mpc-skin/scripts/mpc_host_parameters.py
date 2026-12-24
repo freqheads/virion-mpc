@@ -8,6 +8,7 @@ import re
 import sys
 
 from build_mpc_skin import dump_tui
+from mpc_choice_panels import reuse_ti_matrix_rows
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases
 from mpc_navigation import get
 
@@ -59,6 +60,8 @@ def project(ui, tui, qlinks, parameters):
     tabs = get(page, 'tabs')
     aliases = native_mpc_parameter_aliases(parameters)
     physical = {p['id']: aliases.get(i, i) for i, p in enumerate(parameters)}
+    reuse_ti_matrix_rows(ui, definitions, parameters, physical)
+    definitions[:] = reachable_definitions(page)
     matrix_handles = {}
     for identity, index in physical.items():
         choice = re.fullmatch(r'ui\.choice\.mod\d+\.(source|destination)\.(cursor|page)', identity)

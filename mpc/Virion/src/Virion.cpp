@@ -157,6 +157,24 @@ public:
         return true;
     }
     void parameterChanged(int index,float plain) override {
+        if (index == kTIMatrixOptionPick) {
+            values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
+            if (plain>=1 && plain<=kChoicePanelPageSize && !choiceRestoreInProgress()) {
+                pickTIMatrixOption(int(plain)-1);
+                queueHostUpdate(index);
+            }
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
+            return;
+        }
+        if (isTIMatrixOptionRow(index)) {
+            values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
+            return;
+        }
         const bool lfoWaveMirror=isLfoWaveParameter(index) &&
             publishingProxyThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
             publishingProxyIndex_.load(std::memory_order_relaxed)==index;
@@ -898,6 +916,17 @@ public:
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
         if(nativeTabs_ && softKnobDisplay(index,out))return true;
+        if (isTIMatrixOptionRow(index)) {
+            out.clear();
+            const auto& sources=param(kMatrixChoiceControls[2].cursor).choices;
+            const auto& destinations=param(kMatrixChoiceControls[3].cursor).choices;
+            if (!(plain>=1 && plain<=2*(sources.size()+destinations.size()))) return true;
+            const int token=int(plain)-1;
+            const size_t ordinal=size_t(token/2);
+            if (token%2) out="> ";
+            out+=ordinal<sources.size()?sources[ordinal]:destinations[ordinal-sources.size()];
+            return true;
+        }
         const auto matrixField=virion_ti_matrix::addresses[size_t(index)].field;
         if(matrixField==virion_ti_matrix::Field::sourceLabel || matrixField==virion_ti_matrix::Field::destinationLabel) {
             const auto code=unsigned(std::clamp(int(std::lround(plain)),0,255));
@@ -1063,7 +1092,10 @@ private:
         pendingChoiceCommandsAny_.store(false,std::memory_order_release);
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         choiceCommandGate_.clear(std::memory_order_release);
-        if(choiceRestoreDepth_.fetch_sub(1,std::memory_order_acq_rel)==1)syncSharedKnobs(!nativeTabs_);
+        if(choiceRestoreDepth_.fetch_sub(1,std::memory_order_acq_rel)==1) {
+            refreshTIMatrixOptionRows();
+            syncSharedKnobs(!nativeTabs_);
+        }
     }
     bool applyFactoryProgram(int program,bool fromAudio) {
         if(program<0 || program>=int(compactPrograms_.size()))return false;
@@ -1705,6 +1737,39 @@ private:
         const int panel=kChoicePanelForControl[size_t(index)];
         return matrixControlGroup(index)>=0 || (matrixChoiceGroup(panel)>=0 && index==kChoicePanelBindings[size_t(panel)].open);
     }
+    static bool isTIMatrixOptionRow(int index) {
+        return index>=kTIMatrixOptionRows.front() && index<=kTIMatrixOptionRows.back();
+    }
+    void refreshTIMatrixOptionRows() {
+        if (hostParameter(kTIMatrixOptionPick)<0) return;
+        const int panel=matrixChoiceOwner_.load(std::memory_order_acquire);
+        const int group=matrixChoiceGroup(panel);
+        if (group<2 || !getBool(kChoicePanelBindings[size_t(panel)].open)) {
+            for (const int index:kTIMatrixOptionRows) writeChoiceUI(index,0);
+            return;
+        }
+        const auto& binding=kChoicePanelBindings[size_t(panel)];
+        const auto& controls=kMatrixChoiceControls[size_t(group)];
+        const int start=getInt(controls.page)*kChoicePanelPageSize;
+        const int cursor=getInt(controls.cursor);
+        const int offset=group==2?0:int(kTIMatrixSourceCodes.size());
+        for (int row=0; row<kChoicePanelPageSize; ++row) {
+            const int option=start+row;
+            const int token=option<binding.count?1+2*(offset+option)+(option==cursor):0;
+            writeChoiceUI(kTIMatrixOptionRows[size_t(row)],float(token));
+        }
+    }
+    void pickTIMatrixOption(int row) {
+        const int panel=matrixChoiceOwner_.load(std::memory_order_acquire);
+        const int group=matrixChoiceGroup(panel);
+        if (group<2) return;
+        const auto& binding=kChoicePanelBindings[size_t(panel)];
+        if (!getBool(binding.open)) return;
+        const int option=getInt(kMatrixChoiceControls[size_t(group)].page)*kChoicePanelPageSize+row;
+        if (option>=binding.count) return;
+        pendingChoiceCommands_[size_t(panel)].store(uint32_t(option+2),std::memory_order_release);
+        pendingChoiceCommandsAny_.store(true,std::memory_order_release);
+    }
     void seedChoiceCursor(const ChoicePanelBinding& binding,ChoiceControls controls) {
         const int cursor=std::clamp(int(std::lround(getNormalised(binding.target)*(binding.count-1))),0,binding.count-1);
         writeChoiceUI(controls.cursor,float(cursor));writeChoiceUI(controls.page,float(cursor/kChoicePanelPageSize));
@@ -1717,13 +1782,19 @@ private:
             seedChoiceCursor(binding,kMatrixChoiceControls[size_t(matrixChoiceGroup(panel))]);
         }
         writeChoiceUI(binding.open,1);
+        refreshTIMatrixOptionRows();
     }
     bool releaseMatrixChoice(int panel) {
-        return matrixChoiceOwner_.compare_exchange_strong(panel,-1,std::memory_order_acq_rel);
+        if (!matrixChoiceOwner_.compare_exchange_strong(panel,-1,std::memory_order_acq_rel)) return false;
+        refreshTIMatrixOptionRows();
+        return true;
     }
     void closeMatrixChoice() {
         const int panel=matrixChoiceOwner_.exchange(-1,std::memory_order_acq_rel);
-        if(panel>=0)writeChoiceUI(kChoicePanelBindings[size_t(panel)].open,0);
+        if(panel>=0) {
+            writeChoiceUI(kChoicePanelBindings[size_t(panel)].open,0);
+            refreshTIMatrixOptionRows();
+        }
         if(sharedMatrixChoices_[2] && sharedMatrixChoices_[3])return;
         for(size_t i=0;i<kChoicePanelBindings.size();++i) {
             const int group=kMatrixChoiceGroup[i];
@@ -1748,6 +1819,7 @@ private:
             writeChoiceUI(controls.page,float(page));
             writeChoiceUI(controls.cursor,float(std::min(count-1,page*kChoicePanelPageSize+cursor%kChoicePanelPageSize)));
         }
+        refreshTIMatrixOptionRows();
     }
     void processChoiceCommands() {
         if(!pendingChoiceCommandsAny_.load(std::memory_order_acquire) || choiceRestoreInProgress() || choiceCommandGate_.test_and_set(std::memory_order_acquire))return;
@@ -2783,6 +2855,8 @@ private:
         for(const int index:kBrowserRows)result[size_t(index)]=true;
         result[kBrowserCountIndex]=true;result[kBrowserStatusIndex]=true;
         result[kBrowserCommandIndex]=true;
+        result[kTIMatrixOptionPick]=true;
+        for(const int index:kTIMatrixOptionRows)result[size_t(index)]=true;
         for(const auto& controls:kMatrixChoiceControls) {
             result[size_t(controls.cursor)]=true;result[size_t(controls.page)]=true;
         }

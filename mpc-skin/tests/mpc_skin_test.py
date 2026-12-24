@@ -668,9 +668,8 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual([row['SubTab'] for row in rows],[1,2])
         for bank,(tab,row) in enumerate(zip(tabs,rows)):
             self.assertEqual(len(tab['qlinkBoundsData']),4)
-            self.assertEqual(row['Bank Direction'],'RowTopDown')
-            step_order=[row['Q-Links'][f'Q-Link {number}'] for first in (13,9,5,1)
-                        for number in range(first,first+4)]
+            self.assertEqual(row['Bank Direction'],'Row')
+            step_order=[row['Q-Links'][f'Q-Link {number}'] for number in range(1,17)]
             aliases={alias:index for index,alias in self.native_aliases.items()}
             self.assertEqual([self.params[aliases.get(index,index)]['id'] for index in step_order],
                              [f'ui.arp.velocity.{step}' for step in range(bank*16,bank*16+16)])
@@ -1968,7 +1967,15 @@ class MpcSkinTests(unittest.TestCase):
         links=json.loads((PROJECT/'skins/Q-Links.json').read_text(),object_pairs_hook=ui.Obj)
         projected,mapping=mpc_host_parameters.project(ui,tui,links,self.params)
         page=json.loads(ui.dump_json(projected))['pageData']
-        definitions={row['key'] for row in page['componentDefinitions']['localComponentDefinitions']}
+        definitions={row['key']:row['value'] for row in page['componentDefinitions']['localComponentDefinitions']}
+        screen=json.loads(ui.dump_json(links))['Screen Mode Q-Links']['map']
+        arp_banks=[row for row in screen if row['Tab']==6]
+        self.assertEqual([row['SubTab'] for row in arp_banks],[1,2])
+        for bank,row in enumerate(arp_banks):
+            self.assertEqual(row['Bank Direction'],'Row')
+            self.assertEqual([self.params[mapping[row['Q-Links'][f'Q-Link {q}']]]['id']
+                              for q in range(1,17)],
+                             [f'ui.arp.velocity.{step}' for step in range(16*bank,16*(bank+1))])
         for _,value in self.sdk_validation.walk(page):
             if isinstance(value,dict) and value.get('handler')=='Show Overlay':
                 self.assertIn(value['additionalData'],definitions)
@@ -1994,6 +2001,24 @@ class MpcSkinTests(unittest.TestCase):
                 identity=f'ui.tiMatrix.{slot}.{name}'
                 self.assertTrue({identity,f'ui.choice.{identity}.open',f'ui.choice.{identity}.confirm'} <= published)
                 self.assertFalse(any(f'ui.choice.{identity}.{part}' in published for part in ('cursor','page')))
+        self.assertIn('ui.tiMatrix.shared.pick',published)
+        for row in range(10):
+            self.assertIn(f'ui.tiMatrix.shared.row{row}',published)
+        bodies=[scene for name,scene in definitions.items() if name.startswith('ModulationChoiceOptions')]
+        self.assertEqual(len(bodies),2)
+        for scene in bodies:
+            nodes=[node['componentData'] for node in scene['componentsData']
+                   if not node['componentData']['name'].startswith('Option page ')]
+            self.assertEqual([node['type'] for node in nodes],['Label','Button']*10)
+            for row,button in enumerate(nodes[1::2],1):
+                self.assertEqual((button['data']['buttonId'],button['data']['numButtonsInGroup']),(row,11))
+
+        def mounted(scene):
+            return sum(1+(mounted(definitions[node['componentData']['type']])
+                           if node['componentData']['type'] in definitions else 0)
+                       for node in scene['componentsData'])
+        self.assertTrue(all(mounted(tab['componentDefinition'])<400 for tab in page['tabs']
+                            if tab['fnKeyIndex']==3))
         self.assertLess(len(mapping),len(self.params))
 
     def test_native_tab_dense_wavetable_paths_fit_the_live_main_projection(self):

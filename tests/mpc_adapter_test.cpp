@@ -1837,6 +1837,8 @@ void testFactoryPresetApply(bool filePreset=false) {
     for(const int index:kBrowserRows)transient[size_t(index)]=true;
     transient[size_t(kBrowserCountIndex)]=true;transient[size_t(kBrowserStatusIndex)]=true;
     transient[size_t(kBrowserCommandIndex)]=true;
+    transient[size_t(kTIMatrixOptionPick)]=true;
+    for(const int index:kTIMatrixOptionRows)transient[size_t(index)]=true;
     for(const auto& controls:kMatrixChoiceControls) {
         transient[size_t(controls.cursor)]=true;transient[size_t(controls.page)]=true;
     }
@@ -3582,6 +3584,13 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     const auto& destination=binding(lastSlot.destinations[2].input);
     const auto& sourceUI=kMatrixChoiceControls[2];
     const auto& destinationUI=kMatrixChoiceControls[3];
+    const auto optionText=[&](size_t row) {
+        char text[64]{};
+        const int physical=plugin.hostParameter(kTIMatrixOptionRows[row]);
+        check(physical>=0,"every visible matrix row has a published readout");
+        effect.dispatcher(&effect,effGetParamDisplay,physical,0,text,0);
+        return std::string(text);
+    };
     plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
     const auto process=[&]{mpc::detail::processReplacing(&effect,nullptr,outputs,32);};
@@ -3596,8 +3605,12 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     write(first.target,2);write(last.target,10);write(destination.target,6);
     write(first.confirm,1);
     check(plugin.getBool(first.open) && plugin.getInt(sourceUI.cursor)==2,"Enter opens and seeds the focused matrix route");
+    check(optionText(2)=="> "+plugin.param(sourceUI.cursor).choices[2],
+          "opening a route shows its selected row and cursor");
     write(sourceUI.cursor,10);
     check(plugin.getInt(sourceUI.page)==1 && plugin.getInt(first.target)==2,"matrix wheel crosses a page without applying an option");
+    check(optionText(0)=="> "+plugin.param(sourceUI.cursor).choices[10],
+          "the first row is reused when the wheel browses to a new page");
     write(sourceUI.page,0);
     check(plugin.getInt(sourceUI.cursor)==0,"direct page taps retain the row offset");
     write(sourceUI.cursor,7);write(first.confirm,0);
@@ -3611,10 +3624,20 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
     write(destination.open,1);write(destinationUI.cursor,2);write(destination.open,0);process();
     check(!plugin.getBool(last.open) && plugin.getInt(last.target)==10 && plugin.getInt(destination.target)==6,
           "switching columns and dismissing a staged edit retains both route values");
-    write(destination.open,1);write(destination.target,3);
+    write(destination.open,1);
+    write(destinationUI.page,(destination.count-1)/kChoicePanelPageSize);
+    check(optionText(kChoicePanelPageSize-1).empty(),"the last destination page hides its unused rows");
+    write(kTIMatrixOptionPick,kChoicePanelPageSize);
+    process();
+    check(plugin.getBool(destination.open) && plugin.getInt(destination.target)==6,
+          "an unused menu row cannot edit the current route");
+    write(destinationUI.page,0);
+    write(kTIMatrixOptionPick,4);
+    process();
     check(!plugin.getBool(destination.open) && plugin.getInt(destination.target)==3 &&
           plugin.getInt(lastSlot.destinations[2].label)==4,
           "tapping an option commits the original destination code and closes its popup");
+    check(optionText(0).empty(),"closing the popup clears the shared row readouts");
     write(lastSlot.destinations[0].input,1);
     write(lastSlot.amounts[0],24);
     write(lastSlot.amounts[2],20);
@@ -3655,6 +3678,8 @@ void testSharedMatrixMenus(AEffect& effect,Virion& plugin) {
           plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==6 && plugin.getInt(last.target)==10 &&
           plugin.getInt(lastSlot.destinations[0].input)==0 && plugin.getInt(lastSlot.amounts[0])==24,
           "project restore preserves the Off leg, active route, and uncommitted wheel highlight");
+    check(optionText(6)=="> "+plugin.param(sourceUI.cursor).choices[6],
+          "restoring an open menu rebuilds its visible rows");
     process();
     check(plugin.getBool(last.open) && plugin.getInt(sourceUI.cursor)==6,"audio reset keeps the restored menu and cursor");
     write(destination.confirm,1);
