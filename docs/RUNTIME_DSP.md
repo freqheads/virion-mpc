@@ -25,7 +25,9 @@ Virion retains coefficient selection, filter topology, ties-to-even transfer,
 signed 24-bit saturation, each lane's histories and stage ordering. The two
 distinct filters passed to the pair adapter must have identical coefficients
 and cascade mode. Engine control updates establish that invariant across a
-voice's Unison lanes. No samples or histories are shared between lanes.
+voice's Unison lanes. Independent notes can also share a pair when the
+coefficient-copy stamps for both filters match. No samples or histories are
+shared between lanes.
 
 Paired processing is default-OFF. When explicitly enabled, the Engine admits
 it on AArch64 NEON at Unison 4–8 only when both
@@ -34,8 +36,18 @@ lower-Unison and other architectures use the original scalar renderer.
 `Engine::setPairedFilterProcessing(bool)` is a setup-time override: it rejects
 changes while AMP voices are active and is neither a Patch field nor a saved
 parameter. Enabling it cannot override the architecture/filter admission
-guards. Rebuild consumers after this header/pin change; Engine binary layout
-compatibility is not promised.
+guards.
+
+`Engine::supportsNeonVoiceBatching()` reports AArch64 NEON support.
+`Engine::setNeonVoiceBatching(bool)` enables the same Unison path and adds
+two-note groups at Unison 1 when two active notes use matching recovered
+filter designs. Unpaired notes use scalar filters. Oscillator, modulation,
+envelope and mix order remain unchanged. The setting defaults to off, is
+independent of the preset and survives preparation and panic. Configure it
+outside render, before playing notes. The API rejects changes during active
+notes and rejects enabling on unsupported targets.
+
+Consumers must rebuild against the updated Engine header.
 
 `make test` includes independent literal rounding/saturation cases, two-lane
 history and cross-excitation checks, plus 128 Engine comparisons across routes,
