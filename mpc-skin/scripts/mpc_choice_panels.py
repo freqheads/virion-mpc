@@ -165,12 +165,12 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
     for tab in tabs:wrap(get(get(tab,'componentDefinition'),'componentsData',[]),set())
     highlight='ChoiceBrowseHighlight'
     define(highlight,[],background='ff34373d',ignore_mouse=True)
-    def option_rows(choices,count,value_handle,page_handle,wheel_handle,*,compact=False):
+    def option_rows(choices,count,value_handle,page_handle,wheel_handle,*,value_count=None,compact=False):
         rows=[]
         for option,text in enumerate(choices):
             page,slot=divmod(option,PAGE_SIZE);col,row=divmod(slot,5);x=32+624*col;y=136+82*row
             invalidating=[f'IndexedEnabling/{page}/{max(2,count)}/{page_handle}'] if count>1 else None
-            data=ui.button_data('choice-row-on.png','choice-row-off.png',option,len(choices))
+            data=ui.button_data('choice-row-on.png','choice-row-off.png',option,value_count or len(choices))
             name=f'Option {option} | {text}'
             browsing=list(invalidating or [])+[f'IndexedEnabling/{option}/{len(choices)}/{wheel_handle}']
             if not compact:
@@ -191,7 +191,7 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
                 rows.append(ui.entry(name,'Button',ui.button_data(prefix+'-on.png',prefix+'-off.png',page,count),f'{x} 560 {width} 48','No','Show','Always',remap=[('Data',page_handle)]))
         return rows
 
-    modulation_options={}
+    shared_options={}
     for index in sorted(set().union(*tab_choices)):
         p=params[index];identity=p['id'];choices=p.get('menuChoices',p.get('choices',['Off','On']))
         if len(choices)<2:raise ValueError('Selection requires at least two labels')
@@ -207,15 +207,18 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
             label('instruction','TURN WHEEL TO BROWSE · PRESS TO APPLY · TAP AN OPTION TO APPLY','40 94 1192 30',16)]
         close=[caption('Close caption','×',1176,12,64,64,centered=True,font_size=32),
             ui.entry('Close','Button',ui.button_data('choice-close-on.png','choice-close-off.png',1,1),'1176 12 64 64','No','Show','Always',remap=[('Data',opened)])]
-        if re.fullmatch(r'(?:mod|matrix)\d+(?:\.target\d+)?\.(?:source|destination)',identity):
-            # All routes reuse the same option rows. The shell owns the
-            # route-specific title, close action, and hardware-wheel focus.
-            signature=tuple(choices)
-            if signature not in modulation_options:
-                body=f'ModulationChoiceOptions{len(modulation_options)}'
-                define(body,option_rows(choices,count,'ChoiceValue','ChoicePage','ChoiceCursor'))
-                modulation_options[signature]=body
-            children.append(ui.entry('Modulation options',modulation_options[signature],
+        legacy_matrix=re.fullmatch(r'(?:mod|matrix)\d+(?:\.target\d+)?\.(?:source|destination)',identity)
+        soft_label=identity.startswith('tiModulation.softName')
+        if legacy_matrix or identity.startswith('ui.tiMatrix.') or soft_label:
+            # Each shell retains its own title, close action and wheel focus.
+            group='SoftKnob' if soft_label else 'Modulation'
+            value_count=p.get('menuValueCount',len(choices))
+            signature=(group,tuple(choices),value_count)
+            if signature not in shared_options:
+                body=f'{group}ChoiceOptions{len(shared_options)}'
+                define(body,option_rows(choices,count,'ChoiceValue','ChoicePage','ChoiceCursor',value_count=value_count))
+                shared_options[signature]=body
+            children.append(ui.entry('Shared options',shared_options[signature],
                 ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','No','Show','Always',
                 remap=[('Data',wheel_handle),('ChoiceValue',value_handle),
                        ('ChoicePage',page_handle),('ChoiceCursor',wheel_handle)]))
@@ -223,14 +226,19 @@ def install(ui,definitions,tabs,params,label,out,font,*,native_tabs=False):
         else:
             children.extend(close)
             children.extend(option_rows(choices,count,value_handle,page_handle,wheel_handle,
-                                        compact=identity in native_table_ids))
+                                        value_count=p.get('menuValueCount'),compact=identity in native_table_ids))
         panel=f'ChoicePanel{index}';define(panel,children,
             [ui.action('Enter Pressed','Toggle Switch',confirm_handle(index))],background='ff141517')
         put(defs[panel],'backgroundData',ui.background_data('ff141517'))
     for tab,indices in zip(tabs,tab_choices):
         children=get(get(tab,'componentDefinition'),'componentsData')
         for index in sorted(indices):
-            children.append(ui.entry('Selection options',f'ChoicePanel{index}',ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','Yes','Hide','Always',remap=[('Data',cursor_handle(index))],invalidating=[f'IndexedEnabling/1/2/{open_handle(index)}']))
+            invalidating=[f'IndexedEnabling/1/2/{open_handle(index)}']
+            identity=params[index]['id']
+            if identity.startswith('ui.tiMatrix.'):
+                available=byid[identity+'.available']
+                invalidating.append(f'IndexedEnabling/1/2/Parameter {available}')
+            children.append(ui.entry('Selection options',f'ChoicePanel{index}',ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','Yes','Hide','Always',remap=[('Data',cursor_handle(index))],invalidating=invalidating))
     # Insert generated dependencies before their first original parent while
     # retaining the order (and duplicate-key behavior) of existing definitions.
     added=set(defs)-initial_keys;entries={get(item,'key'):item for item in definitions}

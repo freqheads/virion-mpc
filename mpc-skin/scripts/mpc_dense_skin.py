@@ -7,7 +7,7 @@ import sys
 from mpc_dense_table_paths import DEPTH_COUNT, TABLE_COUNT, encode_table_paths
 from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases, native_table_path_key
 from mpc_navigation import get
-from mpc_native_table_surface import DETAIL, OVERVIEW, TABLE_COMPONENT, TABLE_REFERENCE_COMPONENT
+from mpc_native_table_surface import DETAIL, OVERVIEW, TABLE_COMPONENT, TABLE_REFERENCE_COMPONENT, overview_projection
 
 
 def install(ui, tui, parameters, samples):
@@ -26,13 +26,17 @@ def install(ui, tui, parameters, samples):
         return f'Parameter {physical}'
 
     removed=set()
-    for projection in (DETAIL,OVERVIEW):
+    overview=definitions_by_key[f'{TABLE_COMPONENT}{OVERVIEW.suffix}0']
+    reference=next(node for node in get(overview,'componentsData')
+                   if get(get(node,'componentData'),'type')==f'{TABLE_REFERENCE_COMPONENT}{OVERVIEW.suffix}0')
+    overview_height=int(get(get(reference,'bounds'),'bounds').split()[3])
+    for projection in (DETAIL,overview_projection(overview_height)):
         paths=encode_table_paths(samples,projection)
         for table,path in zip(samples,paths,strict=True):
             if path.count(' z')!=(0 if table is None else DEPTH_COUNT):
                 raise ValueError('Incomplete wavetable reference geometry')
         for osc in range(3):
-            handle=parameter(native_table_path_key(osc,projection is OVERVIEW))
+            handle=parameter(native_table_path_key(osc,projection.suffix==OVERVIEW.suffix))
             if handle in existing or len(paths)!=TABLE_COUNT:
                 raise ValueError('Conflicting wavetable geometry handle')
             existing.add(handle)

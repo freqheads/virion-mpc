@@ -31,6 +31,11 @@ int main() {
         {{{virion::ModDestination::pan,-.5},{virion::ModDestination::none,2},
           {virion::ModDestination::pitch,7.5}}}};
     sparsePatch.modulation[31] = {virion::ModSource::lfo1,virion::ModDestination::cutoff2,.25};
+    sparsePatch.tiModulation.enabled=true;
+    sparsePatch.tiModulation.slots[5]={13,{{24,26,72}},{{-64,0,63}}};
+    sparsePatch.tiModulation.lfos[0].extraWave=63;
+    sparsePatch.tiModulation.lfos[1].amount=-35;
+    sparsePatch.tiModulation.lfos[2].amount=127;
     std::ostringstream sparse;
     check(virion::saveSparsePreset(sparse,sparsePatch) &&
           sparse.str().find("pulseWidth2 ")==std::string::npos && sparse.str().find("effects.delayMix ")==std::string::npos,

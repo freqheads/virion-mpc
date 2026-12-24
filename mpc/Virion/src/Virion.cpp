@@ -11,6 +11,7 @@
 #include "NativeGraph.hpp"
 #include "Navigation.hpp"
 #include "FilterControls.hpp"
+#include "TIMatrixControls.hpp"
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -19,16 +20,19 @@
 #include <fstream>
 #include <limits>
 #include <memory>
+#include <optional>
+#include <string_view>
 #include <thread>
 #include <chrono>
 #include "PresetLibrary.hpp"
+#include "TISoftControls.hpp"
 
 class Virion final : public mpc::Plugin {
 public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=117;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=118;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -120,9 +124,10 @@ private:
         if(canonical.front()!=0 || (profile>>version))return;
         canonicalHostParameters_=std::move(canonical);
         projectedHostParameters_=std::move(projected);
-        sharedMatrixChoices_=std::all_of(kMatrixChoiceControls.begin(),kMatrixChoiceControls.end(),[&](const auto& controls){
-            return hostParameter(controls.cursor)>=0 && hostParameter(controls.page)>=0;
-        });
+        for(size_t group=0;group<kMatrixChoiceControls.size();++group) {
+            const auto& controls=kMatrixChoiceControls[group];
+            sharedMatrixChoices_[group]=hostParameter(controls.cursor)>=0 && hostParameter(controls.page)>=0;
+        }
         hostProjectionValid_=true;
     }
 public:
@@ -153,6 +158,20 @@ public:
         return true;
     }
     void parameterChanged(int index,float plain) override {
+        const bool lfoWaveMirror=isLfoWaveParameter(index) &&
+            publishingProxyThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
+            publishingProxyIndex_.load(std::memory_order_relaxed)==index;
+        if(lfoWaveMirror) {
+            values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
+            return;
+        }
+        if(virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none) {
+            changeTIMatrixControl(index,plain);
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
+            return;
+        }
         if(arpVelocityKnobStep(index)>=0) {
             // The SDK can restore these editor handles from a chunk. Their
             // live positions come from the canonical Enable/Velocity pair.
@@ -223,7 +242,13 @@ public:
             return;
         }
         if(std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)!=kUIQLinkParameters.end()) {
-            if(!nativeTabs_ && !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
+            if(nativeTabs_ && virion_ti_soft::forHandle(index)>=0) {
+                // Chunks can carry older dial/label values. Keep the display
+                // worker's mirror so it can refresh the host after restoring
+                // the canonical destination and selected program.
+                values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),
+                                              std::memory_order_relaxed);
+            } else if(!nativeTabs_ && !loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
                 const size_t slot=size_t(std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)-kUIQLinkParameters.begin());
                 const int target=uiQLinkTarget(index);
                 const float incoming=param(index).toNormalised(plain);
@@ -334,9 +359,12 @@ public:
             for(size_t row=0;row<kBrowserLoads.size();++row)if(index==kBrowserLoads[row])pendingBrowserRow_.store(int(row));
             if(index==kBrowserNextIndex)pendingBrowserDelta_.fetch_add(1);
             if(index==kBrowserPreviousIndex)pendingBrowserDelta_.fetch_sub(1);
+            if(!choiceRestoreInProgress())displayEdit=editLfoWaveform(index,plain) || displayEdit;
         }
         const float normal=matrixOpen?getNormalised(index):param(index).toNormalised(plain);
         const bool changed=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel)!=normal;
+        if(changed && virion_ti_matrix::nativeInputs[size_t(index)] &&
+           !(tiMatrixEditSequence_.load(std::memory_order_relaxed)&1u))tiMatrixReadbacksDirty_.store(true,std::memory_order_release);
         if(changed && kArpKnobForParameter[size_t(index)]>=0 && !loadingBrowser_ && !choiceRestoreInProgress())
             queueHostUpdate(kArpKnobForParameter[size_t(index)]);
         if(changed && kSharedKnobInputs[size_t(index)] && !loadingBrowser_ && !choiceRestoreInProgress())syncSharedKnobs(!nativeTabs_);
@@ -371,6 +399,9 @@ public:
         pendingChoiceCommandsAny_.store(false,std::memory_order_release);
         for(auto& command:pendingChoiceCommands_)command.store(0,std::memory_order_release);
         for(auto& normal:processedArpNormals_)normal.store(std::numeric_limits<float>::quiet_NaN(),std::memory_order_release);
+        for (auto& pending : softControllerPending_) pending.store(-1,std::memory_order_release);
+        for (auto& value : softControllers_) value.store(0,std::memory_order_release);
+        softControllers_.back().store(127,std::memory_order_release);
         engine_.panic();engine_.setSourcePhaseRoutingMask(0);outputRate_.reset();
         visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
@@ -405,6 +436,7 @@ public:
         syncClassicControls(false);
         syncWavetableControls(false);
         syncSourceLayouts(false);
+        syncLfoWaveforms();
         last_.fill(std::numeric_limits<float>::quiet_NaN());
         lastTempo_=-1;width_=get(8)*.01;ready_=false;
         pendingBrowserRow_.store(-1);pendingBrowserDelta_.store(0);
@@ -416,6 +448,7 @@ public:
         if(ctx.numOutputs<2)return;
         processChoiceCommands();
         processBrowser();
+        refreshTIMatrixReadbacks();
         for(size_t osc=0;osc<3;++osc)if(pendingWavetableChoice_[osc].exchange(false))rememberWavetableChoice(osc);
         const unsigned explicitTypeEdits=syncOscillatorTypes(true);
         const bool sourceChanged=syncSourceModes() || explicitTypeEdits!=0;
@@ -433,12 +466,14 @@ public:
         syncOscillatorTypes(false);
         changed=syncWavetableControls(true) || changed;
         const auto arpEdit=arpStepEditSequence_.load(std::memory_order_acquire);
+        const auto matrixEdit=tiMatrixEditSequence_.load(std::memory_order_acquire);
         for(const int i:kPatchParameters) {
             normalized_[size_t(i)]=getNormalised(i);
             changed=changed || normalized_[size_t(i)]!=last_[size_t(i)];
         }
         if(changed)std::atomic_thread_fence(std::memory_order_acquire);
-        if(changed && !(arpEdit&1u) && arpEdit==arpStepEditSequence_.load(std::memory_order_relaxed)) {
+        if(changed && !(arpEdit&1u) && arpEdit==arpStepEditSequence_.load(std::memory_order_relaxed) &&
+           !(matrixEdit&1u) && matrixEdit==tiMatrixEditSequence_.load(std::memory_order_relaxed)) {
             visualDirty_.store(true,std::memory_order_release);
             for(const int i:kPatchParameters)snapshot_[size_t(i)]=param(i).toPlain(normalized_[size_t(i)]);
             for(const int i:kArpStepParameters)if(std::isfinite(last_[size_t(i)]) && normalized_[size_t(i)]!=last_[size_t(i)]) {
@@ -509,9 +544,18 @@ public:
             if(!nextReady && status==0)status=5;
             resourceStatus_.store(status,std::memory_order_relaxed);
             publishParameter(kResourceStatusIndex,float(status));
-            if(!nextReady || !ready_){engine_.panic();outputRate_.reset();}
+            if (!nextReady || !ready_) {
+                engine_.panic();
+                for (size_t i = 0; i < softControllers_.size(); ++i)
+                    setSoftController(i,softControllers_[i].load(std::memory_order_acquire));
+                outputRate_.reset();
+            }
             ready_=nextReady;last_=normalized_;
             for(size_t step=0;step<kArpStepParameters.size();++step)processedArpNormals_[step].store(normalized_[size_t(kArpStepParameters[step])],std::memory_order_release);
+        }
+        for (size_t i = 0; i < softControllerPending_.size(); ++i) {
+            const int pending = softControllerPending_[i].exchange(-1,std::memory_order_acq_rel);
+            if (pending >= 0) setSoftController(i, pending);
         }
         const double bpm=ctx.transport.tempoValid?ctx.transport.bpm:120;
         if(bpm!=lastTempo_){engine_.setTempo(bpm);lastTempo_=bpm;visualTempo_.store(bpm);visualRevision_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);}
@@ -523,14 +567,23 @@ public:
             const int end=std::clamp(e.sampleOffset,pos,ctx.numFrames);
             render(ctx,pos,end);pos=end;
             if(e.isNoteOn()){if(ready_)engine_.noteOn(e.note(),e.velocity());}
-            else if(e.isNoteOff())engine_.noteOff(e.note());
-            else if(e.isPitchBend())engine_.pitchBend(e.pitchBend()/8192.0*2);
-            else if(e.isAftertouch())engine_.aftertouch(e.data[1]/127.0);
+            else if(e.isNoteOff())engine_.noteOff(e.note(),e.velocity());
+            else if(e.isPitchBend())engine_.midiPitchBend(e.pitchBend()/8192.0);
+            else if(e.isAftertouch())setSoftController(13,e.data[1]);
             else if(e.isAllNotesOff()) {
-                if(e.controller()==120){engine_.panic();outputRate_.clearHistory();}else engine_.allNotesOff();
+                if(e.controller()==120) {
+                    engine_.panic();
+                    for (auto& value : softControllers_) value.store(0,std::memory_order_release);
+                    softControllers_.back().store(127,std::memory_order_release);
+                    outputRate_.clearHistory();
+                } else engine_.allNotesOff();
             } else if(e.isController()) {
-                if(e.controller()==1)engine_.modWheel(e.controllerValue()/127.0);
-                if(e.controller()==64)engine_.sustain(e.controllerValue()>=64);
+                const auto it = std::find(virion::tiMatrixControllers.begin(),virion::tiMatrixControllers.end(),
+                                          unsigned(e.controller()));
+                if (it < virion::tiMatrixControllers.begin() + 13)
+                    setSoftController(size_t(it - virion::tiMatrixControllers.begin()), e.controllerValue());
+                else if (e.controller()==7) setSoftController(14,e.controllerValue());
+                else engine_.midiController(e.controller(),e.controllerValue()/127.0);
             }
         }
         render(ctx,pos,ctx.numFrames);
@@ -620,6 +673,70 @@ public:
         }
         return true;
     }
+    bool setSoftKnob(int index,float normal,uint64_t expectedGeneration=0,int expectedTarget=-1) {
+        using namespace virion_ti_soft;
+        const int slot=nativeTabs_?forHandle(index):-1;
+        if(slot<0)return false;
+        if(index!=knob(slot) || !std::isfinite(normal) || choiceRestoreInProgress() ||
+           getBool(kUIBrowserOpenIndex) || stateLoadPending_.load(std::memory_order_acquire) ||
+           (publishingProxyThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
+            publishingProxyIndex_.load(std::memory_order_relaxed)==index) ||
+           choiceCommandGate_.test_and_set(std::memory_order_acquire))return true;
+        const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
+        const int target=softSoundTarget(slot);
+        const auto& edit=softArmed_[slot];
+        if(!choiceRestoreInProgress() && (!expectedGeneration ||
+           (expectedGeneration==generation && expectedTarget==target)) &&
+           edit.generation.load(std::memory_order_acquire)==generation && edit.target.load(std::memory_order_relaxed)==target) {
+            normal=std::clamp(normal,0.f,1.f);
+            if (target <= modWheel) {
+                const auto controller = size_t(modWheel - target);
+                softControllerPending_[controller].store(int(std::lround(normal*127)),std::memory_order_release);
+            }
+            else if(target>=0) {
+                const auto& parameter=param(target);
+                // Original Classic Wave Select has 64 discrete single-cycle
+                // indices. The regular Classic editor can still morph them.
+                if(target==kClassicDualParameters[0] || target==kClassicDualParameters[1])
+                    normal=std::round(normal*63.f)/63.f;
+                const auto next = parameter.toNormalised(parameter.toPlain(normal));
+                if (next != getNormalised(target)) {
+                    if (target == kTISoftTransposeIndex) setSoftTranspose(parameter.toPlain(next));
+                    else {
+                        setNormalised(target,next);
+                        queueHostUpdate(target);
+                    }
+                }
+            }
+        }
+        choiceCommandGate_.clear(std::memory_order_release);
+        return true;
+    }
+    VstIntPtr setSoftKnobText(int index,const char* text) {
+        using namespace virion_ti_soft;
+        const int slot=nativeTabs_?forHandle(index):-1;
+        if(slot<0)return -1;
+        if(index!=knob(slot) || !text)return 0;
+        const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
+        const int target=softSoundTarget(slot);
+        if(target==unavailable)return 0;
+        char* end=nullptr;
+        const float plain=std::strtof(text,&end);
+        if(end==text || !std::isfinite(plain))return 0;
+        const float normal=target<=modWheel?plain/127.f:
+            target==kTISoftTransposeIndex?param(target).toNormalised(plain+64):
+            (target==kClassicDualParameters[0] || target==kClassicDualParameters[1])?
+                (plain-1.f)/63.f:param(target).toNormalised(plain);
+        setSoftKnob(index,normal,generation,target);
+        return 1;
+    }
+    bool softKnobName(int index,std::string& out)const {
+        using namespace virion_ti_soft;
+        const int slot=nativeTabs_?forHandle(index):-1;
+        if(slot<0 || index!=knob(slot))return false;
+        formatSoftKnobCaption(slot,out);
+        return true;
+    }
     VstIntPtr setSharedKnobText(int index,const char* text) {
         if(sharedKnobSlot(index)<0)return -1;
         const int target=sharedKnobInputTarget(index);
@@ -695,7 +812,20 @@ public:
             const float initial=control.toNormalised(control.def);
             if(!sameNormal(priorMatrix[i],initial))setNormalised(index,initial);
         }
+        std::array<float,kLfoWaveBindings.size()> priorLfoExtras{};
+        for(size_t lfo=0;lfo<kLfoWaveBindings.size();++lfo) {
+            const int extra=kLfoWaveBindings[lfo].extra;
+            priorLfoExtras[lfo]=getNormalised(extra);
+            setNormalised(extra,0);
+        }
+        const float previousTIMatrixEnabled = getNormalised(kTIRawMatrixEnabledIndex);
+        setNormalised(kTIRawMatrixEnabledIndex,0);
+        tiMatrixInputsRestored_=false;
+        tiMatrixRestoreThread_.store(std::this_thread::get_id(),std::memory_order_release);
         const bool restored=mpc::Plugin::internalLoadState(data,size);
+        tiMatrixRestoreThread_.store(std::thread::id{},std::memory_order_release);
+        if(restored)refreshTIMatrix(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),tiMatrixInputsRestored_);
+        else setNormalised(kTIRawMatrixEnabledIndex,previousTIMatrixEnabled);
         for(size_t osc=0;osc<3;++osc)
             if(restored)pendingWavetableChoice_[osc].store(false);
             else setNormalised(kWavetableChosenParameters[osc],priorChoices[osc]);
@@ -705,6 +835,9 @@ public:
             if(restored)queueHostUpdate(index);
             else setNormalised(index,priorMatrix[i]);
         }
+        if(!restored)for(size_t lfo=0;lfo<kLfoWaveBindings.size();++lfo)
+            setNormalised(kLfoWaveBindings[lfo].extra,priorLfoExtras[lfo]);
+        syncLfoWaveforms();
         return restored;
     }
     void saveExtraState(std::vector<uint8_t>& out) override {
@@ -760,6 +893,9 @@ public:
         for(const auto& change:changes) {
             visualObserved_[size_t(change.first)].store(change.second,std::memory_order_release);
             values_[size_t(change.first)]->store(change.second,std::memory_order_relaxed);
+            const int panel=kChoicePanelForControl[size_t(change.first)];
+            if(panel>=0 && change.first==kChoicePanelBindings[size_t(panel)].open && change.second<.5f)
+                releaseMatrixChoice(panel);
             queueHostUpdate(change.first);
         }
         if(!changes.empty()) {
@@ -769,6 +905,8 @@ public:
     }
 #ifdef VIRION_ADAPTER_TEST
     const virion::Patch& audiblePatch() const {return engine_.patch();}
+    float previewSoftKnobNormal(int slot)const {return softKnobNormal(softSoundTarget(slot));}
+    bool previewSoftKnobEnabled(int slot)const {return softSoundTarget(slot)!=virion_ti_soft::unavailable;}
     virion_native_graph::TableSource previewTableReference(unsigned id) const {return tableSource(id,false);}
     size_t activeVoices() const {return engine_.activeVoices();}
     unsigned sourcePhaseRoutingMask() const {return engine_.sourcePhaseRoutingMask();}
@@ -776,6 +914,20 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(nativeTabs_ && softKnobDisplay(index,out))return true;
+        const auto matrixField=virion_ti_matrix::addresses[size_t(index)].field;
+        if(matrixField==virion_ti_matrix::Field::sourceLabel || matrixField==virion_ti_matrix::Field::destinationLabel) {
+            const auto code=unsigned(std::clamp(int(std::lround(plain)),0,255));
+            const bool source=matrixField==virion_ti_matrix::Field::sourceLabel;
+            if(code>=virion_ti_matrix::nativeLabelBase) {
+                const auto route=kTIMatrixNativeRoutes.front();
+                const auto& names=param(source?route.source:route.destination).choices;
+                const auto native=code-virion_ti_matrix::nativeLabelBase;
+                if(native<names.size()){out=names[native];return true;}
+            }
+            out=source?virion::virusMatrixSourceLabel(code):virion::virusMatrixDestinationLabel(code);
+            return true;
+        }
         const int arpStep=arpVelocityKnobStep(index);
         if(arpStep>=0) {
             const int detent=arpVelocityKnobValue(size_t(arpStep));
@@ -794,7 +946,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.17";return true;}
+        if(index==kVisualFrameIndex){out="0.1.18";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -884,6 +1036,8 @@ public:
     }
     uint64_t visualWorkerTick()const{return visualWorkerTicks_.load(std::memory_order_acquire);}
     uint64_t visualComputeCount()const{return visualComputeCount_.load(std::memory_order_acquire);}
+    uint64_t visualFilterEvaluations(size_t filter)const{return visualFilterEvaluations_.at(filter).load(std::memory_order_acquire);}
+    uint64_t visualFilterConfigurations(size_t filter)const{return visualFilterConfigurations_.at(filter).load(std::memory_order_acquire);}
     bool visualFramePending()const{return visualTransferState_.load(std::memory_order_acquire)==1;}
 #endif
 private:
@@ -935,6 +1089,7 @@ private:
             if(choiceRestoreInProgress()){choiceCommandGate_.clear(std::memory_order_release);return false;}
             choiceRestoreDepth_.fetch_add(1,std::memory_order_acq_rel);
             uiBindingGeneration_.fetch_add(1,std::memory_order_acq_rel);
+            closeMatrixChoice();
             nativeGraphDemand_.store(0,std::memory_order_release);
             visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         } else beginChoiceRestore();
@@ -953,7 +1108,8 @@ private:
             // A preset default still clears a prior edit or a different preset's value.
             if(!sameNormal(getNormalised(index),normal)) {
                 setNormalised(index,normal);
-                if(localRefresh && kMainPresetReadbacks[size_t(index)])queueHostUpdate(index);
+                if(localRefresh && (nativeTabs_?kMainOverviewReadbacks:kMainPresetReadbacks)[size_t(index)])
+                    queueHostUpdate(index);
             }
         }
         if(fromAudio) {
@@ -963,8 +1119,12 @@ private:
             // Preserve the display update for programmatic browser requests
             // from a different page, where different controls may be visible.
             if(!localRefresh)browserDisplayDirty_.store(true,std::memory_order_release);
-        } else stateLoadPending_.store(true,std::memory_order_release);
+        } else {
+            syncLfoWaveforms();
+            stateLoadPending_.store(true,std::memory_order_release);
+        }
         committedProgram_.store(program,std::memory_order_release);
+        refreshTIMatrix(program,false);
         presetVisualRevision_.fetch_add(1,std::memory_order_acq_rel);
         if(fromAudio && nativeTabs_ && programChanged)pendingPresetHeader_.store(program,std::memory_order_release);
         loadingBrowser_.store(loading,std::memory_order_release);
@@ -1002,6 +1162,273 @@ private:
             if(stored!=normal || observed!=normal)queueHostUpdate(index);
         }
     }
+    const virion::VirusPerformance& softPerformance()const {
+        static const virion::VirusPerformance empty{};
+        const auto index=size_t(currentProgram());
+        return index<presetLibrary_.entries.size()?presetLibrary_.entries[index].performance:empty;
+    }
+    virion::VirusSoftKnob softAssignment(int slot) const {
+        if (getBool(kTIRawMatrixEnabledIndex)) return {
+            std::uint8_t(getInt(kTISoftNameParameters[size_t(slot)])),
+            std::uint8_t(getInt(kTISoftDestinationParameters[size_t(slot)]))};
+        return softPerformance().softKnobs[size_t(slot)];
+    }
+    // Zero means no matrix destination. A negative result means the
+    // controller has several distinct active destinations.
+    int softKnobMatrixDestination(unsigned destination)const {
+        using namespace virion_ti_soft;
+        const auto& performance=softPerformance();
+        const bool rawMatrix=getBool(kTIRawMatrixEnabledIndex);
+        const auto sourceAt=[&](size_t row) {
+            return rawMatrix?getInt(kTIRawMatrixSlots[row].source):int(performance.matrix[row].source);
+        };
+        const auto destinationAt=[&](size_t row,size_t leg) {
+            return rawMatrix?getInt(kTIRawMatrixSlots[row].destinations[leg]):int(performance.matrix[row].legs[leg].destination);
+        };
+        const int amountLeg=matrixAmountLeg(destination);
+        if(amountLeg>=0) {
+            const size_t row=size_t(amountLeg/3),leg=size_t(amountLeg%3);
+            return sourceAt(row)?destinationAt(row,leg):0;
+        }
+        const int source=int(matrixControllerSource(destination));
+        if(!source)return 0;
+        int selected=0;
+        for(size_t row=0;row<performance.matrix.size();++row) {
+            if(sourceAt(row)!=source)continue;
+            for(size_t leg=0;leg<performance.matrix[row].legs.size();++leg) {
+                const int amount=rawMatrix?getInt(kTIRawMatrixSlots[row].amounts[leg]):
+                    int(performance.matrix[row].legs[leg].amount)-64;
+                const int target=destinationAt(row,leg);
+                if(!amount || !target)continue;
+                if(selected && selected!=target)return -1;
+                selected=target;
+            }
+        }
+        return selected;
+    }
+    virion_ti_soft::Caption softEffectCaption(virion_ti_soft::MixEffect effect)const {
+        using namespace virion_ti_soft;
+        const unsigned base=32*unsigned(effect);
+        switch(effect) {
+        case MixEffect::chorus: {
+            const unsigned type=unsigned(getInt(kTISoftChorusTypeIndex));
+            return {type?kTISoftChorusTypeNames[type]:"Chorus",type==1 || type==2?" Chorus":"",base+type};
+        }
+        case MixEffect::delay: {
+            const unsigned type=unsigned(getInt(kTISoftDelayTypeIndex));
+            if(type)return {kTISoftDelayTypeNames[type]," Delay",base+24+type};
+            const unsigned mode=unsigned(getInt(kTIDelayModeIndex));
+            return {mode?kTISoftDelayModeNames[mode]:"Delay",mode>1?" Delay":"",base+mode};
+        }
+        case MixEffect::reverb: {
+            const unsigned type=unsigned(getInt(kTISoftReverbTypeIndex));
+            return {kTISoftReverbTypeNames[type]," Reverb",base+type};
+        }
+        case MixEffect::phaser: return {"Phaser","",base};
+        case MixEffect::filterBank: {
+            const unsigned type=unsigned(getInt(kTISoftFilterBankTypeIndex));
+            return {type?kTISoftFilterBankTypeNames[type]:"Filter Bank","",base+type};
+        }
+        case MixEffect::distortion: {
+            const unsigned type=unsigned(getInt(kTISoftDistortionTypeIndex));
+            return {type?kTISoftDistortionTypeNames[type]:"Distortion",type?" Distortion":"",base+type};
+        }
+        case MixEffect::none: return {};
+        }
+        return {};
+    }
+    virion_ti_soft::Caption resolveSoftKnobCaption(virion::VirusSoftKnob assignment)const {
+        using namespace virion_ti_soft;
+        const auto& names=virion::virus_performance_detail::softKnobNames;
+        if(!assignment.destination)return {"Off"};
+        const auto* fallback=virion::virusSoftKnobLabel(assignment);
+        const std::string_view name=assignment.name<names.size()?names[assignment.name]:"";
+        const bool contextual=!assignment.name || name.empty();
+        if(!contextual && name!="Chorus" && name!="Delay" && name!="Reverb" && name!="Phaser")
+            return {fallback};
+        const auto direct=directMixEffect(assignment.destination);
+        const int route=direct==MixEffect::none?softKnobMatrixDestination(assignment.destination):0;
+        const auto effect=route>0?matrixMixEffect(unsigned(route)):direct;
+        // Common effect-family captions still follow the selected effect type.
+        const bool effectFamily=(name=="Chorus" && effect==MixEffect::chorus) ||
+            (name=="Delay" && effect==MixEffect::delay) || (name=="Reverb" && effect==MixEffect::reverb) ||
+            (name=="Phaser" && effect==MixEffect::phaser);
+        if((contextual || effectFamily) && effect!=MixEffect::none)return softEffectCaption(effect);
+        if(!contextual)return {fallback};
+        if(route>0)return {virion::virusMatrixDestinationLabel(unsigned(route)),"",256+unsigned(route)};
+        if(route<0)return {"Multiple Routes","",384};
+        return {virion::virusSoftKnobDestinationLabel(assignment.destination)};
+    }
+    void formatSoftKnobCaption(int slot,std::string& out)const {
+        const auto label=resolveSoftKnobCaption(softAssignment(slot));
+        out=label.name;
+        out+=label.suffix;
+    }
+    int softSoundTarget(int slot)const {
+        using namespace virion_ti_soft;
+        const unsigned code=softAssignment(slot).destination;
+        if(!code || code>=kTISoftSoundTargets.size())return unavailable;
+        if(code==15)return modWheel-14;
+        // A controller assignment is valid even when the current preset
+        // has no matrix destination for it. The value still follows MIDI.
+        if (matrixControllerSource(code)) return modWheel - (code == 64 ? 13 : int(code) - 1);
+        if(code==32 || code==36) {
+            const size_t oscillator=code==32?0:1;
+            const int algorithm=nativeOscillatorType(oscillator);
+            if(algorithm>=2)return kWavetableIdParameters[oscillator];
+            if(algorithm==0)return get(kClassicUIShapeParameters[oscillator])<50?
+                kClassicDualParameters[oscillator]:kClassicWaveParameters[oscillator];
+            return unavailable;
+        }
+        if(code==33 || code==37) {
+            const size_t oscillator=code==33?0:1;
+            const int algorithm=nativeOscillatorType(oscillator);
+            return algorithm<int(kTISoftPulseWidthTargets[oscillator].size())?
+                kTISoftPulseWidthTargets[oscillator][size_t(algorithm)]:unavailable;
+        }
+        if(code==35 || code==40) {
+            const size_t oscillator=code==35?0:1;
+            return nativeOscillatorType(oscillator)==0?kClassicKeyFollowParameters[oscillator]:unavailable;
+        }
+        if((code==39 || code==65) &&
+           (nativeOscillatorType(1)!=0 || getInt(kTISoftClassicFMModeIndex)>3))return unavailable;
+        const bool expanded=getBool(kTIExpandedFXIndex);
+        const bool hasSelectedModule=getBool(kTIRawMatrixEnabledIndex) &&
+            virion::Effects::tiLegacyModuleForSoftDestination(code);
+        if(expandedOnly(code) && !expanded && !hasSelectedModule)return unavailable;
+        const int delayType=getInt(kTISoftDelayTypeIndex);
+        const int reverbMode=getInt(kTIReverbModeIndex);
+        if(code==28 && (getBool(kTIDelaySyncIndex) || (expanded && delayType==1)))return unavailable;
+        const bool delay=(code>=27 && code<=31) || code==84;
+        const bool reverb=(code>=100 && code<=103) || code==118;
+        if(expanded && ((delay && delayType==0 && getInt(kTIDelayModeIndex)==0) ||
+                        (reverb && reverbMode==0) || (code==103 && reverbMode<2) ||
+                        (code>=22 && code<=26 && getInt(kTISoftChorusTypeIndex)==0) ||
+                        (code==127 && getInt(kTISoftFilterBankTypeIndex)==0)))return unavailable;
+        if(code==26 && getInt(kTISoftChorusTypeIndex)==4)return kTISoftChorusBalanceIndex;
+        if((code==88 || code==127) && getInt(kTISoftFilterBankTypeIndex)==0)return unavailable;
+        if(code==88) {
+            if(!expanded && !hasSelectedModule)return unavailable;
+            const int type=getInt(kTISoftFilterBankTypeIndex);
+            return kTISoftFilterBankFrequencyTargets[size_t(type>=5?1:type)];
+        }
+        const int route=matrixAmountLeg(code);
+        if(route>=0 && getBool(kTIRawMatrixEnabledIndex))
+            return kTIRawMatrixSlots[size_t(route/3)].amounts[size_t(route%3)];
+        if(code>=121 && code<=126) {
+            const size_t oscillator=(code-121)%2;
+            const int algorithm=nativeOscillatorType(oscillator);
+            if((code<123 && algorithm<4) ||
+               (code>=123 && code<125 && algorithm!=5 && algorithm!=7) ||
+               (code>=125 && algorithm<2))return unavailable;
+        }
+        return kTISoftSoundTargets[code];
+    }
+    void setSoftTranspose(float raw) {
+        const float current = get(kTISoftTransposeIndex);
+        float minimum = -current, maximum = 127 - current;
+        for (const auto index : kTISoftTransposeParameters) {
+            const auto& parameter = param(index);
+            minimum = std::max(minimum,std::ceil(parameter.toPlain(0)-get(index)));
+            maximum = std::min(maximum,std::floor(parameter.toPlain(1)-get(index)));
+        }
+        const float delta = std::clamp(raw-current,minimum,maximum);
+        if (delta == 0) return;
+        tiMatrixEditSequence_.fetch_add(1,std::memory_order_acq_rel);
+        for (const auto index : kTISoftTransposeParameters) {
+            set(index,get(index)+delta);
+            queueHostUpdate(index);
+        }
+        set(kTISoftTransposeIndex,current+delta);
+        queueHostUpdate(kTISoftTransposeIndex);
+        tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
+    }
+    void setSoftController(size_t index, int value) {
+        softControllers_[index].store(value,std::memory_order_release);
+        if (index == 13) engine_.aftertouch(value/127.0);
+        else if (index == 14) engine_.midiController(7,value/127.0);
+        else engine_.midiController(virion::tiMatrixControllers[index],value/127.0);
+    }
+    float softKnobNormal(int target)const {
+        if (target <= virion_ti_soft::modWheel)
+            return softControllers_[size_t(virion_ti_soft::modWheel-target)].load(std::memory_order_acquire)/127.f;
+        return target>=0?getNormalised(target):0.f;
+    }
+    float softReadoutToken(int slot,int target,float normal)const {
+        const unsigned code=softAssignment(slot).destination;
+        if(target==virion_ti_soft::unavailable)return code?1.f/1024.f:0.f;
+        unsigned label=code+2;
+        if(code==32 || code==36) {
+            const size_t osc=code==32?0:1;
+            if(target==kWavetableIdParameters[osc])label+=128;
+            else if(target==kClassicWaveParameters[osc])label+=256;
+        } else if(code==33 || code==37) {
+            const auto& targets=kTISoftPulseWidthTargets[code==33?0:1];
+            if(target==targets[1])label+=128;
+            else if(target==targets[3])label+=256;
+        } else if(code==26 && target==kTISoftChorusBalanceIndex) {
+            label+=128;
+        } else if(code==88) {
+            for(size_t type=2;type<kTISoftFilterBankFrequencyTargets.size();++type)
+                if(target==kTISoftFilterBankFrequencyTargets[type])label+=128*unsigned(type-1);
+        }
+        // Disjoint normalized ranges force a new display string when the
+        // target's units or availability change at an equal dial position.
+        return (float(2*label)+normal)/1024.f;
+    }
+    bool softKnobDisplay(int index,std::string& out) {
+        using namespace virion_ti_soft;
+        const int slot=forHandle(index);
+        if(slot<0 || index==enabled(slot))return false;
+        const auto assignment=softAssignment(slot);
+        if(index==caption(slot)) {
+            formatSoftKnobCaption(slot,out);
+            return true;
+        }
+        const int target=softSoundTarget(slot);
+        if(target<=modWheel)out=std::to_string(softControllers_[size_t(modWheel-target)].load(std::memory_order_acquire));
+        else if(target==kTISoftTransposeIndex)out=std::to_string(getInt(target)-64)+" st";
+        else if(target<0)out=assignment.destination?"Unavailable":"";
+        else {
+            out=displayText(target);
+            if(!param(target).unit.empty())out+=' '+param(target).unit;
+        }
+        return true;
+    }
+    void syncSoftKnobs() {
+        using namespace virion_ti_soft;
+        if(!nativeTabs_ || choiceRestoreInProgress())return;
+        const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
+        for(int slot=0;slot<count;++slot) {
+            const int target=softSoundTarget(slot);
+            const float normal=softKnobNormal(target);
+            if(choiceRestoreInProgress() || generation!=uiBindingGeneration_.load(std::memory_order_acquire))return;
+            writeChoiceUI(knob(slot),normal);
+            const auto assignment=softAssignment(slot);
+            const unsigned label=assignment.destination?unsigned(assignment.destination)*128+assignment.name:0;
+            // The native UI caches display strings at each normalized value.
+            // Include the effect type or matrix route so an assignment-only
+            // edit refreshes the caption at the same dial position.
+            writeChoiceUI(caption(slot),float(label*512+resolveSoftKnobCaption(assignment).variant)/8388608.f);
+            writeChoiceUI(readout(slot),softReadoutToken(slot,target,normal));
+            writeChoiceUI(enabled(slot),target==unavailable?0.f:1.f);
+            // A target can change availability without a preset change.
+            const auto& edit=softArmed_[slot];
+            if(edit.generation.load(std::memory_order_acquire)!=generation ||
+               edit.target.load(std::memory_order_relaxed)!=target)queueHostUpdate(readout(slot));
+        }
+    }
+    void armSoftKnob(int index,float delivered,uint64_t generation) {
+        using namespace virion_ti_soft;
+        if(!nativeTabs_ || choiceRestoreInProgress() || generation!=uiBindingGeneration_.load(std::memory_order_acquire))return;
+        const int slot=forHandle(index);
+        if(slot<0 || index!=readout(slot))return;
+        const int target=softSoundTarget(slot);
+        if(delivered!=softReadoutToken(slot,target,softKnobNormal(target)))return;
+        auto& edit=softArmed_[slot];
+        edit.target.store(target,std::memory_order_relaxed);
+        edit.generation.store(generation,std::memory_order_release);
+    }
     static int sharedKnobSlot(int index) {
         return index>=0 && index<kParamCount?kSharedKnobSlots[size_t(index)]:-1;
     }
@@ -1025,30 +1452,31 @@ private:
         // has the same dial position and a different value or unit.
         return target>=0?(1.f+2*mode+normal)/32.f:0.f;
     }
+    void syncSharedKnob(size_t slot,uint64_t generation,bool notify) {
+        const auto& binding=kSharedKnobs[slot];
+        const int mode=sharedKnobMode(binding);
+        const int target=binding.modes[size_t(mode/2)].target;
+        const float normal=target>=0?getNormalised(target):0;
+        if(choiceRestoreInProgress() || generation!=uiBindingGeneration_.load(std::memory_order_acquire) ||
+           mode!=sharedKnobMode(binding))return;
+        const auto mirror=[&](int index,float value) {
+            // Bulk state can overwrite the SDK value without changing what
+            // the host last saw. Keep the projected value in a separate shadow.
+            const float stored=getNormalised(index);
+            const float previous=visualObserved_[size_t(index)].exchange(value,std::memory_order_acq_rel);
+            values_[size_t(index)]->store(value,std::memory_order_relaxed);
+            if(notify && (stored!=value || previous!=value))queueHostUpdate(index);
+        };
+        mirror(binding.knob,normal);
+        mirror(binding.caption,param(binding.caption).toNormalised(float(sharedKnobCaption(binding,mode))));
+        mirror(binding.readout,sharedKnobReadout(mode,target,normal));
+        if(!notify)sharedKnobMirrors_[slot].store(mode,std::memory_order_release);
+        else if(sharedKnobMirrors_[slot].load(std::memory_order_acquire)!=mode)queueHostUpdate(binding.readout);
+    }
     void syncSharedKnobs(bool notify) {
         const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
-        const auto mirror=[&](int index,float normal) {
-            // Bulk state can overwrite the SDK value without changing what
-            // the host last saw. Keep the projected value in a separate
-            // shadow so restoring a normalized zero still updates the UI.
-            const float stored=getNormalised(index);
-            const float previous=visualObserved_[size_t(index)].exchange(normal,std::memory_order_acq_rel);
-            values_[size_t(index)]->store(normal,std::memory_order_relaxed);
-            if(notify && (stored!=normal || previous!=normal))queueHostUpdate(index);
-        };
-        for(size_t slot=0;slot<kSharedKnobs.size();++slot) {
-            const auto& binding=kSharedKnobs[slot];
-            const int mode=sharedKnobMode(binding);
-            const int target=binding.modes[size_t(mode/2)].target;
-            const float normal=target>=0?getNormalised(target):0;
-            if(choiceRestoreInProgress() || generation!=uiBindingGeneration_.load(std::memory_order_acquire))return;
-            if(mode!=sharedKnobMode(binding))continue;
-            mirror(binding.knob,normal);
-            mirror(binding.caption,param(binding.caption).toNormalised(float(sharedKnobCaption(binding,mode))));
-            mirror(binding.readout,sharedKnobReadout(mode,target,normal));
-            if(!notify)sharedKnobMirrors_[slot].store(mode,std::memory_order_release);
-            else if(sharedKnobMirrors_[slot].load(std::memory_order_acquire)!=mode)queueHostUpdate(binding.readout);
-        }
+        for(size_t slot=0;slot<kSharedKnobs.size();++slot)
+            syncSharedKnob(slot,generation,notify || (nativeTabs_ && kSharedKnobs[slot].knob==kTIMainFilter2QLinkIndex));
     }
     void armSharedKnob(int slot,int index,float delivered) {
         if(slot<0)return;
@@ -1068,11 +1496,240 @@ private:
         // same-value host echoes leave an existing queued update intact.
         if(previous!=normal)queueHostUpdate(index);
     }
+    static bool isLfoWaveParameter(int index) {
+        for(const auto& binding:kLfoWaveBindings)
+            if(index==binding.basic || index==binding.extra || index==binding.editor)return true;
+        return false;
+    }
+    template<class Write> static void setLfoWaveChoice(const LfoWaveBinding& binding,int wave,Write write) {
+        if(wave<=int(virion::LfoWave::sampleHold))write(binding.basic,float(wave));
+        write(binding.extra,float(std::max(0,wave-int(virion::LfoWave::sampleHold))));
+    }
+    void syncLfoWaveform(const LfoWaveBinding& binding) {
+        const int extra=getInt(binding.extra);
+        writeChoiceUI(binding.editor,float(extra?extra+int(virion::LfoWave::sampleHold):getInt(binding.basic)));
+    }
+    void syncLfoWaveforms() {
+        for(const auto& binding:kLfoWaveBindings)syncLfoWaveform(binding);
+    }
+    bool editLfoWaveform(int index,float plain) {
+        for(const auto& binding:kLfoWaveBindings) {
+            if(index==binding.editor) {
+                setLfoWaveChoice(binding,int(plain),[this](int target,float value){writeChoiceUI(target,value);});
+                return true;
+            }
+            if(index==binding.basic || index==binding.extra) {
+                const bool overrideCleared=index==binding.basic && getInt(binding.extra)!=0;
+                if(overrideCleared)writeChoiceUI(binding.extra,0);
+                syncLfoWaveform(binding);
+                return overrideCleared;
+            }
+        }
+        return false;
+    }
+    void refreshTIMatrix(int program,bool fromSavedEditor) {
+        using namespace virion_ti_matrix;
+        tiMatrixReadbacksDirty_.store(false,std::memory_order_release);
+        if (getBool(kTIRawMatrixEnabledIndex)) {
+            for (size_t row = 0; row < kTIMatrixSlots.size(); ++row) {
+                const auto& controls = kTIMatrixSlots[row];
+                const auto& raw = kTIRawMatrixSlots[row];
+                const auto source = unsigned(getInt(raw.source));
+                writeChoiceUI(controls.source.available, 1);
+                writeChoiceUI(controls.source.label, float(source));
+                writeChoiceUI(controls.source.input, float(originalOption(kTIMatrixSourceCodes, source)));
+                for (size_t leg = 0; leg < controls.destinations.size(); ++leg) {
+                    const auto destination = unsigned(getInt(raw.destinations[leg]));
+                    const auto& control = controls.destinations[leg];
+                    writeChoiceUI(control.available, 1);
+                    writeChoiceUI(control.label, float(destination));
+                    writeChoiceUI(control.input, float(originalOption(kTIMatrixDestinationCodes, destination)));
+                    writeChoiceUI(controls.amounts[leg], get(raw.amounts[leg]));
+                }
+            }
+            return;
+        }
+        const auto& original=presetLibrary_.entries[size_t(program)].performance;
+        const auto assignments=routeAssignments(original);
+        for(size_t slot=0;slot<kTIMatrixSlots.size();++slot) {
+            const auto& controls=kTIMatrixSlots[slot];
+            const auto& source=original.matrix[slot];
+            int selectedSource=originalOption(kTIMatrixSourceCodes,source.source);
+            int sourceLabel=source.source;
+            if(selectedSource>=0) {
+                if(fromSavedEditor)selectedSource=getInt(controls.source.input);
+                else if(std::any_of(source.legs.begin(),source.legs.end(),[](const auto& leg){return leg.nativeRoute>=0;}))
+                    selectedSource=0;
+                int native=int(virion::ModSource::none);
+                for(size_t leg=0;leg<assignments[slot].size();++leg) {
+                    const int route=assignments[slot][leg];
+                    if(route<0)continue;
+                    const int candidate=getInt(kTIMatrixNativeRoutes[size_t(route)].source);
+                    if(candidate==int(virion::ModSource::none))continue;
+                    if(native==int(virion::ModSource::none))native=candidate;
+                    if(source.legs[leg].nativeRoute>=0){native=candidate;break;}
+                }
+                if(native!=int(virion::ModSource::none)) {
+                    selectedSource=sourceOption(virion::ModSource(native));
+                    if(selectedSource<0)sourceLabel=nativeLabelBase+native;
+                }
+            }
+            writeChoiceUI(controls.source.available,selectedSource>=0?1.f:0.f);
+            writeChoiceUI(controls.source.label,float(sourceLabel));
+            writeChoiceUI(controls.source.input,float(std::max(0,selectedSource)));
+            for(size_t leg=0;leg<controls.destinations.size();++leg) {
+                const auto destination=controls.destinations[leg];
+                const auto& originalLeg=source.legs[leg];
+                const int route=assignments[slot][leg];
+                int selectedDestination=originalOption(kTIMatrixDestinationCodes,originalLeg.destination);
+                int destinationLabel=originalLeg.destination;
+                float amount=float(originalLeg.amount)-64;
+                bool sharesSource=true;
+                if(route>=0 && selectedDestination>=0) {
+                    const auto& native=kTIMatrixNativeRoutes[size_t(route)];
+                    const int nativeSource=getInt(native.source),nativeDestination=getInt(native.destination);
+                    const float nativeAmount=get(native.amount);
+                    sharesSource=nativeSource==int(virion::ModSource::none) ||
+                        sourceOption(virion::ModSource(nativeSource))==selectedSource;
+                    const bool configured=originalLeg.nativeRoute>=0 || nativeSource!=int(virion::ModSource::none)
+                        || nativeDestination!=int(virion::ModDestination::cutoff1) || nativeAmount!=0;
+                    const bool savedOff=fromSavedEditor && getInt(destination.input)==0 && nativeAmount==0
+                        && nativeSource==int(virion::ModSource::none);
+                    if(configured && !savedOff) {
+                        selectedDestination=destinationOption(virion::ModDestination(nativeDestination));
+                        if(selectedDestination<0 || !sharesSource)destinationLabel=nativeLabelBase+nativeDestination;
+                        const auto mapping=selectedDestination>0
+                            ?virion::virusMatrixDestination(kTIMatrixDestinationCodes[size_t(selectedDestination)])
+                            :std::nullopt;
+                        amount=mapping?float(nativeAmount*64/mapping->scale):nativeAmount*64/48;
+                    } else if(fromSavedEditor) {
+                        selectedDestination=getInt(destination.input);
+                        amount=get(controls.amounts[leg]);
+                    }
+                }
+                const bool available=selectedSource>=0 && selectedDestination>=0 && route>=0 && sharesSource;
+                writeChoiceUI(destination.available,available?1.f:0.f);
+                writeChoiceUI(destination.label,float(destinationLabel));
+                writeChoiceUI(destination.input,float(std::max(0,selectedDestination)));
+                writeChoiceUI(controls.amounts[leg],std::round(amount));
+            }
+        }
+    }
+    void refreshTIMatrixReadbacks() {
+        if(!tiMatrixReadbacksDirty_.load(std::memory_order_acquire) || choiceRestoreInProgress() ||
+           choiceCommandGate_.test_and_set(std::memory_order_acquire))return;
+        if(!choiceRestoreInProgress() && tiMatrixReadbacksDirty_.exchange(false,std::memory_order_acq_rel))
+            refreshTIMatrix(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),true);
+        choiceCommandGate_.clear(std::memory_order_release);
+    }
+    void changeTIMatrixControl(int index,float plain) {
+        using namespace virion_ti_matrix;
+        const auto target=addresses[size_t(index)];
+        const bool input=target.field==Field::source || target.field==Field::destination || target.field==Field::amount;
+        const auto thread=std::this_thread::get_id();
+        if(input && tiMatrixRestoreThread_.load(std::memory_order_acquire)==thread) {
+            visualObserved_[size_t(index)].store(getNormalised(index),std::memory_order_release);
+            tiMatrixInputsRestored_=true;
+            return;
+        }
+        const auto restoreMirror=[&] {
+            values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
+        };
+        if(!input || !std::isfinite(plain) || choiceRestoreInProgress() ||
+           (publishingProxyThread_.load(std::memory_order_acquire)==thread &&
+            publishingProxyIndex_.load(std::memory_order_relaxed)==index)) {
+            restoreMirror();
+            return;
+        }
+        const auto& slot=kTIMatrixSlots[target.slot];
+        const bool sourceEdit=target.field==Field::source;
+        const auto& control=sourceEdit?slot.source:slot.destinations[target.leg];
+        const bool fromChoice=applyingChoiceThread_.load(std::memory_order_acquire)==thread &&
+            applyingChoiceTarget_.load(std::memory_order_relaxed)==index;
+        const bool available=getBool(control.available);
+        if(!fromChoice && (!available || choiceCommandGate_.test_and_set(std::memory_order_acquire))) {
+            restoreMirror();
+            return;
+        }
+        if(!choiceRestoreInProgress()) {
+            if(available) {
+                const bool changed=param(index).toNormalised(plain)!=visualObserved_[size_t(index)].load(std::memory_order_acquire);
+                writeChoiceUI(index,plain);
+                if(changed)writeTIMatrixNative(target);
+            } else restoreMirror();
+            const int open=kChoiceOpenForParameter[size_t(index)];
+            if(open>=0) {
+                const int panel=kChoicePanelForControl[size_t(open)];
+                if(!fromChoice)pendingChoiceCommands_[size_t(panel)].store(0,std::memory_order_release);
+                writeChoiceUI(open,0);
+                releaseMatrixChoice(panel);
+            }
+        } else restoreMirror();
+        if(!fromChoice)choiceCommandGate_.clear(std::memory_order_release);
+    }
+    void writeTIMatrixNative(virion_ti_matrix::Address target) {
+        tiMatrixEditSequence_.fetch_add(1,std::memory_order_acq_rel);
+        std::atomic_thread_fence(std::memory_order_release);
+        projectTIMatrixRouteEdit(target,getInt(kBrowserCurrentIndex),
+            [this](int index){return get(index);},
+            [this](int index,float plain){publishParameter(index,plain);});
+        if (getBool(kTIRawMatrixEnabledIndex)) {
+            const auto& controls = kTIMatrixSlots[target.slot];
+            const auto& raw = kTIRawMatrixSlots[target.slot];
+            if (target.field == virion_ti_matrix::Field::source)
+                writeChoiceUI(controls.source.label,get(raw.source));
+            else if (target.field == virion_ti_matrix::Field::destination)
+                writeChoiceUI(controls.destinations[target.leg].label,get(raw.destinations[target.leg]));
+        }
+        tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
+    }
+    template<class Read,class Write>
+    void projectTIMatrixRouteEdit(virion_ti_matrix::Address target,int program,Read read,Write write)const {
+        using namespace virion_ti_matrix;
+        const auto& slot=kTIMatrixSlots[target.slot];
+        const bool sourceEdit=target.field==Field::source;
+        const auto integer=[&](int index){return int(std::lround(read(index)));};
+        if (read(kTIRawMatrixEnabledIndex) >= .5f) {
+            const auto& raw = kTIRawMatrixSlots[target.slot];
+            if (sourceEdit) write(raw.source, float(kTIMatrixSourceCodes[size_t(integer(slot.source.input))]));
+            else {
+                const auto leg = target.leg;
+                write(raw.destinations[leg], float(kTIMatrixDestinationCodes[size_t(integer(slot.destinations[leg].input))]));
+                write(raw.amounts[leg], read(slot.amounts[leg]));
+            }
+            return;
+        }
+        const auto programIndex=size_t(std::clamp(program,0,presetCount()-1));
+        const auto assignments=routeAssignments(presetLibrary_.entries[programIndex].performance);
+        const auto source=virion::virusMatrixSource(kTIMatrixSourceCodes[size_t(integer(slot.source.input))]);
+        for(size_t leg=0;leg<slot.destinations.size();++leg) {
+            const int route=assignments[target.slot][leg];
+            const auto& destination=slot.destinations[leg];
+            if(route<0 || read(destination.available)<.5f || (!sourceEdit && leg!=target.leg))continue;
+            const auto& native=kTIMatrixNativeRoutes[size_t(route)];
+            const auto mapping=virion::virusMatrixDestination(kTIMatrixDestinationCodes[size_t(integer(destination.input))]);
+            if(mapping) {
+                const bool keepAmount=sourceEdit && integer(native.destination)==int(mapping->destination)
+                    && (integer(native.source)!=int(virion::ModSource::none) || read(native.amount)!=0);
+                if(!keepAmount) {
+                    write(native.destination,float(mapping->destination));
+                    write(native.amount,float(read(slot.amounts[leg])*mapping->scale/64));
+                }
+                write(native.source,float(source));
+            } else {
+                write(native.source,float(virion::ModSource::none));
+                write(native.amount,0);
+            }
+        }
+    }
     int matrixChoiceGroup(int panel) const {
-        return sharedMatrixChoices_ && panel>=0?kMatrixChoiceGroup[size_t(panel)]:-1;
+        if(panel<0)return -1;
+        const int group=kMatrixChoiceGroup[size_t(panel)];
+        return group>=0 && sharedMatrixChoices_[size_t(group)]?group:-1;
     }
     int matrixControlGroup(int index) const {
-        if(sharedMatrixChoices_)for(size_t group=0;group<kMatrixChoiceControls.size();++group) {
+        for(size_t group=0;group<kMatrixChoiceControls.size();++group) {
+            if(!sharedMatrixChoices_[group])continue;
             const auto& controls=kMatrixChoiceControls[group];
             if(index==controls.cursor || index==controls.page)return int(group);
         }
@@ -1083,7 +1740,9 @@ private:
         return matrixControlGroup(index)>=0 || (matrixChoiceGroup(panel)>=0 && index==kChoicePanelBindings[size_t(panel)].open);
     }
     void seedChoiceCursor(const ChoicePanelBinding& binding,ChoiceControls controls) {
-        const int cursor=std::clamp(int(std::lround(getNormalised(binding.target)*(binding.count-1))),0,binding.count-1);
+        const int saved=int(std::lround(getNormalised(binding.target)*(binding.valueCount-1)));
+        // Reserved TI label ordinals display as Auto and browse from Auto.
+        const int cursor=saved>=0 && saved<binding.count?saved:0;
         writeChoiceUI(controls.cursor,float(cursor));writeChoiceUI(controls.page,float(cursor/kChoicePanelPageSize));
     }
     void openMatrixChoice(int panel) {
@@ -1096,12 +1755,17 @@ private:
         writeChoiceUI(binding.open,1);
     }
     bool releaseMatrixChoice(int panel) {
-        return sharedMatrixChoices_ && matrixChoiceOwner_.compare_exchange_strong(panel,-1,std::memory_order_acq_rel);
+        return matrixChoiceOwner_.compare_exchange_strong(panel,-1,std::memory_order_acq_rel);
     }
     void closeMatrixChoice() {
-        if(!sharedMatrixChoices_)return;
         const int panel=matrixChoiceOwner_.exchange(-1,std::memory_order_acq_rel);
         if(panel>=0)writeChoiceUI(kChoicePanelBindings[size_t(panel)].open,0);
+        if(sharedMatrixChoices_[kTIFirstMatrixChoiceGroup] && sharedMatrixChoices_[kTIFirstMatrixChoiceGroup+1])return;
+        for(size_t i=0;i<kChoicePanelBindings.size();++i) {
+            const int group=kMatrixChoiceGroup[i];
+            const int open=kChoicePanelBindings[i].open;
+            if(group>=kTIFirstMatrixChoiceGroup && !sharedMatrixChoices_[size_t(group)] && getBool(open))writeChoiceUI(open,0);
+        }
     }
     void updateMatrixChoice(int group,int index,float plain) {
         const int panel=matrixChoiceOwner_.load(std::memory_order_acquire);
@@ -1135,7 +1799,7 @@ private:
                 // newer queued intent. A concurrent UI touch still cancels it.
                 applyingChoiceTarget_.store(binding.target,std::memory_order_relaxed);
                 applyingChoiceThread_.store(std::this_thread::get_id(),std::memory_order_release);
-                setNormalised(binding.target,float(selected)/float(binding.count-1));
+                setNormalised(binding.target,float(selected)/float(binding.valueCount-1));
                 applyingChoiceThread_.store(std::thread::id{},std::memory_order_release);
                 queueHostUpdate(binding.target);
             }
@@ -1148,6 +1812,8 @@ private:
         sourceCache_[osc].store(uint32_t(sourceTypes_[osc])|(uint32_t(sourceShapes_[osc])<<8)|(uint32_t(sourceModes_[osc])<<16),std::memory_order_release);
     }
     static bool canonicalExtraTarget(int index) {
+        if(isLfoWaveParameter(index))return true;
+        if(virion_ti_matrix::nativeInputs[size_t(index)])return true;
         for(const auto& binding:kChoicePanelBindings)if(index==binding.target || index==binding.open)return true;
         for(const auto* group:{&kOscillatorModeParameters,&kClassicShapeParameters,&kClassicWaveParameters,&kClassicBlendParameters,
             &kClassicWidthParameters,&kHyperEnabledParameters,&kWavePWMEnabledParameters,&kGrainModeParameters,&kWavetableChosenParameters,
@@ -1384,10 +2050,13 @@ private:
             const int index=hostUpdateCursor_;hostUpdateCursor_=(hostUpdateCursor_+1)%kParamCount;
             if(!kWorkerVisualParameters[size_t(index)] && pendingHostUpdates_[size_t(index)].exchange(false,std::memory_order_acq_rel)) {
                 const int shared=sharedKnobSlot(index);
-                const bool proxy=shared>=0 || arpVelocityKnobStep(index)>=0 || matrixChoiceHostMirror(index) ||
+                const bool proxy=shared>=0 || arpVelocityKnobStep(index)>=0 || matrixChoiceHostMirror(index) || isLfoWaveParameter(index) ||
+                    virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none ||
                     std::find(kUIQLinkParameters.begin(),kUIQLinkParameters.end(),index)!=kUIQLinkParameters.end();
                 if(proxy){publishingProxyIndex_.store(index,std::memory_order_relaxed);publishingProxyThread_.store(std::this_thread::get_id(),std::memory_order_release);}
+                const auto generation=uiBindingGeneration_.load(std::memory_order_acquire);
                 const float delivered=hostParameterValue(index);
+                if(proxy)armSoftKnob(index,delivered,generation);
                 host_(effect_,audioMasterAutomate,hostParameter(index),0,nullptr,delivered);++sent;
                 if(proxy)publishingProxyThread_.store(std::thread::id{},std::memory_order_release);
                 armSharedKnob(shared,index,delivered);
@@ -1482,10 +2151,27 @@ private:
         bool arpChoiceChanged=false;
         for(size_t panel=0;panel<edits.choices.size();++panel)if(edits.choices[panel]>=2) {
             const auto& binding=kChoicePanelBindings[panel];const int target=binding.target;
-            const float normal=float(std::clamp(int(edits.choices[panel]-2),0,binding.count-1))/float(binding.count-1);
+            const float normal=float(std::clamp(int(edits.choices[panel]-2),0,binding.count-1))/float(binding.valueCount-1);
+            const auto matrix=virion_ti_matrix::addresses[size_t(target)];
+            if(matrix.field==virion_ti_matrix::Field::source || matrix.field==virion_ti_matrix::Field::destination) {
+                const auto& slot=kTIMatrixSlots[matrix.slot];
+                const auto& control=matrix.field==virion_ti_matrix::Field::source?slot.source:slot.destinations[matrix.leg];
+                const float selected=param(target).toPlain(normal);
+                const bool changed=selected!=values[size_t(target)];
+                assign(binding.open,0);
+                if(values[size_t(control.available)]<.5f)continue;
+                assign(target,selected);
+                if(changed)projectTIMatrixRouteEdit(matrix,integer(kBrowserCurrentIndex),
+                    [&](int index){return values[size_t(index)];},assign);
+                continue;
+            }
             values[size_t(target)]=param(target).toPlain(normal);
             if(touched)(*touched)[size_t(target)]=true;if(normals)(*normals)[size_t(target)]=normal;
             assign(binding.open,0);
+            for(const auto& lfo:kLfoWaveBindings) {
+                if(target==lfo.editor)setLfoWaveChoice(lfo,integer(target),assign);
+                if(target==lfo.basic)assign(lfo.extra,0);
+            }
             for(size_t osc=0;osc<3;++osc) {
                 auto& edit=edits.sources[osc];
                 if(target==kOscillatorTypeParameters[osc]) {
@@ -1667,18 +2353,36 @@ private:
             },true,true);
         }
         for(int filter=0;filter<2;++filter)if(graphs&(1u<<(filter+3))) {
-            virion::Filter measuredFilter;
-            const bool measured=engine_.configureStaticFilter(measuredFilter,patch,filter,rate);
             const auto mode=filter?patch.filter2Mode:patch.filter1Mode;
             const auto cutoff=filter?patch.cutoff2Hz:patch.cutoffHz;
             const auto resonance=filter?patch.resonance2Q:patch.resonanceQ;
             const bool cascade=filter==0 && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6);
-            const virion_visual::ConfiguredFilterResponse configured(measuredFilter,mode,rate);
+            // Main, preview and detail all address this same normalized grid.
+            // Keep its pure display model across page requests and reuse the
+            // preview's already-solved bins when detail is requested later.
+            auto& cache=filterVisualCache_[size_t(filter)];
+            const auto key=virion_native_graph::inputs(patch,filter+3,rate,tempo);
+            if(!cache.valid || cache.key!=key) {
+                virion::Filter measuredFilter;
+                cache.measured=engine_.configureStaticFilter(measuredFilter,patch,filter,rate);
+                cache.configured.emplace(measuredFilter,mode,rate);
+                cache.key=key;cache.present.fill(false);cache.valid=true;
+#ifdef VIRION_ADAPTER_TEST
+                visualFilterConfigurations_[size_t(filter)].fetch_add(1,std::memory_order_release);
+#endif
+            }
             const auto response=[&](int point,int count){
+                const bool reusable=count==virion_visual::filterPoints && point>=0 && point<=count;
+                if(reusable && cache.present[size_t(point)])return cache.values[size_t(point)];
                 const double frequency=20*std::pow(900.0,double(point)/count);
-                const double magnitude=measured?configured(frequency):
+                const double magnitude=cache.measured?(*cache.configured)(frequency):
                     virion_visual::response(mode,cutoff,resonance,frequency,rate,cascade);
-                return std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
+                const double result=std::clamp((20*std::log10(std::max(1e-6,magnitude))-virion_visual::filterDbMin)/(virion_visual::filterDbMax-virion_visual::filterDbMin),0.0,1.0);
+                if(reusable){cache.values[size_t(point)]=result;cache.present[size_t(point)]=true;}
+#ifdef VIRION_ADAPTER_TEST
+                visualFilterEvaluations_[size_t(filter)].fetch_add(1,std::memory_order_release);
+#endif
+                return result;
             };
             float* output=visualBuffer_.data()+virion_native_graph::offset(filter+3);
             if(previewFilter) {
@@ -1693,13 +2397,10 @@ private:
                 for(size_t i=0;i<points.size();++i)output[points[i]]=samples[i];
             } else virion_native_graph::curve(output,virion_visual::filterPoints,response,false);
         }
-        for(int lfo=0;lfo<2;++lfo)if(graphs&(1u<<(lfo+5))) {
-            virion::Lfo generator;const auto& settings=patch.lfos[size_t(lfo)];
-            const double frequency=settings.tempoSync?tempo/60/settings.beatsPerCycle:settings.rateHz;
-            virion_native_graph::curve(visualBuffer_.data()+virion_native_graph::offset(lfo+5),96,[&](int,int count){
-                return generator.process(settings.waveform,frequency,count);
-            },true);
-        }
+        for(int lfo=0;lfo<2;++lfo)if(graphs&(1u<<(lfo+5)))
+            virion_native_graph::lfoScope(visualBuffer_.data()+virion_native_graph::offset(lfo+5),
+                virion_native_graph::lfoWave(patch,size_t(lfo)),
+                virion_native_graph::lfoFrequency(patch.lfos[size_t(lfo)],tempo),oscillatorVisualTables_.get());
     }
     void visualWorker() {
         using Clock=std::chrono::steady_clock;
@@ -1787,7 +2488,12 @@ private:
                 visualDirty_.store(true,std::memory_order_release);
                 visualTransferState_.store(0,std::memory_order_release);
             }
-            if(!choiceRestoreInProgress()){syncSourceLayouts(true);syncQLinkProxies();}
+            if(!choiceRestoreInProgress()) {
+                syncSourceLayouts(true);syncQLinkProxies();syncSoftKnobs();
+                if(nativeTabs_)
+                    syncSharedKnob(size_t(sharedKnobSlot(kTIMainFilter2QLinkIndex)),
+                                   uiBindingGeneration_.load(std::memory_order_acquire),true);
+            }
             const size_t updateBudget=nativeTabs_?16:visualHostUpdateBudget;
             size_t budget=updateBudget-flushHostUpdates(updateBudget);
             if(browserDisplayDirty_.exchange(false) && hostReady_.load(std::memory_order_acquire))requestDisplayUpdate();
@@ -2108,12 +2814,20 @@ private:
         for(const int index:kArpVelocityKnobParameters)result[size_t(index)]=true;
         for(const int index:kUIGraphRequestParameters)result[size_t(index)]=true;
         for(const auto& binding:kSharedKnobs)for(const int index:{binding.knob,binding.caption,binding.readout})result[size_t(index)]=true;
+        for(const auto& binding:kLfoWaveBindings)result[size_t(binding.editor)]=true;
         // The browser derives these outputs from its current page and library.
         for(const int index:kBrowserRows)result[size_t(index)]=true;
         result[kBrowserCountIndex]=true;result[kBrowserStatusIndex]=true;
         result[kBrowserCommandIndex]=true;
         for(const auto& controls:kMatrixChoiceControls) {
             result[size_t(controls.cursor)]=true;result[size_t(controls.page)]=true;
+        }
+        for(int index=0;index<kParamCount;++index)
+            if(virion_ti_matrix::addresses[size_t(index)].field!=virion_ti_matrix::Field::none)
+                result[size_t(index)]=true;
+        for(size_t panel=0;panel<kChoicePanelBindings.size();++panel)if(kMatrixChoiceGroup[panel]>=kTIFirstMatrixChoiceGroup) {
+            const auto& choice=kChoicePanelBindings[panel];
+            for(int index:{choice.open,choice.page,choice.cursor,choice.confirm})result[size_t(index)]=true;
         }
         return result;
     }();
@@ -2137,6 +2851,11 @@ private:
         readbacks[kUIBrowserOpenIndex]=true;
         return readbacks;
     }();
+    inline static constexpr auto kMainOverviewReadbacks=[] {
+        std::array<bool,kParamCount> readbacks{};
+        for(int index:kMainOverviewParameters)readbacks[size_t(index)]=true;
+        return readbacks;
+    }();
     struct CompactProgram {
         std::array<uint64_t,(kFactoryParameterCount+63)/64> mask{};
         size_t firstOverride=0;
@@ -2148,11 +2867,18 @@ private:
         std::array<bool,kParamCount> result{};
         for(const int index:kEditableParameters)result[size_t(index)]=true;
         for(const int index:kOscillatorTypeParameters)result[size_t(index)]=true;
+        for(const auto& binding:kLfoWaveBindings)result[size_t(binding.editor)]=true;
         return result;
     }();
     std::array<std::atomic<bool>,kParamCount> pendingHostUpdates_{};
     std::atomic<bool> pendingHostUpdatesAny_{false},browserRowsDirty_{false};
     std::atomic<uint64_t> uiBindingGeneration_{1};
+    struct SoftEditBinding {
+        std::atomic<uint64_t> generation{0};
+        std::atomic<int> target{virion_ti_soft::unavailable};
+    };
+    std::array<SoftEditBinding,virion_ti_soft::count> softArmed_{};
+    std::array<std::atomic<int>,15> softControllers_{},softControllerPending_{};
     std::array<std::atomic<uint64_t>,16> proxyMirrorGeneration_{};
     std::array<std::atomic<int>,16> proxyMirrorTarget_{};
     inline static constexpr auto kSharedKnobSlots=[] {
@@ -2185,6 +2911,7 @@ private:
             &kOscillatorNativeRequiredParameters,&kWavetableNativeOptInParameters})
             for(const int index:*group)result[size_t(index)]=true;
         result[kFilterGraphOffsetIndex]=true;result[kWavetableFMModeUIIndex]=true;
+        for(const auto& binding:kLfoWaveBindings)result[size_t(binding.editor)]=true;
         return result;
     }();
     inline static constexpr auto kWorkerVisualParameters=[] {
@@ -2209,6 +2936,15 @@ private:
     std::atomic<int> resourceStatus_{0};
     std::array<float,virion_native_graph::pointCount> visualBuffer_{};
     std::array<std::array<float,virion_native_graph::nativeFilterPreviewPoints.size()>,2> filterPreviewValues_{};
+    struct FilterVisualCache {
+        virion_native_graph::Inputs key{};
+        std::array<double,virion_visual::filterPoints+1> values{};
+        std::array<bool,virion_visual::filterPoints+1> present{};
+        std::optional<virion_visual::ConfiguredFilterResponse> configured;
+        bool valid=false,measured=false;
+    };
+    // Display-worker ownership only; no audio state or serialized data.
+    std::array<FilterVisualCache,2> filterVisualCache_{};
     struct TableSurface {
         std::array<float,(kNativeTableLayers+1)*kNativeTablePoints> points{};
         const virion::ti2::WaveLibrary* decoded=nullptr;
@@ -2226,13 +2962,20 @@ private:
 #ifdef VIRION_ADAPTER_TEST
     std::atomic<uint64_t> hostUpdateScanCount_{0},browserRefreshCount_{0},visualWorkerTicks_{0};
     std::atomic<uint64_t> visualComputeCount_{0};
+    std::array<std::atomic<uint64_t>,2> visualFilterEvaluations_{};
+    std::array<std::atomic<uint64_t>,2> visualFilterConfigurations_{};
     void (*parameterObserver_)(int)=nullptr;
 #endif
     std::atomic<bool> stopVisuals_{false},visualDirty_{true};
     std::atomic<double> visualRate_{48000};
     std::vector<int> canonicalHostParameters_,projectedHostParameters_;
     std::atomic<int> matrixChoiceOwner_{-1};
-    bool hostProjectionValid_=true,sharedMatrixChoices_=false;
+    bool hostProjectionValid_=true;
+    std::array<bool,kMatrixChoiceControls.size()> sharedMatrixChoices_{};
+    std::atomic<unsigned> tiMatrixEditSequence_{0};
+    std::atomic<bool> tiMatrixReadbacksDirty_{false};
+    std::atomic<std::thread::id> tiMatrixRestoreThread_{};
+    bool tiMatrixInputsRestored_=false;
     const bool nativeTabs_;
     const bool automaticGraphs_;
     std::thread visualThread_;
@@ -2263,12 +3006,15 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
         const auto arp=plugin.setArpVelocityKnobText(index,static_cast<const char*>(ptr));
         if(arp>=0)return arp;
+        const auto soft=plugin.setSoftKnobText(index,static_cast<const char*>(ptr));
+        if(soft>=0)return soft;
         const auto handled=plugin.setSharedKnobText(index,static_cast<const char*>(ptr));
         if(handled>=0)return handled;
     }
     if(effect && effect->object && opcode==effGetParamName && ptr) {
         std::string name;
-        if(static_cast<Virion*>(mpc::detail::self(effect))->sharedKnobName(index,name)) {
+        const auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        if(plugin.sharedKnobName(index,name) || plugin.softKnobName(index,name)) {
             mpc::copyString(static_cast<char*>(ptr),32,name.c_str());return 0;
         }
     }
@@ -2316,7 +3062,7 @@ static void virionSetParameter(AEffect* effect,VstInt32 index,float value) {
     if(!plugin)return;
     index=plugin->canonicalHostParameter(index);
     if(index<0)return;
-    if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) && !plugin->setSharedKnob(index,value))
+    if(!plugin->handleNativeGraphParameter(index,value) && !plugin->setArpVelocityKnob(index,value) && !plugin->setSoftKnob(index,value) && !plugin->setSharedKnob(index,value))
         mpc::detail::setParameter(effect,index,value);
 }
 static float virionGetParameter(AEffect* effect,VstInt32 index) {

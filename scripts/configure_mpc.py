@@ -26,8 +26,98 @@ UI_PAGES=[('Main',0),('Osc Mix',7),('Osc 1',1),('Osc 2',2),('Osc 3',4),('Osc Mor
 UI_GRAPH_REQUEST_PAGES={'oscMix':1,'osc1':2,'osc2':3,'osc3':4,'filters':6,'lfos':10}
 
 
+TI_MATRIX_CHOICES={
+    'source': [(0,'Off'),(2,'Chan Pressure'),(3,'Mod Wheel'),(19,'Amp Envelope'),
+               (20,'Filter Envelope'),(21,'LFO 1 bipolar'),(22,'LFO 2 bipolar'),
+               (24,'Velocity On'),(26,'Key Follow'),(38,'Envelope 3'),(39,'Envelope 4')],
+    'destination': [(0,'Off'),(1,'Patch Volume'),(3,'Panorama'),(4,'Transpose'),
+                    (20,'Osc Balance'),(24,'Filter 1 Cutoff'),(25,'Filter 2 Cutoff')],
+}
+
+
+def ti_matrix_labels(table):
+    text=(ROOT/'include/virion/virus_performance.hpp').read_text()
+    codes=text.split(table+'{{',1)[1].split('}}',1)[0]
+    return [label or f'Reserved TI {code}' for code,(label,_) in
+            enumerate(re.findall(r'"([^"]+)"|(nullptr)',codes))]
+
+
+for role,table in [('source','matrixSources'),('destination','matrixDestinations')]:
+    existing={code for code,_ in TI_MATRIX_CHOICES[role]}
+    TI_MATRIX_CHOICES[role].extend((code,label) for code,label in enumerate(ti_matrix_labels(table))
+                                   if code not in existing)
+
+
+def add_ti_matrix_parameters(parameters):
+    existing={parameter['id']:parameter for parameter in parameters}
+
+    def add(identity, name, kind, maximum, minimum=0, default=0, **values):
+        spec=dict(id=identity,name=name,kind=kind,min=minimum,max=maximum,
+                  default=default,scale=1,unit='',readonly=True,**values)
+        if identity in existing:
+            existing[identity].clear()
+            existing[identity].update(spec)
+        else:parameters.append(spec)
+
+    def choice_controls(prefix, labels):
+        add(prefix+'.cursor', 'Matrix Highlight', 'choice', len(labels)-1, choices=labels)
+        max_page=max(1,(len(labels)-1)//10)
+        add(prefix+'.page', 'Matrix Menu Page', 'int', max_page,
+            menuChoices=[str(page+1) for page in range(max_page+1)])
+
+    for slot in range(6):
+        prefix=f'ui.tiMatrix.{slot}'
+        for suffix, role in [('source','source'),*((f'dest{leg}','destination') for leg in range(3))]:
+            identity=f'{prefix}.{suffix}'
+            name=f'Slot {slot+1} '+('Source' if role=='source' else f'Destination {int(suffix[-1])+1}')
+            labels=[label for _, label in TI_MATRIX_CHOICES[role]]
+            add(identity,name,'choice',len(labels)-1,choices=labels)
+            add(identity+'.available',name+' Available','bool',1,default=1)
+            add(identity+'.label',name+' Original','int',255)
+            panel='ui.choice.'+identity
+            choice_controls(panel,labels)
+            add(panel+'.open','Matrix Menu Open','bool',1)
+            add(panel+'.confirm','Matrix Menu Confirm','bool',1)
+        for leg in range(3):
+            add(f'{prefix}.amount{leg}',f'Slot {slot+1} Amount {leg+1}', 'int',63,minimum=-64)
+    # The SDK restores in parameter order. Apply the saved highlight after
+    # opening a panel seeds its default cursor.
+    for role, options in TI_MATRIX_CHOICES.items():
+        choice_controls('ui.tiMatrix.shared.'+role, [label for _, label in options])
+
+
+def add_soft_knob_label_parameters(parameters):
+    labels=ti_matrix_labels('softKnobNames')
+    labels[0]='Auto (assignment)'
+    byid={parameter['id']:parameter for parameter in parameters}
+    for slot in range(3):
+        identity=f'tiModulation.softName{slot}'
+        target=byid[identity]
+        target.update(name=f'Soft Knob {slot+1} Label',menuChoices=labels,menuValueCount=128,ui_control=True)
+        prefix='ui.choice.'+identity
+        # Keep the three saved 7-bit fields at their existing indices. Only
+        # transient picker controls append, even on a second regeneration.
+        specs=[
+            ('open','bool',1,{}),
+            ('page','int',(len(labels)-1)//10,{'menuChoices':[str(page+1) for page in range((len(labels)+9)//10)]}),
+            ('cursor','choice',len(labels)-1,{'choices':labels}),
+            ('confirm','bool',1,{}),
+        ]
+        for suffix,kind,maximum,extra in specs:
+            key=prefix+'.'+suffix
+            spec=dict(id=key,name=f'Soft Knob {slot+1} Label {suffix}',
+                      kind=kind,min=0,max=maximum,default=0,scale=1,unit='',readonly=True,**extra)
+            if key in byid:byid[key].update(spec)
+            else:parameters.append(spec)
+
+
 def expression(key):
     patterns=[
+        (r'tiModulation.soft(Destination|Name)(\d+)',r'tiModulation.soft\1s[\2]'),
+        (r'tiModulation.slot(\d+)\.(destination|amount)(\d+)',r'tiModulation.slots[\1].\2s[\3]'),
+        (r'tiModulation.slot(\d+)\.source',r'tiModulation.slots[\1].source'),
+        (r'tiModulation.lfo(\d+)\.(\w+)',r'tiModulation.lfos[\1].\2'),
+        (r'tiModulation.lfo([12])Depth(\d+)',r'tiModulation.lfo\1Depths[\2]'),
         (r'ti2FilterEnvelope(\d+)',r'ti2FilterEnvelopeControls[\1]'),
         (r'ti2Amplitude(\d+)',r'ti2AmplitudeControls[\1]'),
         (r'ti2CoarseRaw(\d+)',r'ti2CoarseRaw[\1]'),
@@ -126,6 +216,20 @@ def descriptor(field):
     if extended:return extended
     key=field['field'];kind=field['kind'];default=field['default']
     d=dict(id=key,name=human(key),field=key,expression=expression(key),kind=kind,default=default,min=0,max=1,scale=1,unit='')
+    if key.startswith('tiModulation.'):
+        if key.endswith(('.enabled','.envelope','.mono')) or key=='tiModulation.lfo3Sync':
+            return dict(d,readonly=True)
+        if key.endswith('.source'):d.update(max=39)
+        elif key in ('tiModulation.lfo2.destination','tiModulation.classicFmSource'):d.update(max=6)
+        elif key in ('tiModulation.filterFmDepth','tiModulation.velocityFmDepth'):d.update(min=-64,max=63)
+        elif key.endswith('.extraWave'):d.update(max=63)
+        elif key=='tiModulation.lfo3Wave':d.update(max=67)
+        elif key=='tiModulation.lfo3Rate':d.update(kind='log',min=.01,max=40,unit='Hz')
+        elif key=='tiModulation.lfo3Beats':d.update(kind='log',min=.0625,max=64,unit='beats')
+        elif key!='tiModulation.lfo2.amount' and (re.search(r'(\.amount\d*|Depth\d|\.contour)$',key)):
+            d.update(min=-64,max=63)
+        else:d.update(max=127)
+        return dict(d,readonly=True)
     if internal_dsp_metadata(key):d['readonly']=True
     if kind=='choice':
         d['choices']=field['choices'].split('|');d['max']=len(d['choices'])-1
@@ -220,6 +324,10 @@ def generate_header(parameters):
            f'constexpr int kFilterOffsetIndex={byid["filter2OffsetSemitones"]};',
            f'constexpr int kFilterCutoffLinkIndex={byid["filterCutoffLink"]};',
            'inline constexpr std::array<int,3> kScopeWindowParameters{'+','.join(str(byid[f'visual.scope.{i}.window']) for i in range(3))+'};',
+           'struct LfoWaveBinding { int basic,extra,editor; };',
+           'inline constexpr std::array<LfoWaveBinding,2> kLfoWaveBindings{{'+','.join(
+               '{'+','.join(str(byid[key]) for key in (f'lfo{i}.waveform',f'tiModulation.lfo{i}.extraWave',f'ui.lfo{i}.waveform'))+'}'
+               for i in range(2))+'}};',
            'inline constexpr std::array<int,2> kClassicKeyFollowParameters{'+','.join(str(byid[f'classic{i}.keyFollow']) for i in range(2))+'};',
            'inline constexpr std::array<int,2> kClassicKeyFollowOverrideParameters{'+','.join(str(byid[f'classic{i}.keyFollowOverride']) for i in range(2))+'};',
            'inline constexpr std::array<int,3> kClassicBlendParameters{'+','.join(str(byid[f'classic{i}.blend']) for i in range(3))+'};',
@@ -256,6 +364,9 @@ def generate_header(parameters):
     lines+=['}','inline std::vector<float> valuesForPatch(const virion::Patch& patch) {','    std::vector<float> values(kParamCount);']
     for i,p in enumerate(parameters):
         value=f'float(double(patch.{p["expression"]})/{p["scale"]})' if 'expression' in p else str(p['default'])
+        if p['id'] in ('ui.lfo0.waveform','ui.lfo1.waveform'):
+            lfo=int(p['id'][6])
+            value=f'float(virion::tiLfoWaveform(patch.lfos[{lfo}].waveform,patch.tiModulation.lfos[{lfo}].extraWave))'
         if p['id'].startswith('source') and p['id'].endswith(('.type','.waveform')):
             osc=int(p['id'][6])+1
             mode=f'int(patch.oscillator{osc})'
@@ -314,6 +425,73 @@ def generate_header(parameters):
     lines.append('inline constexpr std::array<int,6> kUIGraphRequestParameters{'+','.join(str(byid[f'ui.graphRequest.{name}']) for name in UI_GRAPH_REQUEST_PAGES)+'};')
     lines.append('inline constexpr std::array<unsigned,6> kUIGraphRequestMasks{'+','.join(str(UI_PAGES[page][1]) for page in UI_GRAPH_REQUEST_PAGES.values())+'};')
     lines.append('inline constexpr std::array<int,16> kUIQLinkParameters{'+','.join(str(byid[f'ui.qlink.{i}']) for i in range(16))+'};')
+    # TI destination ordinals. Only map controls with an existing sound path.
+    soft_targets={
+        14:'gain',16:'pan',17:'ti2TransposeRaw',18:'tiModulation.portamento',19:'unisonDetuneCents',20:'unisonStereoSpread',
+        22:'effects.chorusMix',23:'effects.chorusRateHz',24:'effects.chorusDepthMs',
+        25:'effects.chorusDelayMs',26:'effects.chorusFeedback',
+        27:'effects.delayMix',28:'effects.delaySeconds',29:'effects.delayFeedback',
+        30:'effects.delayModRateHz',31:'effects.delayModDepthMs',
+        34:'oscillator1Semitones',39:'tiModulation.filterFmDepth',
+        41:'noiseLevel',42:'resonanceQ',43:'resonance2Q',
+        44:'filter1EnvelopeOctaves',45:'filter2EnvelopeOctaves',
+        46:'filter1KeyTracking',47:'filter2KeyTracking',
+        48:'tiModulation.lfo0.contour',54:'tiModulation.lfo1.contour',
+        60:'tiModulation.lfo3Rate',61:'tiModulation.lfo2.amount',
+        62:'tiModulation.bendUp',63:'tiModulation.bendDown',
+        65:'tiModulation.velocityFmDepth',66:'filter1VelocityEnvelope',67:'filter2VelocityEnvelope',
+        68:'filter1VelocityResonance',69:'filter2VelocityResonance',
+        80:'ti2OscInitPhase',81:'tiModulation.punch',82:'ringModLevel',83:'tiModulation.noiseColor',
+        84:'effects.delayColor',87:'effects.drive',
+        89:'oscillator3Level',90:'oscillator3Semitones',91:'oscillator3DetuneCents',
+        92:'tiModulation.lfo0.amount',93:'tiModulation.lfo1.amount',
+        94:'effects.phaserMix',95:'effects.phaserRateHz',96:'effects.phaserDepth',
+        97:'effects.phaserFrequencyHz',98:'effects.phaserFeedback',99:'effects.phaserSpread',
+        100:'effects.reverbSize',101:'effects.reverbDamping',102:'effects.reverbColor',103:'effects.reverbFeedback',
+        105:'arpeggiator.mode',106:'arpeggiator.pattern',107:'arpeggiator.clock',
+        108:'arpeggiator.noteLength',109:'arpeggiator.swing',110:'arpeggiator.octaves',
+        111:'arpeggiator.hold',112:'effects.eqMidGainDb',113:'effects.eqMidFrequencyHz',
+        114:'effects.eqMidQ',118:'effects.reverbMix',
+        121:'grain0.shift',122:'grain1.shift',123:'grain0.spread',124:'grain1.spread',
+        125:'wavetable0.sharpness',126:'wavetable1.sharpness',127:'effects.filterBankMix',
+    }
+    for lfo, first in [(1,49),(2,55)]:
+        for depth in range(5):
+            soft_targets[first+depth]=f'tiModulation.lfo{lfo}Depth{depth}'
+    lines.append('inline constexpr std::array<int,128> kTISoftSoundTargets{'+
+                 ','.join(str(byid[soft_targets[code]]) if code in soft_targets else '-1'
+                          for code in range(128))+'};')
+    lines.append(f'constexpr int kTISoftClassicFMModeIndex={byid["tiModulation.classicFmSource"]};')
+    overview=['gain','browser.current','ui.presets.open','oscillatorMix','oscillator12Level','oscillator3Level',
+              'subLevel','subWaveform','noiseLevel','ringModLevel','unison','cutoffHz','resonanceQ',
+              'cutoff2Hz','resonance2Q','filterCutoffLink','filter1.graph.offset']
+    overview += [f'{prefix}.{stage}' for prefix in ('amplitude','filterEnvelope')
+                 for stage in ('attack','decay','sustain','release')]
+    overview += [identity for osc in range(3) for identity in (f'source{osc}.algorithm',f'wavetable{osc}.id')]
+    lines.append(f'inline constexpr std::array<int,{len(overview)}> kMainOverviewParameters{{'+
+                 ','.join(str(byid[key]) for key in overview)+'};')
+    for key,identity in [('ExpandedFX','effects.expanded'),('DelayMode','effects.delayMode'),
+                         ('DelaySync','effects.delaySync'),('ReverbMode','effects.reverbMode'),
+                         ('MainFilter2QLink','ui.filter2.cutoffOrOffset')]:
+        lines.append(f'inline constexpr int kTI{key}Index={byid[identity]};')
+    for selector in ('chorusType','delayMode','delayType','reverbType','filterBankType','distortionType'):
+        label=selector[0].upper()+selector[1:]
+        choices=mpc_effects.CHOICES[selector]
+        if selector!='delayMode':
+            lines.append(f'inline constexpr int kTISoft{label}Index={byid["effects."+selector]};')
+        lines.append(f'inline constexpr std::array<const char*,{len(choices)}> kTISoft{label}Names{{'+
+                     ','.join(json.dumps(name) for name in choices)+'};')
+    lines.append('inline constexpr std::array<int,5> kTISoftFilterBankFrequencyTargets{-1,'+
+                 ','.join(str(byid[f'effects.{key}'])
+                          for key in ('filterBankFrequencyHz','frequencyShiftHz','vowelMorph','combNote'))+'};')
+    lines.append('inline constexpr std::array<std::array<int,4>,2> kTISoftPulseWidthTargets{{')
+    for osc in range(2):
+        classic=byid[f'source{osc}.classic.width']
+        hypersaw=byid[f'hyper{osc}.spread']
+        pwm=byid[f'wavePWM{osc}.width']
+        lines.append(f'    {{{{{classic},{hypersaw},-1,{pwm}}}}},')
+    lines.append('}};')
+    lines.append(f'inline constexpr int kTISoftChorusBalanceIndex={byid["effects.chorusBalance"]};')
     lines.append('constexpr int kUINavigationOpenIndex='+str(byid['ui.nav.open'])+';')
     lines.append('constexpr int kUIBrowserOpenIndex='+str(byid['ui.presets.open'])+';')
     knob_routes=list(mpc_source_grid.knob_routes())
@@ -340,22 +518,59 @@ def generate_header(parameters):
         prefix='ui.choice.'+parameter['id']
         if prefix+'.cursor' not in byid:continue
         options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
-        binding=[index,*[byid[prefix+'.'+suffix] for suffix in ('open','page','cursor','confirm')],len(options)]
+        binding=[index,*[byid[prefix+'.'+suffix] for suffix in ('open','page','cursor','confirm')],len(options),parameter.get('menuValueCount',len(options))]
         for control in binding[1:5]:choice_controls[control]=len(choice_panels)
         choice_panels.append('{'+','.join(map(str,binding))+'}')
         group=matrix_choice_group(parameter['id'])
-        modulation_groups.append(MATRIX_CHOICE_GROUPS.index(group) if group else -1)
+        ti_route=re.fullmatch(r'ui\.tiMatrix\.\d+\.(source|dest[0-2])',parameter['id'])
+        modulation_groups.append((3 if ti_route[1]=='source' else 4) if ti_route else
+                                 MATRIX_CHOICE_GROUPS.index(group) if group else -1)
     lines.append('constexpr int kChoicePanelPageSize=10;')
-    lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count; };')
+    lines.append('struct ChoicePanelBinding { int target,open,page,cursor,confirm,count,valueCount; };')
     lines.append(f'inline constexpr std::array<ChoicePanelBinding,{len(choice_panels)}> kChoicePanelBindings{{{{'+','.join(choice_panels)+'}};')
     lines.append('inline constexpr std::array<int,kParamCount> kChoicePanelForControl{'+','.join(map(str,choice_controls))+'};')
     lines.append('struct ChoiceControls { int cursor,page; };')
-    shared=','.join('{'+','.join(str(byid[f'ui.modulation.{field}.{part}']) for part in ('cursor','page'))+'}'
-                    for field in MATRIX_CHOICE_GROUPS)
-    lines.append(f'inline constexpr std::array<ChoiceControls,{len(MATRIX_CHOICE_GROUPS)}> kMatrixChoiceControls{{{{'+shared+'}};')
+    shared_keys=('ui.modulation.source','ui.modulation.destination','ui.modulation.matrixDestination',
+                 'ui.tiMatrix.shared.source','ui.tiMatrix.shared.destination')
+    shared=','.join('{'+','.join(str(byid[f'{key}.{part}']) for part in ('cursor','page'))+'}' for key in shared_keys)
+    lines.append('inline constexpr std::array<ChoiceControls,5> kMatrixChoiceControls{{'+shared+'}};')
+    lines.append('constexpr int kTIFirstMatrixChoiceGroup=3;')
     lines.append('inline constexpr std::array<int,kChoicePanelBindings.size()> kMatrixChoiceGroup{'+','.join(map(str,modulation_groups))+'};')
     matrix=[i for i,p in enumerate(parameters) if p['id'].startswith('matrix')]
-    lines.append(f'inline constexpr std::array<int,{len(matrix)}> kModulationMatrixParameters{{'+','.join(map(str,matrix))+'};')
+    lines.append(f'inline constexpr std::array<int,{len(matrix)}> kModulationMatrixParameters{{{{'+','.join(map(str,matrix))+'}};')
+    lines.append('struct TIMatrixControl { int input, available, label; };')
+    lines.append('struct TIMatrixSlotControls { TIMatrixControl source; std::array<TIMatrixControl,3> destinations; std::array<int,3> amounts; };')
+    lines.append('inline constexpr std::array<TIMatrixSlotControls,6> kTIMatrixSlots{{')
+    for slot in range(6):
+        prefix=f'ui.tiMatrix.{slot}.'
+        controls={field:'{'+','.join(str(byid[prefix+field+suffix]) for suffix in ('','.available','.label'))+'}'
+                  for field in ('source',*(f'dest{leg}' for leg in range(3)))}
+        destinations=','.join(controls[f'dest{leg}'] for leg in range(3))
+        amounts=','.join(str(byid[prefix+f'amount{leg}']) for leg in range(3))
+        lines.append('    {'+controls['source']+',{{'+destinations+'}},{{'+amounts+'}}},')
+    lines.append('}};')
+    lines.append(f'constexpr int kTISoftTransposeIndex={byid["ti2TransposeRaw"]};')
+    lines.append('inline constexpr std::array<int,3> kTISoftTransposeParameters{'+
+                 ','.join(str(byid[f'oscillator{osc}Semitones']) for osc in range(1,4))+'};')
+    for name in ('Name','Destination'):
+        indices=','.join(str(byid[f'tiModulation.soft{name}{slot}']) for slot in range(3))
+        lines.append(f'inline constexpr std::array<int,3> kTISoft{name}Parameters{{'+indices+'};')
+    lines.append(f'constexpr int kTIRawMatrixEnabledIndex={byid["tiModulation.enabled"]};')
+    lines.append('struct TIRawMatrixSlot { int source; std::array<int,3> destinations,amounts; };')
+    lines.append('inline constexpr std::array<TIRawMatrixSlot,6> kTIRawMatrixSlots{{')
+    for slot in range(6):
+        prefix=f'tiModulation.slot{slot}.'
+        destinations=','.join(str(byid[prefix+f'destination{leg}']) for leg in range(3))
+        amounts=','.join(str(byid[prefix+f'amount{leg}']) for leg in range(3))
+        lines.append(f'    {{{byid[prefix+"source"]},{{{{{destinations}}}}},{{{{{amounts}}}}}}},')
+    lines.append('}};')
+    for name, options in TI_MATRIX_CHOICES.items():
+        lines.append(f'inline constexpr std::array<unsigned,{len(options)}> kTIMatrix{name.title()}Codes{{'+
+                     ','.join(str(code) for code,_ in options)+'};')
+    lines.append('struct TIMatrixNativeRoute { int source, destination, amount; };')
+    lines.append('inline constexpr std::array<TIMatrixNativeRoute,32> kTIMatrixNativeRoutes{{'+
+                 ','.join('{'+','.join(str(byid[f'mod{route}.{field}']) for field in ('source','destination','amount'))+'}'
+                          for route in range(32))+'}};')
     if 'browser.category' in byid:
         for key,cpp in [('category','Category'),('page','Page'),('previous','Previous'),('next','Next'),('current','Current'),('count','Count'),('status','Status')]:
             lines.append(f'constexpr int kBrowser{cpp}Index={byid["browser."+key]};')
@@ -436,6 +651,12 @@ def main():
                dict(id=f'source{osc}.grain.spread',name=f'Osc {osc+1} Formant Spread',kind='float',min=0,max=127,default=0)]
         for spec in specs:
             if spec['id'] not in existing:parameters.append(dict(**spec,scale=1,unit='',readonly=True,ui_control=True))
+    lfo_shapes=['Sine','Triangle','Saw','Square','Sample Hold','Sample & Glide']+[f'Spectral {n}' for n in range(3,65)]
+    for lfo in range(2):
+        identity=f'ui.lfo{lfo}.waveform'
+        if identity not in existing:
+            parameters.append(dict(id=identity,name=f'LFO {lfo+1} Waveform',kind='choice',min=0,max=len(lfo_shapes)-1,
+                                   default=0,choices=lfo_shapes.copy(),scale=1,unit='',readonly=True,ui_control=True))
     ui_specs=[]
     for parameter in parameters:
         if (parameter.get('readonly') and not parameter.get('ui_control')) or (parameter['id'].startswith('browser.') and parameter['id']!='browser.category'):continue
@@ -640,6 +861,8 @@ def main():
         if identity not in byid:
             parameters.append(dict(id=identity,name=f'Step {step+1:02d} Velocity',kind='int',
                                    min=-1,max=127,default=0,scale=1,unit='',readonly=True))
+    add_ti_matrix_parameters(parameters)
+    add_soft_knob_label_parameters(parameters)
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

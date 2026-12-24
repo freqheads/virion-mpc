@@ -113,17 +113,18 @@ int main() {
     check(converted.patch.oscillator1Semitones==12 && converted.patch.oscillator2Semitones==0,"independent oscillator tuning mapped");
     check(converted.patch.pulseWidth==0.5 && converted.patch.pulseWidth2>0&&converted.patch.pulseWidth2<0.3,"independent TI2 pulse widths narrow in the positive controller direction");
     check(converted.patch.filterRouting==FilterRouting::parallel && converted.patch.effects.reverbMix>0,"filters and TI effects mapped");
-    const auto& matrixSlot=converted.patch.modulationMatrix[0];
-    check(matrixSlot.source==ModSource::modWheel &&
-          matrixSlot.targets[0].destination==ModDestination::cutoff1 && matrixSlot.targets[0].amount==2.0 &&
-          matrixSlot.targets[1].destination==ModDestination::pan && matrixSlot.targets[1].amount==-.5 &&
-          matrixSlot.targets[2].destination==ModDestination::pitch && matrixSlot.targets[2].amount==0,
+    const auto& matrixSlot=converted.patch.tiModulation.slots[0];
+    check(matrixSlot.source==3 && matrixSlot.destinations==std::array<std::uint8_t,3>{{24,3,4}} &&
+          matrixSlot.amounts==std::array<std::int8_t,3>{{16,-32,0}},
           "TI2 primary and extended targets retain their source, position and signed depths");
     auto oldPatch=patch;oldPatch.parameterCount=256;
     const auto oldConverted=importVirusSingle(oldPatch);
     check(oldConverted.patch.modulationMatrix[0].targets[1].destination==ModDestination::none &&
           oldConverted.patch.modulationMatrix[0].targets[2].destination==ModDestination::none,
           "older SysEx dumps leave TI-only targets off");
+    check(converted.patch.tiModulation.enabled && converted.patch.tiModulation.slots[0].source==3 &&
+          converted.patch.tiModulation.slots[0].destinations[0]==24,
+          "original Mod Wheel to Cutoff route is retained independently of the dedicated filter controls");
     check(!converted.warnings.empty() && !converted.unmappedParameters.empty(),"approximation and unmapped parameters reported");
     Engine engine; engine.setPatch(converted.patch); engine.setTempo(converted.tempo); engine.noteOn(60,100);
     std::array<float,4096> left{},right{}; engine.render(left.data(),right.data(),left.size());
@@ -131,6 +132,6 @@ int main() {
     check(energy>0.001,"imported native SysEx patch is audible");
     patch.parameters[286]=1; patch.parameters[504]=4; patch.parameters[192]=23;
     converted=importVirusSingle(patch);
-    check(converted.patch.oscillator1==Waveform::saw && converted.warnings.size()>4,"unsupported HyperSaw/unison/modulation reported");
+    check(converted.patch.oscillator1==Waveform::saw && converted.warnings.size()>4,"HyperSaw resource and unison approximation warnings retained");
     std::cout << "PASS: Virus checksums, exact round trips, banks, MIDI, corruption, conversion, rendering\n";
 }

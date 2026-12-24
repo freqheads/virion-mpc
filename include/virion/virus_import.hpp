@@ -2,6 +2,7 @@
 #include "patch.hpp"
 #include "virus_sysex.hpp"
 #include "virus_calibration.hpp"
+#include "virus_performance.hpp"
 #include "ti2_classic_controls.hpp"
 
 namespace virion {
@@ -23,6 +24,7 @@ struct VirusImport {
     double tempo = 120.0;
     std::vector<std::string> warnings;
     std::vector<std::size_t> unmappedParameters;
+    VirusPerformance performance;
 };
 
 // Musical approximations, not recovered Virus DSP transfer functions.
@@ -43,6 +45,14 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     warn("Approximate playback: native Virion algorithms and scales do not reproduce the Virus TI DSP.");
     warn("Only the documented subset is mapped; unhandled parameters remain in the retained SysEx source.");
     if(source.parameterCount==512) {
+        result.performance.present = true;
+        constexpr std::array<std::size_t,3> destinations{{190,191,284}};
+        for(std::size_t i=0;i<destinations.size();++i) {
+            const auto name = get(179+i), target = get(destinations[i]);
+            patch.tiModulation.softNames[i] = name;
+            patch.tiModulation.softDestinations[i] = target;
+            result.performance.softKnobs[i] = {std::uint8_t(name), std::uint8_t(target)};
+        }
         patch.ti2PanRaw=static_cast<uint8_t>(get(10));patch.ti2UnisonSpreadRaw=static_cast<uint8_t>(get(506));
         patch.ti2PitchControls=true;patch.ti2TransposeRaw=static_cast<uint8_t>(get(93));patch.ti2FineRaw=static_cast<uint8_t>(get(26));patch.ti2UnisonDetuneRaw=static_cast<uint8_t>(get(505));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
         patch.ti2CoarseRaw={static_cast<uint8_t>(get(20)),static_cast<uint8_t>(get(25))};
@@ -227,8 +237,11 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         0.375, 0.75, 1.5, 1.0/6, 1.0/3, 2.0/3, 4.0/3, 8.0/3, 3, 4, 8, 16, 32, 64}};
     result.tempo = 63.0 + get(144);
     auto& arp = patch.arpeggiator;
-    // The stored preset uses B:1; B:15 is the live parameter alias.
-    arp.mode = static_cast<ArpMode>(std::min(get(129),7u));arp.pattern = static_cast<std::uint8_t>(get(130));
+    // TI firmware upgrades older dumps by copying B:1 to B:15. In v11 and
+    // later the stored B:15 is authoritative, including an explicit Off.
+    const bool modernArpMode = source.parameterCount == 512 && source.parameters[0] >= 11;
+    arp.mode = static_cast<ArpMode>(std::min(get(modernArpMode ? 143 : 129), 7u));
+    arp.pattern = static_cast<std::uint8_t>(get(130));
     arp.octaves = static_cast<std::uint8_t>((get(131)&3)+1);arp.hold = get(132)!=0;
     arp.noteLength = static_cast<std::uint8_t>(get(133));arp.swing = static_cast<std::uint8_t>(get(134));
     arp.clock = static_cast<std::uint8_t>(get(145));arp.tempo = result.tempo;arp.tempoSync=false;
@@ -239,75 +252,144 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     }
     if(arp.mode!=ArpMode::off && arp.pattern) warn("Factory arpeggio requires the local TI pattern library.");
     if(arp.mode==ArpMode::matrix) warn("Arp>Matrix transfer function remains uncalibrated.");
-    for (std::size_t i = 0; i < 2; ++i) {
-        const std::size_t offset = i == 0 ? 67 : 79;
+    const auto rawDepth = [&](unsigned offset) {
+        return static_cast<std::int8_t>(int(get(offset)) - 64);
+    };
+    auto& ti = patch.tiModulation;
+    ti.enabled = source.parameterCount == 512;
+    if (ti.enabled) {
+        ti.portamento = get(5); ti.noiseColor = get(39); ti.bendUp = get(154); ti.bendDown = get(155);
+        ti.classicFmSource = std::min(get(162),6u);
+        ti.classicFmAmount = get(27); ti.filterFmDepth = rawDepth(30); ti.velocityFmDepth = rawDepth(178);
+        ti.punch = get(164);
+    }
+    for (unsigned i = 0; i < 2; ++i) {
+        const unsigned offset = i == 0 ? 67 : 79;
         auto& lfo = patch.lfos[i]; lfo.rateHz = 0.01 * std::pow(4000.0, normal(get(offset)));
         const auto shape = get(offset + 1);
-        if (shape <= 4) lfo.waveform = static_cast<LfoWave>(shape);
-        else warn("Unsupported LFO wave; using sine fallback.");
+        lfo.waveform = shape <= 4 ? LfoWave(shape) : LfoWave::sine;
+        ti.lfos[i].extraWave = shape > 4 ? std::min(shape, 67u) - 4 : 0;
         const auto clock = get(146 + i);
         if (clock && clock < beats.size()) { lfo.tempoSync = true; lfo.beatsPerCycle = beats[clock]; }
         else if (clock) warn("Unknown LFO clock divider; using free rate.");
-        if (source.parameters[offset + 2] || source.parameters[offset + 6]) warn("LFO envelope/key-trigger mode is not reproduced.");
+        if (ti.enabled) {
+            ti.lfos[i].envelope = get(offset + 2) != 0;
+            ti.lfos[i].mono = get(offset + 3) != 0;
+            ti.lfos[i].contour = rawDepth(offset + 4);
+            ti.lfos[i].keyFollow = get(offset + 5);
+            ti.lfos[i].trigger = get(offset + 6);
+            ti.lfos[i].destination = get(207 + i * 2);
+            ti.lfos[i].amount = rawDepth(208 + i * 2);
+        }
     }
-    route(ModSource::lfo1, ModDestination::pulseWidth, patch.ti2ClassicPulseWidth?ti2::classicPulseDepth(get(76)):0.45*bipolar(get(76)));
-    route(ModSource::lfo2, ModDestination::cutoff1, 8.0 * bipolar(get(88)));
-    route(ModSource::lfo2, ModDestination::cutoff2, 8.0 * bipolar(get(89)));
-    route(ModSource::lfo2, ModDestination::pan, bipolar(get(90)));
-    if (source.parameters[74] == source.parameters[75]) route(ModSource::lfo1, ModDestination::pitch, 12.0 * bipolar(get(74)));
-    else warn("Different per-oscillator LFO pitch depths cannot be represented by the common pitch destination.");
+    if (ti.enabled) {
+        for (unsigned i = 0; i < 5; ++i) {
+            ti.lfo1Depths[i] = rawDepth(74 + i);
+            ti.lfo2Depths[i] = rawDepth(86 + i);
+        }
+        ti.lfo3Rate = .01 * std::pow(4000., normal(get(135)));
+        ti.lfo3Wave = std::min(get(136), 67u);
+        ti.lfos[2].mono = get(137) != 0;
+        ti.lfos[2].keyFollow = get(138);
+        ti.lfos[2].destination = std::min(get(139), 6u);
+        ti.lfos[2].amount = get(140);
+        ti.lfos[2].fade = get(141);
+        const auto clock = get(149);
+        if(clock && clock < beats.size()) { ti.lfo3Sync = true; ti.lfo3Beats = beats[clock]; }
+    } else {
+        route(ModSource::lfo1, ModDestination::pulseWidth, patch.ti2ClassicPulseWidth?ti2::classicPulseDepth(get(76)):0.45*bipolar(get(76)));
+        route(ModSource::lfo2, ModDestination::cutoff1, 8.0*bipolar(get(88)));
+        route(ModSource::lfo2, ModDestination::cutoff2, 8.0*bipolar(get(89)));
+        route(ModSource::lfo2, ModDestination::pan, bipolar(get(90)));
+        if(source.parameters[74] == source.parameters[75])
+            route(ModSource::lfo1, ModDestination::pitch, 12.0*bipolar(get(74)));
+    }
 
-    const auto matrixSource = [](unsigned from) {
-        switch (from) {
-        case 2: return ModSource::aftertouch;
-        case 3: return ModSource::modWheel;
-        case 19: return ModSource::amplitudeEnvelope;
-        case 20: return ModSource::filterEnvelope;
-        case 21: return ModSource::lfo1;
-        case 22: return ModSource::lfo2;
-        case 24: return ModSource::velocity;
-        case 26: return ModSource::key;
-        case 38: return ModSource::envelope1;
-        case 39: return ModSource::envelope2;
-        default: return ModSource::none;
+    if (!ti.enabled) {
+        const auto matrixSource = [](unsigned from) {
+            switch (from) {
+            case 2: return ModSource::aftertouch;
+            case 3: return ModSource::modWheel;
+            case 19: return ModSource::amplitudeEnvelope;
+            case 20: return ModSource::filterEnvelope;
+            case 21: return ModSource::lfo1;
+            case 22: return ModSource::lfo2;
+            case 24: return ModSource::velocity;
+            case 26: return ModSource::key;
+            case 38: return ModSource::envelope1;
+            case 39: return ModSource::envelope2;
+            default: return ModSource::none;
+            }
+        };
+        struct MatrixOffsets { std::size_t source; std::array<std::size_t,3> destinations; };
+        constexpr std::array<MatrixOffsets,6> matrixOffsets{{
+            {192,{{193,346,348}}}, {195,{{196,198,350}}}, {200,{{201,203,205}}},
+            {231,{{232,352,354}}}, {234,{{235,356,358}}}, {237,{{238,360,362}}}
+        }};
+        const auto matrixTarget = [&](ModMatrixSlot& slot, std::size_t target, std::size_t sourceOffset, std::size_t destinationOffset) {
+            const auto from = source.parameters[sourceOffset], to = source.parameters[destinationOffset];
+            if (!to) return;
+            const double amount = bipolar(source.parameters[destinationOffset+1]);
+            ModDestination nativeDestination = ModDestination::none;
+            double scale = 1.0;
+            switch (to) {
+            case 1: nativeDestination = ModDestination::amplitude; break;
+            case 3: nativeDestination = ModDestination::pan; break;
+            case 4: nativeDestination = ModDestination::pitch; scale = 48; break;
+            case 20: nativeDestination = ModDestination::oscillatorMix; break;
+            case 24: nativeDestination = ModDestination::cutoff1; scale = 8; break;
+            case 25: nativeDestination = ModDestination::cutoff2; scale = 8; break;
+            default: break;
+            }
+            if (nativeDestination != ModDestination::none) slot.targets[target] = {nativeDestination,amount*scale};
+            if (from && amount!=0.0) {
+                if (slot.source==ModSource::none || nativeDestination==ModDestination::none)
+                    warn("Unsupported matrix source/destination " + std::to_string(from) + "/" + std::to_string(to));
+                else mapped[sourceOffset] = mapped[destinationOffset] = mapped[destinationOffset+1] = true;
+            }
+        };
+        for (std::size_t i=0;i<matrixOffsets.size();++i) {
+            const auto& offsets=matrixOffsets[i];
+            auto& slot=patch.modulationMatrix[i];
+            slot.source=matrixSource(source.parameters[offsets.source]);
+            const auto targets=tiMatrixOriginalTargetCounts[i];
+            for (std::size_t n=0;n<targets;++n) matrixTarget(slot,n,offsets.source,offsets.destinations[n]);
         }
-    };
-    struct MatrixOffsets { std::size_t source; std::array<std::size_t,3> destinations; };
-    constexpr std::array<MatrixOffsets,6> matrixOffsets{{
-        {192,{{193,346,348}}}, {195,{{196,198,350}}}, {200,{{201,203,205}}},
-        {231,{{232,352,354}}}, {234,{{235,356,358}}}, {237,{{238,360,362}}}
-    }};
-    const auto matrixTarget = [&](ModMatrixSlot& slot, std::size_t target, std::size_t sourceOffset, std::size_t destinationOffset) {
-        const auto from = source.parameters[sourceOffset], to = source.parameters[destinationOffset];
-        if (!to) return;
-        const double amount = bipolar(source.parameters[destinationOffset+1]);
-        ModDestination nativeDestination = ModDestination::none;
-        double scale = 1.0;
-        switch (to) {
-        case 1: nativeDestination = ModDestination::amplitude; break;
-        case 3: nativeDestination = ModDestination::pan; break;
-        case 4: nativeDestination = ModDestination::pitch; scale = 48; break;
-        case 20: nativeDestination = ModDestination::oscillatorMix; break;
-        case 24: nativeDestination = ModDestination::cutoff1; scale = 8; break;
-        case 25: nativeDestination = ModDestination::cutoff2; scale = 8; break;
-        default: break;
+    } else {
+        // Retain route addresses for older project chunks that predate the raw matrix.
+        std::size_t legacySlots = 0;
+        for (unsigned offset : {76u,88u,89u,90u}) legacySlots += source.parameters[offset] != 64;
+        legacySlots += source.parameters[74] == source.parameters[75] && source.parameters[74] != 64;
+        struct MatrixRoute {
+            std::size_t sourceOffset, destinationOffset, amountOffset;
+            std::size_t slot, leg;
+        };
+        // Visit the original routes before the TI extensions, in wire-page order.
+        constexpr std::array<MatrixRoute,18> rows{{
+            {192,193,194,0,0}, {195,196,197,1,0}, {195,198,199,1,1},
+            {200,201,202,2,0}, {200,203,204,2,1}, {200,205,206,2,2},
+            {231,232,233,3,0}, {234,235,236,4,0}, {237,238,239,5,0},
+            {192,346,347,0,1}, {192,348,349,0,2}, {195,350,351,1,2},
+            {231,352,353,3,1}, {231,354,355,3,2}, {234,356,357,4,1},
+            {234,358,359,4,2}, {237,360,361,5,1}, {237,362,363,5,2}
+        }};
+        for (const auto& row : rows) {
+            const auto [sourceOffset,destinationOffset,amountOffset,slot,leg] = row;
+            auto& group = ti.slots[slot];
+            group.source = get(sourceOffset);
+            group.destinations[leg] = get(destinationOffset);
+            group.amounts[leg] = rawDepth(amountOffset);
+            auto& originalSlot = result.performance.matrix[slot];
+            originalSlot.source = group.source;
+            auto& originalLeg = originalSlot.legs[leg];
+            originalLeg.destination = group.destinations[leg];
+            originalLeg.amount = source.parameters[amountOffset];
+            if (originalLeg.amount != 64 && originalLeg.destination && virusMatrixDestination(originalLeg.destination) &&
+                virusMatrixSource(originalSlot.source) != ModSource::none)
+                originalLeg.nativeRoute = static_cast<std::int8_t>(legacySlots++);
         }
-        if (nativeDestination != ModDestination::none) slot.targets[target] = {nativeDestination,amount*scale};
-        if (from && amount!=0.0) {
-            if (slot.source==ModSource::none || nativeDestination==ModDestination::none)
-                warn("Unsupported matrix source/destination " + std::to_string(from) + "/" + std::to_string(to));
-            else mapped[sourceOffset] = mapped[destinationOffset] = mapped[destinationOffset+1] = true;
-        }
-    };
-    for (std::size_t i=0;i<matrixOffsets.size();++i) {
-        const auto& offsets=matrixOffsets[i];
-        auto& slot=patch.modulationMatrix[i];
-        slot.source=matrixSource(source.parameters[offsets.source]);
-        const auto targets=source.parameterCount==512?slot.targets.size():tiMatrixOriginalTargetCounts[i];
-        for (std::size_t n=0;n<targets;++n) matrixTarget(slot,n,offsets.source,offsets.destinations[n]);
-    }
-    if (source.parameterCount == 512) {
         patch.modulationEnvelopes[0] = envelope(336); patch.modulationEnvelopes[1] = envelope(341);
+        result.performance.nativeRouteCount = static_cast<std::uint8_t>(legacySlots);
     }
 
     auto& fx = patch.effects;
@@ -376,8 +458,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     }
     if(source.parameters[27])warn(patch.ti2WavePhase?
         "Native wavetable FM requires original TI2 wave/oscillator resources; source mixing and upstream modulation remain under validation.":
-        "Virus FM/CrossSync source and amount routing remain unimplemented for this oscillator mode.");
-    if (source.parameters[5] || source.parameters[94]) warn("Portamento/mono/hold key modes are retained but not synthesized.");
+        "Classic FM uses a native depth approximation for internal sources on the TI modulation path.");
+    if (source.parameters[94]) warn("Mono/hold key modes are retained but not synthesized.");
     if (source.parameters[49]) warn("Per-filter saturation is retained but not synthesized.");
     for (std::size_t i = 240; i < 250; ++i) mapped[i] = true;
     for (std::size_t i = 0; i < std::min(source.parameterCount, source.parameters.size()); ++i)

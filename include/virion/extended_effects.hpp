@@ -60,15 +60,60 @@ public:
         if(next.atomizerMode!=settings_.atomizerMode || next.atomizerBeats!=settings_.atomizerBeats){atomizerAnchored_=false;atomizerPhase_=0;}
         settings_=next;tempo_=nextTempo;
         for(auto& eq:eq_){eq[0].set(settings_.eqLowFrequencyHz,.707,settings_.eqLowGainDb,rate_,1);eq[1].set(settings_.eqMidFrequencyHz,settings_.eqMidQ,settings_.eqMidGainDb,rate_,0);eq[2].set(settings_.eqHighFrequencyHz,.707,settings_.eqHighGainDb,rate_,2);}
-        delayTime_=settings_.delaySync?std::clamp(60*settings_.delayBeats/tempo_,.001,8.):settings_.delaySeconds;
-        static constexpr double clocks[]{.125,.25,.5,.75,1,1.25,1.5,1.75,2};
-        static constexpr double ratios[]{.25,.5,.75,1,4./3,2,4};
-        delayL_=delayR_=delayTime_;
-        if(settings_.delayType==1){delayL_=60*clocks[settings_.tapeLeftClock]/tempo_;delayR_=60*clocks[settings_.tapeRightClock]/tempo_;}
-        else if(settings_.delayType>=2){const double ratio=ratios[settings_.tapeRatio];delayL_*=std::min(1.,ratio);delayR_*=std::min(1.,1/ratio);}
-        else if(settings_.delayMode>=2&&settings_.delayMode<=5){static constexpr double ping[]{.5,.75,.25,.875};delayR_*=ping[settings_.delayMode-2];}
+        configureDelayTimes();
         for(unsigned c=0;c<2;++c){delayTone_[c].set(settings_.delayBandwidthHz,.707,0,rate_,3);distTone_[c].set(settings_.distortionHighCutHz,.707,0,rate_,3);}
         configureReverb();configureDerived();
+    }
+    // Called after setSettings with bounded, continuously modulated controls.
+    // Rebuild only the coefficients that depend on the moved targets.
+    void setModulatedSettings(const EffectsSettings& next) {
+        const bool midEqChanged = next.eqMidGainDb != settings_.eqMidGainDb ||
+            next.eqMidFrequencyHz != settings_.eqMidFrequencyHz || next.eqMidQ != settings_.eqMidQ;
+        const bool delayTimeChanged = next.delaySeconds != settings_.delaySeconds;
+        const bool sendChanged = next.delayMix != settings_.delayMix || next.reverbMix != settings_.reverbMix;
+        const bool decayChanged = next.reverbSize != settings_.reverbSize;
+        const bool predelayChanged = next.reverbPredelayMs != settings_.reverbPredelayMs;
+        const bool filterBankChanged = next.filterBankFrequencyHz != settings_.filterBankFrequencyHz ||
+            next.filterBankResonanceQ != settings_.filterBankResonanceQ || next.combNote != settings_.combNote;
+        const bool driveChanged = next.drive != settings_.drive;
+        settings_ = next;
+        if (midEqChanged)
+            for (auto& eq : eq_) eq[1].set(next.eqMidFrequencyHz,next.eqMidQ,next.eqMidGainDb,rate_,0);
+        if (delayTimeChanged) configureDelayTimes();
+        if (sendChanged) configureSendWeights();
+        if (decayChanged) configureReverbGain();
+        if (predelayChanged) configureReverbPredelay();
+        if (filterBankChanged) configureFilterBank();
+        if (driveChanged) configureDistortionDrive();
+    }
+    Stereo processTIEqualizer(Stereo input) {
+        return {equalize(input.left,0),equalize(input.right,1)};
+    }
+    Stereo processTIFilterBank(Stereo input) {
+        const auto result=filterBank({input.left,input.right});
+        ++sample_;
+        return {result[0],result[1]};
+    }
+    Stereo processTIPhaser(Stereo input) {
+        const auto result=phaser({input.left,input.right});
+        phaserPhase_=fract(phaserPhase_+settings_.phaserRateHz/rate_);
+        return {result[0],result[1]};
+    }
+    Stereo processTIChorus(Stereo input,std::array<DelayLine,2>& history,double phase) {
+        const auto result=chorus({input.left,input.right},history,phase);
+        return {result[0],result[1]};
+    }
+    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history) {
+        const auto result=delay({input.left,input.right},history,false);
+        delayPhase_=fract(delayPhase_+settings_.delayModRateHz/rate_);
+        return {result[0],result[1]};
+    }
+    Stereo processTIReverbIngress(Stereo input) {
+        const auto previous=reverbLast_;
+        return {reverbInput(input.left,previous,0),reverbInput(input.right,previous,1)};
+    }
+    Stereo processTIReverbColor(Stereo wet) {
+        return {reverbOutput(wet.left,0),reverbOutput(wet.right,1)};
     }
     // False preserves only already-zero ring storage/cursors; all scalar history resets.
     void reset(bool clearDelayBuffers=true){
@@ -104,9 +149,7 @@ public:
                 default:shaped=std::tanh(2*(bass+.25*high));break;}
                 v=blend(v,shaped,amount);
             }
-            if(std::abs(s.eqLowGainDb)>1e-10)v=eq_[c][0].process(v);
-            if(std::abs(s.eqMidGainDb)>1e-10)v=eq_[c][1].process(v);
-            if(std::abs(s.eqHighGainDb)>1e-10)v=eq_[c][2].process(v);
+            v=equalize(v,c);
             if(s.distortionType&&s.distortionMix>0){const double dry=v;double wet=0;
                 const unsigned quality=s.distortionQuality;for(unsigned n=0;n<quality;++n)wet+=distort(distPrevious_[c]+(v-distPrevious_[c])*(n+1)/quality,c);
                 distPrevious_[c]=v;wet/=quality;low_[c]+=.05*(v-low_[c]);wet+=s.distortionTreble*(v-low_[c]);wet=distTone_[c].process(wet);v=blend(dry,wet,s.distortionMix);}
@@ -114,26 +157,29 @@ public:
         }
         if(s.characterType==7&&s.characterAmount>0){const double mid=(x[0]+x[1])*.5,side=(x[0]-x[1])*.5*(1+2*s.characterAmount);x={mid+side,mid-side};}
         x=filterBank(x);
-        if(s.chorusType&&s.chorusMix>0){
-            for(unsigned c=0;c<2;++c){double wet=0;unsigned voices=s.chorusType==3?4:s.chorusType==4?3:1;
-                for(unsigned n=0;n<voices;++n){const double offset=c*.25+n/double(voices);double mod=wave(s.chorusWaveform,phase_+offset);
-                    const double age=rate_*std::clamp(.001*s.chorusDelayMs+.001*s.chorusDepthMs*mod,.00002,.08);
-                    wet+=chorus_[c].read(age)/voices;}
-                chorus_[c].write(softLimit(x[c]+s.chorusFeedback*chorusFeedback_[c]));chorusFeedback_[c]=wet;
-                if(s.chorusType==2)wet=std::tanh(1.4*wet)/1.4;
-                if(s.chorusType==4){const double a=chorusPole_;chorusLow_[c]+=a*(wet-chorusLow_[c]);wet=chorusLow_[c]*(1-s.chorusBalance)+ (wet-chorusLow_[c])*(1+s.chorusBalance);}
-                if(s.chorusType==6)wet*=.7+.3*std::sin(2*pi*(phase_+c*.5));
-                const double mixed=s.chorusType==5?wet:blend(x[c],wet,s.chorusMix);x[c]=mixed+s.chorusSecondaryMix*.25*chorus_[c].read(rate_*.0037);
-            }
-        } else for(unsigned c=0;c<2;++c)chorus_[c].write(x[c]);
-        if(s.phaserMix>0){for(unsigned c=0;c<2;++c){const double sweep=std::sin(2*pi*(phaserPhase_+c*.5*s.phaserSpread));
-                const double f=std::clamp(s.phaserFrequencyHz*std::exp2(3*s.phaserDepth*sweep),10.,rate_*.45),g=std::tan(pi*f/rate_),a=(1-g)/(1+g);
-                double wet=x[c]+s.phaserFeedback*phaserPrevious_[c];for(unsigned stage=0;stage<s.phaserStages;++stage){const double y=-a*wet+phaserState_[c][stage];phaserState_[c][stage]=wet+a*y;wet=y;}phaserPrevious_[c]=softLimit(wet);x[c]=blend(x[c],wet,s.phaserMix);}}
-        x=delay(x);x=reverb(x);x=atomizer(x);
+        x=chorus(x,chorus_,phase_);
+        x=phaser(x);
+        x=delay(x,delay_,true);x=reverb(x);x=atomizer(x);
         phase_=fract(phase_+s.chorusRateHz/rate_);delayPhase_=fract(delayPhase_+s.delayModRateHz/rate_);phaserPhase_=fract(phaserPhase_+s.phaserRateHz/rate_);++sample_;
         return {finite(x[0]),finite(x[1])};
     }
 private:
+    std::array<double,2> chorus(std::array<double,2> x,std::array<DelayLine,2>& history,double phase) {
+        const auto& s=settings_;
+        if(s.chorusType&&s.chorusMix>0){
+            for(unsigned c=0;c<2;++c){double wet=0;unsigned voices=s.chorusType==3?4:s.chorusType==4?3:1;
+                for(unsigned n=0;n<voices;++n){const double offset=c*.25+n/double(voices);double mod=wave(s.chorusWaveform,phase+offset);
+                    const double age=rate_*std::clamp(.001*s.chorusDelayMs+.001*s.chorusDepthMs*mod,.00002,.08);
+                    wet+=history[c].read(age)/voices;}
+                history[c].write(softLimit(x[c]+s.chorusFeedback*chorusFeedback_[c]));chorusFeedback_[c]=wet;
+                if(s.chorusType==2)wet=std::tanh(1.4*wet)/1.4;
+                if(s.chorusType==4){const double a=chorusPole_;chorusLow_[c]+=a*(wet-chorusLow_[c]);wet=chorusLow_[c]*(1-s.chorusBalance)+ (wet-chorusLow_[c])*(1+s.chorusBalance);}
+                if(s.chorusType==6)wet*=.7+.3*std::sin(2*pi*(phase+c*.5));
+                const double mixed=s.chorusType==5?wet:blend(x[c],wet,s.chorusMix);x[c]=mixed+s.chorusSecondaryMix*.25*history[c].read(rate_*.0037);
+            }
+        } else for(unsigned c=0;c<2;++c)history[c].write(x[c]);
+        return x;
+    }
     // Compare every sanitized setting, retaining signed-zero dependencies.
     template<class T> static bool sameControl(T a,T b){return a==b && std::signbit(double(a))==std::signbit(double(b));}
     static bool sameSettings(const EffectsSettings& a,const EffectsSettings& b){
@@ -159,6 +205,20 @@ private:
     static double fract(double x){return x-std::floor(x);}
     static double softLimit(double x){return std::clamp(x,-32.,32.);}
     static double finite(double x){return std::isfinite(x)&&std::abs(x)>=1e-20?softLimit(x):0;}
+    double equalize(double sample,unsigned channel) {
+        const auto& s=settings_;
+        if(std::abs(s.eqLowGainDb)>1e-10)sample=eq_[channel][0].process(sample);
+        if(std::abs(s.eqMidGainDb)>1e-10)sample=eq_[channel][1].process(sample);
+        if(std::abs(s.eqHighGainDb)>1e-10)sample=eq_[channel][2].process(sample);
+        return sample;
+    }
+    std::array<double,2> phaser(std::array<double,2> x) {
+        const auto& s=settings_;
+        if(s.phaserMix>0){for(unsigned c=0;c<2;++c){const double sweep=std::sin(2*pi*(phaserPhase_+c*.5*s.phaserSpread));
+                const double f=std::clamp(s.phaserFrequencyHz*std::exp2(3*s.phaserDepth*sweep),10.,rate_*.45),g=std::tan(pi*f/rate_),a=(1-g)/(1+g);
+                double wet=x[c]+s.phaserFeedback*phaserPrevious_[c];for(unsigned stage=0;stage<s.phaserStages;++stage){const double y=-a*wet+phaserState_[c][stage];phaserState_[c][stage]=wet+a*y;wet=y;}phaserPrevious_[c]=softLimit(wet);x[c]=blend(x[c],wet,s.phaserMix);}}
+        return x;
+    }
     double wave(unsigned shape,double phase){const double p=fract(phase);
         switch(shape){case 1:return 1-4*std::abs(p-.5);case 2:return 2*p-1;case 3:return p<.5?1:-1;case 4:case 5:{const auto cell=std::uint32_t(std::floor(phase*16));const auto hash=[](std::uint32_t n){n^=n>>16;n*=0x7feb352d;n^=n>>15;n*=0x846ca68b;n^=n>>16;return n/2147483648.-1;};const double a=hash(cell+noise_),b=hash(cell+noise_+1);return shape==4?a:blend(a,b,fract(phase*16));}default:return std::sin(2*pi*p);}}
     double distort(double input,unsigned channel){
@@ -195,20 +255,30 @@ private:
             x[c]=blend(dry,finite(wet),s.filterBankMix);
         }return x;
     }
-    std::array<double,2> delay(std::array<double,2> x){
+    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve){
         const auto& s=settings_;const double mod=.001*s.delayModDepthMs*wave(s.delayWaveform,delayPhase_);std::array<double,2> wet{};
-        for(unsigned c=0;c<2;++c){const double target=std::clamp((c?delayR_:delayL_)+mod,.0001,8.);const double smooth=s.delayType==3?.0001:.01;delayPrevious_[c]+=smooth*(target-delayPrevious_[c]);const double seconds=s.delayType==3?delayPrevious_[c]:target;wet[c]=delay_[c].read(rate_*seconds);}
+        for(unsigned c=0;c<2;++c){const double target=std::clamp((c?delayR_:delayL_)+mod,.0001,8.);const double smooth=s.delayType==3?.0001:.01;delayPrevious_[c]+=smooth*(target-delayPrevious_[c]);const double seconds=s.delayType==3?delayPrevious_[c]:target;wet[c]=history[c].read(rate_*seconds);}
         if(s.delayType==0&&s.delayMode>=6){static constexpr unsigned patterns[17][2]{{1,1},{2,1},{3,1},{4,1},{5,1},{2,3},{2,5},{3,2},{3,3},{3,4},{3,5},{4,3},{4,5},{5,2},{5,3},{5,4},{5,5}};
             std::array<unsigned,2> pattern{{patterns[s.delayMode-6][0],patterns[s.delayMode-6][1]}};
             if(hasPresets_){const auto& record=presets_.sharedDelayRecords[ti2::classicDelayIndex(s.delayMode)];const auto maximum=std::clamp(unsigned(std::max(0,record[0]))/12,1u,5u);const auto minimum=std::clamp(unsigned(std::lround(maximum*std::abs(double(record[1]))/8388608.)),1u,maximum);pattern=record[1]<0?std::array<unsigned,2>{{minimum,maximum}}:std::array<unsigned,2>{{maximum,minimum}};}
-            for(unsigned c=0;c<2;++c){wet[c]=0;for(unsigned tap=1;tap<=pattern[c];++tap)wet[c]+=delay_[c].read(rate_*std::max(.0001,delayTime_*tap/std::max(pattern[0],pattern[1])))/std::sqrt(double(pattern[c]));}}
-        for(unsigned c=0;c<2;++c){double signal=x[c]+wet[s.delayType==0&&s.delayMode==1?c:1-c]*s.delayFeedback;signal=delayTone_[c].process(signal);if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));delay_[c].write(softLimit(signal));}
+            for(unsigned c=0;c<2;++c){wet[c]=0;for(unsigned tap=1;tap<=pattern[c];++tap)wet[c]+=history[c].read(rate_*std::max(.0001,delayTime_*tap/std::max(pattern[0],pattern[1])))/std::sqrt(double(pattern[c]));}}
+        for(unsigned c=0;c<2;++c){double signal=x[c]+wet[s.delayType==0&&s.delayMode==1?c:1-c]*s.delayFeedback;signal=delayTone_[c].process(signal);if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));history[c].write(softLimit(signal));}
         for(unsigned c=0;c<2;++c){delayLow_[c]+=.08*(wet[c]-delayLow_[c]);
             wet[c]=s.delayColor<0?blend(wet[c],delayLow_[c],-s.delayColor):blend(wet[c],wet[c]-delayLow_[c],s.delayColor);}
         if(s.delayMode==0&&s.delayType==0)return x;
-        if(sendCurve_&&s.delayType==0)
+        if(applySendCurve&&sendCurve_&&s.delayType==0)
             return {x[0]*delaySend_[0]+wet[0]*delaySend_[1],x[1]*delaySend_[0]+wet[1]*delaySend_[1]};
         return {blend(x[0],wet[0],s.delayMix),blend(x[1],wet[1],s.delayMix)};
+    }
+    void configureDelayTimes() {
+        const auto& s=settings_;
+        delayTime_=s.delaySync?std::clamp(60*s.delayBeats/tempo_,.001,8.):s.delaySeconds;
+        static constexpr double clocks[]{.125,.25,.5,.75,1,1.25,1.5,1.75,2};
+        static constexpr double ratios[]{.25,.5,.75,1,4./3,2,4};
+        delayL_=delayR_=delayTime_;
+        if(s.delayType==1){delayL_=60*clocks[s.tapeLeftClock]/tempo_;delayR_=60*clocks[s.tapeRightClock]/tempo_;}
+        else if(s.delayType>=2){const double ratio=ratios[s.tapeRatio];delayL_*=std::min(1.,ratio);delayR_*=std::min(1.,1/ratio);}
+        else if(s.delayMode>=2&&s.delayMode<=5){static constexpr double ping[]{.5,.75,.25,.875};delayR_*=ping[s.delayMode-2];}
     }
     // Exact settings-only coefficient work. No delay, filter, RNG or phase
     // state is advanced here. prepare() reaches this through setSettings().
@@ -216,12 +286,8 @@ private:
         const auto& s=settings_;
         characterPole_=1-std::exp(-2*pi*std::min(s.characterTuneHz,rate_*.4)/rate_);
         chorusPole_=1-std::exp(-2*pi*std::min(s.chorusCrossoverHz,rate_*.4)/rate_);
-        bankPoleCoefficient_=1-std::exp(-2*pi*std::min(s.filterBankFrequencyHz,rate_*.4)/rate_);
-        const double frequency=16.3515978313*std::exp2(s.combNote/12);combAge_=rate_/frequency;
-        combFeedback_=std::clamp((s.filterBankResonanceQ-.5)/20,0.,.95);
-        bankFeedback_=std::clamp((s.filterBankResonanceQ-.5)/20,0.,.9);
-        bitSteps_=std::exp2(2+12*(20-s.drive)/19);
-        distortionPole_=.01+.4/s.drive;
+        configureFilterBank();
+        configureDistortionDrive();
         distortionBias_=(int(s.distortionType)-22)*.065+s.distortionTone*.1;
         distortionK_=1+.18*(s.distortionType-20);
         distortionBiasTanh_=std::tanh(distortionBias_);
@@ -229,6 +295,17 @@ private:
         atomizerLength_=std::clamp(rate_*60*s.atomizerBeats/tempo_*std::exp2(-(s.atomizerMode-1)/4.),16.,rate_*8.);
         atomizerStep_=std::exp2(s.atomizerTranspose/12);
         configureSendWeights();
+    }
+    void configureFilterBank() {
+        const auto& s=settings_;
+        bankPoleCoefficient_=1-std::exp(-2*pi*std::min(s.filterBankFrequencyHz,rate_*.4)/rate_);
+        const double frequency=16.3515978313*std::exp2(s.combNote/12);combAge_=rate_/frequency;
+        combFeedback_=std::clamp((s.filterBankResonanceQ-.5)/20,0.,.95);
+        bankFeedback_=std::clamp((s.filterBankResonanceQ-.5)/20,0.,.9);
+    }
+    void configureDistortionDrive() {
+        bitSteps_=std::exp2(2+12*(20-settings_.drive)/19);
+        distortionPole_=.01+.4/settings_.drive;
     }
     void configureSendWeights(){
         if(!sendCurve_)return;
@@ -239,16 +316,35 @@ private:
         const auto& s=settings_;const double scale[4]{.45,.65,.85,1.15};
         for(unsigned c=0;c<2;++c){for(unsigned i=0;i<4;++i){const double samples=hasPresets_?std::abs(double(presets_.reverb[s.reverbType].geometry[i+6])):48000*(.0297+.0047*i)*scale[s.reverbType];reverbLengths_[c][i]=std::clamp(samples*rate_/48000+c*37,1.,rate_*.12);}
             for(unsigned i=0;i<2;++i){const double samples=hasPresets_?std::abs(double(presets_.reverb[s.reverbType].geometry[i])):48000*(.005+.002*i)*scale[s.reverbType];diffuserLengths_[c][i]=std::clamp(samples*rate_/48000+c*13,1.,rate_*.03);}}
+        configureReverbGain();
+        configureReverbPredelay();
+    }
+    void configureReverbGain() {
+        const auto& s=settings_;
         if(hasPresets_){const double coord=s.reverbSize*8;const auto i=std::min(7u,unsigned(coord));const auto& curve=presets_.reverb[s.reverbType].decayCurve;const double gain=blend(curve[i],curve[i+1],coord-i)/8388608;reverbGain_=std::min(.995,gain*gain);}
         else reverbGain_=.55+.44*s.reverbSize;
+    }
+    void configureReverbPredelay() {
+        const auto& s=settings_;
         predelaySeconds_=s.reverbSync?std::clamp(60*s.reverbBeats/tempo_,0.,4.):s.reverbPredelayMs*.001;
+    }
+    double reverbInput(double input,const std::array<double,2>& previous,unsigned c) {
+        const auto& s=settings_;
+        const double feedback=s.reverbMode>=2?s.reverbFeedback*previous[s.reverbMode==3?1-c:c]:0;
+        predelay_[c].write(softLimit(input+feedback));
+        return predelay_[c].read(std::max(1.,rate_*predelaySeconds_));
+    }
+    double reverbOutput(double wet,unsigned c) {
+        wet*=1+.4*settings_.reverbColor;
+        reverbLast_[c]=finite(wet);
+        return wet;
     }
     std::array<double,2> reverb(std::array<double,2> x){
         const auto& s=settings_;std::array<double,2> wet{};const auto previous=reverbLast_;
-        for(unsigned c=0;c<2;++c){const double feedback=s.reverbMode>=2?s.reverbFeedback*previous[s.reverbMode==3?1-c:c]:0;predelay_[c].write(softLimit(x[c]+feedback));const double source=predelay_[c].read(std::max(1.,rate_*predelaySeconds_));
+        for(unsigned c=0;c<2;++c){const double source=reverbInput(x[c],previous,c);
             for(unsigned i=0;i<4;++i){const double past=reverb_[c][i].read(reverbLengths_[c][i]);auto& damp=reverbDamp_[c][i];damp=(1-s.reverbDamping)*past+s.reverbDamping*damp;reverb_[c][i].write(softLimit(source*.2+damp*reverbGain_));wet[c]+=past*.25;}
             for(unsigned i=0;i<2;++i){const double past=diffuser_[c][i].read(diffuserLengths_[c][i]),v=past-.5*wet[c];diffuser_[c][i].write(wet[c]+.5*v);wet[c]=v;}
-            wet[c]*=1+.4*s.reverbColor;reverbLast_[c]=finite(wet[c]);}
+            wet[c]=reverbOutput(wet[c],c);}
         if(!s.reverbMode)return x;
         if(sendCurve_&&s.reverbMode==1)
             return {x[0]*reverbSend_[0]+wet[0]*reverbSend_[1],x[1]*reverbSend_[0]+wet[1]*reverbSend_[1]};

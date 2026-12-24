@@ -67,12 +67,13 @@ def browser(c):
     status=ui.label_data('Value','ffb8bac0',17,'horizontallyCentred verticallyCentred')
     nodes.append(ui.entry('Browser page count','Label',status,'210 386 810 48','No','Show','Always',remap=[('Data',f'Parameter {b["browser.count"]}')]))
     c.define('PresetListPanel',nodes,[])
-    # Opaque background hides macro artwork while the dropdown list is open.
+    # Opaque background covers the controls behind the open preset list.
     panel_def=next(x for x in c.definitions if next(v for k,v in x if k=='key')=='PresetListPanel')
     definition=next(v for k,v in panel_def if k=='value')
     for i,(key,value) in enumerate(definition):
         if key=='backgroundData':definition[i]=(key,ui.background_data('ff141517'))
-    panel=ui.entry('Preset dropdown','PresetListPanel',ui.obj(('version',1),('handleName','Data')),'24 150 1232 438','No','Show','Always',remap=[('Data','Parameter 0')],invalidating=['IndexedEnabling/1/2/'+open_handle])
+    height=470 if c.page.get('main_overview') else 438
+    panel=ui.entry('Preset dropdown','PresetListPanel',ui.obj(('version',1),('handleName','Data')),f'24 150 1232 {height}','No','Show','Always',remap=[('Data','Parameter 0')],invalidating=['IndexedEnabling/1/2/'+open_handle])
     c.children.append(panel)
 
 
@@ -116,7 +117,7 @@ def build(c):
     if kind=='lfopanels':
         for channel in range(2):
             x=24+628*channel;d.rounded_rectangle((x,88,x+604,584),radius=8,fill=PANEL,outline=EDGE)
-            shape=byid[f'lfo{channel}.waveform'];rate=byid[f'lfo{channel}.rateHz'];sync=byid[f'lfo{channel}.tempoSync'];cycle=byid[f'lfo{channel}.beatsPerCycle']
+            shape=byid[f'ui.lfo{channel}.waveform'];rate=byid[f'lfo{channel}.rateHz'];sync=byid[f'lfo{channel}.tempoSync'];cycle=byid[f'lfo{channel}.beatsPerCycle']
             custom(shape,'LFO shape',[c.label('name',f'LFO {channel+1}   >','8 0 170 44',21,'fff4f3ef'),c.label('value',None,'192 0 380 44',21,'fff4f3ef','Value')],f'{x+6} 92 592 48',[ui.action('Mouse Down','Show Overlay','Data','menu overlay')])
             add(shape,x+6,92,592,48,'mode');mapq(13+channel,shape)
             d.rounded_rectangle((x+12,140,x+592,336),radius=4,fill='#18191d')
@@ -325,7 +326,7 @@ def render(c):
         d.text((342,90),'PRESET',font=c.font(12),fill=MUTED);d.text((342,112),c.actual.get('program','EDM'),font=c.font(23),fill=WHITE);d.text((1220,112),'v',font=c.font(19),fill=WHITE)
     if page['kind']=='lfopanels':
         for channel in range(2):
-            x=24+628*channel;d.text((x+14,98),f'LFO {channel+1}  >',font=c.font(21),fill=WHITE);d.text((x+200,98),c.value(params[byid[f'lfo{channel}.waveform']]),font=c.font(21),fill=WHITE)
+            x=24+628*channel;d.text((x+14,98),f'LFO {channel+1}  >',font=c.font(21),fill=WHITE);d.text((x+200,98),c.value(params[byid[f'ui.lfo{channel}.waveform']]),font=c.font(21),fill=WHITE)
             for point in range(96):c.line_preview(im,'lfo-line.png',x+14+point*6,142,192,'lfo',channel,point)
     for slot in page['slots']:
         p=params[slot['index']];x=slot['x'];y=slot['y'];w=slot['w'];style=slot['style']

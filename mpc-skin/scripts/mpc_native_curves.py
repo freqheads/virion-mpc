@@ -7,6 +7,8 @@ LEVEL_KEYS = ('pitchEnvelopeLevel1Handle', 'pitchEnvelopeLevel2Handle',
               'pitchEnvelopeLevel5Handle')
 TIME_KEYS = ('pitchEnvelopeDelayHandle', 'pitchEnvelopeAttackHandle',
              'pitchEnvelopeDecayHandle', 'pitchEnvelopeReleaseHandle')
+LEVEL_HANDLES = ('CurveLevel0', 'CurveLevel1', 'CurveLevel2', 'CurveLevel3')
+CELL_RELATIVE_BOUNDS = '0, 0, (parent.width - 1) / 3 * 5 + 1, parent.height'
 WRAPPER_BYTES = 18320
 
 
@@ -37,10 +39,15 @@ def native_y(value, height):
     return height - 1 - math.ceil(scaled) + .5
 
 
-def place_cell(ui, name, key, x, y, step, height):
+def place_cell(ui, name, key, x, y, step, height, *, levels):
+    if len(levels) != 4:
+        raise ValueError('A shared native curve instance needs four bound levels')
+    bindings=[('Data', FIXED_TIME)]
+    bindings.extend((handle, f'Parameter {level}' if isinstance(level,int) else level)
+                    for handle,level in zip(LEVEL_HANDLES,levels))
     return ui.entry(name, key, ui.obj(('version', 1), ('handleName', 'Data')),
         f'{x} {y} {3 * step + 1} {height}', 'No', 'Show', 'Always',
-        remap=[('Data', FIXED_TIME)])
+        remap=bindings)
 
 
 def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour, *, line_width=4):
@@ -52,8 +59,13 @@ def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour, 
     """
     if len(levels) != 4 or step < 1 or height < 2:
         raise ValueError('A native curve cell needs four levels and positive geometry')
-    handle = lambda level: f'Parameter {level}' if isinstance(level, int) else level
-    a, b, c, d = map(handle, levels)
+    # Geometry/style are shared by every source, frequency bin and page.
+    # Parameters belong to each placement's remap, not the shared definition.
+    key=f'NativeCurveCell_{line_width:g}_{colour.lower()}'
+    if any(next(value for field,value in item if field=='key')==key
+           for item in definitions):
+        return place_cell(ui,name,key,x,y,step,height,levels=levels)
+    a, b, c, d = LEVEL_HANDLES
     # MPC comparison: native Fixed timing draws the expected slopes, while
     # the VST-backed shared timing carrier collapses them. Keep that carrier's
     # permanent schema identity; geometry uses an entirely native constant.
@@ -78,13 +90,17 @@ def cell(ui, definitions, name, x, y, step, height, levels, time_index, colour, 
         ('pitchEnvelopeSustainHandle', d), ('pitchEnvelopeReleaseHandle', time),
         ('pitchEnvelopeLevel5Handle', d),
         ('forceHideShapeHandles', True), ('forceCurveShape', .5), ('curveType', 'Quadratic'))
-    envelope = ui.entry(name + ' native envelope', 'Envelope', data,
+    envelope = ui.entry('Shared native curve', 'Envelope', data,
         f'0 0 {5 * step + 1} {height}', 'No', 'Show', 'Always')
-    # Cells refer directly to numeric parameter IDs or native constants.
-    key = f'NativeCurveCell{len(definitions)}'
+    # A native Relative rectangle preserves the old size-one-handle margins
+    # exactly: a 3*step+1 clip contains a 5*step+1 Pitch envelope at any size.
+    bounds=next(value for field,value in envelope if field=='bounds')
+    bounds[:]=ui.Obj([(field,'Relative' if field=='boundsType' else value)
+                     for field,value in bounds if field!='bounds']+
+                    [('relativeBounds',CELL_RELATIVE_BOUNDS)])
     definitions.append(ui.obj(('key', key), ('value',
         ui.component_definition([], [envelope], '00000000', ignore_mouse=True))))
-    return place_cell(ui, name, key, x, y, step, height)
+    return place_cell(ui, name, key, x, y, step, height,levels=levels)
 
 
 def inventory(page_data):
@@ -93,15 +109,33 @@ def inventory(page_data):
                    page_data['componentDefinitions']['localComponentDefinitions']}
     cells = [definition for key, definition in definitions.items()
              if key.startswith('NativeCurveCell')]
-    count = len(cells)
+    def instances(nodes,stack=frozenset()):
+        count=0
+        for node in nodes:
+            kind=node['componentData']['type']
+            if kind.startswith('NativeCurveCell'):
+                count+=1
+            elif kind in definitions:
+                if kind in stack:raise ValueError('Recursive native skin definition')
+                count+=instances(definitions[kind]['componentsData'],stack|{kind})
+        return count
+    per_page=[]
+    for tab in page_data['tabs']:
+        definition=tab.get('componentDefinition') or definitions[tab['componentName']]
+        per_page.append(instances(definition['componentsData']))
+    count=sum(per_page)
     return {
-        'curve_cell_definitions': count,
+        'curve_cell_definitions': len(cells),
+        'shared_curve_definitions': True,
+        'curve_cell_instances_all_pages': count,
         'pitch_envelope_widgets': count,
+        'max_page_pitch_envelope_widgets': max(per_page,default=0),
         'native_wrapper_bytes_each': WRAPPER_BYTES,
         'native_wrapper_bytes_estimate': count * WRAPPER_BYTES,
         'curve_png_assets': 0,
         'graph_banks': 1,
         'time_source': 'native Fixed value 1',
+        'estimate_policy': 'All expanded placements, not shared definition count; pages and conditional groups need not all be instantiated together.',
         'estimate_excludes': ['native child objects', 'listeners', 'renderer storage',
                              'page and clip containers', 'ordinary control widgets'],
         'hardware_qualified': False,

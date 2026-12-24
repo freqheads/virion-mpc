@@ -79,17 +79,25 @@ These are noncryptographic MIDI error checks.
 | Oscillators | Classic spectral morphs, sampled TI wavetables, mix, independent pitch/width, oscillator 3, detune, square/triangle sub/noise, sync/ring, unison |
 | Filters | Cutoff/link, resonance, serial 4/6 and parallel, balance, modes, envelope/keyfollow depths |
 | Envelopes | Amplitude/filter ADSR and TI envelopes 3/4 |
-| LFOs | Two basic LFOs, rates/clocks, selected pitch/width/cutoff/pan depths |
-| Matrix | Six shared-source slots, each with three destination/amount pairs; supported routes retain their original slot and target |
+| LFOs | Three playback LFOs, including clocks, sample and glide, spectral waves, dedicated depths and Assign destinations |
+| Matrix | Six original TI slots, each with three destinations and independently signed depths |
 | Effects | Approximate chorus, delay/sync/feedback, distortion and TI reverb controls |
 | Common | Name, device/bank/program, transpose, pan, calibrated patch volume, amp-velocity sensitivity and tempo |
 | Arpeggiator | Stored mode, pattern, octave/hold/clock/tempo/length/swing and 32 user steps |
 
-Supported matrix sources are wheel, pressure, amp/filter envelopes, bipolar LFO
-1/2, note-on velocity, key and envelopes 3/4. Destinations are amplitude, pan,
-common transpose, oscillator mix and cutoff 1/2. Dedicated LFO depths remain
-independent of those six slots. Active unsupported assignments are reported
-and retained in the source dump.
+TI arpeggiator playback uses the stored mode at B:15 in 512-byte version 11
+and later presets, and at B:1 in older presets. An Off mode can retain a
+pattern. Pattern 0 selects the saved User sequence.
+
+TI imports retain all six source ordinals and 18 destination/amount pairs.
+Sources include MIDI controllers and pressure, envelopes, all three LFOs,
+key follow, velocity, random, arpeggiator and constants. Dedicated LFO depths
+and matrix assignments share the oscillator, filter, envelope and effects
+controls. Earlier Virion files retain their flat matrix routes. Physical
+scaling, envelope and trigger rules, and feedback within matrix depth routes
+use native approximations. Classic FM supports the documented internal
+modulators. Its depth transfer and the short-attack Punch response are
+approximated. Hardware audio-input FM modes retain their stored selection.
 
 Every report states that playback is approximate and counts unmapped bytes.
 This count includes reserved/inactive bytes and is not a missing-feature count.

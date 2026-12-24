@@ -1,5 +1,6 @@
 #pragma once
 #include "dsp.hpp"
+#include "ti_modulation.hpp"
 #include "arp_settings.hpp"
 #include "extended_effect_fields.hpp"
 
@@ -40,6 +41,10 @@ struct EffectsSettings {
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_DECLARE_FX)
 #undef VIRION_DECLARE_FX
 };
+inline LfoWave tiLfoWaveform(LfoWave basic, unsigned extra) {
+    return extra == 0 ? basic : LfoWave(std::min(extra,63u)+4);
+}
+
 struct Patch {
     Waveform oscillator1 = Waveform::saw, oscillator2 = Waveform::saw;
     double oscillatorMix = 0.5, detuneCents = 7.0, pulseWidth = 0.5;
@@ -117,6 +122,7 @@ struct Patch {
     std::array<EnvelopeSettings, 2> modulationEnvelopes{};
     std::array<LfoSettings, 2> lfos{};
     std::array<ModSlot, 32> modulation{};
+    TIModulationSettings tiModulation;
     EffectsSettings effects;
     ArpSettings arpeggiator;
     ModMatrix modulationMatrix{};
@@ -232,6 +238,28 @@ inline Patch sanitized(Patch patch, double sampleRate) {
     for (auto& slot : patch.modulation) slot.amount = bounded(slot.amount, -48.0, 48.0, 0.0);
     for (auto& slot : patch.modulationMatrix)
         for (auto& target : slot.targets) target.amount = bounded(target.amount, -48.0, 48.0, 0.0);
+    auto& ti = patch.tiModulation;
+    const auto depth = [](std::int8_t value) { return std::clamp<int>(value, -64, 63); };
+    for (auto& slot : ti.slots) {
+        if (slot.source >= 40) slot.source = 0;
+        for (auto& destination : slot.destinations) if (destination >= 128) destination = 0;
+        for (auto& amount : slot.amounts) amount = depth(amount);
+    }
+    for (auto& amount : ti.lfo1Depths) amount = depth(amount);
+    for (auto& amount : ti.lfo2Depths) amount = depth(amount);
+    for (unsigned i = 0; i < ti.lfos.size(); ++i) {
+        auto& lfo = ti.lfos[i];
+        lfo.contour = depth(lfo.contour);
+        lfo.destination = std::min<int>(lfo.destination, i == 2 ? 6 : 127);
+        lfo.amount = i == 2 ? std::max<int>(lfo.amount, 0) : depth(lfo.amount);
+        lfo.trigger = std::min<int>(lfo.trigger, 127);
+        lfo.fade = std::min<int>(lfo.fade, 127);
+        lfo.extraWave = std::min<int>(lfo.extraWave, 63);
+        lfo.keyFollow = std::min<int>(lfo.keyFollow, 127);
+    }
+    ti.lfo3Rate = bounded(ti.lfo3Rate, .01, 40., .01);
+    ti.lfo3Wave = std::min(ti.lfo3Wave, 67u);
+    ti.lfo3Beats = bounded(ti.lfo3Beats, .0625, 64., 1.);
     patch.effects = sanitized(patch.effects);
     patch.arpeggiator = sanitized(patch.arpeggiator);
     return patch;

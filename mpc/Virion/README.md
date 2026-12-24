@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.17-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.18-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -20,6 +20,22 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.18 shared Main and detail visualizations
+
+Main and the individual oscillator, filter and envelope pages reuse native
+drawing definitions and the same underlying display parameters. Reusable
+four-point curves keep their original clipping and handle margins at each
+panel size. The two envelope styles share their definitions across all six
+placements, with separate parameter bindings for each envelope.
+
+Filter response models and frequency samples are cached by their actual
+inputs. Detail reuses frequencies already calculated for the fast preview;
+page changes and unrelated edits keep valid cached samples. This changes
+display work only: no synthesis parameters or audio DSP algorithms changed.
+The MPC still paints each visible widget; shared definitions do not imply
+one shared framebuffer or fewer native widget instances. Hardware rendering
+acceptance is separate from the local binding, geometry and host checks.
 
 ### 0.1.17 native paths and filter display
 
@@ -53,16 +69,15 @@ the phase of a muted sub oscillator without evaluating its waveform.
 ### Native tabs and wavetable displays
 
 Use the MPC tabs to select an editing view. The host creates each view on
-demand. Oscillator and filter plots appear automatically and follow parameter
-edits. The display worker publishes changes through bounded host callbacks.
+demand. Oscillator, filter and LFO plots appear automatically and follow
+parameter edits. The display worker publishes changes through bounded host callbacks.
 The filter prepares a complete preview in a hidden layer before showing it,
-then restores the detailed curve when edits settle. Tap **Show Waveform** on
-the LFO page to start its plots.
+then restores the detailed curve when edits settle.
 
 Selecting a preset inside Virion applies its complete sound state and updates
 the preset label and visible controls. Virion asks the MPC to refresh its own
 preset header after the selection settles. The MPC manages the refresh for
-selections made in its preset browser. The oscillator and filter plots update
+selections made in its preset browser. The oscillator, filter and LFO plots update
 automatically after a brief pause in preset browsing.
 
 The plugin imports the built-in SysEx banks when an instance opens. It retains
@@ -108,6 +123,14 @@ Open and Confirm actions, so pressing the wheel applies the choice to the
 active slot or destination. The in-skin preset picker binds each row and the page
 buttons to their native MPC actions. Its caption bindings provide the live
 factory and user preset names to the MPC skin.
+
+The three Soft Knobs on Main follow the loaded TI preset's assignments.
+Tap a knob's caption to choose a TI2 label. Choose **Auto (assignment)** to
+show the target or effect type. An explicitly saved **Mix** label is retained.
+Label selections use the original preset fields and save with the preset or
+project. Direct assignments edit the same sound settings as the dedicated
+controls, and controller assignments drive the preset's modulation routes.
+The **Native Matrix** page retains access to Virion's existing native routes.
 
 The ARP key cycles between steps 1–16 and 17–32. On each page, the 16 Screen
 Q-Links edit the visible steps' velocity offsets in order, reading the physical
@@ -399,7 +422,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.17-mpc.zip` — installable package.
+- `dist/virion-0.1.18-mpc.zip` — installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
@@ -410,12 +433,13 @@ visitor inside the audio callback.
 
 ## Current limits
 
-Full Virus TI control/algorithm and sound compatibility is not implemented. Missing
-families include LFO 3, the remaining TI modulation sources and destinations,
-vocoder, exact TI effect algorithms and Atomizer external-input behavior.
-No external audio-input path or 16-part multi mode is implemented by this wrapper.
-TI SysEx/MIDI bank import is available through the fixed drive-root Virion/ folder
-and repository CLI tools. Host project/preset state is also supported.
+TI imports use six matrix slots with three destinations each and three
+playback LFOs. The two LFO plots update automatically. Older Virion projects
+retain their saved native modulation routes. Exact TI2 transfer functions,
+external audio-input modulation, vocoder, Atomizer input and 16-part multi
+mode remain open. TI SysEx and MIDI banks load through the drive-root Virion/
+folder or repository CLI. Host project and preset state preserve the original
+TI assignments.
 
 Touch interaction, page navigation and CPU use still require an MPC XL OS 3.11
 hardware test. Desktop host timing does not establish MPC performance, especially

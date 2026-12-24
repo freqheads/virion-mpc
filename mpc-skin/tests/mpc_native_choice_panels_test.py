@@ -50,7 +50,7 @@ class NativeChoicePanelTests(unittest.TestCase):
                     target=page;button_id=int(name.split()[-1])-1;group=count;size=(page_width,48)
                     page_buttons.append(button_id)
                 else:
-                    style='row';target=index;button_id=int(name.split(' | ',1)[0].split()[-1]);group=len(choices);size=(592,72)
+                    style='row';target=index;button_id=int(name.split(' | ',1)[0].split()[-1]);group=parameter.get('menuValueCount',len(choices));size=(592,72)
                     options.append((button_id,name.split(' | ',1)[1]))
                 with self.subTest(parameter=parameter['id'],button=name):
                     self.assertEqual((data['buttonId'],data['numButtonsInGroup']),(button_id,group))
@@ -156,32 +156,48 @@ class NativeChoicePanelTests(unittest.TestCase):
 
     def test_modulation_routes_share_options_and_amounts(self):
         bodies={key for key in self.definitions if key.startswith('ModulationChoiceOptions')}
-        self.assertEqual(len(bodies),3)
-        for field in ('source','destination'):
+        def handle(identity):
+            index=self.byid[identity]
+            return f'Parameter {self.aliases.get(index,index)}'
+
+        dedicated=any(self.params[index]['id'].startswith('ui.tiMatrix.') for index in self.panels)
+        if dedicated:
+            groups=[[f'ui.tiMatrix.{slot}.source' for slot in range(6)],
+                    [f'ui.tiMatrix.{slot}.dest{leg}' for slot in range(6) for leg in range(3)]]
+            amounts_expected=[handle(f'ui.tiMatrix.{slot}.amount{leg}')
+                              for slot in range(6) for leg in range(3)]
+        else:
+            groups=[[f'mod{route}.{field}' for route in range(32)] for field in ('source','destination')]
+            amounts_expected=[handle(f'mod{route}.amount') for route in range(32)]
+        typed=any(self.params[index]['id'].startswith('matrix') for index in self.panels)
+        if typed:
+            groups.extend([[f'matrix{slot}.source' for slot in range(6)],
+                           [f'matrix{slot}.target{leg}.destination' for slot in range(6) for leg in range(3)]])
+            amounts_expected.extend(handle(f'matrix{slot}.target{leg}.amount')
+                                    for slot in range(6) for leg in range(3))
+        used_bodies=set()
+        for group in groups:
             used=set()
-            grouped=[f'matrix{slot}.source' for slot in range(6)] if field=='source' else [
-                f'matrix{slot}.target{target}.destination' for slot in range(6) for target in range(3)]
-            for identity in [f'mod{route}.{field}' for route in range(32)]+grouped:
+            for identity in group:
                 panel=self.panels[self.byid[identity]]
                 options=[node for node in panel['componentsData'] if node['componentData']['type'] in bodies]
                 self.assertEqual(len(options),1)
                 used.add(options[0]['componentData']['type'])
                 target=next(pair['value'] for pair in options[0]['handle remapping']['map']
                             if pair['key']=='ChoiceValue')
-                index=self.byid[identity]
-                self.assertEqual(target,f'Parameter {self.aliases.get(index,index)}')
-            self.assertEqual(len(used),1 if field=='source' else 2)
+                self.assertEqual(target,handle(identity))
+            self.assertEqual(len(used),1)
+            used_bodies.update(used)
+        self.assertEqual(bodies,used_bodies)
 
         scenes=[tab['componentDefinition'] for tab in self.tui['tabs']]+list(self.definitions.values())
-        amount_types=('ModulationAmount','ModulationDepth')
+        amount_types={'ModulationDepth','ModulationAmount'}
         amounts=[node for scene in scenes for node in scene['componentsData']
-                 if node['componentData']['type'].split('--')[-1] in amount_types]
+                 if node['componentData']['name']=='Modulation amount' or
+                    node['componentData']['type'].split('--')[-1] in amount_types]
         amount_targets=[next(pair['value'] for pair in node['handle remapping']['map']
                              if pair['key']=='Data') for node in amounts]
-        ids=[f'mod{route}.amount' for route in range(32)]
-        ids.extend(f'matrix{slot}.target{target}.amount' for slot in range(6) for target in range(3))
-        indices=[self.byid[identity] for identity in ids]
-        self.assertCountEqual(amount_targets,[f'Parameter {self.aliases.get(index,index)}' for index in indices])
+        self.assertCountEqual(amount_targets,amounts_expected)
 
     def test_no_caption_specific_png_is_referenced(self):
         def image_names(value):

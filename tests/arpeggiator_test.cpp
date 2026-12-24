@@ -17,6 +17,60 @@ std::vector<Note> run(virion::Arpeggiator& arp,unsigned frames) {
 }
 std::vector<int> pitches(const std::vector<Note>& events){std::vector<int> result;for(const auto& e:events)if(std::get<1>(e))result.push_back(std::get<2>(e));return result;}
 virion::ArpSettings settings(virion::ArpMode mode){virion::ArpSettings s;s.mode=mode;s.pattern=0;s.userLength=1;return s;}
+
+void verifyTIMatrixArp() {
+    using namespace virion;
+    Arpeggiator arp;
+    const auto trace = [&](unsigned frames, auto update) {
+        std::vector<Note> events;
+        for (unsigned i=0; i<frames; ++i) {
+            update(i);
+            arp.tick(48000,120,[&](bool on,int note,int velocity) { events.emplace_back(i,on,note,velocity); });
+        }
+        return events;
+    };
+    auto patch = settings(ArpMode::up);
+    patch.userLength = 2;
+    check(arp.configure(patch,nullptr),"Matrix gate fixture configures");
+    arp.noteOn(60,100);
+    const auto gateAndSwing = trace(9001,[&](unsigned frame) {
+        if (frame==1000) arp.setTIMatrixModulation(-.25,1,0);
+    });
+    check(gateAndSwing==std::vector<Note>{{0,true,60,100},{3000,false,60,0},
+        {6000,true,60,100},{7500,false,60,0},{9000,true,60,100}},
+        "Live gate and swing use the original formulas starting at the next unscheduled step");
+    check(arp.settings().noteLength==64 && arp.settings().swing==0,
+        "Matrix control does not overwrite preset timing");
+
+    arp.reset();
+    arp.noteOn(60,100);
+    const auto queued = trace(12501,[&](unsigned frame) {
+        // The scheduler has already queued the frame 6000 note by frame 5900.
+        if (frame==5900) arp.setTIMatrixModulation(-1,0,0);
+    });
+    check(queued==std::vector<Note>{{0,true,60,100},{3000,false,60,0},
+        {6000,true,60,100},{9000,false,60,0},{12000,true,60,100},{12500,false,60,0}},
+        "Live note length retains the in-flight release and all queued event timestamps");
+
+    ArpPatternLibrary library;
+    library.patterns[1]={{32768,65536,100},{32768,65536,110}};
+    library.patterns[2]={{32768,65536,70}};
+    library.patterns[3]={{1,1,55}}; // Unplayable after timing quantization.
+    arp.reset();
+    patch.pattern=1;
+    check(arp.configure(patch,&library),"Matrix pattern fixture configures");
+    arp.noteOn(60,100);
+    const auto patterns = trace(18001,[&](unsigned frame) {
+        if (frame==1000) arp.setTIMatrixModulation(0,0,1./63.);
+        if (frame==7000) arp.setTIMatrixModulation(0,0,2./63.);
+    });
+    check(patterns==std::vector<Note>{{0,true,60,100},{3000,false,60,0},
+        {6000,true,60,70},{9000,false,60,0},{12000,true,60,100},{15000,false,60,0},
+        {18000,true,60,110}},
+        "Live pattern selector keeps timing and the cursor, and falls back for an unplayable pattern");
+    check(arp.settings().pattern==1 && arp.programSize()==2 && arp.healthy(),
+        "Live pattern selection preserves preset state and scheduler health");
+}
 }
 int main(int argc,char** argv){
     using virion::ArpMode;
@@ -61,5 +115,6 @@ int main(int argc,char** argv){
     engine.noteOn(60,100);std::array<float,8192> left{},right{};engine.render(left.data(),right.data(),left.size());
     check(engine.activeVoices()>0,"Arp drives native voices");engine.panic();check(engine.activeVoices()==0,"Panic clears arp and voices");
     if(argc==2){std::ifstream input(argv[1]);std::string error;check(virion::loadArpPatterns(input,library,&error),"User firmware pattern library loads");for(unsigned p=1;p<64;++p){s=settings(ArpMode::up);s.pattern=static_cast<std::uint8_t>(p);check(arp.configure(s,&library),"Every extracted factory pattern compiles");}}
-    std::cout<<"PASS: arp modes, user patterns/rests, hold, octaves, swing, velocity, 18 clocks, resource checks and native voices\n";
+    verifyTIMatrixArp();
+    std::cout<<"PASS: arp modes, user patterns/rests, hold, octaves, swing, velocity, 18 clocks, resource checks, native voices and live matrix timing\n";
 }

@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <string_view>
 
 namespace {
 void check(bool value,const char* message) {
@@ -21,6 +22,148 @@ virion::VirusSingle source() {
 }
 int main() {
     using namespace virion;
+    const auto checkPerformance = [] {
+        auto original = source();
+        for (const auto offset : {74, 75, 76, 88, 89, 90}) original.parameters[offset] = 64;
+        original.parameters[76] = 86; // One separate LFO route precedes the matrix.
+        original.parameters[179] = 12;
+        original.parameters[190] = 42;
+        original.parameters[191] = 89;
+        original.parameters[284] = 3;
+
+        constexpr std::array<unsigned, 6> sources{{192, 195, 200, 231, 234, 237}};
+        constexpr std::array<unsigned, 6> sourceCodes{{3, 19, 20, 21, 22, 24}};
+        constexpr std::array<std::array<unsigned, 3>, 6> destinations{{
+            {{193, 346, 348}}, {{196, 198, 350}}, {{201, 203, 205}},
+            {{232, 352, 354}}, {{235, 356, 358}}, {{238, 360, 362}},
+        }};
+        constexpr std::array<std::array<int, 3>, 6> nativeRoutes{{
+            {{1, 10, 11}}, {{2, 3, 12}}, {{4, 5, 6}}, {{7, 13, 14}},
+            {{8, 15, 16}}, {{9, 17, 18}},
+        }};
+        for (std::size_t slot = 0; slot < sources.size(); ++slot) {
+            original.parameters[sources[slot]] = static_cast<std::uint8_t>(sourceCodes[slot]);
+            const auto code = slot < 3 ? 24 : 4;
+            for (const auto destination : destinations[slot]) {
+                original.parameters[destination] = static_cast<std::uint8_t>(code);
+                original.parameters[destination + 1] = 80;
+            }
+        }
+
+        const auto imported = importVirusSingle(original);
+        check(imported.performance.present && imported.performance.nativeRouteCount == 19,
+              "TI matrix metadata tracks the unchanged implicit/native route order");
+        const auto& knobs = imported.performance.softKnobs;
+        check(std::string_view(virusSoftKnobLabel(knobs[0])) == "Cutoff" && knobs[0].destination == 42,
+              "first Soft Knob uses the stored name and target");
+        check(std::string_view(virusSoftKnobLabel(knobs[1])) == "Osc 3 Volume"
+              && std::string_view(virusSoftKnobLabel(knobs[2])) == "Control 03",
+              "second and third Soft Knobs use their stored assignment labels");
+        for (std::size_t slot = 0; slot < sources.size(); ++slot) {
+            const auto& performanceSlot = imported.performance.matrix[slot];
+            check(performanceSlot.source == sourceCodes[slot], "TI matrix keeps each stored source code");
+            for (std::size_t leg = 0; leg < nativeRoutes[slot].size(); ++leg) {
+                const auto& metadata = performanceSlot.legs[leg];
+                const auto route = nativeRoutes[slot][leg];
+                check(metadata.nativeRoute == route && metadata.amount == 80
+                      && metadata.destination == (slot < 3 ? 24 : 4),
+                      "TI matrix keeps all eighteen source-grouped destinations and original amounts");
+                const auto& canonical = imported.patch.tiModulation.slots[slot];
+                check(canonical.source == sourceCodes[slot] && canonical.amounts[leg] == 16
+                      && canonical.destinations[leg] == (slot < 3 ? 24 : 4),
+                      "TI matrix uses the canonical source and all signed destination depths");
+            }
+        }
+
+        check(imported.patch.tiModulation.enabled &&
+              std::none_of(imported.patch.modulation.begin(), imported.patch.modulation.end(),
+                           [](const auto& slot){ return slot.source != ModSource::none; }),
+              "new TI routes avoid double-applying the legacy matrix");
+        original.parameters[346] = 26; // Original target missing from the legacy projection.
+        original.parameters[349] = 64; // A mapped target with neutral amounts is retained too.
+        const auto partial = importVirusSingle(original).performance;
+        check(partial.matrix[0].legs[1].destination == 26 && partial.matrix[0].legs[1].nativeRoute == -1
+              && partial.matrix[0].legs[2].destination == 24 && partial.matrix[0].legs[2].amount == 64
+              && partial.matrix[0].legs[2].nativeRoute == -1 && !partial.routesFullyMapped(3),
+              "legacy projection metadata retains its original limitations");
+        check(importVirusSingle(original).patch.tiModulation.slots[0].destinations[1] == 26,
+              "original resonance destination is present in the playback state");
+        original.parameters[74] = 73; original.parameters[75] = 91;
+        original.parameters[207] = 24; original.parameters[208] = 90;
+        original.parameters[149] = 17; original.parameters[140] = 127;
+        const auto lfos = importVirusSingle(original).patch.tiModulation;
+        check(lfos.lfo1Depths[0] == 9 && lfos.lfo1Depths[1] == 27 &&
+              lfos.lfos[0].destination == 24 && lfos.lfos[0].amount == 26 &&
+              lfos.lfo3Sync && lfos.lfo3Beats == 4 && lfos.lfos[2].amount == 127,
+              "independent LFO pitch, assigned destination, and LFO 3 amount/clock survive import");
+        original.parameterCount = 256;
+        check(!importVirusSingle(original).performance.present, "legacy layouts keep native fallback metadata");
+    };
+    checkPerformance();
+
+    // Measure the audible control relationship while leaving the note held.
+    const auto renderModulation = [](Patch patch, bool cc, unsigned block) {
+        Engine engine; engine.prepare(48000);
+        check(engine.setPatch(patch), "modulation test patch loads");
+        engine.panic();
+        engine.noteOn(57,127);
+        std::array<float,4800> left{},right{};
+        for (unsigned offset=0; offset<left.size();) {
+            if (cc && offset==2400) engine.midiController(14,1.);
+            const auto end=offset<2400?2400u:unsigned(left.size());
+            const auto count=std::min(block,end-offset);
+            engine.render(left.data()+offset,right.data()+offset,count);
+            offset+=count;
+        }
+        return left;
+    };
+    Patch test;
+    test.oscillator1=test.oscillator2=Waveform::sine;
+    test.filter1Mode=test.filter2Mode=FilterMode::bypass;
+    test.amplitude={0.,0.,1.,.2};
+    test.gain=.25;
+    test.oscillatorMix=0.;
+    test.tiModulation.enabled=true;
+    const auto dry=renderModulation(test,false,64);
+    test.tiModulation.slots[0]={13,{{1,0,0}},{{-64,0,0}}};
+    const auto controlled=renderModulation(test,true,64);
+    check(std::equal(controlled.begin(),controlled.begin()+2400,dry.begin()) &&
+          std::all_of(controlled.begin()+2432,controlled.end(),[](float value){return value==0.f;}),
+          "CC14 changes held audio through its original matrix source and amount");
+    check(controlled==renderModulation(test,true,37),"TI controller playback is independent of host block size");
+    test.tiModulation.slots[0]={};
+    test.lfos[0].rateHz=3;
+    test.tiModulation.lfo1Depths[0]=25;
+    const auto firstLfo=renderModulation(test,false,64);
+    check(firstLfo!=dry, "dedicated LFO1 pitch moves oscillator 1 independently");
+    test.oscillatorMix=1.;
+    const auto secondDry=renderModulation(test,false,64);
+    test.tiModulation.lfo1Depths[1]=-20;
+    check(renderModulation(test,false,64)!=secondDry, "a distinct LFO1 pitch depth also moves oscillator 2");
+
+    test.tiModulation.lfo1Depths = {};
+    test.tiModulation.classicFmSource = 1;
+    test.tiModulation.softDestinations[0] = 39;
+    const auto baseFm = renderModulation(test,false,64);
+    test.tiModulation.filterFmDepth = 48;
+    check(renderModulation(test,false,64)!=baseFm,"filter envelope drives the Classic triangle FM carrier");
+    test.tiModulation.filterFmDepth = 0;
+    test.tiModulation.softDestinations[0] = 65;
+    test.tiModulation.velocityFmDepth = 48;
+    check(renderModulation(test,false,64)!=baseFm,"note velocity drives the independent Classic FM depth");
+
+    test.tiModulation.velocityFmDepth = 0;
+    test.tiModulation.softDestinations[0] = 81;
+    const auto shortAttack = renderModulation(test,false,64);
+    test.tiModulation.punch = 127;
+    const auto punched = renderModulation(test,false,64);
+    check(punched!=shortAttack && std::equal(punched.begin()+384,punched.end(),shortAttack.begin()+384),
+          "Punch changes only the short note onset");
+    test.amplitude.attack = .2;
+    const auto punchedLong = renderModulation(test,false,64);
+    test.tiModulation.punch = 0;
+    check(punchedLong==renderModulation(test,false,64),"Punch leaves a long amplifier attack unchanged");
+
     auto volume=source();volume.parameters[36]=0;check(importVirusSingle(volume).patch.oscillatorSectionGain==0,"osc volume zero mutes the complete section");
     volume.parameters[36]=64;check(importVirusSingle(volume).patch.oscillatorSectionGain==1,"osc volume 64 is neutral");
     auto parallelProfile=source();parallelProfile.parameters[53]=2;
@@ -114,7 +257,7 @@ int main() {
             if(velocity==64)first=peak;else check(peak==first,"disabled amp-velocity gives identical levels across velocities");
         }
     }
-    raw=source();raw.parameters[129]=3;raw.parameters[143]=0;raw.parameters[130]=0;
+    raw=source();raw.parameters[0]=9;raw.parameters[129]=3;raw.parameters[143]=0;raw.parameters[130]=0;
     raw.parameters[131]=3;raw.parameters[132]=1;raw.parameters[133]=37;raw.parameters[134]=61;
     raw.parameters[145]=17;raw.parameters[144]=80;raw.parameters[383]=15;
     for(unsigned i=0;i<32;++i) {
@@ -124,6 +267,27 @@ int main() {
     }
     imported=importVirusSingle(raw);const auto& arp=imported.patch.arpeggiator;
     check(arp.mode==ArpMode::upDown && arp.pattern==0 && arp.octaves==4 && arp.hold,"stored arp mode uses B:1");
+    raw.parameters[0]=12;raw.parameters[143]=6;
+    check(importVirusSingle(raw).patch.arpeggiator.mode==ArpMode::chord,
+          "modern TI files play B:15 when both stored mode fields are present");
+    raw.parameters[0]=11;
+    raw.parameters[129]=0;
+    auto userArp=importVirusSingle(raw).patch.arpeggiator;
+    check(userArp.mode==ArpMode::chord && userArp.pattern==0 && userArp.steps[1].enabled,
+          "the modern TI mode plays the authored User pattern");
+    raw.parameters[130]=46;
+    const auto factoryArp=importVirusSingle(raw).patch.arpeggiator;
+    check(factoryArp.mode==ArpMode::chord && factoryArp.pattern==46,
+          "the modern TI mode preserves the selected factory pattern");
+    raw.parameters[0]=10;
+    check(importVirusSingle(raw).patch.arpeggiator.mode==ArpMode::off,
+          "legacy TI files use only their stored mode field");
+    raw.parameters[0]=12;raw.parameters[129]=3;raw.parameters[143]=0;
+    check(importVirusSingle(raw).patch.arpeggiator.mode==ArpMode::off,
+          "modern TI Off overrides a stale B:1 mode and a retained pattern");
+    raw.parameterCount=256;
+    check(importVirusSingle(raw).patch.arpeggiator.mode==ArpMode::upDown,
+          "short dumps retain their B:1 mode");
     check(arp.clock==17 && arp.noteLength==37 && arp.swing==61 && arp.tempo==143 && !arp.tempoSync && arp.userLength==16,"arp timing mapped");
     for(unsigned i=0;i<32;++i) check(arp.steps[i].length==i+16 && arp.steps[i].velocity==i+70 && arp.steps[i].enabled==(i%2!=0),"user steps retained");
     raw=source();raw.parameters[504]=7;raw.parameters[505]=64;raw.parameters[506]=127;raw.parameters[28]=1;raw.parameters[50]=83;
@@ -149,7 +313,12 @@ int main() {
     for(unsigned i=1;i<64;++i) patterns.patterns[i].push_back({32768,65536,100});
     ti2::FilterTables filterTables;filterTables.hasAnalog=true;filterTables.exponential.fill(0x7fffff);
     Engine engine;check(engine.setTI2FilterTables(filterTables),"synthetic analog resources install for bank integration");engine.setWavetables(&waves);engine.setClassicWaveforms(&classic);engine.setArpPatterns(&patterns);
-    unsigned count=0;std::array<float,512> left{},right{};
+    constexpr std::array<unsigned,6> matrixSources{{192,195,200,231,234,237}};
+    constexpr std::array<std::array<unsigned,3>,6> matrixTargets{{
+        {{193,346,348}},{{196,198,350}},{{201,203,205}},
+        {{232,352,354}},{{235,356,358}},{{238,360,362}}
+    }};
+    unsigned count=0, activeRoutes=0, modernArps=0, legacyArps=0;std::array<float,512> left{},right{};
     for(const auto* path: {"presets/ti-edm/EDM-Soundbank-1.mid","presets/ti-edm/EDM-Soundbank-2.mid"}) {
         std::ifstream input(path,std::ios::binary);VirusBank bank;
         check(loadVirusBank(input,bank),"default bank parses for import integration");
@@ -161,12 +330,33 @@ int main() {
             std::ostringstream compact;check(saveSparsePreset(compact,converted.patch),"imported patch saves in the sparse format");
             std::istringstream sparseInput(compact.str());Patch sparse;
             check(loadPreset(sparseInput,sparse) && samePatch(loaded,sparse),"sparse import preserves the full converted patch");
+            check(loaded.arpeggiator.pattern==patch.parameters[130],"factory Arp pattern survives state reload");
+            if (patch.parameters[0]>=11) {
+                check(unsigned(loaded.arpeggiator.mode)==patch.parameters[143],"modern factory Arp restores its B:15 mode");
+                modernArps+=loaded.arpeggiator.mode!=ArpMode::off;
+            } else {
+                check(unsigned(loaded.arpeggiator.mode)==patch.parameters[129],"legacy factory Arp restores its B:1 mode");
+                legacyArps+=loaded.arpeggiator.mode!=ArpMode::off;
+            }
+            check(loaded.tiModulation.enabled,"factory patch uses its original TI matrix");
+            for (unsigned row=0; row<matrixSources.size(); ++row) {
+                const auto& slot=loaded.tiModulation.slots[row];
+                check(slot.source==patch.parameters[matrixSources[row]],"factory matrix source preserves its SysEx ordinal");
+                for (unsigned leg=0; leg<slot.destinations.size(); ++leg) {
+                    const auto offset=matrixTargets[row][leg];
+                    check(slot.destinations[leg]==patch.parameters[offset] &&
+                          slot.amounts[leg]==int(patch.parameters[offset+1])-64,
+                          "factory matrix target and its signed amount survive state reload");
+                    activeRoutes+=slot.source && slot.destinations[leg] && slot.amounts[leg];
+                }
+            }
             engine.panic();check(engine.setPatch(loaded),"all 256 imported patches bind resources");
             engine.prepare(48000);engine.setTempo(converted.tempo);engine.noteOn(60,100);engine.render(left.data(),right.data(),left.size());
             for(unsigned i=0;i<left.size();++i) check(std::isfinite(left[i])&&std::isfinite(right[i]),"imported bank patch renders finite audio");
             ++count;
         }
     }
-    check(count==256,"all default patches covered");
+    check(count==256 && activeRoutes==1550,"all factory patches and their 1550 active matrix legs are covered");
+    check(modernArps==45 && legacyArps==26,"all 71 factory presets with an active Arp mode are covered");
     std::cout << "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n";
 }

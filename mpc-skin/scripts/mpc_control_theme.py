@@ -28,6 +28,8 @@ def rect(node):
 
 
 def is_selector(key,definition):
+    # A Soft Knob caption uses the full label width and its own panel styling.
+    if key.startswith('TISoftKnobLabel'):return False
     children=get(definition,'componentsData',[])
     if any(get(get(n,'componentData'),'type')=='Button' for n in children):return False
     if not any(get(get(n,'componentData'),'type')=='Label' and

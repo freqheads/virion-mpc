@@ -65,6 +65,10 @@ def project(ui, tui, qlinks, parameters):
         if choice:
             group='matrixDestination' if '.target' in identity else choice[1]
             matrix_handles[index] = physical[f'ui.modulation.{group}.{choice[2]}']
+        ti_choice = re.fullmatch(r'ui\.choice\.ui\.tiMatrix\.\d+\.(source|dest[0-2])\.(cursor|page)', identity)
+        if ti_choice:
+            role = 'source' if ti_choice[1] == 'source' else 'destination'
+            matrix_handles[index] = physical[f'ui.tiMatrix.shared.{role}.{ti_choice[2]}']
 
     def rewrite(value, handles):
         if isinstance(value, ui.Obj):
