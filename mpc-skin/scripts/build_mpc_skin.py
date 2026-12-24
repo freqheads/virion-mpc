@@ -212,7 +212,7 @@ def build_pages(parameters,*,native_tabs=False):
     for stage,groups in enumerate(mpc_extra_panels.FX_STAGES):
         page('FX',f'STEP {stage+1} / 2', ['effects.expanded']+['effects.'+key for _,keys in groups for key in keys],'effectpanels')
         pages[-1]['fx_stage']=stage
-    page('FX','FX FILTER BANK',['effects.'+key for key in ['filterBankType','filterBankMix','filterBankFrequencyHz','frequencyShiftHz','combNote','vowelMorph','filterBankStereoPhase','filterBankShapeL','filterBankShapeR','filterBankResonanceQ','filterBankSlope']],'effectbank')
+    page('FX','FX FILTER BANK',['effects.'+key for key in ['filterBankEnabled','filterBankType','filterBankMix','filterBankFrequencyHz','frequencyShiftHz','combNote','vowelMorph','filterBankStereoPhase','filterBankShapeL','filterBankShapeR','filterBankResonanceQ','filterBankSlope']],'effectbank')
     arp_settings=[
         'arpeggiator.mode','arpeggiator.clock','arpeggiator.octaves','arpeggiator.hold',
         'arpeggiator.noteLength','arpeggiator.swing','arpeggiator.userLength','arpeggiator.pattern',

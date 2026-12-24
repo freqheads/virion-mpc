@@ -1,6 +1,17 @@
 #pragma once
 // Append-only native controls. Existing effect parameter names keep their IDs.
 // X(type, name, default, minimum, maximum)
+#define VIRION_EFFECT_BYPASS_FIELDS(X) \
+ X(bool, distortionEnabled, true, 0, 1) \
+ X(bool, filterBankEnabled, true, 0, 1) \
+ X(bool, characterEnabled, true, 0, 1) \
+ X(bool, eqEnabled, true, 0, 1) \
+ X(bool, chorusEnabled, true, 0, 1) \
+ X(bool, phaserEnabled, true, 0, 1) \
+ X(bool, delayEnabled, true, 0, 1) \
+ X(bool, reverbEnabled, true, 0, 1) \
+ X(bool, atomizerEnabled, true, 0, 1)
+
 #define VIRION_EXTENDED_EFFECT_FIELDS(X) \
  X(bool, expanded, false, 0, 1) \
  X(std::uint8_t, chorusType, 1, 0, 6) \
@@ -66,12 +77,18 @@
  X(bool, atomizerReverse, false, 0, 1) \
  X(bool, atomizerFreeze, false, 0, 1) \
  X(double, atomizerTranspose, 0, -24, 24) \
- X(double, atomizerGate, 1, 0, 1)
+ X(double, atomizerGate, 1, 0, 1) \
+ VIRION_EFFECT_BYPASS_FIELDS(X)
 
 namespace virion {
 inline constexpr unsigned extendedEffectFieldCount=0
 #define VIRION_COUNT_FX(type,name,value,low,high) +1
     VIRION_EXTENDED_EFFECT_FIELDS(VIRION_COUNT_FX)
 #undef VIRION_COUNT_FX
+    ;
+inline constexpr unsigned effectBypassFieldCount=0
+#define VIRION_COUNT_FX_BYPASS(type,name,value,low,high) +1
+    VIRION_EFFECT_BYPASS_FIELDS(VIRION_COUNT_FX_BYPASS)
+#undef VIRION_COUNT_FX_BYPASS
     ;
 }

@@ -102,7 +102,7 @@ void verifyTIMatrixEffects() {
         base.setSettings(settings,120,true);
         modulated.setSettings(settings,120,true);
         std::array<double,128> offsets{};
-        // The delayed impulse is already in the ring when its send is raised.
+        // Zero send sleeps the effect: its earlier dry input is not captured.
         for (unsigned i=0; i<1440; ++i) {
             const Stereo input{i==0 ? .75 : 0.,0.};
             const auto dryFrame=base.process(input);
@@ -112,8 +112,12 @@ void verifyTIMatrixEffects() {
                   "neutral effect modulation preserves audio exactly");
             if (i==99) offsets[67]=1;
         }
+        check(modulated.process({0,0}).left==0,
+              "live delay send does not reveal input from a sleeping delay");
+        modulated.process({.75,0});
+        for(unsigned i=1;i<1440;++i)modulated.process({0,0});
         check(std::abs(modulated.process({0,0}).left)>.25,
-              "live delay send reveals the existing echo without clearing delay history");
+              "live delay send captures new audio after waking");
         modulated.reset();
         base.reset();
         check(difference(render(base),render(modulated))==0,
@@ -200,15 +204,19 @@ void verifySelectiveTIModules() {
     s.delaySeconds=.03;
     s.delayMix=1;
     legacy.setSettings(s,120,true);
+    Effects uninterrupted;uninterrupted.prepare(48000);uninterrupted.setSettings(s,120,true);
     legacy.process({.75,0});
+    uninterrupted.process({.75,0});
     for (unsigned frame=1; frame<1440; ++frame) {
         if (frame==1000) {
             legacy.setTILegacyModules(Effects::tiLegacyModuleForSoftDestination(94));
             legacy.setSettings(s,120);
         }
         legacy.process({0,0});
+        uninterrupted.process({0,0});
     }
-    check(legacy.process({0,0}).left==.75,
+    const auto retained=legacy.process({0,0}),expected=uninterrupted.process({0,0});
+    check(retained.left==expected.left && retained.right==expected.right && retained.left>0,
           "changing a selective legacy module preserves the separate effect's delay history");
 }
 
@@ -238,23 +246,27 @@ void verifySelectiveTITailModules() {
         }
         fx.process({0,0});
     }
-    check(fx.process({0,0}).left==.75,
-          "live TI chorus activation reads the impulse from the original chorus ring");
+    check(fx.process({0,0}).left==0,
+          "live TI chorus activation starts with empty history after zero mix");
 
     fx.reset();
     fx.setTILegacyModules(0);
     s.chorusMix=0;
     s.delayMix=1;
     fx.setSettings(s,120,true);
+    reference.reset();reference.setSettings(s,120,true);
     fx.process({.75,0});
+    reference.process({.75,0});
     for (unsigned frame=1; frame<1440; ++frame) {
         if (frame==1000) {
             setModule(70,30);
             fx.setSettings(s,120,true);
         }
         fx.process({0,0});
+        reference.process({0,0});
     }
-    check(fx.process({0,0}).left==.75,
+    const auto retained=fx.process({0,0}),expected=reference.process({0,0});
+    check(retained.left==expected.left && retained.right==expected.right && retained.left>0,
           "live TI delay activation reads the impulse from the original delay ring");
 
     fx.reset();
@@ -267,7 +279,8 @@ void verifySelectiveTITailModules() {
     reference.setSettings(s,120,true);
     fx.process({.75,0});
     reference.process({.75,0});
-    for (unsigned frame=1; frame<1426; ++frame) {
+    double wetPeak=0;
+    for (unsigned frame=1; frame<6000; ++frame) {
         if (frame==1000) {
             setModule(110,102);
             fx.setSettings(s,120,true);
@@ -275,13 +288,15 @@ void verifySelectiveTITailModules() {
             offsets[110]=.25;
             fx.setTIMatrixModulation(offsets);
         }
-        fx.process({0,0});
-        reference.process({0,0});
+        const auto colored=fx.process({0,0});
+        const auto wet=reference.process({0,0});
+        if(frame>=1000){
+            wetPeak=std::max(wetPeak,std::abs(wet.left));
+            check(std::abs(wet.left*1.2-colored.left)<1e-12,
+                  "live reverb color preserves the active room tail");
+        }
     }
-    const auto wet=reference.process({0,0});
-    const auto colored=fx.process({0,0});
-    check(std::abs(wet.left)>.001 && std::abs(wet.left*1.2-colored.left)<1e-12,
-          "live TI reverb color retains the existing reverb network tail");
+    check(wetPeak>.001,"live reverb color check observes a nonzero room tail");
 
     fx.reset();
     reference.reset();

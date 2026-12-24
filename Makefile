@@ -6,6 +6,8 @@ CPPFLAGS += -Iinclude -I"$(DSP_LAB_INCLUDE)"
 PYTHON ?= python3
 
 .PHONY: all test demo clean comparison-test comparison-suite source-packet-test phase-consistency-test vital-test vital-prototype vital-source-check
+all test: build/effect-bypass-test
+
 all test: build/ti2-fine-runtime-test build/ti2-source-history-test build/ti2-classic-cycle-shapes-test
 all test: build/vital-wavetable-default-test
 all test: build/paired-filter-test
@@ -147,6 +149,7 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/legacy-unison-import-test
 	./build/serial-filter-balance-test
 	./build/effects-test
+	./build/effect-bypass-test
 	./build/rhythm-delay-stability-test
 	./build/unison-efficiency-test
 	./build/cpu-spike-efficiency-test
@@ -230,6 +233,9 @@ build/ti2-classic-test: tests/ti2_classic_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
 build/effects-test: tests/effects_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/effect-bypass-test: tests/effect_bypass_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/rhythm-delay-stability-test: tests/rhythm_delay_stability_test.cpp $(HEADERS) | build

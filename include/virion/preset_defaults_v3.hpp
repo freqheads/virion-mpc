@@ -3,6 +3,15 @@
 namespace virion::detail {
 // Frozen defaults for VirionPatch 3. Keep these values stable for old files.
 inline constexpr char presetV3Defaults[] = R"defaults(
+effects.distortionEnabled 1
+effects.filterBankEnabled 1
+effects.characterEnabled 1
+effects.eqEnabled 1
+effects.chorusEnabled 1
+effects.phaserEnabled 1
+effects.delayEnabled 1
+effects.reverbEnabled 1
+effects.atomizerEnabled 1
 filter1EnvelopeOctaves 0
 filter2EnvelopeOctaves 0
 filter1EnvelopePositive 1

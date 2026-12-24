@@ -77415,5 +77415,581 @@
     "minimumDb": -60,
     "maximumDb": 12,
     "readonly": true
+  },
+  {
+    "id": "effects.distortionEnabled",
+    "name": "Distortion Enabled",
+    "field": "effects.distortionEnabled",
+    "expression": "effects.distortionEnabled",
+    "kind": "bool",
+    "default": 1,
+    "min": 0.0,
+    "max": 1.0,
+    "scale": 1,
+    "unit": ""
+  },
+  {
+    "id": "effects.filterBankEnabled",
+    "name": "Filter Bank Enabled",
+    "field": "effects.filterBankEnabled",
+    "expression": "effects.filterBankEnabled",
+    "kind": "bool",
+    "default": 1,
+    "min": 0.0,
+    "max": 1.0,
+    "scale": 1,
+    "unit": ""
+  },
+  {
+    "id": "effects.characterEnabled",
+    "name": "Character Enabled",
+    "field": "effects.characterEnabled",
+    "expression": "effects.characterEnabled",
+    "kind": "bool",
+    "default": 1,
+    "min": 0.0,
+    "max": 1.0,
+    "scale": 1,
+    "unit": ""
+  },
+  {
+    "id": "effects.eqEnabled",
+    "name": "Eq Enabled",
+    "field": "effects.eqEnabled",
+    "expression": "effects.eqEnabled",
+    "kind": "bool",
+    "default": 1,
+    "min": 0.0,
+    "max": 1.0,
+    "scale": 1,
+    "unit": ""
+  },
+  {
+    "id": "effects.chorusEnabled",
+    "name": "Chorus Enabled",
+    "field": "effects.chorusEnabled",
+    "expression": "effects.chorusEnabled",
+    "kind": "bool",
+    "default": 1,
+    "min": 0.0,
+    "max": 1.0,
+    "scale": 1,
+    "unit": ""
+  },
+  {
+    "id": "effects.phaserEnabled",
+    "name": "Phaser Enabled",
+    "field": "effects.phaserEnabled",
+    "expression": "effects.phaserEnabled",
+    "kind": "bool",
+    "default": 1,
+    "min": 0.0,
+    "max": 1.0,
+    "scale": 1,
+    "unit": ""
+  },
+  {
+    "id": "effects.delayEnabled",
+    "name": "Delay Enabled",
+    "field": "effects.delayEnabled",
+    "expression": "effects.delayEnabled",
+    "kind": "bool",
+    "default": 1,
+    "min": 0.0,
+    "max": 1.0,
+    "scale": 1,
+    "unit": ""
+  },
+  {
+    "id": "effects.reverbEnabled",
+    "name": "Reverb Enabled",
+    "field": "effects.reverbEnabled",
+    "expression": "effects.reverbEnabled",
+    "kind": "bool",
+    "default": 1,
+    "min": 0.0,
+    "max": 1.0,
+    "scale": 1,
+    "unit": ""
+  },
+  {
+    "id": "effects.atomizerEnabled",
+    "name": "Atomizer Enabled",
+    "field": "effects.atomizerEnabled",
+    "expression": "effects.atomizerEnabled",
+    "kind": "bool",
+    "default": 1,
+    "min": 0.0,
+    "max": 1.0,
+    "scale": 1,
+    "unit": ""
+  },
+  {
+    "id": "ui.choice.effects.distortionEnabled.open",
+    "name": "UI choice.effects.distortionEnabled.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.distortionEnabled.page",
+    "name": "UI choice.effects.distortionEnabled.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.filterBankEnabled.open",
+    "name": "UI choice.effects.filterBankEnabled.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.filterBankEnabled.page",
+    "name": "UI choice.effects.filterBankEnabled.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.characterEnabled.open",
+    "name": "UI choice.effects.characterEnabled.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.characterEnabled.page",
+    "name": "UI choice.effects.characterEnabled.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.eqEnabled.open",
+    "name": "UI choice.effects.eqEnabled.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.eqEnabled.page",
+    "name": "UI choice.effects.eqEnabled.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.chorusEnabled.open",
+    "name": "UI choice.effects.chorusEnabled.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.chorusEnabled.page",
+    "name": "UI choice.effects.chorusEnabled.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.phaserEnabled.open",
+    "name": "UI choice.effects.phaserEnabled.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.phaserEnabled.page",
+    "name": "UI choice.effects.phaserEnabled.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.delayEnabled.open",
+    "name": "UI choice.effects.delayEnabled.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.delayEnabled.page",
+    "name": "UI choice.effects.delayEnabled.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.reverbEnabled.open",
+    "name": "UI choice.effects.reverbEnabled.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.reverbEnabled.page",
+    "name": "UI choice.effects.reverbEnabled.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.atomizerEnabled.open",
+    "name": "UI choice.effects.atomizerEnabled.open",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.atomizerEnabled.page",
+    "name": "UI choice.effects.atomizerEnabled.page",
+    "kind": "int",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "menuChoices": [
+      "1",
+      "2"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.distortionEnabled.cursor",
+    "name": "UI choice.effects.distortionEnabled.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.distortionEnabled.confirm",
+    "name": "UI choice.effects.distortionEnabled.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.filterBankEnabled.cursor",
+    "name": "UI choice.effects.filterBankEnabled.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.filterBankEnabled.confirm",
+    "name": "UI choice.effects.filterBankEnabled.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.characterEnabled.cursor",
+    "name": "UI choice.effects.characterEnabled.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.characterEnabled.confirm",
+    "name": "UI choice.effects.characterEnabled.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.eqEnabled.cursor",
+    "name": "UI choice.effects.eqEnabled.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.eqEnabled.confirm",
+    "name": "UI choice.effects.eqEnabled.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.chorusEnabled.cursor",
+    "name": "UI choice.effects.chorusEnabled.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.chorusEnabled.confirm",
+    "name": "UI choice.effects.chorusEnabled.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.phaserEnabled.cursor",
+    "name": "UI choice.effects.phaserEnabled.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.phaserEnabled.confirm",
+    "name": "UI choice.effects.phaserEnabled.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.delayEnabled.cursor",
+    "name": "UI choice.effects.delayEnabled.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.delayEnabled.confirm",
+    "name": "UI choice.effects.delayEnabled.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.reverbEnabled.cursor",
+    "name": "UI choice.effects.reverbEnabled.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.reverbEnabled.confirm",
+    "name": "UI choice.effects.reverbEnabled.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "ui.choice.effects.atomizerEnabled.cursor",
+    "name": "UI choice.effects.atomizerEnabled.cursor",
+    "kind": "choice",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "id": "ui.choice.effects.atomizerEnabled.confirm",
+    "name": "UI choice.effects.atomizerEnabled.confirm",
+    "kind": "bool",
+    "min": 0,
+    "max": 1,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

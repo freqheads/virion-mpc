@@ -59,6 +59,20 @@ void actual(const char* path){
  const auto base=render(*t,47,false,256),on=render(*t,47,true,256);
  check(base!=on,"evolvingD reaches audible OSC2");check(on==render(*t,47,true,37)&&on==render(*t,47,true,1),"audio partition exact");
  check(render(*t,0,false,256)==render(*t,0,true,37),"fine0 evolves without audible detune");
+ {
+  auto p=patch(47);p.effects.chorusMix=p.effects.delayMix=p.effects.reverbMix=p.effects.distortionMix=0;
+  auto edited=setup(*t,p,true),untouched=setup(*t,p,true);edited->noteOn(69,100);untouched->noteOn(69,100);
+  std::array<float,4096> a{},b{},ar{},br{};
+  edited->render(a.data(),ar.data(),a.size());untouched->render(b.data(),br.data(),b.size());
+  check(a==b&&ar==br,"FX lifetime control starts with exact source audio");
+  const auto state=edited->ti2FineDriftRuntime().context().state();
+  const auto services=edited->ti2FineDriftRuntime().periodicServices();
+  p.effects.reverbEnabled=false;p.effects.reverbType=2;
+  check(edited->setPatch(p)&&edited->ti2FineDriftRuntime().running(),"dry FX-only edit preserves the explicit fine runtime lifetime");
+  check(same(state,edited->ti2FineDriftRuntime().context().state())&&services==edited->ti2FineDriftRuntime().periodicServices(),"FX-only edit does not advance or reinitialize retained fine state");
+  edited->render(a.data(),ar.data(),a.size());untouched->render(b.data(),br.data(),b.size());
+  check(a==b&&ar==br,"dry FX-only edit retains exact evolving fine audio and event cadence");
+ }
  unsigned high=0;int64_t coefficient=0;for(;high<128;++high)if(ti2::fineDetuneCoefficient(*t,high,coefficient)&&coefficient>0x300000)break;
  check(high<128,"resource has high regime");check(render(*t,high,false,256)==render(*t,high,true,37),"high regime matches staticD0 audio");
  auto e=setup(*t,patch(47),true);std::vector<float> l(8192),r(l.size());

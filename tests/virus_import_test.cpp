@@ -22,6 +22,21 @@ virion::VirusSingle source() {
 }
 int main() {
     using namespace virion;
+    {
+        auto original=source();original.parameterCount=512;
+        original.parameters[112]=original.parameters[228]=original.parameters[257]=0;
+        original.parameters[113]=101;original.parameters[229]=83;
+        original.parameters[258]=99;original.parameters[328]=87;
+        original.parameters[220]=original.parameters[223]=original.parameters[224]=64;
+        const auto fx=importVirusSingle(original).patch.effects;
+        check(fx.delayMode==0&&fx.distortionType==0&&fx.reverbMode==0,"actual Off selectors survive import");
+        check(fx.delayMix==101./127&&fx.distortionMix==87./127&&fx.reverbMix==99./127,
+              "disabled effects retain their original Send and Mix controls");
+        check(fx.drive==1+19*(83./127),"disabled distortion retains its Drive control");
+        Effects effect;effect.prepare(48000);effect.setSettings(fx,120,true,true);
+        const auto out=effect.process({.125,-.0625});
+        check(out.left==.125&&out.right==-.0625,"imported Off effects remain dry with retained settings");
+    }
     const auto checkPerformance = [] {
         auto original = source();
         for (const auto offset : {74, 75, 76, 88, 89, 90}) original.parameters[offset] = 64;
@@ -254,7 +269,9 @@ int main() {
         auto probe=source();probe.parameters[17]=probe.parameters[22]=0;
         // Match the original volume-probe fixture's neutral keyboard tracking.
         probe.parameters[21]=probe.parameters[31]=96;
-        for(unsigned offset:{10u,46u,47u,48u,74u,75u,76u,88u,89u,90u})probe.parameters[offset]=64;
+        // The actual original sine fixture also neutralizes all three EQ
+        // bands; zero raw gain is -16 dB rather than an inactive equalizer.
+        for(unsigned offset:{10u,46u,47u,48u,74u,75u,76u,88u,89u,90u,220u,223u,224u})probe.parameters[offset]=64;
         probe.parameters[40]=probe.parameters[41]=127;probe.parameters[53]=2;probe.parameters[61]=127;
         probe.parameters[188]=64;probe.parameters[91]=static_cast<std::uint8_t>(anchor.first);
         const auto converted=importVirusSingle(probe);

@@ -6,6 +6,7 @@
 #include <iostream>
 #include <type_traits>
 #include <vector>
+#include <memory>
 namespace {
 void check(bool ok,const char* message) { if(!ok){std::cerr<<"FAIL: "<<message<<'\n';std::exit(1);} }
 std::vector<float> render(int note,unsigned frame,int edit) {
@@ -23,6 +24,35 @@ std::vector<float> render(int note,unsigned frame,int edit) {
         if(edit==2)check(!allocation_probe::allocations,"extended FX update allocates nothing");}
     e.render(left.data()+frame,right.data()+frame,left.size()-frame);
     left.insert(left.end(),right.begin(),right.end());return left;
+}
+void dryEffectsPreserveAmplitude(){
+    using namespace virion;
+    ti2::EnvelopeTables tables;tables.hasSustainSlope=true;
+    tables.attack.fill(16384);tables.decay.fill(8192);
+    for(unsigned i=0;i<33;++i)tables.sustain[i]=int(i*200000);
+    for(const auto unison:{UnisonCount::one,UnisonCount::four})for(unsigned phase=0;phase<16;++phase){
+        Patch patch;patch.oscillator1=patch.oscillator2=Waveform::sine;
+        patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;patch.gain=.05;
+        patch.unison=unison;patch.amplitudeVelocityAmount=0;
+        patch.ti2Amplitude=true;patch.ti2AmplitudeControls={1,0,64,64,0};
+        patch.tiModulation.enabled=true;patch.tiModulation.slots[0]={2,{{40,0,0}},{{32,0,0}}};
+        patch.effects.chorusMix=patch.effects.delayMix=patch.effects.reverbMix=patch.effects.distortionMix=0;
+        auto subject=std::make_unique<Engine>(),reference=std::make_unique<Engine>();
+        std::vector<float> left(32768+phase),right(left.size());
+        for(auto* engine:{subject.get(),reference.get()}){
+            engine->prepare(48000);check(engine->setTI2EnvelopeTables(tables)&&engine->setPatch(patch),"FX/AMP fixture installs");
+            engine->aftertouch(1);engine->noteOn(69,100);engine->render(left.data(),right.data(),left.size());
+        }
+        patch.effects.reverbEnabled=false;
+        std::array<float,256> al{},ar{},bl{},br{};
+        allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+        const bool accepted=subject->setPatch(patch);
+        subject->render(al.data(),ar.data(),256);reference->render(bl.data(),br.data(),256);
+        allocation_probe::trackAllocations=false;
+        check(accepted&&!allocation_probe::allocations,"FX-only update and render allocate nothing");
+        check(subject->activeVoices()==1,"FX-only edit preserves the held voice");
+        check(al==bl&&ar==br,"dry FX edit preserves routed AMP targets and every 16-sample phase across Unison");
+    }
 }
 }
 int main(){
@@ -44,5 +74,6 @@ int main(){
         check(render(pair.first,pair.second,1)!=baseline,"real oscillator pitch edit remains audible");
         check(render(pair.first,pair.second,2)!=baseline,"extended FX-only edit reaches the audible engine");
     }
+    dryEffectsPreserveAmplitude();
     std::cout<<"PASS: "<<fields<<" serialized field comparisons, allocation-free no-op updates and live edit controls\n";
 }

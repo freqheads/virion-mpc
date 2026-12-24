@@ -1942,8 +1942,13 @@ private:
             }
             writeChoiceUI(index,plain);
             if(prior!=getNormalised(index)) {
-                closeSharedChoice();
-                closeMatrixChoice();
+                // This view can be serialized after its menu-open flags.
+                // Bulk restore already closed the old owners at entry; a
+                // saved view is not a new gesture that cancels saved menus.
+                if(!choiceRestoreInProgress()) {
+                    closeSharedChoice();
+                    closeMatrixChoice();
+                }
                 for(const int link:kMatrixQLinks)queueHostUpdate(link);
             }
             return true;

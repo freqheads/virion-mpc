@@ -262,7 +262,14 @@ public:
         if(ti2OscillatorsLoaded_&&!oscillatorResourcesReady(patch,ti2Oscillators_))return false;
         if (!waveResourcesReady(patch, wavetables_, classicWaves_,ti2WavesLoaded_?&ti2Waves_:nullptr,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic)) return false;
         if(samePatch(patch,patch_))return true;
-        if (!arpeggiator_.configure(patch.arpeggiator, arpPatterns_, patch.tiModulation.enabled)) return false;
+        // FX edits do not change source/control routing. In particular, do
+        // not restore base AMP targets for one tick or restart every voice's
+        // control cadence while changing an unrelated, possibly dry effect.
+        const auto nextEffects=patch.effects;
+        patch.effects=patch_.effects;
+        const bool effectsOnly=nextEffects.expanded==patch_.effects.expanded && samePatch(patch,patch_);
+        patch.effects=nextEffects;
+        if (!effectsOnly && !arpeggiator_.configure(patch.arpeggiator, arpPatterns_, patch.tiModulation.enabled)) return false;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool addedUnisonLanes = unsigned(patch.unison) > unsigned(patch_.unison);
         const bool modesChanged = patch.filter1Mode != patch_.filter1Mode ||
@@ -309,21 +316,21 @@ public:
         if(ti2TablesLoaded_ && envelopeReset)panic();
         else if(ti2TablesLoaded_ && patch_.ti2Amplitude && amplitudeControlsChanged)
             for(auto& voice:voices_)if(voice.envelope.active())voice.envelope.updateTI2(ti2Amplitude_);
-        refreshModulation();
+        if(!effectsOnly)refreshModulation();
         if(classicChanged)std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         if(modesChanged)invalidateFilterDesignCache();
         if (modesChanged) for (auto& voice : voices_) {
             for (auto& lane : voice.lanes) { lane.filter1 = {}; lane.filter2 = {}; }
             voice.tick = 0;
         }
-        for (auto& voice : voices_) {
+        if(!effectsOnly)for (auto& voice : voices_) {
             voice.tick = 0;
             if (addedUnisonLanes && voice.envelope.active())
                 voice.usedLanes = std::max(voice.usedLanes, std::uint8_t(patch_.unison));
         }
         if (arpChanged) allNotesOff();
         setTargets(false);
-        if(ti2FineDrift_)fineRuntime_.stopForUnsupportedScope();
+        if(ti2FineDrift_ && !effectsOnly)fineRuntime_.stopForUnsupportedScope();
         return true;
     }
     const Patch& patch() const { return patch_; }

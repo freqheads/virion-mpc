@@ -291,6 +291,51 @@ void testChoiceRestoreDuringAudio() {
     check(effect->dispatcher(effect,effGetVstVersion,0,0,nullptr,0)==kVstVersion,"ordinary native dispatcher operations retain SDK behavior");
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
 }
+void testMatrixMenuRestore() {
+    auto* effect=createVirionEffect(nullptr);check(effect,"matrix restore uses the real host facade");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    const bool compact=effect->numParams<kParamCount;
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&]{mpc::detail::processReplacing(effect,nullptr,outputs,32);};
+    const auto write=[&](int index,float plain) {
+        const int physical=plugin.hostParameter(index);
+        check(physical>=0,"matrix restore input is actually published by this host profile");
+        effect->setParameter(effect,physical,plugin.param(index).toNormalised(plain));
+    };
+    const auto bindingFor=[&](int target)->const ChoicePanelBinding& {
+        for(const auto& binding:kChoicePanelBindings)if(binding.target==target)return binding;
+        std::exit(2);
+    };
+    plugin.internalResume();process();
+    for(const bool native:{false,true}) {
+        write(kMatrixNativeView,native?1.f:0.f);
+        const auto& first=bindingFor(native?indexOf(plugin,"matrix0.source"):kTIMatrixSlots.front().source.input);
+        const auto& last=bindingFor(native?indexOf(plugin,"matrix0.target0.destination"):kTIMatrixSlots.front().destinations[0].input);
+        write(first.open,1);process();
+        write(last.open,1);process();
+        const int cursor=std::min(last.count-1,12);
+        write(compact?kSharedChoiceCursor:last.cursor,float(cursor));
+        check(plugin.getBool(last.open),"canonical matrix menu is open before saving");
+        check(plugin.getBool(first.open)==!compact,"only the actual shared picker normalizes to a single owner");
+        const auto before=plugin.audiblePatch();
+        void* bytes=nullptr;
+        const auto length=effect->dispatcher(effect,effGetChunk,0,0,&bytes,0);
+        check(length>0 && bytes,"matrix menus save through the VST chunk API");
+        std::vector<uint8_t> saved(static_cast<uint8_t*>(bytes),static_cast<uint8_t*>(bytes)+length);
+        write(kMatrixNativeView,native?0.f:1.f);
+        write(first.open,0);write(last.open,0);
+        check(effect->dispatcher(effect,effSetChunk,0,VstIntPtr(saved.size()),saved.data(),0)==1,"matrix menu state reloads through the VST chunk API");
+        process();
+        check(plugin.getBool(kMatrixNativeView)==native,"late-restored matrix view survives readback refresh");
+        check(plugin.getBool(last.open) && plugin.getBool(first.open)==!compact,"restoration preserves independent menus or the shared picker owner as appropriate");
+        check(plugin.getInt(compact?kSharedChoiceCursor:last.cursor)==cursor,"the uncommitted matrix highlight survives restoration");
+        check(plugin.getInt(compact?kSharedChoicePage:last.page)==cursor/kChoicePanelPageSize+int(compact),"the restored matrix page matches its highlight");
+        check(virion::samePatch(before,plugin.audiblePatch()),"restoring an uncommitted matrix menu does not apply its staged selection");
+        write(first.open,0);write(last.open,0);
+    }
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: full/compact host matrix views, independent flags, shared owner and staged cursor/page round trips\n";
+}
 void testChoicePanelClose() {
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
@@ -469,7 +514,7 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455+98+int(kModulationMatrixParameters.size()),"the display layout adds no native fields beyond modulation and LFO state");
+    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size()),"native fields include modulation, LFO state and independent effect bypass controls");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -3986,7 +4031,7 @@ void testCompactHostParameters() {
 }
 
 int main(int argc,char** argv) {
-    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testArpVelocityKnobEcho();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testArpVelocityKnobEcho();testMatrixMenuRestore();return 0;}
     if(argc==2 && std::string(argv[1])=="--mixed-preset-bank-test") {
         auto plugin=std::make_unique<Virion>();
         check(plugin->numPrograms()==386,"factory, user MIDI, sparse native and legacy native programs coexist");
@@ -4020,7 +4065,8 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--held-note-live-edit-test"){testHeldNoteLiveEdits(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--held-wavetable-position-test"){testHeldWavetablePosition(true);return 0;}
     if(argc==2 && (std::string(argv[1])=="--runtime-graph-test" || std::string(argv[1])=="--native-graph-test")){testNativeGraphScalars();testGraphInputDirtyGating();testCachedHostRefresh();return 0;}
-    if(argc==2 && std::string(argv[1])=="--choice-restore-test"){testChoiceRestoreDuringAudio();return 0;}
+    if(argc==2 && std::string(argv[1])=="--choice-restore-test"){testChoiceRestoreDuringAudio();testMatrixMenuRestore();return 0;}
+    if(argc==2 && std::string(argv[1])=="--matrix-menu-restore-test"){testMatrixMenuRestore();return 0;}
     if(argc==2 && std::string(argv[1])=="--choice-wheel-test"){testChoiceWheel();return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-test"){testLazyGraphPages();testPageQLinkProxies();return 0;}
     if(argc==2 && (std::string(argv[1])=="--native-tab-graphs-test" || std::string(argv[1])=="--native-graph-demand-test")){testNativeGraphDemand();return 0;}
@@ -4178,6 +4224,7 @@ int main(int argc,char** argv) {
     testChoiceWheel();
     check(probeChoiceWheelEcho(),"same-value cursor/page host echoes quiesce after their initial notifications");
     testChoiceRestoreDuringAudio();
+    testMatrixMenuRestore();
     testIdleClassicDisplayProjection();
     testSourceLayoutAliases();
     testNativeGraphScalars();testGraphInputDirtyGating();

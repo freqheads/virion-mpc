@@ -9,7 +9,7 @@
 namespace virion {
 // Native processors. Firmware selector/profile data is separate from proof of
 // complete TI2 topology, gain, interpolation and MIDI-performance equivalence.
-class ExtendedEffects {
+class ExtendedEffects : public EffectWork {
     struct Biquad {
         double b0=1,b1=0,b2=0,a1=0,a2=0,z1=0,z2=0;
         void reset(){z1=z2=0;}
@@ -93,30 +93,84 @@ public:
     Stereo processTIEqualizer(Stereo input) {
         return {equalize(input.left,0),equalize(input.right,1)};
     }
+    Stereo processTICharacter(Stereo input) {
+        if(!admit(EffectModule::character,characterActive()))return input;
+        recordWetWork(EffectModule::character);
+        std::array<double,2> x{{character(input.left,0),character(input.right,1)}};
+        widen(x);
+        return {x[0],x[1]};
+    }
+    Stereo processTIAtomizer(Stereo input) {
+        delayStateDirty_=true;
+        const auto result=atomizer({input.left,input.right});
+        return {result[0],result[1]};
+    }
     Stereo processTIFilterBank(Stereo input) {
+        delayStateDirty_=true;
         const auto result=filterBank({input.left,input.right});
-        ++sample_;
         return {result[0],result[1]};
     }
     Stereo processTIPhaser(Stereo input) {
         const auto result=phaser({input.left,input.right});
-        phaserPhase_=fract(phaserPhase_+settings_.phaserRateHz/rate_);
+        if(active(EffectModule::phaser))phaserPhase_=fract(phaserPhase_+settings_.phaserRateHz/rate_);
         return {result[0],result[1]};
     }
-    Stereo processTIChorus(Stereo input,std::array<DelayLine,2>& history,double phase) {
-        const auto result=chorus({input.left,input.right},history,phase);
+    Stereo processTIChorus(Stereo input,std::array<DelayLine,2>& history,double phase,double depth,double mix) {
+        const auto result=chorus({input.left,input.right},history,phase,depth,mix);
         return {result[0],result[1]};
     }
-    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history) {
-        const auto result=delay({input.left,input.right},history,false);
-        delayPhase_=fract(delayPhase_+settings_.delayModRateHz/rate_);
+    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve) {
+        delayStateDirty_=true;
+        const auto result=delay({input.left,input.right},history,sendCurve,seconds,feedback,mix);
+        if(active(EffectModule::delay))delayPhase_=fract(delayPhase_+settings_.delayModRateHz/rate_);
         return {result[0],result[1]};
+    }
+    // The legacy adapter retains its mix/size/damping smoothers, while all
+    // room selections now consume the same recovered profile resource.
+    Stereo processTIReverb(Stereo input,double size,double damping,double mix) {
+        delayStateDirty_=true;
+        if(settings_.reverbSize!=size){settings_.reverbSize=size;configureReverbGain();}
+        settings_.reverbDamping=damping;
+        if(settings_.reverbMix!=mix){settings_.reverbMix=mix;configureSendWeights();}
+        const auto result=reverb({input.left,input.right});
+        return {result[0],result[1]};
+    }
+    // A bypass transition discards the wet tail. Logical delay reset masks
+    // stale samples in constant time; re-enable starts with empty history.
+    void resetModule(EffectModule module) {
+        activeModules_&=~bit(module);
+        switch(module) {
+        case EffectModule::character:characterLow_={};break;
+        case EffectModule::equalizer:for(auto& c:eq_)for(auto& f:c)f.reset();break;
+        case EffectModule::distortion:
+            low_={};distLow_={};distPrevious_={};rateHeld_={};rateCounter_={};
+            for(auto& f:distTone_)f.reset();break;
+        case EffectModule::filterBank:
+            for(auto& d:comb_)d.reset();bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};ringPhase_=0;sample_=0;break;
+        case EffectModule::chorus:
+            for(auto& d:chorus_)d.reset();chorusFeedback_={};chorusLow_={};phase_=0;break;
+        case EffectModule::phaser:phaserState_={};phaserPrevious_={};phaserPhase_=0;break;
+        case EffectModule::delay:
+            for(auto& d:delay_)d.reset();for(auto& f:delayTone_)f.reset();
+            delayLow_={};delayPrevious_={delayL_,delayR_};delayPhase_=0;break;
+        case EffectModule::reverb:
+            for(auto& d:predelay_)d.reset();
+            for(auto* group:{&reverb_,&diffuser_})for(auto& c:*group)for(auto& d:c)d.reset();
+            reverbDamp_={};reverbLast_={};break;
+        case EffectModule::atomizer:
+            for(auto& d:atomizer_)d.reset();atomizerWrites_=atomizerStart_=0;
+            atomizerPhase_=0;atomizerAnchored_=false;break;
+        case EffectModule::count:break;
+        }
     }
     Stereo processTIReverbIngress(Stereo input) {
+        if(!admit(EffectModule::reverb,settings_.reverbEnabled&&settings_.reverbMode&&settings_.reverbMix>0))return input;
+        delayStateDirty_=true;recordWetWork(EffectModule::reverb);
         const auto previous=reverbLast_;
         return {reverbInput(input.left,previous,0),reverbInput(input.right,previous,1)};
     }
     Stereo processTIReverbColor(Stereo wet) {
+        if(!active(EffectModule::reverb))return wet;
         return {reverbOutput(wet.left,0),reverbOutput(wet.right,1)};
     }
     // False preserves only already-zero ring storage/cursors; all scalar history resets.
@@ -129,7 +183,7 @@ public:
         for(auto& c:eq_)for(auto& b:c)b.reset();
         for(auto& b:delayTone_)b.reset();
         for(auto& b:distTone_)b.reset();
-        low_={};distLow_={};chorusLow_={};delayLow_={};characterLow_={};distPrevious_={};rateHeld_={};rateCounter_={};chorusFeedback_={};phaserState_={};phaserPrevious_={};bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};reverbDamp_={};reverbLast_={};delayPrevious_={delayL_,delayR_};atomizerWrites_=atomizerStart_=0;atomizerPhase_=0;atomizerAnchored_=false;phase_=delayPhase_=ringPhase_=phaserPhase_=0;sample_=0;noise_=0x68127531;
+        low_={};distLow_={};chorusLow_={};delayLow_={};characterLow_={};distPrevious_={};rateHeld_={};rateCounter_={};chorusFeedback_={};phaserState_={};phaserPrevious_={};bankLow_={};bankBand_={};bankPole_={};hilbertHistory_={};reverbDamp_={};reverbLast_={};delayPrevious_={delayL_,delayR_};atomizerWrites_=atomizerStart_=0;atomizerPhase_=0;atomizerAnchored_=false;phase_=delayPhase_=ringPhase_=phaserPhase_=0;sample_=0;noise_=0x68127531;activeModules_=0;
     }
     Stereo process(Stereo input){
         // Conservative ownership: any processing may have written/advanced rings.
@@ -137,51 +191,82 @@ public:
         // these still-pristine extended buffers. Scalar resets remain complete.
         delayStateDirty_=true;
         const auto& s=settings_;std::array<double,2> x{{input.left,input.right}};
+        const bool color=admit(EffectModule::character,characterActive());
+        const bool distortion=admit(EffectModule::distortion,s.distortionEnabled&&s.distortionType&&s.distortionMix>0);
+        if(color)recordWetWork(EffectModule::character);
+        if(distortion)recordWetWork(EffectModule::distortion);
         for(unsigned c=0;c<2;++c){
-            double v=x[c];const double lp=characterPole_;
-            characterLow_[c]+=lp*(v-characterLow_[c]);const double amount=s.characterAmount;
-            if(amount>0){const double bass=characterLow_[c],high=v-bass;double shaped=v;
-                switch(s.characterType){
-                case 0:shaped=v+2*bass;break;
-                case 1:shaped=std::tanh(1.5*v)/std::tanh(1.5)+.15*bass;break;
-                case 2:shaped=std::tanh(2*v+.1)-std::tanh(.1);break;
-                case 3:shaped=std::tanh(3*v-.1)-std::tanh(-.1)+.2*high;break;
-                case 4:shaped=v+.8*high;break;
-                case 5:shaped=v+.8*std::tanh(2*high);break;
-                case 6:shaped=v+1.5*bass-.2*high;break;
-                case 7:shaped=v;break;
-                default:shaped=std::tanh(2*(bass+.25*high));break;}
-                v=blend(v,shaped,amount);
-            }
+            double v=color?character(x[c],c):x[c];
             v=equalize(v,c);
-            if(s.distortionType&&s.distortionMix>0){const double dry=v;double wet=0;
+            if(distortion){const double dry=v;double wet=0;
                 const unsigned quality=s.distortionQuality;for(unsigned n=0;n<quality;++n)wet+=distort(distPrevious_[c]+(v-distPrevious_[c])*(n+1)/quality,c);
                 distPrevious_[c]=v;wet/=quality;low_[c]+=.05*(v-low_[c]);wet+=s.distortionTreble*(v-low_[c]);wet=distTone_[c].process(wet);v=blend(dry,wet,s.distortionMix);}
             x[c]=v;
         }
-        if(s.characterType==7&&s.characterAmount>0){const double mid=(x[0]+x[1])*.5,side=(x[0]-x[1])*.5*(1+2*s.characterAmount);x={mid+side,mid-side};}
+        if(color)widen(x);
         x=filterBank(x);
-        x=chorus(x,chorus_,phase_);
+        x=chorus(x,chorus_,phase_,s.chorusDepthMs,s.chorusMix);
         x=phaser(x);
-        x=delay(x,delay_,true);x=reverb(x);x=atomizer(x);
-        phase_=fract(phase_+s.chorusRateHz/rate_);delayPhase_=fract(delayPhase_+s.delayModRateHz/rate_);phaserPhase_=fract(phaserPhase_+s.phaserRateHz/rate_);++sample_;
+        x=delay(x,delay_,true,delayTime_,s.delayFeedback,s.delayMix);x=reverb(x);x=atomizer(x);
+        if(active(EffectModule::chorus))phase_=fract(phase_+s.chorusRateHz/rate_);
+        if(active(EffectModule::delay))delayPhase_=fract(delayPhase_+s.delayModRateHz/rate_);
+        if(active(EffectModule::phaser))phaserPhase_=fract(phaserPhase_+s.phaserRateHz/rate_);
         return {finite(x[0]),finite(x[1])};
     }
 private:
-    std::array<double,2> chorus(std::array<double,2> x,std::array<DelayLine,2>& history,double phase) {
+    static constexpr unsigned bit(EffectModule module){return 1u<<static_cast<unsigned>(module);}
+    bool active(EffectModule module)const{return (activeModules_&bit(module))!=0;}
+    bool admit(EffectModule module,bool enabled){
+        if(enabled)activeModules_|=bit(module);
+        else if(active(module))resetModule(module);
+        return enabled;
+    }
+    bool characterActive()const{
+        // Amount is Analog Boost intensity, not a universal wet/dry control.
+        // Fixed presets and the other algorithms can remain active at zero.
+        return settings_.characterEnabled&&(settings_.characterType!=0||settings_.characterAmount>0);
+    }
+    double character(double v,unsigned c){
         const auto& s=settings_;
-        if(s.chorusType&&s.chorusMix>0){
+        characterLow_[c]+=characterPole_*(v-characterLow_[c]);
+        const double bass=characterLow_[c],high=v-bass;
+        double shaped=v;
+        switch(s.characterType){
+        case 0:shaped=v+2*bass;break;
+        case 1:shaped=std::tanh(1.5*v)/std::tanh(1.5)+.15*bass;break;
+        case 2:shaped=std::tanh(2*v+.1)-std::tanh(.1);break;
+        case 3:shaped=std::tanh(3*v-.1)-std::tanh(-.1)+.2*high;break;
+        case 4:shaped=v+.8*high;break;
+        case 5:shaped=v+.8*std::tanh(2*high);break;
+        case 6:shaped=v+1.5*bass-.2*high;break;
+        case 7:break;
+        default:shaped=std::tanh(2*(bass+.25*high));break;
+        }
+        // TI2 control contrasts establish that types1..6 are fixed profiles:
+        // changing Amount/Tune is a null. These native transfer shapes remain
+        // approximations; this rule does not establish their sonic fidelity.
+        return s.characterType>=1&&s.characterType<=6?shaped:blend(v,shaped,s.characterAmount);
+    }
+    void widen(std::array<double,2>& x)const{
+        if(settings_.characterType!=7)return;
+        const double mid=(x[0]+x[1])*.5,side=(x[0]-x[1])*.5*(1+2*settings_.characterAmount);
+        x={mid+side,mid-side};
+    }
+    std::array<double,2> chorus(std::array<double,2> x,std::array<DelayLine,2>& history,double phase,double depth,double mix) {
+        const auto& s=settings_;
+        if(admit(EffectModule::chorus,s.chorusEnabled&&s.chorusType&&mix>0)){
+            recordWetWork(EffectModule::chorus);
             for(unsigned c=0;c<2;++c){double wet=0;unsigned voices=s.chorusType==3?4:s.chorusType==4?3:1;
                 for(unsigned n=0;n<voices;++n){const double offset=c*.25+n/double(voices);double mod=wave(s.chorusWaveform,phase+offset);
-                    const double age=rate_*std::clamp(.001*s.chorusDelayMs+.001*s.chorusDepthMs*mod,.00002,.08);
+                    const double age=rate_*std::clamp(.001*s.chorusDelayMs+.001*depth*mod,.00002,.08);
                     wet+=history[c].read(age)/voices;}
                 history[c].write(softLimit(x[c]+s.chorusFeedback*chorusFeedback_[c]));chorusFeedback_[c]=wet;
                 if(s.chorusType==2)wet=std::tanh(1.4*wet)/1.4;
                 if(s.chorusType==4){const double a=chorusPole_;chorusLow_[c]+=a*(wet-chorusLow_[c]);wet=chorusLow_[c]*(1-s.chorusBalance)+ (wet-chorusLow_[c])*(1+s.chorusBalance);}
                 if(s.chorusType==6)wet*=.7+.3*std::sin(2*pi*(phase+c*.5));
-                const double mixed=s.chorusType==5?wet:blend(x[c],wet,s.chorusMix);x[c]=mixed+s.chorusSecondaryMix*.25*history[c].read(rate_*.0037);
+                const double mixed=s.chorusType==5?wet:blend(x[c],wet,mix);x[c]=mixed+s.chorusSecondaryMix*.25*history[c].read(rate_*.0037);
             }
-        } else for(unsigned c=0;c<2;++c)history[c].write(x[c]);
+        }
         return x;
     }
     // Compare every sanitized setting, retaining signed-zero dependencies.
@@ -211,6 +296,9 @@ private:
     static double finite(double x){return std::isfinite(x)&&std::abs(x)>=1e-20?softLimit(x):0;}
     double equalize(double sample,unsigned channel) {
         const auto& s=settings_;
+        const bool enabled=s.eqEnabled&&(std::abs(s.eqLowGainDb)>1e-10||std::abs(s.eqMidGainDb)>1e-10||std::abs(s.eqHighGainDb)>1e-10);
+        if(!admit(EffectModule::equalizer,enabled))return sample;
+        recordWetWork(EffectModule::equalizer);
         if(std::abs(s.eqLowGainDb)>1e-10)sample=eq_[channel][0].process(sample);
         if(std::abs(s.eqMidGainDb)>1e-10)sample=eq_[channel][1].process(sample);
         if(std::abs(s.eqHighGainDb)>1e-10)sample=eq_[channel][2].process(sample);
@@ -218,7 +306,7 @@ private:
     }
     std::array<double,2> phaser(std::array<double,2> x) {
         const auto& s=settings_;
-        if(s.phaserMix>0){for(unsigned c=0;c<2;++c){const double sweep=std::sin(2*pi*(phaserPhase_+c*.5*s.phaserSpread));
+        if(admit(EffectModule::phaser,s.phaserEnabled&&s.phaserMix>0)){recordWetWork(EffectModule::phaser);for(unsigned c=0;c<2;++c){const double sweep=std::sin(2*pi*(phaserPhase_+c*.5*s.phaserSpread));
                 const double f=std::clamp(s.phaserFrequencyHz*std::exp2(3*s.phaserDepth*sweep),10.,rate_*.45),g=std::tan(pi*f/rate_),a=(1-g)/(1+g);
                 double wet=x[c]+s.phaserFeedback*phaserPrevious_[c];for(unsigned stage=0;stage<s.phaserStages;++stage){const double y=-a*wet+phaserState_[c][stage];phaserState_[c][stage]=wet+a*y;wet=y;}phaserPrevious_[c]=softLimit(wet);x[c]=blend(x[c],wet,s.phaserMix);}}
         return x;
@@ -241,7 +329,8 @@ private:
         return y*(1+.25*s.distortionTone);
     }
     std::array<double,2> filterBank(std::array<double,2> x){
-        const auto& s=settings_;if(!s.filterBankType||s.filterBankMix==0)return x;
+        const auto& s=settings_;if(!admit(EffectModule::filterBank,s.filterBankEnabled&&s.filterBankType&&s.filterBankMix>0))return x;
+        recordWetWork(EffectModule::filterBank);
         const double shift=s.frequencyShiftHz,ringHz=s.filterBankFrequencyHz;
         ringPhase_=fract(ringPhase_+(s.filterBankType==2?shift:ringHz)/rate_);
         for(unsigned c=0;c<2;++c){const double dry=x[c],p=ringPhase_+c*s.filterBankStereoPhase/360;double wet=dry;
@@ -257,11 +346,15 @@ private:
                 else {const double slope=s.filterBankSlope*(stages-1)+1;const unsigned a=std::min(stages-1,unsigned(slope));const double lp=blend(taps[a],taps[a+1],slope-a);wet=s.filterBankType==9?lp:s.filterBankType==10?dry-lp:taps[std::max(1u,a)]-taps[std::min(stages,std::max(1u,a)+1)];}
             }
             x[c]=blend(dry,finite(wet),s.filterBankMix);
-        }return x;
+        }++sample_;return x;
     }
-    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve){
-        const auto& s=settings_;const double mod=.001*s.delayModDepthMs*wave(s.delayWaveform,delayPhase_);std::array<double,2> wet{};
-        for(unsigned c=0;c<2;++c){const double target=std::clamp((c?delayR_:delayL_)+mod,.0001,8.);const double smooth=s.delayType==3?.0001:.01;delayPrevious_[c]+=smooth*(target-delayPrevious_[c]);const double seconds=s.delayType==3?delayPrevious_[c]:target;wet[c]=history[c].read(rate_*seconds);}
+    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix){
+        const auto& s=settings_;
+        if(!admit(EffectModule::delay,s.delayEnabled&&(s.delayMode||s.delayType)&&mix>0))return x;
+        recordWetWork(EffectModule::delay);
+        const double mod=.001*s.delayModDepthMs*wave(s.delayWaveform,delayPhase_);std::array<double,2> wet{};
+        const double timeScale=s.delayType==1?1.:seconds/delayTime_;
+        for(unsigned c=0;c<2;++c){const double target=std::clamp((c?delayR_:delayL_)*timeScale+mod,.0001,8.);const double smooth=s.delayType==3?.0001:.01;delayPrevious_[c]+=smooth*(target-delayPrevious_[c]);const double readSeconds=s.delayType==3?delayPrevious_[c]:target;wet[c]=history[c].read(rate_*readSeconds);}
         // Audible taps retain their equal-power sum. Recirculate their mean:
         // otherwise N coherent taps multiply feedback by sqrt(N), making
         // legal feedback settings grow during silence until the ring clips.
@@ -269,14 +362,16 @@ private:
         if(s.delayType==0&&s.delayMode>=6){static constexpr unsigned patterns[17][2]{{1,1},{2,1},{3,1},{4,1},{5,1},{2,3},{2,5},{3,2},{3,3},{3,4},{3,5},{4,3},{4,5},{5,2},{5,3},{5,4},{5,5}};
             std::array<unsigned,2> pattern{{patterns[s.delayMode-6][0],patterns[s.delayMode-6][1]}};
             if(hasPresets_){const auto& record=presets_.sharedDelayRecords[ti2::classicDelayIndex(s.delayMode)];const auto maximum=std::clamp(unsigned(std::max(0,record[0]))/12,1u,5u);const auto minimum=std::clamp(unsigned(std::lround(maximum*std::abs(double(record[1]))/8388608.)),1u,maximum);pattern=record[1]<0?std::array<unsigned,2>{{minimum,maximum}}:std::array<unsigned,2>{{maximum,minimum}};}
-            for(unsigned c=0;c<2;++c){wet[c]=0;for(unsigned tap=1;tap<=pattern[c];++tap)wet[c]+=history[c].read(rate_*std::max(.0001,delayTime_*tap/std::max(pattern[0],pattern[1])))/std::sqrt(double(pattern[c]));feedbackWet[c]=wet[c]/std::sqrt(double(pattern[c]));}}
-        for(unsigned c=0;c<2;++c){double signal=x[c]+feedbackWet[s.delayType==0&&s.delayMode==1?c:1-c]*s.delayFeedback;signal=delayTone_[c].process(signal);if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));history[c].write(softLimit(signal));}
+            for(unsigned c=0;c<2;++c){wet[c]=0;for(unsigned tap=1;tap<=pattern[c];++tap)wet[c]+=history[c].read(rate_*std::max(.0001,seconds*tap/std::max(pattern[0],pattern[1])))/std::sqrt(double(pattern[c]));feedbackWet[c]=wet[c]/std::sqrt(double(pattern[c]));}}
+        for(unsigned c=0;c<2;++c){double signal=x[c]+feedbackWet[s.delayType==0&&s.delayMode==1?c:1-c]*feedback;signal=delayTone_[c].process(signal);if(s.delayType)signal=std::tanh(signal*(1+.5*s.delayColor));history[c].write(softLimit(signal));}
         for(unsigned c=0;c<2;++c){delayLow_[c]+=.08*(wet[c]-delayLow_[c]);
             wet[c]=s.delayColor<0?blend(wet[c],delayLow_[c],-s.delayColor):blend(wet[c],wet[c]-delayLow_[c],s.delayColor);}
         if(s.delayMode==0&&s.delayType==0)return x;
-        if(applySendCurve&&sendCurve_&&s.delayType==0)
+        if(applySendCurve&&sendCurve_&&s.delayType==0) {
+            if(delaySendMix_!=mix){delaySendMix_=mix;delaySend_=classicDelaySendWeights(mix);}
             return {x[0]*delaySend_[0]+wet[0]*delaySend_[1],x[1]*delaySend_[0]+wet[1]*delaySend_[1]};
-        return {blend(x[0],wet[0],s.delayMix),blend(x[1],wet[1],s.delayMix)};
+        }
+        return {blend(x[0],wet[0],mix),blend(x[1],wet[1],mix)};
     }
     void configureDelayTimes() {
         const auto& s=settings_;
@@ -292,7 +387,8 @@ private:
     // state is advanced here. prepare() reaches this through setSettings().
     void configureDerived(){
         const auto& s=settings_;
-        characterPole_=1-std::exp(-2*pi*std::min(s.characterTuneHz,rate_*.4)/rate_);
+        const double characterTune=s.characterType>=1&&s.characterType<=6?100.:s.characterTuneHz;
+        characterPole_=1-std::exp(-2*pi*std::min(characterTune,rate_*.4)/rate_);
         chorusPole_=1-std::exp(-2*pi*std::min(s.chorusCrossoverHz,rate_*.4)/rate_);
         configureFilterBank();
         configureDistortionDrive();
@@ -317,7 +413,8 @@ private:
     }
     void configureSendWeights(){
         if(!sendCurve_)return;
-        delaySend_=classicDelaySendWeights(settings_.delayMix);
+        delaySendMix_=settings_.delayMix;
+        delaySend_=classicDelaySendWeights(delaySendMix_);
         reverbSend_=ti2::effectSendWeights(sendSustain_,settings_.reverbMix,false);
     }
     void configureReverb(){
@@ -348,7 +445,10 @@ private:
         return wet;
     }
     std::array<double,2> reverb(std::array<double,2> x){
-        const auto& s=settings_;std::array<double,2> wet{};const auto previous=reverbLast_;
+        const auto& s=settings_;
+        if(!admit(EffectModule::reverb,s.reverbEnabled&&s.reverbMode&&s.reverbMix>0))return x;
+        recordWetWork(EffectModule::reverb);
+        std::array<double,2> wet{};const auto previous=reverbLast_;
         for(unsigned c=0;c<2;++c){const double source=reverbInput(x[c],previous,c);
             for(unsigned i=0;i<4;++i){const double past=reverb_[c][i].read(reverbLengths_[c][i]);auto& damp=reverbDamp_[c][i];damp=(1-s.reverbDamping)*past+s.reverbDamping*damp;reverb_[c][i].write(softLimit(source*.2+damp*reverbGain_));wet[c]+=past*.25;}
             for(unsigned i=0;i<2;++i){const double past=diffuser_[c][i].read(diffuserLengths_[c][i]),v=past-.5*wet[c];diffuser_[c][i].write(wet[c]+.5*v);wet[c]=v;}
@@ -359,7 +459,10 @@ private:
         return {blend(x[0],wet[0],s.reverbMix),blend(x[1],wet[1],s.reverbMix)};
     }
     std::array<double,2> atomizer(std::array<double,2> x){
-        const auto& s=settings_;if(!s.atomizerFreeze){for(unsigned c=0;c<2;++c)atomizer_[c].write(x[c]);++atomizerWrites_;}
+        const auto& s=settings_;
+        if(!admit(EffectModule::atomizer,s.atomizerEnabled&&s.atomizerMode&&s.atomizerMix>0))return x;
+        recordWetWork(EffectModule::atomizer);
+        if(!s.atomizerFreeze){for(unsigned c=0;c<2;++c)atomizer_[c].write(x[c]);++atomizerWrites_;}
         if(!s.atomizerMode)return x;
         const double length=atomizerLength_;
         if(atomizerWrites_<std::uint64_t(length))return x;
@@ -370,6 +473,7 @@ private:
         return {blend(x[0],wet[0],s.atomizerMix),blend(x[1],wet[1],s.atomizerMix)};
     }
     bool settingsPrepared_=false;
+    unsigned activeModules_=0;
     EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;
     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;
@@ -377,6 +481,7 @@ private:
     double atomizerLength_=0,atomizerStep_=1;
     bool sendCurve_=false,delayStateDirty_=false;std::array<std::int32_t,33> sendSustain_{};
     std::array<double,2> delaySend_{},reverbSend_{};
+    double delaySendMix_=0;
     std::uint64_t sample_=0,atomizerWrites_=0,atomizerStart_=0;double atomizerPhase_=0;std::uint32_t noise_=0x68127531;
     std::array<DelayLine,2> chorus_,delay_,comb_,predelay_,atomizer_;
     std::array<std::array<DelayLine,4>,2> reverb_,diffuser_;

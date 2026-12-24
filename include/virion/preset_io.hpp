@@ -398,7 +398,13 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
 #define VIRION_COUNT_PRESENT_FX(type,name,value,low,high) effectFields+=seen.count("effects." #name)!=0;
         VIRION_EXTENDED_EFFECT_FIELDS(VIRION_COUNT_PRESENT_FX)
 #undef VIRION_COUNT_PRESENT_FX
-        if(!effectFields)expected-=extendedEffectFieldCount;
+        unsigned bypassFields=0;
+#define VIRION_COUNT_PRESENT_FX_BYPASS(type,name,value,low,high) bypassFields+=seen.count("effects." #name)!=0;
+        VIRION_EFFECT_BYPASS_FIELDS(VIRION_COUNT_PRESENT_FX_BYPASS)
+#undef VIRION_COUNT_PRESENT_FX_BYPASS
+        if(!bypassFields){expected-=effectBypassFieldCount;effectFields+=effectBypassFieldCount;}
+        else if(bypassFields!=effectBypassFieldCount)return fail("Incomplete effect bypass controls");
+        if(effectFields==effectBypassFieldCount && !bypassFields)expected-=extendedEffectFieldCount-effectBypassFieldCount;
         else if(effectFields!=extendedEffectFieldCount)return fail("Incomplete extended effect controls");
     }
     if(advanced && !seen.count("analogDriveRaw"))--expected;

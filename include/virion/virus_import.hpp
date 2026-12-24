@@ -402,19 +402,21 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     fx.chorusMix = normal(get(105)); fx.chorusRateHz = 0.01 * std::pow(1000.0, normal(get(106)));
     fx.chorusDepthMs = 8.0 * normal(get(107));
     if (fx.chorusMix > 0.0 && source.parameters[103] != 0) warn("Non-classic chorus type is approximated by native chorus.");
-    const auto delayMode = get(112);
-    fx.delayMix = delayMode ? normal(get(113)) : 0.0;
+    // Off is an execution gate, not a destructive edit of the retained Send.
+    // Tape families also have their own type rather than the Classic Mode.
+    fx.delayMix = normal(get(113));
     fx.delaySeconds = std::max(0.001, 0.6936 * normal(get(114))); fx.delayFeedback = 0.95 * normal(get(115));
     const auto delayClock = get(148);
     if (delayClock && delayClock < 17) { fx.delaySync = true; fx.delayBeats = beats[delayClock]; }
     else if (delayClock) warn("Unsupported delay clock divider; using free delay time.");
     if (fx.delayMix > 0.0) warn("Virus delay routing, ratios, color and send law are approximated by native ping-pong delay.");
+    fx.drive = 1.0 + 19.0 * normal(get(229));
+    fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
     if (get(228)) {
-        fx.drive = 1.0 + 19.0 * normal(get(229)); fx.distortionMix = source.parameterCount == 512 ? normal(get(328)) : 1.0;
         warn("Virus distortion playback uses native approximations.");
     }
     if (source.parameterCount == 512) {
-        const auto mode = get(257); fx.reverbMix = mode ? normal(get(258)) : 0.0;
+        fx.reverbMix = normal(get(258));
         fx.reverbSize = normal(get(260)); fx.reverbDamping = 0.95 * normal(get(261));
         if (fx.reverbMix > 0.0) warn("Virus reverb type, predelay, feedback and send law are approximated by native reverb.");
         // OS 5.1.7.00's observed TI2 handler P:$05368F clamps to five,

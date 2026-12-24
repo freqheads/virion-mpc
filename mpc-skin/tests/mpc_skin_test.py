@@ -316,7 +316,8 @@ class MpcSkinTests(unittest.TestCase):
             self.assertNotIn('atomizerMix',ids)
             for character in range(9):
                 ids=active('STEP 2 / 2',distortionType=kind,characterType=character)
-                self.assertEqual('characterTuneHz' in ids,character in (0,1,3,4,5,6,8))
+                self.assertEqual('characterTuneHz' in ids,character in (0,7,8))
+                self.assertEqual('characterAmount' in ids,character in (0,7,8))
         for kind in range(1,17):self.assertIn('atomizerMix',active('STEP 2 / 2',atomizerMode=kind))
         for kind in range(12):
             ids=active('FX FILTER BANK',filterBankType=kind)
@@ -368,6 +369,19 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual((params['effects.'+name]['min'],params['effects.'+name]['max']),(-24,24))
         self.assertEqual(params['effects.atomizerTranspose']['unit'],'st')
         self.assertEqual(params['effects.frequencyShiftHz']['min'],-20000)
+
+    def test_all_fx_bypass_buttons_bind_persistent_native_controls(self):
+        names=['distortion','filterBank','character','eq','chorus','phaser','delay','reverb','atomizer']
+        params={p['id']:p for p in self.params}
+        slots={self.params[s['index']]['id']:s for page in self.layout if page['section']=='FX' for s in page['slots']}
+        for name in names:
+            key='effects.'+name+'Enabled'
+            self.assertIn(key,slots)
+            self.assertEqual(params[key]['field'],key)
+            self.assertEqual(params[key]['kind'],'bool')
+            self.assertEqual(params[key]['default'],1)
+            self.assertEqual((params[key]['min'],params[key]['max']),(0,1))
+            self.assertEqual(slots[key]['style'],'fxmini')
 
     def test_legacy_filter_and_mod_views_keep_their_page_targets(self):
         self.assertFalse(NATIVE_TABS)

@@ -21,8 +21,16 @@ FX_STAGES = [
      ('ATOMIZER', ['atomizerMode','atomizerMix','atomizerBeats','atomizerReverse','atomizerFreeze','atomizerTranspose','atomizerGate']),
      ('EQ', ['eqLowGainDb','eqLowFrequencyHz','eqMidGainDb','eqMidFrequencyHz','eqMidQ','eqHighGainDb','eqHighFrequencyHz'])]
 ]
+for _stage in FX_STAGES:
+    for _title,_keys in _stage:
+        _keys[:0]=({'REVERB':['reverbEnabled'],'DELAY':['delayEnabled'],
+                   'CHORUS':['chorusEnabled','phaserEnabled'],
+                   'DISTORTION & ANALOG COLORATION':['distortionEnabled','characterEnabled'],
+                   'ATOMIZER':['atomizerEnabled'],'EQ':['eqEnabled']}[_title])
 
 def fx_caption(key):
+    if key.endswith('Enabled'):
+        return {'filterBank':'FILTER BANK','character':'COLORATION','eq':'EQ'}.get(key[:-7],key[:-7].upper())+' ON'
     aliases={'expanded':'EXPANDED FX','reverbType':'ROOM PRESET','chorusType':'ALGORITHM','delayType':'ALGORITHM','delayMode':'MODE / PATTERN','characterType':'COLORATION','distortionType':'ALGORITHM','drive':'DRIVE','distortionMix':'MIX','delaySeconds':'TIME','chorusRateHz':'RATE','chorusDepthMs':'DEPTH','chorusMix':'MIX','reverbSize':'SIZE','reverbDamping':'DAMPING','reverbMix':'MIX'}
     if key in aliases:return aliases[key]
     import re
