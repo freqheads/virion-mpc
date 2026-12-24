@@ -1476,6 +1476,30 @@ class MpcSkinTests(unittest.TestCase):
                  if (row['Tab'],row['SubTab'])==(tab['fnKeyIndex']+1,tab['fnKeySubIndex']+1))
         return {key:aliases.get(index,index) for key,index in row['Q-Links'].items()}
 
+    def test_native_tab_patch_and_master_use_separate_bindings(self):
+        self._require_native_tabs()
+        byid={param['id']:index for index,param in enumerate(self.params)}
+        controls={key:byid[key] for key in ('gain','project.masterVolume')}
+        self.assertEqual(controls['gain'],0)
+        patch=self.params[0]
+        self.assertEqual((patch['name'],patch['field']),('Patch','gain'))
+        master=self.params[controls['project.masterVolume']]
+        self.assertEqual((master['min'],master['default'],master['max']), (0,92,127))
+        self.assertEqual(master['maximumDb'],12)
+        self.assertNotIn('field',master)
+        for tab in self.logical_pages:
+            children=tab['componentDefinition']['componentsData']
+            buttons={n['componentData']['name']:n for n in children
+                     if n['componentData']['name'] in ('Patch','Master')}
+            for name,key in [('Patch','gain'),('Master','project.masterVolume')]:
+                field=buttons[name]
+                self.assertEqual(field['handle remapping']['map'],
+                                 [{'key':'Data','value':f'Parameter {controls[key]}'}])
+                self.assertEqual(field['bounds']['acceptsHWFocus'],'Yes')
+                definition=self.defs[field['componentData']['type']]
+                self.assertEqual(definition['componentsData'][0]['componentData']['data']['text'],
+                                 name.upper())
+
     def test_native_tab_main_has_overview_soft_knobs_and_filter_controls(self):
         self._require_native_tabs()
         byid={param['id']:index for index,param in enumerate(self.params)}

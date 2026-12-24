@@ -2,6 +2,7 @@
 // Voice oscillators -> filters -> envelopes -> effects -> stereo width.
 // All serializable native fields are directly bound by Parameters.hpp.
 #include "mpc_plugin.h"
+#include <dsp_lab/runtime_smoothing.hpp>
 #include "../../../include/virion/engine.hpp"
 #include "../../../include/virion/native_output_rate.hpp"
 #include "../../../include/virion/presets.hpp"
@@ -415,6 +416,8 @@ public:
         outputRate_.prepare(rate,oscillatorsReady_);setLatency(outputRate_.latency());
         visualRate_.store(engineRate);visualDirty_.store(true);
         widthDecay_=std::exp(-1.0/(.01*rate));
+        masterSetting_=getInt(kMasterVolumeIndex);
+        masterGain_=masterTarget_=masterOutputGain(masterSetting_);
         reset();
         hostReady_.store(true,std::memory_order_release);
     }
@@ -787,6 +790,21 @@ public:
         formatSoftKnobCaption(slot,out);
         return true;
     }
+    VstIntPtr setMasterVolumeText(const char* text) {
+        if(!text)return 0;
+        char* end=nullptr;
+        const double db=std::strtod(text,&end);
+        if(end==text || std::isnan(db) || db==std::numeric_limits<double>::infinity())return 0;
+        int setting=0;
+        if(db>=kMasterVolumeMinimumDb) {
+            const double position=db<=0 ?
+                kMasterVolumeUnity-(kMasterVolumeUnity-1)*db/kMasterVolumeMinimumDb :
+                kMasterVolumeUnity+(kMasterVolumeMaximum-kMasterVolumeUnity)*std::min(db,kMasterVolumeMaximumDb)/kMasterVolumeMaximumDb;
+            setting=int(std::lround(position));
+        }
+        set(kMasterVolumeIndex,float(setting));
+        return 1;
+    }
     VstIntPtr setSharedKnobText(int index,const char* text) {
         if(sharedKnobSlot(index)<0)return -1;
         const int target=sharedKnobInputTarget(index);
@@ -830,19 +848,32 @@ public:
         const auto start=name.find_first_not_of(' ',6);
         return start==std::string::npos?std::string{}:name.substr(start);
     }
-    bool internalLoadState(const uint8_t* data,size_t size) {
+    const std::vector<uint8_t>& savePresetState() {
+        const auto& chunk=internalSaveState();
+        const auto master=masterStateRecord(chunk.data(),chunk.size());
+        if(!master || !master->begin)return chunk;
+        omitMasterRecord(chunk.data(),chunk.size(),*master,presetState_);
+        return presetState_;
+    }
+    bool internalLoadState(const uint8_t* data,size_t size,bool project=true) {
         // Portable factory files point to an immutable slot in the two EDM
         // banks. Project chunks continue to contain the user's full state.
-        const auto read32=[](const uint8_t* bytes) {
-            return uint32_t(bytes[0]) | uint32_t(bytes[1])<<8 | uint32_t(bytes[2])<<16 | uint32_t(bytes[3])<<24;
-        };
         if(data && size>=16 && std::memcmp(data,"MPCP",4)==0 &&
-           ((read32(data+8)==0 && read32(data+12)==12) || (size>=20 && std::memcmp(data+16,"VRFP",4)==0))) {
-            if(size!=28 || read32(data+4)!=2 || read32(data+8)!=0 || read32(data+12)!=12 ||
-               std::memcmp(data+16,"VRFP",4)!=0 || read32(data+20)!=1)return false;
-            const uint32_t program=read32(data+24);
+           ((stateWord(data+8)==0 && stateWord(data+12)==12) || (size>=20 && std::memcmp(data+16,"VRFP",4)==0))) {
+            if(size!=28 || stateWord(data+4)!=2 || stateWord(data+8)!=0 || stateWord(data+12)!=12 ||
+               std::memcmp(data+16,"VRFP",4)!=0 || stateWord(data+20)!=1)return false;
+            const uint32_t program=stateWord(data+24);
             if(program>=VirionPresetLibrary::factoryCount)return false;
             return applyFactoryProgram(int(program),false);
+        }
+        const auto master=masterStateRecord(data,size);
+        if(!master)return false;
+        std::vector<uint8_t> preset;
+        if(!project && master->begin) {
+            // Strip the project setting before the SDK writes any live values.
+            omitMasterRecord(data,size,*master,preset);
+            data=preset.data();
+            size=preset.size();
         }
         ChoiceRestoreScope scope(*this);
         // Chunks from before the selection markers leave those IDs absent.
@@ -876,6 +907,7 @@ public:
         savedSharedChoiceCursor_=0;
         tiMatrixRestoreThread_.store(std::this_thread::get_id(),std::memory_order_release);
         const bool restored=mpc::Plugin::internalLoadState(data,size);
+        if(restored && project && !master->begin)publishParameter(kMasterVolumeIndex,float(kMasterVolumeUnity));
         tiMatrixRestoreThread_.store(std::thread::id{},std::memory_order_release);
         if(restored)refreshTIMatrix(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),tiMatrixInputsRestored_);
         else setNormalised(kTIRawMatrixEnabledIndex,previousTIMatrixEnabled);
@@ -970,6 +1002,17 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(index==kMasterVolumeIndex) {
+            const int setting=int(std::lround(plain));
+            if(setting==0)out="-inf";
+            else if(setting==kMasterVolumeUnity)out="0";
+            else {
+                char text[16];
+                std::snprintf(text,sizeof(text),"%+.1f",masterVolumeDb(setting));
+                out=text;
+            }
+            return true;
+        }
         if(index==kSharedChoiceTitle) {
             const int panel=std::isfinite(plain)?int(std::clamp(plain,0.f,255.f))-1:-1;
             out=panel>=0 && panel<int(kChoicePanelBindings.size())?
@@ -1157,6 +1200,36 @@ private:
         }
         return result;
     }();
+    struct StateRecord { size_t begin=0,end=0; };
+    static uint32_t stateWord(const uint8_t* bytes) {
+        return uint32_t(bytes[0]) | uint32_t(bytes[1])<<8 | uint32_t(bytes[2])<<16 | uint32_t(bytes[3])<<24;
+    }
+    std::optional<StateRecord> masterStateRecord(const uint8_t* data,size_t size) const {
+        if(!data || size<12 || std::memcmp(data,"MPCP",4)!=0)return std::nullopt;
+        const size_t valueBytes=stateWord(data+4)>=2?8:4;
+        const std::string_view masterId=param(kMasterVolumeIndex).id;
+        StateRecord record;
+        size_t offset=12;
+        for(uint32_t n=stateWord(data+8);n>0;--n) {
+            if(offset>=size)return std::nullopt;
+            const size_t start=offset;
+            const size_t length=data[offset++];
+            if(length+valueBytes>size-offset)return std::nullopt;
+            const std::string_view id(reinterpret_cast<const char*>(data+offset),length);
+            offset+=length+valueBytes;
+            if(id==masterId) {
+                if(record.begin)return std::nullopt;
+                record={start,offset};
+            }
+        }
+        return record;
+    }
+    static void omitMasterRecord(const uint8_t* data,size_t size,StateRecord record,std::vector<uint8_t>& out) {
+        out.assign(data,data+record.begin);
+        out.insert(out.end(),data+record.end,data+size);
+        const uint32_t remaining=stateWord(data+8)-1;
+        for(size_t i=0;i<4;++i)out[8+i]=uint8_t(remaining>>(8*i));
+    }
     static bool sameNormal(float left,float right) {
         // Preserve the stored float exactly, including the sign of zero.
         return std::memcmp(&left,&right,sizeof(left))==0;
@@ -3046,6 +3119,14 @@ private:
             }
         }
     }
+    static double masterVolumeDb(int setting) {
+        if(setting<=kMasterVolumeUnity)
+            return kMasterVolumeMinimumDb*(kMasterVolumeUnity-setting)/(kMasterVolumeUnity-1);
+        return kMasterVolumeMaximumDb*(setting-kMasterVolumeUnity)/(kMasterVolumeMaximum-kMasterVolumeUnity);
+    }
+    static double masterOutputGain(int setting) {
+        return setting==0?0.0:std::pow(10.0,masterVolumeDb(setting)/20.0);
+    }
     void render(mpc::ProcessContext& ctx,int begin,int end) {
         if(end<=begin)return;
         float* l=ctx.outputs[0];float* r=ctx.outputs[1];
@@ -3057,9 +3138,23 @@ private:
             const double mid=(l[i]+r[i])*.5,side=(l[i]-r[i])*.5*width_;
             l[i]=float(mid+side);r[i]=float(mid-side);
         }
+        const int masterSetting=getInt(kMasterVolumeIndex);
+        if(masterSetting!=masterSetting_) {
+            masterSetting_=masterSetting;
+            masterTarget_=masterOutputGain(masterSetting);
+        }
+        if(masterGain_==1.0 && masterTarget_==1.0)return;
+        for(int i=begin;i<end;++i) {
+            using namespace dsp_lab::runtime;
+            masterGain_=smooth<double,SmoothingForm::decay,Settle::absoluteTolerance>(
+                masterGain_,masterTarget_,widthDecay_,1e-7);
+            l[i]=float(l[i]*masterGain_);
+            r[i]=float(r[i]*masterGain_);
+        }
     }
     // Resource libraries outlive the engine pointers installed above.
     VirionPresetLibrary presetLibrary_;
+    std::vector<uint8_t> presetState_;
     std::array<int,3> sourceTypes_{},sourceShapes_{},sourceModes_{};
     std::array<std::atomic<uint32_t>,3> sourceCache_{};
     std::array<std::atomic<bool>,3> pendingWavetableSelection_{},pendingWavetableChoice_{},pendingNativeWavetableControl_{},pendingSourceType_{},pendingClassicShape_{},pendingClassicWidth_{},pendingClassicDual_{};
@@ -3104,6 +3199,8 @@ private:
     std::array<bool,100> nativeWaveAvailable_{};
     std::array<float,kParamCount> last_{},snapshot_{},normalized_{};
     double lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
+    double masterGain_=1,masterTarget_=1;
+    int masterSetting_=kMasterVolumeUnity;
     bool ready_=false,wasPlaying_=false;
     bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
@@ -3119,6 +3216,7 @@ private:
         for(const int index:kNativeTableAvailableParameters)result[size_t(index)]=true;
         for(const int index:kNativeTableSingleParameters)result[size_t(index)]=true;
         for(const auto& source:kNativeTablePathParameters)for(const int index:source)result[size_t(index)]=true;
+        result[kMasterVolumeIndex]=true;
         result[kUIPageIndex]=true;result[kUINavigationOpenIndex]=true;
         for(const int index:kUIQLinkParameters)result[size_t(index)]=true;
         for(const int index:kArpVelocityKnobParameters)result[size_t(index)]=true;
@@ -3300,9 +3398,8 @@ private:
     std::thread visualThread_;
 };
 
-// Keep all SDK lifecycle behavior in its dispatcher. Only its two bulk input
-// operations need a Virion scope so restored command controls stay inert while
-// the SDK performs its ordinary, nontransactional scalar parameter restoration.
+// Virion handles preset selection and scopes bulk restores while the SDK
+// performs scalar state restoration. Program chunks omit project-only gain.
 static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index,VstIntPtr value,void* ptr,float opt) {
     // Chunk selectors, program numbers and pin indices belong to the SDK
     // dispatcher. Only the parameter-index operations cross the skin mapping.
@@ -3323,6 +3420,7 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
     }
     if(effect && effect->object && opcode==effString2Parameter) {
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        if(index==kMasterVolumeIndex)return plugin.setMasterVolumeText(static_cast<const char*>(ptr));
         const auto arp=plugin.setArpVelocityKnobText(index,static_cast<const char*>(ptr));
         if(arp>=0)return arp;
         const auto soft=plugin.setSoftKnobText(index,static_cast<const char*>(ptr));
@@ -3369,9 +3467,15 @@ static VstIntPtr virionDispatcher(AEffect* effect,VstInt32 opcode,VstInt32 index
         }
         return 0;
     }
+    if(effect && effect->object && opcode==effGetChunk && index!=0 && ptr) {
+        auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
+        const auto& chunk=plugin.savePresetState();
+        *static_cast<void**>(ptr)=const_cast<uint8_t*>(chunk.data());
+        return VstIntPtr(chunk.size());
+    }
     if(opcode==effSetChunk && effect && effect->object) {
         auto& plugin=*static_cast<Virion*>(mpc::detail::self(effect));
-        return plugin.internalLoadState(static_cast<const uint8_t*>(ptr),size_t(value))?1:0;
+        return plugin.internalLoadState(static_cast<const uint8_t*>(ptr),size_t(value),index==0)?1:0;
     }
     return mpc::detail::dispatcher(effect,opcode,index,value,ptr,opt);
 }

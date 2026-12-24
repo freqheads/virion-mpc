@@ -15,9 +15,9 @@ int main(int argc,char** argv) {
         plugin->setProgram(index);plugin->reset();
         std::array<float,kParamCount> expected{};
         for(const int p:kEditableParameters)expected[size_t(p)]=plugin->get(p);
-        const auto chunk=plugin->internalSaveState();
+        const auto chunk=plugin->savePresetState();
         plugin->set(0,0);
-        if(!plugin->internalLoadState(chunk.data(),chunk.size()))return 4;
+        if(!plugin->internalLoadState(chunk.data(),chunk.size(),false))return 4;
         plugin->reset();
         for(const int p:kEditableParameters)if(std::abs(plugin->get(p)-expected[size_t(p)])>1e-5f*(1+std::abs(expected[size_t(p)])))return 5;
         const auto filename=std::to_string(index)+".state";

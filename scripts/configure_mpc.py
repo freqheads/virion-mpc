@@ -162,7 +162,7 @@ def expression(key):
 
 
 def human(key):
-    aliases={'gain':'Master','cutoffHz':'Cutoff 1','cutoff2Hz':'Cutoff 2','resonanceQ':'Resonance 1','resonance2Q':'Resonance 2',
+    aliases={'gain':'Patch','cutoffHz':'Cutoff 1','cutoff2Hz':'Cutoff 2','resonanceQ':'Resonance 1','resonance2Q':'Resonance 2',
              'oscillator1':'Osc 1 Wave','oscillator2':'Osc 2 Wave','oscillator3':'Osc 3 Wave',
              'oscillatorMix':'Osc 1/2 Balance','pulseWidth':'Pulse Width 1','pulseWidth2':'Pulse Width 2',
              'ti2Amplitude':'TI2 Amp Mode'}
@@ -349,6 +349,11 @@ def generate_header(parameters):
            f'constexpr int kNativeFieldCount={sum("expression" in p for p in parameters)};',
            f'constexpr int kResourceStatusIndex={byid["resource.status"]};',
            f'constexpr int kTI2AmplitudeIndex={byid["ti2Amplitude"]};',
+           f'constexpr int kMasterVolumeIndex={byid["project.masterVolume"]};',
+           f'constexpr int kMasterVolumeUnity={parameters[byid["project.masterVolume"]]["unity"]};',
+           f'constexpr int kMasterVolumeMaximum={parameters[byid["project.masterVolume"]]["max"]};',
+           f'constexpr double kMasterVolumeMinimumDb={parameters[byid["project.masterVolume"]]["minimumDb"]};',
+           f'constexpr double kMasterVolumeMaximumDb={parameters[byid["project.masterVolume"]]["maximumDb"]};',
            'constexpr int kMacroStart=1;', 'inline void declareParameters(mpc::Plugin& plugin) {']
     for p in parameters:
         args=[json.dumps(p['id']),json.dumps(p['name'])]
@@ -647,6 +652,7 @@ def main():
             extended=extended_effect_descriptor(next(f for f in fields if f['field']==parameter['field']))
             if extended:parameter.update(extended)
         key=parameter['id']
+        if key=='gain':parameter['name']='Patch'
         if key in ('pulseWidth','pulseWidth2'):parameter.update(min=0,max=100)
         if key in ('classic0.keyFollow','classic1.keyFollow'):parameter.update(min=-64,max=64,default=32,scale=1/32,unit='',skew=2.409420839653209)
         if key=='filter1Mode':parameter.update(choices=['LP12','LP24','HP12','HP24','Bandpass','Notch','Bypass','Analog 1 Pole','Analog 2 Pole','Analog 3 Pole','Analog 4 Pole'],max=10)
@@ -908,6 +914,10 @@ def main():
         parameters.append(dict(id='ui.matrix.native',name='Native Matrix View',kind='bool',
                                min=0,max=1,default=0,scale=1,unit='',readonly=True))
     add_soft_knob_label_parameters(parameters)
+    if not any(p['id']=='project.masterVolume' for p in parameters):
+        unity=92
+        parameters.append(dict(id='project.masterVolume',name='Master',kind='int',min=0,max=127,
+                               default=unity,unity=unity,scale=1,unit='dB',minimumDb=-60,maximumDb=12,readonly=True))
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

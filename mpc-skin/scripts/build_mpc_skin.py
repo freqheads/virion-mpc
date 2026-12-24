@@ -47,8 +47,20 @@ def norm(p):
     if p['kind']=='log':return math.log(p['default']/p['min'])/math.log(p['max']/p['min'])
     return ((p['default']-p['min'])/(p['max']-p['min']))**p.get('skew',1)
 
+# Each header uses the same two controls and keeps their hit areas separate
+# from the legacy Pages button.
+HEADER_LEVELS=(('gain','Patch','PATCH',1056,'uni'),('project.masterVolume','Master','MASTER',1156,'uni'))
+
 
 def value(p):
+    if p['id']=='project.masterVolume':
+        setting=round(p['default'])
+        unity=p['unity']
+        if setting==0:return '-inf dB'
+        if setting==unity:return '0 dB'
+        db=(p['minimumDb']*(unity-setting)/(unity-1) if setting<unity else
+            p['maximumDb']*(setting-unity)/(p['max']-unity))
+        return f'{db:+.1f} dB'
     if p['id'] in ('classic0.keyFollow','classic1.keyFollow'):
         displayed=p['default']
         return 'Norm' if abs(displayed-32)<=1 else str(round(displayed))
@@ -138,7 +150,7 @@ def build_pages(parameters,*,native_tabs=False):
     mix=['oscillatorMix','oscillator12Level','oscillator3Level','subLevel','subWaveform','noiseLevel','ringModLevel','unison']
     filters=['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']
     macros=[f'macro.{k}' for k in ['brightness','resonance','movement','character','attack','release','space','width']]
-    used.add(table['gain']) # real master control is repeated in each page header
+    used.update(table[key] for key in ('gain','project.masterVolume'))  # Header level controls.
     if native_tabs:
         used.update(table[key] for key in macros)
         page('MAIN','PERFORMANCE',filters,'performance')
@@ -415,6 +427,11 @@ def build(sdk, *, native_tabs=False):
         return ui.entry(theme.title(p),key,ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')])
     defined=set()
     byid={p['id']:i for i,p in enumerate(params)}
+    for identity,name,title,_,polarity in HEADER_LEVELS:
+        define('Header'+name,[label('name',title,'0 1 49 20',12,'fff4f3ef',align='right'),
+            label('value',None,'0 20 49 28',12,'fff4f3ef','Value',align='right',unit=params[byid[identity]]['unit']),
+            ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-48-{polarity}.png',127),
+                     '53 3 42 42','No','Show','Always')],ui.control_actions('knob overlay' if polarity=='uni' else 'knob bipolar'))
     def graph_image(name,file,bounds,index):
         return ui.entry(name,'Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',file),('numFrames',128),('handleName',f'Parameter {index}')),bounds,'No','Show','Always')
     def line_segment(name,file,x,y,step,height,kind,channel,point,layer=None,*,sample_stride=1,preview_bank=None):
@@ -441,12 +458,9 @@ def build(sdk, *, native_tabs=False):
         d.text((26,18),'VIRION',font=font(33,True),fill=WHITE)
         d.text((226,25),'PERFORMANCE' if page['kind']=='macros' else page['title'],font=font(20,True),fill=WHITE)
         children=[];rects=[];slots=[];mapping={f'Q-Link {n}':-1 for n in range(1,17)}
-        # Real master control, duplicated on every page. Value is bound to Parameter 0.
-        master_name=f'master-{pi}'
-        define(master_name,[label('name','MASTER','0 0 120 20',15,'fff4f3ef',align='right'),
-              label('value',None,'0 20 120 28',18,'fff4f3ef','Value',align='right',unit='%'),
-              ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-48-uni.png',127),'140 0 48 48','No','Show','Always')],ui.control_actions('knob overlay'))
-        children.append(ui.entry('Master',master_name,ui.obj(('version',1),('handleName','Data')),'1068 12 188 48','Yes','Hide','Always',remap=[('Data','Parameter 0')]))
+        for identity,name,_,x,_ in HEADER_LEVELS:
+            children.append(ui.entry(name,'Header'+name,ui.obj(('version',1),('handleName','Data')),
+                f'{x} 12 100 48','Yes','Hide','Always',remap=[('Data',f'Parameter {byid[identity]}')]))
         if page['kind']=='performance':
             mpc_main_panel.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,
                 children=children,slots=slots,mapping=mapping,define=define,label=label,control=control,
@@ -640,7 +654,7 @@ def build(sdk, *, native_tabs=False):
                     ry=(277+76*row if page['kind']=='oscillators' else 321+80*row) if compact else 86+122*row
                     rh=(76 if page['kind']=='oscillators' else 80) if compact else 126
                     rects.append(f'{16+310*min(columns)} {ry} {304+310*(max(columns)-min(columns))} {rh}')
-        # One master touch box and all page controls fit inside the 1280 x 628 host area.
+        # Header controls and page controls fit inside the 1280 x 628 host area.
         for slot in slots:
             assert slot['x']>=0 and slot['y']>=0 and slot['x']+slot['w']<=1280 and slot['y']+slot['h']<=628
         bg=f'page-{pi:02d}.png';panel=mpc_static_panels.save_panel(surface,static_text,out,bg,font,native_shapes=static_shapes)
@@ -918,8 +932,11 @@ def render_previews(skins,out,pages,params,sections):
             nav_x=page['navigation_button_x']
             d.rectangle((nav_x,12,nav_x+149,59),outline='#62666e',width=2)
             d.text((nav_x+75,36),'PAGES',font=font(20),fill=WHITE,anchor='mm')
-        d.text((1188,14),'MASTER',font=font(15),fill=WHITE,anchor='ra');paste(im,'knob-48-uni.png',1208,12,norm(params[0]))
-        d.text((1188,34),value(params[0]),font=font(18),fill=WHITE,anchor='ra')
+        for identity,_,title,x,polarity in HEADER_LEVELS:
+            p=params[byid[identity]]
+            d.text((x+49,15),title,font=font(12),fill=WHITE,anchor='ra')
+            d.text((x+49,34),value(p),font=font(12),fill=WHITE,anchor='ra')
+            paste(im,f'knob-42-{polarity}.png',x+53,15,norm(p))
         content=im.convert('RGB')
         legacy_more=page.get('source_ids')==[1] or page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSC MIX','STEP 2 / 2')
         if page.get('is_more') or page.get('has_more') or legacy_more:

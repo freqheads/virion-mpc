@@ -1766,6 +1766,102 @@ std::array<uint8_t,28> factoryPresetReference(uint32_t program) {
     for(size_t i=0;i<4;++i)chunk[24+i]=uint8_t(program>>(8*i));
     return chunk;
 }
+void testMasterVolume() {
+    auto plugin=std::make_unique<Virion>(true,false);
+    AEffect effect{};
+    effect.object=plugin.get();
+    const int master=plugin->hostParameter(kMasterVolumeIndex);
+    check(master>=0 && plugin->getInt(kMasterVolumeIndex)==92 &&
+          plugin->displayText(kMasterVolumeIndex)=="0","Master starts at code 92 and 0 dB");
+    check(plugin->param(0).name=="Patch" && plugin->param(0).id=="gain","Patch keeps the saved gain identity");
+    const auto display=[&](int setting) {
+        virionSetParameter(&effect,master,setting/127.f);
+        return plugin->displayText(kMasterVolumeIndex);
+    };
+    check(display(0)=="-inf" && display(32)=="-39.6" && display(127)=="+12.0",
+          "the Master readout shows mute, the fade taper and +12 dB");
+    char db[]="0";
+    check(virionDispatcher(&effect,effString2Parameter,master,0,db,0)==1 &&
+          plugin->getInt(kMasterVolumeIndex)==92,"typing 0 dB sets unity rather than mute");
+    const auto save=[&](int preset) {
+        void* bytes=nullptr;
+        auto size=virionDispatcher(&effect,effGetChunk,preset,0,&bytes,0);
+        check(size>28 && bytes,"Master state fixture exports a valid chunk");
+        auto* begin=static_cast<const uint8_t*>(bytes);
+        return std::vector<uint8_t>(begin,begin+size);
+    };
+    const auto load=[&](int preset,auto& bytes) {
+        return virionDispatcher(&effect,effSetChunk,preset,VstIntPtr(bytes.size()),bytes.data(),0)==1;
+    };
+    plugin->set(kMasterVolumeIndex,110);
+    plugin->set(0,42);
+    auto project=save(0),preset=save(1);
+    const auto containsMaster=[&](const auto& data) {
+        const auto& id=plugin->param(kMasterVolumeIndex).id;
+        return std::search(data.begin(),data.end(),id.begin(),id.end())!=data.end();
+    };
+    check(containsMaster(project) && !containsMaster(preset),"only project chunks contain the Master setting");
+    plugin->set(kMasterVolumeIndex,64);
+    virionDispatcher(&effect,effSetProgram,0,5,nullptr,0);
+    check(plugin->getInt(kMasterVolumeIndex)==64 && plugin->get(0)!=42,
+          "the factory program restores Patch and keeps Master");
+    auto factory=factoryPresetReference(3);
+    check(load(1,factory) && plugin->getInt(kMasterVolumeIndex)==64,
+          "a portable factory preset leaves Master in place");
+    check(load(1,preset) && plugin->getInt(kMasterVolumeIndex)==64 && std::abs(plugin->get(0)-42)<1e-4,
+          "loading a user preset restores Patch without replacing Master");
+    check(load(1,project) && plugin->getInt(kMasterVolumeIndex)==64,
+          "even a full chunk used as a preset leaves Master in place");
+    check(load(0,project) && plugin->getInt(kMasterVolumeIndex)==110 && std::abs(plugin->get(0)-42)<1e-4,
+          "reopening a project recalls both levels");
+    auto old=parameterPrefixState(*plugin,kMasterVolumeIndex);
+    check(load(0,old) && plugin->getInt(kMasterVolumeIndex)==92,
+          "projects saved before Master was added open at unity");
+
+    auto reference=std::make_unique<Virion>(true,false);
+    virion::Patch tone;
+    tone.oscillator1=tone.oscillator2=virion::Waveform::sine;
+    tone.filter1Mode=tone.filter2Mode=virion::FilterMode::bypass;
+    tone.amplitude={0,0,1,.1};tone.gain=.05;
+    tone.effects.reverbMix=.25;
+    constexpr int frames=128;
+    using Block=std::array<std::array<float,frames>,2>;
+    Block actual{},expected{};
+    for(auto* instance:{plugin.get(),reference.get()}) {
+        loadPatchFixture(*instance,valuesForPatch(tone));
+        instance->prepare(48000,frames);
+    }
+    const auto note=mpc::MidiEvent::noteOn(0,69,100);
+    const auto render=[&](Virion& instance,Block& block,bool start) {
+        float* outputs[]{block[0].data(),block[1].data()};
+        mpc::ProcessContext ctx;
+        ctx.outputs=outputs;ctx.numOutputs=2;ctx.numFrames=frames;ctx.sampleRate=48000;
+        if(start){ctx.midi=&note;ctx.numMidiEvents=1;}
+        instance.process(ctx);
+    };
+    const auto both=[&](bool start=false) {
+        render(*plugin,actual,start);render(*reference,expected,start);
+    };
+    both(true);
+    both();
+    check(actual==expected && energy(actual[0].data(),frames)>0,"unity passes the sounding patch through exactly");
+    plugin->set(kMasterVolumeIndex,127);
+    both();
+    const double firstRatio=energy(actual[0].data(),frames)/energy(expected[0].data(),frames);
+    check(firstRatio>1 && firstRatio<5,"a live level change starts with a smooth gain transition");
+    for(int block=0;block<96;++block)both();
+    const auto boost=std::pow(10.0,12.0/20.0);
+    for(size_t channel=0;channel<actual.size();++channel)
+        for(size_t i=0;i<frames;++i)
+            check(std::abs(actual[channel][i]-expected[channel][i]*boost)<1e-6,
+                  "settled Master scales the full stereo output by +12 dB");
+    plugin->set(kMasterVolumeIndex,0);
+    for(int block=0;block<96;++block)both();
+    check(actual==Block{} && energy(expected[0].data(),frames)>0 && plugin->activeVoices()==1,
+          "setting Master to mute silences the output while the held voice continues");
+    std::cout<<"PASS: project-only Master, unchanged Patch identity, unity, +12 dB and mute\n";
+}
+
 void testFactoryArpRestore(bool withResources=false) {
     auto* effect=createVirionEffect(nullptr);
     check(effect && effect->numPrograms==256,"Arp regression opens the built-in factory program catalogue");
@@ -3933,6 +4029,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--native-wavetable-surface-test"){testAutomaticNativeOscillatorPlots(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-path-test"){testAutomaticNativeOscillatorPlots(true,true);return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-echo-test"){testImportedQLinkMirrorEcho();return 0;}
+    if(argc==2 && std::string(argv[1])=="--master-volume-test"){testMasterVolume();return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-preset-test"){testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-arp-test"){testFactoryArpRestore(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-xpl-test"){testFactoryPresetFiles();testFactoryPresetApply(true);testNativePresetHeaderRefresh();return 0;}
@@ -3950,7 +4047,7 @@ int main(int argc,char** argv) {
     auto plugin=std::make_unique<Virion>();
     check(plugin->numParams()==kParamCount && plugin->numPrograms()==256,"stable parameters and all 256 EDM programs");
     const auto init=[](Virion& p){for(const int i:kEditableParameters)p.set(i,p.param(i).def);for(const int i:kSourceTypeParameters)p.set(i,0);p.reset();};
-    check(plugin->param(0).id=="gain","parameter 0 is safe master gain");
+    check(plugin->param(0).id=="gain","parameter 0 is the existing Patch gain");
     // All native fields survive direct bindings; float host storage has float precision.
     auto native=virion::presets::make("motion");native.arpeggiator.pattern=0;
     native.ti2PitchControls=true;native.ti2CoarseRaw={63,71};native.ti2KeyfollowRaw={96,127};
@@ -4085,7 +4182,7 @@ int main(int argc,char** argv) {
     testSourceLayoutAliases();
     testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
-    testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
+    testMasterVolume();testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";

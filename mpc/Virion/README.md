@@ -128,6 +128,10 @@ to open it, turn the data wheel to browse, then press the wheel or tap an
 option to apply it. Use **Previous** and **Next** to browse by page or the
 **×** to close the picker.
 
+The **Patch** knob recalls the preset's level. **Master** trims the final
+plugin output from mute to +12 dB, starts at 0 dB, and saves with the MPC
+project. Loading a preset keeps the current Master setting.
+
 The three Soft Knobs on Main follow the loaded TI preset's assignments.
 Tap a knob's caption to choose a TI2 label. Choose **Auto (assignment)** to
 show the target or effect type. An explicitly saved **Mix** label is retained.

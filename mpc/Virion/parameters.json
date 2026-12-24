@@ -1,7 +1,7 @@
 [
   {
     "id": "gain",
-    "name": "Master",
+    "name": "Patch",
     "field": "gain",
     "expression": "gain",
     "kind": "float",
@@ -77400,6 +77400,20 @@
     "default": 0,
     "scale": 1,
     "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "project.masterVolume",
+    "name": "Master",
+    "kind": "int",
+    "min": 0,
+    "max": 127,
+    "default": 92,
+    "unity": 92,
+    "scale": 1,
+    "unit": "dB",
+    "minimumDb": -60,
+    "maximumDb": 12,
     "readonly": true
   }
 ]
