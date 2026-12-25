@@ -1531,6 +1531,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertTrue(bound([node]),key)
             self.assertIn(key,slots)
         self.assertTrue(self.params[byid['ui.voice.mono']]['ui_control'])
+        self.assertNotIn('ui.choice.ui.voice.mono.open',byid)
         self.assertEqual(self.params[byid['keyMode']]['choices'],
                          ['Poly','Mono 1','Mono 2','Mono 3 (Legato)','Mono 4 (Legato)','Hold'])
         glide=self.params[byid['tiModulation.portamento']]

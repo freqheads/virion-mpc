@@ -409,7 +409,11 @@ void testChoiceWheel() {
         const auto saved=plugin->internalSaveState();
         reference->setNormalised(choice.target,normal);reference->process(ctx);
         plugin->process(ctx);
-        check(plugin->getNormalised(choice.target)==reference->getNormalised(choice.target) && !plugin->getBool(choice.open),"every generated wheel binding applies the normal normalized target and closes");
+        if(plugin->getNormalised(choice.target)!=reference->getNormalised(choice.target) || plugin->getBool(choice.open)) {
+            std::cerr<<"wheel apply mismatch target="<<plugin->param(choice.target).id<<" actual="<<plugin->getNormalised(choice.target)
+                     <<" reference="<<reference->getNormalised(choice.target)<<" open="<<plugin->getBool(choice.open)<<'\n';
+            check(false,"every generated wheel binding applies the normal normalized target and closes");
+        }
         check(loaded->internalLoadState(saved.data(),saved.size()),"every generated queued-confirm snapshot loads");loaded->reset();loaded->process(ctx);
         const auto matrix=virion_ti_matrix::addresses[size_t(choice.target)].field;
         if(matrix==virion_ti_matrix::Field::source || matrix==virion_ti_matrix::Field::destination)

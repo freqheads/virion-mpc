@@ -706,6 +706,7 @@ def main():
                                    default=0,choices=lfo_shapes.copy(),scale=1,unit='',readonly=True,ui_control=True))
     ui_specs=[]
     for parameter in parameters:
+        if parameter['id']=='ui.voice.mono':continue  # Direct toggle; Key Mode owns the picker.
         if (parameter.get('readonly') and not parameter.get('ui_control')) or (parameter['id'].startswith('browser.') and parameter['id']!='browser.category'):continue
         options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
         if not options:continue
