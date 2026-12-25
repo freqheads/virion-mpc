@@ -16952,7 +16952,7 @@
     "is_more": true
   },
   {
-    "section": "ARP",
+    "section": "MATRIX",
     "title": "ARPEGGIATOR",
     "params": [
       41,
@@ -17747,8 +17747,8 @@
         "radius": 5
       }
     ],
-    "function_key": 5,
-    "subtab": 0,
+    "function_key": 3,
+    "subtab": 3,
     "qlink_rects": [
       "26 206 304 326",
       "330 206 304 326",
@@ -18031,12 +18031,12 @@
       }
     ],
     "page_id": 22,
-    "logical_function_key": 5,
-    "logical_subtab": 0,
+    "logical_function_key": 3,
+    "logical_subtab": 3,
     "is_more": false
   },
   {
-    "section": "ARP",
+    "section": "MATRIX",
     "title": "ARPEGGIATOR 17-32",
     "params": [
       41,
@@ -18831,8 +18831,8 @@
         "radius": 5
       }
     ],
-    "function_key": 5,
-    "subtab": 1,
+    "function_key": 3,
+    "subtab": 4,
     "qlink_rects": [
       "26 206 304 326",
       "330 206 304 326",
@@ -19115,8 +19115,8 @@
       }
     ],
     "page_id": 23,
-    "logical_function_key": 5,
-    "logical_subtab": 1,
+    "logical_function_key": 3,
+    "logical_subtab": 4,
     "is_more": false
   },
   {
@@ -19324,7 +19324,7 @@
         "radius": 8
       }
     ],
-    "function_key": 6,
+    "function_key": 5,
     "subtab": 0,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -19399,7 +19399,7 @@
       }
     ],
     "page_id": 24,
-    "logical_function_key": 6,
+    "logical_function_key": 5,
     "logical_subtab": 0,
     "is_more": false
   }

@@ -634,7 +634,7 @@ class MpcSkinTests(unittest.TestCase):
 
     def _assert_arp_step_editors(self):
         byid={p['id']:i for i,p in enumerate(self.params)}
-        pages=[t for t in self.logical_pages if t['fnKeyIndex']==5]
+        pages=[t for t in self.logical_pages if t['tabName'].startswith('ARP')]
         bank_size,height=(16,256) if NATIVE_TABS else (32,112)
         self.assertEqual(len(pages),32//bank_size)
         editor=self.defs['ArpStepEditor']
@@ -685,10 +685,11 @@ class MpcSkinTests(unittest.TestCase):
     def test_native_tab_arp_steps_share_one_editor(self):
         self._require_native_tabs()
         self._assert_arp_step_editors()
-        tabs=[tab for tab in self.native_tui['tabs'] if tab['fnKeyIndex']==5]
+        tabs=[tab for tab in self.native_tui['tabs'] if tab['tabName'].startswith('ARP')]
         self.assertEqual([tab['tabName'] for tab in tabs],['ARP1-16','ARP17-32'])
-        rows=[row for row in self.native_qlinks['Screen Mode Q-Links']['map'] if row['Tab']==6]
-        self.assertEqual([row['SubTab'] for row in rows],[1,2])
+        rows=[row for row in self.native_qlinks['Screen Mode Q-Links']['map']
+              if row['Tab']==4 and row['SubTab'] in (4,5)]
+        self.assertEqual([row['SubTab'] for row in rows],[4,5])
         for bank,(tab,row) in enumerate(zip(tabs,rows)):
             self.assertEqual(len(tab['qlinkBoundsData']),4)
             self.assertEqual(row['Bank Direction'],'Row')
@@ -1376,7 +1377,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual({n['componentData']['data']['direction'] for n in sliders},{'Horizontal','Vertical'})
 
     def test_arp_native_bars_preserve_readouts_ranges_and_step_state_bindings(self):
-        arp=next(t for t in self.logical_pages if t['fnKeyIndex']==5)
+        arp=next(t for t in self.logical_pages if t['tabName'].startswith('ARP'))
         nodes=arp['componentDefinition']['componentsData'];settings=[n for n in nodes if n['componentData']['name']=='Arp setting']
         numeric=0
         for setting in settings:
@@ -1510,12 +1511,12 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual([mpc_navigation.function_section(section) for section in ('FILTER','ENV','LFO')],
                          ['FILTER','MOD','MOD'])
         self.assertEqual(mpc_navigation.NATIVE_FUNCTION_KEYS,
-                         ('MAIN','OSC','FILTER','MATRIX','FX','ARP','SETTINGS'))
+                         ('MAIN','OSC','FILTER','MATRIX','FX','SETTINGS'))
         expected=[('MAIN',0,0),('OSC',1,0),('OSC COMMON',1,1),
                   ('FILTER',2,0),('FILTER COMMON',2,1),
-                  ('ENV',3,0),('LFO',3,1),('MATRIX',3,2),
+                  ('ENV',3,0),('LFO',3,1),('MATRIX',3,2),('ARP1-16',3,3),('ARP17-32',3,4),
                   ('FX',4,0),('STEP 2 / 2',4,1),
-                  ('ARP1-16',5,0),('ARP17-32',5,1),('SETTINGS',6,0)]
+                  ('SETTINGS',5,0)]
         self.assertEqual([(tab['tabName'],tab['fnKeyIndex'],tab['fnKeySubIndex'])
                           for tab in self.native_tui['tabs']],expected)
         rows=self.native_qlinks['Screen Mode Q-Links']['map']
@@ -1587,7 +1588,7 @@ class MpcSkinTests(unittest.TestCase):
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
         page=next(page for page in self.layout if page['kind']=='settings')
         tab=self._page_tab(page)
-        self.assertEqual((tab['tabName'],tab['fnKeyIndex'],tab['fnKeySubIndex']),('SETTINGS',6,0))
+        self.assertEqual((tab['tabName'],tab['fnKeyIndex'],tab['fnKeySubIndex']),('SETTINGS',5,0))
         slots={self.params[slot['index']]['id']:slot for slot in page['slots']}
         self.assertIn('keyMode',slots)
         self.assertIn(f'ChoicePanel{byid["keyMode"]}',self.defs)
@@ -1858,11 +1859,11 @@ class MpcSkinTests(unittest.TestCase):
         page,=[page for page in self.layout if page['kind']=='tiMatrix']
         modulation_tabs=[tab for tab in self.logical_pages if tab['fnKeyIndex']==3]
         self.assertEqual([(tab['tabName'],tab['fnKeySubIndex']) for tab in modulation_tabs],
-                         [('ENV',0),('LFO',1),('MATRIX',2)])
+                         [('ENV',0),('LFO',1),('MATRIX',2),('ARP1-16',3),('ARP17-32',4)])
         pages_by_title={entry['title']:entry for entry in self.layout}
         envelope=pages_by_title['FOUR ENVELOPES']
         lfo=pages_by_title['LOW FREQUENCY OSCILLATORS']
-        self.assertEqual([self._page_tab(entry) for entry in (envelope,lfo,page)],modulation_tabs)
+        self.assertEqual([self._page_tab(entry) for entry in (envelope,lfo,page)],modulation_tabs[:3])
         self.assertTrue(pages_by_title['AMPLITUDE DETAIL']['native_hidden'])
         self.assertEqual(len(self._native_screen_qlinks(modulation_tabs[0])),16)
         self.assertEqual(len(self._native_screen_qlinks(modulation_tabs[1])),16)
@@ -2325,8 +2326,8 @@ class MpcSkinTests(unittest.TestCase):
         page=json.loads(ui.dump_json(projected))['pageData']
         definitions={row['key']:row['value'] for row in page['componentDefinitions']['localComponentDefinitions']}
         screen=json.loads(ui.dump_json(links))['Screen Mode Q-Links']['map']
-        arp_banks=[row for row in screen if row['Tab']==6]
-        self.assertEqual([row['SubTab'] for row in arp_banks],[1,2])
+        arp_banks=[row for row in screen if row['Tab']==4 and row['SubTab'] in (4,5)]
+        self.assertEqual([row['SubTab'] for row in arp_banks],[4,5])
         for bank,row in enumerate(arp_banks):
             self.assertEqual(row['Bank Direction'],'Row')
             self.assertEqual([self.params[mapping[row['Q-Links'][f'Q-Link {q}']]]['id']
@@ -2365,7 +2366,7 @@ class MpcSkinTests(unittest.TestCase):
             return sum(1+(mounted(definitions[node['componentData']['type']])
                            if node['componentData']['type'] in definitions else 0)
                        for node in scene['componentsData'])
-        for group,sub,limit,picker_count in ((3,0,460,0),(1,0,1800,1),(2,0,800,1),(6,0,100,1)):
+        for group,sub,limit,picker_count in ((3,0,460,0),(1,0,1800,1),(2,0,800,1),(5,0,100,1)):
             tab=next(t for t in page['tabs'] if (t['fnKeyIndex'],t['fnKeySubIndex'])==(group,sub))
             scene=tab['componentDefinition']
             self.assertEqual(sum(node['componentData']['type']=='NativeSharedChoicePicker'

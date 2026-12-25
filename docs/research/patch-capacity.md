@@ -5,6 +5,8 @@ synthesis voices; the maximum is therefore **128 synthesis voices**, not a
 16-synthesis-voice pool. Mono/legato key modes, the arpeggiator and release tails
 also affect actual note occupancy. TI2's 16 multitimbral Parts are a different
 concept.
+Here a synthesis voice means a Unison lane; a lane can contain several
+oscillators or HyperSaw partials. The count is not an executed-operation meter.
 
 Settings uses the inverse of **unrounded** remaining reference capacity as its
 complexity score. Unison 3 is ×3 complexity and 33.3% reference capacity, even
@@ -48,8 +50,9 @@ no longer determines this capacity estimate or note admission. Historical CPU
 reports using that old admission policy remain historical measurements; fewer
 admitted notes are not evidence of a faster synthesis kernel.
 
-The generated page order separates OSC and FILTER and places SETTINGS last.
-The SDK accepts seven function-key sections but marks positions beyond its six
-physical keys untested. Seventh-section visibility is pending hardware
-acceptance. The repeated-OSC-visit slowdown is also not yet causally attributed
-to the native MPC widget lifecycle by the desktop simulator.
+The generated page order separates OSC and FILTER and places SETTINGS on the
+sixth and final function key. Both ARP banks share the ENV/LFO/MATRIX group's
+fourth and fifth substeps, preserving all 32 step controls and Q-Link targets.
+This avoids relying on an unverified seventh function key. The current layout
+still needs device acceptance; the repeated-OSC-visit slowdown is not yet
+causally attributed to the native MPC widget lifecycle by the desktop simulator.

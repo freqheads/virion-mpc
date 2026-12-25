@@ -7,8 +7,10 @@ import mpc_extra_panels
 
 
 FUNCTION_KEYS=('MAIN','OSC','FILTER','MOD','FX','ARP')
-NATIVE_FUNCTION_KEYS=('MAIN','OSC','FILTER','MATRIX','FX','ARP','SETTINGS')
-NATIVE_SECTIONS={'ENV':'MATRIX','LFO':'MATRIX','MOD':'MATRIX'}
+# Stay within the six physical function keys. Rhythmic modulation shares the
+# ENV/LFO/matrix substeps; Settings keeps its own final function key.
+NATIVE_FUNCTION_KEYS=('MAIN','OSC','FILTER','MATRIX','FX','SETTINGS')
+NATIVE_SECTIONS={'ENV':'MATRIX','LFO':'MATRIX','MOD':'MATRIX','ARP':'MATRIX'}
 
 
 def function_section(editor):
