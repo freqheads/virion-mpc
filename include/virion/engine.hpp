@@ -95,12 +95,13 @@ public:
         if(tables.attack.back()==0 || tables.decay[32]==0)return false;
         ti2Tables_=tables;ti2TablesLoaded_=true;refreshTI2Envelope();
         refreshTI2EffectSends();
-        if(ti2SectionGain_)setTargets(false);
+        if(ti2SectionGain_ || patch_.ti2OscillatorMix)setTargets(false);
         return true;
     }
-    // Experimental, instance-local comparison profile; default off and not
-    // stored in presets. Bounded coefficient tests match the original, while
-    // the experimental full-bank trial worsens aggregate sound error.
+    // Explicit, instance-local comparison override for the main/sub route,
+    // including native-authored patches; not stored in presets. Ordinary TI
+    // imports with mix/envelope resources already use the recovered section
+    // coefficient for main/sub/OSC3 without this research override.
     bool setTI2SectionGain(bool enabled) {
         if(enabled&&!ti2TablesLoaded_)return false;
         if(enabled==ti2SectionGain_)return true;
@@ -217,7 +218,7 @@ public:
     // configuration function as the audio path, without advancing voice dither.
     bool configureStaticFilter(Filter& filter,const Patch& patch,int which,double rate) const {
         const auto mode=which?patch.filter2Mode:patch.filter1Mode;
-        if(!(analogFilterMode(mode)||(ti2FiltersLoaded_ && patch.ti2ClassicFilters)))return false;
+        if(!(analogFilterMode(mode)||(ti2FiltersLoaded_ && recoveredTI2Filter(patch,unsigned(which)))))return false;
         if(!ti2FiltersLoaded_ || (analogFilterMode(mode)&&!ti2FilterTables_.hasAnalog))return false;
         configureTI2FilterModel(filter,ti2FilterTables_,which?patch.cutoff2Hz:patch.cutoffHz,which?patch.resonance2Q:patch.resonanceQ,mode,which==0&&(patch.ti2Serial6||patch.filterRouting==FilterRouting::serial6),rate,patch.analogDriveRaw);
         return true;
@@ -234,7 +235,9 @@ public:
         ti2Oscillators_=tables;classicVoices_=std::move(classicVoices);
         hyperSawCoefficients_=std::move(hyperSawCoefficients);ti2OscillatorsLoaded_=true;
         if(tables.hasRawPitch)pitchAllocation_.initialize(tables);
-        outputHighpass_={};if(tables.hasOutputHighpass)outputHighpassCoefficients_=ti2::outputHighpassCoefficients(tables);return true;
+        outputHighpass_={};if(tables.hasOutputHighpass)outputHighpassCoefficients_=ti2::outputHighpassCoefficients(tables);
+        if(patch_.ti2OscillatorMix)setTargets(false);
+        return true;
     }
     bool setTI2Waves(const ti2::WaveLibrary& library) {
         if(activeVoices() || !library.valid() || (ti2ResidentWave_&&!library.has(0)) || !waveResourcesReady(patch_,wavetables_,classicWaves_,&library,ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic))return false;
@@ -259,7 +262,9 @@ public:
         for (auto identity : patch.wavetableIds) if (identity > 99) return false;
         for (auto identity : patch.classicWaveIds) if (identity > 63) return false;
         patch = sanitized(patch, sampleRate_);
-        if(patch.ti2UnisonMix&&(!patch.ti2PitchControls||!ti2OscillatorsLoaded_||!ti2Oscillators_.hasRawPitch))return false;
+        // Unison pan/taper uses retained raw controls and static arithmetic,
+        // not the optional oscillator/pitch lookup resources.
+        if(patch.ti2UnisonMix&&!patch.ti2PitchControls)return false;
         const auto coupledShape=unsigned(std::llround(patch.classicShapes[0]*127));
         const bool spectralSource=(patch.oscillator1==Waveform::sine||patch.oscillator1==Waveform::classic)&&coupledShape==0;
         const bool endpointSource=((patch.oscillator1==Waveform::saw&&coupledShape==64)||(patch.oscillator1==Waveform::pulse&&coupledShape==127))&&
@@ -303,10 +308,26 @@ public:
         const bool keyModeChanged = patch.keyMode != patch_.keyMode;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool addedUnisonLanes = unsigned(patch.unison) > unsigned(patch_.unison);
-        const bool modesChanged = useSharedUnisonFilter(patch) != useSharedUnisonFilter(patch_) ||
-            patch.filter1Mode != patch_.filter1Mode ||
-            patch.filter2Mode != patch_.filter2Mode || patch.filterRouting != patch_.filterRouting ||
-            patch.ti2ClassicFilters!=patch_.ti2ClassicFilters || patch.ti2Serial6!=patch_.ti2Serial6;
+        const bool topologyChanged=useSharedUnisonFilter(patch)!=useSharedUnisonFilter(patch_) ||
+            patch.filterRouting!=patch_.filterRouting;
+        std::array<bool,2> filterModesChanged{{
+            topologyChanged || patch.filter1Mode!=patch_.filter1Mode ||
+                recoveredTI2Filter(patch,0)!=recoveredTI2Filter(patch_,0) || patch.ti2Serial6!=patch_.ti2Serial6,
+            topologyChanged || patch.filter2Mode!=patch_.filter2Mode ||
+                recoveredTI2Filter(patch,1)!=recoveredTI2Filter(patch_,1)}};
+        // Preserve F2 history only for the proven imported TI saturation-only
+        // backend transition. All other edits retain historical global resets.
+        const bool independentSaturationBackendEdit=
+            patch.ti2OscillatorMix && patch_.ti2OscillatorMix &&
+            patch.tiModulation.enabled && patch_.tiModulation.enabled &&
+            !topologyChanged && patch.filterRouting==FilterRouting::parallel &&
+            patch.filter1Mode==patch_.filter1Mode && patch.filter2Mode==patch_.filter2Mode &&
+            patch.ti2Serial6==patch_.ti2Serial6 && patch.filterSaturation!=patch_.filterSaturation &&
+            (independentTI2ParallelFilter2(patch) || independentTI2ParallelFilter2(patch_)) &&
+            recoveredTI2Filter(patch,1)==recoveredTI2Filter(patch_,1);
+        if((filterModesChanged[0] || filterModesChanged[1]) && !independentSaturationBackendEdit)
+            filterModesChanged.fill(true);
+        const bool modesChanged=filterModesChanged[0] || filterModesChanged[1];
         const bool classicChanged=patch.ti2ClassicCoupled!=patch_.ti2ClassicCoupled || (patch.ti2ClassicCoupled&&patch.classicShapes[0]!=patch_.classicShapes[0]);
         const bool amplitudeControlsChanged=patch.ti2AmplitudeControls!=patch_.ti2AmplitudeControls;
         const bool envelopeReset=patch.ti2Amplitude!=patch_.ti2Amplitude ||
@@ -356,7 +377,10 @@ public:
         if(classicChanged)std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         if(modesChanged)invalidateFilterDesignCache();
         if (modesChanged) for (auto& voice : voices_) {
-            for (auto& lane : voice.lanes) { lane.filter1 = {}; lane.filter2 = {}; }
+            for (auto& lane : voice.lanes) {
+                if(filterModesChanged[0])lane.filter1={};
+                if(filterModesChanged[1])lane.filter2={};
+            }
             voice.tick = 0;
         }
         if(refreshRouting)for (auto& voice : voices_) {
@@ -748,8 +772,9 @@ private:
             };
             return Stereo{read(0, signal.left), read(1, signal.right)};
         };
-        if(effects_.ti2ResearchModels())return effects_.process(ingress,highpass);
-        return effects_.process(highpass(ingress));
+        // Effects owns the selector-specific ordering. In particular, Old
+        // Rate Reducer precedes this bus only when the EQ path is inactive.
+        return effects_.process(ingress,highpass);
     }
     bool useSharedUnisonFilter(const Patch& patch) const noexcept {
         return sharedUnisonFilter_ && patch.unison != UnisonCount::one &&
@@ -778,8 +803,9 @@ private:
         const bool classicMemoB=patch_.oscillator2==Waveform::classic&&classicGainMemo;
         const bool classicMemoThird=patch_.oscillator3==Waveform::classic&&classicGainMemo;
         const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
-        const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && patch_.ti2ParallelMix &&
-            patch_.ti2ClassicFilters && patch_.filterRouting==FilterRouting::parallel &&
+        const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
+            ((patch_.ti2ParallelMix && patch_.ti2ClassicFilters) || independentTI2ParallelFilter2(patch_)) &&
+            patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
@@ -841,7 +867,7 @@ private:
             const double subMix=nativeHyperSub?0:c[subLevel];
             const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
             // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
-            const double inputDenominator=std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
+            const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
                 (recoveredRingMix?0.0:c[ringLevel]));
             // One division per frame. Multiplication can differ by a double
             // rounding bit; the private reciprocal trial screens raw audio.
@@ -891,7 +917,7 @@ private:
                     const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
                     const auto ringVoice = std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
-                    const auto dryReciprocal =
+                    const auto dryReciprocal = originalMix?1.0:
                         subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
                         c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
                         1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix ? 0. : ringVoice));
@@ -1113,8 +1139,9 @@ private:
         const bool classicMemoB=patch_.oscillator2==Waveform::classic&&classicGainMemo;
         const bool classicMemoThird=patch_.oscillator3==Waveform::classic&&classicGainMemo;
         const bool parallelFilters=patch_.filterRouting==FilterRouting::parallel || patch_.filterRouting==FilterRouting::split;
-        const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix && patch_.ti2ParallelMix &&
-            patch_.ti2ClassicFilters && patch_.filterRouting==FilterRouting::parallel &&
+        const bool useParallelMix=ti2FiltersLoaded_ && ti2FilterTables_.hasParallelMix &&
+            ((patch_.ti2ParallelMix && patch_.ti2ClassicFilters) || independentTI2ParallelFilter2(patch_)) &&
+            patch_.filterRouting==FilterRouting::parallel &&
             !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
         const bool originalMix=patch_.ti2OscillatorMix&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasMix;
         const bool recoveredRingMix=originalMix&&ti2FiltersLoaded_&&independentTI2RingMix(patch_);
@@ -1176,7 +1203,7 @@ private:
             const double subMix=nativeHyperSub?0:c[subLevel];
             const bool independentRing=recoveredRingMix && c[ringLevel]!=0.0;
             // Recovered TI2 oscillator balance keeps the dry mix independent of the ring send.
-            const double inputDenominator=std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
+            const double inputDenominator=originalMix?1.0:std::max(1.0,c[mainLevel]+subMix+c[noiseLevel]+c[osc3Level]+
                 (recoveredRingMix?0.0:c[ringLevel]));
             // One division per frame. Multiplication can differ by a double
             // rounding bit; the private reciprocal trial screens raw audio.
@@ -1274,7 +1301,7 @@ private:
                     const auto thirdVoice = std::clamp(c[osc3Level] + mod.ti(97), 0., 1.);
                     const auto ringVoice = std::clamp(c[ringLevel] + mod.ti(90), 0., 1.);
                     const auto balanceVoice = std::clamp(c[balance] + mod.ti(32), 0., 1.);
-                    const auto dryReciprocal =
+                    const auto dryReciprocal = originalMix?1.0:
                         subMix == subVoice && c[mainLevel] == mainVoice && c[noiseLevel] == noiseVoice &&
                         c[osc3Level] == thirdVoice && c[ringLevel] == ringVoice ? inputReciprocal :
                         1. / std::max(1., mainVoice + subVoice + noiseVoice + thirdVoice + (recoveredRingMix ? 0. : ringVoice));
@@ -1623,7 +1650,7 @@ private:
     };
     static bool oscillatorResourcesReady(const Patch& patch,const ti2::OscillatorTables& tables) {
         if(patch.ti2ClassicCoupled&&(patch.classicKeyFollowOverride[0]||patch.classicKeyFollowOverride[1]||!tables.hasClassicPitch||std::any_of(patch.classicWaveBlends.begin(),patch.classicWaveBlends.end(),[](double v){return v!=0;})))return false;
-        if(patch.ti2UnisonMix&&(!tables.hasRawPitch||!patch.ti2PitchControls))return false;
+        if(patch.ti2UnisonMix&&!patch.ti2PitchControls)return false;
         if(tables.hasRawPitch&&patch.ti2PitchControls&&(!ti2::rawPitchProfileSupports(tables,0)||!ti2::rawPitchProfileSupports(tables,127)))return false;
         if(patch.ti2OscillatorMix&&!tables.hasMix)return false;
         for(auto mode:patch.ti2GrainMode)if(mode&&!tables.hasGrain)return false;
@@ -2070,6 +2097,7 @@ private:
             if (settings.enabled) { voice.tiOffsets.fill(0.); voice.tiDepthOffsets.fill(0.); }
         }
         if (!settings.enabled) return;
+        tiNoiseColor_ = settings.noiseColor != 64;
         for (const auto id : settings.softDestinations) {
             tiLegacyEffectModules_ |= Effects::tiLegacyModuleForSoftDestination(id);
             tiPortamento_ |= id == 18;
@@ -2376,6 +2404,13 @@ private:
     }
     void setTargets(bool immediate) {
         controlsSettled_=false;
+        // The TI section coefficient saturates at raw64; higher raw values
+        // remain available independently as filter drive. Keep the raw Patch
+        // carrier intact for state, live edits and the analog filter setter.
+        const double sectionGain=patch_.ti2OscillatorMix && ti2OscillatorsLoaded_ &&
+            ti2Oscillators_.hasMix && ti2TablesLoaded_ ?
+            ti2::oscillatorSectionGain(ti2Tables_,unsigned(std::llround(patch_.oscillatorSectionGain*64))) :
+            patch_.oscillatorSectionGain;
         const auto rate = [this](std::size_t index) {
             const auto& lfo = patch_.lfos[index];
             return lfo.tempoSync ? std::clamp(tempo_ / (60.0 * lfo.beatsPerCycle), 0.01, 40.0) : lfo.rateHz;
@@ -2388,7 +2423,7 @@ private:
             patch_.oscillator1Semitones, patch_.oscillator2Semitones, patch_.oscillator3Semitones,
             patch_.oscillator3DetuneCents, patch_.ringModLevel, patch_.oscillator12Level, patch_.fmAmount, patch_.unisonDetuneCents, patch_.unisonStereoSpread,
             patch_.wavetablePositions[0], patch_.wavetablePositions[1], patch_.wavetablePositions[2],
-            patch_.classicShapes[0], patch_.classicShapes[1], patch_.classicShapes[2],patch_.oscillatorSectionGain,patch_.filter1EnvelopeOctaves,patch_.filter2EnvelopeOctaves,patch_.filter1KeyTracking,patch_.filter2KeyTracking,patch_.filter1VelocityEnvelope,patch_.filter2VelocityEnvelope,patch_.filter1VelocityResonance,patch_.filter2VelocityResonance,
+            patch_.classicShapes[0], patch_.classicShapes[1], patch_.classicShapes[2],sectionGain,patch_.filter1EnvelopeOctaves,patch_.filter2EnvelopeOctaves,patch_.filter1KeyTracking,patch_.filter2KeyTracking,patch_.filter1VelocityEnvelope,patch_.filter2VelocityEnvelope,patch_.filter1VelocityResonance,patch_.filter2VelocityResonance,
             ti2SectionGain_?ti2::oscillatorSectionGain(ti2Tables_,unsigned(std::llround(patch_.oscillatorSectionGain*64))):patch_.oscillatorSectionGain,patch_.filterBalance==0.0?1.0:0.0,
             patch_.classicWaveIds[0]+patch_.classicWaveBlends[0],patch_.classicWaveIds[1]+patch_.classicWaveBlends[1],patch_.classicWaveIds[2]+patch_.classicWaveBlends[2],patch_.classicKeyFollow[0],patch_.classicKeyFollow[1]}};
         for (std::size_t i = 0; i < values.size(); ++i) {
@@ -2508,7 +2543,7 @@ private:
     }
     const FilterDesignEntry& filterDesign(std::size_t slot,double hz,double q,FilterMode mode,bool serial6) {
         const FilterDesignKey key{hz,q,sampleRate_,mode,patch_.analogDriveRaw,serial6,
-            ti2FiltersLoaded_ && patch_.ti2ClassicFilters,filterTableGeneration_};
+            ti2FiltersLoaded_ && recoveredTI2Filter(patch_,unsigned(slot%2)),filterTableGeneration_};
         const auto filterSlot=slot%2;
         const auto lastIndex=filterDesignLastIndices_[filterSlot];
         if(lastIndex<filterDesignCache_.size()) {
@@ -2738,14 +2773,14 @@ private:
             if(followEnabled[1])lane.dt2*=followFactor[1];
             lane.dt1 *= pitchFactors[0]; lane.dt2 *= pitchFactors[1]; lane.dt3 *= pitchFactors[2];
             lane.dtSub = lane.dt1 * 0.5;
-            const auto applyTemplate=[&](Filter& target,const Filter& model,FilterMode mode,bool copy) {
+            const auto applyTemplate=[&](Filter& target,const Filter& model,FilterMode mode,bool copy,unsigned which) {
                 // Do not cache this draw or injection; order is lane1/lane2
                 // for every original control tick, including cache hits.
                 if(analogFilterMode(mode)) {
                     if(copy)target.configureAnalog(model.analogCoefficients(),analogDither_.next());
                     else target.injectAnalogNoise(analogDither_.next());
                 } else if(copy) {
-                    if(ti2FiltersLoaded_ && patch_.ti2ClassicFilters) {
+                    if(ti2FiltersLoaded_ && recoveredTI2Filter(patch_,which)) {
                         std::array<int32_t,10> coefficients{};
                         (void)model.recoveredCoefficients(coefficients);
                         target.configureTI2(coefficients);
@@ -2753,8 +2788,8 @@ private:
                 }
             };
             if (index < filterCount) {
-                if(applyTemplates[0])applyTemplate(lane.filter1,filterTemplates[0]->model,patch_.filter1Mode,copyTemplates[0]);
-                if(applyTemplates[1])applyTemplate(lane.filter2,filterTemplates[1]->model,patch_.filter2Mode,copyTemplates[1]);
+                if(applyTemplates[0])applyTemplate(lane.filter1,filterTemplates[0]->model,patch_.filter1Mode,copyTemplates[0],0);
+                if(applyTemplates[1])applyTemplate(lane.filter2,filterTemplates[1]->model,patch_.filter2Mode,copyTemplates[1],1);
             } else {
                 // Keep the analog dither sequence for other notes and edits.
                 if (analogFilterMode(patch_.filter1Mode)) (void)analogDither_.next();

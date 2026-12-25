@@ -66,7 +66,7 @@ struct Patch {
     // eligibility has not yet been recovered for automatic SysEx selection.
     bool ti2ClassicCoupled=false;
     bool ti2PitchControls=false;
-    // Experimental relative bus adapter; original full bus scheduling remains separate.
+    // Fixed-phase TI sum/pan/taper adapter; full bus scheduling remains separate.
     bool ti2UnisonMix=false;
     std::uint8_t ti2PanRaw=64,ti2UnisonSpreadRaw=127;
     std::uint8_t ti2TransposeRaw=64,ti2FineRaw=32,ti2UnisonDetuneRaw=0;
@@ -162,8 +162,19 @@ inline bool independentTI2RingMix(const Patch& patch) noexcept {
 }
 // Recovered filters interpret this value as a reversible raw-control carrier.
 // Raw127 maps to20480 here; it is not a measured physical cutoff in Hz.
+// F1 saturation does not change the independent ordinary parallel F2.
+// The persisted parallel-mix marker survives stored-only saturation edits.
+// Legacy false/false model flags remain generic until original preset reimport.
+inline bool independentTI2ParallelFilter2(const Patch& patch) noexcept {
+    return patch.ti2OscillatorMix && patch.tiModulation.enabled && patch.ti2ParallelMix &&
+        patch.filterRouting==FilterRouting::parallel &&
+        patch.filter1Mode<=FilterMode::notch && patch.filter2Mode<=FilterMode::notch;
+}
+inline bool recoveredTI2Filter(const Patch& patch,unsigned which) noexcept {
+    return patch.ti2ClassicFilters || (which==1 && independentTI2ParallelFilter2(patch));
+}
 inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned which) {
-    const bool recovered=patch.ti2ClassicFilters || analogFilterMode(which?patch.filter2Mode:patch.filter1Mode);
+    const bool recovered=recoveredTI2Filter(patch,which) || analogFilterMode(which?patch.filter2Mode:patch.filter1Mode);
     return recovered?std::max(20480.0,sampleRate*.45):sampleRate*.45;
 }
 inline Patch sanitized(Patch patch, double sampleRate) {

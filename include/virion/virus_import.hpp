@@ -63,6 +63,13 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         patch.ti2PitchControls=true;patch.ti2TransposeRaw=static_cast<uint8_t>(get(93));patch.ti2FineRaw=static_cast<uint8_t>(get(26));patch.ti2UnisonDetuneRaw=static_cast<uint8_t>(get(505));patch.ti2OscInitPhase=static_cast<uint8_t>(get(163));
         patch.ti2CoarseRaw={static_cast<uint8_t>(get(20)),static_cast<uint8_t>(get(25))};
         patch.ti2KeyfollowRaw={static_cast<uint8_t>(get(21)),static_cast<uint8_t>(get(31))};
+        // A fixed TI initialization phase does not request the native synth's
+        // golden-angle decorrelation. Keep its lanes coherent and use the
+        // recovered unison sum/pan law. Free-phase allocation stays separate.
+        if(patch.ti2OscInitPhase!=0) {
+            patch.unisonPhaseSpread=0;
+            patch.ti2UnisonMix=true;
+        }
         patch.ti2ClassicPulseWidth=true;patch.ti2WaveBootstrap=true;patch.ti2OutputHighpass=true;patch.ti2OscillatorMix=true;patch.ti2ClassicSourceGain=true;
         patch.ti2AmplitudeVelocity=true;patch.ti2AmplitudeVelocityDepth=static_cast<std::uint8_t>(get(188));
         patch.ti2LevelCalibration=(source.parameters[286]>=1&&source.parameters[286]<=7)||(source.parameters[291]>=1&&source.parameters[291]<=7);
@@ -192,7 +199,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     const bool analogSaturationBypass=source.parameters[51]>=4 && source.parameters[51]<8;
     patch.ti2ClassicFilters=source.parameters[51]<8 && source.parameters[52]<4 && routing<3 &&
         (source.parameters[49]==0 || analogSaturationBypass);
-    patch.ti2ParallelMix=routing==2 && source.parameters[51]<4 && source.parameters[52]<4 && source.parameters[49]==0;
+    patch.ti2ParallelMix=routing==2 && source.parameters[51]<4 && source.parameters[52]<4;
     patch.filterRouting = routing==3?FilterRouting::split:routing==2?FilterRouting::parallel:routing==1?FilterRouting::serial6:FilterRouting::serial;
     patch.filterBalance = normal(get(48));
     if (routing == 3) warn("Split routing is approximated by parallel filters without oscillator/channel separation.");
@@ -429,7 +436,9 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         patch.unison = static_cast<UnisonCount>(unison+1);
         if(unisonRaw>5) warn("TI2 OS 5.1.7 reference unison path clamps this setting to six lanes; other firmware profiles are unvalidated.");
         patch.unisonDetuneCents = 100.0*normal(get(505));patch.unisonStereoSpread = normal(get(506));
-        if(unison) warn("Unison uses native detune/pan distributions; TI tuning, free oscillator phase and LFO-phase offsets remain uncalibrated.");
+        if(unison) warn(patch.ti2UnisonMix?
+            "Fixed-phase unison uses coherent lane starts and the recovered sum/pan/taper law; complete tuning and voice parity remain unvalidated.":
+            "Free-phase unison uses native detune/pan distributions; TI allocation and LFO-phase offsets remain uncalibrated.");
         if (source.parameters[508] || source.parameters[510]) warn("External input/Atomizer modes are not synthesized.");
     }
     // Preserve the established render path until Expanded Effects is enabled.
@@ -463,6 +472,8 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
         fx.filterBankMix=normal(get(276));const auto frequency=get(277);
         fx.filterBankFrequencyHz=cutoff(frequency);fx.frequencyShiftHz=20000*bipolar(frequency);fx.combNote=96*normal(frequency);fx.vowelMorph=normal(frequency);
         fx.filterBankStereoPhase=180*bipolar(get(278));fx.filterBankShapeL=bipolar(get(279));fx.filterBankShapeR=bipolar(get(280));
+        // XFade raw279 is shared Filter Type; raw280 Shape R belongs to Frequency Shifter.
+        if(fx.filterBankType>=5 && fx.filterBankType<=8)fx.filterBankShapeR=fx.filterBankShapeL;
         fx.filterBankSlope=normal(source.parameters[280]);fx.filterBankResonanceQ=.5+19.5*normal(get(281));
         fx.characterType=static_cast<std::uint8_t>(std::min(get(282),8u));
         fx.distortionTreble=normal(get(326));fx.distortionHighCutHz=cutoff(get(327));

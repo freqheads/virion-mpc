@@ -799,6 +799,25 @@ bool probeIdleSaveEdits() {
 }
 void testNativeGraphScalars() {
     using namespace virion_native_graph;
+    // A stored TI parallel marker changes the F2 model without changing F1.
+    // Preview cache identity must track that effective model, not one global flag.
+    {
+        virion::Patch generic;generic.ti2OscillatorMix=true;generic.tiModulation.enabled=true;
+        generic.ti2ClassicFilters=false;generic.ti2ParallelMix=false;
+        generic.filterRouting=virion::FilterRouting::parallel;generic.filterSaturation=5;
+        generic.filter1Mode=generic.filter2Mode=virion::FilterMode::lowpass12;
+        auto marked=generic;marked.ti2ParallelMix=true;
+        check(inputs(generic,4,48000,120)!=inputs(marked,4,48000,120),"F2 preview key tracks persisted independent backend");
+        check(inputs(generic,3,48000,120)==inputs(marked,3,48000,120),"F1 preview key ignores independent F2 marker");
+        auto storedOff=marked;storedOff.filterSaturation=0;
+        check(inputs(marked,4,48000,120)==inputs(storedOff,4,48000,120),"stored saturation edit preserves F2 preview model key");
+        generic.tiModulation.enabled=marked.tiModulation.enabled=false;
+        check(inputs(generic,4,48000,120)==inputs(marked,4,48000,120),"native preview key retains generic policy");
+        generic.tiModulation.enabled=marked.tiModulation.enabled=true;
+        generic.filterRouting=marked.filterRouting=virion::FilterRouting::serial;
+        check(inputs(generic,4,48000,120)==inputs(marked,4,48000,120),"serial preview key retains generic policy");
+    }
+
     check(graphCount==7 && pointCount==1063 && parameters().size()==1063,"seven scalar graphs retain every point and their final endpoints");
     check(kParamCount>kUINavigationOpenIndex && kUIPageIndex==4725 && kNativeCurveEndParameters==std::array<int,7>{{4717,4718,4719,4720,4721,4722,4723}} &&
           kNativeCurveTimeIndex==4724,"eight native curve parameters append after every old parameter ID");

@@ -118,7 +118,7 @@ inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tem
         const auto mode=second?patch.filter2Mode:patch.filter1Mode;
         return {double(mode),second?patch.cutoff2Hz:patch.cutoffHz,second?patch.resonance2Q:patch.resonanceQ,rate,
                 double(!second && (patch.ti2Serial6 || patch.filterRouting==virion::FilterRouting::serial6)),
-                double(patch.ti2ClassicFilters),double(virion::analogFilterMode(mode)?patch.analogDriveRaw:0)};
+                double(virion::recoveredTI2Filter(patch,second?1u:0u)),double(virion::analogFilterMode(mode)?patch.analogDriveRaw:0)};
     }
     const size_t channel=size_t(graph-5);
     return {double(lfoWave(patch,channel)),lfoFrequency(patch.lfos[channel],tempo)};

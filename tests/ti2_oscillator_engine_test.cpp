@@ -70,6 +70,8 @@ void residentBootstrap(const virion::ti2::WaveLibrary& library,const virion::ti2
 }
 int main(int argc,char** argv){
  using namespace virion;
+ // Keep the many complete synth instances off the platform's main stack.
+ // Allocation probes below still cover only the realtime processing regions.
  ti2::WavetablePhase shortPhase;ti2::OscillatorRandom shortNoise;std::array<int32_t,16> phaseInput{},phaseOutput{};
  shortPhase.process(phaseOutput,phaseInput,0x258c0,0,1,1,shortNoise);
  check(shortPhase.cursor==16&&shortPhase.phase==phaseOutput.back(),"phase vectors default to their actual capacity");
@@ -77,7 +79,7 @@ int main(int argc,char** argv){
  try{shortPhase.process(phaseOutput,phaseInput,0x258c0,0,1,1,shortNoise,64);}catch(const std::invalid_argument&){badFrames=true;}
  check(badFrames&&shortPhase.phase==savedPhase,"oversized phase vectors fail before modifying state");
  auto library=waves();check(library.valid(),"synthetic two-frame original wave is valid");
- Engine a,b;check(a.setTI2Waves(library)&&b.setTI2Waves(library),"original waves install without sampled-wave fallback");
+ auto aOwner=std::make_unique<Engine>();auto& a=*aOwner;auto bOwner=std::make_unique<Engine>();auto& b=*bOwner;check(a.setTI2Waves(library)&&b.setTI2Waves(library),"original waves install without sampled-wave fallback");
  library.waves[1].samples.assign(10,0);
  Patch p;p.oscillator1=p.oscillator2=Waveform::wavetable;p.wavetableIds={1,1,0};p.wavetablePositions={.25,.25,0};p.amplitude={0,0,1,.02};p.gain=.2;
  check(a.setPatch(p)&&b.setPatch(p),"native wave patches bind decoded resource");a.prepare(48000);b.prepare(48000);a.noteOn(69,100);b.noteOn(69,100);
@@ -152,7 +154,7 @@ int main(int argc,char** argv){
  // A constant private spectral fixture exposes DC rejection and global streaming
  // state without depending on oscillator phase or an FFT tolerance.
  auto dcResource=oscillators();dcResource.hasOutputHighpass=true;dcResource.outputHighpassProfile={0x3ff000,0x1000};dcResource.classicSamples.assign(6,4194304);
- Engine dca,dcb,dry;check(dca.setTI2OscillatorTables(dcResource)&&dcb.setTI2OscillatorTables(dcResource)&&dry.setTI2OscillatorTables(dcResource),"global HP resource binds");
+ auto dcaOwner=std::make_unique<Engine>();auto& dca=*dcaOwner;auto dcbOwner=std::make_unique<Engine>();auto& dcb=*dcbOwner;auto dryOwner=std::make_unique<Engine>();auto& dry=*dryOwner;check(dca.setTI2OscillatorTables(dcResource)&&dcb.setTI2OscillatorTables(dcResource)&&dry.setTI2OscillatorTables(dcResource),"global HP resource binds");
  Patch dp;dp.oscillator1=dp.oscillator2=Waveform::sine;dp.amplitude={0,0,1,0};dp.filter1Mode=dp.filter2Mode=FilterMode::bypass;dp.gain=.01;
  check(dry.setPatch(dp),"dry DC fixture binds");dp.ti2OutputHighpass=true;check(dca.setPatch(dp)&&dcb.setPatch(dp),"recovered global HP binds");
  dca.prepare(48000);dcb.prepare(48000);dry.prepare(48000);dca.noteOn(69,100);dcb.noteOn(69,100);dry.noteOn(69,100);
@@ -166,7 +168,7 @@ int main(int argc,char** argv){
  auto badHP=dcResource;badHP.outputHighpassProfile[1]=-1;dca.panic();check(!dca.setTI2OscillatorTables(badHP),"unstable output HP profile rejected");
 
  // Readiness is shared by identity, not by voice or number of table reads.
- auto bootLibrary=waves();bootLibrary.waves[2]=bootLibrary.waves[1];Engine boot,immediate;
+ auto bootLibrary=waves();bootLibrary.waves[2]=bootLibrary.waves[1];auto bootOwner=std::make_unique<Engine>();auto& boot=*bootOwner;auto immediateOwner=std::make_unique<Engine>();auto& immediate=*immediateOwner;
  bootLibrary.waves[0]=bootLibrary.waves[1];residentBootstrap(bootLibrary,oscillators(),2);
  {
   auto lifecycle=std::make_unique<Engine>();
@@ -198,7 +200,7 @@ int main(int argc,char** argv){
  for(unsigned j=0;j<64;++j)check(al[j]==0&&ar[j]==0,"unseen held identity gets its own cold vector");
  boot.render(al.data(),ar.data(),64);warmEnergy=0;for(unsigned j=0;j<64;++j)warmEnergy+=al[j]*al[j];check(warmEnergy>0,"new held identity becomes ready");
  bp.wavetableIds={1,1,0};check(boot.setPatch(bp),"previous held identity returns");boot.render(al.data(),ar.data(),64);warmEnergy=0;for(unsigned j=0;j<64;++j)warmEnergy+=al[j]*al[j];check(warmEnergy>0,"returning warm identity is immediate");
- Engine h1,h2,plain;check(h1.setTI2OscillatorTables(resource)&&h2.setTI2OscillatorTables(resource),"HyperSaw tables copied on setup");resource.impulse.fill(0);
+ auto h1Owner=std::make_unique<Engine>();auto& h1=*h1Owner;auto h2Owner=std::make_unique<Engine>();auto& h2=*h2Owner;auto plainOwner=std::make_unique<Engine>();auto& plain=*plainOwner;check(h1.setTI2OscillatorTables(resource)&&h2.setTI2OscillatorTables(resource),"HyperSaw tables copied on setup");resource.impulse.fill(0);
  Patch h;h.ti2HyperSaw={true,true,false};h.hyperDensity={127,127,0};h.hyperSpread={64,64,0};h.amplitude={0,0,1,.02};h.gain=.1;
  check(h1.setPatch(h)&&h2.setPatch(h)&&plain.setPatch(h),"HyperSaw flags configure");h1.prepare(48000);h2.prepare(48000);plain.prepare(48000);h1.noteOn(69,100);h2.noteOn(69,100);plain.noteOn(69,100);
  check(!h1.setTI2OscillatorTables(resource),"oscillator resources cannot change while voices sound");
@@ -215,7 +217,7 @@ int main(int argc,char** argv){
  h.ti2ClassicPulseWidth=h.ti2WaveBootstrap=h.ti2OutputHighpass=h.ti2ClassicSourceGain=true;h.ti2LevelCalibration=h.ti2OscillatorMix=true;h.ti2GrainMode={4,5,7};h.ti2GrainSpread={0,64,127};h.ti2GrainShift={32,64,96};h.ti2GrainDetune={0,17,127};h.ti2WavePWM={true,false,true};h.ti2WavePWMWidth={32,64,127};h.ti2WavePWMDetune={0,64,127};h.wavetableSharpness={0,43,127};h.ti2WavePhase=true;h.ti2WaveFmAmount=97;h.ti2WaveFmMode=1;h.ti2OscInitPhase=64;std::ostringstream saved;check(savePreset(saved,h),"new oscillator metadata serializes");Patch loaded;std::istringstream text(saved.str());check(loadPreset(text,loaded)&&loaded.hyperDensity==h.hyperDensity&&loaded.hyperSpread==h.hyperSpread&&loaded.hyperSync==h.hyperSync&&loaded.ti2HyperSaw==h.ti2HyperSaw&&loaded.wavetableSharpness==h.wavetableSharpness&&loaded.ti2WavePhase&&loaded.ti2WaveFmAmount==97&&loaded.ti2WaveFmMode==1&&loaded.ti2OscInitPhase==64&&loaded.ti2LevelCalibration&&loaded.ti2OscillatorMix&&loaded.ti2ClassicSourceGain&&loaded.ti2ClassicPulseWidth&&loaded.ti2WaveBootstrap&&loaded.ti2OutputHighpass&&loaded.ti2GrainMode==h.ti2GrainMode&&loaded.ti2GrainSpread==h.ti2GrainSpread&&loaded.ti2GrainShift==h.ti2GrainShift&&loaded.ti2GrainDetune==h.ti2GrainDetune&&loaded.ti2WavePWM==h.ti2WavePWM&&loaded.ti2WavePWMWidth==h.ti2WavePWMWidth&&loaded.ti2WavePWMDetune==h.ti2WavePWMDetune,"raw oscillator controls survive round trip");
  std::istringstream rows(saved.str());std::ostringstream old;std::string line;while(std::getline(rows,line))if(line.rfind("ti2ClassicPulseWidth",0)!=0&&line.rfind("ti2OutputHighpass",0)!=0&&line.rfind("ti2ClassicSourceGain",0)!=0&&line.rfind("ti2LevelCalibration",0)!=0&&line.rfind("ti2OscillatorMix",0)!=0&&line.rfind("grain",0)!=0&&line.rfind("wavePWM",0)!=0&&line.rfind("hyper",0)!=0&&line.rfind("ti2Wave",0)!=0&&line.rfind("ti2OscInitPhase",0)!=0&&line.find(".sharpness ")==std::string::npos)old<<line<<'\n';
  std::istringstream legacy(old.str());check(loadPreset(legacy,loaded)&&!loaded.ti2HyperSaw[0]&&!loaded.ti2ClassicSourceGain&&!loaded.ti2ClassicPulseWidth&&!loaded.ti2WaveBootstrap&&!loaded.ti2OutputHighpass,"older presets retain their original oscillator behavior");
- Engine classic;const auto original=oscillators();check(classic.setTI2OscillatorTables(original),"original classic resource installs");
+ auto classicOwner=std::make_unique<Engine>();auto& classic=*classicOwner;const auto original=oscillators();check(classic.setTI2OscillatorTables(original),"original classic resource installs");
  Patch cp;cp.oscillator1=cp.oscillator2=Waveform::classic;cp.classicWaveIds={63,63,0};cp.classicShapes={0,0,0};
  check(classic.setPatch(cp),"classic identity 63 binds without a sampled-wave library");classic.prepare(48000);classic.noteOn(69,100);classic.render(al.data(),ar.data(),al.size());
  energy=0;for(auto v:al){check(std::isfinite(v),"finite original classic audio");energy+=v*v;}check(energy>.01,"original classic spectral data drives audio");
@@ -298,7 +300,7 @@ int main(int argc,char** argv){
    check(loadPreset(profileInput,restoredProfile)&&restoredProfile.ti2ClassicCoupled,"coupled profile opt-in survives serialization");
   }
 
-  Engine sweep;check(sweep.setTI2Waves(original)&&sweep.setTI2OscillatorTables(originalOscillators),"original resources install");
+  auto sweepOwner=std::make_unique<Engine>();auto& sweep=*sweepOwner;check(sweep.setTI2Waves(original)&&sweep.setTI2OscillatorTables(originalOscillators),"original resources install");
   for(unsigned id=0;id<100;++id)for(int note:{0,69,127})for(unsigned position:{0u,64u,127u}) {
    if(!original.has(id))continue;
    Patch probe;probe.ti2WaveBootstrap=probe.ti2ClassicPulseWidth=probe.ti2ClassicSourceGain=true;probe.ti2OutputHighpass=originalOscillators.hasOutputHighpass;probe.ti2WavePhase=true;probe.oscillator1=probe.oscillator2=Waveform::wavetable;probe.wavetableIds={uint8_t(id),uint8_t(id),0};

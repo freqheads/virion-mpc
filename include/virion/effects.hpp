@@ -55,7 +55,10 @@ public:
         // changing it must not leave a dormant tail that reappears later.
         if(expanded_!=baseSettings_.expanded)reset();
         expanded_ = baseSettings_.expanded;
-        tiDistortion_.configure(researchModels_ && importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
+        // Supported imported selectors have their own transfers. The broad
+        // research profile is independent of this already implemented slot.
+        // Unsupported selectors still select the existing generic fallback.
+        tiDistortion_.configure(importedTI && !expanded_ ? baseSettings_.distortionType : 0u,
                                 baseSettings_.distortionHighCutHz);
         const auto effective = modulatedSettings();
         extended_.setSettings(effective, tempo);

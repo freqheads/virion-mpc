@@ -31,7 +31,7 @@ double response(double hz,double low,double high){
 void verifyLegacyTIDistortion() {
     Effects fx, dryReference;
     fx.prepare(48000);
-    fx.setTI2ResearchModels(true);
+    check(!fx.ti2ResearchModels(),"imported distortion is tested with the broad research profile off");
     dryReference.prepare(48000);
     auto settings = dry();
     settings.expanded = false;
@@ -90,6 +90,20 @@ void verifyLegacyTIDistortion() {
         check(difference(wet,render(dryReference,1024))>.01,
               "the imported selector has a distinct response from native distortion");
     }
+    // Unsupported selectors and native-authored/expanded settings retain
+    // their existing transfer; selector admission must not broaden the chain.
+    for(unsigned type : {0u,6u,13u,18u,25u}) {
+        settings.distortionType=static_cast<std::uint8_t>(type);
+        fx.setSettings(settings,120,true,true);fx.reset();
+        dryReference.setSettings(settings,120,true,false);dryReference.reset();
+        check(difference(render(fx),render(dryReference))==0,
+              "unsupported imported selectors preserve the native fallback exactly");
+    }
+    settings.expanded=true;settings.distortionType=11;
+    fx.setSettings(settings,120,true,true);fx.reset();
+    dryReference.setSettings(settings,120,true,false);dryReference.reset();
+    check(difference(render(fx),render(dryReference))==0,
+          "expanded effects retain the same imported/native processing");
 }
 void verifyTIMatrixEffects() {
     for (const bool expanded : {false, true}) {

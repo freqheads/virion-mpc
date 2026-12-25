@@ -533,7 +533,7 @@ def build(sdk, *, native_tabs=False):
                 children.append(control(index,x,y,w,h,style,title))
                 slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,caption=title))
                 mapping[f'Q-Link {q}']=index
-            for q,(key,x,title) in enumerate((('gain',48,'PATCH VOLUME'),
+            for q,(key,x,title) in enumerate((('gain',48,'PATCH GAIN'),
                                             ('project.masterVolume',244,'MASTER VOLUME')),9):
                 index=byid[key]
                 children.append(control(index,x,344,192,124,'mixerMain',title))

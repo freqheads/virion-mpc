@@ -42,7 +42,7 @@ results do not establish a broad speedup or MPC hardware improvement.
 ### 0.1.19 settings and envelopes
 
 OSC includes the oscillator and filter pages. SETTINGS holds Key Mode, Glide,
-Patch Volume, Master Volume, Engine Thread and Voice Budget. The AMP and filter
+Patch Gain, Master Volume, Engine Thread and Voice Budget. The AMP and filter
 envelopes use the recovered TI2 models with the envelope tables installed. AMP
 Velocity and Sustain Slope sit beside the AMP ADSR knobs on ENV.
 
@@ -153,7 +153,7 @@ to open it, turn the data wheel to browse, then press the wheel or tap an
 option to apply it. Use **Previous** and **Next** to browse by page or the
 **×** to close the picker.
 
-Under **SETTINGS**, **Patch Volume** recalls the preset's level. **Master Volume** trims the final
+Under **SETTINGS**, **Patch Gain** recalls the preset's linear gain coefficient. Its percentage is coefficient ×100, not the source TI raw Patch Volume divided by127 (BodyROX raw100 loads about13.207% gain). **Master Volume** trims the final
 plugin output from mute to +12 dB, starts at 0 dB, and saves with the MPC
 project. Loading a preset keeps the current Master setting.
 

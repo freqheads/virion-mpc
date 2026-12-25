@@ -1543,7 +1543,7 @@ class MpcSkinTests(unittest.TestCase):
         self.assertNotIn('field',master)
         page=next(page for page in self.layout if page['kind']=='settings')
         slots={slot['index']:slot for slot in page['slots']}
-        for key,caption in [('gain','PATCH VOLUME'),('project.masterVolume','MASTER VOLUME')]:
+        for key,caption in [('gain','PATCH GAIN'),('project.masterVolume','MASTER VOLUME')]:
             index=controls[key]
             definition=self._control_definition(page,slots[index])
             name,=[node for node in definition['componentsData'] if node['componentData']['name']=='name']
