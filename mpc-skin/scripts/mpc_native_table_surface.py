@@ -14,8 +14,8 @@ TABLE_COLOURS = ('ff566172', 'ff5a6576', 'ff5f697b', 'ff646e80', 'ff697286',
                  'ff868ea2', 'ff8b93a6', 'ff9098ab', 'ff959caf', 'ff9aa1b3',
                  'ff9fa7b7', 'ffa3adbc')
 ACTIVE_COLOUR = 'ffff304a'
-FOCUS_DEPTHS = tuple(layer/(graphics.NATIVE_TABLE_REFERENCE_LAYERS-1)
-                     for layer in range(graphics.NATIVE_TABLE_REFERENCE_LAYERS))
+FOCUS_DEPTHS = tuple(layer/(graphics.NATIVE_TABLE_FOCUS_LAYOUTS-1)
+                     for layer in range(graphics.NATIVE_TABLE_FOCUS_LAYOUTS))
 
 
 def focus_depth(position):
@@ -72,13 +72,13 @@ def overview_projection(height):
     raise ValueError(f'Unexpected wavetable overview height: {height}')
 
 
-def _trace(projection,layer,focus_depth):
+def _trace(projection,layer,active_depth):
     reference=layer is not None
     stride=1 if reference else projection.active_stride
     count=graphics.NATIVE_TABLE_REFERENCE_POINTS if reference else graphics.NATIVE_TABLE_POINTS
     points=range(0,count,stride)
-    depth=layer/(graphics.NATIVE_TABLE_REFERENCE_LAYERS-1) if reference else focus_depth
-    left,steps=projection.geometry(depth,len(points)-1)
+    depth=layer/(graphics.NATIVE_TABLE_REFERENCE_LAYERS-1) if reference else active_depth
+    left,steps=projection.geometry(focus_depth(depth),len(points)-1)
     return points,left,steps,TABLE_COLOURS[layer] if reference else ACTIVE_COLOUR
 
 

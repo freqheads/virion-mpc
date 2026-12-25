@@ -1,4 +1,4 @@
-"""TI2 filter secondary controls, contained inside the existing More view."""
+"""Shared filter settings for the native Filter Common step and legacy More view."""
 from PIL import ImageDraw
 import mpc_skin_theme as theme
 import mpc_extra_panels

@@ -31,13 +31,32 @@ inline constexpr auto nativeFilterPoints=[] {
     for(int point=nativeFilterDenseStart;point<=virion_visual::filterPoints;++point)points[index++]=point;
     return points;
 }();
-constexpr int nativeFilterPreviewStride=6;
+// Keep the preview banks small without thinning the narrow high-frequency peaks.
+constexpr int nativeFilterPreviewFineStart=216;
+constexpr int nativeFilterPreviewCoarseStride=12,nativeFilterPreviewFineStride=6;
+constexpr int nativeFilterPreviewSegments=nativeFilterPreviewFineStart/nativeFilterPreviewCoarseStride+
+    (virion_visual::filterPoints-nativeFilterPreviewFineStart)/nativeFilterPreviewFineStride;
+static_assert(nativeFilterPreviewFineStart%(3*nativeFilterPreviewCoarseStride)==0 &&
+              (virion_visual::filterPoints-nativeFilterPreviewFineStart)%(3*nativeFilterPreviewFineStride)==0);
 inline constexpr auto nativeFilterPreviewPoints=[] {
-    std::array<int,virion_visual::filterPoints/nativeFilterPreviewStride+1> points{};
-    for(size_t index=0;index<points.size();++index)points[index]=int(index)*nativeFilterPreviewStride;
+    std::array<int,nativeFilterPreviewSegments+1> points{};
+    size_t index=0;
+    for(int point=0;point<nativeFilterPreviewFineStart;point+=nativeFilterPreviewCoarseStride)points[index++]=point;
+    for(int point=nativeFilterPreviewFineStart;point<=virion_visual::filterPoints;point+=nativeFilterPreviewFineStride)
+        points[index++]=point;
     return points;
 }();
-static_assert(virion_visual::filterPoints%nativeFilterPreviewStride==0 && nativeFilterPreviewStride%2==0);
+static_assert(kNativeFilterPreviewParameters[0].size()==2*nativeFilterPreviewPoints.size());
+static_assert([] {
+    size_t detail=0;
+    int nextMainPoint=0;
+    for(const int point:nativeFilterPreviewPoints) {
+        while(detail<nativeFilterPoints.size() && nativeFilterPoints[detail]<point)++detail;
+        if(detail==nativeFilterPoints.size() || nativeFilterPoints[detail]!=point)return false;
+        if(point==nextMainPoint)nextMainPoint+=12;
+    }
+    return nextMainPoint==virion_visual::filterPoints+12;
+}(),"Preview retains all Main frequencies and is a subset of Detail");
 enum class Kind { source,overview,filter,lfo,unused };
 struct Point {Kind kind=Kind::unused;int channel=0,point=0;};
 struct Geometry {int step=0,height=0;};

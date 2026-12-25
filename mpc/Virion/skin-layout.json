@@ -3946,7 +3946,6 @@
         ]
       }
     ],
-    "has_more": true,
     "page_id": 2,
     "logical_function_key": 1,
     "logical_subtab": 0,
@@ -4445,7 +4444,7 @@
       }
     ],
     "function_key": 1,
-    "subtab": 0,
+    "subtab": 1,
     "qlink_rects": [
       "16 86 1234 126",
       "16 208 1234 126",
@@ -4525,8 +4524,8 @@
     ],
     "page_id": 5,
     "logical_function_key": 1,
-    "logical_subtab": 0,
-    "is_more": true
+    "logical_subtab": 1,
+    "is_more": false
   },
   {
     "section": "FILTER",
@@ -5705,7 +5704,10 @@
     ],
     "function_key": 2,
     "subtab": 0,
-    "qlink_rects": [],
+    "qlink_rects": [
+      "20 84 612 532",
+      "648 84 612 532"
+    ],
     "bank_direction": "Column",
     "dropdowns": [
       {
@@ -5949,7 +5951,6 @@
         ]
       }
     ],
-    "has_more": true,
     "page_id": 6,
     "logical_function_key": 2,
     "logical_subtab": 0,
@@ -6288,7 +6289,7 @@
       }
     ],
     "function_key": 2,
-    "subtab": 0,
+    "subtab": 1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [
@@ -6645,8 +6646,9 @@
     ],
     "page_id": 7,
     "logical_function_key": 2,
-    "logical_subtab": 0,
-    "is_more": true
+    "logical_subtab": 1,
+    "is_more": false,
+    "state_name": "FILTER"
   },
   {
     "section": "MOD",

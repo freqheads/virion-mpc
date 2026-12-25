@@ -91,9 +91,8 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
                 '0 0 1280 628','No','Show','Always'))
     by_title={page['title']:index for index,page in enumerate(layout)}
     by_id={parameter['id']:index for index,parameter in enumerate(params)}
-    details=[('OSC COMMON','ui.osc.details',('OSCILLATORS',)),
-             ('FILTER COMMON','ui.filter.details',('DUAL FILTERS',)),
-             ('AMPLITUDE DETAIL','ui.envelope.details',('FOUR ENVELOPES',)),
+    # OSC and Filter Common are native substeps, outside the primary mount.
+    details=[('AMPLITUDE DETAIL','ui.envelope.details',('FOUR ENVELOPES',)),
              ('FX FILTER BANK','ui.fx.details',('STEP 2 / 2',))]
     detail_parents={}
     for title,parameter,parents in details:

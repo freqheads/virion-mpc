@@ -66,9 +66,10 @@ struct CachedHost {
     std::atomic<int> pauseFilterParameter{-1};
     mutable std::mutex filterEventMutex;
     std::vector<FilterEvent> filterEvents;
-    std::array<std::array<float,98>,2> pendingPreviewValues{};
+    std::array<std::array<float,kNativeFilterPreviewParameters[0].size()>,2> pendingPreviewValues{};
     std::array<bool,2> pendingPreviewCaptured{};
     std::atomic<unsigned> visibleFilterWrites{0};
+    std::atomic<int> oscillatorsBeforeFirstFilterDetail{-1};
     void resetFilterExpectations() {
         std::lock_guard<std::mutex> lock(filterEventMutex);pendingPreviewCaptured.fill(false);
     }
@@ -132,6 +133,18 @@ struct CachedHost {
             host.notificationCallbacks.fetch_add(1);
             host.parameterCallbacks[size_t(index)].fetch_add(1);
             if(graphParameters[size_t(index)])host.graphCallbacks.fetch_add(1);
+            if(index==kNativeFilterFrameIndex && value==0.f) {
+                int ready=0;
+                for(int source=0;source<3;++source) {
+                    const int end=virion_native_graph::parameter(source,virion_native_graph::segments(source));
+                    const int surface=kNativeTableAvailableParameters[size_t(source)];
+                    if(host.parameterCallbacks[size_t(end)].load() ||
+                       (host.parameterCallbacks[size_t(surface)].load() && host.values[size_t(surface)].load()>.5f))
+                        ready|=1<<source;
+                }
+                int first=-1;
+                host.oscillatorsBeforeFirstFilterDetail.compare_exchange_strong(first,ready);
+            }
             const auto tick=plugin->visualWorkerTick();
             if(host.captureFilterEvents.load() && (filterGraphParameters[size_t(index)] || index==kNativeFilterPreviewIndex || index==kNativeFilterFrameIndex)) {
                 const int visible=int(std::lround(host.values[size_t(kNativeFilterFrameIndex)].load()*2));
@@ -1138,7 +1151,8 @@ void testNativeGraphDemand() {
                                   "fresh hidden preview parameters reach their matching cached host bindings once");
                         }
                     }
-                    check(previewPoints==49,"the settled request populated one49-point preview bank per filter");
+                    check(previewPoints==virion_native_graph::nativeFilterPreviewPoints.size(),
+                          "the settled request populated the active preview points for each filter");
                 }
                 for(int point=0;point<=virion_native_graph::segments(graph);++point) {
                     const int index=virion_native_graph::parameter(graph,point);
@@ -1298,8 +1312,9 @@ void testNativeFilterLatestFrame() {
         checkEvents();
     };
     std::array<bool,kParamCount> previewIds{};
-    check(kNativeFilterPreviewParameters.size()==2 && kNativeFilterPreviewParameters[0].size()==98,
-          "two independent native preview banks retain49 points for each filter");
+    check(kNativeFilterPreviewParameters.size()==2 && kNativeFilterPreviewParameters[0].size()==62 &&
+          kAllNativeFilterPreviewParameters[0].size()==98,
+          "active preview banks have 31 points per filter and retain their 49-point saved parameter layout");
     for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank) {
         check(!previewIds[size_t(index)] && plugin->hostParameter(index)<kNativeMpcParameterLimit &&
               std::find(virion_native_graph::parameters().begin(),virion_native_graph::parameters().end(),index)==virion_native_graph::parameters().end(),
@@ -1313,7 +1328,7 @@ void testNativeFilterLatestFrame() {
     auto events=host.recordedFilterEvents(true);
     check(events.size()==1 && CachedHost::filterLayers[size_t(events.front().index)]==1 && frames().empty() && selected()==0,
           "the first preview fills hidden A while the previous Detail layer remains visible");
-    std::array<float,98> firstSnapshot{};
+    std::array<float,kNativeFilterPreviewParameters[0].size()> firstSnapshot{};
     for(size_t slot=0;slot<firstSnapshot.size();++slot)firstSnapshot[slot]=plugin->getNormalised(kNativeFilterPreviewParameters[0][slot]);
     plain(kFilterBaseCutoffParameters[0],7000);process();host.resumeFilterCallback.store(true,std::memory_order_release);
     unsigned movingCutoff=0;
@@ -1334,8 +1349,20 @@ void testNativeFilterLatestFrame() {
         const size_t slot=size_t(std::find(bank.begin(),bank.end(),event.index)-bank.begin());
         check(event.value==firstSnapshot[slot],"followup cutoff edits cannot bend an unfinished preview snapshot");++firstPoints;
     }
-    check(firstPoints==98,"the first selector switch follows both complete49-point filter curves");
-    finalDetail();const auto saved=plugin->internalSaveState();
+    check(firstPoints==kNativeFilterPreviewParameters[0].size(),
+          "the first selector switch follows both complete active preview curves");
+    finalDetail();
+    for(size_t bank=0;bank<kAllNativeFilterPreviewParameters.size();++bank) {
+        const auto& active=kNativeFilterPreviewParameters[bank];
+        const auto& original=kAllNativeFilterPreviewParameters[bank];
+        for(const int index:active)
+            check(std::find(original.begin(),original.end(),index)!=original.end(),
+                  "an active preview value retains its original parameter identity");
+        for(const int index:original)if(!previewIds[size_t(index)])
+            check(host.parameterCallbacks[size_t(index)].load()==0,
+                  "omitted preview samples never publish callbacks");
+    }
+    const auto saved=plugin->internalSaveState();
     const auto motionBegin=frames().size();
     for(int edit=0;edit<12;++edit) {
         const auto before=frames().size();host.filterCallbackPaused.store(false);host.resumeFilterCallback.store(false);
@@ -1490,6 +1517,8 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
     check(wait([&]{return plugin->visualsReady() && scopePublished(1) && scopePublished(2) &&
                           scopePublished(3) && scopePublished(5) && scopePublished(6);}),
           "native oscillator, filter and LFO plots publish without a graph request");
+    check(host.oscillatorsBeforeFirstFilterDetail.load()==7,
+          "cold native views publish all three oscillators before refining the filter preview");
     const auto graphPoints=[&](int graph) {
         std::array<float,virion_visual::wavePoints+1> result{};
         for(size_t point=0;point<result.size();++point)
@@ -1636,10 +1665,13 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
               tableCallbacks()-beforeCallbacks<=unsigned(kNativeTablePoints+1),
               "moving Position publishes only the visible wavetable highlight");
         if(densePaths) {
-            constexpr int focusIntervals=kNativeTableReferenceLayers-1;
+            constexpr int focusIntervals=kNativeTableFocusLayouts-1;
             const int focusIndex=ids[virion_native_graph::tableFocusDepth];
-            check(cached(focusIndex)==13.f/focusIntervals,
+            check(cached(focusIndex)==7.f/focusIntervals,
                   "the wavetable highlight uses the layout nearest to the current Position");
+            effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.85f);
+            check(wait([&]{return plugin->visualsReady() && surface()!=after;}) && cached(focusIndex)==7.f/focusIntervals,
+                  "Position still changes highlight samples within one horizontal focus layout");
             check(pathChosen(1) && callbacks(paths[0])==1 && callbacks(paths[1])==1,
                   "Position leaves both dense reference paths untouched");
             const int table=kWavetableIdParameters[0];
@@ -2024,7 +2056,7 @@ void testFactoryPresetApply(bool filePreset=false) {
     for(const int index:kUIGraphRequestParameters)transient[size_t(index)]=true;
     transient[size_t(kNativeFilterPreviewIndex)]=true;
     transient[size_t(kNativeFilterFrameIndex)]=true;
-    for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank)transient[size_t(index)]=true;
+    for(const auto& bank:kAllNativeFilterPreviewParameters)for(const int index:bank)transient[size_t(index)]=true;
     for(const auto& source:kNativeTableParameters)for(const int index:source)transient[size_t(index)]=true;
     for(const int index:kNativeTableAvailableParameters)transient[size_t(index)]=true;
     for(const int index:kNativeTableSingleParameters)transient[size_t(index)]=true;
@@ -3960,6 +3992,7 @@ void testArpVelocityKnobs(AEffect& effect,Virion& plugin) {
         set(knob,0);readback(0,"0");
         check(plugin.getInt(velocity)==0 && plugin.getBool(enabled),"zero velocity is its own enabled detent");
         process();
+        check(plugin.ready(),"ARP fixture supplies the resources required by its selected preset");
         const auto& playing=plugin.audiblePatch().arpeggiator.steps[step];
         check(playing.enabled && playing.velocity==0,"enabled zero velocity reaches the audio patch");
         const auto zero=plugin.internalSaveState();
@@ -4019,7 +4052,7 @@ void testCompactHostParameters() {
     auto* effect=createVirionEffect(nullptr);
     check(effect && effect->numParams<kParamCount,"packaged MPC effect advertises the compact parameter count");
     auto& plugin=*static_cast<Virion*>(effect->object);
-    int holes=0,reassigned=0,automation=0;
+    int holes=0,canonicalAliases=0,automation=0;
     for(int physical=0;physical<effect->numParams;++physical) {
         const int canonical=plugin.canonicalHostParameter(physical);
         const auto canAutomate=effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0);
@@ -4033,7 +4066,10 @@ void testCompactHostParameters() {
             continue;
         }
         const int alias=canonical>=kNativeMpcParameterLimit?kNativeMpcParameterAliases[size_t(canonical-kNativeMpcParameterLimit)]:canonical;
-        reassigned+=alias!=physical;
+        // A smaller skin may fit every existing MPC alias below the last
+        // sound-automation slot and need no further compact relocation.
+        // Still exercise nonidentity canonical bindings and their inverse.
+        canonicalAliases+=canonical!=physical;
         if(canAutomate && plugin.param(canonical).id.rfind("browser.",0)!=0) {
             ++automation;
             check(alias==physical,"MPC sound automation retains its existing numeric index");
@@ -4041,7 +4077,7 @@ void testCompactHostParameters() {
         check(plugin.hostParameter(canonical)==physical && effect->getParameter(effect,physical)==plugin.hostParameterValue(canonical),
               "published parameters have a reversible, readable canonical binding");
     }
-    check(holes && reassigned && automation,"compact build exercises inert slots, moved editor bindings and pinned sound automation");
+    check(holes && canonicalAliases && automation,"compact build exercises inert slots, canonical editor aliases and pinned sound automation");
     check(plugin.hostParameter(indexOf(plugin,"source0.algorithm.nativeRequired"))==-1 &&
           plugin.hostParameter(kBrowserCommandIndex)==-1,"hidden engine routing metadata and the unused shared browser command leave the host surface");
     for(const int index:kBrowserLoads)check(plugin.hostParameter(index)>=0,"every preset row retains its direct MPC load action");

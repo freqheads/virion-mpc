@@ -151,8 +151,8 @@
     "scope": "Historical broad research model at4f74252; not the current validated-default policy or joint qualification"
   },
   "source_audio_commit": "d2a883e2dbfc5e2317d479e354bd07011e047010",
-  "public_main_integrated": "e0e1f40",
-  "wrapper_source_scope": "d2a883e plus regenerated TUI/Qlinks/layout/Navigation to bind45R6 additions after5661main definitions; final file hashes recorded in joint receipt",
+  "public_main_integrated": "9b79909f58978599306eb8c3a96cc7f5c0fc313f",
+  "wrapper_source_scope": "c957395 plus9b79909 fastUI, regenerated bindings; exact source hashes in main-merge receipt. DSP audio epoch unchanged.",
   "binding": {
     "native_fields": 604,
     "published_main_definitions_unchanged": 5661,
@@ -174,7 +174,7 @@
     "editable_parameters": 451,
     "actual_resource_snapshots": 256,
     "factory_state_audio_noalloc": 256,
-    "skin_checks": 17,
+    "skin_checks": 18,
     "static_panel_checks": 9,
     "rate_lifecycle_SRC_MIDI_block_noalloc": true,
     "engine_thread": true,
@@ -207,6 +207,22 @@
     "final-validation/validated-defaults-joint-final.json": "4898cc41476fc5a8ac2daba66a014df4752fa5baf6f46955608c541da10f49f4",
     "candidates/validated-defaults-joint-v2/plan.json": "eb1ea9ea46034b93ded81d1302a1b057deb9be7e2e3e7107d379a9a99eab5599",
     "candidates/validated-defaults-joint-v2/result.json": "0a3db13db29bf0dfc386884e035b4551abceccbb4202c4e3ff541183df0717fc",
-    "candidates/validated-defaults-joint-v2/native-comparison.json": "bab44cd8e19181301314e56c415a4fbe6bde135cdbb24b673fb135fcc4bafa23"
+    "candidates/validated-defaults-joint-v2/native-comparison.json": "bab44cd8e19181301314e56c415a4fbe6bde135cdbb24b673fb135fcc4bafa23",
+    "final-validation/main-merge-9b79909.json": "0be14b1ff02b5df17e2732ffadfe1e30d848b3afd561260081da781f01946b96"
+  },
+  "main_merge": {
+    "public_parent": "9b79909f58978599306eb8c3a96cc7f5c0fc313f",
+    "validated_parent": "c957395a3730281fd80186f25bfbc6c24107281b",
+    "DSP_headers_unchanged": true,
+    "native_sdk_host": {
+      "passed": 19,
+      "warnings": 0,
+      "failures": 0
+    },
+    "skin_checks": 18,
+    "static_panel_checks": 9,
+    "full_compact_state_pass": true,
+    "receipt_sha256": "0be14b1ff02b5df17e2732ffadfe1e30d848b3afd561260081da781f01946b96",
+    "no_product_fix_from_fixture_failures": true
   }
 }

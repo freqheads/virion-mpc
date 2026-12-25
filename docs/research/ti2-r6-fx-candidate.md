@@ -155,6 +155,19 @@ round trips retain independent effect state and main's optimization defaults.
 This followup builds native only; it does not qualify a new ARM package or
 establish on-device performance or listening acceptance.
 
+The subsequent merge with main `9b79909` preserves its faster OSC/filter views.
+All 57 DSP headers and the native renderer source are unchanged from the
+validated bundle, so the retained bank measurements keep their original epoch.
+The regenerated combined wrapper passes native SDK 19/19, 18 skin and nine
+static-panel checks, actual-resource/factory checks and fresh full/compact
+state tests. All 5,661 main parameter definitions remain unchanged.
+
+The compact fixture supplies the complete preset resource cohort and checks
+readiness before asserting audible ARP state. A smaller skin can need no second
+relocation after permanent MPC aliases; the test checks real canonical aliases,
+inert slots, automation indices and reversible bindings instead. No product
+default or DSP algorithm was changed to resolve these fixture assumptions.
+
 The earlier broad importer/send-law candidate passed native SDK host 19/19 with no warnings,
 604 native bindings, all 256 factory state/audio checks, actual resources,
 44.1/48 kHz lifecycle/SRC, Engine Thread, held controls and skin checks. All

@@ -2790,7 +2790,7 @@ private:
                         return virion_native_graph::tableProjection(
                             table.sample(patch,size_t(osc),double(point)/count,position),surface.single?.5:position);
                     },false);
-                    constexpr int focusIntervals=kNativeTableReferenceLayers-1;
+                    constexpr int focusIntervals=kNativeTableFocusLayouts-1;
                     surface.points[virion_native_graph::tableFocusDepth]=surface.single?.5f:
                         float(std::round(position*focusIntervals)/focusIntervals);
                     surface.identity=id;
@@ -2992,9 +2992,15 @@ private:
                 auto frameInputs=cachedInputs;
                 if(graphs) {
                     std::array<float,kParamCount> values{};
-                    for(int index=0;index<kParamCount;++index)values[size_t(index)]=get(index);
                     const auto edits=displaySourceEdits();
-                    projectDisplayEdits(values,edits);
+                    if(edits.any()) {
+                        // Pending UI gestures can consult selector and menu readbacks.
+                        for(int index=0;index<kParamCount;++index)values[size_t(index)]=get(index);
+                        projectDisplayEdits(values,edits);
+                    } else {
+                        for(const int index:kPatchParameters)values[size_t(index)]=get(index);
+                        for(const int index:kOscillatorNativeRequiredParameters)values[size_t(index)]=get(index);
+                    }
                     const double rate=visualRate_.load(),tempo=visualTempo_.load();
                     const auto patch=virion_filter_ui::settled(makePatch(values),rate,filtersReady_);
                     unsigned recalculate=graphs;
@@ -3009,11 +3015,10 @@ private:
                         }
                         if(automaticGraphs_) {
                             const unsigned other=recalculate&~virion_native_graph::nativeFilterMask;
-                            const bool filters=(recalculate&virion_native_graph::nativeFilterMask)!=0 || showDetail;
-                            // Filter layers switch only when their full snapshot
-                            // has transferred. Alternate them with oscillator
-                            // updates so neither can starve the other.
-                            const bool selectFilter=filters && (!other || preferFilter);
+                            const bool filterChanged=(recalculate&virion_native_graph::nativeFilterMask)!=0;
+                            // Publish the responsive filter preview and other plots
+                            // before the longer transfer of the settled filter layer.
+                            const bool selectFilter=filterChanged?(!other || preferFilter):showDetail && !other;
                             graphs=selectFilter?virion_native_graph::nativeFilterMask:0;
                             if(!selectFilter && other) {
                                 for(unsigned step=0;step<virion_native_graph::graphCount;++step) {
@@ -3024,17 +3029,14 @@ private:
                                     break;
                                 }
                             }
-                            if(filters && other) {
-                                preferFilter=!selectFilter;
-                            }
-                            if((other&~graphs) || (filters && !selectFilter))visualDirty_.store(true,std::memory_order_release);
+                            if(filterChanged && other)preferFilter=!selectFilter;
+                            if((other&~graphs) || (filterChanged && !selectFilter))visualDirty_.store(true,std::memory_order_release);
                             recalculate&=graphs;
                         }
                     }
                     const bool preview=nativeTabs_ && graphs==virion_native_graph::nativeFilterMask &&
                         (!showDetail || frameRevision!=observedFilterRevision);
-                    // Preview only solves the 49 visible frequency bins. The
-                    // complete graph gets its own solve when movement stops.
+                    // Solve the motion view first and refine when movement stops.
                     if(nativeTabs_ && graphs==virion_native_graph::nativeFilterMask && !preview)recalculate=graphs;
                     if(recalculate)computeVisualFrame(patch,recalculate,rate,tempo,nativeRequired,preview);
                     // A restore may interrupt the frame after it wrote to
@@ -3057,7 +3059,8 @@ private:
                         const float normal=param(index).toNormalised(plain);
                         const bool changed=getNormalised(index)!=normal;
                         writeVisual(index,normal);
-                        if(host_ && effect_ && ((!filterFrame && changed) || notified[value]!=normal))queue[count++]=int(value);
+                        if(host_ && effect_ && hostParameter(index)>=0 &&
+                           ((!filterFrame && changed) || notified[value]!=normal))queue[count++]=int(value);
                     };
                     if(filterFrame) {
                         const auto& preview=virion_native_graph::nativeFilterPreviewPoints;
@@ -3510,7 +3513,7 @@ private:
         for(const int index:kNativeCurveEndParameters)result[size_t(index)]=true;
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
         result[kNativeFilterPreviewIndex]=true;result[kNativeFilterFrameIndex]=true;
-        for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
+        for(const auto& bank:kAllNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
         for(const auto& source:kNativeTableParameters)for(const int index:source)result[size_t(index)]=true;
         for(const int index:kNativeTableAvailableParameters)result[size_t(index)]=true;
         for(const int index:kNativeTableSingleParameters)result[size_t(index)]=true;
@@ -3633,7 +3636,7 @@ private:
         for(const int index:virion_native_graph::parameters())result[size_t(index)]=true;
         for(const int index:kScopeWindowParameters)result[size_t(index)]=true;
         result[kNativeCurveTimeIndex]=true;result[kNativeFilterPreviewIndex]=true;result[kNativeFilterFrameIndex]=true;
-        for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
+        for(const auto& bank:kAllNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
         return result;
     }();
     inline static constexpr auto kNativeTableVisualParameters=[] {

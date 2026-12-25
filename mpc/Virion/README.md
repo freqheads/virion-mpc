@@ -247,7 +247,7 @@ MAIN displays the type and table names for all three sources.
 
 Classic provides Shape and Wave Type / Pulse Width, with Key Follow on OSC1/2.
 Semitone and applicable Detune controls sit in the lower row of each source
-section. **More** opens the shared OSC Common controls.
+section. **OSC COMMON** is the second OSC step for shared controls.
 Shape morphs continuously from spectral at 0%, through saw at 50%, to pulse at
 100%. The adjacent knob blends the 64 spectral waves below 50% Shape, then
 adjusts pulse width from 50% to 100%. Its caption changes with its function.
@@ -270,7 +270,7 @@ The OSC mixer includes Osc 1/2 Bal, Osc 1+2 Vol, Osc 3, Sub, an
 icon-only square/triangle sub-wave switch, Noise, and Ring Mod. The switch
 is enabled only when OSC1 is Classic and OSC2 is not Hypersaw. Existing Sine
 sub-wave states remain stored until edited. Osc 1+2 Vol controls the existing
-OSC1/2 gain field; the broader oscillator section gain is available in More.
+OSC1/2 gain field. The broader oscillator section gain is available in OSC COMMON.
 Mixer levels and tuning have Q-Link assignments. Unison is in the OSC header.
 Rotaries and bars use the MPC's native rendering, with native full-resolution
 labels and simple panel fills. Buttons share small backgrounds and native
@@ -317,8 +317,8 @@ The MPC groups the editing views into six tabs.
 | Section | States/pages | Controls |
 | --- | --- | --- |
 | MAIN | 1 | Three Soft Knobs, oscillator summaries, filter 1/2 plots and controls, amp and filter envelope previews, and the preset browser |
-| OSC | 1 + More | OSC 1, OSC 2 and OSC 3 editors, mixer, and shared oscillator controls |
-| FILTER | 1 + More | Two filter panels and filter settings |
+| OSC | 2 | OSC 1, OSC 2 and OSC 3 editors and mixer, then OSC COMMON |
+| FILTER | 2 | Two filter panels, then FILTER COMMON |
 | MOD | 3 + ENV More | ENV with four envelopes, LFO with two panels, and MOD with the six-slot matrix |
 | FX | 3 | Effects 1: Reverb, Delay, Chorus; Effects 2: Distortion & Analog Coloration, Atomizer, EQ; More: filter bank |
 | ARP | 1 | All 32 steps with individual enable, length and velocity controls |
@@ -359,9 +359,8 @@ and sound parity remain unfinished. Phaser stages 1–6 select native allpass
 stages. Atomizer processes Virion's synth output; TI external-input/MIDI
 performance behavior has not been recovered.
 
-OSC, Filter and Envelope each have a **More / Back** view for their secondary settings.
-These views do not add host tab steps. Their controls use touch
-and the data wheel; Q-Links keep their primary-state assignments.
+OSC COMMON and FILTER COMMON are separate native steps. Envelope keeps a
+**More / Back** view for its secondary settings within its own step.
 
 All 455 native patch fields and eight macros remain available. Predefined choice
 lists open explicit option panels with radio buttons and native captions, page buttons for
@@ -495,12 +494,11 @@ The main filter page exposes cutoff, resonance, envelope amount, polarity,
 keyfollow, velocity-to-envelope and velocity-to-resonance for each filter.
 Analog Drive appears for Filter 1's analog modes; Cutoff Link appears on Filter 2.
 Filter type uses the same explicit labeled selection panel as the other menus.
-The revised native-control skin still needs hardware acceptance. More has three local
-views: Per-filter (independent polarity and velocity depths), Routing / Voice
-(routing, balance, cutoff link, filter-2 offset, keyfollow base and saturation),
-and Envelope / Legacy (filter ADSR, experimental raw TI2 envelope controls,
-sustain slope and compatibility controls).
-These local views open from the dedicated FILTER tab.
+FILTER COMMON is the second native step. It opens separately and contains
+the shared routing, balance, cutoff link, filter-2 offset and keyfollow
+settings along with the envelope and compatibility controls.
+During a filter edit the graph publishes a 31-sample preview per filter.
+Once the controls settle, the full 157-sample response appears.
 
 [filter-coverage.json](filter-coverage.json) maps all 27 referenced controls in
 the main TI2 filter/filter-envelope section to skin parameters. Per-filter
