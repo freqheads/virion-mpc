@@ -1,0 +1,88 @@
+diff --git a/include/virion/engine.hpp b/include/virion/engine.hpp
+index 529e642..cfaa4fa 100644
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -1484,6 +1484,43 @@ private:
+         double cents=std::numeric_limits<double>::quiet_NaN();
+         std::array<double,8> ratios{};
+     };
++    // Pure synth pan-law preparation; never shares oscillator/filter histories.
++    struct UnisonPan {
++        std::size_t count=0;
++        std::array<double,3> inputs{};
++        bool recovered=false;
++        std::uint8_t rawPan=0,rawSpread=0;
++        std::array<double,8> left{},right{};
++    };
++    const UnisonPan& prepareUnisonPan(std::size_t count,double pan,double modulation,double spread) {
++        auto& memo=unisonPanMemo_;
++        // Separate pan/modulation keys retain the original expression grouping.
++        // Bitwise comparison also distinguishes signed zero.
++        const std::array<double,3> inputs{{pan,modulation,spread}};
++        if(memo.count==count && std::memcmp(memo.inputs.data(),inputs.data(),inputs.size()*sizeof(double))==0 &&
++            memo.recovered==patch_.ti2UnisonMix && memo.rawPan==patch_.ti2PanRaw &&
++            memo.rawSpread==patch_.ti2UnisonSpreadRaw)return memo;
++        for(std::size_t index=0;index<count;++index) {
++            const double position=count>1?2.0*index/static_cast<double>(count-1)-1.0:0.0;
++            const double panPosition = std::clamp(pan + modulation + position * spread, -1.0, 1.0);
++            memo.left[index] = std::sqrt(1.0 - panPosition); memo.right[index] = std::sqrt(1.0 + panPosition);
++            if(patch_.ti2UnisonMix) {
++                const auto sat=[](int64_t word){return int32_t(std::clamp(word,int64_t{-0x800000},int64_t{0x7fffff}));};
++                const auto indexWord=ti2::rawUnisonIndex(unsigned(count),unsigned(index));
++                const auto basePan=sat(ti2::rawPanWord(patch_.ti2PanRaw)+std::llround((pan+modulation-(int(patch_.ti2PanRaw)-64)/64.0)*8388608.0));
++                const auto spreadWord=sat(int64_t(patch_.ti2UnisonSpreadRaw)*66052+std::llround((spread-patch_.ti2UnisonSpreadRaw/127.0)*8388608.0));
++                const auto p=ti2::unisonPan(basePan,spreadWord,indexWord);
++                const auto taper=ti2::unisonAmplitude(int64_t{0x400000}*(int64_t{1}<<24),indexWord)/4194304.0;
++                // Relative to the existing mono volume adapter. Full envelope,
++                // coefficient ramps, source cursors and bus quantization are not
++                // replaced by this component-level experimental connection.
++                memo.left[index]=taper*p.left/0x50c49c;memo.right[index]=taper*p.right/0x50c49c;
++            }
++        }
++        memo.count=count;memo.inputs=inputs;memo.recovered=patch_.ti2UnisonMix;
++        memo.rawPan=patch_.ti2PanRaw;memo.rawSpread=patch_.ti2UnisonSpreadRaw;
++        return memo;
++    }
+     static bool oscillatorResourcesReady(const Patch& patch,const ti2::OscillatorTables& tables) {
+         if(patch.ti2ClassicCoupled&&(patch.classicKeyFollowOverride[0]||patch.classicKeyFollowOverride[1]||!tables.hasClassicPitch||std::any_of(patch.classicWaveBlends.begin(),patch.classicWaveBlends.end(),[](double v){return v!=0;})))return false;
+         if(patch.ti2UnisonMix&&(!tables.hasRawPitch||!patch.ti2PitchControls))return false;
+@@ -2455,6 +2492,8 @@ private:
+             const double correction=(c[classicFollow1+source]-1)*(voice.note-60)-sourceKeyfollow(source);
+             followFactor[source]=std::exp2(correction/12);
+         }
++        const auto& panCoefficients=prepareUnisonPan(count,c[pan],mod.pan,
++            std::clamp(c[unisonSpread]+mod.ti(60),0.,1.));
+         for (std::size_t index = 0; index < count; ++index) {
+             auto& lane = voice.lanes[index];
+             lane.source1CycleFraction=false;
+@@ -2595,21 +2634,7 @@ private:
+                 if (analogFilterMode(patch_.filter1Mode)) (void)analogDither_.next();
+                 if (analogFilterMode(patch_.filter2Mode)) (void)analogDither_.next();
+             }
+-            const auto spread = std::clamp(c[unisonSpread] + mod.ti(60), 0., 1.);
+-            const double panPosition = std::clamp(c[pan] + mod.pan + position * spread, -1.0, 1.0);
+-            lane.panLeft = std::sqrt(1.0 - panPosition); lane.panRight = std::sqrt(1.0 + panPosition);
+-            if(patch_.ti2UnisonMix) {
+-                const auto sat=[](int64_t word){return int32_t(std::clamp(word,int64_t{-0x800000},int64_t{0x7fffff}));};
+-                const auto indexWord=ti2::rawUnisonIndex(unsigned(count),unsigned(index));
+-                const auto basePan=sat(ti2::rawPanWord(patch_.ti2PanRaw)+std::llround((c[pan]+mod.pan-(int(patch_.ti2PanRaw)-64)/64.0)*8388608.0));
+-                const auto spreadWord=sat(int64_t(patch_.ti2UnisonSpreadRaw)*66052+std::llround((spread-patch_.ti2UnisonSpreadRaw/127.0)*8388608.0));
+-                const auto p=ti2::unisonPan(basePan,spreadWord,indexWord);
+-                const auto taper=ti2::unisonAmplitude(int64_t{0x400000}*(int64_t{1}<<24),indexWord)/4194304.0;
+-                // Relative to the existing mono volume adapter. Full envelope,
+-                // coefficient ramps, source cursors and bus quantization are not
+-                // replaced by this component-level experimental connection.
+-                lane.panLeft=taper*p.left/0x50c49c;lane.panRight=taper*p.right/0x50c49c;
+-            }
++            lane.panLeft=panCoefficients.left[index];lane.panRight=panCoefficients.right[index];
+         }
+         stamp.count=filterCount;stamp.indices=designIndices;
+         for(unsigned i=0;i<2;++i)stamp.versions[i]=filterTemplates[i]->version;
+@@ -2665,6 +2690,7 @@ private:
+     bool ti2FineDrift_=false;
+     int64_t fineCoefficient_=0;
+     UnisonDetune unisonDetuneMemo_{};
++    UnisonPan unisonPanMemo_{};
+     std::array<std::uint64_t,3> sourcePitchKeys_{};
+     std::array<double,3> sourcePitchRatios_{};
+     std::array<bool,3> sourcePitchReady_{};
