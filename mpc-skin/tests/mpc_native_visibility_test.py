@@ -197,7 +197,7 @@ class NativeVisibilityTests(unittest.TestCase):
                     match=re.fullmatch(rf'Source {osc+1} scope (\d+) native envelope',name)
                     if match and allowed(gates,values):
                         active.append((int(match[1]),node,position,clip))
-                        if native_tabs:self.assertFalse(allowed(gates,{**values,details:1}))
+                        if native_tabs:self.assertTrue(allowed(gates,{**values,details:1}))
                     elif not native_tabs and name in ('Waveform caption','Reference wave caption') and allowed(gates,values):
                         captions.append(node['componentData']['data']['text'])
                 with self.subTest(source=osc,algorithm=selected):
@@ -212,8 +212,8 @@ class NativeVisibilityTests(unittest.TestCase):
                         self.assertFalse(allowed(table_gates,{**values,available:0}))
                         self.assertFalse(allowed(missing_gates,{**values,available:1}))
                         self.assertEqual(allowed(missing_gates,{**values,available:0}),use_table)
-                        self.assertFalse(allowed(table_gates,{**values,details:1,available:1}))
-                        self.assertFalse(allowed(missing_gates,{**values,details:1,available:0}))
+                        self.assertEqual(allowed(table_gates,{**values,details:1,available:1}),use_table)
+                        self.assertEqual(allowed(missing_gates,{**values,details:1,available:0}),use_table)
                         self.assertEqual(table['bounds']['bounds'],
                                          f'{plot_left} {plot_top} {projection.span} {plot_height}')
                     for point,node,position,clip in active:

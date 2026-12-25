@@ -410,16 +410,18 @@ def generate_header(parameters):
     lines.append('constexpr int kNativeCurveTimeIndex='+str(byid['visual.curve.time'])+';')
     lines.append('constexpr int kNativeFilterPreviewIndex='+str(byid['visual.filter.preview'])+';')
     lines.append('constexpr int kNativeFilterFrameIndex='+str(byid['visual.filter.frame'])+';')
-    preview_size=2*len(graphics.NATIVE_FILTER_PREVIEW_POINTS)
-    lines.append(f'inline constexpr std::array<std::array<int,{preview_size}>,2> kNativeFilterPreviewParameters{{{{')
-    for bank in range(2):
-        indices=[byid[graphics.native_filter_preview_key(bank,channel,point)]
-                 for point in graphics.NATIVE_FILTER_PREVIEW_POINTS for channel in range(2)]
-        lines.append('    {{'+','.join(map(str,indices))+'}},')
-    lines.append('}};')
+    for name,points in (('kNativeFilterPreviewParameters',graphics.NATIVE_FILTER_PREVIEW_POINTS),
+                        ('kAllNativeFilterPreviewParameters',graphics.NATIVE_FILTER_PREVIEW_PARAMETER_POINTS)):
+        lines.append(f'inline constexpr std::array<std::array<int,{2*len(points)}>,2> {name}{{{{')
+        for bank in range(2):
+            indices=[byid[graphics.native_filter_preview_key(bank,channel,point)]
+                     for point in points for channel in range(2)]
+            lines.append('    {{'+','.join(map(str,indices))+'}},')
+        lines.append('}};')
     lines.append(f'constexpr int kNativeTableLayers={graphics.NATIVE_TABLE_LAYERS};')
     lines.append(f'constexpr int kNativeTablePoints={graphics.NATIVE_TABLE_POINTS};')
     lines.append(f'constexpr int kNativeTableReferenceLayers={graphics.NATIVE_TABLE_REFERENCE_LAYERS};')
+    lines.append(f'constexpr int kNativeTableFocusLayouts={graphics.NATIVE_TABLE_FOCUS_LAYOUTS};')
     lines.append(f'constexpr int kNativeTableReferencePoints={graphics.NATIVE_TABLE_REFERENCE_POINTS};')
     table_count=(graphics.NATIVE_TABLE_LAYERS+1)*graphics.NATIVE_TABLE_POINTS
     lines.append(f'inline constexpr std::array<std::array<int,{table_count}>,3> kNativeTableParameters{{{{')
@@ -848,7 +850,7 @@ def main():
                                choices=['Detail','Preview A','Preview B'],min=0,max=2,default=0,
                                scale=1,unit='',readonly=True))
     for bank in range(2):
-        for point in graphics.NATIVE_FILTER_PREVIEW_POINTS:
+        for point in graphics.NATIVE_FILTER_PREVIEW_PARAMETER_POINTS:
             for channel in range(2):
                 identity=graphics.native_filter_preview_key(bank,channel,point)
                 if identity not in existing:

@@ -88,15 +88,16 @@ The native MPC OSC tab has three bordered sections for OSC 1, OSC 2 and OSC 3.
 Each section places a 204-pixel-tall waveform above two rows of controls for
 the selected type. The six table-based modes show a Wavetable menu under Type.
 OSC 2 places FM Mode beside Wavetable. Classic Shape and Wave Type / PW sit
-together. The mixer occupies its own row beneath the three sections, and
-**More** opens the shared OSC Common controls.
+together. The mixer occupies its own row beneath the three sections.
+**OSC COMMON** is the second native step under **OSC** and loads separately.
 
 MAIN has read-only oscillator summaries, filter and envelope previews, filter
 controls, and the TI Soft Knobs. MAIN and OSC use the same source samples, with
 385 × 240 and 385 × 204 pixel wavetable projections, respectively. The standard
 skin draws 17 reference slices per oscillator. The dense option draws 100 per
 surface, using three native Path bindings in MAIN and three in OSC. Each slice
-shows two periods, and the red trace follows the active table position.
+shows two periods. The live red trace and the reference paths share nine
+horizontal positions, and the red trace tracks continuously as Position changes.
 One-frame tables show the centered red trace. Grain and formant plots show the
 source table before phase and window processing. The old four-choice type
 handles keep their stored ranges, and the algorithm aliases drive the eight-type
@@ -112,8 +113,9 @@ The graphs are read-only, with tuning on the knobs and switches. The separate
 Offset alias respects the DSP range without renumbering or narrowing the
 legacy saved parameter. Curves and readouts include settled macro/link clamps.
 The two filters each expose type, cutoff, resonance, envelope amount/polarity,
-keyfollow and both velocity depths. Shared routing and legacy controls remain
-available in More.
+keyfollow and both velocity depths. **FILTER COMMON** is the second native
+step under **FILTER** for shared routing and legacy controls. The motion
+preview publishes 31 samples per filter. The settled response uses 157.
 
 Classic oscillators use one continuous Shape knob: spectral at 0%, pure saw
 at 50%, and pulse at 100%. The same Wave Select / PW knob continuously

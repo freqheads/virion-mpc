@@ -66,9 +66,10 @@ struct CachedHost {
     std::atomic<int> pauseFilterParameter{-1};
     mutable std::mutex filterEventMutex;
     std::vector<FilterEvent> filterEvents;
-    std::array<std::array<float,98>,2> pendingPreviewValues{};
+    std::array<std::array<float,kNativeFilterPreviewParameters[0].size()>,2> pendingPreviewValues{};
     std::array<bool,2> pendingPreviewCaptured{};
     std::atomic<unsigned> visibleFilterWrites{0};
+    std::atomic<int> oscillatorsBeforeFirstFilterDetail{-1};
     void resetFilterExpectations() {
         std::lock_guard<std::mutex> lock(filterEventMutex);pendingPreviewCaptured.fill(false);
     }
@@ -132,6 +133,18 @@ struct CachedHost {
             host.notificationCallbacks.fetch_add(1);
             host.parameterCallbacks[size_t(index)].fetch_add(1);
             if(graphParameters[size_t(index)])host.graphCallbacks.fetch_add(1);
+            if(index==kNativeFilterFrameIndex && value==0.f) {
+                int ready=0;
+                for(int source=0;source<3;++source) {
+                    const int end=virion_native_graph::parameter(source,virion_native_graph::segments(source));
+                    const int surface=kNativeTableAvailableParameters[size_t(source)];
+                    if(host.parameterCallbacks[size_t(end)].load() ||
+                       (host.parameterCallbacks[size_t(surface)].load() && host.values[size_t(surface)].load()>.5f))
+                        ready|=1<<source;
+                }
+                int first=-1;
+                host.oscillatorsBeforeFirstFilterDetail.compare_exchange_strong(first,ready);
+            }
             const auto tick=plugin->visualWorkerTick();
             if(host.captureFilterEvents.load() && (filterGraphParameters[size_t(index)] || index==kNativeFilterPreviewIndex || index==kNativeFilterFrameIndex)) {
                 const int visible=int(std::lround(host.values[size_t(kNativeFilterFrameIndex)].load()*2));
@@ -1093,7 +1106,8 @@ void testNativeGraphDemand() {
                                   "fresh hidden preview parameters reach their matching cached host bindings once");
                         }
                     }
-                    check(previewPoints==49,"the settled request populated one49-point preview bank per filter");
+                    check(previewPoints==virion_native_graph::nativeFilterPreviewPoints.size(),
+                          "the settled request populated the active preview points for each filter");
                 }
                 for(int point=0;point<=virion_native_graph::segments(graph);++point) {
                     const int index=virion_native_graph::parameter(graph,point);
@@ -1253,8 +1267,9 @@ void testNativeFilterLatestFrame() {
         checkEvents();
     };
     std::array<bool,kParamCount> previewIds{};
-    check(kNativeFilterPreviewParameters.size()==2 && kNativeFilterPreviewParameters[0].size()==98,
-          "two independent native preview banks retain49 points for each filter");
+    check(kNativeFilterPreviewParameters.size()==2 && kNativeFilterPreviewParameters[0].size()==62 &&
+          kAllNativeFilterPreviewParameters[0].size()==98,
+          "active preview banks have 31 points per filter and retain their 49-point saved parameter layout");
     for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank) {
         check(!previewIds[size_t(index)] && plugin->hostParameter(index)<kNativeMpcParameterLimit &&
               std::find(virion_native_graph::parameters().begin(),virion_native_graph::parameters().end(),index)==virion_native_graph::parameters().end(),
@@ -1268,7 +1283,7 @@ void testNativeFilterLatestFrame() {
     auto events=host.recordedFilterEvents(true);
     check(events.size()==1 && CachedHost::filterLayers[size_t(events.front().index)]==1 && frames().empty() && selected()==0,
           "the first preview fills hidden A while the previous Detail layer remains visible");
-    std::array<float,98> firstSnapshot{};
+    std::array<float,kNativeFilterPreviewParameters[0].size()> firstSnapshot{};
     for(size_t slot=0;slot<firstSnapshot.size();++slot)firstSnapshot[slot]=plugin->getNormalised(kNativeFilterPreviewParameters[0][slot]);
     plain(kFilterBaseCutoffParameters[0],7000);process();host.resumeFilterCallback.store(true,std::memory_order_release);
     unsigned movingCutoff=0;
@@ -1289,8 +1304,20 @@ void testNativeFilterLatestFrame() {
         const size_t slot=size_t(std::find(bank.begin(),bank.end(),event.index)-bank.begin());
         check(event.value==firstSnapshot[slot],"followup cutoff edits cannot bend an unfinished preview snapshot");++firstPoints;
     }
-    check(firstPoints==98,"the first selector switch follows both complete49-point filter curves");
-    finalDetail();const auto saved=plugin->internalSaveState();
+    check(firstPoints==kNativeFilterPreviewParameters[0].size(),
+          "the first selector switch follows both complete active preview curves");
+    finalDetail();
+    for(size_t bank=0;bank<kAllNativeFilterPreviewParameters.size();++bank) {
+        const auto& active=kNativeFilterPreviewParameters[bank];
+        const auto& original=kAllNativeFilterPreviewParameters[bank];
+        for(const int index:active)
+            check(std::find(original.begin(),original.end(),index)!=original.end(),
+                  "an active preview value retains its original parameter identity");
+        for(const int index:original)if(!previewIds[size_t(index)])
+            check(host.parameterCallbacks[size_t(index)].load()==0,
+                  "omitted preview samples never publish callbacks");
+    }
+    const auto saved=plugin->internalSaveState();
     const auto motionBegin=frames().size();
     for(int edit=0;edit<12;++edit) {
         const auto before=frames().size();host.filterCallbackPaused.store(false);host.resumeFilterCallback.store(false);
@@ -1445,6 +1472,8 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
     check(wait([&]{return plugin->visualsReady() && scopePublished(1) && scopePublished(2) &&
                           scopePublished(3) && scopePublished(5) && scopePublished(6);}),
           "native oscillator, filter and LFO plots publish without a graph request");
+    check(host.oscillatorsBeforeFirstFilterDetail.load()==7,
+          "cold native views publish all three oscillators before refining the filter preview");
     const auto graphPoints=[&](int graph) {
         std::array<float,virion_visual::wavePoints+1> result{};
         for(size_t point=0;point<result.size();++point)
@@ -1591,10 +1620,13 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
               tableCallbacks()-beforeCallbacks<=unsigned(kNativeTablePoints+1),
               "moving Position publishes only the visible wavetable highlight");
         if(densePaths) {
-            constexpr int focusIntervals=kNativeTableReferenceLayers-1;
+            constexpr int focusIntervals=kNativeTableFocusLayouts-1;
             const int focusIndex=ids[virion_native_graph::tableFocusDepth];
-            check(cached(focusIndex)==13.f/focusIntervals,
+            check(cached(focusIndex)==7.f/focusIntervals,
                   "the wavetable highlight uses the layout nearest to the current Position");
+            effect.setParameter(&effect,plugin->hostParameter(kWavetablePositionParameters[0]),.85f);
+            check(wait([&]{return plugin->visualsReady() && surface()!=after;}) && cached(focusIndex)==7.f/focusIntervals,
+                  "Position still changes highlight samples within one horizontal focus layout");
             check(pathChosen(1) && callbacks(paths[0])==1 && callbacks(paths[1])==1,
                   "Position leaves both dense reference paths untouched");
             const int table=kWavetableIdParameters[0];
@@ -1979,7 +2011,7 @@ void testFactoryPresetApply(bool filePreset=false) {
     for(const int index:kUIGraphRequestParameters)transient[size_t(index)]=true;
     transient[size_t(kNativeFilterPreviewIndex)]=true;
     transient[size_t(kNativeFilterFrameIndex)]=true;
-    for(const auto& bank:kNativeFilterPreviewParameters)for(const int index:bank)transient[size_t(index)]=true;
+    for(const auto& bank:kAllNativeFilterPreviewParameters)for(const int index:bank)transient[size_t(index)]=true;
     for(const auto& source:kNativeTableParameters)for(const int index:source)transient[size_t(index)]=true;
     for(const int index:kNativeTableAvailableParameters)transient[size_t(index)]=true;
     for(const int index:kNativeTableSingleParameters)transient[size_t(index)]=true;
