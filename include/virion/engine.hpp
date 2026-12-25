@@ -426,7 +426,10 @@ private:
         auto& voice = voices_[0];
         const double previous = voice.note + voice.tiGlide;
         voice.tiGlide = previous - note;
-        voice.note = note; voice.velocity = velocity / 127.;
+        voice.note = note;
+        const double nextVelocity = velocity / 127.;
+        if (voice.velocity != nextVelocity) voice.ti2VelocityDepth = 128;
+        voice.velocity = nextVelocity;
         voice.frequency = 440. * std::exp2((note - 69.) / 12.);
         voice.held = true; voice.releaseVelocity = 0.; voice.serial = ++serial_;
         voice.tick = 0; voice.controlPhase = 0;
@@ -2483,10 +2486,15 @@ private:
             if(!ti2ClassicKeyfollow_||!patch_.ti2PitchControls)return 0.0;
             return ti2::classicKeyfollowSemitones(patch_.ti2KeyfollowRaw[source],unsigned(voice.note));
         };
+        const auto keyfollowGlide=[&](unsigned source) {
+            return mod.glide * ti2::classicKeyfollowCorrection(patch_.ti2KeyfollowRaw[source]) / 524288.0;
+        };
+        const double glideFollow1=ti2ClassicKeyfollow_&&patch_.ti2PitchControls ? keyfollowGlide(0) : 0.;
+        const double glideFollow2=ti2ClassicKeyfollow_&&patch_.ti2PitchControls ? keyfollowGlide(1) : 0.;
         // Source-local transpose/keyfollow factors are invariant across unison
         // lanes. Keep each original expression and multiply in the same order.
-        const double sourcePitch1=sourcePitchRatio(0,(c[osc1Transpose]+sourceKeyfollow(0)) / 12.0);
-        const double sourcePitch2=sourcePitchRatio(1,(c[osc2Transpose]+sourceKeyfollow(1)) / 12.0 + c[detune] / 1200.0);
+        const double sourcePitch1=sourcePitchRatio(0,(c[osc1Transpose]+sourceKeyfollow(0)+glideFollow1) / 12.0);
+        const double sourcePitch2=sourcePitchRatio(1,(c[osc2Transpose]+sourceKeyfollow(1)+glideFollow2) / 12.0 + c[detune] / 1200.0);
         const double sourcePitch3=sourcePitchRatio(2,c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
         std::array<double,3> pitchOffsets{}, pitchFactors{{1.,1.,1.}};
         if (mod.tiOffsets) for (unsigned source = 0; source < 3; ++source) {
@@ -2501,7 +2509,8 @@ private:
         const std::array<bool,2> followEnabled{{follows(0,patch_.oscillator1),follows(1,patch_.oscillator2)}};
         std::array<double,2> followFactor{{1,1}};
         for(unsigned source=0;source<2;++source)if(followEnabled[source]) {
-            const double correction=(c[classicFollow1+source]-1)*(voice.note-60)-sourceKeyfollow(source);
+            const double correction=(c[classicFollow1+source]-1)*(voice.note+mod.glide-60)-sourceKeyfollow(source)-
+                (source ? glideFollow2 : glideFollow1);
             followFactor[source]=std::exp2(correction/12);
         }
         for (std::size_t index = 0; index < count; ++index) {
@@ -2523,6 +2532,10 @@ private:
                 input.commonOffset=c[bend]+(std::clamp(mod.pitch,-48.0,48.0) + mod.glide)+position*(unisonCents-100.0*patch_.ti2UnisonDetuneRaw/127.0)/100.0;
                 input.sourceOffset[0]=c[osc1Transpose]-(int(patch_.ti2CoarseRaw[0])-64)-(int(patch_.ti2TransposeRaw)-64);
                 input.sourceOffset[1]=c[osc2Transpose]-(int(patch_.ti2CoarseRaw[1])-64)-(int(patch_.ti2TransposeRaw)-64);
+                if (mod.glide != 0.) {
+                    input.sourceOffset[0] += keyfollowGlide(0);
+                    input.sourceOffset[1] += keyfollowGlide(1);
+                }
                 ti2::RawPitchFrame frame;
                 if(ti2::prepareRawPitch(ti2Oscillators_,input,frame)) {
                     bool finePrepared=false;

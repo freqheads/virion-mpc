@@ -2078,6 +2078,9 @@ void testFactoryPresetApply(bool filePreset=false) {
         // of the compact program records used by the VST dispatcher.
         auto values=valuesForPatch(patch);
         values[kBrowserCurrentIndex]=float(program);
+        // The remembered Mono choice is a project preference. Only the
+        // canonical Key Mode and Portamento are part of the factory sound.
+        values[kLastMonoModeIndex]=reference->get(kLastMonoModeIndex);
         FactorySetterCounter::count.store(0);reference->setParameterObserver(&FactorySetterCounter::observe);
         {Virion::ChoiceRestoreScope guard(*reference);
             for(int index=0;index<kParamCount;++index)reference->set(index,values[size_t(index)]);
@@ -2092,6 +2095,9 @@ void testFactoryPresetApply(bool filePreset=false) {
             check(virionDispatcher(&factoryEffect,effSetChunk,1,chunk.size(),chunk.data(),0)==1,"each factory reference loads through the VST chunk dispatcher");
         } else virionDispatcher(&factoryEffect,effSetProgram,0,program,nullptr,0);
         subject->setParameterObserver(nullptr);
+        const auto mode=patch.keyMode;
+        check(subject->getInt(kKeyModeIndex)==int(mode) && subject->getBool(kMonoSwitchIndex)==virion::monophonic(mode),
+              "factory program loads each preset's key mode and derives the Mono indicator");
         const unsigned writes=FactorySetterCounter::count.load();
         check(writes<retained,"native program dispatcher skips unchanged values as well as transient display fields");
         totalWrites+=writes;maxWrites=std::max(maxWrites,writes);
@@ -2100,6 +2106,8 @@ void testFactoryPresetApply(bool filePreset=false) {
         check(!allocation_probe::allocations,"factory apply and first sound block remain allocation-free");
         check(subject->currentProgram()==int(program) && virion::samePatch(subject->audiblePatch(),reference->audiblePatch()),
               "all 256 optimized factory programs retain the full-setter native patch");
+        check(subject->audiblePatch().keyMode==mode && subject->audiblePatch().tiModulation.portamento==patch.tiModulation.portamento,
+              "factory program replaces both audible key mode and glide, including zero glide");
         check(sl==rl && sr==rr,"all 256 factory programs retain exact note-on audio outcomes");
         for(int index=0;index<kParamCount;++index) {
             if(!transient[size_t(index)])check(subject->getNormalised(index)==reference->getNormalised(index),"factory apply preserves every persistent/native/UI alias including optional metadata");

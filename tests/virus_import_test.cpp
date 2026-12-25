@@ -345,6 +345,8 @@ int main() {
             std::ostringstream compact;check(saveSparsePreset(compact,converted.patch),"imported patch saves in the sparse format");
             std::istringstream sparseInput(compact.str());Patch sparse;
             check(loadPreset(sparseInput,sparse) && samePatch(loaded,sparse),"sparse import preserves the full converted patch");
+            check(unsigned(loaded.keyMode)==patch.parameters[94] && loaded.tiModulation.portamento==patch.parameters[5],
+                  "all factory key modes and glide values survive SysEx import and preset reload");
             check(loaded.arpeggiator.pattern==patch.parameters[130],"factory Arp pattern survives state reload");
             if (patch.parameters[0]>=11) {
                 check(unsigned(loaded.arpeggiator.mode)==patch.parameters[143],"modern factory Arp restores its B:15 mode");

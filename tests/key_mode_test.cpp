@@ -94,6 +94,11 @@ void glide() {
     e.noteOn(69,100);render(e,512);e.noteOn(81,100);render(e,512);e.noteOn(76,100);
     const double hz=frequency(render(e,2048));check(hz>440&&hz<520,"mid-glide retarget starts from current pitch");
     e.noteOff(76);check(frequency(render(e,2048))<600,"fallback also starts from current pitch");
+    Engine fixedPitch;p.classicKeyFollowOverride[0]=true;p.classicKeyFollow[0]=0;
+    check(fixedPitch.setPatch(p),"fixed Key Follow fixture");
+    render(fixedPitch,16000);fixedPitch.noteOn(60,100);render(fixedPitch,512);
+    fixedPitch.noteOn(72,100);
+    check(std::abs(frequency(render(fixedPitch,4096))-261.626)<1,"zero Key Follow stays fixed throughout glide");
     // Temporal response must agree across rates for the same elapsed time.
     for(double rate:{44100.,48000.,96000.}){
         double offset=-12;const unsigned steps=unsigned(rate)/16;
@@ -102,6 +107,22 @@ void glide() {
         const double expected=-12*std::exp(-seconds/(.005*std::exp2(800./127)));
         check(std::abs(offset-expected)<1e-10,"rate-independent portable glide coefficient");
     }
+}
+void recoveredVelocity() {
+    using namespace virion;
+    ti2::EnvelopeTables tables;
+    tables.hasVelocityGuard=tables.hasSustainSlope=true;
+    tables.velocityGuard=123;
+    tables.attack.fill(16384);tables.decay.fill(8192);
+    for(unsigned i=0;i<33;++i)tables.sustain[i]=static_cast<int>(i*200000);
+    auto p=tone(KeyMode::mono4);p.ti2AmplitudeVelocity=true;p.ti2AmplitudeVelocityDepth=127;
+    Engine legato,loud,quiet;
+    for(auto* e:{&legato,&loud,&quiet})check(e->setTI2EnvelopeTables(tables)&&e->setPatch(p),"velocity fixture");
+    legato.noteOn(69,32);loud.noteOn(69,127);quiet.noteOn(69,32);
+    render(legato,512);render(loud,512);render(quiet,512);
+    legato.noteOn(69,127);
+    const auto current=render(legato,512);
+    check(current==render(loud,512)&&current!=render(quiet,512),"legato retarget updates recovered AMP velocity without restarting the envelope");
 }
 void persistence() {
     using namespace virion;
@@ -153,4 +174,4 @@ void blocksAndAllocation() {
     check(a.activeVoices()==1,"new Hold phrase releases old chord");a.allNotesOff();render(a,128);check(a.activeVoices()==0,"Hold obeys all notes off");
 }
 }
-int main(){modes();legatoEnvelopes();glide();persistence();effectTails();blocksAndAllocation();std::cout<<"PASS: key modes, legato, glide, stack, sustain, presets, import, allocation\n";}
+int main(){modes();legatoEnvelopes();glide();recoveredVelocity();persistence();effectTails();blocksAndAllocation();std::cout<<"PASS: key modes, legato, glide, stack, sustain, presets, import, allocation\n";}

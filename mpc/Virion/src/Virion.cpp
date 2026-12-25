@@ -571,7 +571,6 @@ public:
         if(ctx.numOutputs<2)return;
         processChoiceCommands();
         processBrowser();
-        syncMonoSwitch();
         refreshTIMatrixReadbacks();
         for(size_t osc=0;osc<3;++osc)if(pendingWavetableChoice_[osc].exchange(false))rememberWavetableChoice(osc);
         const unsigned explicitTypeEdits=syncOscillatorTypes(true);
@@ -1396,6 +1395,7 @@ private:
             if(!localRefresh)browserDisplayDirty_.store(true,std::memory_order_release);
         } else {
             syncLfoWaveforms();
+            syncMonoSwitch();
             stateLoadPending_.store(true,std::memory_order_release);
         }
         committedProgram_.store(program,std::memory_order_release);
