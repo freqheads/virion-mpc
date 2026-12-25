@@ -1,0 +1,158 @@
+{
+  "baseline": "e0e1f40265acdbc54b68ea750759ecac7f18894d",
+  "candidate_engine_sha256": "a1468f04dd1017c404448a49ac9bcbf3326dac7c0648c89746cbe4a3bc3dfe05",
+  "runtime_pin": "567bd58a2ed590b79abbea3cfca752ad74a2e2ac",
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+  "native_flags": [
+    "-O2",
+    "-std=c++17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-pedantic",
+    "-isystem",
+    "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1"
+  ],
+  "sdk_commit": "c2a720c87dd68cec2d95fe0382099f9b279c3707",
+  "sdk_sources_sha256": {
+    "tools/build.py": "6959d665affec550d37008ed0e6cd914ed2e791e0520c253e88571031ed63170",
+    "framework/mpc_plugin.h": "d77aaf02e97d1e25ca852e4577c22f1a3edbae06d7c597fcb3c69ea296e27492"
+  },
+  "artifacts_sha256": {
+    "build/benchmark": "8c977e7fa3fa44445d11986857d36c6bb49f9229a817932b28bd09b77edc3e7e",
+    "mpc/Virion/build/native/virion.dylib": "2444894a32756ab665052432fb8ee6ea7d04efd8f69c9011c08e2feb7acec9fe",
+    "mpc/Virion/build/FreqHeads - VST - Virion/VST/virion-arm32.so": "864c0968b3d2f38abc4d7aca5126f96fe97369149805846f40f4b3677ef9d838",
+    "mpc/Virion/build/FreqHeads - VST - Virion/VST/virion-arm64.so": "782a840665973fabe91a0bc0f587a40ae1f5654162bc725ea1f553aaa4560a70"
+  },
+  "reference_benchmark_sha256": "506e00c6ebbce68ad22dbbd412d43fbd6d0046599292e3dd3503abefc11ea319",
+  "checks": {
+    "make_all_test": {
+      "exit_code": 0,
+      "pass_lines": [
+        "PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 Engine cases and noalloc (AArch64 NEON Unison-lane and independent-note admission exercised)",
+        "PASS: default scalar-only lookup bounds, event/block consistency, zero allocations, setup guards and preset isolation",
+        "PASS: explicit SOURCE1 reset-cycle mean and guarded stored-word wrapper",
+        "PASS: default-OFF classic cycle shape extension",
+        "PASS: default-OFF SOURCE1 cycle profile prerequisites",
+        "PASS: Classic spectral/saw/pulse audio, continuous blends, fitted display ranges, silent pulse, all 64 visual wave selections, and scoped free-running phase",
+        "PASS: primary source keyfollow isolation, physical pitch, guards, serialization and allocation-free partitions",
+        "PASS: optional recovered section gain, source routing, callback invariance and allocation guards",
+        "PASS: 595 serialized field comparisons, allocation-free no-op updates and live edit controls",
+        "PASS: legacy v9/v10 Unison and Ring Mod, modern precedence, source export and native preset state",
+        "PASS: serial balance0 F2-invariance, audible F1, center positive control, allocation-free rendering",
+        "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations",
+        "PASS: unison filter/wave rounding, word bridge, bounded sampling, histories and prepared controls",
+        "PASS: cross-call Unison, modulation, analog injection and effect setup contracts",
+        "PASS: Send signed endpoints, continuous controls, excluded modes and setup guards",
+        "PASS: native classic reset, fractional control ramp, output compensation and continuation",
+        "PASS: native decoded-wave/HyperSaw audio, ownership, blocks, allocations, import, presets and rate guards",
+        "PASS: recovered filter impulse, engine audio, resources, metadata, blocks, allocation and rates",
+        "PASS: live AMP stage/ramp/slope updates, terminal states, two-rate Engine audio and unchanged filter reset policy",
+        "PASS: audible TI2 stages, slopes, retrigger, lifecycle, preset controls, blocks, allocation and rates",
+        "PASS: recovered kernel ties, saturation, histories, fractional state and target advancement; controlled DSP modes only",
+        "PASS: private envelope resource parsing, integer interpolation and signed conversion ordering",
+        "PASS: 100-slot resources, frame/mip interpolation, harmonic limits, atomic parsing and zero-allocation native rendering",
+        "PASS: arp modes, user patterns/rests, hold, octaves, swing, velocity, 18 clocks, resource checks, native voices and live matrix timing",
+        "PASS: all 256 factory presets, MIDI running status/split SysEx, both checksums and atomic malformed-input rejection",
+        "PASS: section mixer volume, oscillator 3, transpose, ring/FM sidebands, sync, stereo unison, full polyphony and legacy presets",
+        "PASS: triangle tuning/harmonics, DC, high frequencies and preset storage",
+        "PASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs",
+        "PASS: filter modes, modulation, events, stereo effects, tails, realtime allocation, rates",
+        "PASS: native preset round-trips, versions, malformed input, atomic load",
+        "PASS: Virus checksums, exact round trips, banks, MIDI, corruption, conversion, rendering",
+        "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established",
+        "PASS: sparse native CLI presets, SysEx/MIDI lossless extraction, conversion/render equivalence, output guards"
+      ],
+      "python_tests": 4
+    },
+    "asan_ubsan_pan_probe": {
+      "exit_code": 0,
+      "flags": [
+        "-O1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ]
+    },
+    "engine_thread_wrapper": {
+      "default_fixture": "PASS",
+      "actual_resources": "PASS",
+      "scope": "latency, exact stereo PCM, lifecycle, bounded overflow recovery"
+    },
+    "sdk_host": {
+      "result": "PASS",
+      "checks": 19,
+      "warnings": 0,
+      "failures": 0,
+      "mode": "VIRION_SYNC_HOST_TEST=1",
+      "host_sha256": "9851bad012f4fd61651470023d8800972092ff37df5325d4805b8c1278a075f1"
+    },
+    "sdk_all_targets": {
+      "exit_code": 0,
+      "targets": [
+        "native",
+        "arm32",
+        "arm64"
+      ],
+      "package_validation": "PASS",
+      "arm_execution": false
+    },
+    "full_virion_wrapper": {
+      "result": "incomplete",
+      "time_limit_seconds": 360,
+      "last_completed": "native library build and parameter dump; adapter executable built",
+      "followup_default_adapter_limit_seconds": 60,
+      "followup_result": "timeout, not a pass"
+    },
+    "initial_setup_failures": [
+      "No setuptools in fresh venv; built pinned wheel using existing build environment.",
+      "Pillow absent; installed an existing local wheel after unavailable network install.",
+      "Preset preview initially lacked native resources; read-only validated source cohort fixed preview.",
+      "First partial ARM64 package lacked ARM32; subsequent all-target build and validation passed."
+    ]
+  },
+  "resource_cohort": {
+    "source": "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-edm-round6-effects/mpc/Virion/Content",
+    "sha256": {
+      "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+      "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+      "ti2-envelope.tables": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+      "ti2-filter.tables": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+      "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+      "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+      "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+      "ti2-effect-presets.tables": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b"
+    },
+    "owned_copies": [
+      "mpc/Virion/Content/ti2-oscillators.tables",
+      "mpc/Virion/Content/ti2-waves.t2w",
+      "mpc/Virion/Content/ti2-envelope.tables",
+      "mpc/Virion/Content/ti2-filter.tables",
+      "mpc/Virion/Content/ti2-arpeggiator.patterns",
+      "mpc/Virion/Content/classic-waveforms.vcw",
+      "mpc/Virion/Content/ti-wavetables.vwt",
+      "mpc/Virion/Content/ti2-effect-presets.tables"
+    ]
+  },
+  "log_sha256": {
+    "native-tests.log": "0f46b799883aeaeb5617acc9aea1ea99a9cd5975f0f236aaccfa38fd813d9419",
+    "host-test.log": "e70fd04ca4d2ddcb752204c28d5489de9ad6bd7a6455d9cde6046158f8c79d5f",
+    "sdk-build.log": "8656ff20246c6688da66391e832503891468f6c9ca46c6c469817c7f904fbd28",
+    "arm64-build.log": "94f6132298b7b116599627a52a2480d294e66044789a9066cb3bfe511d2ad5db",
+    "all-target-build.log": "0ca3d8dd2f8efac0ac36c7c793dcea2c3586aa457196235b7ac51cd4f165572f",
+    "wrapper-complete.log": "71b1ffecd8c1804e14b31d12c68b0efdbcb51492b45df3a2c07e06096c68f04b",
+    "adapter-test.log": "620d24a8bb78606435baf987209ef39ad8f69b22042feb1e0b7ca9881340a642"
+  },
+  "retention": "Verified: owned timing executables, generated presets, timing console, all completed native/ARM builds, copied resources, test media, compiler caches and task environment removed. Original resources and maintained source preserved; rejected candidate retained as patch.",
+  "sdk_host_audio_sha256": "18d94660dfe2446e8b7758e7c6a8d33753deb677ca2b8651aabd16756cfa3c6f",
+  "restored_generated_artwork_files": 24,
+  "removed_owned_bytecode": [
+    "scripts/__pycache__/package_mpc_factory_xpl.cpython-313.pyc"
+  ],
+  "candidate_patch_sha256": "715bc13d3d04500ee240dffd5f7f9315809733ade8f0fc095fd8efa8ff842840",
+  "final_runtime_engine_sha256": "2c08420d9d84fa245e63cc0a208e4beaeb770f8994d07754dd829724ebb1d12c",
+  "decision": "No runtime optimization retained; performance gate failed.",
+  "cleanup_verified": true,
+  "timing_workspace_remaining": false
+}

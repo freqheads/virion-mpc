@@ -1,0 +1,2 @@
+# Optional report tooling only. Build native binaries with requirements-dsp-lab.txt.
+freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@30535e9bf065c79213ab0614a0b22ad739a79b3b

@@ -1,0 +1,2826 @@
+{
+  "reference_commit": "e0e1f40265acdbc54b68ea750759ecac7f18894d",
+  "platform": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "dsp_lab_tools": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev17",
+    "editable_install": true
+  },
+  "benchmark_summary_sha256": "89400b7908d9ad01936c10ca6d6781bc992a072561adda29ce10dfb3e01e117a",
+  "benchmark_source_sha256": "613154faee1091be9458801d74c75892b76f511602785735287c42b25f6834b1",
+  "patch_loader_sha256": "5675c21ba1760a9feb4cb7c76ba987a8edb25c11e35810562340412136187e1f",
+  "candidate_sources_sha256": {
+    "include/virion/arp_settings.hpp": "f6adf10d25887a8ab0a6d50192148af1b4a0b91f3b6aa29c05aa039c4ee4062d",
+    "include/virion/arpeggiator.hpp": "1e16d0b48f1dc34473b9b4949cd73b312c8f50e6c6064ece3c6b867b19a9d7b6",
+    "include/virion/classic_shape.hpp": "8b14068520ea2716890d4c172fa6db56112de67e572fc1933058e38f821c58de",
+    "include/virion/dsp.hpp": "865b43dcb2872726faef326e943c69909e42aefd0cb669f66850edd5428ce2a8",
+    "include/virion/effects.hpp": "cd3792569c78fc1903cb01e66ed2373343d00b7157b5e47e4fc602815ca8404f",
+    "include/virion/effects_common.hpp": "81a42e0ee66abc3ea7a17cdb33cb79fbed77510caf6422a46f82d1142f3d5d8d",
+    "include/virion/engine.hpp": "a1468f04dd1017c404448a49ac9bcbf3326dac7c0648c89746cbe4a3bc3dfe05",
+    "include/virion/extended_effect_fields.hpp": "805cdd3b8bf8f99f5b0c4db3afff74d9e1c77075888b5d21b03345bc517ea82e",
+    "include/virion/extended_effects.hpp": "656eeaa75c5b43fc9ce967f942aa1f147a28e62ab492ca2429ecc0174a8787a1",
+    "include/virion/native_output_rate.hpp": "7da3d6c6d72c4759f84a4e7a86e57772135f2318615d0037df10317a2a5b9915",
+    "include/virion/patch.hpp": "aa3b4502e74501ddc02f4e8b237fe3e83f2cb45f54c0ad5d1d04fb7fc9f499d7",
+    "include/virion/patch_equal.hpp": "572a6890810ff51aec1d10abc62f963e34613764df9deed325f0a16fd7c73282",
+    "include/virion/preset_defaults_v3.hpp": "c2edd3deff0c4bb12b8bf8000167c3ae9490163881ebf5ea388a756473200bf6",
+    "include/virion/preset_io.hpp": "925a943812c86acda3dee62ad1583af9383cef28f21e550a62ec4e1ac04ed928",
+    "include/virion/presets.hpp": "0b80d7f6218ce72ba1ed00af28831f5403dd7deab1a81e11cb3652ef8399fb0e",
+    "include/virion/ti2_analog.hpp": "24dab52d62dab3aa14a6b837fb6068dce1613f2b7df4a019a15451b0c8284cbb",
+    "include/virion/ti2_classic.hpp": "74084c4a9a64d1e40ebbf77d1f5e5000041b6275470180a0fc5178da7a9a02b0",
+    "include/virion/ti2_classic_controls.hpp": "9821faa2e330e623363b1641478915ca354586f1ffe11a04906189cb3eb3787f",
+    "include/virion/ti2_classic_cycle.hpp": "4e7c7a63d413ce56d92de55e1a4a1cb828a997ab37168f474a45e7842012d9e6",
+    "include/virion/ti2_classic_fine_state.hpp": "450417fdd877d8eb0e75849af855c1818a3b55fdbec2a713b44293dd2eee91c4",
+    "include/virion/ti2_classic_loop.hpp": "5c7df7bfa1d074f113eeb87d24aa9429af12cbe6ecbbbd6f0f2475f6d8d8fd4e",
+    "include/virion/ti2_classic_pitch.hpp": "7d830120da64e54dfcee045a16e25e39bab35247709a75485c867147af45a925",
+    "include/virion/ti2_classic_setup.hpp": "4441c34d4e5c999d32b498417d2bc16dcad1081a09837fe3ac7ae63054af04c0",
+    "include/virion/ti2_classic_voice.hpp": "00cb4edfda4e4627058336f64ce3bf375756804151e9b47d0c2ac77e3bd5179b",
+    "include/virion/ti2_effect_presets.hpp": "5434b693a306d68fd0b5b8a1a9ce4c403354d2850bba9d6d2117d1afc3e03c05",
+    "include/virion/ti2_effect_send.hpp": "7f05474d6adb90c5fe904a8841bdd87d6cb49f6a30b1bd6227a448012f56216a",
+    "include/virion/ti2_envelope.hpp": "fb307c58e26ca2ff55ad69cd37ab12c413d44b47c113418c7a29c2625bfe186e",
+    "include/virion/ti2_envelope_tables.hpp": "449290b73b4d5cf45faf6d8297cb5c2b5351991ea9ef45cd45472a3c25f0b3ff",
+    "include/virion/ti2_filter.hpp": "f64847d4ce1fc0092cc507404b104d21c5cb111696ab6242436ade762c8e3a91",
+    "include/virion/ti2_fine_runtime.hpp": "3cc7983269941872af74be33947ddc22298d27e962ed7f8f364f6d2bdecfdb08",
+    "include/virion/ti2_fine_supplier.hpp": "ebe67436446e86915b8ef49dd58ddc40b25830c7391ead4e731d7cbbe110e258",
+    "include/virion/ti2_grain.hpp": "81d60107caecac1cae7d9281ba47012085dee73e3ddc6611a3789309eadb2972",
+    "include/virion/ti2_high_fine_pitch.hpp": "3661036803d564fc2250c0089d58deec16f9c1ec24a7c6cebb6668ca64c7e18e",
+    "include/virion/ti2_kernels.hpp": "030a2c9a3b4482e9304729a1401816e5c13e64c29b289112c341f5071f8a50ab",
+    "include/virion/ti2_oscillator_controls.hpp": "c79fe12acc893ecbe354eca15b6013faddc84373823fb20e875c72c7771a47eb",
+    "include/virion/ti2_oscillator_mix.hpp": "d009396158d39e4a4a9aa00b28b7ae3b4e0e852573fd09ac83f4b06a921a01e9",
+    "include/virion/ti2_oscillators.hpp": "2365e16a7c3b55cc0df41c2fef061ec4f8e1760a17b8afb5ec235103cb067e0c",
+    "include/virion/ti2_output_highpass.hpp": "0ff2117e9ec53b072134a6b139b76f3d1a45ed8a82746538595daf0319a9b2e3",
+    "include/virion/ti2_pitch_controls.hpp": "919744067d13c0dbce0b3361fc11c6e9a5ebebc7d06ad02022ad114d152cc8d2",
+    "include/virion/ti2_raw_fine_pitch.hpp": "2473839a11180e6dfca34638e0a4dcda7f91ead17c701511335c5cda4ff85d5b",
+    "include/virion/ti2_section_gain.hpp": "ef6564222320460d31755692978fbfbb479be9efc08d1108a1e50612353a797a",
+    "include/virion/ti2_signal_words.hpp": "ebbe53a892c6057bd3db1fbaf68dcbf2bb82d5dd5a04f5689c4c566dadf58da7",
+    "include/virion/ti2_single_spectral.hpp": "b56a7b1b5de72b05ce36347b64ae3360fd117b56baf06528c37bfae90a50ea5e",
+    "include/virion/ti2_source_history.hpp": "1ae821704c0cfe4cc4782b990569756260cd0ee89b2cbfec0db673264147dcfe",
+    "include/virion/ti2_unison.hpp": "d7d09d678f37513a050a811b54523cd70bf32f948773426d01c3728baf9b9d01",
+    "include/virion/ti2_velocity.hpp": "a30a02a476028ab5204187abddc14ea001ff178da9c25ef94260028b75b2a50d",
+    "include/virion/ti2_waves.hpp": "d7dd36adecaff994507f0a2bdc0e94eb132dad530bd86ff653a3f7571493de34",
+    "include/virion/ti2_wavetable_phase.hpp": "a53f64629f7727e202ae46bad30fb6d3f823d39a56a1a6125f72f32a9400ffeb",
+    "include/virion/ti2_wavetable_pwm.hpp": "148a328c97b3859b07f81954c8a5dd6a197bc10a4f3d1c5ef4a052d36863e8f7",
+    "include/virion/ti_modulation.hpp": "1f39bcb4bfa0f77a2df6ec2c9a1b0dd573c10d4cfce24ecb85cf66bae4afb6bb",
+    "include/virion/virus_bank.hpp": "7312f81fd1e23c609ff571d949a67f0a21630caab75cb6422d5b6ba292b3b2f6",
+    "include/virion/virus_calibration.hpp": "e862c1da30fdb4cfb7bb2e15efd8ff3d92cb30aab903ab30e0110be9000238ac",
+    "include/virion/virus_import.hpp": "7b3df2c8a358b6ef37f326fd99593de51651d47314521865e6e680664d2523a1",
+    "include/virion/virus_performance.hpp": "c0f9a01a4804950661ff7e14edf25d472c64b33eebba482351a36710cbf121f4",
+    "include/virion/virus_sysex.hpp": "52a1516bcc5e1081b2c87c941b40eed35ae02765d41f7bee619c78aa137e9c49",
+    "include/virion/wavetable.hpp": "128a162209094e6d5e6ead6186158fa0049d5be0203bf58be949f9cef56c4ee5"
+  },
+  "binary_sha256": {
+    "reference": "506e00c6ebbce68ad22dbbd412d43fbd6d0046599292e3dd3503abefc11ea319",
+    "candidate": "8c977e7fa3fa44445d11986857d36c6bb49f9229a817932b28bd09b77edc3e7e"
+  },
+  "runtime_pin": "567bd58a2ed590b79abbea3cfca752ad74a2e2ac",
+  "cpu_clock": "legacy benchmark std::clock / CLOCKS_PER_SEC",
+  "scope": "Direct Engine; 16 held notes starting at MIDI48, velocity100; 48000Hz, block128, 1s sounding warmup; no host/SRC/GUI; shared filter and adaptive polyphony explicitly off; scalar dispatch; two generic saw sources, bypass filters, effects dry; m0=static, m1=key-dependent per-note pan, m2=LFO pan",
+  "cases": {
+    "u1-r0-m0": {
+      "preset_sha256": "5973657c8b11099f0a7a0db113ed7596d9ae878b47da4d29121d033d2adbef59",
+      "schema": "dsp-lab-paired-timing-v1",
+      "pair_count": 5,
+      "normalization": "raw batch totals divided only by explicit iterations",
+      "filtering": "none",
+      "statistics": {
+        "wall": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.3868125e-07,
+            "median": 8.415395833333333e-07,
+            "maximum": 8.57125e-07,
+            "mad": 2.858333333333354e-09
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.324916666666667e-07,
+            "median": 8.368666666666667e-07,
+            "maximum": 8.549229166666666e-07,
+            "mad": 2.945833333333334e-09
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.9928453588651999,
+            "median": 1.0055838245837647,
+            "maximum": 1.0259978303968877,
+            "mad": 0.0055242874847099
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -0.7206198901889227,
+            "median": 0.5552818618652755,
+            "maximum": 2.533906956394927,
+            "mad": 0.5493285064053
+          }
+        },
+        "cpu": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.381541666666666e-07,
+            "median": 8.4074375e-07,
+            "maximum": 8.529541666666667e-07,
+            "mad": 2.5895833333334e-09
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.320041666666666e-07,
+            "median": 8.3599375e-07,
+            "maximum": 8.527916666666667e-07,
+            "mad": 3.372916666666651e-09
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.9931890360091856,
+            "median": 1.0056818606598434,
+            "maximum": 1.0217671252021483,
+            "mad": 0.005724055171578479
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -0.6857671343394989,
+            "median": 0.5649759513525976,
+            "maximum": 2.1303411183680288,
+            "mad": 0.5691955805713023
+          }
+        }
+      },
+      "pairs": [
+        {
+          "pair_index": 0,
+          "reference": {
+            "wall_seconds": 0.402567,
+            "cpu_seconds": 0.402314,
+            "core_percent": 4.02314,
+            "realtime_load_percent": 4.02567,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.399596,
+            "cpu_seconds": 0.399362,
+            "core_percent": 3.99362,
+            "realtime_load_percent": 3.99596,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.3868125e-07,
+              "candidate_seconds_per_iteration": 8.324916666666667e-07,
+              "speedup": 1.0074350093594528,
+              "reduction_percent": 0.738013796461201
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.381541666666666e-07,
+              "candidate_seconds_per_iteration": 8.320041666666666e-07,
+              "speedup": 1.0073917899048983,
+              "reduction_percent": 0.7337552260174962
+            }
+          }
+        },
+        {
+          "pair_index": 1,
+          "reference": {
+            "wall_seconds": 0.403939,
+            "cpu_seconds": 0.403557,
+            "core_percent": 4.03557,
+            "realtime_load_percent": 4.03939,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.401696,
+            "cpu_seconds": 0.401277,
+            "core_percent": 4.01277,
+            "realtime_load_percent": 4.01696,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.415395833333333e-07,
+              "candidate_seconds_per_iteration": 8.368666666666667e-07,
+              "speedup": 1.0055838245837647,
+              "reduction_percent": 0.5552818618652755
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.4074375e-07,
+              "candidate_seconds_per_iteration": 8.3599375e-07,
+              "speedup": 1.0056818606598434,
+              "reduction_percent": 0.5649759513525976
+            }
+          }
+        },
+        {
+          "pair_index": 2,
+          "reference": {
+            "wall_seconds": 0.41142,
+            "cpu_seconds": 0.409418,
+            "core_percent": 4.09418,
+            "realtime_load_percent": 4.1142,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.400995,
+            "cpu_seconds": 0.400696,
+            "core_percent": 4.00696,
+            "realtime_load_percent": 4.00995,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.57125e-07,
+              "candidate_seconds_per_iteration": 8.3540625e-07,
+              "speedup": 1.0259978303968877,
+              "reduction_percent": 2.533906956394927
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.529541666666667e-07,
+              "candidate_seconds_per_iteration": 8.347833333333333e-07,
+              "speedup": 1.0217671252021483,
+              "reduction_percent": 2.1303411183680288
+            }
+          }
+        },
+        {
+          "pair_index": 3,
+          "reference": {
+            "wall_seconds": 0.407427,
+            "cpu_seconds": 0.406552,
+            "core_percent": 4.06552,
+            "realtime_load_percent": 4.07427,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.410363,
+            "cpu_seconds": 0.40934,
+            "core_percent": 4.0934,
+            "realtime_load_percent": 4.10363,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.488062499999999e-07,
+              "candidate_seconds_per_iteration": 8.549229166666666e-07,
+              "speedup": 0.9928453588651999,
+              "reduction_percent": -0.7206198901889227
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.469833333333334e-07,
+              "candidate_seconds_per_iteration": 8.527916666666667e-07,
+              "speedup": 0.9931890360091856,
+              "reduction_percent": -0.6857671343394989
+            }
+          }
+        },
+        {
+          "pair_index": 4,
+          "reference": {
+            "wall_seconds": 0.403134,
+            "cpu_seconds": 0.402879,
+            "core_percent": 4.02879,
+            "realtime_load_percent": 4.03134,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.40311,
+            "cpu_seconds": 0.402896,
+            "core_percent": 4.02896,
+            "realtime_load_percent": 4.0311,
+            "active_voices": 16,
+            "patch_complexity": 8,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.622599,
+            "checksum": 3.75049,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.398625e-07,
+              "candidate_seconds_per_iteration": 8.398125e-07,
+              "speedup": 1.0000595370990548,
+              "reduction_percent": 0.005953355459975551
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.3933125e-07,
+              "candidate_seconds_per_iteration": 8.393666666666667e-07,
+              "speedup": 0.999957805488265,
+              "reduction_percent": -0.004219629218704668
+            }
+          }
+        }
+      ]
+    },
+    "u1-r0-m1": {
+      "preset_sha256": "220c2994a7fb248bc6c54430a6bfa15909bb8d1e3c926b0a3cb61e0ba0d05213",
+      "schema": "dsp-lab-paired-timing-v1",
+      "pair_count": 5,
+      "normalization": "raw batch totals divided only by explicit iterations",
+      "filtering": "none",
+      "statistics": {
+        "wall": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.357083333333334e-07,
+            "median": 8.4500625e-07,
+            "maximum": 8.587750000000001e-07,
+            "mad": 9.187500000000029e-09
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.375645833333334e-07,
+            "median": 8.516125000000001e-07,
+            "maximum": 8.697979166666667e-07,
+            "mad": 1.4047916666666659e-08
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.9820600091496349,
+            "median": 0.9897213158444441,
+            "maximum": 0.997783752994172,
+            "mad": 0.004898204080458268
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -1.8267713462743806,
+            "median": -1.0385432738493572,
+            "maximum": -0.22211696664506952,
+            "mad": 0.5025343120360626
+          }
+        },
+        "cpu": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.337375e-07,
+            "median": 8.446770833333333e-07,
+            "maximum": 8.579375000000001e-07,
+            "mad": 8.020833333333345e-09
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.3646875e-07,
+            "median": 8.511979166666667e-07,
+            "maximum": 8.668958333333333e-07,
+            "mad": 1.308124999999999e-08
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.986600105097215,
+            "median": 0.9896661940352312,
+            "maximum": 0.9967347853700452,
+            "mad": 0.0026730337687216332
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -1.3581890812250252,
+            "median": -1.0441708554915996,
+            "maximum": -0.3275911183076241,
+            "mad": 0.27217958663885433
+          }
+        }
+      },
+      "pairs": [
+        {
+          "pair_index": 0,
+          "reference": {
+            "wall_seconds": 0.40114,
+            "cpu_seconds": 0.400194,
+            "core_percent": 4.00194,
+            "realtime_load_percent": 4.0114,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.402031,
+            "cpu_seconds": 0.401505,
+            "core_percent": 4.01505,
+            "realtime_load_percent": 4.02031,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.357083333333334e-07,
+              "candidate_seconds_per_iteration": 8.375645833333334e-07,
+              "speedup": 0.997783752994172,
+              "reduction_percent": -0.22211696664506952
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.337375e-07,
+              "candidate_seconds_per_iteration": 8.3646875e-07,
+              "speedup": 0.9967347853700452,
+              "reduction_percent": -0.3275911183076241
+            }
+          }
+        },
+        {
+          "pair_index": 1,
+          "reference": {
+            "wall_seconds": 0.412212,
+            "cpu_seconds": 0.41181,
+            "core_percent": 4.1181,
+            "realtime_load_percent": 4.12211,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.416493,
+            "cpu_seconds": 0.41611,
+            "core_percent": 4.1611,
+            "realtime_load_percent": 4.16493,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.587750000000001e-07,
+              "candidate_seconds_per_iteration": 8.6769375e-07,
+              "speedup": 0.9897213158444441,
+              "reduction_percent": -1.0385432738493572
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.579375000000001e-07,
+              "candidate_seconds_per_iteration": 8.668958333333333e-07,
+              "speedup": 0.9896661940352312,
+              "reduction_percent": -1.0441708554915996
+            }
+          }
+        },
+        {
+          "pair_index": 2,
+          "reference": {
+            "wall_seconds": 0.402251,
+            "cpu_seconds": 0.401815,
+            "core_percent": 4.01815,
+            "realtime_load_percent": 4.02251,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.40845,
+            "cpu_seconds": 0.406054,
+            "core_percent": 4.06054,
+            "realtime_load_percent": 4.0845,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.380229166666667e-07,
+              "candidate_seconds_per_iteration": 8.509375e-07,
+              "speedup": 0.9848231117639858,
+              "reduction_percent": -1.5410775858854198
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.371145833333333e-07,
+              "candidate_seconds_per_iteration": 8.459458333333334e-07,
+              "speedup": 0.9895605018051785,
+              "reduction_percent": -1.054963104911466
+            }
+          }
+        },
+        {
+          "pair_index": 3,
+          "reference": {
+            "wall_seconds": 0.410013,
+            "cpu_seconds": 0.409295,
+            "core_percent": 4.09295,
+            "realtime_load_percent": 4.10013,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.417503,
+            "cpu_seconds": 0.414854,
+            "core_percent": 4.14854,
+            "realtime_load_percent": 4.17503,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.5419375e-07,
+              "candidate_seconds_per_iteration": 8.697979166666667e-07,
+              "speedup": 0.9820600091496349,
+              "reduction_percent": -1.8267713462743806
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.526979166666667e-07,
+              "candidate_seconds_per_iteration": 8.642791666666667e-07,
+              "speedup": 0.986600105097215,
+              "reduction_percent": -1.3581890812250252
+            }
+          }
+        },
+        {
+          "pair_index": 4,
+          "reference": {
+            "wall_seconds": 0.405603,
+            "cpu_seconds": 0.405445,
+            "core_percent": 4.05445,
+            "realtime_load_percent": 4.05603,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.408774,
+            "cpu_seconds": 0.408575,
+            "core_percent": 4.08575,
+            "realtime_load_percent": 4.08774,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.629404,
+            "checksum": 3.78651,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.4500625e-07,
+              "candidate_seconds_per_iteration": 8.516125000000001e-07,
+              "speedup": 0.9922426573118641,
+              "reduction_percent": -0.7817989511911927
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.446770833333333e-07,
+              "candidate_seconds_per_iteration": 8.511979166666667e-07,
+              "speedup": 0.9923392278039528,
+              "reduction_percent": -0.7719912688527453
+            }
+          }
+        }
+      ]
+    },
+    "u1-r0-m2": {
+      "preset_sha256": "837bcf26a6b04e7db482ae1dec6c15fe9a60b78bc3a570ae7843a4e8fa79842a",
+      "schema": "dsp-lab-paired-timing-v1",
+      "pair_count": 5,
+      "normalization": "raw batch totals divided only by explicit iterations",
+      "filtering": "none",
+      "statistics": {
+        "wall": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.396145833333333e-07,
+            "median": 8.426166666666666e-07,
+            "maximum": 8.4728125e-07,
+            "mad": 3.0020833333332457e-09
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.431333333333333e-07,
+            "median": 8.479604166666668e-07,
+            "maximum": 1.1415458333333334e-06,
+            "mad": 4.827083333333436e-09
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.7364264830949261,
+            "median": 0.9978551475231007,
+            "maximum": 1.0042967737155981,
+            "mad": 0.0064416261924974405
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -35.7908797355267,
+            "median": -0.21494627574185632,
+            "maximum": 0.4278390440010327,
+            "mad": 0.642785319742889
+          }
+        },
+        "cpu": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.389187500000001e-07,
+            "median": 8.421020833333333e-07,
+            "maximum": 8.454125e-07,
+            "mad": 3.075000000000072e-09
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 8.423729166666667e-07,
+            "median": 8.470791666666667e-07,
+            "maximum": 1.1060333333333335e-06,
+            "mad": 4.706250000000049e-09
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.7596252373346191,
+            "median": 0.9977545388811553,
+            "maximum": 1.0024480801962417,
+            "mad": 0.004693541315086369
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -31.643862111376176,
+            "median": -0.22505145617905953,
+            "maximum": 0.24421017353462027,
+            "mad": 0.4692616297136798
+          }
+        }
+      },
+      "pairs": [
+        {
+          "pair_index": 0,
+          "reference": {
+            "wall_seconds": 0.406695,
+            "cpu_seconds": 0.405798,
+            "core_percent": 4.05798,
+            "realtime_load_percent": 4.06695,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.404955,
+            "cpu_seconds": 0.404807,
+            "core_percent": 4.04807,
+            "realtime_load_percent": 4.04955,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.4728125e-07,
+              "candidate_seconds_per_iteration": 8.4365625e-07,
+              "speedup": 1.0042967737155981,
+              "reduction_percent": 0.4278390440010327
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.454125e-07,
+              "candidate_seconds_per_iteration": 8.433479166666666e-07,
+              "speedup": 1.0024480801962417,
+              "reduction_percent": 0.24421017353462027
+            }
+          }
+        },
+        {
+          "pair_index": 1,
+          "reference": {
+            "wall_seconds": 0.406148,
+            "cpu_seconds": 0.405685,
+            "core_percent": 4.05685,
+            "realtime_load_percent": 4.06148,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.407021,
+            "cpu_seconds": 0.406598,
+            "core_percent": 4.06598,
+            "realtime_load_percent": 4.07021,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.461416666666667e-07,
+              "candidate_seconds_per_iteration": 8.479604166666668e-07,
+              "speedup": 0.9978551475231007,
+              "reduction_percent": -0.21494627574185632
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.451770833333334e-07,
+              "candidate_seconds_per_iteration": 8.470791666666667e-07,
+              "speedup": 0.9977545388811553,
+              "reduction_percent": -0.22505145617905953
+            }
+          }
+        },
+        {
+          "pair_index": 2,
+          "reference": {
+            "wall_seconds": 0.403519,
+            "cpu_seconds": 0.403282,
+            "core_percent": 4.03282,
+            "realtime_load_percent": 4.03519,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.547942,
+            "cpu_seconds": 0.530896,
+            "core_percent": 5.30896,
+            "realtime_load_percent": 5.47942,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.406645833333334e-07,
+              "candidate_seconds_per_iteration": 1.1415458333333334e-06,
+              "speedup": 0.7364264830949261,
+              "reduction_percent": -35.7908797355267
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.401708333333333e-07,
+              "candidate_seconds_per_iteration": 1.1060333333333335e-06,
+              "speedup": 0.7596252373346191,
+              "reduction_percent": -31.643862111376176
+            }
+          }
+        },
+        {
+          "pair_index": 3,
+          "reference": {
+            "wall_seconds": 0.404456,
+            "cpu_seconds": 0.404209,
+            "core_percent": 4.04209,
+            "realtime_load_percent": 4.04456,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.404704,
+            "cpu_seconds": 0.404339,
+            "core_percent": 4.04339,
+            "realtime_load_percent": 4.04704,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.426166666666666e-07,
+              "candidate_seconds_per_iteration": 8.431333333333333e-07,
+              "speedup": 0.999387206452123,
+              "reduction_percent": -0.06131692940642974
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.421020833333333e-07,
+              "candidate_seconds_per_iteration": 8.423729166666667e-07,
+              "speedup": 0.9996784876056971,
+              "reduction_percent": -0.032161579776812665
+            }
+          }
+        },
+        {
+          "pair_index": 4,
+          "reference": {
+            "wall_seconds": 0.403015,
+            "cpu_seconds": 0.402681,
+            "core_percent": 4.02681,
+            "realtime_load_percent": 4.03015,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 0.412671,
+            "cpu_seconds": 0.412294,
+            "core_percent": 4.12294,
+            "realtime_load_percent": 4.12671,
+            "active_voices": 16,
+            "patch_complexity": 9,
+            "estimated_adaptive_voice_limit": 16,
+            "peak_final_block": 0.624401,
+            "checksum": 4.47104,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u1-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 8.396145833333333e-07,
+              "candidate_seconds_per_iteration": 8.597312500000001e-07,
+              "speedup": 0.976601215011474,
+              "reduction_percent": -2.395940597744506
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 8.389187500000001e-07,
+              "candidate_seconds_per_iteration": 8.589458333333333e-07,
+              "speedup": 0.9766841137634796,
+              "reduction_percent": -2.3872494604910477
+            }
+          }
+        }
+      ]
+    },
+    "u8-r0-m0": {
+      "preset_sha256": "86458b3a3d021727ad4c4ec83fbd24d9b067c38a79d38506367450202db9d65c",
+      "schema": "dsp-lab-paired-timing-v1",
+      "pair_count": 5,
+      "normalization": "raw batch totals divided only by explicit iterations",
+      "filtering": "none",
+      "statistics": {
+        "wall": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.540479166666667e-06,
+            "median": 3.5696458333333335e-06,
+            "maximum": 3.5979791666666667e-06,
+            "mad": 2.7604166666666632e-08
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.5324375e-06,
+            "median": 3.5758541666666665e-06,
+            "maximum": 3.871375e-06,
+            "mad": 2.4375000000000084e-08
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.9291918246101192,
+            "median": 0.9982638180854225,
+            "maximum": 1.0185542324999852,
+            "mad": 0.011198708019789616
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -7.620404475641096,
+            "median": -0.17392014847410486,
+            "maximum": 1.8216244072193355,
+            "mad": 1.136519234142419
+          }
+        },
+        "cpu": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.5377291666666668e-06,
+            "median": 3.56425e-06,
+            "maximum": 3.5869583333333334e-06,
+            "mad": 1.6333333333333572e-08
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.5294374999999997e-06,
+            "median": 3.56225e-06,
+            "maximum": 3.8226666666666664e-06,
+            "mad": 1.7229166666666752e-08
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.9383392919427974,
+            "median": 1.000561442908274,
+            "maximum": 1.014491213779344,
+            "mad": 0.012225150966359788
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -6.571259307444777,
+            "median": 0.056112786701256745,
+            "maximum": 1.428421812088354,
+            "mad": 1.2362483491795473
+          }
+        }
+      },
+      "pairs": [
+        {
+          "pair_index": 0,
+          "reference": {
+            "wall_seconds": 1.72703,
+            "cpu_seconds": 1.71868,
+            "core_percent": 17.1868,
+            "realtime_load_percent": 17.2703,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.69557,
+            "cpu_seconds": 1.69413,
+            "core_percent": 16.9413,
+            "realtime_load_percent": 16.9557,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.5979791666666667e-06,
+              "candidate_seconds_per_iteration": 3.5324375e-06,
+              "speedup": 1.0185542324999852,
+              "reduction_percent": 1.8216244072193355
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.5805833333333334e-06,
+              "candidate_seconds_per_iteration": 3.5294374999999997e-06,
+              "speedup": 1.014491213779344,
+              "reduction_percent": 1.428421812088354
+            }
+          }
+        },
+        {
+          "pair_index": 1,
+          "reference": {
+            "wall_seconds": 1.70665,
+            "cpu_seconds": 1.70594,
+            "core_percent": 17.0594,
+            "realtime_load_percent": 17.0665,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.70471,
+            "cpu_seconds": 1.70325,
+            "core_percent": 17.0325,
+            "realtime_load_percent": 17.0471,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.5555208333333335e-06,
+              "candidate_seconds_per_iteration": 3.5514791666666664e-06,
+              "speedup": 1.0011380234761338,
+              "reduction_percent": 0.11367298508775381
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.5540416666666665e-06,
+              "candidate_seconds_per_iteration": 3.5484375e-06,
+              "speedup": 1.0015793336268897,
+              "reduction_percent": 0.15768432652965014
+            }
+          }
+        },
+        {
+          "pair_index": 2,
+          "reference": {
+            "wall_seconds": 1.69943,
+            "cpu_seconds": 1.69811,
+            "core_percent": 16.9811,
+            "realtime_load_percent": 16.9943,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.7217,
+            "cpu_seconds": 1.71815,
+            "core_percent": 17.1815,
+            "realtime_load_percent": 17.217,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.540479166666667e-06,
+              "candidate_seconds_per_iteration": 3.586875e-06,
+              "speedup": 0.9870651100656329,
+              "reduction_percent": -1.310439382616524
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.5377291666666668e-06,
+              "candidate_seconds_per_iteration": 3.579479166666667e-06,
+              "speedup": 0.9883362919419143,
+              "reduction_percent": -1.1801355624782905
+            }
+          }
+        },
+        {
+          "pair_index": 3,
+          "reference": {
+            "wall_seconds": 1.71343,
+            "cpu_seconds": 1.71084,
+            "core_percent": 17.1084,
+            "realtime_load_percent": 17.1343,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.71641,
+            "cpu_seconds": 1.70988,
+            "core_percent": 17.0988,
+            "realtime_load_percent": 17.1641,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.5696458333333335e-06,
+              "candidate_seconds_per_iteration": 3.5758541666666665e-06,
+              "speedup": 0.9982638180854225,
+              "reduction_percent": -0.17392014847410486
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.56425e-06,
+              "candidate_seconds_per_iteration": 3.56225e-06,
+              "speedup": 1.000561442908274,
+              "reduction_percent": 0.056112786701256745
+            }
+          }
+        },
+        {
+          "pair_index": 4,
+          "reference": {
+            "wall_seconds": 1.72668,
+            "cpu_seconds": 1.72174,
+            "core_percent": 17.2174,
+            "realtime_load_percent": 17.2668,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.85826,
+            "cpu_seconds": 1.83488,
+            "core_percent": 18.3487,
+            "realtime_load_percent": 18.5826,
+            "active_voices": 16,
+            "patch_complexity": 36,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.189185,
+            "checksum": -2.58403,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m0.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.59725e-06,
+              "candidate_seconds_per_iteration": 3.871375e-06,
+              "speedup": 0.9291918246101192,
+              "reduction_percent": -7.620404475641096
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.5869583333333334e-06,
+              "candidate_seconds_per_iteration": 3.8226666666666664e-06,
+              "speedup": 0.9383392919427974,
+              "reduction_percent": -6.571259307444777
+            }
+          }
+        }
+      ]
+    },
+    "u8-r0-m1": {
+      "preset_sha256": "361d7eb64b5dbd217071a8e0c1e743e4d4094ac011eb21eed02195afdd45d34e",
+      "schema": "dsp-lab-paired-timing-v1",
+      "pair_count": 5,
+      "normalization": "raw batch totals divided only by explicit iterations",
+      "filtering": "none",
+      "statistics": {
+        "wall": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.6217291666666663e-06,
+            "median": 3.6785208333333334e-06,
+            "maximum": 3.862416666666667e-06,
+            "mad": 3.50624999999998e-08
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.6274375000000003e-06,
+            "median": 3.6527083333333335e-06,
+            "maximum": 3.6848958333333334e-06,
+            "mad": 2.5270833333333264e-08
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.9974676324644955,
+            "median": 0.9984263455033108,
+            "maximum": 1.060393394990763,
+            "mad": 0.0009587130388152287
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -0.2538796701851531,
+            "median": -0.157613478828611,
+            "maximum": 5.695376383525009,
+            "mad": 0.09626619135654213
+          }
+        },
+        "cpu": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.6174166666666666e-06,
+            "median": 3.6670625e-06,
+            "maximum": 3.817e-06,
+            "mad": 2.6458333333333327e-08
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.6228125e-06,
+            "median": 3.643e-06,
+            "maximum": 3.6821875e-06,
+            "mad": 2.018750000000022e-08
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.9958923873376898,
+            "median": 0.9993423460517887,
+            "maximum": 1.0498100536891986,
+            "mad": 0.0022261259620275364
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -0.41245547355683865,
+            "median": -0.06580867415550973,
+            "maximum": 4.744672954327134,
+            "mad": 0.22241025034756
+          }
+        }
+      },
+      "pairs": [
+        {
+          "pair_index": 0,
+          "reference": {
+            "wall_seconds": 1.76569,
+            "cpu_seconds": 1.76019,
+            "core_percent": 17.6019,
+            "realtime_load_percent": 17.6569,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.76875,
+            "cpu_seconds": 1.76745,
+            "core_percent": 17.6745,
+            "realtime_load_percent": 17.6875,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.6785208333333334e-06,
+              "candidate_seconds_per_iteration": 3.6848958333333334e-06,
+              "speedup": 0.998269964664311,
+              "reduction_percent": -0.17330335449596834
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.6670625e-06,
+              "candidate_seconds_per_iteration": 3.6821875e-06,
+              "speedup": 0.9958923873376898,
+              "reduction_percent": -0.41245547355683865
+            }
+          }
+        },
+        {
+          "pair_index": 1,
+          "reference": {
+            "wall_seconds": 1.78127,
+            "cpu_seconds": 1.76882,
+            "core_percent": 17.6882,
+            "realtime_load_percent": 17.8127,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.76816,
+            "cpu_seconds": 1.76605,
+            "core_percent": 17.6605,
+            "realtime_load_percent": 17.6816,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.7109791666666663e-06,
+              "candidate_seconds_per_iteration": 3.6836666666666666e-06,
+              "speedup": 1.007414487376708,
+              "reduction_percent": 0.7359917362331325
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.6850416666666666e-06,
+              "candidate_seconds_per_iteration": 3.679270833333333e-06,
+              "speedup": 1.0015684720138163,
+              "reduction_percent": 0.15660157619205028
+            }
+          }
+        },
+        {
+          "pair_index": 2,
+          "reference": {
+            "wall_seconds": 1.74886,
+            "cpu_seconds": 1.74749,
+            "core_percent": 17.4749,
+            "realtime_load_percent": 17.4886,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.7533,
+            "cpu_seconds": 1.74864,
+            "core_percent": 17.4864,
+            "realtime_load_percent": 17.533,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.6434583333333336e-06,
+              "candidate_seconds_per_iteration": 3.6527083333333335e-06,
+              "speedup": 0.9974676324644955,
+              "reduction_percent": -0.2538796701851531
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.6406041666666666e-06,
+              "candidate_seconds_per_iteration": 3.643e-06,
+              "speedup": 0.9993423460517887,
+              "reduction_percent": -0.06580867415550973
+            }
+          }
+        },
+        {
+          "pair_index": 3,
+          "reference": {
+            "wall_seconds": 1.85396,
+            "cpu_seconds": 1.83216,
+            "core_percent": 18.3216,
+            "realtime_load_percent": 18.5396,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.74837,
+            "cpu_seconds": 1.74523,
+            "core_percent": 17.4523,
+            "realtime_load_percent": 17.4837,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.862416666666667e-06,
+              "candidate_seconds_per_iteration": 3.6424375e-06,
+              "speedup": 1.060393394990763,
+              "reduction_percent": 5.695376383525009
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.817e-06,
+              "candidate_seconds_per_iteration": 3.6358958333333335e-06,
+              "speedup": 1.0498100536891986,
+              "reduction_percent": 4.744672954327134
+            }
+          }
+        },
+        {
+          "pair_index": 4,
+          "reference": {
+            "wall_seconds": 1.73843,
+            "cpu_seconds": 1.73636,
+            "core_percent": 17.3636,
+            "realtime_load_percent": 17.3843,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.74117,
+            "cpu_seconds": 1.73895,
+            "core_percent": 17.3895,
+            "realtime_load_percent": 17.4117,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.193947,
+            "checksum": -2.49354,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m1.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.6217291666666663e-06,
+              "candidate_seconds_per_iteration": 3.6274375000000003e-06,
+              "speedup": 0.9984263455033108,
+              "reduction_percent": -0.157613478828611
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.6174166666666666e-06,
+              "candidate_seconds_per_iteration": 3.6228125e-06,
+              "speedup": 0.9985105954742804,
+              "reduction_percent": -0.14916261604736025
+            }
+          }
+        }
+      ]
+    },
+    "u8-r0-m2": {
+      "preset_sha256": "740aa1e72f4006aa0d0e5dcaa9c1adb5101b97fc371724380561d7f9af20e5c1",
+      "schema": "dsp-lab-paired-timing-v1",
+      "pair_count": 5,
+      "normalization": "raw batch totals divided only by explicit iterations",
+      "filtering": "none",
+      "statistics": {
+        "wall": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.5624583333333334e-06,
+            "median": 3.620729166666667e-06,
+            "maximum": 3.6490833333333332e-06,
+            "mad": 2.835416666666616e-08
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.5749791666666663e-06,
+            "median": 3.620125e-06,
+            "maximum": 3.660375e-06,
+            "mad": 4.0250000000000165e-08
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.9891689148425139,
+            "median": 0.9991794071944456,
+            "maximum": 1.0079992633771855,
+            "mad": 0.0026817586067497956
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -1.094968209672298,
+            "median": -0.08212667311253696,
+            "maximum": 0.7935782959190618,
+            "mad": 0.26933942590614546
+          }
+        },
+        "cpu": {
+          "reference_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.5615625e-06,
+            "median": 3.6180625e-06,
+            "maximum": 3.645375e-06,
+            "mad": 2.731249999999975e-08
+          },
+          "candidate_seconds_per_iteration": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 3.5737708333333337e-06,
+            "median": 3.617541666666667e-06,
+            "maximum": 3.655333333333333e-06,
+            "mad": 3.77916666666661e-08
+          },
+          "speedup": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": 0.9898037114718221,
+            "median": 0.9994176430850941,
+            "maximum": 1.007693991085106,
+            "mad": 0.002833736030803946
+          },
+          "reduction_percent": {
+            "count": 5,
+            "undefined_count": 0,
+            "minimum": -1.0301323797842876,
+            "median": -0.05826962520976142,
+            "maximum": 0.7635245573729188,
+            "mad": 0.28451063860237547
+          }
+        }
+      },
+      "pairs": [
+        {
+          "pair_index": 0,
+          "reference": {
+            "wall_seconds": 1.75156,
+            "cpu_seconds": 1.74978,
+            "core_percent": 17.4978,
+            "realtime_load_percent": 17.5156,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.73766,
+            "cpu_seconds": 1.73642,
+            "core_percent": 17.3642,
+            "realtime_load_percent": 17.3766,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.6490833333333332e-06,
+              "candidate_seconds_per_iteration": 3.620125e-06,
+              "speedup": 1.0079992633771855,
+              "reduction_percent": 0.7935782959190618
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.645375e-06,
+              "candidate_seconds_per_iteration": 3.617541666666667e-06,
+              "speedup": 1.007693991085106,
+              "reduction_percent": 0.7635245573729188
+            }
+          }
+        },
+        {
+          "pair_index": 1,
+          "reference": {
+            "wall_seconds": 1.74501,
+            "cpu_seconds": 1.74299,
+            "core_percent": 17.4298,
+            "realtime_load_percent": 17.4501,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.74266,
+            "cpu_seconds": 1.74154,
+            "core_percent": 17.4154,
+            "realtime_load_percent": 17.4266,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.6354375e-06,
+              "candidate_seconds_per_iteration": 3.630541666666667e-06,
+              "speedup": 1.0013485131924758,
+              "reduction_percent": 0.134669715359792
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.631229166666667e-06,
+              "candidate_seconds_per_iteration": 3.6282083333333336e-06,
+              "speedup": 1.0008325964376357,
+              "reduction_percent": 0.08319037974973131
+            }
+          }
+        },
+        {
+          "pair_index": 2,
+          "reference": {
+            "wall_seconds": 1.71686,
+            "cpu_seconds": 1.71616,
+            "core_percent": 17.1616,
+            "realtime_load_percent": 17.1686,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.71827,
+            "cpu_seconds": 1.71716,
+            "core_percent": 17.1716,
+            "realtime_load_percent": 17.1827,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.576791666666667e-06,
+              "candidate_seconds_per_iteration": 3.5797291666666665e-06,
+              "speedup": 0.9991794071944456,
+              "reduction_percent": -0.08212667311253696
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.5753333333333333e-06,
+              "candidate_seconds_per_iteration": 3.5774166666666665e-06,
+              "speedup": 0.9994176430850941,
+              "reduction_percent": -0.05826962520976142
+            }
+          }
+        },
+        {
+          "pair_index": 3,
+          "reference": {
+            "wall_seconds": 1.70998,
+            "cpu_seconds": 1.70955,
+            "core_percent": 17.0955,
+            "realtime_load_percent": 17.0998,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.71599,
+            "cpu_seconds": 1.71541,
+            "core_percent": 17.1541,
+            "realtime_load_percent": 17.1599,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "candidate",
+              "reference"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.5624583333333334e-06,
+              "candidate_seconds_per_iteration": 3.5749791666666663e-06,
+              "speedup": 0.9964976485876959,
+              "reduction_percent": -0.3514660990186824
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.5615625e-06,
+              "candidate_seconds_per_iteration": 3.5737708333333337e-06,
+              "speedup": 0.9965839070542901,
+              "reduction_percent": -0.3427802638121369
+            }
+          }
+        },
+        {
+          "pair_index": 4,
+          "reference": {
+            "wall_seconds": 1.73795,
+            "cpu_seconds": 1.73667,
+            "core_percent": 17.3667,
+            "realtime_load_percent": 17.3795,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/reference-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "candidate": {
+            "wall_seconds": 1.75698,
+            "cpu_seconds": 1.75456,
+            "core_percent": 17.5456,
+            "realtime_load_percent": 17.5698,
+            "active_voices": 16,
+            "patch_complexity": 37,
+            "estimated_adaptive_voice_limit": 10,
+            "peak_final_block": 0.188677,
+            "checksum": -3.43307,
+            "iterations": 480000,
+            "warmup_iterations": 48000,
+            "command": [
+              "/private/tmp/virion-perf-20261225/candidate-benchmark",
+              "/private/tmp/virion-perf-20261225/presets/u8-r0-m2.virion",
+              "48000",
+              "128",
+              "16",
+              "10",
+              "1",
+              "--shared-filter",
+              "0",
+              "--adaptive-polyphony",
+              "0"
+            ]
+          },
+          "metadata": {
+            "order": [
+              "reference",
+              "candidate"
+            ]
+          },
+          "derived": {
+            "wall": {
+              "reference_seconds_per_iteration": 3.620729166666667e-06,
+              "candidate_seconds_per_iteration": 3.660375e-06,
+              "speedup": 0.9891689148425139,
+              "reduction_percent": -1.094968209672298
+            },
+            "cpu": {
+              "reference_seconds_per_iteration": 3.6180625e-06,
+              "candidate_seconds_per_iteration": 3.655333333333333e-06,
+              "speedup": 0.9898037114718221,
+              "reduction_percent": -1.0301323797842876
+            }
+          }
+        }
+      ]
+    }
+  },
+  "oracle_sha256": "1df3bc868a74b1e3c78809eda45bcafe9139949c1e18aace817917fe63b61a15",
+  "acceptance": {
+    "static_unison8_at_least_2_percent": false,
+    "no_case_regresses_more_than_3_percent": true
+  },
+  "accepted": false,
+  "decision": "Rejected under predeclared gate. Engine restored byte-for-byte to baseline; candidate retained only as patch.",
+  "candidate_patch_sha256": "715bc13d3d04500ee240dffd5f7f9315809733ade8f0fc095fd8efa8ff842840",
+  "adapter_sha256": "8e750df255a6d2b219a88350dbe9a7a1a1022cd5bdef1d861b96b117012e7549",
+  "tooling_source_commit": "30535e9bf065c79213ab0614a0b22ad739a79b3b",
+  "coordination": {
+    "thread_ids": [
+      "01a28c82-ff32-7571-812d-45ac422e0238",
+      "01a2966d-d544-7de2-a4e9-bc352d0717fd",
+      "01a29447-cfd7-78b0-a975-92591c9f537c"
+    ],
+    "policy": "All three sent explicit quiet ACKs; START/END sent to all. Compiler/render process audit clear immediately before START. Light source/text review and normal app services remained. No whole-machine idle guarantee.",
+    "start_log_creation_utc": "2026-12-25T04:34:35.607179+00:00",
+    "final_report_write_utc": "2026-12-25T04:35:48.170302+00:00"
+  },
+  "timing_console_sha256": "2a093e4246dd37b7116fd54afd1fc151f92d9c408986aa0d5fc2cd894650e560",
+  "cleanup": "Verified: owned timing executables, generated presets, timing console, all completed native/ARM builds, copied resources, test media, compiler caches and task environment removed. Original resources and maintained source preserved; rejected candidate retained as patch."
+}
