@@ -1,0 +1,4 @@
+# Analysis/orchestration only. Keep runtime audio headers on requirements-dsp-lab.txt.
+# The absolute pacing observer additionally uses the recorded local DSP Lab
+# commit 775d808e85026cd870f16af2171721ced006fd95; it is not a production pin.
+freqheads-dsp-lab @ git+https://github.com/freqheads/dsp-lab.git@30535e9bf065c79213ab0614a0b22ad739a79b3b

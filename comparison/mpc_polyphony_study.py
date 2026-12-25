@@ -20,6 +20,8 @@ from dsp_lab.workspace import audio_workspace
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--binary', type=Path, required=True)
+    parser.add_argument('--build-metadata', type=Path,
+                        help='frozen compiler argv, binary and external-header hashes; required for paced observations')
     parser.add_argument('--content', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--programs', default=','.join(map(str, range(256))))
@@ -36,6 +38,11 @@ def main():
     content = args.content.resolve(strict=True)
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    build = json.loads(args.build_metadata.read_text()) if args.build_metadata else None
+    if args.paced and build is None:
+        raise ValueError('Paced measurements require frozen build metadata')
+    if build and build['binary_sha256'] != sha256(binary):
+        raise ValueError('Binary does not match its build receipt')
     programs = [int(value) for value in args.programs.split(',')]
     notes = [int(value) for value in args.notes.split(',')]
     blocks = [int(value) for value in args.blocks.split(',')]
@@ -55,7 +62,7 @@ def main():
         source_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip(),
         source_status=subprocess.check_output(['git', 'status', '--porcelain'], cwd=root, text=True),
         platform=platform.platform(), machine=platform.machine(), tools=toolchain(),
-        binary_sha256=sha256(binary),
+        binary_sha256=sha256(binary), build=build,
         content_sha256={name: digest for name, digest in bundle_hashes(content).items()
                         if not name.endswith('.profile')},
         omitted_profiles=sorted(path.name for path in content.glob('*.profile')),
@@ -104,17 +111,31 @@ def main():
             else:
                 row = json.loads(completed.stdout)
                 row.update(ordinal=ordinal, invalid=False)
+                failures = []
                 if row['readback_program'] != program or row['submitted'] != row['completed']:
-                    raise ValueError('Study readback/completion contract failed')
+                    failures.append('program readback/quiescent completion')
                 if row['expected_frames'] != row['delivered_frames'] + row['missing_frames']:
-                    raise ValueError('Delivery partition failed')
+                    failures.append('delivery partition')
+                if (row['worker'], row['adaptive'], row['paced'], row['instrumented'],
+                    row['requested_notes'], row['block'], row['rate'], row['frames']) != (
+                    args.worker, args.adaptive, args.paced, args.instrumented,
+                    requested, block, 44100, args.frames):
+                    failures.append('requested recipe readback')
                 callback = [entry for entry in row['observer']['rows']
                             if entry['role'] == 'audio_callback']
-                counts['completed'] += 1
-                counts['missing_worker_output'] += bool(row['missing_frames'])
-                counts['callback_wall_overrun'] += any(entry['wall_deadline_overruns'] for entry in callback)
-                counts['callback_cpu_overrun'] += any(entry['cpu_budget_overruns'] for entry in callback)
-                counts['scheduled_deadline_overrun'] += bool(row['scheduled_exits_after_deadline'])
+                if args.instrumented and (not callback or any(
+                    entry['cpu_valid_samples'] != entry['samples'] or
+                    entry['wall_valid_samples'] != entry['samples'] for entry in callback)):
+                    failures.append('callback clock coverage')
+                if failures:
+                    row.update(invalid=True, contract_failures=failures)
+                    counts['invalid'] += 1
+                else:
+                    counts['completed'] += 1
+                    counts['missing_worker_output'] += bool(row['missing_frames'])
+                    counts['callback_wall_overrun'] += any(entry['wall_deadline_overruns'] for entry in callback)
+                    counts['callback_cpu_overrun'] += any(entry['cpu_budget_overruns'] for entry in callback)
+                    counts['scheduled_deadline_overrun'] += bool(row['scheduled_exits_after_deadline'])
             rows.write(json.dumps(row, separators=(',', ':')) + '\n')
             rows.flush()
             if ordinal % 32 == 31:

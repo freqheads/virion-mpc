@@ -5,6 +5,7 @@
 #include <chrono>
 #include <ctime>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -22,7 +23,7 @@ int main(int argc, char** argv) {
         };
         std::string envelopePath,filterPath,wavePath,oscillatorPath;
         std::string wavetableBackend="scalar";bool explicitWavetableBackend=false;
-        int firstNote=48;bool explicitFirstNote=false;
+        int firstNote=48,unisonOverride=0;bool explicitFirstNote=false;
         bool sharedFilter=false, adaptivePolyphony=false;
         const auto toggle = [](const char* value) {
             const std::string text(value);
@@ -42,6 +43,7 @@ int main(int argc, char** argv) {
             else if(flag=="--shared-filter") sharedFilter=toggle(argv[argc-1]);
             else if(flag=="--adaptive-polyphony") adaptivePolyphony=toggle(argv[argc-1]);
             else if(flag=="--first-note"&&!explicitFirstNote){firstNote=number(argv[argc-1],0,127);explicitFirstNote=true;}
+            else if(flag=="--unison"&&!unisonOverride)unisonOverride=number(argv[argc-1],1,int(virion::Engine::maxUnisonVoicesPerNote));
             else if(flag=="--ti2-envelopes" && envelopePath.empty())envelopePath=argv[argc-1];
             else if(flag=="--ti2-oscillators" && oscillatorPath.empty())oscillatorPath=argv[argc-1];
             else if(flag=="--ti2-waves" && wavePath.empty())wavePath=argv[argc-1];
@@ -50,7 +52,7 @@ int main(int argc, char** argv) {
             argc-=2;
         }
         if (argc < 7 || argc > 11) throw std::runtime_error(
-            "Usage: benchmark factory-name|preset|bank rate block voices seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--first-note midi-note] [--wavetable-backend scalar|vital-float4] [--shared-filter 0|1] [--adaptive-polyphony 0|1]");
+            "Usage: benchmark factory-name|preset|bank rate block notes seconds trials [arp-library|-] [wavetable-library|-] [classic-library|-] [patch-index] [--ti2-envelopes private-resource] [--ti2-filters private-resource] [--ti2-waves private-resource] [--ti2-oscillators private-resource] [--first-note midi-note] [--unison 1..8] [--wavetable-backend scalar|vital-float4] [--shared-filter 0|1] [--adaptive-polyphony 0|1]");
         const int rate = number(argv[2], 8000, 192000), block = number(argv[3], 1, 65536);
         const int voices = number(argv[4], 0, 16), seconds = number(argv[5], 1, 600), trials = number(argv[6], 1, 30);
         if(voices&&firstNote+voices-1>127)throw std::runtime_error("Requested note range exceeds MIDI127");
@@ -104,9 +106,14 @@ int main(int argc, char** argv) {
             std::ifstream resource(wavePath);std::string error;
             if(!virion::ti2::loadWaveLibrary(resource,originalWaves,&error))throw std::runtime_error(error);
         }
+        const auto originalUnison=patch.unison;
+        if(unisonOverride)patch.unison=virion::UnisonCount(unisonOverride);
         std::vector<float> left(static_cast<std::size_t>(block)), right(static_cast<std::size_t>(block));
+        std::cout<<std::setprecision(17);
         std::cout << "{\"engine\":\"virion\",\"rate\":" << rate << ",\"block\":" << block
                   << ",\"unison_lanes_per_note\":" << static_cast<int>(patch.unison) << ",\"voices\":" << voices << ",\"audio_seconds\":" << seconds << ",\"first_note\":" << firstNote
+                  << ",\"requested_notes\":"<<voices<<",\"original_unison\":"<<int(originalUnison)
+                  << ",\"unison_override\":"<<unisonOverride
                   << ",\"wavetable_backend\":\"" << wavetableBackend << '"'
                   << ",\"ti2_oscillator_resource\":" << (!oscillatorPath.empty()?"true":"false")
                   << ",\"ti2_oscillator_resource_version\":" << (oscillatorPath.empty()?0:oscillatorTables.hasRawPitch?9:oscillatorTables.hasClassicPitch?8:oscillatorTables.hasOutputHighpass?7:oscillatorTables.hasMix?6:oscillatorTables.hasGrain?5:oscillatorTables.hasPitchWarp?4:oscillatorTables.hasClassic?3:oscillatorTables.hasSubMix?2:1)
@@ -162,6 +169,8 @@ int main(int argc, char** argv) {
             std::cout << "{\"wall_seconds\":" << wall << ",\"cpu_seconds\":" << cpu
                       << ",\"core_percent\":" << cpu / seconds * 100 << ",\"realtime_load_percent\":"
                       << wall / seconds * 100 << ",\"active_voices\":" << engine.activeVoices()
+                      << ",\"active_notes\":" << engine.activePolyphonicNotes()
+                      << ",\"active_synthesis_voices\":" << engine.activeSynthesisVoices()
                       << ",\"patch_complexity\":" << engine.patchComplexity()
                       << ",\"estimated_adaptive_voice_limit\":" << engine.adaptiveVoiceLimit()
                       << ",\"peak_final_block\":" << peak << ",\"checksum\":" << checksum << '}';
