@@ -1,0 +1,913 @@
+{
+  "campaign": "cpu-shared-work-100",
+  "base": "c1d620c946632591e17cf719e772c882b25707c9",
+  "actual_investigators": 100,
+  "coordinator_counted": false,
+  "status_counts": {
+    "completed": 99,
+    "completed_conditional_superseded": 1
+  },
+  "sealed_private_ledger_sha256": "40f17ee86c7774e2dcced222a4cc661633c5b583a95dba5eb9942fb2dc0e4c2a",
+  "rows": [
+    {
+      "id": "001",
+      "slug": "existing_work_census",
+      "assignment": "Census already implemented exact/default/opt-in/rejected CPU mechanisms; identify genuinely new directions.",
+      "identity": "/root/cpu_shared_work_100/i001_existing_work_census",
+      "status": "completed",
+      "report_sha256": "0305d6432f290aec45c0c93961598c390f903b22f76d346b97e51f80a755786b",
+      "result_sha256": "38de34994d88bbc4407bdd6b81d100966c683c9f8d01446224bdd45cb2a94896"
+    },
+    {
+      "id": "002",
+      "slug": "ti2_complexity_authority",
+      "assignment": "Authoritative TI2 complexity/voice-cost criteria and whether a standard numeric/bars scale exists.",
+      "identity": "/root/cpu_shared_work_100/i002_ti2_complexity_authority",
+      "status": "completed",
+      "report_sha256": "193def0db21fecf943ae7f24af695263edc2eafd411310e60cc6a99c9130209a",
+      "result_sha256": "66963521e976469bc2e4eee48c21c57139ab0805f6a526ab0f97feb5d3dd7de7"
+    },
+    {
+      "id": "003",
+      "slug": "all256_deadline_recipe",
+      "assignment": "Prospective all256 SDK polyphonic deadline recipe; requested/admitted voices, EngineThread delivery and both clocks.",
+      "identity": "/root/cpu_shared_work_100/i003_all256_deadline_recipe",
+      "status": "completed",
+      "report_sha256": "a2f5190dcfca78496d90798201c07b2f1681166e8f67dacecc22d7b83cd0e646",
+      "result_sha256": "d8ec67f81ac5a27803b6ee1dcf9c32618f706cbd86110e97d2f9454398554aec"
+    },
+    {
+      "id": "004",
+      "slug": "original_complexity_getter",
+      "assignment": "Locate original TI2/OsTIrus MCU/firmware/UI meter getter; distinguish original per-preset level from instantaneous DSP load and native heuristic.",
+      "identity": "/root/cpu_shared_work_100/i004_original_complexity_getter",
+      "status": "completed",
+      "report_sha256": "c6cdf38a0b200729f87149b3ff476d79eca3db85df502a97725351ef6675e6fe",
+      "result_sha256": "700b8625fce183c50bc8fe970066875ef94ce5e12313d814b2caf265ff8136ef"
+    },
+    {
+      "id": "005",
+      "slug": "current_shared_trace_api",
+      "assignment": "Locate current maintained DSP Lab callback tracing API; if missing, prepare focused shared extension proposal/tests/docs without publishing or changing consumer pin.",
+      "identity": "/root/cpu_shared_work_100/i005_current_shared_trace_api",
+      "status": "completed",
+      "report_sha256": "2c62c4a2c50097adedaadf992380998fea6a6d98ca9b7d01bd445cbf3c13b1b8",
+      "result_sha256": "930a9709e4e8a3823be5f93b8f0d48fe2de56bd1e1428faf5a8f102d45e9deee"
+    },
+    {
+      "id": "006",
+      "slug": "shipping_resource_provenance",
+      "assignment": "Audit current c1d620 frozen shipping resource/profile/compiler provenance needed for CPU/audio qualification.",
+      "identity": "/root/cpu_shared_work_100/i006_shipping_resource_provenance",
+      "status": "completed",
+      "report_sha256": "9c123e67ff4bbd706d57bf8e1f4997a4ca9a5aa2a5a7726b81be7efb6ddd6720",
+      "result_sha256": "1223b7eb4ba3e8e84ec387f9a1a58e2cbc7f1d5076e73b8ef6a3c16223113b28"
+    },
+    {
+      "id": "007",
+      "slug": "bank_features_complexity_model",
+      "assignment": "All256 shipping-importer feature census and explicitly estimated five-band model/header using root pure estimator; separate shared/global FX criteria.",
+      "identity": "/root/cpu_shared_work_100/i007_bank_features_complexity_model",
+      "status": "completed",
+      "report_sha256": "fad7f9fa07bb41b637f2fed99b06dcf511f0c883ff4e2778427d3dd5a9000b64",
+      "result_sha256": "e7ed027acb5233b18174eab6f875645645113fd2225fe9f22351e87cfef9b253"
+    },
+    {
+      "id": "008",
+      "slug": "shared_absolute_pacer",
+      "assignment": "Audit current maintained shared pacing APIs; if absent prepare minimum injected-clock absolute frame-release pacer/scheduled summaries in isolated DSP Lab305branch.",
+      "identity": "/root/cpu_shared_work_100/i008_shared_absolute_pacer",
+      "status": "completed",
+      "report_sha256": "a7b11c3134b9ccd0d5f06566c237aaa7242dc49a68e3c056cc40b7731c8f0830",
+      "result_sha256": "963d8f5b70e51090da3d47666551c7d81f6ffd11ca766f0a8bc2ba34b43f1690"
+    },
+    {
+      "id": "009",
+      "slug": "compiler_vectorization_contract",
+      "assignment": "Audit production ARM compiler flags, contraction/denormal settings and legal vectorization constraints.",
+      "identity": "/root/cpu_shared_work_100/i009_compiler_vectorization_contract",
+      "status": "completed",
+      "report_sha256": "3b83d9a432b04af75abb9e0dbcbef270d0a3bbae7e80550bcdb94694e23daaa2",
+      "result_sha256": "79fa1b0d5c11e0d82ee4a923bbaa0d778106ecab4b39e5cb823d6d2814ad02bc"
+    },
+    {
+      "id": "010",
+      "slug": "bank_coverage_plan",
+      "assignment": "Review all256 polyphonic stress coverage, rates/blocks/release phases and missing assumptions.",
+      "identity": "/root/cpu_shared_work_100/i010_bank_coverage_plan",
+      "status": "completed",
+      "report_sha256": "841754ae91d449d4492d8d6fe74b917fcc2746e7bf068d37410a4cdeef48f441",
+      "result_sha256": "76ae750be4940cc4660ae5f7f2dc9a27f2a54639e17c6c6008c127e05ba5663a"
+    },
+    {
+      "id": "011",
+      "slug": "render_common_flags",
+      "assignment": "Inspect scalar render per-call/source flags for pure safe hoisting not already implemented.",
+      "identity": "/root/cpu_shared_work_100/i011_render_common_flags",
+      "status": "completed",
+      "report_sha256": "1f5d28e36dcc5f31df95f7907cc54dbb2cb643473c0f8898358adca998dfab46",
+      "result_sha256": "1f3df793e30960289c68f0dcbeb132c0b4a010bf4e41216b0bcd3e3a2745e894"
+    },
+    {
+      "id": "012",
+      "slug": "paired_eligibility_scans",
+      "assignment": "Inspect renderPaired eligibility and repeated active-voice scans for exact cached alternatives.",
+      "identity": "/root/cpu_shared_work_100/i012_paired_eligibility_scans",
+      "status": "completed",
+      "report_sha256": "298b638942692fd41385251303747f9ec3f14ded11f2864827bfaefe48922b4e",
+      "result_sha256": "8f4a4e407ac77dc7673d916ec5da4c1f5411ba60a5a41d686bf97044d800f512"
+    },
+    {
+      "id": "013",
+      "slug": "active_voice_count_cache",
+      "assignment": "Assess exact lifecycle-maintained active-count cache, all note/reset/stage exits and existing duplicates.",
+      "identity": "/root/cpu_shared_work_100/i013_active_voice_count_cache",
+      "status": "completed",
+      "report_sha256": "d35ac1e625380d8c93e2834f204f6acd7ef9b0887869b7735d38148b0d14f6ff",
+      "result_sha256": "743abe99f951dbdfac23f8a8f02f1486d45f2253611856f86a285c03bffea626"
+    },
+    {
+      "id": "014",
+      "slug": "unison_control_sharing",
+      "assignment": "Find remaining repeated per-lane controls that can be shared without changing drift/RNG/phase.",
+      "identity": "/root/cpu_shared_work_100/i014_unison_control_sharing",
+      "status": "completed",
+      "report_sha256": "e9739e85b8d64b402c491ef474d65976d00653a53f595ade1f57449c17c699fc",
+      "result_sha256": "0094051504e365f60558b83effe543be6cbb10423e2ce4e88f5d4a4b203d38a6"
+    },
+    {
+      "id": "015",
+      "slug": "source_level_preparation",
+      "assignment": "Audit prepareSourceLevels repetition and complete cache keys across controls/modulation.",
+      "identity": "/root/cpu_shared_work_100/i015_source_level_preparation",
+      "status": "completed",
+      "report_sha256": "81427cc0ee5fb1b96f463481ca094a8d407a29c7fa175868a282dced750aaa96",
+      "result_sha256": "ec558c7ff0990f8c7d9279790b3d95a059a529daa903d30d407f1c4e60cb0ee5"
+    },
+    {
+      "id": "016",
+      "slug": "effects_ingress_hoisting",
+      "assignment": "Audit output-highpass/effects branch admission and per-call constants without changing sound.",
+      "identity": "/root/cpu_shared_work_100/i016_effects_ingress_hoisting",
+      "status": "completed",
+      "report_sha256": "afe231b6ecbaf934434ebdd124325cbfe7fe99469e691b8945845228dcff6ea4",
+      "result_sha256": "098188ae16b15a7c000976d9ef664e969f3246c1c7ec9c3ce479765b9871b60f"
+    },
+    {
+      "id": "017",
+      "slug": "pitch_transcendental_cache",
+      "assignment": "Find remaining exp2/trig/power hotpath work and complete pure-cache inputs.",
+      "identity": "/root/cpu_shared_work_100/i017_pitch_transcendental_cache",
+      "status": "completed",
+      "report_sha256": "83e66119c5f17d2a7e5727b5fd9fb21283bf79bb8dd19994774099a32f372a09",
+      "result_sha256": "0a2c5734dbd19d5123ecbb568b58ec1099e74488eb67599fa0220f3fe5bca90c"
+    },
+    {
+      "id": "018",
+      "slug": "pitch_coordinate_lut",
+      "assignment": "Assess bounded raw-pitch coordinate lookup exactness versus interpolation and automation.",
+      "identity": "/root/cpu_shared_work_100/i018_pitch_coordinate_lut",
+      "status": "completed",
+      "report_sha256": "551ab31e245c8282b56f913081ca74b87d4d35055ddb7b926f3d4fe70d3b8603",
+      "result_sha256": "ca2ef7d767adfaed5f20d2a442e1d402e1bfc72382479fa52470c303b9cdc093"
+    },
+    {
+      "id": "019",
+      "slug": "pan_cache_rejection_followup",
+      "assignment": "Review rejected pan memo causes and any disjoint exact opportunity; never promote prior rejected cache.",
+      "identity": "/root/cpu_shared_work_100/i019_pan_cache_rejection_followup",
+      "status": "completed",
+      "report_sha256": "1e3755b280ff5eece9de0881b6aad30a1b2be98a91cdd077d380b6707bd95ea0",
+      "result_sha256": "213a5035139b04f88b7936007b647b9d9cd13fc4c792e1bf899379496d1aea0b"
+    },
+    {
+      "id": "020",
+      "slug": "gain_pan_sharing",
+      "assignment": "Inspect exact stereo/per-note gain computation sharing while preserving rounding and modulation.",
+      "identity": "/root/cpu_shared_work_100/i020_gain_pan_sharing",
+      "status": "completed",
+      "report_sha256": "dd283a2527c98ff3fb867dac819283f1e9facedda096e22a09f2f6d834745e6c",
+      "result_sha256": "737e8ec249995543ff78288aa87bdbb2d674849432409b734f71209d7942cf86"
+    },
+    {
+      "id": "021",
+      "slug": "lfo_rate_cache",
+      "assignment": "Audit LFO rate/clock coefficient reuse and all tempo/live/reset keys.",
+      "identity": "/root/cpu_shared_work_100/i021_lfo_rate_cache",
+      "status": "completed",
+      "report_sha256": "8e8cfdcdf75526cd44af34fa81514fdf89f25216f6bc923e508634f94904d368",
+      "result_sha256": "0e76b6805046786ac8b355a144508860f3e8514ecc693ba37c144deecf6adcdc"
+    },
+    {
+      "id": "022",
+      "slug": "lfo_wave_lookup",
+      "assignment": "Assess maintained LFO wave lookup costs and safe representation/cache possibilities.",
+      "identity": "/root/cpu_shared_work_100/i022_lfo_wave_lookup",
+      "status": "completed",
+      "report_sha256": "b0fdeb2e938dda001c4af81db0af0a3171f61cc150b53a246f2bf40a2f144b50",
+      "result_sha256": "abb7b9192fdc3c760cf322cfd5169bd1f5910dd2983c65f167d41e2a6198cca7"
+    },
+    {
+      "id": "023",
+      "slug": "mod_routes_sparse_pack",
+      "assignment": "Assess prepacked active modulation route list preserving source evaluation and accumulation order.",
+      "identity": "/root/cpu_shared_work_100/i023_mod_routes_sparse_pack",
+      "status": "completed",
+      "report_sha256": "bd41eba3e8e2f0b7e5560d6e690eba5018c8fb04693a26b5e57fedcc975b002a",
+      "result_sha256": "4cd56795cf15509ee2c8b6157ee30aa388d8ea525219ca4fc68391456748784d"
+    },
+    {
+      "id": "024",
+      "slug": "mod_destination_reduction",
+      "assignment": "Assess duplicate destination sharing without reordered sums or changed source state.",
+      "identity": "/root/cpu_shared_work_100/i024_mod_destination_reduction",
+      "status": "completed",
+      "report_sha256": "0c03fa1b7f6c3b75250fd271ac18dcd5d3fc1fc097826d51297d73d2f17d02b5",
+      "result_sha256": "6b6ce44f5b11ba99453769b47c5f2465f85cc1ffaa954c47f35c1e6c931cfaea"
+    },
+    {
+      "id": "025",
+      "slug": "amp_refresh_guard",
+      "assignment": "Audit current AMP refresh skip guards and any remaining repeated setter work with live resource changes.",
+      "identity": "/root/cpu_shared_work_100/i025_amp_refresh_guard",
+      "status": "completed",
+      "report_sha256": "c5f0e26fee1236b93c565cfd666941050e01d149cc8d3dae4423fa9f2afaa274",
+      "result_sha256": "dd428b3f496f1b5529fdb1732c3ca144e837ba7f02b2150e6160c3613f6e4c27"
+    },
+    {
+      "id": "026",
+      "slug": "ti2_amp_interpolation",
+      "assignment": "Assess envelope interpolation work per sample, final ramp and active/retirement invariants.",
+      "identity": "/root/cpu_shared_work_100/i026_ti2_amp_interpolation",
+      "status": "completed",
+      "report_sha256": "36204a361d0250948ecd9e51d8fe7770944b23fcc83cb16e172f8b8a0607ab4a",
+      "result_sha256": "ed738956ad7cc64e7888a845b492922670c2c7183db4c9c58497f963835a7b95"
+    },
+    {
+      "id": "027",
+      "slug": "generic_adsr_rate_cache",
+      "assignment": "Inspect generic ADSR prepared coefficients and remaining expensive live conversions.",
+      "identity": "/root/cpu_shared_work_100/i027_generic_adsr_rate_cache",
+      "status": "completed",
+      "report_sha256": "25960922f36462c1c9e2c54b596b98cf76a0ab1ba6349ec67169a1e0e710c46f",
+      "result_sha256": "a369593440f982cfd6131015d429af4d91239b47f442e3e8a6bf77987384a3c0"
+    },
+    {
+      "id": "028",
+      "slug": "envelope_batch_advance",
+      "assignment": "Assess exact stage-aware multi-sample envelope advance with retrigger/retirement boundaries.",
+      "identity": "/root/cpu_shared_work_100/i028_envelope_batch_advance",
+      "status": "completed",
+      "report_sha256": "29fd90eae1ff14e0be4f5e3b249d5047211b9fd5388e5642681e5e8b646335fb",
+      "result_sha256": "4e7343c3ee44c69ff79ecb349aba9bfb5cc5d3f4367ab88b47549d102fd19d16"
+    },
+    {
+      "id": "029",
+      "slug": "integer_envelope_simd",
+      "assignment": "Inspect TI2 integer envelope kernels for exact packed/SIMD or floor-shift sharing.",
+      "identity": "/root/cpu_shared_work_100/i029_integer_envelope_simd",
+      "status": "completed",
+      "report_sha256": "734fe8ba72b0caadccc2fa0bad91ff93c86f9655066b5d123e3de76b41e329fe",
+      "result_sha256": "1c8b202d04e469f8be62cb9e530394b28afc6bc3d82a0e52c441ba4d65bc2b4b"
+    },
+    {
+      "id": "030",
+      "slug": "active_voice_mask",
+      "assignment": "Assess sparse active-voice index/bitmask render traversal across stealing/fade tails/reset.",
+      "identity": "/root/cpu_shared_work_100/i030_active_voice_mask",
+      "status": "completed",
+      "report_sha256": "d7f87fc585ceb5bcdf9777288ca53d1a28481ad3ffec30159ce195ca255789d4",
+      "result_sha256": "c3ebb5cb2d6610fb520a4d8c7b1212ad4db1f12911dd359c61ea411d2136d5b2"
+    },
+    {
+      "id": "031",
+      "slug": "filter_cache_current",
+      "assignment": "Audit already implemented filter-word caches and identify missing complete-key exact reuse.",
+      "identity": "/root/cpu_shared_work_100/i031_filter_cache_current",
+      "status": "completed",
+      "report_sha256": "e1a4cc0d5248b42693e6a0eaac80729d4f04416e56041ddf46eb944b05448c72",
+      "result_sha256": "f606f7435fd38a399e086c880048e64168fb0b1d2ca3cae8ac71729593e58d3e"
+    },
+    {
+      "id": "032",
+      "slug": "analog_filter_substeps",
+      "assignment": "Assess analog ladder substep/transfer costs; separate exact sharing from approximate candidates.",
+      "identity": "/root/cpu_shared_work_100/i032_analog_filter_substeps",
+      "status": "completed",
+      "report_sha256": "441d7bdbd9e3660da55585dd8cf3191d7cdd223b2380e622a42c66029e88a540",
+      "result_sha256": "b4a9f3736b314894cacb682cf1c8023e1c5471cc28678ea2a01ade388d2206b8"
+    },
+    {
+      "id": "033",
+      "slug": "filter_coeff_note_sharing",
+      "assignment": "Assess identical filter coefficient sharing across notes/lanes with modulation/keytracking guards.",
+      "identity": "/root/cpu_shared_work_100/i033_filter_coeff_note_sharing",
+      "status": "completed",
+      "report_sha256": "eca0bb55586de7870d601b7c0dd2b03ae3f081ed5f736f31755ad803259a9dd8",
+      "result_sha256": "54cb46d700e625e68c0419d98b177a712e9264a62dae282c79e72c23804df70e"
+    },
+    {
+      "id": "034",
+      "slug": "shared_stereo_pair",
+      "assignment": "Prototype exact pairing of existing shared-Unison stereo recovered-filter histories, preserving topology/routing/state/fallbacks.",
+      "identity": "/root/cpu_shared_work_100/i034_shared_stereo_pair",
+      "status": "completed",
+      "report_sha256": "5ca8addef3a8e83285d53082fa7070e200181c7223ade914ac28ffa8a1ceb158",
+      "result_sha256": "e48b4f46ab524ef71312aa8e68dec6314437a0852bbb3c8379be0aff29acf410"
+    },
+    {
+      "id": "035",
+      "slug": "filter_bypass_dead_stages",
+      "assignment": "Inspect filter routing/bypass admission and unused-stage cost without history loss.",
+      "identity": "/root/cpu_shared_work_100/i035_filter_bypass_dead_stages",
+      "status": "completed",
+      "report_sha256": "01076bb2bbc82e6fef589928d0fa7d3fbbb658c9bbddc107e02af0463e5950d5",
+      "result_sha256": "fab5cabf999e4c616e67791d2b1a584dfdd88434da02ccc5eb2f500744984515"
+    },
+    {
+      "id": "036",
+      "slug": "shared_unison_topology",
+      "assignment": "Review current shared-Unison filtering sound tradeoff and safe linear-only extensions.",
+      "identity": "/root/cpu_shared_work_100/i036_shared_unison_topology",
+      "status": "completed",
+      "report_sha256": "4fc4ddd9ffe38a41c02dd016f89a14e21da778f58360e7ef7f62e48a1acec8b7",
+      "result_sha256": "a3fc28ba88d140ca1e9a4ca8122b785aeded00098396bd48b48b0b49f10f0edf"
+    },
+    {
+      "id": "037",
+      "slug": "filter_smoother_batch",
+      "assignment": "Assess control smoothing preparation/batch application without cadence or coefficient changes.",
+      "identity": "/root/cpu_shared_work_100/i037_filter_smoother_batch",
+      "status": "completed",
+      "report_sha256": "abb82ad309d10dfc826604cc8d3d5135352e3e2966c791dfd0b83d8ffc5b75a9",
+      "result_sha256": "4cb05826879cadda4edbe10636354de86036233aae9e043a1879630c797ca733"
+    },
+    {
+      "id": "038",
+      "slug": "filter_mixed_precision_storage",
+      "assignment": "Assess narrower filter coefficient storage with wide accumulators and stability guard requirements.",
+      "identity": "/root/cpu_shared_work_100/i038_filter_mixed_precision_storage",
+      "status": "completed",
+      "report_sha256": "beaa9ce43294c534cd9b74d375d2d99c385f0f34c02942dfeb80b3bc1368c461",
+      "result_sha256": "26cd6d76b782dc426ef1dae3f524f47292a8662f9cb7304e56633e7b42c77b55"
+    },
+    {
+      "id": "039",
+      "slug": "highq_tail_denormals",
+      "assignment": "Inspect high-Q/long-tail denormal cost and exact/nonexact mitigation evidence.",
+      "identity": "/root/cpu_shared_work_100/i039_highq_tail_denormals",
+      "status": "completed",
+      "report_sha256": "6b7c321d775a9713aa4e44b5fd325f7cbdc830cef42200e03c2168983ed38a9c",
+      "result_sha256": "dd5daed8f11718051670697e48b7189ff26e8222bc1a080d97300e23b3f0ba83"
+    },
+    {
+      "id": "040",
+      "slug": "saturation_lut",
+      "assignment": "Assess saturation transfer LUT candidates and required error/alias/DC/feedback gates.",
+      "identity": "/root/cpu_shared_work_100/i040_saturation_lut",
+      "status": "completed",
+      "report_sha256": "060992b3f7679aeabafba8aa1d30b5a54a2b24d0e7c2deba921ae48fa6471018",
+      "result_sha256": "53cab25dd421d17f876bad7b1217cb6b0d114328255b7148f252225ed79a78ab"
+    },
+    {
+      "id": "041",
+      "slug": "classic_component_skip",
+      "assignment": "Inspect already implemented Classic skip math and further unused component work.",
+      "identity": "/root/cpu_shared_work_100/i041_classic_component_skip",
+      "status": "completed",
+      "report_sha256": "d1c63a50583160ac23a119c5025531a4d438f8d511e2a50aaaf80d6f17940298",
+      "result_sha256": "8cb457ebbbdeba8fa774e18b2063deeb932558d152768f7c6cff32ef6c12928a"
+    },
+    {
+      "id": "042",
+      "slug": "wavetable_lookup_cache",
+      "assignment": "Inspect decoded WT lookup cache and complete remaining pure producer reuse.",
+      "identity": "/root/cpu_shared_work_100/i042_wavetable_lookup_cache",
+      "status": "completed",
+      "report_sha256": "130ba02eeef8d8d497846536e1f4271bb5d23de9dc46094b6602df9438044135",
+      "result_sha256": "ecd388f41a11c6e2d62bf556f9adcf42cb359cf2b3c180205d055701b8689275"
+    },
+    {
+      "id": "043",
+      "slug": "grain_lane_constants",
+      "assignment": "Assess grain/formant per-lane constants and phase/state-dependent invariants.",
+      "identity": "/root/cpu_shared_work_100/i043_grain_lane_constants",
+      "status": "completed",
+      "report_sha256": "9afe6522514fea23d3f688d8bd5786c684d074e751d153ec454cfc8f8e0b0340",
+      "result_sha256": "32be76d56ab7f59ee8ed73c09cf05a507975eba421c7b7524ae426a6af0bb487"
+    },
+    {
+      "id": "044",
+      "slug": "hypersaw_cache_keys",
+      "assignment": "Audit current HyperSaw cache completeness and disjoint extension opportunities.",
+      "identity": "/root/cpu_shared_work_100/i044_hypersaw_cache_keys",
+      "status": "completed",
+      "report_sha256": "4b763a3fd004c4f8d2927679736196a2cf216fe34046a62f369d3573e3d7caa6",
+      "result_sha256": "c827bd15b294ecd6d78d792f0a31ac054ca57b7a5467a957e584b3b2776fb604"
+    },
+    {
+      "id": "045",
+      "slug": "phase_wrap_fastpath",
+      "assignment": "Assess oscillator phase wrap/address calculations for exact bounded fast paths.",
+      "identity": "/root/cpu_shared_work_100/i045_phase_wrap_fastpath",
+      "status": "completed",
+      "report_sha256": "5b0b7f74cb19621aac0bf9eb5f24b36123ebc72217ebb14722e0e3baaa1260ca",
+      "result_sha256": "87c8356f39bdb59ae00283bd32b519eb650eeb5449464152bea7d5ce5626731e"
+    },
+    {
+      "id": "046",
+      "slug": "wavetable_packed_storage",
+      "assignment": "Assess Q23/float32 packed or compressed table storage with wider interpolation and offline decode.",
+      "identity": "/root/cpu_shared_work_100/i046_wavetable_packed_storage",
+      "status": "completed",
+      "report_sha256": "7884e20e273aa590f9df4ffdacfc15664786c27de2d2173d4b1829f6fe35b942",
+      "result_sha256": "8d33d5726ed8e78af558b8a4e9154efb9f8f01d2bd40f4ef8af0717e2967ff17"
+    },
+    {
+      "id": "047",
+      "slug": "simd_gather_layout",
+      "assignment": "Assess multi-lane oscillator gather/alignment opportunities and fallback cost.",
+      "identity": "/root/cpu_shared_work_100/i047_simd_gather_layout",
+      "status": "completed",
+      "report_sha256": "1dc8c55d82002f8c8fd18a0778dc833e3a090f12c30bea931f70ec9fb1452105",
+      "result_sha256": "9dca7ff8ffbb9bdcec9ca639a14cee422d879973eb32cd068c02f523627feade"
+    },
+    {
+      "id": "048",
+      "slug": "table_prefetch_layout",
+      "assignment": "Assess table data locality/prefetch without unsupported speedup or realtime allocation.",
+      "identity": "/root/cpu_shared_work_100/i048_table_prefetch_layout",
+      "status": "completed",
+      "report_sha256": "51b4bc4f8ff639e78dc9e2bb9f4a4f636062aa2f188271f1fa34f64167eddc61",
+      "result_sha256": "4146f997e45dac69ab9d9ed81d34bb0281e787e01e629eb49abe1c79f9f0f9bd"
+    },
+    {
+      "id": "049",
+      "slug": "oscillator_shared_components",
+      "assignment": "Assess per-source component sharing cache keys with FM/sync/noise/history guards.",
+      "identity": "/root/cpu_shared_work_100/i049_oscillator_shared_components",
+      "status": "completed",
+      "report_sha256": "bf33c4c6bab27c5a2abeb79838beeb88de506c53cb18bd9a0f5b73daffad1913",
+      "result_sha256": "cbaf5fa04de41d277e0e6456ed1cbd8ab303dc7bbb87b8fef384139e0b4285e2"
+    },
+    {
+      "id": "050",
+      "slug": "finepitch_state_cache",
+      "assignment": "Assess fine-pitch retained-state cache/cadence work without guessed initialization or ownership.",
+      "identity": "/root/cpu_shared_work_100/i050_finepitch_state_cache",
+      "status": "completed",
+      "report_sha256": "01e6c7dabdfd32cdebba7c73c47cc81257779a85cc29e6d9a04b6adebd6f1395",
+      "result_sha256": "a0b8744005e77ba3e8805aae6b0e34f713819db3751046be3e75483a002e58f5"
+    },
+    {
+      "id": "051",
+      "slug": "delay_zero_mix_admission",
+      "assignment": "Audit current delay bypass/mix0 guards, tail history and complete processing-elision conditions.",
+      "identity": "/root/cpu_shared_work_100/i051_delay_zero_mix_admission",
+      "status": "completed",
+      "report_sha256": "19d15e21d8009c173805f2e5a94a65087a38d0bb4cb654357598f506be266efa",
+      "result_sha256": "99973bef558a0739fc8b4da53d2e28996f8fb6afd9b921ecf2ba06df354427f3"
+    },
+    {
+      "id": "052",
+      "slug": "reverb_zero_mix_admission",
+      "assignment": "Audit reverb bypass/mix0 reset/tail guards and remaining exact overhead.",
+      "identity": "/root/cpu_shared_work_100/i052_reverb_zero_mix_admission",
+      "status": "completed",
+      "report_sha256": "4c9c2952047c84dfc88c274a923a22dd7c93ca5d2c8bb8564a500c0ea6e1fc75",
+      "result_sha256": "e3838c08af8a9dfc05ce87f4115434c3f2badc4d571f2ef6b65c68cab99c04d3"
+    },
+    {
+      "id": "053",
+      "slug": "reverb_shared_coefficients",
+      "assignment": "Assess global reverb coefficient/LUT preparation reuse outside sample loop.",
+      "identity": "/root/cpu_shared_work_100/i053_reverb_shared_coefficients",
+      "status": "completed",
+      "report_sha256": "9d946a2e99c0b9268f3c12249eee8de3115ffba59371949a4543033b78e1b251",
+      "result_sha256": "cacd909a0e081448d33faed1f9cc379fb824c1669bc15245c7b57dd2c80b648a"
+    },
+    {
+      "id": "054",
+      "slug": "chorus_tap_batch",
+      "assignment": "Assess grouped chorus taps/interpolation and exact signed-zero/FTZ histories.",
+      "identity": "/root/cpu_shared_work_100/i054_chorus_tap_batch",
+      "status": "completed",
+      "report_sha256": "d426f9d70d08c70efb937700d689f8a2fe61a8e9a4824cbedd476f72b5f5428c",
+      "result_sha256": "3ff83b2d603cf6f52a4922545b658578358fc21e5af142432441a2caac3318d1"
+    },
+    {
+      "id": "055",
+      "slug": "phaser_coeff_cache",
+      "assignment": "Assess phaser coefficient preparation reuse and stereo modulation keys.",
+      "identity": "/root/cpu_shared_work_100/i055_phaser_coeff_cache",
+      "status": "completed",
+      "report_sha256": "1d3296e01aeac25a3c1dc897d9b21e869e7095f4e1cf62ac19f6855eb4d50411",
+      "result_sha256": "7e4d754c6ce01e5514d95fe3e904db6323180207d57add9170eaff5c91d7c6d0"
+    },
+    {
+      "id": "056",
+      "slug": "distortion_transfer_cache",
+      "assignment": "Assess distortion transfer preparation/LUT work preserving selector/drive/tone/live behavior.",
+      "identity": "/root/cpu_shared_work_100/i056_distortion_transfer_cache",
+      "status": "completed",
+      "report_sha256": "b2853d9ff3eb97860e95fac2101f426ce34e8a8e6a5070d002b990e8eab85fff",
+      "result_sha256": "4a87418cb72ec29244ebd76dc49b2ac7ca668f079118cb19a1cc810661b58e8b"
+    },
+    {
+      "id": "057",
+      "slug": "eq_neutral_coeffs",
+      "assignment": "Assess EQ coefficient sharing, neutral route semantics and existing skip guards.",
+      "identity": "/root/cpu_shared_work_100/i057_eq_neutral_coeffs",
+      "status": "completed",
+      "report_sha256": "20b2bda8a47b31363fae37b4534a6df38b1cf167a0cffaa983432c154058abc4",
+      "result_sha256": "6edecb793858a72702a104ad2a391de7056848bf71f300a1b1f05f40c246edd0"
+    },
+    {
+      "id": "058",
+      "slug": "filterbank_cache",
+      "assignment": "Assess filterbank/comb/vowel pure coefficient preparation and routing keys.",
+      "identity": "/root/cpu_shared_work_100/i058_filterbank_cache",
+      "status": "completed",
+      "report_sha256": "266e355c709c39fc58603b3480472fb38b05996a506169b1a4729fe7d21c1f96",
+      "result_sha256": "58009bb860cf17c91642162ec40654ea97b3bec05fc638d4c1418e7b4074411b"
+    },
+    {
+      "id": "059",
+      "slug": "atomizer_buffer_cost",
+      "assignment": "Assess atomizer buffer movement/reset/admission and state-preserving alternatives.",
+      "identity": "/root/cpu_shared_work_100/i059_atomizer_buffer_cost",
+      "status": "completed",
+      "report_sha256": "b45eb0440315f3812006778bd93921a54f440a4b121b5df593ed81ff1d5926b3",
+      "result_sha256": "15a8bc85ab72538c315c3414d605ce61b5702e403b1e7ffe58722390da500fb2"
+    },
+    {
+      "id": "060",
+      "slug": "effects_control_snapshot",
+      "assignment": "Assess per-block effects control snapshots and avoid duplicated topology/enable work.",
+      "identity": "/root/cpu_shared_work_100/i060_effects_control_snapshot",
+      "status": "completed",
+      "report_sha256": "d47775cea556095b6718b73a2c34db809d06e7890f12ffe11a79ac496d9d4f49",
+      "result_sha256": "ce4a760bf6994fe1ba485873855e35cf7e4c97869e1c6a8a4475315b4c933f25"
+    },
+    {
+      "id": "061",
+      "slug": "noteon_dirty_prefix",
+      "assignment": "Audit existing dirty-lane note-on reset and remaining event-boundary spikes.",
+      "identity": "/root/cpu_shared_work_100/i061_noteon_dirty_prefix",
+      "status": "completed",
+      "report_sha256": "99f2a38c9dc7843ef73f5fec4ca4982ed57ccbff8026ef8cc276365ac9e6d7d8",
+      "result_sha256": "c9694c17e36dd39695b773d19b242fd942206ba949994ac4410b9d4a6f51cded"
+    },
+    {
+      "id": "062",
+      "slug": "noteoff_compaction",
+      "assignment": "Assess exact retirement/voice-compaction behavior and safe render-prefix alternatives.",
+      "identity": "/root/cpu_shared_work_100/i062_noteoff_compaction",
+      "status": "completed",
+      "report_sha256": "e07bbe5740abe00683ef8b93e8797fd50ba3687eede03e398d519ce63a40a822",
+      "result_sha256": "41297e13536e5738b1b0033c1d7907af0dd501dc577ce3f203d09b50423e3268"
+    },
+    {
+      "id": "063",
+      "slug": "sustain_release_accumulation",
+      "assignment": "Inspect sustain/release/fade accumulation risks and long-play CPU invariants.",
+      "identity": "/root/cpu_shared_work_100/i063_sustain_release_accumulation",
+      "status": "completed",
+      "report_sha256": "8ffb6d2dfa1bf394637ccd9668682857b6a56903ae572f569eca2c3c75e66143",
+      "result_sha256": "54aff7a66fa45099d6fd167c08666d7311796805e678c039808a991785fed4be"
+    },
+    {
+      "id": "064",
+      "slug": "arp_clock_cost",
+      "assignment": "Audit current ARP preparation/clock/release compaction and remaining event work.",
+      "identity": "/root/cpu_shared_work_100/i064_arp_clock_cost",
+      "status": "completed",
+      "report_sha256": "82261408842d3875551e99f55026269dda1d2a21cfbbc5817805b3ca94c5cf22",
+      "result_sha256": "e727ce812d19e9520c707751be11eb22079aa0177a0acc6d62f9f67bf8cceb9a"
+    },
+    {
+      "id": "065",
+      "slug": "setpatch_compare_cost",
+      "assignment": "Assess samePatch/control-change processing cost without changing sanitized identity semantics.",
+      "identity": "/root/cpu_shared_work_100/i065_setpatch_compare_cost",
+      "status": "completed",
+      "report_sha256": "a59a9e94813546211d4fb6cb02a8be098e7731275db1eddfad8770830f2770ef",
+      "result_sha256": "c2fb511039242bdb7283d70b7bd0d4e290ee98624b7255982328855b75c75d2b"
+    },
+    {
+      "id": "066",
+      "slug": "worker_queue_copy",
+      "assignment": "Assess EngineThread event/copy queue work, avoiding sound/latency or schedule changes.",
+      "identity": "/root/cpu_shared_work_100/i066_worker_queue_copy",
+      "status": "completed",
+      "report_sha256": "0fed1f945595042ee2d05e4c6d52789374124007f505273e4fe71732c4819994",
+      "result_sha256": "9a8257f4a12971e2e9fe6080fef29fdf229f10554427afe4391c1da4e5aa36bd"
+    },
+    {
+      "id": "067",
+      "slug": "src_phase_precompute",
+      "assignment": "Assess exact precomputation of repeated integer-clock output SRC blended FIR rows; preserve legacy/fallback/clock/state/FP behavior.",
+      "identity": "/root/cpu_shared_work_100/i067_src_phase_precompute",
+      "status": "completed",
+      "report_sha256": "ac31fb2d0ec2d6bf6ec120ea063c374f9952d5d7ec19e85849cce79545a06998",
+      "result_sha256": "d9e76adf6d98624915ec1146ead354e8319b31a99dd5ff8b284dc344434631cf"
+    },
+    {
+      "id": "068",
+      "slug": "output_clamp_cost",
+      "assignment": "Assess final clamp/denormal/conversion hot loops and numerical/signed-zero limits.",
+      "identity": "/root/cpu_shared_work_100/i068_output_clamp_cost",
+      "status": "completed",
+      "report_sha256": "cd0d623e888f412c413fdb5c5f16234bb8aec031f90c48c5f2fef488949652dd",
+      "result_sha256": "065c9fc31bdd34116942a0ae8320e758197aa394aefb44ed558a4cd31624b7eb"
+    },
+    {
+      "id": "069",
+      "slug": "worker_schedule_spikes",
+      "assignment": "Distinguish actual render CPU spikes from queue scheduling/late output with existing telemetry.",
+      "identity": "/root/cpu_shared_work_100/i069_worker_schedule_spikes",
+      "status": "completed",
+      "report_sha256": "f5906a925a82a154f8d05ff772779a0833010953f1e0d67aee8808edd2caf558",
+      "result_sha256": "b46bfbc012e1060cf5680ad46d994e0cdd6d9c62123c2332803d1a319da43940"
+    },
+    {
+      "id": "070",
+      "slug": "adaptive_budget_accounting",
+      "assignment": "Audit requested/admitted/effective voices, Unison lanes and adaptive cap semantics.",
+      "identity": "/root/cpu_shared_work_100/i070_adaptive_budget_accounting",
+      "status": "completed",
+      "report_sha256": "6dd3cf1093849a2fa6b295366fd401b393b761d7ec6a02bc1f7ead62bc060a8c",
+      "result_sha256": "f3273493f507ff977afef3922cd2be42aac70bedc16582179b446838857906a7"
+    },
+    {
+      "id": "071",
+      "slug": "delay_float_storage",
+      "assignment": "Review current float32 delay storage candidates, reset/tail error and conversion overhead.",
+      "identity": "/root/cpu_shared_work_100/i071_delay_float_storage",
+      "status": "completed",
+      "report_sha256": "45a2f796ed31b936eecf98ccd37683540994ff9aee3794f8e6dd9479bffca60f",
+      "result_sha256": "24180a374f65aa4a7af4a4dfa10519e30ab862e54f39a0847a365063ac476879"
+    },
+    {
+      "id": "072",
+      "slug": "phase_precision_policy",
+      "assignment": "Assess oscillator phase precision narrowing risks for long notes, pitch and timing.",
+      "identity": "/root/cpu_shared_work_100/i072_phase_precision_policy",
+      "status": "completed",
+      "report_sha256": "4995b942ffe3d3273dbf2e2c4fb33e21d0d4f2c053e40ec108639dd60e0d40c0",
+      "result_sha256": "f0ea0c31f7c0ce46b886d71dca78a1ec9652e9aa5a73d5ea6efd074d8651d484"
+    },
+    {
+      "id": "073",
+      "slug": "fixedpoint_simd_rounding",
+      "assignment": "Assess exact SIMD integer primitives and overflow/floor/negative-boundary policies.",
+      "identity": "/root/cpu_shared_work_100/i073_fixedpoint_simd_rounding",
+      "status": "completed",
+      "report_sha256": "90dfb40be9711c5c3645c22fb4789027f5e238275d0f3ed5d3f39a28b807ae12",
+      "result_sha256": "b54b88cda59a078f39f5f7e547573610005fa06eab19d8570651bf2dafe16a54"
+    },
+    {
+      "id": "074",
+      "slug": "vector_transcendentals",
+      "assignment": "Assess approximate vector transcendental paths and declared complete-audio gates.",
+      "identity": "/root/cpu_shared_work_100/i074_vector_transcendentals",
+      "status": "completed",
+      "report_sha256": "eab0604b2da406bc5750aaf4e5ba46dbbe070b7d48be6f1bc05fc22746078cdb",
+      "result_sha256": "ef75de1570f1128933df0799b6e283bf47d60d19134ffa866f248bae64a5da76"
+    },
+    {
+      "id": "075",
+      "slug": "coefficient_quantization",
+      "assignment": "Assess quantized coefficients/state with high-Q/feedback stability guard needs.",
+      "identity": "/root/cpu_shared_work_100/i075_coefficient_quantization",
+      "status": "completed",
+      "report_sha256": "e2a460316ff5bd7d2580fd11b85e25548d095e45bfab480935e356dc8df7681b",
+      "result_sha256": "13371c182a4e97392e28eba235291f0500d4dea187fc1b3f475b1a9c538b93cb"
+    },
+    {
+      "id": "076",
+      "slug": "control_precision_drift",
+      "assignment": "Assess lower precision controls/smoothers over long automation and retrigger sequences.",
+      "identity": "/root/cpu_shared_work_100/i076_control_precision_drift",
+      "status": "completed",
+      "report_sha256": "dca63f6710d48a475e24caa5c093b82ea42dc5f675be24ba53f83cc5aaa0e1cb",
+      "result_sha256": "e752b0c3f2a79d3c85a599141aa4ecbcbef0d2dc885401a41ad268366c881d45"
+    },
+    {
+      "id": "077",
+      "slug": "offline_compressed_tables",
+      "assignment": "Assess compressed waveform/table decode outside realtime and bandwidth/cache tradeoffs.",
+      "identity": "/root/cpu_shared_work_100/i077_offline_compressed_tables",
+      "status": "completed",
+      "report_sha256": "ed0940e504e698a98be6245a0f5e2420b6a36f0284ec171c01269f3dbf2168ff",
+      "result_sha256": "a78ac0f3192b46a09ab9f081146bde1c9a86ee1749c18a7daad35bcfc22bee81"
+    },
+    {
+      "id": "078",
+      "slug": "cache_key_cost",
+      "assignment": "Assess exact value/key comparison versus hashing, allocation and invalidation cost.",
+      "identity": "/root/cpu_shared_work_100/i078_cache_key_cost",
+      "status": "completed",
+      "report_sha256": "3f4b396be449faf609bae6fe5197d00a473f9e231eb4cf1527a19373e22d9e7b",
+      "result_sha256": "345c6119847c7b11acf314de15ff10c53a34094ba5a26191188c130c0058ec3d"
+    },
+    {
+      "id": "079",
+      "slug": "memory_false_sharing",
+      "assignment": "Audit hot voice/lane data layout, cache lines and worker/visual false sharing.",
+      "identity": "/root/cpu_shared_work_100/i079_memory_false_sharing",
+      "status": "completed",
+      "report_sha256": "c10ab4b13b4d3beb32709043b118fe17c1381b07d07baf3ba87840692d35dfa2",
+      "result_sha256": "2226b66cf853cf05e39a026467f2985d59edc1bf6f646f01f758872048de377b"
+    },
+    {
+      "id": "080",
+      "slug": "voice_batch_endings",
+      "assignment": "Assess SIMD groups with divergent lane endings, disabled sources and remainder handling.",
+      "identity": "/root/cpu_shared_work_100/i080_voice_batch_endings",
+      "status": "completed",
+      "report_sha256": "bc58ba64e11b5df855f76dd05c7f8c83a72c8080534d92ddc4dba10cd15831b4",
+      "result_sha256": "53debc5227050feeec34a6cb9c7808eff66f1ed494c2a1b78c12d981dc6fc307"
+    },
+    {
+      "id": "081",
+      "slug": "documented_ti2_factor_model",
+      "assignment": "Grounded documented TI2 resource-factor estimator design; explicit combination/global-FX uncertainty, no invented official bands.",
+      "identity": "/root/cpu_shared_work_100/i081_documented_ti2_factor_model",
+      "status": "completed",
+      "report_sha256": "591e4804e06e70fc0f9400de37665f70c753b8302e06d253aad8c41db9ce7247",
+      "result_sha256": "ed85bf02ac1ca2b26ac2714d974ec4dd69e1754b0c2dae4c9082f934f88f7261"
+    },
+    {
+      "id": "082",
+      "slug": "fraction_admission_review",
+      "assignment": "Independent review of user-confirmed inverse-capacity score and Access-fraction adaptive admission, predicates/rounding.",
+      "identity": "/root/cpu_shared_work_100/i082_fraction_admission_review",
+      "status": "completed",
+      "report_sha256": "29a1f5daab35599b4261df00430be5910d6c3e4be0a48b344e87819be78d11f6",
+      "result_sha256": "18c42324ede9dbc8ee0bea3a413b07a5802046bbda3c486077434b34d38d866f"
+    },
+    {
+      "id": "083",
+      "slug": "admission_lifecycle_review",
+      "assignment": "Independent sustain/release/legato/hold/steal review for intended fraction-based admission-policy change.",
+      "identity": "/root/cpu_shared_work_100/i083_admission_lifecycle_review",
+      "status": "completed",
+      "report_sha256": "14d5bc3234fa1de1941d8e408f5265e42bddbbbd122f855435cbec377099f0c1",
+      "result_sha256": "3ba9cf78750bd37acd2f8c314acef3a43f7a922958a78ff3e13d17c2c6124cee"
+    },
+    {
+      "id": "084",
+      "slug": "strict_voice_unit_review",
+      "assignment": "NEW user strict16synthesis-unit budget review: live cost/Unison changes, smooth retirement, release/sustain/mono vs cheapfade accounting.",
+      "identity": "/root/cpu_shared_work_100/i084_strict_voice_unit_review",
+      "status": "completed_conditional_superseded",
+      "report_sha256": "048623d1c98586ad772750cdd2fd2a7b11fcfadaa4981c3bb99418a594612912",
+      "result_sha256": "aa82570a9b2147adab63d3b5ebd54506bd780e03121bef4f4a6ab84e8089fcd4"
+    },
+    {
+      "id": "085",
+      "slug": "old_policy_kernel_audit",
+      "assignment": "Independent frozen-old-admission/source-include audit of exactkernel candidate commits, separating newrootbudgetpolicy.",
+      "identity": "/root/cpu_shared_work_100/i085_old_policy_kernel_audit",
+      "status": "completed",
+      "report_sha256": "797945ac55b73d5daaed148b70e9a55ba0f9ba082e90c3032b57d58a520e7b2d",
+      "result_sha256": "5c2840e412cc48a8d224095cde3d8ca71b3fcad39bba248afaa2396a506aeae9"
+    },
+    {
+      "id": "086",
+      "slug": "approx_audio_acceptance",
+      "assignment": "Independent combined immutable baseline/SDK272case oracle and provenance review; approximate gates remain separate.",
+      "identity": "/root/cpu_shared_work_100/i086_combined_frozen_sdk_gate",
+      "status": "completed",
+      "report_sha256": "c611b3716b19c81546899269c712ab3fc64cf04c3f287fe40edecf2863fadab7",
+      "result_sha256": "97793861d5186cddf804160627affc236f99b39371d7f877c60238e134501e1c"
+    },
+    {
+      "id": "087",
+      "slug": "approx_long_feedback_gates",
+      "assignment": "Design long releases/feedback/high-Q automation acceptance cases for approximate DSP.",
+      "identity": "/root/cpu_shared_work_100/i087_approx_long_feedback_gates",
+      "status": "completed",
+      "report_sha256": "cb0b36b4522f6036780a6571887cd8a419608f96b3ba2fcc0cc3e5d1f6e91a07",
+      "result_sha256": "085097aba7680c1c6524bae317d2a4e9d7857f0346d66caf062b70bf1cb5fdd5"
+    },
+    {
+      "id": "088",
+      "slug": "bank_fidelity_gate",
+      "assignment": "Review existing full256 native/reference metrics and conditions for claimed fidelity improvement.",
+      "identity": "/root/cpu_shared_work_100/i088_bank_fidelity_gate",
+      "status": "completed",
+      "report_sha256": "1424122c0adfab3c2a3b1df307d54b7cb7a3589909df42d164315b81f3786ca0",
+      "result_sha256": "1e7e1cb0b6d4cab085b472f060944c33526411a6791e72f84279b53869b81293"
+    },
+    {
+      "id": "089",
+      "slug": "polyphonic_keymode_coverage",
+      "assignment": "Review mono/legato preset handling in multi-key workload and admitted-voice reporting.",
+      "identity": "/root/cpu_shared_work_100/i089_polyphonic_keymode_coverage",
+      "status": "completed",
+      "report_sha256": "1f5d6915babcee7a47cb4ac794e3eb9f6debe1d809302115b3746b91c419b1fe",
+      "result_sha256": "6be84f3ec55aaba80a950f3b80878c899727777893b68276cb9b31eada32b3ca"
+    },
+    {
+      "id": "090",
+      "slug": "deadline_summary_policy",
+      "assignment": "Define correct mean/p99/max/deadline and worker-gap classifications with repeats and scheduler limits.",
+      "identity": "/root/cpu_shared_work_100/i090_deadline_summary_policy",
+      "status": "completed",
+      "report_sha256": "b05c64684486b1cbbd574f21fa0a1e5102142f8f1a3dd81086a5e7e913d35c5f",
+      "result_sha256": "b50c5663594ca5899268111e509d6eea3a13d3b9a935cc84255eeb5d6348c99a"
+    },
+    {
+      "id": "091",
+      "slug": "simultaneous_note_stress",
+      "assignment": "Design deterministic MIDI chord/note-on event stress using maintained mechanisms.",
+      "identity": "/root/cpu_shared_work_100/i091_simultaneous_note_stress",
+      "status": "completed",
+      "report_sha256": "4fee7f24441f5868ec9847f9f9f963a1ae6b2453501cbf4db7124f67660e950b",
+      "result_sha256": "d040985860e2801579d8ce62c04bd01068c3157f5232e4f771626ecf6e32eba9"
+    },
+    {
+      "id": "092",
+      "slug": "release_sustain_stress",
+      "assignment": "Design deterministic release/sustain/steal tail stress and voice-retirement observations.",
+      "identity": "/root/cpu_shared_work_100/i092_release_sustain_stress",
+      "status": "completed",
+      "report_sha256": "c7df111e86f8cf2a0986e068a2e446b1618831b95e64822fec5baf2eeb704261",
+      "result_sha256": "1bdc313576ae051317ea60b03533a06eb590665e5d725bfdb5d0fa72460d33df"
+    },
+    {
+      "id": "093",
+      "slug": "unison_override_profiles",
+      "assignment": "Design stock plus1/2/4/8 Unison stress overrides while preserving original imports and tempo.",
+      "identity": "/root/cpu_shared_work_100/i093_unison_override_profiles",
+      "status": "completed",
+      "report_sha256": "df3155c5dac5777cfa3739960254cb53319f84d47b0f43dea627f674c60db072",
+      "result_sha256": "4356697c328c54ac0c5a294ad4ccab58e990b27c4d4b9da79ca11cc9be6034dd"
+    },
+    {
+      "id": "094",
+      "slug": "buffer_rate_coverage",
+      "assignment": "Concrete mixed-precision output-SRC feasibility and production-f0 FIR/dot availability audit, no heavy prototype.",
+      "identity": "/root/cpu_shared_work_100/i094_mixed_precision_output_src",
+      "status": "completed",
+      "report_sha256": "a9f5d578d2ff36edde27fbd31ea6352ba10f5a6856435dd29d7bec0a73b72e80",
+      "result_sha256": "92a2a66fcde6d7924132b4be09fbb9caabf31fc963dd9960aaaa610e2c4d4938"
+    },
+    {
+      "id": "095",
+      "slug": "preset_risk_groups",
+      "assignment": "Audit live complexity-meter FX dirty/recompute and effective adaptive-policy visibility in parent root; no recurring idle notifications.",
+      "identity": "/root/cpu_shared_work_100/i095_meter_live_fx_inputs",
+      "status": "completed",
+      "report_sha256": "22f88d89b4b81486c16ca84353918f0ee42009395ae49d2a028f152599282f40",
+      "result_sha256": "b131a474c2927661b8e3c30f522efedd7d7357686fd604c3c8193556e29f3992"
+    },
+    {
+      "id": "096",
+      "slug": "regression_exposure_review",
+      "assignment": "Review how sound regressions may expose legitimate upstream defects rather than warrant immediate rejection.",
+      "identity": "/root/cpu_shared_work_100/i096_regression_exposure_review",
+      "status": "completed",
+      "report_sha256": "09fac10021d3f02a1a2793c59b92770573a9844f58776cbcb0e90cb2084b69c9",
+      "result_sha256": "e619cfd94cc08e0a5710305d6d4c85b795798625effe44e3fd60e7a3ec4c36f7"
+    },
+    {
+      "id": "097",
+      "slug": "cold_warm_cache_policy",
+      "assignment": "Review cold/warm cache correctness/timing separation and setup exclusion.",
+      "identity": "/root/cpu_shared_work_100/i097_cold_warm_cache_policy",
+      "status": "completed",
+      "report_sha256": "b7be250edd32af5ea5d300ac8031161d37a5514f3e827c2567f78c5d8f4f081a",
+      "result_sha256": "a3d07e57d147639c1f46f231f59c50a1e33e0e417da868dc5143588f8c57f57f"
+    },
+    {
+      "id": "098",
+      "slug": "full_consumer_gate",
+      "assignment": "Review complete-engine/wrapper evidence required beyond microbench or compiler assembly.",
+      "identity": "/root/cpu_shared_work_100/i098_full_consumer_gate",
+      "status": "completed",
+      "report_sha256": "acec431beb1170f570deb4252de8fe8045c952d84cbf130f21a66aceb814ef23",
+      "result_sha256": "da941d1ba79db371ec27fe53fce6c9673e76263dbb82366cbdc0ef9e98687f90"
+    },
+    {
+      "id": "099",
+      "slug": "integration_determinism",
+      "assignment": "Review candidate integration RNG/event/FP/cadence preservation and conflicts.",
+      "identity": "/root/cpu_shared_work_100/i099_integration_determinism",
+      "status": "completed",
+      "report_sha256": "988511eb18efe5a4f2571bfdc9041b0a968b1e8ea94065d501472b128f7cfbc9",
+      "result_sha256": "fced70259d6bcfa88580e24ddddedea2fabf5d5202142e83a310156be5f1d0a3"
+    },
+    {
+      "id": "100",
+      "slug": "independent_campaign_review",
+      "assignment": "Final independent ledger/hash/coverage/conclusion audit of all99 preceding actual investigators.",
+      "identity": "/root/cpu_shared_work_100/i100_independent_campaign_review",
+      "status": "completed",
+      "report_sha256": "041c9979ea39a1c403988aa362873b53ac6141ed604ba00201ac67c15b193e98",
+      "result_sha256": "4d1861f9b633419d5b3a72d9e1f30aede70008879d87a2145c40c853c8233408"
+    }
+  ]
+}

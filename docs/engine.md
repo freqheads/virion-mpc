@@ -57,12 +57,21 @@ original SysEx payload.
 
 ## Voice signal path
 
-Each of 16 preallocated voices mixes two main oscillators, a sine sub oscillator
-one octave below oscillator 1, and independent deterministic noise. The result
-feeds two multimode filters in series or parallel. The amplitude envelope and
-velocity scale each voice before its stereo pan. The stereo sum feeds distortion,
-chorus, ping-pong delay and algorithmic reverb in that order. Effects keep running
-after the last voice releases. `panic()` clears voices and all effect buffers.
+The engine preallocates **16 polyphonic note containers**. Each note can use one
+to eight Unison synthesis voices, for a maximum of 128 lanes; a lane may contain
+up to three core oscillators plus sub and noise. This count is distinct from
+TI2's sixteen multitimbral Parts. The compatibility API `activeVoices()` counts
+notes; `activePolyphonicNotes()`, `unisonVoicesPerNote()` and
+`activeSynthesisVoices()` make the distinction explicit. Synthesis occupancy
+does not count HyperSaw partials, fade-only work or global effects.
+
+The selected source, filter routing and resource profiles determine the signal
+path. Filters can run per lane or through the supported shared stereo topology.
+Note amplitude, velocity and pan feed the voice sum and stereo effects. Effect
+tails may remain after all notes release; `panic()` logically clears notes and
+effect history. The optional [note budget](research/patch-capacity.md) limits new
+admission using inverse estimated reference capacity, while the hard maximum
+remains sixteen notes. It is separate from a measured CPU or buffer guarantee.
 
 | Oscillator and output control | Range | Sound and CPU implications |
 | --- | --- | --- |

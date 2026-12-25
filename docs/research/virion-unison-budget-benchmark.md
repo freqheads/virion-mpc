@@ -1,5 +1,9 @@
 # Shared filtering and adaptive polyphony on the MPC plugin
 
+Historical measurement: this report used the earlier work-unit allocator.
+The current [note-capacity policy](patch-capacity.md) supersedes that admission
+formula. Do not transfer its note limits or CPU figures to the new policy.
+
 **Shared Unison Filter** sums the panned lanes before one filter chain per stereo channel and note. Each lane keeps its oscillators, phase and pan. Normalization happens before drive, so the nonlinear Analog ladder can sound different. Virion already shares amplitude and filter envelopes, per-note modulation, oscillator tables, and compatible oscillator controls across lanes.
 
 **Adaptive Polyphony** scores each patch in relative work units based on source modes, modulation, lanes, and filter paths. It applies the cap when admitting new notes, keeps existing notes sounding after a cap decrease, and spreads subsequent 16-sample control updates after each note's initial update. It leaves inexpensive patches at 16 notes. The score has no dependency on host wall time. The benchmark CLI reports the score, estimated cap, active voices, and process CPU time.

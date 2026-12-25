@@ -27,13 +27,17 @@ OSC and FILTER have separate generated sections; SETTINGS is last. Settings
 shows inverse-capacity complexity, estimated reference capacity, note budget
 and global effect count. The maximum remains 16 polyphonic notes, with up to
 eight Unison synthesis voices per note. See the [capacity policy](../../docs/research/patch-capacity.md)
-for the documented factors and the limits of this estimate. Seventh-section
-visibility and the progressive OSC revisit symptom need hardware acceptance.
+for the documented factors and the limits of this estimate. The two ARP banks
+share the ENV/LFO/MATRIX group so SETTINGS fits the sixth physical function key.
+The current layout and progressive OSC revisit symptom need hardware acceptance.
 
 Enabled nonflat static EQ now runs without requiring a modulation assignment.
 Exact CPU candidates reuse pitch/cutoff ratios, pair eligible recovered stereo
 filters and cache bounded integer-clock SRC phase rows. CPU measurement of this
-combined candidate is pending; focused correctness is not a speedup claim.
+combined candidate is mixed: the authored native recipes show a small median
+reduction, while the selected SDK recipes are slightly slower overall. See the
+[CPU study and raw pairs](../../docs/research/cpu-shared-work-100.md). These
+results do not establish a broad speedup or MPC hardware improvement.
 
 ### 0.1.19 settings and envelopes
 
@@ -248,7 +252,8 @@ the shared unison filter run automatically.
   note uses one filter chain per stereo channel. Detuning and stereo spread
   remain available, and the setting adds no latency. The Analog ladder processes
   the combined signal, which changes how it responds to drive. Shared mode
-  uses the scalar filter path. Unison 1 uses the usual single-lane path.
+  pairs compatible recovered stereo histories with NEON on ARM64; Analog and
+  unsupported paths remain scalar. Unison 1 uses the usual single-lane path.
 - **Voice Budget** uses the documented Access resource penalties to estimate
   remaining note capacity: Unison divides by its count, Analog filtering and
   Wavetable PWM/Complex Grain or Formant each halve it, and OSC3 reduces it
@@ -338,17 +343,17 @@ so triggers, option panels and close buttons resolve the same state.
 The MPC function keys select the main tabs and their steps. **More / Back**
 buttons give access to secondary controls within their parent tab.
 
-The generated editing order is MAIN, OSC, FILTER, MATRIX, FX, ARP, SETTINGS.
-The seventh function-key position still requires MPC hardware acceptance.
+The generated function-key order is MAIN, OSC, FILTER, MATRIX, FX, SETTINGS.
+SETTINGS uses the sixth function key; the ARP banks share the ENV/LFO/MATRIX
+group's last two substeps. This layout still requires MPC hardware acceptance.
 
 | Section | States/pages | Controls |
 | --- | --- | --- |
 | MAIN | 1 | Three Soft Knobs, oscillator summaries, filter 1/2 plots and controls, amp and filter envelope previews, and the preset browser |
 | OSC | 2 | OSC editors and mixer, OSC COMMON |
 | FILTER | 2 | FILTER, FILTER COMMON |
-| MATRIX | 3 | ENV with four envelopes, LFO with two panels, and the six-slot MATRIX |
+| MATRIX | 5 | ENV with four envelopes, LFO with two panels, six-slot MATRIX, and ARP banks 1–16 / 17–32 with individual step controls |
 | FX | 3 | Effects 1: Reverb, Delay, Chorus; Effects 2: Distortion & Analog Coloration, Atomizer, EQ; More: filter bank |
-| ARP | 1 | All 32 steps with individual enable, length and velocity controls |
 | SETTINGS | 1 | Key Mode, Glide, Patch and Master Volume, Engine Thread, Voice Budget, complexity and reference capacity |
 
 Choose **Effects 1** or **Effects 2** in the MPC's FX tab.

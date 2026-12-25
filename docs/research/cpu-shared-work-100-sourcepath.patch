@@ -1,0 +1,107 @@
+diff --git a/include/virion/engine.hpp b/include/virion/engine.hpp
+index e5f1b07..2150ec0 100644
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -772 +772,2 @@ private:
+-        const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
++        const auto sourceCapabilities=prepareSourceCapabilities();
++        const bool nativeSecondPhase=sourceCapabilities[1].nativePhase;
+@@ -905,0 +907,4 @@ private:
++                    const auto sourcePath1=resolveSourcePath(sourceCapabilities[0],wave1);
++                    const auto sourcePath2=resolveSourcePath(sourceCapabilities[1],wave2);
++                    const auto sourcePath3=thirdVoice>0.0?
++                        resolveSourcePath(sourceCapabilities[2],patch_.oscillator3):SourcePath::fallback;
+@@ -965 +970 @@ private:
+-                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], wave1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
++                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], sourcePath1, wave1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
+@@ -973 +978 @@ private:
+-                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
++                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], sourcePath2, wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
+@@ -997 +1002 @@ private:
+-                        const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
++                        const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], sourcePath3, patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
+@@ -1107 +1112,2 @@ private:
+-        const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
++        const auto sourceCapabilities=prepareSourceCapabilities();
++        const bool nativeSecondPhase=sourceCapabilities[1].nativePhase;
+@@ -1288,0 +1295,4 @@ private:
++                    const auto sourcePath1=resolveSourcePath(sourceCapabilities[0],wave1);
++                    const auto sourcePath2=resolveSourcePath(sourceCapabilities[1],wave2);
++                    const auto sourcePath3=thirdVoice>0.0?
++                        resolveSourcePath(sourceCapabilities[2],patch_.oscillator3):SourcePath::fallback;
+@@ -1328 +1338 @@ private:
+-                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], wave1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
++                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], sourcePath1, wave1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
+@@ -1336 +1346 @@ private:
+-                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
++                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], sourcePath2, wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
+@@ -1360 +1370 @@ private:
+-                        const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
++                        const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], sourcePath3, patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
+@@ -1751,0 +1762,28 @@ private:
++    enum class SourcePath {nativeGrain,nativeWave,hyperSaw,recoveredSine,basic,decodedWave,recoveredClassic,fallback};
++    struct SourceCapabilities {
++        bool nativePhase,grain,hyperSaw,classicTables,decodedWave;
++    };
++    std::array<SourceCapabilities,3> prepareSourceCapabilities() const {
++        // Rebuilt for every render segment. Inspect only presence/admission;
++        // table sampling, lane state and controls stay in the selected leaf.
++        const std::array<Waveform,3> waves{{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3}};
++        std::array<SourceCapabilities,3> result{};
++        for(std::size_t index=0;index<result.size();++index)
++            result[index]={nativeWavePhase(index,waves[index]),patch_.ti2GrainMode[index]!=0,
++                ti2OscillatorsLoaded_&&patch_.ti2HyperSaw[index],
++                ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic,
++                waves[index]==Waveform::wavetable&&ti2WavesLoaded_&&ti2Waves_.has(patch_.wavetableIds[index])};
++        return result;
++    }
++    static SourcePath resolveSourcePath(const SourceCapabilities& capabilities,Waveform wave) {
++        // modulatedWaveform preserves Wavetable and can promote a basic source
++        // to Classic. Resolve that live choice before entering the lane loop.
++        if(wave==Waveform::wavetable&&capabilities.nativePhase)
++            return capabilities.grain?SourcePath::nativeGrain:SourcePath::nativeWave;
++        if(capabilities.hyperSaw&&wave==Waveform::saw)return SourcePath::hyperSaw;
++        if(wave==Waveform::sine&&capabilities.classicTables)return SourcePath::recoveredSine;
++        if(wave!=Waveform::wavetable&&wave!=Waveform::classic)return SourcePath::basic;
++        if(wave==Waveform::wavetable&&capabilities.decodedWave)return SourcePath::decodedWave;
++        if(wave==Waveform::classic&&capabilities.classicTables)return SourcePath::recoveredClassic;
++        return SourcePath::fallback;
++    }
+@@ -1934 +1972 @@ private:
+-    double oscillatorSample(Oscillator& oscillator, ti2::HyperSawVoice& hyper, HyperSawLaneCoefficients* hyperCache, ti2::WavetablePhase& phaseState, ti2::WavetablePWM& pwm, ti2::GrainVoice& grain, ti2::WaveControls& waveControl, unsigned& waveControlId, DecodedWaveLookup& decodedWave, Waveform wave, double increment, double width, std::size_t index,
++    double oscillatorSample(Oscillator& oscillator, ti2::HyperSawVoice& hyper, HyperSawLaneCoefficients* hyperCache, ti2::WavetablePhase& phaseState, ti2::WavetablePWM& pwm, ti2::GrainVoice& grain, ti2::WaveControls& waveControl, unsigned& waveControlId, DecodedWaveLookup& decodedWave, SourcePath path, Waveform wave, double increment, double width, std::size_t index,
+@@ -1936,3 +1974,5 @@ private:
+-        if(nativeWavePhase(index,wave)&&patch_.ti2GrainMode[index])return grainSample(oscillator,phaseState,grain,increment,index,controls,mod,fmInput,preparedPitch);
+-        grain.active=false;
+-        if(nativeWavePhase(index,wave)) {
++        if(path!=SourcePath::nativeGrain)grain.active=false;
++        switch(path) {
++        case SourcePath::nativeGrain:
++            return grainSample(oscillator,phaseState,grain,increment,index,controls,mod,fmInput,preparedPitch);
++        case SourcePath::nativeWave: {
+@@ -1967 +2007 @@ private:
+-        if(ti2OscillatorsLoaded_ && patch_.ti2HyperSaw[index] && wave==Waveform::saw) {
++        case SourcePath::hyperSaw: {
+@@ -1975 +2015 @@ private:
+-        if(wave==Waveform::sine&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic) {
++        case SourcePath::recoveredSine: {
+@@ -1980,2 +2020,3 @@ private:
+-        if (wave != Waveform::wavetable && wave != Waveform::classic) return oscillator.process(wave, increment, width,patch_.ti2ClassicPulseWidth);
+-        if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
++        case SourcePath::basic:
++            return oscillator.process(wave, increment, width,patch_.ti2ClassicPulseWidth);
++        case SourcePath::decodedWave: {
+@@ -1985,4 +2026,9 @@ private:
+-        const double sample = oscillatorAt(wave, oscillator.phase(), increment, width, index, controls, mod,nullptr,classic);
+-        if(wave==Waveform::classic&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasClassic&&!fractionalClassic)oscillator.advance24(increment);
+-        else oscillator.advance(increment);
+-        return sample;
++        case SourcePath::recoveredClassic:
++        case SourcePath::fallback:
++        default: {
++            const double sample = oscillatorAt(wave, oscillator.phase(), increment, width, index, controls, mod,nullptr,classic);
++            if(path==SourcePath::recoveredClassic&&!fractionalClassic)oscillator.advance24(increment);
++            else oscillator.advance(increment);
++            return sample;
++        }
++        }

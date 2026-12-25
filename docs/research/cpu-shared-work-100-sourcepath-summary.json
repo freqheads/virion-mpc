@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "results": {
+    "incremental-sdk": {
+      "pairs_sha256": "62c0dfb16f180ec1b538eeebae827bd64cebaac31bab990084e5a2e7a3989947",
+      "plan_sha256": "a3ff247dcdc32326635800c39691ddb2e6e4c39f1006f9eab10cc01f3728ae6b",
+      "cases": 40,
+      "median_of_recipe_medians": 0.7482384454808422,
+      "positive": 29,
+      "negative": 11,
+      "minimum": -4.11239400110921,
+      "maximum": 4.323025640373435,
+      "clock_scope": "callback thread; warmup callbacks excluded by callback-start phase"
+    },
+    "combined-sdk": {
+      "pairs_sha256": "a8e1deba78b0ea39b8871257ce3827975c0cef19703178a547e878bf1c9d2e58",
+      "plan_sha256": "a90854617368b0a4594246b7a4302dc157fa20b599981b8f92772d0d350d137d",
+      "cases": 40,
+      "median_of_recipe_medians": 0.47179518828965317,
+      "positive": 28,
+      "negative": 12,
+      "minimum": -3.3854761433981695,
+      "maximum": 3.851985514883982,
+      "clock_scope": "callback thread; warmup callbacks excluded by callback-start phase"
+    },
+    "combined-native": {
+      "pairs_sha256": "12160e7fc95e05d6ad66c9898a8d74467e550f0accfd9c5f89c0396d55871c1a",
+      "plan_sha256": "a90854617368b0a4594246b7a4302dc157fa20b599981b8f92772d0d350d137d",
+      "cases": 12,
+      "median_of_recipe_medians": 1.4511390633675514,
+      "positive": 7,
+      "negative": 5,
+      "minimum": -1.7422767922214977,
+      "maximum": 4.437291296892387,
+      "clock_scope": "whole process std::clock; standalone Engine, 1s warmup excluded"
+    }
+  },
+  "shipping_integration": false,
+  "device_claim": false,
+  "source_commit": "a0629fed95bc1e0b0dc3af3de6ef510ee2e2661c",
+  "decision": "Retain isolated; small mixed SDK results and Unison1 regressions do not establish broad improvement.",
+  "reproduction_patch": "cpu-shared-work-100-sourcepath.patch",
+  "patch_sha256": "45ea63f31fe75a0db9beab03483708e93ef2880e28c1948eae75f7b271edc8e6",
+  "patch_base_commit": "31feae079f347cdc7e21886d228dabd85ec4df72",
+  "patch_apply_option": "--unidiff-zero"
+}

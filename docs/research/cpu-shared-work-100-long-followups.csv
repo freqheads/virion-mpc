@@ -1,0 +1,9 @@
+group,program,name,requested_notes,block,nominal_seconds,worker,adaptive,instrumented,unison,key_mode,arp_mode,peak_notes,final_notes,peak_synthesis_voices,final_synthesis_voices,expected_frames,delivered_frames,missing_frames,missing_callbacks,process_cpu_ns,process_wall_ns,process_one_core_percent,invalid
+worst_primary,41,Effects / Beam KS,1,32,5.0,1,1,0,3,1,0,1,0,3,0,220652,220652,0,0,307272000,5009101000,6.134274393748499,False
+worst_primary,111,Arpeggiator / Bassic,4,32,5.0,1,1,0,1,1,6,1,0,1,0,220652,220652,0,0,268643000,5009228000,5.362962117116649,False
+worst_primary,192,Pluck / MachineUXS,1,32,5.0,1,1,0,2,0,1,6,0,12,0,220652,220652,0,0,426818000,5009228000,8.520634317303983,False
+worst_primary,176,Pad / 7th Sin QR,8,32,5.0,1,1,0,2,0,0,8,8,16,16,220652,220652,0,0,536377000,5009226000,10.707782000652395,False
+worst_primary,38,Bass / HousemenKS,8,32,5.0,1,1,0,1,0,0,8,0,8,0,220652,220652,0,0,387234000,5009228000,7.7304127502281785,False
+worst_primary,210,Arpeggiator / HERE I AM,4,32,5.0,1,1,0,2,2,1,1,1,2,2,220652,220652,0,0,311777000,5009231000,6.2240491604399955,False
+high_unison,86,Other / FutrHeliBB,16,32,10.0,1,0,0,6,0,0,16,16,96,96,441152,441152,0,0,3314490000,10008775000,33.115840849654425,False
+high_unison,158,Arpeggiator / TriChordQR,16,32,10.0,1,0,0,6,0,1,1,0,6,0,441152,441152,0,0,590789000,10008561000,5.90283658160249,False

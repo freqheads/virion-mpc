@@ -89,8 +89,10 @@ owner confirmed the intervening 0.1.19 installation/restart. The first
 before/after comparison is therefore invalid, including its apparently
 unchanged memory/thread/file counts.
 
-A fresh baseline was captured at 06:49:25 UTC in the current process. A second
-user-driven navigation check is pending. The 0.1.19 Settings release rearranges
+A fresh baseline was captured at 06:49:25 UTC in the current process. The user
+subsequently confirmed that another ten MAIN/OSC switches became progressively
+slower. The fresh snapshots are not a controlled native-widget allocation trace
+and do not establish its cause. The 0.1.19 Settings release rearranges
 native tab grouping and removes several header controls; its graph modules,
 dense Path generator, and highlight layouts are unchanged from this audit's
 source revision. Keep the new release and original adapter tests distinct.
