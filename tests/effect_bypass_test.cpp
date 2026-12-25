@@ -202,15 +202,19 @@ void algorithmRoutingContracts(){
     }
 }
 void defaultAdmissionContracts(){
-    Effects fx;fx.prepare(48000);
+    Effects fx,equalizerOnly;fx.prepare(48000);equalizerOnly.prepare(48000);
     check(!fx.ti2ResearchModels(),"broader sonic research models are disabled by default");
     auto s=dry(false);s.characterType=1;s.characterAmount=1;s.eqLowGainDb=12;
     s.filterBankType=4;s.filterBankMix=.8;s.phaserMix=.7;s.atomizerMode=1;s.atomizerMix=1;
     fx.setSettings(s,120,true);
+    auto eq=dry(false);eq.eqLowGainDb=12;equalizerOnly.setSettings(eq,120,true);
     for(unsigned i=0;i<4096;++i){const auto out=fx.process({.125,-.0625});
-        check(out.left==.125&&out.right==-.0625,"latent settings do not activate new legacy processors by default");}
+        const auto expected=equalizerOnly.process({.125,-.0625});
+        check(out.left==expected.left&&out.right==expected.right,"static EQ runs without enabling other latent legacy processors");}
     const auto counts=fx.wetWorkCounts();
-    check(std::all_of(counts.begin(),counts.end(),[](auto count){return count==0;}),"default admission performs no work for unselected legacy processors");
+    for(unsigned i=0;i<counts.size();++i)
+        check(i==unsigned(EffectModule::equalizer)?counts[i]>0:counts[i]==0,
+              "default static EQ admission leaves other unselected processors asleep");
     fx.setTI2ResearchModels(true);process(fx,128,{.125,-.0625});
     check(fx.wetWorkCounts()[unsigned(EffectModule::character)]>0,"explicit research selection remains available separately");
 }

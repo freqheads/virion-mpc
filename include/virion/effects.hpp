@@ -40,8 +40,16 @@ public:
     }
     void setSettings(EffectsSettings settings, double tempo = 120.0, bool immediate = false,
                      bool importedTI = false) {
+        const bool equalizerWasAdmitted=equalizerAdmitted();
         baseSettings_ = sanitized(settings);
         importedTI_=importedTI;
+        // Static EQ is audible without a matrix/Soft Knob assignment. Those
+        // assignments select modulation consumers, not the preset's FX gates.
+        staticEqualizer_=baseSettings_.eqEnabled &&
+            (std::abs(baseSettings_.eqLowGainDb)>1e-10 ||
+             std::abs(baseSettings_.eqMidGainDb)>1e-10 ||
+             std::abs(baseSettings_.eqHighGainDb)>1e-10);
+        if(equalizerWasAdmitted && !equalizerAdmitted())extended_.resetModule(EffectModule::equalizer);
         tempo_ = tempo;
         // The alternate processor topology owns different rings. Explicitly
         // changing it must not leave a dormant tail that reappears later.
@@ -73,7 +81,11 @@ public:
     }
     // Rebind before setSettings. The existing module states and all shared
     // delay/reverb histories survive changes to this mask.
-    void setTILegacyModules(unsigned mask) { legacyModules_ = mask; }
+    void setTILegacyModules(unsigned mask) {
+        const bool equalizerWasAdmitted=equalizerAdmitted();
+        legacyModules_ = mask;
+        if(equalizerWasAdmitted && !equalizerAdmitted())extended_.resetModule(EffectModule::equalizer);
+    }
     static constexpr bool supportsTIMatrixDestination(unsigned destination, bool expanded, unsigned legacyModules = 0) {
         if (tiLegacyModuleForMatrixDestination(destination) & legacyModules) return true;
         switch (destination) {
@@ -223,12 +235,14 @@ public:
         std::array<double, controlCount> c{};
         for (std::size_t i = 0; i < c.size(); ++i) c[i] = controls_[i].next();
         const bool distortion=admit(EffectModule::distortion,baseSettings_.distortionEnabled&&baseSettings_.distortionType&&c[distortionMix]>0);
-        const bool rateBeforeHighpass = distortion&&tiDistortion_.oldRateReducer() && !(legacyModules_ & eqModule);
+        const bool equalizer=equalizerAdmitted();
+        const bool rateBeforeHighpass = distortion&&tiDistortion_.oldRateReducer() &&
+            !staticEqualizer_ && !(legacyModules_ & eqModule);
         if(distortion)recordWetWork(EffectModule::distortion);
         if (rateBeforeHighpass) input = processTIDistortion(input, c[drive], c[distortionMix]);
         input = busHighpass(input);
         Stereo result=researchModels_?extended_.processTICharacter(input):input;
-        if(researchModels_ || (legacyModules_ & eqModule))result=extended_.processTIEqualizer(result);
+        if(equalizer)result=extended_.processTIEqualizer(result);
         if (distortion&&tiDistortion_.enabled()) {
             if (!rateBeforeHighpass) result = processTIDistortion(result, c[drive], c[distortionMix]);
         } else if (distortion) {
@@ -314,6 +328,9 @@ public:
     }
 #endif
 private:
+    bool equalizerAdmitted()const {
+        return staticEqualizer_ || researchModels_ || (legacyModules_ & eqModule);
+    }
     static constexpr unsigned bit(EffectModule module){return 1u<<static_cast<unsigned>(module);}
     bool admit(EffectModule module,bool enabled){
         if(enabled)activeModules_|=bit(module);
@@ -349,7 +366,7 @@ private:
     ExtendedEffects extended_;
     ti2::LegacyDistortion tiDistortion_;
     bool expanded_ = false;
-    bool researchModels_=false,importedTI_=false;
+    bool researchModels_=false,importedTI_=false,staticEqualizer_=false;
     bool legacyClassicDelaySend_ = false;
     double legacyDelayMix_=-1.;std::array<double,2> legacyDelaySend_{};
     enum Control : std::size_t { drive, distortionMix, chorusRate, chorusDepth, chorusMix,
