@@ -24,7 +24,7 @@ static std::vector<float> run(double rate,size_t block,double frequency=440,
     return l;
 }
 static void clockChecks() {
-    for(const double rate:{8000.,11025.,16000.,22050.,32000.,44100.,47999.,48000.,48001.,88200.,96000.,176400.,191999.,192000.}) {
+    for(const double rate:{8000.,11025.,16000.,22050.,32000.,44100.,44101.,47999.,48000.,48001.,88200.,96000.,176400.,191999.,192000.}) {
         const auto a=run(rate,256,440,ClockMode::integerIfIntegral,4096);
         check(a==run(rate,37,440,ClockMode::integerIfIntegral,4096)&&
               a==run(rate,1,440,ClockMode::integerIfIntegral,4096),"integer output is invariant to block partitioning");
@@ -69,8 +69,28 @@ static void clockChecks() {
     check(target==38295915199238ULL&&rounded==38295915199237ULL,"retain the huge-clock legacy counterexample rather than claim universal bit parity");
 #endif
 }
+static void reprepareChecks() {
+    auto reused=std::make_unique<virion::NativeOutputRate>();
+    for(const auto mode:{ClockMode::integerIfIntegral,ClockMode::legacy,ClockMode::platformDefault}) {
+        for(const double rate:{44100.,48000.,47999.,96000.,44100.5,22050.,192000.,11025.}) {
+            reused->prepare(rate,true,mode);Source source;
+            const auto expected=run(rate,37,440,mode,4096);
+            std::array<float,4096> l{},r{};
+            reused->render(l.data(),r.data(),l.size(),source);
+            for(size_t i=0;i<l.size();++i)
+                check(l[i]==expected[i],"reprepare replaces the complete rate/clock coefficient configuration");
+            reused->clearHistory();reused->reset();source={};
+            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+            reused->render(l.data(),r.data(),l.size(),source);
+            allocation_probe::trackAllocations=false;
+            check(allocation_probe::allocations==0,"prepared coefficient reuse and reset do not allocate");
+            for(size_t i=0;i<l.size();++i)
+                check(l[i]==expected[i],"reset retains only the correct prepared coefficient configuration");
+        }
+    }
+}
 int main(){
-    clockChecks();
+    clockChecks();reprepareChecks();
     for(const double rate:{8000.,44100.,48000.,96000.,192000.}) {
         const auto a=run(rate,256),b=run(rate,37),c=run(rate,1);
         check(a==b&&a==c,"output must be invariant to block partitioning");

@@ -6,7 +6,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <limits>
+#include <numeric>
 #include <stdexcept>
+#include <vector>
 #include <dsp_lab/runtime_clock.hpp>
 
 namespace virion {
@@ -49,6 +51,30 @@ public:
                     coefficients_[phase][size_t(tap)]=float(c);sum+=c;
                 }
                 for(auto& c:coefficients_[phase])c=float(c/sum);
+            }
+        }
+        // The checked integer clock repeats fractional coordinates every
+        // hostRate/gcd(hostRate,48000) outputs. Cache only bounded periods and
+        // preserve double interpolation plus the original float subtraction.
+        // This is setup-only storage, never another sample/event clock.
+        phaseRows_.clear();
+        if(integerClock_) {
+            const auto host=uint32_t(hostRate);
+            const auto period=host/std::gcd(host,uint32_t(48000));
+            if(period<=maxPhaseRows) {
+                phaseRows_.resize(period);
+                for(uint32_t residue=0;residue<period;++residue) {
+                    dsp_lab::runtime::FrameLocation location;
+                    if(!mapper_.locate(residue,uint64_t(latency_),location)) {
+                        phaseRows_.clear();break;
+                    }
+                    const double f=location.fraction*phases;
+                    const size_t phase=std::min(size_t(f),phases-1);
+                    const double blend=f-phase;
+                    const auto& a=coefficients_[phase];const auto& b=coefficients_[phase+1];
+                    for(int tap=0;tap<taps;++tap)
+                        phaseRows_[residue][size_t(tap)]=a[size_t(tap)]+blend*(b[size_t(tap)]-a[size_t(tap)]);
+                }
             }
         }
         reset();
@@ -94,12 +120,22 @@ public:
                 }
                 const size_t phase=std::min(size_t(f),phases-1);const double blend=f-phase;
                 double l=0,r=0;
-                for(int tap=0;tap<taps;++tap) {
-                    const int64_t index=center+tap-half;
-                    if(index<0)continue;
-                    const auto& a=coefficients_[phase];const auto& b=coefficients_[phase+1];
-                    const double c=a[size_t(tap)]+blend*(b[size_t(tap)]-a[size_t(tap)]);
-                    l+=c*history_[0][size_t(index)%historySize];r+=c*history_[1][size_t(index)%historySize];
+                if(mapped&&!phaseRows_.empty()) {
+                    const auto& row=phaseRows_[size_t((hostFrames_+i)%phaseRows_.size())];
+                    for(int tap=0;tap<taps;++tap) {
+                        const int64_t index=center+tap-half;
+                        if(index<0)continue;
+                        const double c=row[size_t(tap)];
+                        l+=c*history_[0][size_t(index)%historySize];r+=c*history_[1][size_t(index)%historySize];
+                    }
+                } else {
+                    for(int tap=0;tap<taps;++tap) {
+                        const int64_t index=center+tap-half;
+                        if(index<0)continue;
+                        const auto& a=coefficients_[phase];const auto& b=coefficients_[phase+1];
+                        const double c=a[size_t(tap)]+blend*(b[size_t(tap)]-a[size_t(tap)]);
+                        l+=c*history_[0][size_t(index)%historySize];r+=c*history_[1][size_t(index)%historySize];
+                    }
                 }
                 left[i]=float(l);right[i]=float(r);
             }
@@ -114,12 +150,13 @@ private:
         return uint64_t(std::ceil((static_cast<long double>(hostFrames_+chunk)*48000)/rate_));
     }
     static constexpr int half=128,taps=2*half+1;
-    static constexpr size_t phases=256,historySize=1024;
+    static constexpr size_t phases=256,historySize=1024,maxPhaseRows=147;
     size_t maxHostChunk_=192;
     double rate_=48000;bool active_=false,integerClock_=false;int latency_=0;
     dsp_lab::runtime::IntegerRateFrameMapper mapper_;
     uint64_t hostFrames_=0,nativeFrames_=0;
     std::array<std::array<float,taps>,phases+1> coefficients_{};
+    std::vector<std::array<double,taps>> phaseRows_;
     std::array<std::array<float,historySize>,2> history_{};
     std::array<std::array<float,192>,2> input_{};
 };

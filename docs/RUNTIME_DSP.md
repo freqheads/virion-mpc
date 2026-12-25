@@ -73,8 +73,18 @@ expression otherwise uses software binary128. Apple AArch64 and other targets
 retain the legacy default. Forced integer mode is for explicit qualification;
 it admits integral rates from 8,000 through 192,000 Hz. Nonintegral rates and
 checked-mapper failures retain the original floating expression. Disabled
-conversion and 48 kHz remain direct. Reset, history clearing, allocation
+conversion and 48 kHz remain direct. Reset, history clearing, render allocation
 behavior and event ordering are unchanged.
+
+For integer mapping, preparation caches the existing double-blended FIR rows
+when `rate / gcd(rate, 48000) <= 147`. The row key is the absolute output frame
+modulo that period, with the current declared latency included during row
+construction. The original float coefficient subtraction, double interpolation
+and FIR accumulation order remain intact. Preparation owns at most 302,232
+additional heap bytes; render/reset/history clearing never allocate. Larger
+periods and failed mappings retain the original coefficient interpolation.
+The cache is converter-specific policy over the existing float coefficient
+bank; it neither changes the shared mapper nor enables integer mode on Apple.
 
 For host frame `h`, the output coordinate is `(h - latency) * 48000 / rate`;
 negative preroll uses mathematical floor with a fraction in `[0,1)`. Events
