@@ -1,0 +1,25 @@
+{
+  "tests": [
+    {
+      "name": "ti_mix_gain",
+      "binary_sha256": "0375eb6af0c057349ab4124605e0b560562d59acf85ee55926b539c0812875ce",
+      "stdout": "PASS: TI additive ingress, fixed-phase import, portable unison sum/taper, state, partitions and realtime allocations\n"
+    },
+    {
+      "name": "ti2_oscillator_engine",
+      "binary_sha256": "6f24109fd3febd1d7e59d59d4913ff9ac15bcf376e30e442e03cdcedff48c7e2",
+      "stdout": "PASS: native decoded-wave/HyperSaw audio, ownership, blocks, allocations, import, presets and rate guards\n"
+    },
+    {
+      "name": "legacy_unison_import",
+      "binary_sha256": "921890b4f37a00d85f63d6f018517ac04cba57b56aeefbe8733dad5892e9b654",
+      "stdout": "PASS: legacy v9/v10 Unison and Ring Mod, modern precedence, source export and native preset state\n"
+    },
+    {
+      "name": "virus_import",
+      "binary_sha256": "07f8ccad3264a5975dda6cebd0bb05da4aef930e513ccb7b3a551c1ef0deac22",
+      "stdout": "PASS: TI wave/arp/unison/sync/ring/third/sub mappings and all 256 native imports; sound parity not established\n"
+    }
+  ],
+  "cleanup_verified": true
+}

@@ -1,0 +1,331 @@
+{
+  "revision": "58e2f3d",
+  "tolerance_db": 1,
+  "rows": [
+    {
+      "id": "bank02-patch053",
+      "note": 48,
+      "condition": "lanes_1",
+      "unison_response_error_db": 0.0,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 48,
+      "condition": "lanes_2",
+      "unison_response_error_db": -9.891626180547064e-05,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 48,
+      "condition": "lanes_3",
+      "unison_response_error_db": -0.011279479994797725,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 48,
+      "condition": "lanes_4",
+      "unison_response_error_db": 0.5639763010104417,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 48,
+      "condition": "lanes_5",
+      "unison_response_error_db": 1.0759339701845398,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": false
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 48,
+      "condition": "lanes_6",
+      "unison_response_error_db": 1.5966122473887125,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": false
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 60,
+      "condition": "lanes_1",
+      "unison_response_error_db": 0.0,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 60,
+      "condition": "lanes_2",
+      "unison_response_error_db": 9.003936833806847e-05,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 60,
+      "condition": "lanes_3",
+      "unison_response_error_db": -0.012348662684576794,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 60,
+      "condition": "lanes_4",
+      "unison_response_error_db": 0.6510372165195761,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 60,
+      "condition": "lanes_5",
+      "unison_response_error_db": 1.492521358468185,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": false
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 60,
+      "condition": "lanes_6",
+      "unison_response_error_db": 2.493146979201036,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": false
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 72,
+      "condition": "lanes_1",
+      "unison_response_error_db": 0.0,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 72,
+      "condition": "lanes_2",
+      "unison_response_error_db": 4.909635671168644e-05,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 72,
+      "condition": "lanes_3",
+      "unison_response_error_db": -0.015432958641525829,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 72,
+      "condition": "lanes_4",
+      "unison_response_error_db": 1.7241375371803365,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": false
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 72,
+      "condition": "lanes_5",
+      "unison_response_error_db": 3.9073854795534935,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": false
+    },
+    {
+      "id": "bank02-patch053",
+      "note": 72,
+      "condition": "lanes_6",
+      "unison_response_error_db": 5.656844328836634,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": false
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 48,
+      "condition": "lanes_1",
+      "unison_response_error_db": 0.0,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 48,
+      "condition": "lanes_2",
+      "unison_response_error_db": -0.10707900954703575,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 48,
+      "condition": "lanes_3",
+      "unison_response_error_db": -0.12785090849000014,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 48,
+      "condition": "lanes_4",
+      "unison_response_error_db": -0.15621038702768786,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 48,
+      "condition": "lanes_5",
+      "unison_response_error_db": -0.1180665293512746,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 48,
+      "condition": "lanes_6",
+      "unison_response_error_db": -0.03879540909517587,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 60,
+      "condition": "lanes_1",
+      "unison_response_error_db": 0.0,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 60,
+      "condition": "lanes_2",
+      "unison_response_error_db": -0.11068761664037652,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 60,
+      "condition": "lanes_3",
+      "unison_response_error_db": -0.1478563635953698,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 60,
+      "condition": "lanes_4",
+      "unison_response_error_db": -0.1258402530726599,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 60,
+      "condition": "lanes_5",
+      "unison_response_error_db": -0.09454040972160627,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 60,
+      "condition": "lanes_6",
+      "unison_response_error_db": 0.04558542881603245,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 72,
+      "condition": "lanes_1",
+      "unison_response_error_db": 0.0,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 72,
+      "condition": "lanes_2",
+      "unison_response_error_db": -0.09458135207214013,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 72,
+      "condition": "lanes_3",
+      "unison_response_error_db": -0.1239600874777409,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 72,
+      "condition": "lanes_4",
+      "unison_response_error_db": -0.14757802088891836,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 72,
+      "condition": "lanes_5",
+      "unison_response_error_db": -0.0112714720078948,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    },
+    {
+      "id": "bank02-patch051",
+      "note": 72,
+      "condition": "lanes_6",
+      "unison_response_error_db": 0.2457136469389809,
+      "unclipped": true,
+      "all512_readback_match": true,
+      "within_1db": true
+    }
+  ],
+  "all_pass": false
+}

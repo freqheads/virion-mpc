@@ -1,0 +1,33 @@
+{
+  "dsp_lab": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev5",
+    "source_commit": "f0ea53cee4b6d337cccb13ffe4402716fb00cd16"
+  },
+  "source_sha256": "e1499852a8072b9b893799eb10eebaf3ee6c72ca916289a36f0e7189e9b5d4f2",
+  "tests": [
+    {
+      "name": "static_equalizer",
+      "binary_sha256": "166d182e7972a880f536bd16b5590de96b49f658b0a46a589bc52dacc80ec08f",
+      "stdout": "PASS: unassigned static EQ, native/imported presets, bypass, rates, assignment lifecycle, state, order and allocation\n"
+    },
+    {
+      "name": "effects",
+      "binary_sha256": "c3e2984782d8e4196dca792ef6d7877251e1ac4e38d1f17741bb9cb3a6e4ab9f",
+      "stdout": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n"
+    },
+    {
+      "name": "effect_bypass",
+      "binary_sha256": "69cd02ae44804ce593d140c34df3ceeceb73f23e6ac8b95a6be9f4c01e1d9498",
+      "stdout": "PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, research routing and persistence\n"
+    },
+    {
+      "name": "static_eq_bank_probe",
+      "binary_sha256": "596084f121c8480cff47ad225c9a261293499e319d3defc9ab44979a80abfe5f",
+      "total": 256,
+      "active_eq": 182,
+      "previously_skipped_static_eq": 159
+    }
+  ],
+  "cleanup_verified": true
+}

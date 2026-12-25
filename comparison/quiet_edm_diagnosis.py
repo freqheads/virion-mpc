@@ -9,6 +9,8 @@ No fitted gain/time, normalization, production edits, or retained scratch audio.
 import argparse
 import json
 import platform
+import re
+import difflib
 from pathlib import Path
 import subprocess
 import tarfile
@@ -17,6 +19,7 @@ import numpy as np
 from dsp_lab.audio import read_stereo
 from dsp_lab.cpp import get_include
 from dsp_lab.metrics import db, rms
+from dsp_lab.metrics import harmonic_levels
 from dsp_lab.provenance import sha256, toolchain, write_json
 from dsp_lab.workspace import audio_workspace
 
@@ -26,6 +29,7 @@ from reference_diagnostics import check_recorded_reference_log, check_reference_
 REVISION = 'c1d620c946632591e17cf719e772c882b25707c9'
 PIN = 'f0ea53cee4b6d337cccb13ffe4402716fb00cd16'
 import edm_source_isolation
+from calibrate_reference import frequency
 
 RESOURCES = ['ti2-oscillators.tables', 'ti2-waves.t2w', 'ti2-envelope.tables',
              'ti2-filter.tables', 'ti2-arpeggiator.patterns', 'classic-waveforms.vcw',
@@ -47,17 +51,30 @@ def main():
     ap.add_argument('--source-root', type=Path, required=True)
     ap.add_argument('--revision', default=REVISION)
     ap.add_argument('--baseline-report', type=Path)
+    ap.add_argument('--source-sum', choices=['current','additive'], default='current',
+                    help='diagnostic exported-source intervention only; never edits production headers')
+    ap.add_argument('--unison-sum', choices=['current','additive'], default='current',
+                    help='diagnostic removal of lane averaging; pan profile stays independently selectable')
     ap.add_argument('--content', type=Path, required=True)
     ap.add_argument('--reference', type=Path, required=True)
     ap.add_argument('--firmware', type=Path)
     ap.add_argument('--reference-binary', type=Path)
-    ap.add_argument('--phase', choices=['bank', 'causal', 'sources', 'corroborate', 'mixer', 'eq'], required=True)
+    ap.add_argument('--phase', choices=['bank', 'causal', 'sources', 'corroborate', 'mixer', 'eq', 'coherent', 'third_delta'], required=True)
+    ap.add_argument('--note',type=int,default=60,choices=range(128))
     ap.add_argument('--identity', default='bank02-patch053')
     ap.add_argument('--monitor-volume', type=int)
+    ap.add_argument('--source-volume',type=int,choices=range(128),
+                    help='matched actual raw36 intervention to test upstream bus headroom')
+    ap.add_argument('--control',action='append',default=[],metavar='RAW=VALUE',
+                    help='additional explicit TI control intervention, applied identically to both engines')
     ap.add_argument('--limit', type=int, default=256)
     ap.add_argument('--output', type=Path, required=True)
     args = ap.parse_args()
     output = args.output.resolve()
+    extra_controls={}
+    for item in args.control:
+        key,value=map(int,item.split('='));assert 0<=key<512 and 0<=value<128
+        extra_controls[key]=value
     assert toolchain()['source_commit'] == PIN
     manifest = json.loads(args.reference.read_text())
     refs = args.reference.parent
@@ -69,6 +86,7 @@ def main():
     baseline = json.loads(args.baseline_report.read_text()) if args.baseline_report else None
     baseline_cases = {x['id']:x for x in baseline['cases']} if baseline else {}
     report = {'revision': args.revision, 'phase': args.phase, 'dsp_lab': toolchain(),
+              'additional_raw_controls':extra_controls,
               'reference_manifest_sha256': sha256(args.reference),
               'reference_calibration': manifest['calibration'],
               'resource_sha256': {n: sha256(args.content/n) for n in RESOURCES},
@@ -93,6 +111,22 @@ def main():
             with tarfile.open(archive) as tar:
                 tar.extractall(src,filter='data')
             report['source_archive_sha256'] = sha256(archive)
+            engine_file=src/'include/virion/engine.hpp'
+            engine_before=engine_file.read_text();engine_after=engine_before
+            if args.source_sum=='additive':
+                engine_after,count=re.subn(r'const auto dryReciprocal =.*?;',
+                    'const double dryReciprocal = 1.0;',engine_after,flags=re.S)
+                assert count==2,count
+            if args.unison_sum=='additive':
+                assert engine_after.count('const auto unisonDivisor = patch_.ti2UnisonMix ? 1 : count;')==1
+                assert engine_after.count('/ (patch_.ti2UnisonMix?1:count)')==1
+                engine_after=engine_after.replace('const auto unisonDivisor = patch_.ti2UnisonMix ? 1 : count;',
+                                                  'const auto unisonDivisor = 1;')
+                engine_after=engine_after.replace('/ (patch_.ti2UnisonMix?1:count)','/ 1')
+            if engine_after!=engine_before:
+                engine_file.write_text(engine_after)
+                report['diagnostic_topology_patch']=''.join(difflib.unified_diff(engine_before.splitlines(True),
+                    engine_after.splitlines(True),fromfile='a/include/virion/engine.hpp',tofile='b/include/virion/engine.hpp'))
             renderer_source = src/'scripts/render_sequence.cpp'
             original = renderer_source.read_text()
             needle = 'virion::Engine engine(static_cast<double>(rate));'
@@ -214,12 +248,21 @@ def main():
                 if args.phase == 'eq':
                     cases = {'full':{},'flat_eq':{220:64,223:64,224:64},
                              'single':{504:0},'single_flat_eq':{504:0,220:64,223:64,224:64}}
+                if args.phase == 'coherent':
+                    assert original_raw[163]!=0,'Only actual fixed-phase programs belong in this cohort'
+                    cases={f'lanes_{n}':{504:n-1,505:0} for n in range(1,7)}
+                    report['response_acceptance']='Unclipped per-engine lane-count RMS gain relative to its own singleton must agree within1dB; not full-patch sound parity.'
+                if args.phase == 'third_delta':
+                    cases={'full':{504:0},'third_zero':{504:0,170:0}}
+                    report['delta_scope']='Unfitted subtraction with OSC3 selector retained; diagnostic component isolation, not proof of primary-source independence.'
                 report['monitor_volume_raw91'] = args.monitor_volume
+                report['source_volume_raw36'] = args.source_volume
                 events = work/'events.tsv'
-                events.write_text('49152 note_on 60 100\n98304 note_off 60 0\n')
+                events.write_text(f'49152 note_on {args.note} 100\n98304 note_off {args.note} 0\n')
                 regions = {'gate':(49152,98304),'attack':(49152,58752),'held':(58752,98304),'tail':(98304,147456)}
                 report['geometry'] = {'rate':48000,'frames':147456,'block':256,'events':events.read_text(),'regions':regions}
                 report['interventions'] = cases
+                delta_audio={}
                 for label, edits in cases.items():
                     current_template = template
                     if label.startswith('source'):
@@ -230,6 +273,8 @@ def main():
                     if args.monitor_volume is not None:
                         assert 0 <= args.monitor_volume <= 127
                         raw[91] = args.monitor_volume
+                    if args.source_volume is not None:raw[36]=args.source_volume
+                    for key,value in extra_controls.items():raw[key]=value
                     message = encode(raw,current_template)
                     syx = work/'reference-input.syx'; syx.write_bytes(message)
                     wav, log, readback = work/'reference.wav',work/'reference.log',work/'readback.syx'
@@ -244,12 +289,14 @@ def main():
                     mismatches = {str(i):[a,b] for i,(a,b) in enumerate(zip(raw,actual)) if a!=b}
                     if mismatches: raise ValueError(f'{label} readback mismatch: {mismatches}')
                     reference = read_stereo(wav,48000)
+                    if args.phase=='third_delta':delta_audio[(label,'reference')]=reference.copy()
                     row = {'id':label,'source_sha256':sha256(syx),'reference_wav_sha256':sha256(wav),
                            'readback_sha256':sha256(readback),'all512_readback_match':True,'reference_log':diagnostics,
                            'reference':metrics(reference,regions)}
                     for key, overrides in [('native',{}),('experimental_unison',{'ti2UnisonMix':'1'})]:
                         audio,digest,rows = native(message,events,147456,63+raw[144],overrides)
                         row[key] = metrics(audio,regions);row[key+'_wav_sha256'] = digest
+                        if args.phase=='third_delta' and key=='native':delta_audio[(label,'native')]=audio.copy()
                         if key == 'native':
                             row['imported'] = {k:rows.get(k) for k in ['gain','unison','oscillator3Level','oscillator3',
                                 'oscillatorSectionGain','ti2ClassicFilters','ti2ParallelMix','filterBalance','cutoffHz',
@@ -261,7 +308,9 @@ def main():
                         # destination admits the existing EQ module, without
                         # changing gains or enabling other research models.
                         for key,overrides in [('native_eq_only',{'tiModulation.softDestination0':'112'}),
-                            ('native_eq_and_unison',{'tiModulation.softDestination0':'112','ti2UnisonMix':'1'})]:
+                            ('native_eq_and_unison',{'tiModulation.softDestination0':'112','ti2UnisonMix':'1'}),
+                            ('native_eq_aligned',{'tiModulation.softDestination0':'112','unisonPhaseSpread':'0'}),
+                            ('native_eq_aligned_unison',{'tiModulation.softDestination0':'112','unisonPhaseSpread':'0','ti2UnisonMix':'1'})]:
                             audio,digest,_ = native(message,events,147456,63+raw[144],overrides)
                             row[key] = metrics(audio,regions);row[key+'_wav_sha256'] = digest
                     if label == 'full':
@@ -278,6 +327,15 @@ def main():
                     report['cases'].append(row); write_json(output,report)
                     for path in [wav,log,readback]:path.unlink()
                     print(f"CAUSAL {label}: native-ref {row['native']['gate']['rms_dbfs']-row['reference']['gate']['rms_dbfs']:.2f} dB",flush=True)
+                if args.phase=='third_delta':
+                    report['third_component']={}
+                    expected=440*2**((args.note+int(original_raw[171])-64+int(original_raw[93])-64-69)/12)
+                    for key in ['reference','native']:
+                        component=delta_audio[('full',key)]-delta_audio[('third_zero',key)]
+                        report['third_component'][key]={'expected_frequency_hz':expected,
+                            'dominant_frequency_hz':frequency(component[58752:98304,0],48000),
+                            'harmonics_at_expected_hz':harmonic_levels(component,expected,48000,start_frame=58752,stop_frame=98304,max_harmonics=10),
+                            'metrics':metrics(component,regions)}
             report['cleanup'] = 'DSP Lab-owned workspace removed; no generated audio, presets, binaries or snapshots retained.'
         report['cleanup_verified'] = not work.exists()
         write_json(output,report)

@@ -1,0 +1,151 @@
+{
+  "ready_fix_revision": "7c65bcb",
+  "unpromoted_mixer_revision": "58e2f3d",
+  "census": {
+    "total": 256,
+    "active_eq": 182,
+    "previously_skipped_static_eq": 159
+  },
+  "eq_validation": {
+    "changed_presets": 159,
+    "exact_wav_null_presets": 97,
+    "unexpected_changed_presets": 0,
+    "native_sdk_exit": 0,
+    "host_result": [
+      "Result: PASS  (19 passed, 0 warnings, 0 failures)"
+    ]
+  },
+  "bank": {
+    "original_native": {
+      "median_signed_level_delta_db": -7.462513062746456,
+      "median_absolute_level_delta_db": 9.562671415860867,
+      "clipped_presets": 16
+    },
+    "eq_only": {
+      "median_signed_level_delta_db": -5.633187753296545,
+      "median_absolute_level_delta_db": 8.27313516674351,
+      "clipped_presets": 24
+    },
+    "unpromoted_mixer": {
+      "median_signed_level_delta_db": -1.170481679281238,
+      "median_absolute_level_delta_db": 6.869905158725498,
+      "clipped_presets": 56
+    }
+  },
+  "evidence_sha256": {
+    "static-eq-mpc-stock-qualified.json": "1f18e0c54918569595556c1dfb0ed91eeb8bb78b6d94817f0319af73fb72917a",
+    "static-eq-bank-census.json": "e31ba9201143f77dec8f4ad5969fb381a579b92ab75af858f967d9f8ce02699e",
+    "static-eq-focused-tests.json": "1c7801629375a91ac3360438a8fa9b9214eb10f0c6cf3d53ee1763364ef178f9",
+    "static-eq-mpc-native-qualification.json": "e8e64b19ad67fad944b16e22cf3c910aece1113a77b138769ebe65d715bd5d12",
+    "static-eq-full-bank.json": "3ebefafd42e5e2a1760128c648d0c6e3c565ee811ee090e1c13d3541168ba8a0",
+    "static-eq-native-qualification.json": "104dee6091f6dde73403884881ae48d9bc225821c60e2b1735b5da7425a2138d",
+    "ti-mix-joint-full-bank.json": "b51a733e9da062269f9b0789fc2608df351b3c5de0fa91e23df9297c81824719",
+    "ti-mix-sanitizer-diagnostic.json": "59e449758fe50d16f0d7687b4b1b4bef341dd8eab35f4cae9e81da415075f17a",
+    "ti-mix-sanitizers.json": "5f0b18afee4f458c4de52d1d544642e028400f8416f774b2b11feea67b64536e",
+    "ti-mix-joint-sdk-qualification.json": "f80a8be76292e9af9fc61725d3f2a45c4a28f2ce3dfb16bb18db7f9780d0f10f",
+    "ti-mix-focused-tests.json": "9a050ba93e3300abe4628956b1448494fc547ef5b5d760cc10eed6adcebf6048",
+    "coherent-bank02-patch053-n60.json": "35e1b6ee26b900958f1fbe45c1a18e6366aba6a1776bf7a62e91a8ab9a832646",
+    "coherent-bank02-patch051-n48.json": "c694319659e53b9db9eaa46e9d4781bab09b28c8469970a42e6f51ed4ae55058",
+    "coherent-bank02-patch051-n72.json": "04aa5afa67ef991043399587d51db458270feeded6e6e4727e238d2f8d3f1260",
+    "coherent-low-source-bank02-patch051-n60.json": "96807d7aa13cc202d14ba814c85d1ded0a328cfd3cd0512e226edcaaeab03b97",
+    "coherent-bodyrox-no-third-sync-off-n60.json": "f2c62f15078baee6487c4d3a3370ac5279b3949c79614227948b500d977bf413",
+    "coherent-bank02-patch053-n48.json": "562393a7ab967d526c97f36bcd34f43d27bc119c0ffe681a0ce964cd3eedc9df",
+    "coherent-bodyrox-no-third-fine0-n60.json": "d587e31dc00dc8d1de33c433dea5d1c784a440b848fac70b0542fe947f968636",
+    "coherent-bank02-patch053-n72.json": "f8e9fd193989eeac524875eab0a6637be26cee73bdabb0d0a4d8582c2dcfad1b",
+    "coherent-bank02-patch051-n60.json": "198b268626d4d9cf8a3679468baa0afe3ec53497a48da34415d6646b8f544b90",
+    "coherent-bodyrox-no-third-n60.json": "43441fea5ed2946b59a091065b01a9581edb7a5d16d6e5f6464c1cdea4e522cb",
+    "coherent-unison-response-summary.json": "297c0003e5505bb76fca735eca3402635408737bf3fdeab741ee927377aa1a83",
+    "coherent-low-source-bank02-patch053-n60.json": "3052db4533cc1d3c7d85764dd5ffefbe2baf8eea3a045cd30f5db828220c360d",
+    "bodyrox-third-component.json": "2a3785f1cab064a5c66fbfca87c08db00fe0a5909aabf59dc0592e68f1b4f300",
+    "bodyrox-additive-aligned-prototype.json": "98557192f3917bb243ab4b67aeff780d17b09fab0338b9fed4b20a6673590eac",
+    "bassline9-additive-aligned-prototype.json": "e43498d18404b278b8ae9143251295ea180019faa376984d397727874a9f691f"
+  },
+  "unpromoted_response_gate": {
+    "cases": 36,
+    "tolerance_db": 1,
+    "all_pass": false,
+    "failed_rows": [
+      {
+        "id": "bank02-patch053",
+        "note": 48,
+        "condition": "lanes_5",
+        "unison_response_error_db": 1.0759339701845398,
+        "unclipped": true,
+        "all512_readback_match": true,
+        "within_1db": false
+      },
+      {
+        "id": "bank02-patch053",
+        "note": 48,
+        "condition": "lanes_6",
+        "unison_response_error_db": 1.5966122473887125,
+        "unclipped": true,
+        "all512_readback_match": true,
+        "within_1db": false
+      },
+      {
+        "id": "bank02-patch053",
+        "note": 60,
+        "condition": "lanes_5",
+        "unison_response_error_db": 1.492521358468185,
+        "unclipped": true,
+        "all512_readback_match": true,
+        "within_1db": false
+      },
+      {
+        "id": "bank02-patch053",
+        "note": 60,
+        "condition": "lanes_6",
+        "unison_response_error_db": 2.493146979201036,
+        "unclipped": true,
+        "all512_readback_match": true,
+        "within_1db": false
+      },
+      {
+        "id": "bank02-patch053",
+        "note": 72,
+        "condition": "lanes_4",
+        "unison_response_error_db": 1.7241375371803365,
+        "unclipped": true,
+        "all512_readback_match": true,
+        "within_1db": false
+      },
+      {
+        "id": "bank02-patch053",
+        "note": 72,
+        "condition": "lanes_5",
+        "unison_response_error_db": 3.9073854795534935,
+        "unclipped": true,
+        "all512_readback_match": true,
+        "within_1db": false
+      },
+      {
+        "id": "bank02-patch053",
+        "note": 72,
+        "condition": "lanes_6",
+        "unison_response_error_db": 5.656844328836634,
+        "unclipped": true,
+        "all512_readback_match": true,
+        "within_1db": false
+      }
+    ]
+  },
+  "unpromoted_build_validation": {
+    "stages": [
+      {
+        "stage": "native_make_test",
+        "exit_code": 0
+      },
+      {
+        "stage": "sdk_all_dense",
+        "exit_code": 0
+      }
+    ],
+    "plugins_sha256": {
+      "mpc/Virion/build/native/virion.dylib": "18274e1d5ab47c2c027ec450847dee1b7c5e5e553b81ada0e30c2968fc10d9b5",
+      "mpc/Virion/build/FreqHeads - VST - Virion/VST/virion-arm32.so": "30656be648f469eef47a8cb2659cd7dfdb948d3c68d128dcde5d0f8ffec6308e",
+      "mpc/Virion/build/FreqHeads - VST - Virion/VST/virion-arm64.so": "46177d2e06701296c13bbe6e863f45c10e0e220b414db7532a5935c1cf6628f6"
+    }
+  },
+  "cleanup": "All owned DSP Lab workspaces, audio, build products, private resource copies, and caches removed. Scalar reports and maintained source retained. No device, public branch, or installed plugin changed."
+}

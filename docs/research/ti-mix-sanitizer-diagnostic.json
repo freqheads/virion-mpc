@@ -1,0 +1,8 @@
+{
+  "compile_exit": 0,
+  "compile_stderr": "",
+  "exit_code": -6,
+  "stdout": "",
+  "stderr": "AddressSanitizer:DEADLYSIGNAL\n=================================================================\n==71205==ERROR: AddressSanitizer: stack-overflow on address 0x00016cf94ab8 (pc 0x0001025ec9dc bp 0x00016d811ed0 sp 0x00016cf94700 T0)\n==71205==WARNING: external symbolizer didn't start up correctly!\n==71205==WARNING: Can't read from symbolizer at fd 3\n==71205==WARNING: atos failed to symbolize address \"0x1025ec9dc\"\n==71205==WARNING: Can't read from symbolizer at fd 3\n==71205==WARNING: atos failed to symbolize address \"0x186f5d4e0\"\n    #0 0x0001025ec9dc in main+0x34 (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-ymfbomey/osc-asan:arm64+0x1000009dc)\n    #1 0x000186f5d4e0 in start+0x1b4c (/usr/lib/dyld:arm64e+0x204e0)\n\n==71205==WARNING: Can't read from symbolizer at fd 3\n==71205==WARNING: atos failed to symbolize address \"0x1025ec9dc\"\nSUMMARY: AddressSanitizer: stack-overflow (/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-ymfbomey/osc-asan:arm64+0x1000009dc) in main+0x34\n==71205==ABORTING\n",
+  "cleanup_verified": true
+}

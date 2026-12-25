@@ -1,0 +1,728 @@
+{
+  "revision": "58e2f3d",
+  "phase": "coherent",
+  "dsp_lab": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev5",
+    "source_commit": "f0ea53cee4b6d337cccb13ffe4402716fb00cd16"
+  },
+  "additional_raw_controls": {
+    "169": 0,
+    "170": 0,
+    "26": 0
+  },
+  "reference_manifest_sha256": "8e0d8a55ac74732fe7b83837b70f59301ffa8f493b586552636f0a2a9c4a560f",
+  "reference_calibration": {
+    "format": 1,
+    "reference_binary_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+    "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+    "probe_patch_sha256": "37a2311218e2f1a9ac648eb1caca37299a4b484458e0233730166d19acf6d6e4",
+    "checks": [
+      {
+        "rate": 44100,
+        "expected_hz": 440,
+        "measured_hz": 440.075043268984,
+        "error_cents": 0.2952417835885281,
+        "tolerance_cents": 1,
+        "passed": true,
+        "reference_log": {
+          "sha256": "b7a3fa580a87e03c5efb71c92349f572bac76d4b04bab9e30d43222097659866",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        }
+      },
+      {
+        "rate": 48000,
+        "expected_hz": 440,
+        "measured_hz": 440.07407753188266,
+        "error_cents": 0.29144261612288896,
+        "tolerance_cents": 1,
+        "passed": true,
+        "reference_log": {
+          "sha256": "7298b196aa8e24092034aeb372ffd9bbc464c12d7aa681878d3e62b46fc71325",
+          "emulator_faults": 0,
+          "mmu_mappings": 2
+        }
+      }
+    ],
+    "passed": true
+  },
+  "resource_sha256": {
+    "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "ti2-envelope.tables": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "ti2-filter.tables": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "ti2-effect-presets.tables": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b"
+  },
+  "objective": "Diagnose actual-preset low level, not establish general sound parity",
+  "policy": "Offset0, no fitting/normalization; direct Engine Master1; shared-unison-filter1; default profiles unless named; PCM24; no SRC/GUI",
+  "acceptance": "Exploratory causal contrasts, no automatic profile promotion; exact full512 v12 readback for new original captures; preserve clipping/silence",
+  "cases": [
+    {
+      "id": "lanes_1",
+      "source_sha256": "452e3d5cf2526ad8e1e41dbd40c8237cc9477b06207030c6e1ae009217cd0415",
+      "reference_wav_sha256": "07aa31153a4ab8fcf58ffa7b5cf3860435eb14373e377c25dc4245b16a33aefe",
+      "readback_sha256": "7cd57f01630155629497482c302bfdb78767dd9c5d12e13d8efe9c34fd7d6b85",
+      "all512_readback_match": true,
+      "reference_log": {
+        "sha256": "f8da8e7c44c3d105874f4ba70318d7b5b11e9a9e95c092424cd87dc162a7c88f",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "reference": {
+        "gate": {
+          "rms_dbfs": -50.99191616052199,
+          "peak_dbfs": -26.291433238344013,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -43.9006192887709,
+          "peak_dbfs": -26.291433238344013,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -84.95696753055535,
+          "peak_dbfs": -70.9495609997779,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -100.32465582794599,
+          "peak_dbfs": -87.94701245763447,
+          "clipped_samples": 0
+        }
+      },
+      "native": {
+        "gate": {
+          "rms_dbfs": -49.551639697935464,
+          "peak_dbfs": -21.68841131025016,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -42.46318244988814,
+          "peak_dbfs": -21.68841131025016,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -78.71179942523968,
+          "peak_dbfs": -67.42043368318748,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.66106287714925,
+          "peak_dbfs": -74.42403166422947,
+          "clipped_samples": 0
+        }
+      },
+      "native_wav_sha256": "5a2160b0f4fc93faa788ed1417547e81b8bef8f1626b1c8b67fcd13ddb144a1f",
+      "imported": {
+        "gain": "0.02920594948",
+        "unison": null,
+        "oscillator3Level": null,
+        "oscillator3": null,
+        "oscillatorSectionGain": "1.984375",
+        "ti2ClassicFilters": "0",
+        "ti2ParallelMix": null,
+        "filterBalance": "1",
+        "cutoffHz": "177.48267521459769",
+        "cutoff2Hz": "47.009086069505869",
+        "filter1EnvelopeOctaves": "5.3543307086614176",
+        "filter2EnvelopeOctaves": "5.3543307086614176",
+        "amplitude.sustain": "0.11811023622047244",
+        "effects.eqLowGainDb": "16",
+        "effects.eqMidGainDb": "-16",
+        "effects.eqHighGainDb": "16",
+        "tiModulation.softDestination0": "15"
+      },
+      "experimental_unison": {
+        "gate": {
+          "rms_dbfs": -49.551639697935464,
+          "peak_dbfs": -21.68841131025016,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -42.46318244988814,
+          "peak_dbfs": -21.68841131025016,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -78.71179942523968,
+          "peak_dbfs": -67.42043368318748,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.66106287714925,
+          "peak_dbfs": -74.42403166422947,
+          "clipped_samples": 0
+        }
+      },
+      "experimental_unison_wav_sha256": "5a2160b0f4fc93faa788ed1417547e81b8bef8f1626b1c8b67fcd13ddb144a1f"
+    },
+    {
+      "id": "lanes_2",
+      "source_sha256": "d1c4c710c7d3142cb29d89119fae9ba6f475d8b4e16403f948edeb195db797b5",
+      "reference_wav_sha256": "17a38313aea3c01f43598c3d6de2009f0c7b347360db1dcca96d1cb5b8b6474f",
+      "readback_sha256": "03887495b9dbef358689057096cb98c1a681cb4d78f1bc70f12aa4f6a1697169",
+      "all512_readback_match": true,
+      "reference_log": {
+        "sha256": "666e3aaa4c64c3aa3f8f2321c4c37ba78988911876b2999e253c993db4ff56d0",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "reference": {
+        "gate": {
+          "rms_dbfs": -49.491284146559266,
+          "peak_dbfs": -24.790396699304118,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -42.3999859692759,
+          "peak_dbfs": -24.790396699304118,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -83.46037873713298,
+          "peak_dbfs": -69.46265781706477,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -100.0674969245272,
+          "peak_dbfs": -85.7641230691331,
+          "clipped_samples": 0
+        }
+      },
+      "native": {
+        "gate": {
+          "rms_dbfs": -48.0520053727885,
+          "peak_dbfs": -20.187643728271595,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -40.96252802083872,
+          "peak_dbfs": -20.187643728271595,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -78.40612921773345,
+          "peak_dbfs": -66.06066840903894,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.69415310776098,
+          "peak_dbfs": -74.42403166422947,
+          "clipped_samples": 0
+        }
+      },
+      "native_wav_sha256": "517a2b3f9a0a71a080019c26472954b6c1c3c72f9086f9101f04337a08573293",
+      "imported": {
+        "gain": "0.02920594948",
+        "unison": "2",
+        "oscillator3Level": null,
+        "oscillator3": null,
+        "oscillatorSectionGain": "1.984375",
+        "ti2ClassicFilters": "0",
+        "ti2ParallelMix": null,
+        "filterBalance": "1",
+        "cutoffHz": "177.48267521459769",
+        "cutoff2Hz": "47.009086069505869",
+        "filter1EnvelopeOctaves": "5.3543307086614176",
+        "filter2EnvelopeOctaves": "5.3543307086614176",
+        "amplitude.sustain": "0.11811023622047244",
+        "effects.eqLowGainDb": "16",
+        "effects.eqMidGainDb": "-16",
+        "effects.eqHighGainDb": "16",
+        "tiModulation.softDestination0": "15"
+      },
+      "experimental_unison": {
+        "gate": {
+          "rms_dbfs": -48.0520053727885,
+          "peak_dbfs": -20.187643728271595,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -40.96252802083872,
+          "peak_dbfs": -20.187643728271595,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -78.40612921773345,
+          "peak_dbfs": -66.06066840903894,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.69415310776098,
+          "peak_dbfs": -74.42403166422947,
+          "clipped_samples": 0
+        }
+      },
+      "experimental_unison_wav_sha256": "517a2b3f9a0a71a080019c26472954b6c1c3c72f9086f9101f04337a08573293"
+    },
+    {
+      "id": "lanes_3",
+      "source_sha256": "f4746c3e8b4b89b41cead5b48ea68c0197ee915a4061a50582aa7d07727e0996",
+      "reference_wav_sha256": "daf5cadaabfa109be60bb26a358c73bd0a4156d651fe45f29f77074a3485a916",
+      "readback_sha256": "93510d3dea70109a7b6e06d458236610b525a586e334b81840f3967f86088118",
+      "all512_readback_match": true,
+      "reference_log": {
+        "sha256": "5ac485253d49dc0b284e2b6f0b54eac6ed2166adb44df5f01a986edaf32dd7fa",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "reference": {
+        "gate": {
+          "rms_dbfs": -44.20617816755491,
+          "peak_dbfs": -19.488145211788627,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -37.11488240580303,
+          "peak_dbfs": -19.488145211788627,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -78.16779484022265,
+          "peak_dbfs": -64.1704508484622,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -98.38889077590316,
+          "peak_dbfs": -80.63190595162175,
+          "clipped_samples": 0
+        }
+      },
+      "native": {
+        "gate": {
+          "rms_dbfs": -42.75046631728985,
+          "peak_dbfs": -14.885203995623533,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -35.65997055524405,
+          "peak_dbfs": -14.885203995623533,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -74.7538680466231,
+          "peak_dbfs": -60.88499868552701,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.83512091581511,
+          "peak_dbfs": -74.42403166422947,
+          "clipped_samples": 0
+        }
+      },
+      "native_wav_sha256": "28f78c60e41ef0d56332a30fd0c13d428c459bb7e7d683e0c37793330abcd40b",
+      "imported": {
+        "gain": "0.02920594948",
+        "unison": "3",
+        "oscillator3Level": null,
+        "oscillator3": null,
+        "oscillatorSectionGain": "1.984375",
+        "ti2ClassicFilters": "0",
+        "ti2ParallelMix": null,
+        "filterBalance": "1",
+        "cutoffHz": "177.48267521459769",
+        "cutoff2Hz": "47.009086069505869",
+        "filter1EnvelopeOctaves": "5.3543307086614176",
+        "filter2EnvelopeOctaves": "5.3543307086614176",
+        "amplitude.sustain": "0.11811023622047244",
+        "effects.eqLowGainDb": "16",
+        "effects.eqMidGainDb": "-16",
+        "effects.eqHighGainDb": "16",
+        "tiModulation.softDestination0": "15"
+      },
+      "experimental_unison": {
+        "gate": {
+          "rms_dbfs": -42.75046631728985,
+          "peak_dbfs": -14.885203995623533,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -35.65997055524405,
+          "peak_dbfs": -14.885203995623533,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -74.7538680466231,
+          "peak_dbfs": -60.88499868552701,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.83512091581511,
+          "peak_dbfs": -74.42403166422947,
+          "clipped_samples": 0
+        }
+      },
+      "experimental_unison_wav_sha256": "28f78c60e41ef0d56332a30fd0c13d428c459bb7e7d683e0c37793330abcd40b"
+    },
+    {
+      "id": "lanes_4",
+      "source_sha256": "c8fbdf96dd815652e3ab0d6acdb83c8fb488a9cf8020311a1ee0317cc599b58a",
+      "reference_wav_sha256": "733c8a00d81a9b13648eeada11af71ed6c2377d52e289918b1999398e6005968",
+      "readback_sha256": "22ecac8a3edf3c4419a456452dd3b7c1f554abd1c7c275a63383b7c2f17660fe",
+      "all512_readback_match": true,
+      "reference_log": {
+        "sha256": "351f67b67ba46843d0521791fa23eee7c18867658fe8059777d65d59f8c08381",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "reference": {
+        "gate": {
+          "rms_dbfs": -42.74586866482548,
+          "peak_dbfs": -18.062942939428176,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -35.65456134765299,
+          "peak_dbfs": -18.062942939428176,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -76.74337535153104,
+          "peak_dbfs": -62.77289883880047,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -97.67698667038803,
+          "peak_dbfs": -78.9559752773955,
+          "clipped_samples": 0
+        }
+      },
+      "native": {
+        "gate": {
+          "rms_dbfs": -41.337252393334126,
+          "peak_dbfs": -13.47197830472817,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -34.24675492199741,
+          "peak_dbfs": -13.47197830472817,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -73.34402293668468,
+          "peak_dbfs": -59.49576278602707,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.86068638396168,
+          "peak_dbfs": -74.42403166422947,
+          "clipped_samples": 0
+        }
+      },
+      "native_wav_sha256": "57ce094ead2c4db60e9cb67f6fe6d9016a1cadb52e296ba00abf6cfe2d34639d",
+      "imported": {
+        "gain": "0.02920594948",
+        "unison": "4",
+        "oscillator3Level": null,
+        "oscillator3": null,
+        "oscillatorSectionGain": "1.984375",
+        "ti2ClassicFilters": "0",
+        "ti2ParallelMix": null,
+        "filterBalance": "1",
+        "cutoffHz": "177.48267521459769",
+        "cutoff2Hz": "47.009086069505869",
+        "filter1EnvelopeOctaves": "5.3543307086614176",
+        "filter2EnvelopeOctaves": "5.3543307086614176",
+        "amplitude.sustain": "0.11811023622047244",
+        "effects.eqLowGainDb": "16",
+        "effects.eqMidGainDb": "-16",
+        "effects.eqHighGainDb": "16",
+        "tiModulation.softDestination0": "15"
+      },
+      "experimental_unison": {
+        "gate": {
+          "rms_dbfs": -41.337252393334126,
+          "peak_dbfs": -13.47197830472817,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -34.24675492199741,
+          "peak_dbfs": -13.47197830472817,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -73.34402293668468,
+          "peak_dbfs": -59.49576278602707,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.86068638396168,
+          "peak_dbfs": -74.42403166422947,
+          "clipped_samples": 0
+        }
+      },
+      "experimental_unison_wav_sha256": "57ce094ead2c4db60e9cb67f6fe6d9016a1cadb52e296ba00abf6cfe2d34639d"
+    },
+    {
+      "id": "lanes_5",
+      "source_sha256": "9d95bc17122a71cfbcfdcd7b7cde7e71518f88b4b71157306c4973ea3176197a",
+      "reference_wav_sha256": "f92c8855a5ffd330ec9f4b50b5665d771a55e98f013ecd226b93d5a2023442d9",
+      "readback_sha256": "c27ee063dc02ddebf5ca9a0279ece12664dd4b373436d5ddd70a251902e3119b",
+      "all512_readback_match": true,
+      "reference_log": {
+        "sha256": "ca7d39e76ff4dc9cf6269e709b6f923cceb58c4cbed0aff15a11e39a27aa0cb7",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "reference": {
+        "gate": {
+          "rms_dbfs": -38.77765059408191,
+          "peak_dbfs": -16.040264189893012,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -31.687051232217375,
+          "peak_dbfs": -16.040264189893012,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -70.99011076078914,
+          "peak_dbfs": -55.97458898964045,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -92.82112418872202,
+          "peak_dbfs": -73.56354464914835,
+          "clipped_samples": 0
+        }
+      },
+      "native": {
+        "gate": {
+          "rms_dbfs": -38.4875630140937,
+          "peak_dbfs": -10.622296254443722,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -31.397051013045694,
+          "peak_dbfs": -10.622296254443722,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -70.52307599695969,
+          "peak_dbfs": -56.638349177037696,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.92759752605598,
+          "peak_dbfs": -74.16633494976291,
+          "clipped_samples": 0
+        }
+      },
+      "native_wav_sha256": "26a0a56a0ea5b61ba65679df46e6ac77bfa0768f0cbdfe725a0a3e9dd4bbf7ab",
+      "imported": {
+        "gain": "0.02920594948",
+        "unison": "5",
+        "oscillator3Level": null,
+        "oscillator3": null,
+        "oscillatorSectionGain": "1.984375",
+        "ti2ClassicFilters": "0",
+        "ti2ParallelMix": null,
+        "filterBalance": "1",
+        "cutoffHz": "177.48267521459769",
+        "cutoff2Hz": "47.009086069505869",
+        "filter1EnvelopeOctaves": "5.3543307086614176",
+        "filter2EnvelopeOctaves": "5.3543307086614176",
+        "amplitude.sustain": "0.11811023622047244",
+        "effects.eqLowGainDb": "16",
+        "effects.eqMidGainDb": "-16",
+        "effects.eqHighGainDb": "16",
+        "tiModulation.softDestination0": "15"
+      },
+      "experimental_unison": {
+        "gate": {
+          "rms_dbfs": -38.4875630140937,
+          "peak_dbfs": -10.622296254443722,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -31.397051013045694,
+          "peak_dbfs": -10.622296254443722,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -70.52307599695969,
+          "peak_dbfs": -56.638349177037696,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.92759752605598,
+          "peak_dbfs": -74.16633494976291,
+          "clipped_samples": 0
+        }
+      },
+      "experimental_unison_wav_sha256": "26a0a56a0ea5b61ba65679df46e6ac77bfa0768f0cbdfe725a0a3e9dd4bbf7ab"
+    },
+    {
+      "id": "lanes_6",
+      "source_sha256": "e45b7993fd3627702c2d6b333f95a0e34f7b508ad3343d86c24acb3272cf4795",
+      "reference_wav_sha256": "e3d95ee8935255296cde6d53839c7742a6b93aa31cd6ee8d98a068cedcf6cb3c",
+      "readback_sha256": "87cb1784599cbed751a1e7eebe62738fa214ee95a18929d8495c380d0ef210c8",
+      "all512_readback_match": true,
+      "reference_log": {
+        "sha256": "e2dbede1d7dd74cbc022a340194fe6e701b116d664f6eaa54a8628b3a2e07f2c",
+        "emulator_faults": 0,
+        "mmu_mappings": 2
+      },
+      "reference": {
+        "gate": {
+          "rms_dbfs": -38.874003079385005,
+          "peak_dbfs": -14.874539756443884,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -31.78348822171232,
+          "peak_dbfs": -14.874539756443884,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -70.91518944712404,
+          "peak_dbfs": -55.40237837675575,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -92.55952121034699,
+          "peak_dbfs": -72.44451654256535,
+          "clipped_samples": 0
+        }
+      },
+      "native": {
+        "gate": {
+          "rms_dbfs": -37.32175358569053,
+          "peak_dbfs": -9.456488779149856,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -30.23124288485425,
+          "peak_dbfs": -9.456488779149856,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -69.35468674324031,
+          "peak_dbfs": -55.425584732839795,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.94745813145678,
+          "peak_dbfs": -72.88502223969094,
+          "clipped_samples": 0
+        }
+      },
+      "native_wav_sha256": "781acf122b32785755e0486babbf40c8661dbbf5eb6993072d9eebeb69bedee9",
+      "imported": {
+        "gain": "0.02920594948",
+        "unison": "6",
+        "oscillator3Level": null,
+        "oscillator3": null,
+        "oscillatorSectionGain": "1.984375",
+        "ti2ClassicFilters": "0",
+        "ti2ParallelMix": null,
+        "filterBalance": "1",
+        "cutoffHz": "177.48267521459769",
+        "cutoff2Hz": "47.009086069505869",
+        "filter1EnvelopeOctaves": "5.3543307086614176",
+        "filter2EnvelopeOctaves": "5.3543307086614176",
+        "amplitude.sustain": "0.11811023622047244",
+        "effects.eqLowGainDb": "16",
+        "effects.eqMidGainDb": "-16",
+        "effects.eqHighGainDb": "16",
+        "tiModulation.softDestination0": "15"
+      },
+      "experimental_unison": {
+        "gate": {
+          "rms_dbfs": -37.32175358569053,
+          "peak_dbfs": -9.456488779149856,
+          "clipped_samples": 0
+        },
+        "attack": {
+          "rms_dbfs": -30.23124288485425,
+          "peak_dbfs": -9.456488779149856,
+          "clipped_samples": 0
+        },
+        "held": {
+          "rms_dbfs": -69.35468674324031,
+          "peak_dbfs": -55.425584732839795,
+          "clipped_samples": 0
+        },
+        "tail": {
+          "rms_dbfs": -74.94745813145678,
+          "peak_dbfs": -72.88502223969094,
+          "clipped_samples": 0
+        }
+      },
+      "experimental_unison_wav_sha256": "781acf122b32785755e0486babbf40c8661dbbf5eb6993072d9eebeb69bedee9"
+    }
+  ],
+  "source_archive_sha256": "f5a72913d11370868286d352f54db231ff9d8da80d2a1568428f93c26bc2ccd6",
+  "binaries_sha256": {
+    "render": "dce44620cde69f9869f3e1064466b34ecea585965648ea9d6d21cdfdeeb35534",
+    "preset": "ab5beb5287c033364ea3229a4b6a92d915a6250463312e8c858555fb0f14b4ee"
+  },
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+  "reference_binary_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "identity": "bank02-patch053",
+  "name": "BodyROX",
+  "response_acceptance": "Unclipped per-engine lane-count RMS gain relative to its own singleton must agree within1dB; not full-patch sound parity.",
+  "monitor_volume_raw91": 48,
+  "source_volume_raw36": null,
+  "geometry": {
+    "rate": 48000,
+    "frames": 147456,
+    "block": 256,
+    "events": "49152 note_on 60 100\n98304 note_off 60 0\n",
+    "regions": {
+      "gate": [
+        49152,
+        98304
+      ],
+      "attack": [
+        49152,
+        58752
+      ],
+      "held": [
+        58752,
+        98304
+      ],
+      "tail": [
+        98304,
+        147456
+      ]
+    }
+  },
+  "interventions": {
+    "lanes_1": {
+      "504": 0,
+      "505": 0
+    },
+    "lanes_2": {
+      "504": 1,
+      "505": 0
+    },
+    "lanes_3": {
+      "504": 2,
+      "505": 0
+    },
+    "lanes_4": {
+      "504": 3,
+      "505": 0
+    },
+    "lanes_5": {
+      "504": 4,
+      "505": 0
+    },
+    "lanes_6": {
+      "504": 5,
+      "505": 0
+    }
+  },
+  "last_reference_diagnostics_notices": [
+    "MemoryBuffer@213: MMU based DSP memory setup successful",
+    "MemoryBuffer@213: MMU based DSP memory setup successful"
+  ],
+  "cleanup": "DSP Lab-owned workspace removed; no generated audio, presets, binaries or snapshots retained.",
+  "cleanup_verified": true
+}

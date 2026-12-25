@@ -1,0 +1,23 @@
+{
+  "tests": [
+    {
+      "name": "static_equalizer",
+      "exit_code": 0,
+      "stdout": "PASS: unassigned static EQ, native/imported presets, bypass, rates, assignment lifecycle, state, order and allocation\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti_mix_gain",
+      "exit_code": 0,
+      "stdout": "PASS: TI additive ingress, fixed-phase import, portable unison sum/taper, state, partitions and realtime allocations\n",
+      "stderr": ""
+    },
+    {
+      "name": "ti2_oscillator_engine",
+      "exit_code": 0,
+      "stdout": "PASS: native decoded-wave/HyperSaw audio, ownership, blocks, allocations, import, presets and rate guards\n",
+      "stderr": ""
+    }
+  ],
+  "cleanup_verified": true
+}

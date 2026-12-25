@@ -1,0 +1,45 @@
+{
+  "revision": "7c65bcbe2507bf993caa6038e2b4e12c4f6cfaf8",
+  "dsp_lab": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev5",
+    "source_commit": "f0ea53cee4b6d337cccb13ffe4402716fb00cd16"
+  },
+  "claim": "Native SDK correctness with offline preview only; independent threaded tests retained; no timing/device qualification",
+  "source_archive_sha256": "89e4afcd8708d075ec9fe6107c0640be9f057533800882518062ea135892b314",
+  "resources_sha256": {
+    "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "ti2-filter.tables": "a26fd014d61e819b4373e052d3b89e5dbc801e0cd61bc18477b94f55d8dfec92",
+    "ti2-effect-presets.tables": "02166c6860de9a45525de39053c612a38559d9deee87d31d75b1112bd2a79e2b",
+    "ti2-envelope.tables": "9cf90862b7556e9ba281ce775ff1abc8a56c9e59f4a31de9167b3a7aa42d4eef",
+    "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756"
+  },
+  "temporary_driver_patch": "--- \n+++ \n@@ -83,7 +83,7 @@\n     (ROOT/'build/mpc-presets.json').write_text(catalog)\n     run([sys.executable,ROOT/'scripts/configure_mpc.py',ROOT/'build/mpc-fields.json'])\n     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'mpc-skin/scripts/render_mpc_preview.cpp','-o',ROOT/'build/render-mpc-preview'])\n-    preview=subprocess.check_output([str(ROOT/'build/render-mpc-preview')],env=env,text=True)\n+    preview=subprocess.check_output([str(ROOT/'build/render-mpc-preview')],env=dict(env,VIRION_SYNC_HOST_TEST='1'),text=True)\n     (PROJECT/'build/preview-values.json').write_text(preview)\n     run([sys.executable,ROOT/'mpc-skin/scripts/build_mpc_skin.py','--sdk',sdk,'--native-tabs'])\n     run([sys.executable,'-m','dsp_lab.cpp',sdk,PROJECT,'--target',args.target])\n",
+  "exit_code": 1,
+  "passed_lines": [],
+  "warnings": 0,
+  "failure_tail": [
+    "605 native fields, 5717 total parameters; every native field bound.",
+    "EDM preset resource failure: Bass / ES Groovy",
+    "Traceback (most recent call last):",
+    "  File \"/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-hl55qiei/src/scripts/build_mpc.py\", line 206, in <module>",
+    "    if __name__=='__main__':main()",
+    "                            ~~~~^^",
+    "  File \"/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-hl55qiei/src/scripts/build_mpc.py\", line 86, in main",
+    "    preview=subprocess.check_output([str(ROOT/'build/render-mpc-preview')],env=dict(env,VIRION_SYNC_HOST_TEST='1'),text=True)",
+    "  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py\", line 472, in check_output",
+    "    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,",
+    "           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "               **kwargs).stdout",
+    "               ^^^^^^^^^",
+    "  File \"/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py\", line 577, in run",
+    "    raise CalledProcessError(retcode, process.args,",
+    "                             output=stdout, stderr=stderr)",
+    "subprocess.CalledProcessError: Command '['/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-hl55qiei/src/build/render-mpc-preview']' returned non-zero exit status 1."
+  ],
+  "native_plugins_sha256": {},
+  "cleanup": "All owned sources/resources/fixtures/builds and rendered audio removed by DSP Lab context.",
+  "cleanup_verified": true
+}
