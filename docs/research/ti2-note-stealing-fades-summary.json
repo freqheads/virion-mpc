@@ -1,0 +1,451 @@
+{
+  "source_base": "52a4f1f672c5fae22ba01bb0f078f86fbcbf75ab",
+  "dsp_lab": {
+    "package": "freqheads-dsp-lab",
+    "version": "1.2.0.dev5",
+    "source_commit": "f0ea53cee4b6d337cccb13ffe4402716fb00cd16"
+  },
+  "analysis_script_sha256": "2ecc17324effded1f50b8f45322072e7fd0b205ffa161d088390800c5e31de77",
+  "instrument_renders": 57,
+  "calibration_renders": 8,
+  "observed_exact_audio_controls": 37,
+  "rates": {
+    "48000": 50,
+    "44100": 7
+  },
+  "all_program_bytes_exact": 512,
+  "all_mmu_mappings": 2,
+  "all_emulator_faults": 0,
+  "all_clipped_samples": 0,
+  "explicit_final_observer_receipts": 8,
+  "explicit_receipts_all_nops_restored_and_zero_drops": true,
+  "fresh_trace_repeat_pairs_exact": 4,
+  "private_ledger_sha256": "32e6a94f11dc65ddbe5a7f802a74c1e390fd7997e0a800892ebca31fb55951ff",
+  "fade_endpoint_checks": [
+    {
+      "case": "initial-stock",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 4,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        }
+      ]
+    },
+    {
+      "case": "stock-repeat",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 4,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        }
+      ]
+    },
+    {
+      "case": "phase0-release100",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 4,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        }
+      ]
+    },
+    {
+      "case": "phase1-release100",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 2,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        }
+      ]
+    },
+    {
+      "case": "phase2-release100",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 4,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": 66598,
+          "last_mixer_input_word": 66431
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": 66598,
+          "last_mixer_input_word": 66431
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": 66598,
+          "last_mixer_input_word": 66431
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": 66598,
+          "last_mixer_input_word": 66431
+        }
+      ]
+    },
+    {
+      "case": "phase3-release100",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 4,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": 66598,
+          "last_mixer_input_word": 66431
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": 66598,
+          "last_mixer_input_word": 66431
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": 66598,
+          "last_mixer_input_word": 66431
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": 66598,
+          "last_mixer_input_word": 66431
+        }
+      ]
+    },
+    {
+      "case": "phase0-release0",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 4,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        }
+      ]
+    },
+    {
+      "case": "phase0-release127",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 4,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        }
+      ]
+    },
+    {
+      "case": "block64-release100",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 4,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -53595,
+          "last_mixer_input_word": -53856
+        }
+      ]
+    },
+    {
+      "case": "handover-restored-counterfactual",
+      "fade_samples": 64,
+      "channel_endpoints_checked": 4,
+      "integer_recurrence_exact": true,
+      "start_input_nonzero": true,
+      "details": [
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -1050,
+          "last_mixer_input_word": -7520
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -1050,
+          "last_mixer_input_word": -7520
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -1050,
+          "last_mixer_input_word": -7520
+        },
+        {
+          "initial_gain_word": 2654278,
+          "integer_step_word": 41473,
+          "last_audible_gain_word": 41479,
+          "unused_final_accumulator": -99090432,
+          "first_mixer_input_word": -1050,
+          "last_mixer_input_word": -7520
+        }
+      ]
+    }
+  ],
+  "findings": {
+    "confirmed": "64-sample quantized linear output fade toward zero in the tested 48 kHz retiring slots",
+    "release_controls": [
+      0,
+      100,
+      127
+    ],
+    "callback_controls": [
+      64,
+      256
+    ],
+    "phase_controls_quarters": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "zero_crossing": "The fade starts on nonzero mixer input of either polarity; no exact-input-zero gate in this demonstrated ramp path",
+    "crossfade": "Distinct old/new slot lifetimes overlap; no complementary/equal-power pairing law established",
+    "normal_release": "Ordinary note-off retains a different state, full admission multiplier and slower AMP trajectory",
+    "restored_handover": "Same 64-sample fade with a different selected note/DSP in the separately guarded emulated counterfactual",
+    "rate44100": "No retiring-state observation at tested 9/10/11-note pressure; inconclusive for fade duration/capacity at 44.1 kHz"
+  },
+  "limits": [
+    "Authored diagnostic Classic sine, not the 256 EDM bank",
+    "No physical TI2 or universal allocator/ranking claim",
+    "Diagnostic PC/counters/SR are not exact per-instruction timing",
+    "Last audible coefficient is nonzero; next stored target is zero",
+    "One aborted calibration launch is excluded and preserved as an unsuccessful attempt",
+    "No production DSP/voice-policy change, device install or CPU-performance claim"
+  ]
+}

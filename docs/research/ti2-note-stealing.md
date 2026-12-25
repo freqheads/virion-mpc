@@ -7,6 +7,12 @@ are authored diagnostic sine programs, not the 256 EDM presets or physical TI2
 recordings. No Virion DSP, allocation policy, presets or installed plugin was
 changed.
 
+The subsequent [direct fade observations](ti2-note-stealing-fades.md) add
+57 instrument and eight calibration renders. They establish a bounded
+64-sample output fade in the tested retiring slots and distinguish it from
+ordinary AMP release. The original output-only counts and findings below
+remain unchanged.
+
 The most important scope finding is that upstream OsTIrus **disables note
 handover between the two DSPs**. Measurements using that default are not proof
 of hardware TI2 allocation. A separate, guarded counterfactual restores only
@@ -141,10 +147,12 @@ callback-only test.
 
 The highest pitch in the initial 32-note pilot, note 122, was below a usable
 identification level. Its nonresponse cannot establish rejection or capacity.
-No physical TI2, Multi-Part priority, arbitrary repeated-note policy, exact
-fade/crossfade kernel, per-lane zero crossing, or all-256 EDM fidelity claim is
-made. Current results justify a targeted original allocator/AMP-state trace,
-not a production note-stealing rewrite.
+This original output-only series does not establish physical TI2 behavior,
+Multi-Part priority, arbitrary repeated-note policy, an exact fade/crossfade
+kernel, per-lane zero crossing, or all-256 EDM fidelity. Its proposed targeted
+allocator/AMP-state follow-up has since produced the separate bounded
+[fade result](ti2-note-stealing-fades.md). Neither study alone qualifies a
+production note-stealing rewrite.
 
 All generated audio was disposable inside DSP Lab workspaces and was removed
 after each analysis. Scalar measurements, failed/confounded cases, protocols,

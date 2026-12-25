@@ -89,6 +89,7 @@ def capture(args,identity,notes,*,source_level=16,unison=8,extra=None,slots=None
                 'notes':notes,'source_level':source_level,'unison':unison,'stats':audio_stats,
                 'diagnostics':diagnostics,'handover_notices':[s for s in text.splitlines() if 'handover' in s.lower()],
                 'profile_receipts':[json.loads(s.split(' ',1)[1]) for s in text.splitlines() if s.startswith('VIRION_HANDOVER_PROFILE ')],
+                'amp_trace_receipts':[json.loads(s.split(' ',1)[1]) for s in text.splitlines() if s.startswith('VIRION_AMP_TRACE ')],
                 'windows':windows,'audio_retained':False,
                 'scope':'handover-restored emulated counterfactual' if 'handover_restored_counterfactual' in text else 'OsTIrus TI2; upstream note handover disabled'}
         write_json(args.output/(identity+'.json'),report)
