@@ -762,6 +762,12 @@ private:
     void renderScalar(float* left, float* right, std::size_t frames) {
         if(frames)effectsProcessed_=true;
         const bool sharedFilter = useSharedUnisonFilter(patch_);
+#if defined(__aarch64__) && defined(__ARM_NEON)
+        const bool pairedSharedFilter = sharedFilter && (pairedFilterProcessing_ || neonVoiceBatching_) &&
+            ti2FiltersLoaded_ && patch_.ti2ClassicFilters &&
+            patch_.filter1Mode!=FilterMode::bypass && patch_.filter2Mode!=FilterMode::bypass &&
+            !analogFilterMode(patch_.filter1Mode) && !analogFilterMode(patch_.filter2Mode);
+#endif
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
         const auto sourceLevels=prepareSourceLevels();
@@ -1024,8 +1030,38 @@ private:
                     if (sharedFilter) {
                         // Reuse the first two filter states as left and right.
                         // Normalize the mix before it reaches nonlinear drive.
-                        sample.left = filterLane(voice.lanes[0], sample.left / unisonDivisor);
-                        sample.right = filterLane(voice.lanes[1], sample.right / unisonDivisor);
+#if defined(__aarch64__) && defined(__ARM_NEON)
+                        auto& a=voice.lanes[0];
+                        auto& b=voice.lanes[1];
+                        if(pairedSharedFilter && a.filter1.recoveredWordKernel(patch_.filter1Mode) &&
+                           b.filter1.recoveredWordKernel(patch_.filter1Mode) &&
+                           a.filter2.recoveredWordKernel(patch_.filter2Mode) &&
+                           b.filter2.recoveredWordKernel(patch_.filter2Mode)) {
+                            // Both stereo histories receive the same per-voice
+                            // templates in updateVoice; only their state differs.
+                            const auto x0=Filter::inputWord(sample.left/unisonDivisor);
+                            const auto x1=Filter::inputWord(sample.right/unisonDivisor);
+                            const auto firstWords=Filter::processRecoveredPair(a.filter1,b.filter1,x0,x1);
+                            const auto secondWords=Filter::processRecoveredPair(a.filter2,b.filter2,
+                                parallelFilters?x0:firstWords[0],parallelFilters?x1:firstWords[1]);
+                            const auto finish=[&](unsigned channel) {
+                                const double first=firstWords[channel]/1048576.0;
+                                const double second=secondWords[channel]/1048576.0;
+                                if(parallelFilters) {
+                                    if(useParallelMix)return voiceWeights[0]*first+voiceWeights[1]*second;
+                                    return first+balanceVoice*(second-first);
+                                }
+                                const double tapMix=serialTap;
+                                return tapMix>=1.0?first:tapMix<=0.0?second:
+                                    first*tapMix+second*(1.0-tapMix);
+                            };
+                            sample.left=finish(0);sample.right=finish(1);
+                        } else
+#endif
+                        {
+                            sample.left = filterLane(voice.lanes[0], sample.left / unisonDivisor);
+                            sample.right = filterLane(voice.lanes[1], sample.right / unisonDivisor);
+                        }
                     }
                     const double velocityAmount = patch_.amplitudeVelocityAmount;
                     double velocityGain = velocityAmount >= 0 ? 1-velocityAmount*(1-voice.velocity) :

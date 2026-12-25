@@ -67,25 +67,32 @@ void cascadePairs() {
         }
     }
 }
-ti2::FilterTables filterFixture() {
+ti2::FilterTables filterFixture(bool parallel=false) {
     // Authored moving-average/analog fixture, as in ti2_filter_test. No
     // firmware, proprietary table or recovered-resource installation needed.
     ti2::FilterTables t;for(auto& gain:t.gain)gain.fill(0x7fffff);
     t.hasAnalog=true;
     for(unsigned i=0;i<t.exponential.size();++i)
         t.exponential[i]=int32_t(std::min(8388607.0,std::round(std::exp2(double(i)/64-1)*8388608.0)));
+    if(parallel) {
+        t.hasParallelMix=true;
+        for(unsigned i=0;i<t.balanceCurve.size();++i)
+            t.balanceCurve[i]=int32_t(std::min(8388607u,i*1048576u));
+        t.parallelProfile={{2097152,4194304,-1048576,1048576,1048576,-1048576}};
+    }
     return t;
 }
 struct EngineCase {
     // Scalar oracle, platform default, Unison-lane policy, voice batching.
     std::array<std::unique_ptr<Engine>,4> engines;
-    double energy=0;
-    EngineCase(const Patch& p,double rate,bool resource) {
-        const auto tables=filterFixture();
+    double energy=0,spread=0;
+    EngineCase(const Patch& p,double rate,bool resource,bool shared=false,bool parallel=false) {
+        const auto tables=filterFixture(parallel);
         for(auto& engine:engines) {
             engine=std::make_unique<Engine>(rate);
             if(resource)check(engine->setTI2FilterTables(tables),"authored filter fixture accepted");
             check(engine->setPatch(p),"authored patch accepted");engine->prepare(rate);
+            check(engine->setSharedUnisonFilter(shared),"shared topology policy set while idle");
         }
         check(engines[0]->setPairedFilterProcessing(false),"scalar opt-out accepted while idle");
         check(engines[2]->setPairedFilterProcessing(true),"explicit admission accepted while idle");
@@ -111,6 +118,7 @@ struct EngineCase {
             check(std::isfinite(audio[0][channel][i]),"finite authored audio");
             energy+=double(audio[0][channel][i])*audio[0][channel][i];
         }
+        for(std::size_t i=0;i<frames;++i)spread+=std::abs(double(audio[0][0][i])-audio[0][1][i]);
     }
 };
 void engineParity() {
@@ -237,6 +245,68 @@ void sharedUnisonFilter() {
     }
 }
 
+void sharedRecoveredParity() {
+    constexpr std::array<FilterRouting,4> routes{{FilterRouting::serial,FilterRouting::serial6,
+                                               FilterRouting::parallel,FilterRouting::split}};
+    constexpr std::array<FilterMode,11> modes{{FilterMode::lowpass12,FilterMode::lowpass24,
+        FilterMode::highpass12,FilterMode::highpass24,FilterMode::bandpass,FilterMode::notch,
+        FilterMode::bypass,FilterMode::analog1,FilterMode::analog2,FilterMode::analog3,FilterMode::analog4}};
+    // Identical topology in every Engine: scalar opt-out is the exact oracle.
+    // The other policies may pair the two independent stereo histories, never
+    // Unison inputs before their established sum/pan/normalization boundary.
+    for(bool recovered:{false,true})for(auto route:routes)for(unsigned mode=0;mode<modes.size();++mode)
+        for(unsigned count:{2u,3u,8u}) {
+            Patch p;p.oscillator1=Waveform::saw;p.oscillator2=Waveform::triangle;
+            p.unison=UnisonCount(count);p.unisonDetuneCents=27;p.unisonStereoSpread=.83;
+            p.filterRouting=route;p.filter1Mode=modes[mode];p.filter2Mode=modes[(mode*3+2)%modes.size()];
+            p.ti2ClassicFilters=recovered;p.ti2ParallelMix=true;p.ti2Serial6=mode%2;
+            p.cutoffHz=1700;p.cutoff2Hz=3100;p.resonanceQ=6.7;p.resonance2Q=4.1;
+            p.filterBalance=.37;p.keyTracking=.43;p.filterEnvelopeOctaves=.31;
+            p.gain=.025;p.amplitude={0,.003,.7,.003};
+            EngineCase test(p,count%2?44100:48000,true,true,true);
+            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+            test.render(0);test.render(1);
+            for(auto& e:test.engines){e->noteOn(48,81);e->noteOn(67,117);}
+            test.render(257);
+            for(double balance:{0.,1.,.37}) {
+                p.filterBalance=balance;p.cutoffHz+=31;p.cutoff2Hz+=17;
+                p.resonanceQ=.5+std::fmod(p.resonanceQ+.13,9.5);
+                for(auto& e:test.engines)check(e->setPatch(p),"shared held coefficient/balance edit accepted");
+                test.render(129);
+            }
+            // Bypass/recovered/Analog/generic paths retain their own history
+            // during live Unison boundary changes and subsequent reentry.
+            for(unsigned next:{1u,8u,count}) {
+                p.unison=UnisonCount(next);
+                for(auto& e:test.engines)check(e->setPatch(p),"shared live lane-boundary edit accepted");
+                test.render(65);
+            }
+            const auto initialMode=p.filter1Mode;
+            for(auto next:{FilterMode::bypass,FilterMode::analog4,initialMode}) {
+                p.filter1Mode=next;
+                for(auto& e:test.engines)check(e->setPatch(p),"shared live filter-mode fallback/reentry accepted");
+                test.render(65);
+            }
+            for(bool next:{!recovered,recovered}) {
+                p.ti2ClassicFilters=next;
+                for(auto& e:test.engines)check(e->setPatch(p),"shared live generic/recovered fallback/reentry accepted");
+                test.render(65);
+            }
+            for(auto& e:test.engines){e->sustain(true);e->noteOff(48);}
+            test.render(129);
+            for(auto& e:test.engines){e->sustain(false);e->noteOff(67);}
+            test.render(257);test.render(257);
+            for(auto& e:test.engines){e->panic();e->noteOn(57,104);}
+            test.render(129);
+            allocation_probe::trackAllocations=false;
+            check(allocation_probe::allocations==0,"shared stereo paired/scalar events and render allocate nothing");
+            if(recovered && mode==0)
+                check(test.energy>0 && test.spread>0,"eligible shared recovered fixture has independent audible stereo");
+            // Some authored Analog/mode combinations intentionally emit zero;
+            // the dedicated shared and recovered fixtures establish audibility.
+        }
+}
+
 void adaptivePolyphony() {
     auto engine=std::make_unique<Engine>();
     check(engine->setAdaptivePolyphony(true),"adaptive policy sets while idle");
@@ -269,10 +339,10 @@ void adaptivePolyphony() {
 
 }
 int main() {
-    cascadePairs();engineParity();sharedUnisonFilter();adaptivePolyphony();
-    std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 Engine cases and noalloc";
+    cascadePairs();engineParity();sharedUnisonFilter();sharedRecoveredParity();adaptivePolyphony();
+    std::cout<<"PASS: paired/scalar Cascade histories, literal rounding/saturation, 128 ordinary + 264 shared Engine cases and noalloc";
 #if defined(__aarch64__) && defined(__ARM_NEON)
-    std::cout<<" (AArch64 NEON Unison-lane and independent-note admission exercised)\n";
+    std::cout<<" (AArch64 NEON Unison-lane, shared-stereo and independent-note admission exercised)\n";
 #else
     std::cout<<" (Engine dispatch scalar on this platform; direct Cascade pair fallback exercised)\n";
 #endif
