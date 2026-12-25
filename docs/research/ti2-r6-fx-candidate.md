@@ -1,16 +1,44 @@
-# R6 FX candidate: functional fixes and remaining fidelity work
+# R6 FX: validated defaults and remaining fidelity work
 
-This is a local research candidate based on `f3bdb8f`, integrated with public
-main `c1f1e6119478dc6c206c32a482832e2f4336379a`. It is not a qualified release or
-a claim that all effects reproduce TI2. No MPC installation or restart was
-performed by this campaign.
+Validated state, bypass and compatibility fixes apply automatically. Each
+preset's effect switches, selectors and Mix values remain authoritative; the
+fixes do not turn every effect on. Broader FX sound-model changes remain
+instance-only research, OFF by default. This is not a claim that all effects
+reproduce TI2. No MPC installation or restart was performed by this campaign.
+
+Commit `805e14d` separates the automatic fixes from research models. Joint
+integration `d2a883e` preserves public main `e0e1f40` and its already-approved
+audio optimization defaults, including the independent Unison/polyphony
+preferences. The native Engine API and MPC project preferences retain their
+existing distinct defaults. The campaign's original baseline is `f3bdb8f`.
+
+## Automatic fixes and preserved activity
+
+The automatic bundle includes nine persistent bypass controls, constant-time
+logical delay reset, the FX-only control-lifetime fix, the narrow legacy Chorus
+upgrade, and Matrix menu-state restoration. It preserves the original legacy
+algorithm/admission policy and the previously qualified ordinary Classic Delay
+send-law scope.
+
+The default-true native bypass fields are compatibility permissions. An
+unselected effect or an effect with settled effective Mix zero does no wet
+processing. Existing Mix smoothers finish before sleeping; explicit bypass and
+actual Off selectors stop wet processing immediately. Bypass discards wet
+history and re-enable starts empty. This native policy is not proof of TI2
+tail-resume behavior.
+
+`--ti2-effect-research-models 1` explicitly enables the separate proposed legacy
+distortion, room-profile/network, additional-stage and algorithm-routing
+changes. Functional selector tests alone do not qualify these models for
+automatic use. The V1/V2/V3 bank measurements below describe those research
+epochs, not the validated-default bundle.
 
 Exactly 100 new investigator identities completed this round, excluding the
 root and coordinator. All 200 canonical report/result hashes verify, with no
 active investigator jobs. Sixteen disjoint groups cover all 256 preset IDs;
 same-output presets remain separate programs in the measured cohort.
 
-The optional logical delay reset requires the separately tested DSP Lab branch
+Virion automatically selects the optional logical-reset policy from the separately tested DSP Lab branch
 at `f0ea53cee4b6d337cccb13ffe4402716fb00cd16`. The user approved publication as
 [draft DSP Lab PR #23](https://github.com/freqheads/dsp-lab/pull/23), stacked on
 the published Engine Thread branch. The consumer now pins this full immutable
@@ -23,6 +51,8 @@ Nine default-enabled native fields provide explicit, persistent Virion bypass
 buttons. These convenience fields are not asserted to be nine separate original
 TI2 firmware switches. The two FX pages and local Filter Bank view retain their
 existing selectors.
+The inactivity rules below apply after the existing legacy-module or Expanded
+admission gates; they do not newly activate latent Character or Atomizer stages.
 
 | Effect | Additional native bypass | Other inactive condition |
 | --- | --- | --- |
@@ -50,21 +80,22 @@ filters and phase updates. A bypass transition discards wet history; waking
 starts empty. This is an explicit native policy, not proof of TI2 tail-resume
 behavior.
 
-DSP Lab owns the optional constant-time logical reset. It invalidates the
+DSP Lab owns the optional constant-time logical reset, selected automatically
+by Virion. It invalidates the
 sequentially initialized ring span without clearing samples or allocating.
 Default shared physical reset remains unchanged. The native tests count wet
 operations only in test builds; production contains no instrumentation counters.
 
 ## Confirmed fixes
 
-* Legacy reverb previously ignored its room profile. It now consumes the
-  recovered profile resource through the native implementation. All four
+* In the broader research model, legacy reverb consumes its recovered room
+  profile through the native implementation. All four
   profiles differ in the native impulse fixture, including Hall versus Small
   Room, in all three active modes and both native topologies. Off and zero Mix
   are exactly dry. This is selector functionality, not a recovered complete TI2
   reverb network or a listening verdict.
-* Chorus and delay algorithm dispatch no longer depends on neutral modulation
-  route presence. Selective consumers receive the existing effective Mix and
+* In the broader research model, Chorus and delay algorithm dispatch no longer
+  depends on neutral modulation route presence. Selective consumers receive the existing effective Mix and
   common smoothed controls. Clocked Tape retains its independent left/right
   clocks. Wrapper histories cover the selectable 80 ms chorus and 8 s delay
   reads. The recovered return-gain profile retains its previously qualified
@@ -98,7 +129,33 @@ not newly executed original captures or a universal migration specification.
 
 ## Validation and fidelity limits
 
-The final importer/send-law candidate passed native SDK host 19/19 with no warnings,
+The validated-default bundle has a separate all-256 full-patch capture at
+`805e14d` and a joint reproduction at `d2a883e`. All 256 joint WAVs are
+byte-identical to the pre-merge validated bundle. Relative to the frozen F3
+baseline, 246 WAVs are byte-identical; five spectral scores improve and five
+regress. Median spectral error remains 18.947199 dB. The 21 existing
+near-full-scale programs and 139,650 near-full-scale samples are unchanged,
+with no new or increased cases and no silent programs. These are measured
+compatibility/fidelity outcomes, not a complete TI2 match.
+
+This bank uses the CLI's independent default-OFF shared-filter/adaptive-voice
+preferences, the same eight resources, original SysEx/tempo and events, requested
+Classic keytracking on, raw offset zero, and no fitting. It does not measure
+the MPC project's default-ON performance preferences or worker latency; those
+have separate wrapper checks. The combined native suite and bypass/604-field
+ASan/UBSan checks pass. No comparative CPU or hardware claim follows from them.
+
+The final regenerated native MPC wrapper also passes: 604 bindings and 451
+editable fields, all 256 factory state/audio checks, actual-resource snapshots
+and 44.1/48 kHz lifecycle/SRC/MIDI/block/no-allocation checks, Engine Thread,
+17 skin and nine static-panel checks, and SDK host 19/19 with zero warnings.
+All 5,661 public-main parameter definitions are unchanged; 45 R6 definitions
+append for a total of 5,706. Fresh full/compact Matrix menu and project-setting
+round trips retain independent effect state and main's optimization defaults.
+This followup builds native only; it does not qualify a new ARM package or
+establish on-device performance or listening acceptance.
+
+The earlier broad importer/send-law candidate passed native SDK host 19/19 with no warnings,
 604 native bindings, all 256 factory state/audio checks, actual resources,
 44.1/48 kHz lifecycle/SRC, Engine Thread, held controls and skin checks. All
 5,659 published parameter definitions remain unchanged; 45 fields are appended.
@@ -116,7 +173,9 @@ original AMP phase diagnostic exposed a 31-frame discrepancy at one phase;
 the corrected 32-case cohort is exactly null. None of these native nulls is a
 claim of complete original-voice equivalence.
 
-The full-patch comparisons use original SysEx and tempo, eight frozen resources,
+### Historical broad research epochs (not defaults)
+
+The research full-patch comparisons use original SysEx and tempo, eight frozen resources,
 requested Classic keytracking on, raw offset zero, and no normalization or
 fitted gain/delay. No numerical threshold establishes a full-patch match.
 

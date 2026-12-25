@@ -340,6 +340,14 @@ editable when distortion or chorus is off. The filter bank's More view also
 adapts to its selected type. EQ has one fixed three-band algorithm.
 Continuous parameters have knobs with native ranges and units.
 
+Each effect has its own **On** bypass button. The validated reset, state and
+compatibility fixes apply automatically; they preserve preset Type and Mix
+settings and do not switch every effect on. Bypassing stops wet processing.
+For effects with a Mix control, settled zero Mix also sleeps the wet processor
+after any existing smoothing finishes. Bypass discards the tail; switching back
+on starts empty. Broader legacy sound-model changes remain separate, default-off
+[research models](../../docs/research/ti2-r6-fx-candidate.md).
+
 All 65 appended effect controls are exposed, including seven chorus algorithms,
 26 distortion choices, nine coloration types, four delay families with 23
 classic delay modes/patterns, four reverb modes and four recovered room presets
