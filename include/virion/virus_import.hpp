@@ -261,10 +261,12 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     const auto rawDepth = [&](unsigned offset) {
         return static_cast<std::int8_t>(int(get(offset)) - 64);
     };
+    patch.keyMode = KeyMode(std::min(get(94),5u));
     auto& ti = patch.tiModulation;
+    ti.portamento = get(5);
     ti.enabled = source.parameterCount == 512;
     if (ti.enabled) {
-        ti.portamento = get(5); ti.noiseColor = get(39); ti.bendUp = get(154); ti.bendDown = get(155);
+        ti.noiseColor = get(39); ti.bendUp = get(154); ti.bendDown = get(155);
         ti.classicFmSource = std::min(get(162),6u);
         ti.classicFmAmount = get(27); ti.filterFmDepth = rawDepth(30); ti.velocityFmDepth = rawDepth(178);
         ti.punch = get(164);
@@ -470,7 +472,7 @@ inline VirusImport importVirusSingle(const VirusSingle& original) {
     if(source.parameters[27])warn(patch.ti2WavePhase?
         "Native wavetable FM requires original TI2 wave/oscillator resources; source mixing and upstream modulation remain under validation.":
         "Classic FM uses a native depth approximation for internal sources on the TI modulation path.");
-    if (source.parameters[94]) warn("Mono/hold key modes are retained but not synthesized.");
+    if (source.parameters[94] > 5) warn("Unknown key mode; using Hold.");
     if (source.parameters[49]) warn("Per-filter saturation is retained but not synthesized.");
     for (std::size_t i = 240; i < 250; ++i) mapped[i] = true;
     for (std::size_t i = 0; i < std::min(source.parameterCount, source.parameters.size()); ++i)

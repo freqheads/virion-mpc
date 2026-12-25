@@ -287,6 +287,7 @@ def generate_header(parameters):
     patch_parameters=[i for i,p in enumerate(parameters) if i in editable or 'expression' in p]
     byid={p['id']:i for i,p in enumerate(parameters)}
     lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>',f'constexpr int kParamCount={len(parameters)};',
+           f'constexpr int kKeyModeIndex={byid["keyMode"]},kMonoSwitchIndex={byid["ui.voice.mono"]},kLastMonoModeIndex={byid["ui.voice.lastMonoMode"]};',
            f'inline constexpr std::array<int,{len(editable)}> kEditableParameters{{'+','.join(map(str,editable))+'};',
            f'inline constexpr std::array<int,{len(patch_parameters)}> kPatchParameters{{'+','.join(map(str,patch_parameters))+'};',
            'inline constexpr std::array<int,4> kAmpParameters{'+','.join(str(byid['amplitude.'+s]) for s in ['attack','decay','sustain','release'])+'};',
@@ -658,6 +659,8 @@ def main():
             extended=extended_effect_descriptor(next(f for f in fields if f['field']==parameter['field']))
             if extended:parameter.update(extended)
         key=parameter['id']
+        if key=='keyMode':parameter.update(name='Key Mode / Legato')
+        if key=='tiModulation.portamento':parameter.update(name='Portamento / Glide',readonly=False,menuChoices=['Off']+[str(n) for n in range(1,128)])
         if key=='gain':parameter['name']='Patch'
         if key in ('pulseWidth','pulseWidth2'):parameter.update(min=0,max=100)
         if key in ('classic0.keyFollow','classic1.keyFollow'):parameter.update(min=-64,max=64,default=32,scale=1/32,unit='',skew=2.409420839653209)
@@ -674,6 +677,10 @@ def main():
         elif key=='arpeggiator.clock':parameter['menuChoices']=['Default','1/128','1/64','1/32','1/16','1/8','1/4','3/128','3/64','3/32','3/16','1/48','1/24','1/12','1/6','1/3','3/8','1/2']
         elif key.startswith('wavetable') and key.endswith('.id'):parameter['menuChoices']=[f'WT {n:02d}' for n in range(100)]
         elif key.startswith('classic') and key.endswith('.id'):parameter['menuChoices']=['1 Sine','2 Triangle']+[f'{n} Spectral' for n in range(3,65)]
+    existing={p['id'] for p in parameters}
+    for spec in [dict(id='ui.voice.mono',name='Mono',kind='bool',min=0,max=1,default=0,ui_control=True),
+                 dict(id='ui.voice.lastMonoMode',name='Last Mono Mode',kind='int',min=1,max=4,default=1)]:
+        if spec['id'] not in existing:parameters.append(dict(**spec,readonly=True,scale=1,unit=''))
     existing={p['id'] for p in parameters}
     for osc in range(3):
         for spec in [dict(id=f'source{osc}.level',name=f'Retired Osc {osc+1} Trim',kind='float',min=0,max=100,default=100,unit='%',readonly=True),
@@ -699,6 +706,7 @@ def main():
                                    default=0,choices=lfo_shapes.copy(),scale=1,unit='',readonly=True,ui_control=True))
     ui_specs=[]
     for parameter in parameters:
+        if parameter['id']=='ui.voice.mono':continue  # Direct toggle; Key Mode owns the picker.
         if (parameter.get('readonly') and not parameter.get('ui_control')) or (parameter['id'].startswith('browser.') and parameter['id']!='browser.category'):continue
         options=parameter.get('menuChoices',parameter.get('choices',['Off','On'] if parameter['kind']=='bool' else []))
         if not options:continue

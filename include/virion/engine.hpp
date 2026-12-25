@@ -278,6 +278,7 @@ public:
         const bool effectsOnly=nextEffects.expanded==patch_.effects.expanded && samePatch(patch,patch_);
         patch.effects=nextEffects;
         if (!effectsOnly && !arpeggiator_.configure(patch.arpeggiator, arpPatterns_, patch.tiModulation.enabled)) return false;
+        const bool keyModeChanged = patch.keyMode != patch_.keyMode;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool addedUnisonLanes = unsigned(patch.unison) > unsigned(patch_.unison);
         const bool modesChanged = useSharedUnisonFilter(patch) != useSharedUnisonFilter(patch_) ||
@@ -338,7 +339,15 @@ public:
             if (addedUnisonLanes && voice.envelope.active())
                 voice.usedLanes = std::max(voice.usedLanes, std::uint8_t(patch_.unison));
         }
-        if (arpChanged) allNotesOff();
+        if (keyModeChanged) {
+            // Voice assignment changes must not clear shared effect tails or
+            // reset the player's pitch bend, mod wheel or channel volume.
+            invalidateFilterDesignCache();
+            std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
+            for(auto& voice:voices_) ::new (static_cast<void*>(&voice)) Voice{};
+            heldKeys_.clear();previousVoice_=voices_.size();arpeggiator_.reset();
+        }
+        else if (arpChanged) allNotesOff();
         setTargets(false);
         if(ti2FineDrift_ && !effectsOnly)fineRuntime_.stopForUnsupportedScope();
         return true;
@@ -427,9 +436,36 @@ private:
     ti2::EnvelopeParameters ti2Amplitude_{},ti2FilterEnvelope_{};
     std::array<EnvelopeRates,4> envelopeRates_{};
     bool ti2TablesLoaded_=false;
+    void retargetMono(int note, int velocity, bool retrigger) {
+        auto& voice = voices_[0];
+        const double previous = voice.note + voice.tiGlide;
+        voice.tiGlide = previous - note;
+        voice.note = note;
+        const double nextVelocity = velocity / 127.;
+        if (voice.velocity != nextVelocity) voice.ti2VelocityDepth = 128;
+        voice.velocity = nextVelocity;
+        voice.frequency = 440. * std::exp2((note - 69.) / 12.);
+        voice.held = true; voice.releaseVelocity = 0.; voice.serial = ++serial_;
+        voice.tick = 0; voice.controlPhase = 0;
+        if (patch_.tiModulation.portamento == 0 && !tiPortamento_) voice.tiGlide = 0.;
+        if (retrigger) {
+            voice.envelope.start(); voice.filterEnvelope.start();
+            for (auto& env : voice.modEnvelopes) env.start();
+            voice.punchFrames = 0;
+        }
+    }
     void startVoice(int note, int velocity) {
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
-        if (velocity == 0) { noteOff(note); return; }
+        if (velocity == 0) { stopVoice(note); return; }
+        const bool connected = !heldKeys_.empty();
+        if (patch_.keyMode == KeyMode::hold && !connected)
+            for (auto& voice : voices_) { voice.held = false; release(voice); }
+        heldKeys_.press(note,velocity);
+        if (monophonic(patch_.keyMode) && connected && singleTrigger(patch_.keyMode)) {
+            retargetMono(note,velocity,false); return;
+        }
+        const double previousPitch = previousVoice_ < voices_.size() ?
+            voices_[previousVoice_].note + voices_[previousVoice_].tiGlide : -1.;
         if(ti2FineDrift_ && fineRuntime_.running()) {
             if(activeVoices()!=0)fineRuntime_.stopForUnsupportedScope();
             else {
@@ -440,8 +476,8 @@ private:
                 (void)fineRuntime_.activateSource();
             }
         }
-        Voice* selected = nullptr;
-        if (!adaptivePolyphony_ || activeVoices() < adaptiveVoiceLimit()) {
+        Voice* selected = monophonic(patch_.keyMode) ? &voices_[0] : nullptr;
+        if (!selected && (!adaptivePolyphony_ || activeVoices() < adaptiveVoiceLimit())) {
             for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
         }
         if (!selected) for (auto& voice : voices_) if (voice.envelope.releasing() &&
@@ -475,8 +511,10 @@ private:
         selected->tail = tail; selected->fade = std::max(std::abs(tail.left), std::abs(tail.right)) > 1e-12 ? 1.0 : 0.0;
         selected->note = note; selected->velocity = velocity / 127.0;
         selected->held = true; selected->serial = ++serial_;
-        if (tiPortamento_ && tiPreviousNote_ >= 0) selected->tiGlide = tiPreviousNote_ - note;
-        tiPreviousNote_ = note;
+        if (previousPitch >= 0. && (!legatoGlide(patch_.keyMode) || connected) &&
+            (patch_.tiModulation.portamento != 0 || tiPortamento_))
+            selected->tiGlide = previousPitch - note;
+        previousVoice_ = voiceIndex;
         if (patch_.tiModulation.enabled && tiRoutingActive_) {
             selected->tiRandom = Noise(static_cast<std::uint32_t>(serial_)).next();
             for (unsigned i = 0; i < selected->tiLfo.size(); ++i) {
@@ -510,6 +548,21 @@ private:
         for (auto& env : selected->modEnvelopes) env.start();
     }
     void stopVoice(int note, int releaseVelocity = 0) {
+        if (!heldKeys_.release(note)) return;
+        if (patch_.keyMode == KeyMode::hold) return;
+        if (monophonic(patch_.keyMode)) {
+            auto& voice = voices_[0];
+            if (voice.note != note || heldKeys_.contains(note)) return;
+            const int fallback = heldKeys_.newest();
+            if (fallback >= 0) {
+                retargetMono(fallback,heldKeys_.velocity(fallback),!singleTrigger(patch_.keyMode));
+                return;
+            }
+            voice.held = false;
+            voice.releaseVelocity = bounded(releaseVelocity,0.,127.,0.) / 127.;
+            if (!sustain_) release(voice);
+            return;
+        }
         Voice* selected = nullptr;
         for (auto& voice : voices_) if (voice.held && voice.note == note &&
             (!selected || voice.serial < selected->serial)) selected = &voice;
@@ -525,7 +578,7 @@ public:
         if (!down) for (auto& voice : voices_) if (!voice.held) release(voice);
     }
     void allNotesOff() {
-        arpeggiator_.reset(); sustain_ = false;
+        arpeggiator_.reset(); sustain_ = false; heldKeys_.clear();
         for (auto& voice : voices_) { voice.held = false; release(voice); }
     }
     void panic() {
@@ -539,7 +592,7 @@ public:
                       std::is_nothrow_default_constructible<Voice>::value,
                       "Voice reset requires nonthrowing construction and trivial destruction");
         for (auto& voice : voices_) ::new (static_cast<void*>(&voice)) Voice{};
-        lfos_ = {}; tiPreviousNote_ = -1; tiControllers_.fill(0); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
+        lfos_ = {}; heldKeys_.clear(); previousVoice_ = voices_.size(); tiControllers_.fill(0); effects_.reset(effectsProcessed_); effectsProcessed_=false; arpeggiator_.reset(); sustain_ = false; serial_ = 0;
         controls_[bend].reset(0.0); controls_[wheel].reset(0.0); controls_[pressure].reset(0.0); controls_[channelGain].reset(1.0);
         midiBendValue_ = 0.; controls_[bendWheel].reset(0.);
         resetFineDriftLifetime();
@@ -769,7 +822,6 @@ private:
                         prepareTILfoValues(voice, lfo, c);
                         if (updateControls) {
                             evaluateTIMatrix(voice, amp, filterEnv, modEnv, c);
-                            advanceTIPortamento(voice);
                             if (tiAmpTargets_) prepareTIModulatedEnvelope(voice, true);
                             if (tiFilterEnvTargets_) prepareTIModulatedEnvelope(voice, false);
                         }
@@ -778,6 +830,7 @@ private:
                             globalTick = updateControls;
                         }
                     }
+                    if (updateControls) advanceTIPortamento(voice);
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
                     if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     // Initialize every note immediately, then spread subsequent
@@ -1122,7 +1175,6 @@ private:
                         prepareTILfoValues(voice, lfo, c);
                         if (updateControls) {
                             evaluateTIMatrix(voice, amp, filterEnv, modEnv, c);
-                            advanceTIPortamento(voice);
                             if (tiAmpTargets_) prepareTIModulatedEnvelope(voice, true);
                             if (tiFilterEnvTargets_) prepareTIModulatedEnvelope(voice, false);
                         }
@@ -1131,6 +1183,7 @@ private:
                             globalTick = updateControls;
                         }
                     }
+                    if (updateControls) advanceTIPortamento(voice);
                     const Modulation mod = modulation(voice, lfo, modEnv, amp, filterEnv, c[wheel], c[pressure], updateControls);
                     if (updateControls) updateVoice(voice, c, mod, filterEnv,detuneRatios);
                     // Initialize every note immediately, then spread subsequent
@@ -1455,7 +1508,7 @@ private:
     struct Voice : VoiceState {
         std::array<Lane, 8> lanes{};
     };
-    struct Modulation { double pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
+    struct Modulation { double glide = 0.0, pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
         std::array<double, 3> wavetable{}, classic{};
         const std::array<double, 128>* tiOffsets = nullptr;
@@ -1704,7 +1757,7 @@ private:
         if(shape&&std::abs(controls[oscMix]+mod.oscillatorMix-1)>1e-12)return reject();
         if(lane.rawPitchReady) {
             if(patch_.ti2CoarseRaw[0]!=64||patch_.ti2CoarseRaw[1]!=64||patch_.ti2KeyfollowRaw[0]!=96||patch_.ti2KeyfollowRaw[1]!=96||
-               std::abs(controls[bend]+mod.pitch)>1e-12||std::abs(controls[osc1Transpose])>1e-12||std::abs(controls[osc2Transpose])>1e-12||std::abs(controls[detune])>1e-12)return reject();
+               std::abs(controls[bend]+mod.pitch+mod.glide)>1e-12||std::abs(controls[osc1Transpose])>1e-12||std::abs(controls[osc2Transpose])>1e-12||std::abs(controls[detune])>1e-12)return reject();
         } else if(std::abs(lane.dt1-reference)>1e-12||std::abs(lane.dt2-reference)>1e-12)return reject();
         const auto rawWidth=[](double width){return unsigned(std::clamp(std::llround((0.5-width)*16777216.0/66052.0),0LL,127LL));};
         const auto raw1=rawWidth(width1),raw2=rawWidth(width2);
@@ -2178,13 +2231,11 @@ private:
     }
 
     void advanceTIPortamento(Voice& voice) const {
-        if (!tiPortamento_ || voice.tiGlide == 0.) return;
-        const auto time = std::clamp(patch_.tiModulation.portamento/127. + voice.tiOffsets[5], 0., 1.);
-        if (time == 0. || std::abs(voice.tiGlide) < 1e-5) { voice.tiGlide = 0.; return; }
-        // Advance once per voice-control interval. Recovered and portable
-        // oscillators share the resulting note-pitch offset.
-        const auto coefficient = 1 - std::exp(-16. / (sampleRate_ * .005 * std::exp2(8*time)));
-        voice.tiGlide = dsp_lab::runtime::smooth(voice.tiGlide,0.,coefficient);
+        if (voice.tiGlide == 0.) return;
+        const double raw = std::clamp(patch_.tiModulation.portamento +
+            (patch_.tiModulation.enabled ? 127 * voice.tiOffsets[5] : 0.),0.,127.);
+        if (raw == 0. || std::abs(voice.tiGlide) < 1e-5) { voice.tiGlide = 0.; return; }
+        voice.tiGlide = dsp_lab::runtime::smooth(voice.tiGlide,0.,portamentoCoefficient(raw,sampleRate_,16));
     }
 
     double classicFmValue(double phase, double oscillator, double noise) const {
@@ -2275,6 +2326,7 @@ private:
     Modulation modulation(const Voice& voice, const std::array<double, 3>& lfo,
         const std::array<double, 2>& env, double amp, double filterEnv, double wheelValue, double pressureValue, bool updateControls = true) const {
         Modulation result;
+        result.glide = voice.tiGlide;
         const auto count = updateControls ? modulationCount_ : modulationAudioCount_;
         for (std::size_t route = 0; route < count; ++route) {
             const auto& slot = modulationRoutes_[route];
@@ -2309,7 +2361,7 @@ private:
                 if (patch_.oscillator2 != Waveform::wavetable && !patch_.ti2HyperSaw[1] && ti.classicFmSource < 4)
                     result.classicFm = std::clamp(ti.classicFmAmount/127. + result.fm, 0., 1.);
             }
-            result.pitch += 48 * result.ti(4) + (tiPortamento_ ? voice.tiGlide : 0.);
+            result.pitch += 48 * result.ti(4);
             result.amplitude += result.ti(1);
             result.pan += result.ti(3);
             result.oscillatorMix += result.ti(20);
@@ -2398,10 +2450,10 @@ private:
     }
     void updateVoice(Voice& voice, const std::array<double, controlCount>& c, const Modulation& mod, double filterEnv,
                      UnisonDetune& detuneRatios) {
-        const double base = voice.frequency * std::exp2((c[bend] + std::clamp(mod.pitch, -48.0, 48.0)) / 12.0) / sampleRate_;
-        const double common = c[envAmount] * filterEnv + c[keyTrack] * (voice.note - 60.0) / 12.0 +
+        const double base = voice.frequency * std::exp2((c[bend] + (std::clamp(mod.pitch, -48.0, 48.0) + mod.glide)) / 12.0) / sampleRate_;
+        const double common = c[envAmount] * filterEnv + c[keyTrack] * (voice.note + mod.glide - 60.0) / 12.0 +
             c[velocityCutoff] * voice.velocity;
-        const double key=(voice.note-double(patch_.filterKeytrackBase))/12;
+        const double key=(voice.note+mod.glide-double(patch_.filterKeytrackBase))/12;
         const double env1=std::clamp(c[filterEnv1]+8*mod.ti(28),0.,8.)*(patch_.filter1EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv1]*(voice.velocity-1),0.,2.);
         const double env2=std::clamp(c[filterEnv2]+8*mod.ti(29),0.,8.)*(patch_.filter2EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv2]*(voice.velocity-1),0.,2.);
         const double q1=std::clamp(c[Engine::q1]+9.5*c[filterVelQ1]*voice.velocity+9.5*mod.ti(26),.5,10.);
@@ -2444,10 +2496,15 @@ private:
             if(!ti2ClassicKeyfollow_||!patch_.ti2PitchControls)return 0.0;
             return ti2::classicKeyfollowSemitones(patch_.ti2KeyfollowRaw[source],unsigned(voice.note));
         };
+        const auto keyfollowGlide=[&](unsigned source) {
+            return mod.glide * ti2::classicKeyfollowCorrection(patch_.ti2KeyfollowRaw[source]) / 524288.0;
+        };
+        const double glideFollow1=ti2ClassicKeyfollow_&&patch_.ti2PitchControls ? keyfollowGlide(0) : 0.;
+        const double glideFollow2=ti2ClassicKeyfollow_&&patch_.ti2PitchControls ? keyfollowGlide(1) : 0.;
         // Source-local transpose/keyfollow factors are invariant across unison
         // lanes. Keep each original expression and multiply in the same order.
-        const double sourcePitch1=sourcePitchRatio(0,(c[osc1Transpose]+sourceKeyfollow(0)) / 12.0);
-        const double sourcePitch2=sourcePitchRatio(1,(c[osc2Transpose]+sourceKeyfollow(1)) / 12.0 + c[detune] / 1200.0);
+        const double sourcePitch1=sourcePitchRatio(0,(c[osc1Transpose]+sourceKeyfollow(0)+glideFollow1) / 12.0);
+        const double sourcePitch2=sourcePitchRatio(1,(c[osc2Transpose]+sourceKeyfollow(1)+glideFollow2) / 12.0 + c[detune] / 1200.0);
         const double sourcePitch3=sourcePitchRatio(2,c[osc3Transpose] / 12.0 + c[osc3Detune] / 1200.0);
         std::array<double,3> pitchOffsets{}, pitchFactors{{1.,1.,1.}};
         if (mod.tiOffsets) for (unsigned source = 0; source < 3; ++source) {
@@ -2462,7 +2519,8 @@ private:
         const std::array<bool,2> followEnabled{{follows(0,patch_.oscillator1),follows(1,patch_.oscillator2)}};
         std::array<double,2> followFactor{{1,1}};
         for(unsigned source=0;source<2;++source)if(followEnabled[source]) {
-            const double correction=(c[classicFollow1+source]-1)*(voice.note-60)-sourceKeyfollow(source);
+            const double correction=(c[classicFollow1+source]-1)*(voice.note+mod.glide-60)-sourceKeyfollow(source)-
+                (source ? glideFollow2 : glideFollow1);
             followFactor[source]=std::exp2(correction/12);
         }
         for (std::size_t index = 0; index < count; ++index) {
@@ -2481,9 +2539,13 @@ private:
             if(patch_.ti2PitchControls&&ti2OscillatorsLoaded_&&ti2Oscillators_.hasRawPitch&&(preparedSources[0]||preparedSources[1]||fineCandidate)) {
                 ti2::RawPitchInputs input;input.note=unsigned(voice.note);input.allocationWord=lane.allocationPhase;input.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);input.unisonIndex=ti2::rawUnisonIndex(unsigned(count),unsigned(index));input.unisonDetune=patch_.ti2UnisonDetuneRaw;
                 for(unsigned i=0;i<2;++i){input.coarse[i]=patch_.ti2CoarseRaw[i];input.keyfollow[i]=patch_.ti2KeyfollowRaw[i];}
-                input.commonOffset=c[bend]+std::clamp(mod.pitch,-48.0,48.0)+position*(unisonCents-100.0*patch_.ti2UnisonDetuneRaw/127.0)/100.0;
+                input.commonOffset=c[bend]+(std::clamp(mod.pitch,-48.0,48.0) + mod.glide)+position*(unisonCents-100.0*patch_.ti2UnisonDetuneRaw/127.0)/100.0;
                 input.sourceOffset[0]=c[osc1Transpose]-(int(patch_.ti2CoarseRaw[0])-64)-(int(patch_.ti2TransposeRaw)-64);
                 input.sourceOffset[1]=c[osc2Transpose]-(int(patch_.ti2CoarseRaw[1])-64)-(int(patch_.ti2TransposeRaw)-64);
+                if (mod.glide != 0.) {
+                    input.sourceOffset[0] += keyfollowGlide(0);
+                    input.sourceOffset[1] += keyfollowGlide(1);
+                }
                 ti2::RawPitchFrame frame;
                 if(ti2::prepareRawPitch(ti2Oscillators_,input,frame)) {
                     bool finePrepared=false;
@@ -2536,7 +2598,7 @@ private:
                        patch_.fmMode==FmMode::off&&patch_.ti2WaveFmAmount==0&&!patch_.oscillatorSync&&
                        zero(c[fmDepth])&&zero(c[oscMix])&&zero(mod.oscillatorMix)&&
                        zero(c[subLevel])&&zero(c[noiseLevel])&&zero(c[osc3Level])&&zero(c[ringLevel])&&
-                       zero(c[bend])&&zero(mod.pitch)&&zero(pitchOffsets[0])&&zero(c[classicShape1]-shape)&&zero(mod.classic[0])&&
+                       zero(c[bend])&&zero(mod.pitch)&&zero(mod.glide)&&zero(pitchOffsets[0])&&zero(c[classicShape1]-shape)&&zero(mod.classic[0])&&
                        zero(c[classicPosition1]-patch_.classicWaveIds[0])&&
                        zero(c[pulse]-patch_.pulseWidth)&&zero(c[pulse2]-patch_.pulseWidth2)&&zero(mod.pulseWidth)&&
                        zero(c[osc1Transpose]-(int(input.coarse)-64)-(int(input.transpose)-64))) {
@@ -2562,7 +2624,7 @@ private:
                     if(source==1&&(ti2HighFinePitch_||ti2FineBase_)&&!patch_.oscillatorSync&&patch_.fmMode==FmMode::off&&c[fmDepth]==0) {
                         ti2::RawPitchInputs fine;fine.note=unsigned(voice.note);fine.allocationWord=lane.allocationPhase;fine.transposeWord=ti2::rawTransposeWord(patch_.ti2TransposeRaw);fine.unisonDetune=patch_.ti2UnisonDetuneRaw;
                         for(unsigned i=0;i<2;++i){fine.coarse[i]=patch_.ti2CoarseRaw[i];fine.keyfollow[i]=patch_.ti2KeyfollowRaw[i];}
-                        fine.commonOffset=c[bend]+std::clamp(mod.pitch,-48.0,48.0);
+                        fine.commonOffset=c[bend]+(std::clamp(mod.pitch,-48.0,48.0) + mod.glide);
                         fine.sourceOffset[0]=c[osc1Transpose]-(int(patch_.ti2CoarseRaw[0])-64)-(int(patch_.ti2TransposeRaw)-64);
                         fine.sourceOffset[1]=c[osc2Transpose]-(int(patch_.ti2CoarseRaw[1])-64)-(int(patch_.ti2TransposeRaw)-64);
                         ti2::HighFineGuards guards;guards.fineRaw=patch_.ti2FineRaw;guards.nativeDetune=c[detune];guards.rate=unsigned(sampleRate_);guards.lanes=unsigned(count);guards.fmRaw=patch_.ti2WaveFmAmount;guards.syncRaw=patch_.oscillatorSync;
@@ -2687,7 +2749,8 @@ private:
     bool tiRoutingActive_ = false, tiEffectRoutes_ = false, tiArpRoutes_ = false;
     bool tiAmpTargets_ = false, tiFilterEnvTargets_ = false, tiPortamento_ = false, tiNoiseColor_ = false;
     bool tiPunch_ = false, tiFmDepths_ = false;
-    int tiPreviousNote_ = -1;
+    HeldKeys heldKeys_;
+    std::size_t previousVoice_ = std::numeric_limits<std::size_t>::max();
     double midiBendValue_ = 0.;
     std::array<bool, 2> lfoOutputNeeded_{{false,false}};
     std::array<Smoother, controlCount> controls_{};

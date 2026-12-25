@@ -6669,14 +6669,41 @@
       202,
       203,
       204,
-      205
+      205,
+      5707,
+      5706,
+      5590
     ],
     "kind": "envelopepanels",
     "slots": [
       {
+        "index": 5707,
+        "x": 24,
+        "y": 86,
+        "w": 240,
+        "h": 72,
+        "style": "voice"
+      },
+      {
+        "index": 5706,
+        "x": 280,
+        "y": 86,
+        "w": 580,
+        "h": 72,
+        "style": "voice"
+      },
+      {
+        "index": 5590,
+        "x": 876,
+        "y": 86,
+        "w": 380,
+        "h": 72,
+        "style": "voice"
+      },
+      {
         "index": 186,
         "x": 38,
-        "y": 218,
+        "y": 258,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6684,7 +6711,7 @@
       {
         "index": 187,
         "x": 182,
-        "y": 218,
+        "y": 258,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6692,7 +6719,7 @@
       {
         "index": 188,
         "x": 326,
-        "y": 218,
+        "y": 258,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6700,7 +6727,7 @@
       {
         "index": 189,
         "x": 470,
-        "y": 218,
+        "y": 258,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6708,7 +6735,7 @@
       {
         "index": 190,
         "x": 666,
-        "y": 218,
+        "y": 258,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6716,7 +6743,7 @@
       {
         "index": 191,
         "x": 810,
-        "y": 218,
+        "y": 258,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6724,7 +6751,7 @@
       {
         "index": 192,
         "x": 954,
-        "y": 218,
+        "y": 258,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6732,7 +6759,7 @@
       {
         "index": 193,
         "x": 1098,
-        "y": 218,
+        "y": 258,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6740,7 +6767,7 @@
       {
         "index": 194,
         "x": 38,
-        "y": 466,
+        "y": 468,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6748,7 +6775,7 @@
       {
         "index": 195,
         "x": 182,
-        "y": 466,
+        "y": 468,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6756,7 +6783,7 @@
       {
         "index": 196,
         "x": 326,
-        "y": 466,
+        "y": 468,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6764,7 +6791,7 @@
       {
         "index": 197,
         "x": 470,
-        "y": 466,
+        "y": 468,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6772,7 +6799,7 @@
       {
         "index": 202,
         "x": 666,
-        "y": 466,
+        "y": 468,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6780,7 +6807,7 @@
       {
         "index": 203,
         "x": 810,
-        "y": 466,
+        "y": 468,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6788,7 +6815,7 @@
       {
         "index": 204,
         "x": 954,
-        "y": 466,
+        "y": 468,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6796,7 +6823,7 @@
       {
         "index": 205,
         "x": 1098,
-        "y": 466,
+        "y": 468,
         "w": 136,
         "h": 104,
         "style": "envmini"
@@ -6845,7 +6872,7 @@
         "text": "AMP ENVELOPE",
         "xy": [
           38,
-          98
+          174
         ],
         "anchor": null,
         "fill": "#f4f3ef",
@@ -6854,16 +6881,16 @@
         "bold": true,
         "ink_bbox": [
           38,
-          103,
+          179,
           205,
-          118
+          194
         ]
       },
       {
         "text": "FILTER ENVELOPE",
         "xy": [
           666,
-          98
+          174
         ],
         "anchor": null,
         "fill": "#f4f3ef",
@@ -6872,16 +6899,16 @@
         "bold": true,
         "ink_bbox": [
           666,
-          103,
+          179,
           860,
-          118
+          194
         ]
       },
       {
         "text": "MOD 1 ENVELOPE",
         "xy": [
           38,
-          346
+          384
         ],
         "anchor": null,
         "fill": "#f4f3ef",
@@ -6890,16 +6917,16 @@
         "bold": true,
         "ink_bbox": [
           38,
-          351,
+          389,
           225,
-          366
+          404
         ]
       },
       {
         "text": "MOD 2 ENVELOPE",
         "xy": [
           666,
-          346
+          384
         ],
         "anchor": null,
         "fill": "#f4f3ef",
@@ -6908,9 +6935,9 @@
         "bold": true,
         "ink_bbox": [
           666,
-          351,
+          389,
           853,
-          366
+          404
         ]
       }
     ],
@@ -6919,9 +6946,9 @@
         "kind": "rectangle",
         "xy": [
           24,
-          88,
+          164,
           628,
-          328
+          368
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -6932,9 +6959,9 @@
         "kind": "rectangle",
         "xy": [
           36,
-          122,
+          198,
           616,
-          218
+          258
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -6945,9 +6972,9 @@
         "kind": "rectangle",
         "xy": [
           652,
-          88,
+          164,
           1256,
-          328
+          368
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -6958,9 +6985,9 @@
         "kind": "rectangle",
         "xy": [
           664,
-          122,
+          198,
           1244,
-          218
+          258
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -6971,9 +6998,9 @@
         "kind": "rectangle",
         "xy": [
           24,
-          336,
+          374,
           628,
-          576
+          578
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -6984,9 +7011,9 @@
         "kind": "rectangle",
         "xy": [
           36,
-          370,
+          408,
           616,
-          466
+          468
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -6997,9 +7024,9 @@
         "kind": "rectangle",
         "xy": [
           652,
-          336,
+          374,
           1256,
-          576
+          578
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -7010,9 +7037,9 @@
         "kind": "rectangle",
         "xy": [
           664,
-          370,
+          408,
           1244,
-          466
+          468
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -7024,7 +7051,144 @@
     "subtab": 0,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
-    "dropdowns": [],
+    "dropdowns": [
+      {
+        "component": "p5706-voice",
+        "parameter": 5706,
+        "x": 280,
+        "y": 86,
+        "w": 580,
+        "h": 72,
+        "conditions": [],
+        "body": [
+          0,
+          24,
+          580,
+          48
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "name",
+            "kind": "Text",
+            "text": "KEY MODE / LEGATO",
+            "bounds": [
+              10,
+              0,
+              560,
+              24
+            ],
+            "size": 19.0,
+            "bold": true,
+            "colour": "ffb8bac0",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              6,
+              26,
+              538,
+              44
+            ],
+            "size": 24.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              556,
+              26,
+              20,
+              44
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      },
+      {
+        "component": "p5590-voice",
+        "parameter": 5590,
+        "x": 876,
+        "y": 86,
+        "w": 380,
+        "h": 72,
+        "conditions": [],
+        "body": [
+          0,
+          24,
+          380,
+          48
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "name",
+            "kind": "Text",
+            "text": "PORTAMENTO / GLIDE",
+            "bounds": [
+              10,
+              0,
+              360,
+              24
+            ],
+            "size": 19.0,
+            "bold": true,
+            "colour": "ffb8bac0",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              6,
+              26,
+              338,
+              44
+            ],
+            "size": 24.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              356,
+              26,
+              20,
+              44
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      }
+    ],
     "has_more": true,
     "page_id": 8,
     "logical_function_key": 3,

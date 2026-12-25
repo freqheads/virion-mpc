@@ -129,6 +129,8 @@ def main():
     for bank in (PROJECT/'Content/Presets').glob('*.mid'):shutil.copy2(bank,fixture/'Content/Presets'/bank.name)
     testenv=env.copy();testenv['MPC_PLUGIN_FOLDER']=str(fixture)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/key_mode_adapter_test.cpp','-o',ROOT/'build/key-mode-adapter-test'])
+    run([ROOT/'build/key-mode-adapter-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_engine_thread_test.cpp',
          ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-engine-thread-test'])
     run([ROOT/'build/mpc-engine-thread-test'],environment=testenv)
@@ -151,6 +153,7 @@ def main():
         native_env=env.copy();native_env['MPC_PLUGIN_FOLDER']=str(native_fixture)
         run([ROOT/'build/mpc-native-resources-test'],environment=native_env)
         run([ROOT/'build/mpc-engine-thread-test','--actual-resources'],environment=native_env)
+        run([ROOT/'build/mpc-adapter-test','--factory-preset-resources-test'],environment=native_env)
         for test in ('--held-wavetable-position-test','--native-wavetable-surface-test'):
             run([ROOT/'build/mpc-adapter-test',test],environment=native_env)
         if args.dense_wavetable_paths:

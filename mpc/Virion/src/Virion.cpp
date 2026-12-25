@@ -164,7 +164,30 @@ public:
         choiceCommandGate_.clear(std::memory_order_release);
         return true;
     }
+    void syncMonoSwitch() {
+        const int mode=getInt(kKeyModeIndex);
+        const bool mono=mode>=1 && mode<=4;
+        if(mono)publishParameter(kLastMonoModeIndex,float(mode));
+        publishParameter(kMonoSwitchIndex,mono?1.f:0.f);
+    }
     void parameterChanged(int index,float plain) override {
+        if(index==kMonoSwitchIndex) {
+            // This convenience switch edits the canonical TI key mode. During
+            // chunk restoration only keyMode is authoritative; reset derives
+            // the switch again after every saved field has arrived.
+            if(!loadingBrowser_ && !choiceRestoreInProgress() && index!=publishingParameter_.load()) {
+                const int mode=getInt(kKeyModeIndex);
+                const bool mono=mode>=1 && mode<=4;
+                if((plain>=.5f)!=mono)publishParameter(kKeyModeIndex,plain>=.5f?
+                    float(std::clamp(getInt(kLastMonoModeIndex),1,4)):0.f);
+                syncMonoSwitch();
+            }
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
+            return;
+        }
+        if(index==kKeyModeIndex && !loadingBrowser_ && !choiceRestoreInProgress())syncMonoSwitch();
         if(changeSharedChoice(index,plain) || changeMatrixViewOrLink(index,plain)) {
 #ifdef VIRION_ADAPTER_TEST
             if(parameterObserver_)parameterObserver_(index);
@@ -536,6 +559,7 @@ public:
         pendingFilterOffset_.store(false);
         syncOscillatorTypes(false);
         syncClassicControls(false);
+        syncMonoSwitch();
         syncWavetableControls(false);
         syncSourceLayouts(false);
         syncLfoWaveforms();
@@ -930,6 +954,8 @@ public:
             size=preset.size();
         }
         ChoiceRestoreScope scope(*this);
+        const float priorKeyMode=getNormalised(kKeyModeIndex);
+        setNormalised(kKeyModeIndex,0);
         // Chunks from before the selection markers leave those IDs absent.
         std::array<float,3> priorChoices{};
         for(size_t osc=0;osc<3;++osc) {
@@ -979,6 +1005,8 @@ public:
         }
         if(!restored)for(size_t lfo=0;lfo<kLfoWaveBindings.size();++lfo)
             setNormalised(kLfoWaveBindings[lfo].extra,priorLfoExtras[lfo]);
+        if(!restored)setNormalised(kKeyModeIndex,priorKeyMode);
+        syncMonoSwitch();
         syncLfoWaveforms();
         if(restored && savedSharedChoiceOpen_ && savedSharedChoiceOwner_>=0 &&
            savedSharedChoiceOwner_<int(kChoicePanelBindings.size()))
@@ -1370,6 +1398,7 @@ private:
             if(!localRefresh)browserDisplayDirty_.store(true,std::memory_order_release);
         } else {
             syncLfoWaveforms();
+            syncMonoSwitch();
             stateLoadPending_.store(true,std::memory_order_release);
         }
         committedProgram_.store(program,std::memory_order_release);
@@ -2124,6 +2153,9 @@ private:
                 if(hostProxyEcho(index)) {
                     values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),
                                                   std::memory_order_relaxed);
+                } else if(index==binding.confirm && choiceRestoreInProgress()) {
+                    // Restore the toggle position without replaying its gesture.
+                    visualObserved_[size_t(index)].store(getNormalised(index),std::memory_order_release);
                 } else if(choiceRestoreInProgress() || loadingBrowser_)writeChoiceUI(index,0);
                 else if(index==binding.confirm && panel==owner)applySharedChoice(panel,getInt(binding.cursor));
                 else if(index==binding.confirm || getBool(index))openSharedChoice(panel);
@@ -3520,6 +3552,7 @@ private:
         for(const auto& source:kNativeTablePathParameters)for(const int index:source)result[size_t(index)]=true;
         for(int index:kProjectSettings)result[size_t(index)]=true;
         result[kUIPageIndex]=true;result[kUINavigationOpenIndex]=true;
+        result[kMonoSwitchIndex]=true;result[kLastMonoModeIndex]=true;
         for(const int index:kUIQLinkParameters)result[size_t(index)]=true;
         for(const int index:kArpVelocityKnobParameters)result[size_t(index)]=true;
         for(const int index:kUIGraphRequestParameters)result[size_t(index)]=true;

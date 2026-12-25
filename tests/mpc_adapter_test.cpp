@@ -325,7 +325,13 @@ void testMatrixMenuRestore() {
         const auto& first=bindingFor(native?indexOf(plugin,"matrix0.source"):kTIMatrixSlots.front().source.input);
         const auto& last=bindingFor(native?indexOf(plugin,"matrix0.target0.destination"):kTIMatrixSlots.front().destinations[0].input);
         write(first.open,1);process();
-        write(last.open,1);process();
+        constexpr float savedConfirm=.75f;
+        if(compact && native) {
+            const int confirm=plugin.hostParameter(last.confirm);
+            check(confirm>=0,"compact native matrix exposes the picker confirm toggle");
+            effect->setParameter(effect,confirm,savedConfirm);
+        } else write(last.open,1);
+        process();
         const int cursor=std::min(last.count-1,12);
         write(compact?kSharedChoiceCursor:last.cursor,float(cursor));
         check(plugin.getBool(last.open),"canonical matrix menu is open before saving");
@@ -341,6 +347,7 @@ void testMatrixMenuRestore() {
         process();
         check(plugin.getBool(kMatrixNativeView)==native,"late-restored matrix view survives readback refresh");
         check(plugin.getBool(last.open) && plugin.getBool(first.open)==!compact,"restoration preserves independent menus or the shared picker owner as appropriate");
+        if(compact && native)check(plugin.getNormalised(last.confirm)==savedConfirm,"compact chunk restores the confirm toggle position");
         check(plugin.getInt(compact?kSharedChoiceCursor:last.cursor)==cursor,"the uncommitted matrix highlight survives restoration");
         check(plugin.getInt(compact?kSharedChoicePage:last.page)==cursor/kChoicePanelPageSize+int(compact),"the restored matrix page matches its highlight");
         check(virion::samePatch(before,plugin.audiblePatch()),"restoring an uncommitted matrix menu does not apply its staged selection");
@@ -454,7 +461,11 @@ void testChoiceWheel() {
         const auto saved=plugin->internalSaveState();
         reference->setNormalised(choice.target,normal);reference->process(ctx);
         plugin->process(ctx);
-        check(plugin->getNormalised(choice.target)==reference->getNormalised(choice.target) && !plugin->getBool(choice.open),"every generated wheel binding applies the normal normalized target and closes");
+        if(plugin->getNormalised(choice.target)!=reference->getNormalised(choice.target) || plugin->getBool(choice.open)) {
+            std::cerr<<"wheel apply mismatch target="<<plugin->param(choice.target).id<<" actual="<<plugin->getNormalised(choice.target)
+                     <<" reference="<<reference->getNormalised(choice.target)<<" open="<<plugin->getBool(choice.open)<<'\n';
+            check(false,"every generated wheel binding applies the normal normalized target and closes");
+        }
         check(loaded->internalLoadState(saved.data(),saved.size()),"every generated queued-confirm snapshot loads");loaded->reset();loaded->process(ctx);
         const auto matrix=virion_ti_matrix::addresses[size_t(choice.target)].field;
         if(matrix==virion_ti_matrix::Field::source || matrix==virion_ti_matrix::Field::destination)
@@ -527,7 +538,8 @@ bool probeChoiceWheelEcho() {
 }
 void testSourceLayoutAliases() {
     check(kSourceLayoutParameters==std::array<int,3>{{4370,4371,4372}},"source layout aliases append after every old parameter ID");
-    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size()),"native fields include modulation, LFO state and independent effect bypass controls");
+    check(kNativeFieldCount==455+98+int(virion::effectBypassFieldCount)+int(kModulationMatrixParameters.size())+1,
+          "native fields include modulation, LFO state, independent effect bypass and Key Mode");
     CachedHost host;AEffect effect{};effect.user=&host;
     auto plugin=std::make_unique<Virion>(false);
     for(size_t osc=0;osc<3;++osc) {
@@ -2043,7 +2055,7 @@ void testFactoryArpRestore(bool withResources=false) {
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
     std::cout<<"PASS: host factory presets restore active User and Factory Arps and preserve deliberate Off\n";
 }
-void testFactoryPresetApply(bool filePreset=false) {
+void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     std::array<bool,kParamCount> transient{};
     for(const auto* group:{&kVisualBank0,&kVisualBank1})for(const int index:*group)transient[size_t(index)]=true;
     for(const int index:kScopeWindowParameters)transient[size_t(index)]=true;
@@ -2102,6 +2114,7 @@ void testFactoryPresetApply(bool filePreset=false) {
         check(subject->getNormalised(index)==preserved[size_t(index)],"sound preset apply retains all graph displays before their worker starts");
     const int brightness=indexOf(*subject,"macro.brightness");
     const int character=indexOf(*subject,"macro.character");
+    const int glide=indexOf(*subject,"tiModulation.portamento");
     subject->set(brightness,subject->param(brightness).max);
     subject->setNormalised(character,-0.f);
     subject->setProgram(17);
@@ -2123,6 +2136,9 @@ void testFactoryPresetApply(bool filePreset=false) {
         // of the compact program records used by the VST dispatcher.
         auto values=valuesForPatch(patch);
         values[kBrowserCurrentIndex]=float(program);
+        // The remembered Mono choice is a project preference. Only the
+        // canonical Key Mode and Portamento are part of the factory sound.
+        values[kLastMonoModeIndex]=subject->get(kLastMonoModeIndex);
         FactorySetterCounter::count.store(0);reference->setParameterObserver(&FactorySetterCounter::observe);
         {Virion::ChoiceRestoreScope guard(*reference);
             for(int index=0;index<kParamCount;++index)reference->set(index,values[size_t(index)]);
@@ -2137,6 +2153,10 @@ void testFactoryPresetApply(bool filePreset=false) {
             check(virionDispatcher(&factoryEffect,effSetChunk,1,chunk.size(),chunk.data(),0)==1,"each factory reference loads through the VST chunk dispatcher");
         } else virionDispatcher(&factoryEffect,effSetProgram,0,program,nullptr,0);
         subject->setParameterObserver(nullptr);
+        const auto mode=patch.keyMode;
+        check(subject->getInt(kKeyModeIndex)==int(mode) && subject->getBool(kMonoSwitchIndex)==virion::monophonic(mode),
+              "factory program loads each preset's key mode and derives the Mono indicator");
+        check(subject->getInt(glide)==patch.tiModulation.portamento,"factory program loads the preset's full glide setting");
         const unsigned writes=FactorySetterCounter::count.load();
         check(writes<retained,"native program dispatcher skips unchanged values as well as transient display fields");
         totalWrites+=writes;maxWrites=std::max(maxWrites,writes);
@@ -2145,6 +2165,11 @@ void testFactoryPresetApply(bool filePreset=false) {
         check(!allocation_probe::allocations,"factory apply and first sound block remain allocation-free");
         check(subject->currentProgram()==int(program) && virion::samePatch(subject->audiblePatch(),reference->audiblePatch()),
               "all 256 optimized factory programs retain the full-setter native patch");
+        const bool playable=subject->getInt(kResourceStatusIndex)==0;
+        check(!requireResources || playable,"resource-backed factory program is playable");
+        if(playable)
+            check(subject->audiblePatch().keyMode==mode && subject->audiblePatch().tiModulation.portamento==patch.tiModulation.portamento,
+                  "factory program replaces both audible key mode and glide, including zero glide");
         check(sl==rl && sr==rr,"all 256 factory programs retain exact note-on audio outcomes");
         for(int index=0;index<kParamCount;++index) {
             if(!transient[size_t(index)])check(subject->getNormalised(index)==reference->getNormalised(index),"factory apply preserves every persistent/native/UI alias including optional metadata");
@@ -4167,6 +4192,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--master-volume-test"){testMasterVolume();return 0;}
     if(argc==2 && std::string(argv[1])=="--engine-project-settings-test"){testEngineProjectSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-preset-test"){testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();return 0;}
+    if(argc==2 && std::string(argv[1])=="--factory-preset-resources-test"){testFactoryPresetApply(false,true);return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-arp-test"){testFactoryArpRestore(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--factory-xpl-test"){testFactoryPresetFiles();testFactoryPresetApply(true);testNativePresetHeaderRefresh();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-preset-header-test"){testNativePresetHeaderRefresh();return 0;}

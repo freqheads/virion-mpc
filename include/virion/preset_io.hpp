@@ -34,6 +34,7 @@ inline bool isModulationMatrixField(const std::string& name) {
 template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanced = true) {
 #define VIRION_FIELD(field) visit(#field, patch.field)
     if (advanced) {
+        VIRION_FIELD(keyMode);
         VIRION_FIELD(filter1EnvelopeOctaves);
         VIRION_FIELD(filter2EnvelopeOctaves);
         VIRION_FIELD(filter1EnvelopePositive);
@@ -180,6 +181,8 @@ template<class Visitor> void visitPatch(Patch& patch, Visitor visit, bool advanc
     }
 }
 inline bool validDiscreteField(const std::string& name, double value) {
+    if (name == "keyMode") return value >= 0 && value <= 5 && std::floor(value) == value;
+    if (name == "tiModulation.portamento") return value >= 0 && value <= 127 && std::floor(value) == value;
     if (name.rfind("tiModulation.", 0) == 0) {
         if (name.find(".slot") != std::string::npos) {
             if (name.find(".source") != std::string::npos) return value >= 0 && value < 40;
@@ -259,6 +262,7 @@ inline const std::map<std::string,double>& sparsePresetDefaults() {
         std::string key;
         double value;
         while(input>>key>>value) values.emplace(key,value);
+        values.emplace("keyMode",0);
         ModMatrix matrix{};
         visitModulationMatrix(matrix,[&](const auto& name,const auto& field) {
             values.emplace(name,static_cast<double>(field));
@@ -384,6 +388,7 @@ inline bool loadPreset(std::istream& input, Patch& destination, std::string* err
     if (!seen.count("pulseWidth2")) { --expected; candidate.pulseWidth2 = candidate.pulseWidth; }
     if (advanced && std::none_of(seen.begin(),seen.end(),[](const auto& key){return key.rfind("tiModulation.",0)==0;}))
         detail::visitPatch(candidate,[&](const std::string& key, const auto&){if(key.rfind("tiModulation.",0)==0)--expected;});
+    if (advanced && !seen.count("keyMode")) --expected;
     if (advanced && !seen.count("subWaveform")) --expected;
     if (advanced && !seen.count("amplitudeVelocityAmount")) --expected;
     if(advanced && std::none_of(seen.begin(),seen.end(),detail::isModulationMatrixField))expected-=detail::modMatrixFieldCount;

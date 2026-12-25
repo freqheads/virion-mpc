@@ -297,3 +297,67 @@ resources optionally enable the recovered nonlinear parallel-balance controls
 for unsaturated classic parallel imports. See the
 [DSP checkpoint](research/ti2-dsp-campaign-integration.md) for audible integration,
 validation evidence, setup and current limits.
+
+
+## Key Mode, Mono, Legato and Glide
+
+On the **ENV** page, **Mono** switches between Poly and the last selected mono
+mode. **Key Mode / Legato** selects the TI mode, and **Portamento / Glide** uses
+the original raw range: **Off (0)** through **127**. Turning Mono off keeps the
+selected mono mode available for the next activation. The preference survives
+MPC project saves. Key Mode remains authoritative when a project is restored.
+
+| Key Mode | Voice allocation | Overlapping notes | Glide eligibility |
+| --- | --- | --- | --- |
+| Poly | Independent voices | Each note starts its own envelopes | Every new note after the first |
+| Mono 1 | One voice, last-note priority | Retrigger all four envelopes | Overlapping and detached notes |
+| Mono 2 | One voice, last-note priority | Retrigger all four envelopes | Overlapping notes only |
+| Mono 3 (Legato) | One voice, last-note priority | Continue all four envelopes and oscillator phases | Overlapping and detached notes |
+| Mono 4 (Legato) | One voice, last-note priority | Continue all four envelopes and oscillator phases | Overlapping notes only |
+| Hold | Independent voices | Hold the phrase until all keys are released and a new key arrives | Every new note after the first |
+
+Legato envelope triggering and legato-only glide are different decisions.
+For example, Mono 2 retriggers envelopes even though it glides only during
+legato playing; Mono 3 preserves envelopes during legato yet also glides into a
+new detached phrase. Glide Off does not disable Mono 3/4 envelope legato.
+There is no separate polyphonic single-trigger Legato mode in the documented
+TI Key Mode list.
+
+Mono keeps a fixed-storage stack of all 128 MIDI keys. Releasing the current
+key returns to the most recently pressed key still held. Releasing a different
+key leaves the current note alone. Repeated note-ons require matching note-offs;
+velocity-zero note-ons act as note-offs. Sustain extends the final released
+voice, but pedal-held notes do not count as physically overlapping keys. Mono
+legato preserves oscillator, filter, LFO and all envelope histories. A detached
+phrase starts the envelopes again. Unison remains a stack within the one mono
+voice. All Notes Off clears the key stack and releases voices; Panic also clears
+pitch history. Changing Key Mode clears the old voices and note stack.
+
+Portamento works without enabling the imported TI modulation matrix or assigning
+a Soft Knob. It also feeds filter key tracking. Polyphonic voices retain
+independent glide/envelope state. Mid-glide mono changes and held-key returns
+begin from the current glide pitch. Pitch bend and oscillator detune remain
+separate from glide, and glide is not limited by the generic pitch-modulation
+48-semitone clamp. Host callback partitioning does not change the sample sequence.
+Raw SysEx A94 and A5 map to Key Mode and Portamento; legacy native presets and
+older MPC states without Key Mode default to Poly.
+
+**Compatibility boundary:** the four mono trigger/glide combinations and Hold
+semantics follow Access's [TI manual](https://www.americanmusical.com/media/manuals_rebates/AccessVirusTIManual.pdf),
+pp. 109 and 122. Access also describes glide as particularly useful in mono modes
+(p. 34), rather than limiting it to mono. The manual does not specify the timing
+curve, voice allocation origin for polyphonic glide, last-key fallback retrigger,
+velocity inheritance, sustain interactions or oscillator reset details. Those
+edge behaviors above describe Virion's tested policy, not measured TI2 parity.
+Glide retains a portable exponential semitone profile (approximately 5 ms to
+1.28 s time constant, with settling), **not a recovered TI2 transfer function**.
+Exact timing/curve, duplicate-key history, release-return behavior and polyphonic
+allocation guarantees require TI2 or an authorized emulator reference capture.
+MPC hardware validation is also pending.
+
+The processing path allocates no memory for note events, key recall or glide.
+Cost is one small note-stack update per event and one glide update per active
+voice per control interval while pitch is moving; Unison does not multiply the
+glide-state work. Regression checks: `make build/key-mode-test`, then
+`./build/key-mode-test`. The MPC build also runs `key-mode-adapter-test` for the
+Mono switch and saved-state precedence.
