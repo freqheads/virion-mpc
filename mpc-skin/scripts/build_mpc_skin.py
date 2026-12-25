@@ -571,13 +571,13 @@ def build(sdk, *, native_tabs=False):
                 ui_map=mpc_navigation.get(mpc_navigation.get(node,'handle remapping'),'map')
                 ui_map.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
                 children.append(node)
-            children.append(ui.entry('Remaining reference note capacity','Slider',
+            children.append(ui.entry('Patch complexity meter','Slider',
                 ui.obj(('version',2),('sliderType','ColourBar'),('direction','Horizontal'),
                        ('backgroundColour','ff393b40'),('outlineColour','ff62666e'),
-                       ('valueColour','ff8cb6a4'),('isBipolar',False),
-                       ('handleName',f'Parameter {byid["visual.patchCapacity"]}')),
+                       ('valueColour','ffff304a'),('isBipolar',False),
+                       ('handleName',f'Invert/Parameter {byid["visual.patchCapacity"]}')),
                 '512 473 702 22','No','Show','Always'))
-            children.append(mpc_native_curves.shield(ui,definitions,'Read-only patch capacity','512 473 702 22'))
+            children.append(mpc_native_curves.shield(ui,definitions,'Read-only patch complexity','512 473 702 22'))
         elif page['kind']=='macros':
             mpc_extra_panels.browser(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,definitions=definitions))
             d.rounded_rectangle((24,156,1256,454),radius=8,fill=PANEL,outline=EDGE)
@@ -1086,12 +1086,13 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
                 d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
             score=params[byid['visual.patchComplexity']]['default']
             capacity=max(0,min(100,params[byid['visual.patchCapacity']]['default']))
+            complexity_fill=1-capacity/100
             note_limit=round(params[byid['visual.patchNoteLimit']]['default'])
             effects=round(params[byid['visual.patchFx']]['default'])
             d.text((512,446),'PATCH COMPLEXITY (EST.)',font=font(16),fill=WHITE,anchor='lm')
             d.text((1214,446),f'x{score:.2f}',font=font(16),fill=WHITE,anchor='rm')
             d.rectangle((512,473,1214,495),fill='#393b40',outline='#62666e')
-            if capacity>0:d.rectangle((513,474,513+round(700*capacity/100),494),fill='#8cb6a4')
+            if complexity_fill>0:d.rectangle((513,474,513+round(700*complexity_fill),494),fill='#ff304a')
             d.text((512,523),f'{capacity:.1f}% reference capacity',font=font(16),fill=WHITE,anchor='lm')
             d.text((512,553),f'Note limit: {note_limit} / 16',font=font(16),fill=WHITE,anchor='lm')
             d.text((928,553),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')

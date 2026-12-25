@@ -416000,7 +416000,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Remaining reference note capacity",
+                "name": "Patch complexity meter",
                 "type": "Slider",
                 "data": {
                   "version": 2,
@@ -416008,9 +416008,9 @@
                   "direction": "Horizontal",
                   "backgroundColour": "ff393b40",
                   "outlineColour": "ff62666e",
-                  "valueColour": "ff8cb6a4",
+                  "valueColour": "ffff304a",
                   "isBipolar": false,
-                  "handleName": "Parameter 4020"
+                  "handleName": "Invert/Parameter 4020"
                 }
               },
               "handle remapping": {
@@ -416030,7 +416030,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Read-only patch capacity",
+                "name": "Read-only patch complexity",
                 "type": "NativeGraphReadOnlyShield",
                 "data": {
                   "version": 1,

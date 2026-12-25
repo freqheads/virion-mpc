@@ -12,6 +12,13 @@ Settings uses the inverse of **unrounded** remaining reference capacity as its
 complexity score. Unison 3 is ×3 complexity and 33.3% reference capacity, even
 though flooring a 16-note reference gives five admitted notes. It is not ×3.2.
 
+The Settings bar fills as reference capacity falls: its normalized fill is
+`1 − remaining capacity`. For example, 100% capacity leaves the bar empty,
+50% fills it halfway, and 12.5% (two of sixteen reference notes) fills it
+87.5%. The adjacent reciprocal score is respectively ×1, ×2 and ×8. The
+capacity percentage and admitted note count remain separate readouts; the bar
+is an estimated patch-complexity indicator rather than measured CPU usage.
+
 Access's [TI Quickstart](https://www.virus.info/download/199), printed pages
 41–43, documents a five-level complexity meter and individual polyphony
 reductions. It does not publish the complete allocation formula or five-level

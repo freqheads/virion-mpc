@@ -1577,12 +1577,13 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual(node['handle remapping']['map'],[
                 {'key':'Data','value':f'Parameter {self.native_aliases.get(index,index)}'}])
             self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
-        capacity=by_name['Remaining reference note capacity']
-        self.assertEqual(capacity['componentData']['type'],'Slider')
-        self.assertEqual(capacity['componentData']['data']['sliderType'],'ColourBar')
+        meter=by_name['Patch complexity meter']
+        self.assertEqual(meter['componentData']['type'],'Slider')
+        self.assertEqual(meter['componentData']['data']['sliderType'],'ColourBar')
         index=next(i for i,p in enumerate(self.params) if p['id']=='visual.patchCapacity')
-        self.assertEqual(capacity['componentData']['data']['handleName'],f'Parameter {self.native_aliases.get(index,index)}')
-        self.assertIn('Read-only patch capacity',by_name)
+        self.assertEqual(meter['componentData']['data']['handleName'],f'Invert/Parameter {self.native_aliases.get(index,index)}')
+        self.assertEqual(meter['componentData']['data']['valueColour'],'ffff304a')
+        self.assertIn('Read-only patch complexity',by_name)
 
     def test_native_tab_settings_health_lights_are_independent_and_readonly(self):
         self._require_native_tabs()
