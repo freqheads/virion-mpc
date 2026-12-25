@@ -78497,5 +78497,16 @@
     "scale": 1,
     "unit": "notes",
     "readonly": true
+  },
+  {
+    "id": "visual.settings.health",
+    "name": "Engine Health",
+    "kind": "int",
+    "min": 0,
+    "max": 3,
+    "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
   }
 ]

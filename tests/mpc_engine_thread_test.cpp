@@ -55,6 +55,8 @@ struct Midi {
 struct Instance {
     AEffect* effect = createVirionEffect(&callback);
     VstTimeInfo clock{};
+    std::atomic<unsigned> healthUpdates{0}, healthUpdatesFromAudio{0};
+    inline static thread_local bool inAudioCallback = false;
 
     Instance() {
         check(effect && effect->dispatcher, "open Virion through the VST factory");
@@ -68,13 +70,32 @@ struct Instance {
 
     Virion& virion() const { return *static_cast<Virion*>(effect->object); }
 
-    static VstIntPtr callback(AEffect* effect, VstInt32 opcode, VstInt32,
+    static VstIntPtr callback(AEffect* effect, VstInt32 opcode, VstInt32 index,
                               VstIntPtr, void*, float) {
         if (opcode == audioMasterVersion)
             return 2400;
         if (opcode == audioMasterGetTime && effect && effect->user)
             return reinterpret_cast<VstIntPtr>(&static_cast<Instance*>(effect->user)->clock);
+        if (opcode == audioMasterAutomate && effect && effect->user) {
+            auto& instance = *static_cast<Instance*>(effect->user);
+            if (instance.virion().canonicalHostParameter(index) == kSettingsHealthIndex) {
+                if (inAudioCallback) instance.healthUpdatesFromAudio.fetch_add(1,std::memory_order_relaxed);
+                instance.healthUpdates.fetch_add(1,std::memory_order_release);
+            }
+        }
         return 0;
+    }
+
+    int health() const {
+        const int index = virion().hostParameter(kSettingsHealthIndex);
+        check(index >= 0 && index < kNativeMpcParameterLimit && index < effect->numParams,
+              "Settings health has an addressable native handle");
+        return int(virion().param(kSettingsHealthIndex).toPlain(effect->getParameter(effect,index)));
+    }
+
+    void waitForDisplay() const {
+        const auto tick = virion().visualWorkerTick();
+        check(waitFor([&] { return virion().visualWorkerTick() >= tick+2; }),"display worker publishes its next edges");
     }
 
     VstIntPtr dispatch(VstInt32 opcode, int index = 0, VstIntPtr value = 0,
@@ -141,7 +162,9 @@ struct Instance {
         float* outputs[]{block.left.data(), block.right.data()};
         allocation_probe::allocations = 0;
         allocation_probe::trackAllocations = true;
+        inAudioCallback = true;
         effect->processReplacing(effect, nullptr, outputs, frames);
+        inAudioCallback = false;
         allocation_probe::trackAllocations = false;
         check(allocation_probe::allocations == 0, "the VST callback does not allocate");
         clock.samplePos += frames;
@@ -255,6 +278,8 @@ void testStalledWorker() {
     check(startup.submitted==1 && startup.completed==1 && startup.expectedFrames==0 &&
           startup.deliveredFrames==0 && startup.missingFrames==0,
           "declared startup latency is not reported as missing audio");
+    instance.waitForDisplay();
+    check(instance.health()==0 && instance.healthUpdates==0,"latency lead-in keeps both lights green");
     instance.virion().pauseEngineWorkerForTest(true);
     check(waitFor([&] { return instance.virion().engineWorkerPausedForTest(); }),
           "fault injection pauses the engine worker before consuming requests");
@@ -294,6 +319,44 @@ void testStalledWorker() {
           "nonblocking starvation records missing output, rejected work and stale responses");
     check(delivery.peakActiveNotes>=1 && delivery.submitted==delivery.completed,
           "worker telemetry observes actual admitted voices and completed work");
+    check(waitFor([&] { return instance.health()==1 && instance.healthUpdates==1; }),
+          "missing post-latency output turns only the engine light red");
+    check(waitFor([&] { return instance.health()==0 && instance.healthUpdates==2; }),
+          "the engine warning expires and publishes its green edge");
+    check(instance.healthUpdatesFromAudio==0,"worker starvation sends no health notification from audio");
+}
+
+void testSettingsVoiceHealth(bool threaded) {
+    Instance instance;
+    instance.loadTone();
+    instance.virion().set(kAdaptivePolyphonyIndex,0);
+    instance.start(48000,256,threaded);
+    for(int block=0;block<3;++block) {
+        check(instance.process(256).silent(),"idle output is intentionally silent");
+        if(threaded)instance.waitForWorker();
+    }
+    instance.waitForDisplay();
+    check(instance.health()==0 && instance.healthUpdates==0,"delivered silence raises no engine warning");
+
+    for(unsigned char note=48; note<64; ++note) {
+        instance.process(256,{{0,0x90,note,100}});
+        if(threaded)instance.waitForWorker();
+    }
+    instance.waitForDisplay();
+    check(instance.virion().activeVoices()==16 && instance.health()==0 && instance.healthUpdates==0,
+          "reaching the note limit without stealing keeps both lights green");
+    instance.process(256,{{0,0x90,64,100}});
+    if(threaded)instance.waitForWorker();
+    check(waitFor([&] { return instance.health()==3 && instance.healthUpdates==1; }),
+          "replacing a note turns only the voice steal light red");
+    const int index=instance.virion().hostParameter(kSettingsHealthIndex);
+    instance.effect->setParameter(instance.effect,index,1.f);
+    check(instance.health()==3 && instance.virion().getInt(kSettingsHealthIndex)==0 &&
+          instance.dispatch(effCanBeAutomated,index)==0,
+          "live status is read-only and separate from the SDK's saved value");
+    check(waitFor([&] { return instance.health()==0 && instance.healthUpdates==2; }),
+          "exactly one recovery notification clears the voice light");
+    check(instance.healthUpdatesFromAudio==0,"voice stealing sends no health notification from audio");
 }
 
 void testOneFrameCallbacks() {
@@ -360,5 +423,8 @@ int main(int argc, char** argv) {
     testAlignedPlayback(44100, requireNative);
     testOneFrameCallbacks();
     testStalledWorker();
+    testSettingsVoiceHealth(false);
+    testSettingsVoiceHealth(true);
+    std::cout << "PASS: Settings health detects delivery misses and voice steals, then clears on the visual worker\n";
     std::cout << "PASS: MPC Engine Thread latency, exact stereo PCM, lifecycle and bounded overflow recovery\n";
 }

@@ -103922,7 +103922,7 @@
                     },
                     "type": "Text",
                     "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
-                    "text": "PATCH VOLUME"
+                    "text": "PATCH GAIN"
                   }
                 },
                 "handle remapping": {
@@ -373323,6 +373323,15 @@
         ]
       },
       {
+        "key": "Parameter 4023",
+        "value": [
+          "Healthy",
+          "Audio missed",
+          "Audio missed and voice stolen",
+          "Voice stolen"
+        ]
+      },
+      {
         "key": "Parameter 2971",
         "value": [
           "OFF",
@@ -415411,6 +415420,200 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "0 0 1280 628"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "AUDIO ENGINE status",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 15.0
+                    },
+                    "colour": "fff4f3ef",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                  "text": "AUDIO ENGINE"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "902 24 146 24"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Settings health light AUDIO ENGINE ok",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Invalid",
+                  "path": "m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 c 4 15 1 12 1 8 c 1 4 4 1 8 1 z",
+                  "drawPath": true,
+                  "colour": "ff64d594",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "878 28 16 16"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Settings health light AUDIO ENGINE warning",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Invalid",
+                  "path": "m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 c 4 15 1 12 1 8 c 1 4 4 1 8 1 z",
+                  "drawPath": true,
+                  "colour": "fff45365",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "878 28 16 16",
+                "additionalInvalidatingHandles": [
+                  "RangedEnabling/1/2/4/Parameter 4023"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "VOICE STEAL status",
+                "type": "Label",
+                "data": {
+                  "version": 1,
+                  "textStyle": {
+                    "version": 1,
+                    "font": {
+                      "version": 1,
+                      "name": "Titillium Web",
+                      "style": "Regular",
+                      "height": 15.0
+                    },
+                    "colour": "fff4f3ef",
+                    "justification": "left verticallyCentred",
+                    "case": "Original"
+                  },
+                  "type": "Text",
+                  "handleName": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0",
+                  "text": "VOICE STEAL"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1108 24 146 24"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Settings health light VOICE STEAL ok",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Invalid",
+                  "path": "m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 c 4 15 1 12 1 8 c 1 4 4 1 8 1 z",
+                  "drawPath": true,
+                  "colour": "ff64d594",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 1,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1084 28 16 16"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Settings health light VOICE STEAL warning",
+                "type": "Path",
+                "data": {
+                  "version": 1,
+                  "handleName": "Invalid",
+                  "path": "m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 c 4 15 1 12 1 8 c 1 4 4 1 8 1 z",
+                  "drawPath": true,
+                  "colour": "fff45365",
+                  "opacity": 1.0
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": []
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "No",
+                "showWhenDataModelInvalid": "Show",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "1084 28 16 16",
+                "additionalInvalidatingHandles": [
+                  "RangedEnabling/2/3/4/Parameter 4023"
+                ]
               }
             },
             {

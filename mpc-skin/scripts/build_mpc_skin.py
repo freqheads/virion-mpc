@@ -53,6 +53,9 @@ ENGINE_SETTINGS=(('project.engineThread','EngineThread','ENGINE THREAD','On audi
                  ('project.adaptivePolyphony','AdaptivePolyphony','VOICE BUDGET','On audio restart',581,150))
 VOICE_SETTINGS=('keyMode','tiModulation.portamento')
 AMP_SETTINGS=('amplitudeVelocityAmount','ti2Amplitude3')
+SETTINGS_HEALTH_LIGHTS=(('AUDIO ENGINE',878,(1,2)),('VOICE STEAL',1084,(2,3)))
+SETTINGS_HEALTH_COLOURS=('ff64d594','fff45365')
+SETTINGS_HEALTH_CHOICES=('Healthy','Audio missed','Audio missed and voice stolen','Voice stolen')
 LEGACY_ENVELOPE_FIELDS=('ti2Amplitude','ti2FilterEnvelope',
                         *(f'ti2Amplitude{i}' for i in (0,1,2,4)),
                         *(f'ti2FilterEnvelope{i}' for i in (0,1,2,4)))
@@ -522,6 +525,18 @@ def build(sdk, *, native_tabs=False):
         elif page['kind']=='reserved':
             pass
         elif page['kind']=='settings':
+            handle=f'Parameter {byid["visual.settings.health"]}'
+            lamp_path=('m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 '
+                       'c 4 15 1 12 1 8 c 1 4 4 1 8 1 z')
+            for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
+                children.append(label(title+' status',title,f'{x+24} 24 146 24',15,'fff4f3ef',
+                                      align='left verticallyCentred'))
+                for state,colour in zip(('ok','warning'),SETTINGS_HEALTH_COLOURS):
+                    gates=[f'RangedEnabling/{first}/{last}/4/{handle}'] if state=='warning' else None
+                    children.append(ui.entry(f'Settings health light {title} {state}','Path',
+                        ui.obj(('version',1),('handleName','Invalid'),('path',lamp_path),
+                               ('drawPath',True),('colour',colour),('opacity',1.0)),
+                        f'{x} 28 16 16','No','Show','Always',invalidating=gates))
             for x,y,w,h,title in ((24,92,1232,164,'VOICE'),(24,278,440,298,'LEVELS'),
                                   (488,278,768,298,'ENGINE')):
                 d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)
@@ -790,6 +805,9 @@ def build(sdk, *, native_tabs=False):
         if p['id'] not in ('visual.frame','visual.filter.preview','visual.filter.frame')
         and (p['kind'] in ('choice','bool') or p.get('menuChoices'))]
     if native_tabs:
+        if not params[byid['visual.settings.health']].get('menuChoices'):
+            replacements.append(ui.obj(('key',f'Parameter {byid["visual.settings.health"]}'),
+                                       ('value',list(SETTINGS_HEALTH_CHOICES))))
         arp_detents=['OFF']+[str(value) for value in range(128)]
         replacements.extend(ui.obj(('key',f'Parameter {byid[f"ui.arp.velocity.{step}"]}'),
                                    ('value',arp_detents)) for step in range(32))
@@ -1061,6 +1079,11 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
         else:mpc_extra_panels.render(context)
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
         if page['kind']=='settings':
+            health=round(params[byid['visual.settings.health']]['default'])
+            for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
+                colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
+                d.ellipse((x+1,29,x+15,43),fill='#'+colour[2:])
+                d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
             score=params[byid['visual.patchComplexity']]['default']
             capacity=max(0,min(100,params[byid['visual.patchCapacity']]['default']))
             note_limit=round(params[byid['visual.patchNoteLimit']]['default'])

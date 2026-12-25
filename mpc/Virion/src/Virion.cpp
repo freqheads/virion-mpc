@@ -143,6 +143,7 @@ private:
     }
 public:
     bool handleNativeGraphParameter(int index,float normal) {
+        if(index==kSettingsHealthIndex)return true;
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
         if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex)return true;
         if(index==kNativeFilterFrameIndex)return true;
@@ -176,6 +177,11 @@ public:
         publishParameter(kMonoSwitchIndex,mono?1.f:0.f);
     }
     void parameterChanged(int index,float plain) override {
+        if(index==kSettingsHealthIndex) {
+            // The live status is published separately from the SDK chunk.
+            values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
+            return;
+        }
         if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex) {
             // Restore only the saved display cache; canonical patch inputs
             // recompute it on the display worker. Live edits cannot change it.
@@ -776,6 +782,7 @@ public:
         return true;
     }
     float hostParameterValue(int index) const {
+        if(index==kSettingsHealthIndex)return visualObserved_[size_t(index)].load(std::memory_order_acquire);
         const int matrix=matrixQLinkSlot(index);
         if(matrix>=0)return getNormalised(matrixQLinkTarget(size_t(matrix)));
         const int step=arpVelocityKnobStep(index);
@@ -1124,6 +1131,11 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(index==kSettingsHealthIndex) {
+            constexpr std::array<const char*,4> labels{{"Ready","Engine late","Engine late / Voice stolen","Voice stolen"}};
+            out=labels[size_t(param(index).toPlain(hostParameterValue(index)))];
+            return true;
+        }
         if(index==kPatchComplexityIndex) {char text[32];std::snprintf(text,sizeof(text),"x%.2f",double(plain));out=text;return true;}
         if(index==kPatchCapacityIndex) {char text[40];std::snprintf(text,sizeof(text),"%.1f%% reference capacity",double(plain));out=text;return true;}
         if(index==kPatchFxIndex) {out="Global FX: "+std::to_string(int(std::lround(plain)))+" enabled";return true;}
@@ -2975,6 +2987,9 @@ private:
         auto filterDetailDue=Clock::time_point{};
         auto presetHeaderDue=Clock::time_point{};
         auto automaticPlotsDue=Clock::time_point{};
+        constexpr auto healthHold=std::chrono::milliseconds(750);
+        auto engineLateUntil=Clock::time_point{},voiceStolenUntil=Clock::time_point{};
+        unsigned displayedHealth=0;
         int observedPresetHeader=-1,filterLayer=0;
         int observedProgram=currentProgram();
         uint64_t observedPresetRevision=presetVisualRevision_.load(std::memory_order_acquire);
@@ -3051,6 +3066,27 @@ private:
             }
             const size_t updateBudget=nativeTabs_?16:visualHostUpdateBudget;
             size_t budget=updateBudget-flushHostUpdates(updateBudget);
+            if(nativeTabs_) {
+                if(audioHealthEvents_.load(std::memory_order_relaxed)) {
+                    const unsigned events=audioHealthEvents_.exchange(0,std::memory_order_relaxed);
+                    if(events&engineLateHealth)engineLateUntil=now+healthHold;
+                    if(events&voiceStealHealth)voiceStolenUntil=now+healthHold;
+                }
+                const unsigned health=(now<engineLateUntil?engineLateHealth:0u) |
+                    (now<voiceStolenUntil?voiceStealHealth:0u);
+                if(health!=displayedHealth && budget && hostReady_.load(std::memory_order_acquire) && !choiceRestoreInProgress()) {
+                    displayedHealth=health;
+                    // Contiguous red ranges for the two native light overlays.
+                    const unsigned state=health^(health>>1);
+                    const float normal=param(kSettingsHealthIndex).toNormalised(float(state));
+                    visualObserved_[size_t(kSettingsHealthIndex)].store(normal,std::memory_order_release);
+                    const int published=hostParameter(kSettingsHealthIndex);
+                    if(host_ && effect_ && published>=0) {
+                        host_(effect_,audioMasterAutomate,published,0,nullptr,normal);
+                        --budget;
+                    }
+                }
+            }
             if(browserDisplayDirty_.exchange(false) && hostReady_.load(std::memory_order_acquire))requestDisplayUpdate();
             const int presetHeader=pendingPresetHeader_.load(std::memory_order_acquire);
             if(presetHeader!=observedPresetHeader) {
@@ -3309,6 +3345,7 @@ private:
         return setting==0?0.0:std::pow(10.0,masterVolumeDb(setting)/20.0);
     }
     static constexpr int audioJobFrames=256,maxThreadedBlockFrames=8192;
+    static constexpr unsigned engineLateHealth=1u,voiceStealHealth=2u;
     using ControllerValues=std::array<int,15>;
     struct AudioSettings {
         ControllerValues controllers{},pendingControllers{};
@@ -3425,6 +3462,8 @@ private:
             else if(event.isController())engine_.midiController(event.controller(),event.controllerValue()/127.0);
         }
         span(position,frames);
+        if(engine_.consumeVoiceSteal() && nativeTabs_)
+            audioHealthEvents_.fetch_or(voiceStealHealth,std::memory_order_relaxed);
     }
     void runEngineThread(ThreadedAudio& audio) {
         mpc::ScopedDenormalsOff denormalsOff;
@@ -3474,38 +3513,39 @@ private:
 #endif
         }
     }
-    static void readThreadedAudio(mpc::ProcessContext& ctx,ThreadedAudio& audio) {
+    void readThreadedAudio(mpc::ProcessContext& ctx,ThreadedAudio& audio) {
         std::fill_n(ctx.outputs[0],ctx.numFrames,0.f);
         std::fill_n(ctx.outputs[1],ctx.numFrames,0.f);
         const uint64_t delay=unsigned(audio.latency),end=audio.nextFrame+unsigned(ctx.numFrames);
         if(end<=delay)return;
         const uint64_t first=audio.nextFrame>delay?audio.nextFrame-delay:0,last=end-delay;
+        uint64_t delivered=0;
 #ifdef VIRION_ADAPTER_TEST
-        uint64_t delivered=0,stale=0;
+        uint64_t stale=0;
 #endif
         size_t available=0;
         while(const auto* result=audio.responses.tryPeek(available)) {
             if(result[0].frame>=last)break;
+            // Response frame numbers are increasing even when a request or
+            // response was dropped. Skip the stale prefix before copying.
             size_t count=0;
+            while(count<available && result[count].frame<first)++count;
+            const size_t firstDelivered=count;
+#ifdef VIRION_ADAPTER_TEST
+            stale+=count;
+#endif
             for(;count<available && result[count].frame<last;++count) {
                 const auto& sample=result[count];
-                if(sample.frame<first) {
-#ifdef VIRION_ADAPTER_TEST
-                    ++stale;
-#endif
-                    continue;
-                }
                 const size_t index=size_t(sample.frame+delay-audio.nextFrame);
                 ctx.outputs[0][index]=sample.left;
                 ctx.outputs[1][index]=sample.right;
-#ifdef VIRION_ADAPTER_TEST
-                ++delivered;
-#endif
             }
+            delivered+=count-firstDelivered;
             audio.responses.consume(count);
         }
-#ifdef VIRION_ADAPTER_TEST
         const uint64_t expected=last-first,missing=expected>delivered?expected-delivered:0;
+        if(missing && nativeTabs_)audioHealthEvents_.fetch_or(engineLateHealth,std::memory_order_relaxed);
+#ifdef VIRION_ADAPTER_TEST
         audio.expectedFrames.fetch_add(expected,std::memory_order_relaxed);
         audio.deliveredFrames.fetch_add(delivered,std::memory_order_relaxed);
         audio.missingFrames.fetch_add(missing,std::memory_order_relaxed);
@@ -3642,6 +3682,8 @@ private:
     double masterGain_=1,masterTarget_=1;
     int masterSetting_=kMasterVolumeUnity;
     std::atomic<bool> ready_{false};
+    static_assert(std::atomic<unsigned>::is_always_lock_free,"audio health events must remain lock-free");
+    std::atomic<unsigned> audioHealthEvents_{0};
     bool wasPlaying_=false;
     bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
@@ -3651,6 +3693,7 @@ private:
         for(const int index:kScopeWindowParameters)result[size_t(index)]=true;
         for(const int index:kNativeCurveEndParameters)result[size_t(index)]=true;
         result[kVisualFrameIndex]=true;result[kNativeCurveTimeIndex]=true;
+        result[kSettingsHealthIndex]=true;
         result[kNativeFilterPreviewIndex]=true;result[kNativeFilterFrameIndex]=true;
         for(const auto& bank:kAllNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
         for(const auto& source:kNativeTableParameters)for(const int index:source)result[size_t(index)]=true;

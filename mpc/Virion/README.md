@@ -240,6 +240,12 @@ single-root research layout retains its OSC Mix and individual oscillator pages.
 effect when the host next restarts plugin audio. Compatible NEON batching and
 the shared unison filter run automatically.
 
+Two lights in the **SETTINGS** header show recent playback events. **Audio
+Engine** turns red when the engine worker misses a block deadline and Virion
+fills the missing frames with silence. **Voice Steal** turns red when a new
+note replaces an active or releasing note at the polyphony limit. Each light
+returns to green about three quarters of a second after its last event.
+
 - **Engine Thread** moves synthesis to a dedicated worker. It adds 256 host
   samples (about 5.8 ms at 44.1 kHz), or one host block if the configured block
   is longer, on top of the normal sample-rate conversion delay. The audio

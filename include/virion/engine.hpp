@@ -67,6 +67,7 @@ public:
         sampleRate_ = requested;
         effects_.prepare(sampleRate_);
         effectsProcessed_=false;
+        voiceStealPending_=false;
         for (auto& control : controls_) control.prepare(sampleRate_);
         tailDecay_ = std::exp(-1.0 / (0.003 * sampleRate_));
         patch_ = sanitized(patch_, sampleRate_);
@@ -507,10 +508,11 @@ private:
         if (note < 0 || note > 127 || velocity < 0 || velocity > 127) return;
         if (velocity == 0) { stopVoice(note); return; }
         const bool connected = !heldKeys_.empty();
+        const bool mono = monophonic(patch_.keyMode);
         if (patch_.keyMode == KeyMode::hold && !connected)
             for (auto& voice : voices_) { voice.held = false; release(voice); }
         heldKeys_.press(note,velocity);
-        if (monophonic(patch_.keyMode) && connected && singleTrigger(patch_.keyMode)) {
+        if (mono && connected && singleTrigger(patch_.keyMode)) {
             retargetMono(note,velocity,false); return;
         }
         const double previousPitch = previousVoice_ < voices_.size() ?
@@ -525,7 +527,7 @@ private:
                 (void)fineRuntime_.activateSource();
             }
         }
-        Voice* selected = monophonic(patch_.keyMode) ? &voices_[0] : nullptr;
+        Voice* selected = mono ? &voices_[0] : nullptr;
         if (!selected && (!adaptivePolyphony_ || activeVoices() < adaptiveVoiceLimit())) {
             for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
         }
@@ -533,6 +535,7 @@ private:
             (!selected || voice.envelope.level() < selected->envelope.level())) selected = &voice;
         if (!selected) for (auto& voice : voices_) if (voice.envelope.active() &&
             (!selected || voice.serial < selected->serial)) selected = &voice;
+        if (!mono && selected->envelope.active()) voiceStealPending_=true;
         const Stereo tail = selected->last;
         // Only lanes admitted by the old note can contain oscillator or
         // filter histories. Every lane still receives the new phase, noise
@@ -737,6 +740,13 @@ public:
     std::size_t activeSynthesisVoices() const { return activePolyphonicNotes() * unisonVoicesPerNote(); }
     // Compatibility accessor: this counts active/releasing notes, not Unison lanes.
     std::size_t activeVoices() const { return activePolyphonicNotes(); }
+    // Render-owner readout. One event covers all capacity replacements since
+    // the previous read (or prepare), including a release replaced by a new note.
+    bool consumeVoiceSteal() noexcept {
+        if (!voiceStealPending_) return false;
+        voiceStealPending_ = false;
+        return true;
+    }
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
     void render(float* left,float* right,std::size_t frames) {
 #if defined(__aarch64__) && defined(__ARM_NEON)
@@ -2933,7 +2943,7 @@ private:
     std::size_t modulationCount_ = 0, modulationAudioCount_ = 0;
     Patch patch_;
     double sampleRate_ = 48000.0, tempo_ = 120.0, tailDecay_ = 0.99;
-    bool sustain_ = false;
+    bool sustain_ = false, voiceStealPending_ = false;
     std::uint64_t serial_ = 0;
     // Experimental: enable explicitly at setup after qualifying the workload.
     // Keep the shipping policy scalar while callback extremes remain mixed.

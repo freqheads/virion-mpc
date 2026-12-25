@@ -81,17 +81,29 @@ int main() {
     check(engine->setAdaptivePolyphony(true)&&engine->setPatch(patch),"configure resource-based allocation");
     check(engine->polyphonicNoteLimit()==4,"allocator exposes its effective note limit");
     allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
-    for(int note=40;note<52;++note)engine->noteOn(note,100);
+    for(int note=40;note<44;++note)engine->noteOn(note,100);
+    check(!engine->consumeVoiceSteal(),"filling every allowed note slot does not steal a voice");
+    for(int note=44;note<52;++note)engine->noteOn(note,100);
+    check(engine->consumeVoiceSteal() && !engine->consumeVoiceSteal(),"capacity replacements coalesce until the owner reads them");
     check(engine->activePolyphonicNotes()==4 && engine->activeSynthesisVoices()==16,
           "four polyphonic notes contain sixteen Unison synthesis voices");
     check(engine->activeVoices()==engine->activePolyphonicNotes(),"legacy voice accessor keeps its documented note-count meaning");
+    std::array<float,64> left{},right{};
+    engine->render(left.data(),right.data(),left.size());
     engine->sustain(true);
     for(int note=40;note<52;++note)engine->noteOff(note);
     check(engine->activePolyphonicNotes()==4,"sustain continues occupying note slots");
+    check(!engine->consumeVoiceSteal(),"note-off and sustain do not report capacity replacements");
     engine->noteOn(60,100);
     check(engine->activePolyphonicNotes()==4,"new sustained notes steal before exceeding the note budget");
+    check(engine->consumeVoiceSteal(),"replacing a sustained note reports a capacity replacement");
+    engine->render(left.data(),right.data(),left.size());
     engine->noteOff(60);engine->sustain(false);
-    std::array<float,64> left{},right{};
+    engine->render(left.data(),right.data(),left.size());
+    check(engine->activePolyphonicNotes()==4 && !engine->consumeVoiceSteal(),"sounding releases continue to occupy capacity");
+    engine->noteOn(61,100);
+    check(engine->activePolyphonicNotes()==4 && engine->consumeVoiceSteal(),"replacing a sounding release reports a capacity replacement");
+    engine->noteOff(61);
     for(int block=0;block<750;++block)engine->render(left.data(),right.data(),left.size());
     check(engine->activePolyphonicNotes()==0 && engine->activeSynthesisVoices()==0,
           "releases eventually free both note and synthesis-voice occupancy");
@@ -100,7 +112,29 @@ int main() {
     for(int note=40;note<56;++note)engine->noteOn(note,100);
     check(engine->activePolyphonicNotes()==16 && engine->activeSynthesisVoices()==128,
           "the hard limit is sixteen notes, not sixteen Unison lanes");
-    engine->panic();allocation_probe::trackAllocations=false;
+    check(!engine->consumeVoiceSteal(),"filling the hard cap uses available slots");
+    engine->noteOn(56,100);
+    check(engine->consumeVoiceSteal(),"the hard note cap reports replacement with Voice Budget off");
+    engine->panic();
+    check(!engine->consumeVoiceSteal(),"panic does not create a capacity replacement");
+    for(auto mode:{KeyMode::mono1,KeyMode::mono2,KeyMode::mono3,KeyMode::mono4}) {
+        patch=simplePatch();patch.keyMode=mode;
+        check(engine->setPatch(patch),"configure a monophonic retrigger or legato mode");
+        engine->noteOn(60,100);engine->noteOn(61,100);engine->noteOn(61,100);
+        check(engine->activePolyphonicNotes()==1 && !engine->consumeVoiceSteal(),
+              "intentional monophonic note reuse does not report a capacity replacement");
+        engine->panic();
+    }
+    patch=simplePatch();patch.unison=UnisonCount::eight;
+    patch.arpeggiator.mode=ArpMode::chord;patch.arpeggiator.pattern=0;
+    check(engine->setAdaptivePolyphony(true) && engine->setPatch(patch),"configure the two-note chord arpeggiator budget");
+    for(int note:{60,64,67})engine->noteOn(note,100);
+    check(engine->activePolyphonicNotes()==0 && !engine->consumeVoiceSteal(),"queued arpeggiator keys have not yet allocated voices");
+    engine->render(left.data(),right.data(),left.size());
+    check(engine->activePolyphonicNotes()==2 && engine->consumeVoiceSteal(),
+          "arpeggiator render reports the generated chord exceeding polyphonic capacity");
+    engine->panic();
+    allocation_probe::trackAllocations=false;
     check(allocation_probe::allocations==0,"budgeted note events, render and panic allocate no memory");
-    std::cout<<"PASS: inverse-capacity score, shared allocation model, sixteen-note and separate Unison-voice accounting\n";
+    std::cout<<"PASS: inverse-capacity score, note/Unison accounting and voice-steal events\n";
 }

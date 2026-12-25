@@ -427,7 +427,9 @@ class MpcSkinTests(unittest.TestCase):
         for tab in self.logical_pages:
             for node in self._native_leaves(tab['componentDefinition']['componentsData']):
                 self.assertFalse(gates & set(node['bounds'].get('additionalInvalidatingHandles',[])))
-                self.assertNotIn(node['componentData']['type'],('Path','Plotter'))
+                if tab['tabName']=='SETTINGS' and node['componentData']['name'].startswith('Settings health light '):
+                    self.assertEqual(node['componentData']['type'],'Path')
+                else:self.assertNotIn(node['componentData']['type'],('Path','Plotter'))
                 data=node['componentData']['data']
                 if node['componentData']['type']=='Envelope' and data['envelopeType']=='Pitch':
                     self._assert_native_curve(node);curves.append(node)
@@ -1455,11 +1457,10 @@ class MpcSkinTests(unittest.TestCase):
         native_curves=0
         for tab in self.logical_pages:
             for node in self._native_leaves(tab['componentDefinition']['componentsData']):
-                self.assertNotIn(node['componentData']['type'],('Path','Plotter'))
                 if node['componentData']['type']=='Envelope' and node['componentData']['data']['envelopeType']=='Pitch':native_curves+=1
         self.assertGreater(native_curves,0)
         print(f'Native skin: {len(refs)} referenced PNGs, {decoded:,} decoded bytes; '
-              f'{native_curves} direct curve widgets, no per-Path bitmap caches. '
+              f'{native_curves} direct curve widgets. '
               f'Native wrapper estimate {native_curves*18320:,} bytes excludes child objects and actual host RAM.')
 
     def test_native_tab_main_and_detail_reuse_visual_definitions_with_independent_bindings(self):
@@ -1582,6 +1583,49 @@ class MpcSkinTests(unittest.TestCase):
         index=next(i for i,p in enumerate(self.params) if p['id']=='visual.patchCapacity')
         self.assertEqual(capacity['componentData']['data']['handleName'],f'Parameter {self.native_aliases.get(index,index)}')
         self.assertIn('Read-only patch capacity',by_name)
+
+    def test_native_tab_settings_health_lights_are_independent_and_readonly(self):
+        self._require_native_tabs()
+        page=next(page for page in self.layout if page['kind']=='settings')
+        tab=self._page_tab(page)
+        index=next(i for i,p in enumerate(self.params) if p['id']=='visual.settings.health')
+        parameter=self.params[index]
+        self.assertTrue(parameter['readonly'])
+        self.assertEqual((parameter['kind'],parameter['min'],parameter['max'],parameter['default']),('int',0,3,0))
+        self.assertNotIn(index,self._native_screen_qlinks(tab).values())
+        self.assertEqual([row['value'] for row in self.tui['replacementStrings']
+                          if row['key']==f'Parameter {index}'],
+                         [['Healthy','Audio missed','Audio missed and voice stolen','Voice stolen']])
+        children=tab['componentDefinition']['componentsData']
+        nodes={node['componentData']['name']:node for node in children}
+        for title,red_states in (('AUDIO ENGINE',{1,2}),('VOICE STEAL',{2,3})):
+            label=nodes[title+' status']
+            self.assertEqual(label['componentData']['data']['text'],title)
+            green=nodes[f'Settings health light {title} ok']
+            red=nodes[f'Settings health light {title} warning']
+            self.assertLess(children.index(green),children.index(red))
+            self.assertEqual(green['bounds']['bounds'],red['bounds']['bounds'])
+            self.assertNotIn('additionalInvalidatingHandles',green['bounds'])
+            gate,=red['bounds']['additionalInvalidatingHandles']
+            matched=re.fullmatch(rf'RangedEnabling/(\d+)/(\d+)/4/Parameter {index}',gate)
+            self.assertIsNotNone(matched)
+            first,last=map(int,matched.groups())
+            self.assertEqual({state for state in range(4) if first<=state<=last},red_states)
+            for lamp,colour in ((green,'ff64d594'),(red,'fff45365')):
+                with self.subTest(indicator=title,colour=colour):
+                    bounds=lamp['bounds']
+                    _,y,w,h=map(int,bounds['bounds'].split())
+                    self.assertLessEqual(y+h,72)
+                    self.assertEqual(w,h)
+                    self.assertEqual(bounds['acceptsHWFocus'],'No')
+                    self.assertEqual(lamp['handle remapping']['map'],[])
+                    self.assertEqual(lamp['componentData']['type'],'Path')
+                    self.assertEqual(lamp['componentData']['data']['handleName'],'Invalid')
+                    self.assertEqual(lamp['componentData']['data']['colour'],colour)
+        for other in self.logical_pages:
+            if other is tab:continue
+            self.assertFalse(any(node['componentData']['name'].startswith('Settings health light ')
+                                 for node in other['componentDefinition']['componentsData']))
 
     def test_native_tab_settings_has_key_mode_and_a_glide_knob(self):
         self._require_native_tabs()
@@ -2340,6 +2384,14 @@ class MpcSkinTests(unittest.TestCase):
             self.assertGreaterEqual(mapping[index],0)
         published={self.params[index]['id'] for index in mapping if index>=0}
         self.assertTrue({'project.neonVoiceBatching','project.sharedUnisonFilter'}.isdisjoint(published))
+        health,=[slot for slot,index in enumerate(mapping)
+                 if index>=0 and self.params[index]['id']=='visual.settings.health']
+        settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')
+        lamps=[node for node in settings['componentDefinition']['componentsData']
+               if node['componentData']['name'].startswith('Settings health light ')]
+        self.assertEqual(len(lamps),4)
+        self.assertEqual([gate for lamp in lamps for gate in lamp['bounds'].get('additionalInvalidatingHandles',[])],
+                         [f'RangedEnabling/1/2/4/Parameter {health}',f'RangedEnabling/2/3/4/Parameter {health}'])
         self.assertNotIn('browser.command',published)
         self.assertNotIn('ui.graphRequest.lfos',published)
         for channel in range(2):
