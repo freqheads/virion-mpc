@@ -37,7 +37,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=119;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=120;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -182,6 +182,9 @@ public:
             if(choiceRestoreInProgress())
                 visualObserved_[size_t(index)].store(getNormalised(index),std::memory_order_release);
             else values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
             return;
         }
         if(index==kMonoSwitchIndex) {
@@ -1210,7 +1213,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.19";return true;}
+        if(index==kVisualFrameIndex){out="0.1.20";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -3082,21 +3085,21 @@ private:
                 unsigned graphs=nativeTabs_?nativeDemand:
                     (getBool(kUINavigationOpenIndex)?0:kUIPageGraphMasks[size_t(uiPage())]);
                 auto frameInputs=cachedInputs;
-                std::optional<virion_patch_complexity::Estimate> complexity;
+                // Settings needs a coherent capacity snapshot even when no
+                // plot is requested. This runs on dirty input, not idle ticks.
+                std::array<float,kParamCount> values{};
+                const auto edits=displaySourceEdits();
+                if(edits.any()) {
+                    for(int index=0;index<kParamCount;++index)values[size_t(index)]=get(index);
+                    projectDisplayEdits(values,edits);
+                } else {
+                    for(const int index:kPatchParameters)values[size_t(index)]=get(index);
+                    for(const int index:kOscillatorNativeRequiredParameters)values[size_t(index)]=get(index);
+                }
+                const double rate=visualRate_.load(),tempo=visualTempo_.load();
+                const auto patch=virion_filter_ui::settled(makePatch(values,envelopeReady_),rate,filtersReady_);
+                const auto complexity=virion_patch_complexity::estimate(patch,adaptivePolicyActive_.load(std::memory_order_acquire));
                 if(graphs) {
-                    std::array<float,kParamCount> values{};
-                    const auto edits=displaySourceEdits();
-                    if(edits.any()) {
-                        // Pending UI gestures can consult selector and menu readbacks.
-                        for(int index=0;index<kParamCount;++index)values[size_t(index)]=get(index);
-                        projectDisplayEdits(values,edits);
-                    } else {
-                        for(const int index:kPatchParameters)values[size_t(index)]=get(index);
-                        for(const int index:kOscillatorNativeRequiredParameters)values[size_t(index)]=get(index);
-                    }
-                    const double rate=visualRate_.load(),tempo=visualTempo_.load();
-                    const auto patch=virion_filter_ui::settled(makePatch(values,envelopeReady_),rate,filtersReady_);
-                    complexity=virion_patch_complexity::estimate(patch,adaptivePolicyActive_.load(std::memory_order_acquire));
                     unsigned recalculate=graphs;
                     unsigned nativeRequired=0;
                     for(size_t osc=0;osc<3;++osc)
@@ -3156,12 +3159,10 @@ private:
                         if(host_ && effect_ && hostParameter(index)>=0 &&
                            ((!filterFrame && changed) || notified[value]!=normal))queue[count++]=int(value);
                     };
-                    if(complexity) {
-                        stage(firstComplexityValue,float(complexity->relativeCost));
-                        stage(firstComplexityValue+1,float(complexity->capacityPercent));
-                        stage(firstComplexityValue+2,float(complexity->globalEffects));
-                        stage(firstComplexityValue+3,float(complexity->noteLimit));
-                    }
+                    stage(firstComplexityValue,float(complexity.relativeCost));
+                    stage(firstComplexityValue+1,float(complexity.capacityPercent));
+                    stage(firstComplexityValue+2,float(complexity.globalEffects));
+                    stage(firstComplexityValue+3,float(complexity.noteLimit));
                     if(filterFrame) {
                         const auto& preview=virion_native_graph::nativeFilterPreviewPoints;
                         const auto& detail=virion_native_graph::nativeFilterPoints;

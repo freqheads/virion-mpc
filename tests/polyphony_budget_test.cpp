@@ -67,6 +67,14 @@ int main() {
     check(display.noteLimit==dense.noteLimit(16) && display.relativeCost==dense.relativeComplexity() &&
           display.capacityPercent==100*dense.remainingFraction(),"display and allocator share one capacity model");
     check(virion_patch_complexity::estimate(patch,false).noteLimit==16,"disabled adaptive policy retains the sixteen-note hard maximum");
+    auto equalized=simplePatch();
+    const auto dryEffects=virion_patch_complexity::globalEffectCount(equalized);
+    equalized.effects.eqLowGainDb=6;
+    check(virion_patch_complexity::globalEffectCount(equalized)==dryEffects+1,
+          "static nonflat EQ counts without an expanded or modulation assignment gate");
+    equalized.effects.eqEnabled=false;
+    check(virion_patch_complexity::globalEffectCount(equalized)==dryEffects,
+          "disabled static EQ does not count as global wet processing");
 
     auto engine=std::make_unique<Engine>();
     patch=simplePatch();patch.unison=UnisonCount::four;

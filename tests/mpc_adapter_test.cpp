@@ -1071,7 +1071,11 @@ void testLazyGraphPages() {
         const int index=virion_native_graph::parameter(1,point);
         check(host.values[size_t(index)].load()==plugin->getNormalised(index),"the final visible source cache matches the latest preset");
     }
-    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.19","the visible runtime version comes from the loaded binary");
+    const int revision=plugin->info().version;
+    const auto expectedVersion=std::to_string(revision/10000)+"."+
+        std::to_string((revision/100)%100)+"."+std::to_string(revision%100);
+    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version==expectedVersion,
+        "the visible runtime version comes from the loaded binary");
 }
 void testNativeGraphDemand() {
     CachedHost host;AEffect effect{};effect.user=&host;
@@ -1800,9 +1804,9 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
     std::cout<<"PASS: automatic native oscillator plots"<<(hasTables?", full cached surface and live Position highlight":" with no optional table resource")<<"\n";
 }
 
-void testPatchComplexityReadbacks() {
+void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     CachedHost host;AEffect effect{};effect.user=&host;
-    auto plugin=std::make_unique<Virion>(true);
+    auto plugin=std::make_unique<Virion>(true,automaticGraphs);
     effect.object=plugin.get();effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
     effect.dispatcher=&virionDispatcher;plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
     plugin->set(kEngineThreadIndex,0);plugin->set(kAdaptivePolyphonyIndex,1);
@@ -1811,6 +1815,8 @@ void testPatchComplexityReadbacks() {
     virion::Patch patch;patch.oscillator1=patch.oscillator2=virion::Waveform::sine;
     patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;
     patch.unison=virion::UnisonCount::four;patch.oscillator3Level=0;
+    patch.effects.chorusType=0;patch.effects.chorusMix=0;
+    patch.effects.eqLowGainDb=patch.effects.eqMidGainDb=patch.effects.eqHighGainDb=0;
     loadPatchFixture(*plugin,valuesForPatch(patch));
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
@@ -1827,6 +1833,25 @@ void testPatchComplexityReadbacks() {
     }
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(virion::samePatch(audible,plugin->audiblePatch()),"reading or editing the meter cannot alter the sound patch");
+    const auto baseFx=virion_patch_complexity::globalEffectCount(audible);
+    const auto effectEdit=[&](const char* id,float plain,unsigned extra) {
+        plugin->set(indexOf(*plugin,id),plain);
+        mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+        check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==int(baseFx+extra);}),
+              "global FX readback follows live canonical edits even with no graph demand");
+    };
+    effectEdit("effects.chorusEnabled",1,0);
+    effectEdit("effects.chorusType",1,0);
+    effectEdit("effects.chorusMix",50,1);
+    effectEdit("effects.chorusMix",0,0);
+    effectEdit("effects.chorusMix",50,1);
+    effectEdit("effects.chorusEnabled",0,0);
+    effectEdit("effects.chorusEnabled",1,1);
+    effectEdit("effects.chorusType",0,0);
+    effectEdit("effects.eqLowGainDb",6,1);
+    effectEdit("effects.eqEnabled",0,0);
+    effectEdit("effects.eqEnabled",1,1);
+    if(!automaticGraphs)check(plugin->visualComputeCount()==0,"meter-only edits never force graph computation");
     const auto meterCallbacks=[&] {
         unsigned count=0;
         for(const int index:{kPatchComplexityIndex,kPatchCapacityIndex,kPatchFxIndex,kPatchNoteLimitIndex})
@@ -1844,6 +1869,9 @@ void testPatchComplexityReadbacks() {
     check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchNoteLimitIndex)==16;}) &&
           plugin->get(kPatchComplexityIndex)==4,"Adaptive Off keeps the hard note maximum while retaining the patch cost estimate");
     std::cout<<"PASS: readonly Settings inverse-capacity meter, actual adaptive policy and idle notification gating\n";
+}
+void testPatchComplexityReadbacks() {
+    for(const bool automatic:{false,true})testPatchComplexityReadbacksProfile(automatic);
 }
 
 void testPageQLinkProxies() {
@@ -2188,6 +2216,8 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     for(const int index:kScopeWindowParameters)transient[size_t(index)]=true;
     for(const int index:kNativeCurveEndParameters)transient[size_t(index)]=true;
     transient[kNativeCurveTimeIndex]=true;transient[kVisualFrameIndex]=true;
+    for(const int index:{kPatchComplexityIndex,kPatchCapacityIndex,kPatchFxIndex,kPatchNoteLimitIndex})
+        transient[size_t(index)]=true;
     transient[kUIPageIndex]=true;transient[kUINavigationOpenIndex]=true;
     for(const int index:kUIQLinkParameters)transient[size_t(index)]=true;
     for(const int index:kArpVelocityKnobParameters)transient[size_t(index)]=true;
@@ -4524,7 +4554,7 @@ int main(int argc,char** argv) {
     testSourceLayoutAliases();
     testNativeGraphScalars();testGraphInputDirtyGating();
     testCachedHostRefresh();
-    testMasterVolume();testEngineProjectSettings();testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
+    testMasterVolume();testEngineProjectSettings();testPatchComplexityReadbacks();testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
     testPatchComplexityReadbacks();

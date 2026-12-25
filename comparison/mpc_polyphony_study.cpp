@@ -1,10 +1,11 @@
 // Virion-specific SDK study adapter. Build with the pinned audio headers first,
 // then the separately recorded DSP Lab profiling/pacing study headers.
 #define VIRION_ADAPTER_TEST
-#include "../mpc/Virion/src/Virion.cpp"
+#include <Virion.cpp>
 #include <dsp_lab/runtime_pacing.hpp>
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -67,18 +68,22 @@ int integer(const char* input,int low,int high) {
 }
 }
 
-int main(int argc,char** argv) {
+int runStudy(int argc,char** argv) {
   try {
-    if(argc!=9)throw std::runtime_error("program requested-notes block frames worker adaptive paced instrumented");
+    const bool pcm=argc==10 && std::string(argv[9])=="--pcm";
+    if(argc!=9 && !pcm)throw std::runtime_error("program requested-notes block frames worker adaptive paced instrumented [--pcm]");
     const int program=integer(argv[1],0,255),requested=integer(argv[2],1,16);
     const int block=integer(argv[3],1,512),frames=integer(argv[4],4410,44100*60);
     const bool worker=integer(argv[5],0,1),adaptive=integer(argv[6],0,1);
     const bool paced=integer(argv[7],0,1),instrumented=integer(argv[8],0,1);
+    if(pcm && (worker || paced || instrumented))throw std::runtime_error("PCM oracle is synchronous, unpaced and uninstrumented");
     if(std::getenv("VIRION_SYNC_HOST_TEST"))throw std::runtime_error("offline override would disable the worker study");
     auto instance=std::make_unique<Instance>();
     auto& plugin=instance->plugin();
     if(plugin.numPrograms()!=256)throw std::runtime_error("study requires the two original EDM banks only");
     instance->dispatch(effSetProgram,0,program);
+    if(instance->dispatch(effGetProgram)!=program || plugin.currentProgram()!=program)
+        throw std::runtime_error("factory program selection did not read back");
     instance->setting(kEngineThreadIndex,worker);instance->setting(kAdaptivePolyphonyIndex,adaptive);
     instance->time.sampleRate=rate;instance->time.tempo=120;
     instance->time.flags=kVstTempoValid|kVstTransportPlaying;
@@ -93,7 +98,7 @@ int main(int argc,char** argv) {
     float* outputs[]{left.data(),right.data()};
     auto session=std::make_unique<Session>();
     Session::Config config;config.directory=".";config.buildTag="virion-polyphony-screen";
-    config.contextNames={{"warmup","held","release","latency-drain"}};
+    config.contextNames={{"warmup","keys-held","keys-released","latency-drain"}};
     config.settingNames={{"requested_keys","adaptive","worker","program"}};
     config.retainedWindows=0;
     session->configure(config); // Clock calibration and labels, outside pacing.
@@ -119,6 +124,11 @@ int main(int argc,char** argv) {
         if(paced) {
             dsp_lab::profile::ScheduledObservation observed;
             if(!pacer.finish(observed) || !schedule.add(observed))throw std::runtime_error("pacer observation rejected");
+        }
+        if(pcm) {
+            if(std::fwrite(left.data(),sizeof(float),size_t(count),stdout)!=size_t(count) ||
+               std::fwrite(right.data(),sizeof(float),size_t(count),stdout)!=size_t(count))
+                throw std::runtime_error("PCM oracle output failed");
         }
         // Output validation/observer draining are host work after the measured
         // callback. They can still delay the next scheduled host callback.
@@ -148,17 +158,31 @@ int main(int argc,char** argv) {
         if(!dsp_lab::profile::MonotonicWait<>::until(now.wall+100000,now))throw std::runtime_error("grace wait failed");
     }
     const auto delivery=plugin.engineThreadDiagnosticsForTest();
+    if((worker && delivery.submitted==0) || (!worker && delivery.submitted!=0) ||
+       delivery.submitted!=delivery.completed)
+        throw std::runtime_error("requested worker mode or quiescent completion was not observed");
     const auto patch=plugin.audiblePatch();
     const auto budget=virion::estimatePolyphonyBudget(patch);
     const auto process=dsp_lab::profile::between(processBegin,processEnd);
     readyObserved=readyObserved||plugin.ready();
-    if(session->droppedRecords() || session->invalidRecords() || nonfinite || !readyObserved)
+    if(session->droppedRecords() || session->invalidRecords() || nonfinite || !readyObserved ||
+       plugin.getInt(kResourceStatusIndex)!=0)
         throw std::runtime_error("invalid observer/resource/audio result: dropped="+std::to_string(session->droppedRecords())+
             " invalid="+std::to_string(session->invalidRecords())+" nonfinite="+std::to_string(nonfinite)+
             " ready="+std::to_string(readyObserved)+" resource="+std::to_string(plugin.getInt(kResourceStatusIndex)));
+    if(pcm) {
+        // Explicit causal scalars only; never object padding or clock values.
+        const std::array<std::uint64_t,8> state{{unsigned(program),unsigned(requested),
+            unsigned(patch.unison),unsigned(patch.keyMode),directPeakNotes,directPeakSynthesis,
+            plugin.activeVoices(),plugin.activeVoices()*unsigned(patch.unison)}};
+        if(std::fwrite(state.data(),sizeof(state[0]),state.size(),stdout)!=state.size())
+            throw std::runtime_error("PCM oracle state output failed");
+        return 0;
+    }
     std::cout<<std::setprecision(17)<<"{\"program\":"<<program<<",\"name\":";
     dsp_lab::profile::jsonString(std::cout,plugin.programName(program));
-    std::cout<<",\"requested_notes\":"<<requested<<",\"unison_voices_per_note\":"<<int(patch.unison)
+    std::cout<<",\"readback_program\":"<<instance->dispatch(effGetProgram)
+      <<",\"requested_notes\":"<<requested<<",\"unison_voices_per_note\":"<<int(patch.unison)
       <<",\"key_mode\":"<<int(patch.keyMode)<<",\"arp_mode\":"<<int(patch.arpeggiator.mode)
       <<",\"block\":"<<block<<",\"rate\":"<<rate<<",\"frames\":"<<frames
       <<",\"latency\":"<<latency<<",\"total_host_frames\":"<<end
@@ -180,11 +204,34 @@ int main(int argc,char** argv) {
       <<",\"scheduled_execution_overruns\":"<<schedule.executionOverruns
       <<",\"max_start_lateness_ns\":"<<schedule.maxStartLatenessNs
       <<",\"max_exit_lateness_ns\":"<<schedule.maxExitLatenessNs
-      <<",\"process_wall_ns\":";
+      <<",\"interval_process_wall_ns\":";
     dsp_lab::profile::jsonNumber(std::cout,double(process.wall),process.wallValid);
-    std::cout<<",\"process_cpu_ns\":";
+    std::cout<<",\"interval_process_cpu_ns\":";
     dsp_lab::profile::jsonNumber(std::cout,double(process.cpu),process.cpuValid);
     std::cout<<",\"observer\":"<<session->json(false,true)<<"}\n";
     return 0;
   } catch(const std::exception& error) {std::cerr<<error.what()<<'\n';return 2;}
+}
+
+int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--exact-bank") {
+        for(unsigned program=0;program<256;++program) {
+            const auto cell=[&](unsigned requested,unsigned block,unsigned frames) {
+                std::array<std::string,10> arguments{{"virion-exact-bank",std::to_string(program),
+                    std::to_string(requested),std::to_string(block),std::to_string(frames),"0","0","0","0","--pcm"}};
+                std::array<char*,10> pointers{};
+                for(size_t i=0;i<pointers.size();++i)pointers[i]=arguments[i].data();
+                return runStudy(int(pointers.size()),pointers.data());
+            };
+            const int ordinary=cell(4,128,44100);
+            if(ordinary)return ordinary;
+            // Fixed prospective stride, independent of any measured outcome.
+            if(program%16==0) {
+                const int dense=cell(16,32,22050);
+                if(dense)return dense;
+            }
+        }
+        return 0;
+    }
+    return runStudy(argc,argv);
 }

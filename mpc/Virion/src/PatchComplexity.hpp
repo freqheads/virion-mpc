@@ -30,7 +30,7 @@ inline unsigned globalEffectCount(const virion::Patch& patch,bool researchModels
     const std::array<bool,9> admitted{{
         fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0,
         extended&&fx.characterEnabled&&(fx.characterType!=0||fx.characterAmount>0),
-        (extended||route(117))&&fx.eqEnabled&&(std::abs(fx.eqLowGainDb)>1e-10||std::abs(fx.eqMidGainDb)>1e-10||std::abs(fx.eqHighGainDb)>1e-10),
+        fx.eqEnabled&&(std::abs(fx.eqLowGainDb)>1e-10||std::abs(fx.eqMidGainDb)>1e-10||std::abs(fx.eqHighGainDb)>1e-10),
         (extended||route(78))&&fx.filterBankEnabled&&fx.filterBankType&&fx.filterBankMix>0,
         fx.chorusEnabled&&fx.chorusType&&fx.chorusMix>0,
         (extended||route(102))&&fx.phaserEnabled&&fx.phaserMix>0,
