@@ -211,8 +211,9 @@ selected type. The mixer occupies its own row across the bottom of the same page
 controls, the amp and filter envelope previews, and the three Soft Knobs. The
 single-root research layout retains its OSC Mix and individual oscillator pages.
 
-The MAIN header has two optional audio settings. Both start Off, are saved
-with the project, and take effect when the host next restarts plugin audio.
+The four audio settings on MAIN start On. They take effect when the host
+next restarts plugin audio. A project retains each setting it explicitly
+saved. Projects with missing settings use the current defaults.
 
 - **Engine Thread** moves synthesis to a dedicated worker. It adds 256 host
   samples (about 5.8 ms at 44.1 kHz), or one host block if the configured block
@@ -222,6 +223,21 @@ with the project, and take effect when the host next restarts plugin audio.
 - **NEON Voice Batching** batches compatible polyphonic filter calculations
   on ARM64. The scalar path handles incompatible filters and other platforms.
   It can run with either engine-thread setting.
+- **Shared Unison Filter** mixes panned unison lanes before filtering. Each
+  note uses one filter chain per stereo channel. Detuning and stereo spread
+  remain available, and the setting adds no latency. The Analog ladder processes
+  the combined signal, which changes how it responds to drive. Shared mode
+  uses the scalar filter path. Unison 1 uses the usual single-lane path.
+- **Adaptive Polyphony** (Voice Budget on MAIN) estimates the work per note
+  from oscillator modes, number of lanes, filter modes and modulation. It
+  admits up to 16 notes for light patches and fewer for heavier ones. It
+  applies the limit on new note requests using the usual voice-stealing order.
+  Already sounding notes can finish when an edit lowers the limit. It also
+  spreads periodic control updates across notes after their initial update.
+  The score is a relative work estimate and does not measure the MPC's
+  available CPU.
+
+See the [unison and voice budget benchmark](../../docs/research/virion-unison-budget-benchmark.md) for measured CPU time and silent callback counts.
 
 The oscillator Type menu contains **Classic**, **Hypersaw**, **Wavetable**,
 **Wavetable PWM**, **Simple Grain Table**, **Complex Grain Table**,

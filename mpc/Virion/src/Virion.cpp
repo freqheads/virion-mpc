@@ -420,11 +420,17 @@ public:
     void resumeAudio() {
         stopEngineThread();
         const bool neon=neonVoiceBatchingRequested() && virion::Engine::supportsNeonVoiceBatching();
-        if(neonBatching_!=neon) {
+        const bool sharedFilter = getBool(kSharedUnisonFilterIndex);
+        const bool adaptivePolyphony = getBool(kAdaptivePolyphonyIndex);
+        if(neonBatching_!=neon || sharedUnisonFilter_!=sharedFilter || adaptivePolyphony_!=adaptivePolyphony) {
             neonBatching_=neon;
+            sharedUnisonFilter_=sharedFilter;
+            adaptivePolyphony_=adaptivePolyphony;
             internalSetBlockSize(maxBlockSize());
         }
-        if(engineThreadRequested() && maxBlockSize()<=maxThreadedBlockFrames) {
+        // The SDK's offline correctness test runs callbacks without pacing.
+        const bool offlineHostTest = std::getenv("VIRION_SYNC_HOST_TEST") != nullptr;
+        if(engineThreadRequested() && !offlineHostTest && maxBlockSize()<=maxThreadedBlockFrames) {
             try {
                 threadedAudio_=std::make_unique<ThreadedAudio>();
                 internalSetBlockSize(maxBlockSize());
@@ -466,6 +472,8 @@ public:
         const double engineRate=oscillatorsReady_?48000:rate;
         engine_.prepare(engineRate);
         engine_.setNeonVoiceBatching(neonBatching_);
+        engine_.setSharedUnisonFilter(sharedUnisonFilter_);
+        engine_.setAdaptivePolyphony(adaptivePolyphony_);
         outputRate_.prepare(rate,oscillatorsReady_);
         if(threadedAudio_)threadedAudio_->latency=std::clamp(maxFrames,audioJobFrames,maxThreadedBlockFrames);
         setLatency(outputRate_.latency()+(threadedAudio_?threadedAudio_->latency:0));
@@ -1250,8 +1258,8 @@ private:
         return result;
     }();
     struct StateRecord { size_t begin=0,end=0; };
-    inline static constexpr std::array<int,3> kProjectSettings{
-        kMasterVolumeIndex,kEngineThreadIndex,kNeonVoiceBatchingIndex};
+    inline static constexpr std::array<int,5> kProjectSettings{
+        kMasterVolumeIndex,kEngineThreadIndex,kNeonVoiceBatchingIndex,kSharedUnisonFilterIndex,kAdaptivePolyphonyIndex};
     using ProjectStateRecords=std::array<StateRecord,kProjectSettings.size()>;
     static uint32_t stateWord(const uint8_t* bytes) {
         return uint32_t(bytes[0]) | uint32_t(bytes[1])<<8 | uint32_t(bytes[2])<<16 | uint32_t(bytes[3])<<24;
@@ -3487,7 +3495,7 @@ private:
     std::unique_ptr<ThreadedAudio> threadedAudio_;
     AudioSettings audioSettings_{};
     virion::Patch audioPatch_{};
-    bool audioPatchPending_=false,audioPatchKnown_=false,audioResetPending_=false,neonBatching_=false;
+    bool audioPatchPending_=false,audioPatchKnown_=false,audioResetPending_=false,neonBatching_=false,sharedUnisonFilter_=false,adaptivePolyphony_=false;
     double resetWidth_=1,renderTempo_=-1,lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
     double masterGain_=1,masterTarget_=1;
     int masterSetting_=kMasterVolumeUnity;
