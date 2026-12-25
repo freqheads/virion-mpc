@@ -47,13 +47,22 @@ def norm(p):
     if p['kind']=='log':return math.log(p['default']/p['min'])/math.log(p['max']/p['min'])
     return ((p['default']-p['min'])/(p['max']-p['min']))**p.get('skew',1)
 
-# Each header uses the same two controls and keeps their hit areas separate
-# from the legacy Pages button.
+# The legacy one-root skin keeps its original header controls.
 HEADER_LEVELS=(('gain','Patch','PATCH',1056,'uni'),('project.masterVolume','Master','MASTER',1156,'uni'))
 ENGINE_SETTINGS=(('project.engineThread','EngineThread','ENGINE THREAD','On audio restart',427,146),
-                 ('project.neonVoiceBatching','NeonVoiceBatching','NEON BATCHING','ARM64 · On restart',581,151),
-                 ('project.sharedUnisonFilter','SharedUnisonFilter','SHARED FILTER','On audio restart',740,146),
-                 ('project.adaptivePolyphony','AdaptivePolyphony','VOICE BUDGET','On audio restart',894,150))
+                 ('project.adaptivePolyphony','AdaptivePolyphony','VOICE BUDGET','On audio restart',581,150))
+VOICE_SETTINGS=('keyMode','tiModulation.portamento')
+AMP_SETTINGS=('amplitudeVelocityAmount','ti2Amplitude3')
+LEGACY_ENVELOPE_FIELDS=('ti2Amplitude','ti2FilterEnvelope',
+                        *(f'ti2Amplitude{i}' for i in (0,1,2,4)),
+                        *(f'ti2FilterEnvelope{i}' for i in (0,1,2,4)))
+
+
+def envelope_panel_geometry(index,native_tabs):
+    row,column=divmod(index,2)
+    if native_tabs:
+        return 24+628*column,94+254*row,238,88
+    return 24+628*column,164+210*row,204,56
 
 
 def value(p):
@@ -154,7 +163,7 @@ def build_pages(parameters,*,native_tabs=False):
     mix=['oscillatorMix','oscillator12Level','oscillator3Level','subLevel','subWaveform','noiseLevel','ringModLevel','unison']
     filters=['cutoffHz','resonanceQ','cutoff2Hz','resonance2Q']
     macros=[f'macro.{k}' for k in ['brightness','resonance','movement','character','attack','release','space','width']]
-    used.update(table[key] for key in ('gain','project.masterVolume'))  # Header level controls.
+    used.update(table[key] for key in ('gain','project.masterVolume'))  # Settings or legacy header levels.
     if native_tabs:
         used.update(table[key] for key in macros)
         page('MAIN','PERFORMANCE',filters,'performance')
@@ -182,8 +191,13 @@ def build_pages(parameters,*,native_tabs=False):
     page('OSC','OSC COMMON',other)
     page('FILTER','DUAL FILTERS',mpc_filter_panels.panel_keys(),'filterpanels')
     page('FILTER','FILTER COMMON',mpc_filter_panels.detail_keys(),'filterdetails')
-    page('ENV','FOUR ENVELOPES',[prefix+'.'+stage for prefix in ['amplitude','filterEnvelope','modEnvelope0','modEnvelope1'] for stage in ['attack','decay','sustain','release']]+['ui.voice.mono','keyMode','tiModulation.portamento'],'envelopepanels')
-    page('ENV','AMPLITUDE DETAIL',['amplitudeVelocityAmount','ti2Amplitude',None,None]+[f'ti2Amplitude{i}' for i in range(5)]+['ti2FilterEnvelope']+[f'ti2FilterEnvelope{i}' for i in (0,1,2,4)])
+    envelope_keys=[prefix+'.'+stage for prefix in ['amplitude','filterEnvelope','modEnvelope0','modEnvelope1']
+                   for stage in ['attack','decay','sustain','release']]
+    envelope_keys.extend(AMP_SETTINGS if native_tabs else VOICE_SETTINGS)
+    page('ENV','FOUR ENVELOPES',envelope_keys,'envelopepanels')
+    used.update(table[key] for key in LEGACY_ENVELOPE_FIELDS)
+    page('ENV','AMPLITUDE DETAIL',[] if native_tabs else AMP_SETTINGS,'reserved' if native_tabs else 'grid')
+    if native_tabs:pages[-1]['native_hidden']=True
     used.update(table[f'lfo{i}.waveform'] for i in range(2))  # Legacy automation remains published.
     page('LFO','LOW FREQUENCY OSCILLATORS',[key for i in range(2) for key in
          (f'ui.lfo{i}.waveform',f'lfo{i}.rateHz',f'lfo{i}.tempoSync',f'lfo{i}.beatsPerCycle')],'lfopanels')
@@ -203,7 +217,7 @@ def build_pages(parameters,*,native_tabs=False):
                         [f'{prefix}.{field}{leg}' for leg in range(3) for field in ('dest','amount')])
             keys.extend([f'matrix{slot}.source']+
                         [f'matrix{slot}.target{leg}.{field}' for leg in range(3) for field in ('destination','amount')])
-        page('MOD','MODULATION MATRIX',keys,'tiMatrix')
+        page('MOD','MATRIX',keys,'tiMatrix')
         for slot in range(1,8):
             page('MOD',f'MODULATION {4*slot+1:02d} - {4*slot+4:02d}',[],'reserved')
             pages[-1]['native_hidden']=True
@@ -227,6 +241,9 @@ def build_pages(parameters,*,native_tabs=False):
         steps=[f'arpStep{i}.{field}' for i in range(start,stop) for field in ('length','velocity','enabled')]
         page('ARP','ARPEGGIATOR' if start==0 else 'ARPEGGIATOR 17-32',arp_settings+steps,'arpgrid')
         if native_tabs:pages[-1]['arp_steps']=(start,stop)
+    if native_tabs:
+        page('SETTINGS','SETTINGS',[*VOICE_SETTINGS,'gain','project.masterVolume',
+                                    *(setting[0] for setting in ENGINE_SETTINGS)],'settings')
     missing=set(range(len(parameters)))-used
     if missing:raise ValueError('Unplaced parameters: '+str([parameters[i]['id'] for i in missing]))
     assert len(pages)<=32
@@ -304,6 +321,9 @@ def build(sdk, *, native_tabs=False):
             defined.add(key)
             title=caption or theme.title(p)
             bipolar=p['min']<0 or (style in ('sourceRow','mixer','mixerMain') and p['id']=='oscillatorMix')
+            has_options=(p['kind']=='choice' or p.get('menuChoices')) and p['id']!='tiModulation.portamento'
+            opens_menu=has_options and p['id'] not in (
+                'unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel')
             overlay='menu overlay' if p['kind'] in ('choice','bool') else 'knob bipolar' if bipolar else 'knob overlay'
             children=[]
             if style=='sharedKnob':
@@ -338,12 +358,12 @@ def build(sdk, *, native_tabs=False):
                 # adopting the chrome of the separate type dropdown.
                 define(key+'Readout',[readout],[])
                 children.append(ui.entry('readout',key+'Readout',ui.obj(('version',1),('handleName','Data')),f'0 {value_y} {w} {label_height}','No','Show','Always'))
-            elif style in ('source','sourceWide','sourceTune') and (p['kind']=='choice' or p.get('menuChoices')):
+            elif style in ('source','sourceWide','sourceTune') and has_options:
                 body=h-24
                 children=[label('name',title,f'10 0 {w-20} 22',15,'fff4f3ef'),
                     ui.entry('menu background','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',f'source-menu-{w}.png')),f'0 24 {w} {body}','No','Show','Always'),
                     label('value',None,f'12 26 {w-44} {body-4}',21,'fff4f3ef','Value'),label('arrow','v',f'{w-28} 26 20 {body-4}',19,'fff4f3ef')]
-            elif (p['kind']=='choice' or p.get('menuChoices')) and p['id'] not in ('unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel'):
+            elif opens_menu:
                 children=[label('name',title,f'10 0 {w-20} 24',12 if style=='source' else 15 if style=='mixer' else 14 if style=='wtmini' else 16 if style=='compact' else 19),label('value',None,f'6 26 {w-24} {h-28}',12 if style=='source' else 16 if style=='wtmini' else 20 if style=='compact' else 24,'fff4f3ef','Value'),label('arrow','v',f'{w-24} 26 20 {h-28}',20,'fff4f3ef')]
                 if style=='source':children.insert(0,ui.entry('menu background','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image','source-menu-background.png')),'0 24 88 74','No','Show','Always'))
             elif style=='macro':
@@ -408,14 +428,18 @@ def build(sdk, *, native_tabs=False):
                 else:
                     children=[ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'4 3 64 64','No','Show','Always'),label('name',title,'80 0 200 32',17),label('value',None,'80 36 200 30',20,'fff4f3ef','Value',unit=p['unit'])]
             elif style=='voice':
-                children=[label('name',title,f'0 0 {w} 22',16,'fff4f3ef')]
-                if p['kind']=='bool':
-                    children.append(ui.entry('Mono on/off','Button',ui.button_data('toggle-on.png','toggle-off.png',1,1),'0 24 200 44','Yes','Show','Always'))
-                else:
-                    children.extend([label('value',None,f'8 24 {w-48} 44',20,'fff4f3ef','Value'),
-                                     label('arrow','v',f'{w-30} 24 24 44',18,'fff4f3ef')])
+                children=[label('name',title,f'0 0 {w} 22',16,'fff4f3ef'),
+                          label('value',None,f'8 24 {w-48} 44',20,'fff4f3ef','Value'),
+                          label('arrow','v',f'{w-30} 24 24 44',18,'fff4f3ef')]
             elif style=='envmini':
-                children=[label('name',title.split()[-1].upper(),'0 0 136 18',15,'ffb8bac0',align='horizontallyCentred verticallyCentred'),ui.entry('dial','Knob',ui.knob_filmstrip_data('knob-64-uni.png',127),'36 20 64 64','No','Show','Always'),label('value',None,'0 84 136 20',15,'fff4f3ef','Value',align='horizontallyCentred verticallyCentred',unit=p['unit'])]
+                diameter=48 if w<100 else 64
+                polarity='bi' if bipolar else 'uni'
+                children=[label('name',caption or title.split()[-1].upper(),f'0 0 {w} 18',11 if w<100 else 15,
+                                'ffb8bac0',align='horizontallyCentred verticallyCentred'),
+                    ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-{diameter}-{polarity}.png',127),
+                        f'{(w-diameter)//2} 20 {diameter} {diameter}','No','Show','Always'),
+                    label('value',None,f'0 {20+diameter} {w} 20',14,'fff4f3ef','Value',
+                          align='horizontallyCentred verticallyCentred',unit=p['unit'])]
             elif style=='envelope':
                 children=[label('name',title.split()[-1].upper(),f'0 6 {w} 28',19),
                     ui.entry('fader','Knob',ui.knob_filmstrip_data('fader-190.png',127,'Horizontal'),'4 42 190 40','No','Show','Always'),
@@ -432,9 +456,8 @@ def build(sdk, *, native_tabs=False):
                     label('name',title,f'94 8 {w-104} 48',19),
                     label('value',None,f'94 64 {w-104} 36',23,'fff4f3ef','Value',unit=p['unit'])]
             focus=ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {w} {h}','No','Show','WhenFocussed')
-            actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')] if (p['kind']=='choice' or p.get('menuChoices')) and p['id'] not in ('unison','oscillatorMix','oscillatorSectionGain','oscillator3Level','subLevel','noiseLevel','ringModLevel') else ui.control_actions(overlay)
+            actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Mouse Down','Show Overlay','Data','menu overlay'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')] if opens_menu else ui.control_actions(overlay)
             if style in ('sourceFMMode','filterSelect'):actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Show Overlay','Data','menu overlay')]
-            if p['id']=='ui.voice.mono':actions=[ui.action('Mouse Down','Q-Link','Data'),ui.action('Enter Pressed','Toggle Switch','Data')]
             if qlink is not None:
                 for action in actions:
                     if mpc_navigation.get(action,'handler')=='Q-Link':
@@ -443,11 +466,23 @@ def build(sdk, *, native_tabs=False):
         return ui.entry(theme.title(p),key,ui.obj(('version',1),('handleName','Data')),f'{x} {y} {w} {h}','Yes','Hide','Always',remap=[('Data',f'Parameter {index}')])
     defined=set()
     byid={p['id']:i for i,p in enumerate(params)}
-    for identity,name,title,_,polarity in HEADER_LEVELS:
+    for identity,name,title,_,polarity in (() if native_tabs else HEADER_LEVELS):
         define('Header'+name,[label('name',title,'0 1 49 20',12,'fff4f3ef',align='right'),
             label('value',None,'0 20 49 28',12,'fff4f3ef','Value',align='right',unit=params[byid[identity]]['unit']),
             ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-48-{polarity}.png',127),
                      '53 3 42 42','No','Show','Always')],ui.control_actions('knob overlay' if polarity=='uni' else 'knob bipolar'))
+    def engine_control(identity,key,title,hint,x,y,width,height):
+        compact=height==48
+        define(key,[
+            label('title',title,f'12 3 {width-58} 22',13 if compact else 17,'fff4f3ef'),
+            label('setting',None,f'{width-50} 3 38 22',14 if compact else 17,'fff4f3ef','Value',align='right'),
+            label('apply timing',hint,f'12 {height-23} {width-24} 18',12 if compact else 14),
+            ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {width} {height}','No','Show','WhenFocussed'),
+        ],[ui.action(event,'Toggle Switch','Data') for event in ('Mouse Down','Enter Pressed')],
+            background='ff212225')
+        return ui.entry(params[byid[identity]]['name'],key,
+            ui.obj(('version',1),('handleName','Data')),f'{x} {y} {width} {height}','Yes','Hide','Always',
+            remap=[('Data',f'Parameter {byid[identity]}')])
     def graph_image(name,file,bounds,index):
         return ui.entry(name,'Image',ui.obj(('version',2),('imageType','FilmStrip'),('colour','0'),('image',file),('numFrames',128),('handleName',f'Parameter {index}')),bounds,'No','Show','Always')
     def line_segment(name,file,x,y,step,height,kind,channel,point,layer=None,*,sample_stride=1,preview_bank=None):
@@ -474,27 +509,41 @@ def build(sdk, *, native_tabs=False):
         d.text((26,18),'VIRION',font=font(33,True),fill=WHITE)
         d.text((226,25),'PERFORMANCE' if page['kind']=='macros' else page['title'],font=font(20,True),fill=WHITE)
         children=[];rects=[];slots=[];mapping={f'Q-Link {n}':-1 for n in range(1,17)}
-        for identity,name,_,x,_ in HEADER_LEVELS:
+        for identity,name,_,x,_ in (() if native_tabs else HEADER_LEVELS):
             children.append(ui.entry(name,'Header'+name,ui.obj(('version',1),('handleName','Data')),
                 f'{x} 12 100 48','Yes','Hide','Always',remap=[('Data',f'Parameter {byid[identity]}')]))
-        if pi==0:
+        if pi==0 and not native_tabs:
             for identity,key,title,hint,x,width in ENGINE_SETTINGS:
-                define(key,[
-                    label('title',title,f'12 3 {width-58} 22',13,'fff4f3ef'),
-                    label('setting',None,f'{width-50} 3 38 22',14,'fff4f3ef','Value',align='right'),
-                    label('apply timing',hint,f'12 25 {width-24} 18',12),
-                    ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {width} 48','No','Show','WhenFocussed'),
-                ],[ui.action(event,'Toggle Switch','Data') for event in ('Mouse Down','Enter Pressed')],
-                    background='ff212225')
-                children.append(ui.entry(params[byid[identity]]['name'],key,
-                    ui.obj(('version',1),('handleName','Data')),f'{x} 12 {width} 48','Yes','Hide','Always',
-                    remap=[('Data',f'Parameter {byid[identity]}')]))
+                children.append(engine_control(identity,key,title,hint,x,12,width,48))
         if page['kind']=='performance':
             mpc_main_panel.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,
                 children=children,slots=slots,mapping=mapping,define=define,label=label,control=control,
                 definitions=definitions,line_segment=line_segment,graph_shield=graph_shield))
         elif page['kind']=='reserved':
             pass
+        elif page['kind']=='settings':
+            for x,y,w,h,title in ((24,92,1232,164,'VOICE'),(24,278,440,274,'LEVELS'),
+                                  (488,278,768,274,'ENGINE')):
+                d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)
+                d.text((x+22,y+18),title,font=font(17,True),fill=WHITE)
+            for q,(key,x,y,w,h,style,title) in enumerate((
+                    ('keyMode',48,149,624,72,'voice','KEY MODE / LEGATO'),
+                    ('tiModulation.portamento',816,114,288,124,'mixerMain','PORTAMENTO / GLIDE')),13):
+                index=byid[key]
+                children.append(control(index,x,y,w,h,style,title))
+                slots.append(dict(index=index,x=x,y=y,w=w,h=h,style=style,caption=title))
+                mapping[f'Q-Link {q}']=index
+            for q,(key,x,title) in enumerate((('gain',48,'PATCH VOLUME'),
+                                            ('project.masterVolume',244,'MASTER VOLUME')),9):
+                index=byid[key]
+                children.append(control(index,x,344,192,124,'mixerMain',title))
+                slots.append(dict(index=index,x=x,y=344,w=192,h=124,style='mixerMain',caption=title))
+                mapping[f'Q-Link {q}']=index
+            for n,(identity,key,title,hint,_,_) in enumerate(ENGINE_SETTINGS):
+                x=512+364*n;y=350
+                children.append(engine_control(identity,key,title,hint,x,y,342,64))
+                slots.append(dict(index=byid[identity],x=x,y=y,w=342,h=64,style='engineSetting',
+                                  caption=title,hint=hint))
         elif page['kind']=='macros':
             mpc_extra_panels.browser(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,definitions=definitions))
             d.rounded_rectangle((24,156,1256,454),radius=8,fill=PANEL,outline=EDGE)
@@ -516,23 +565,32 @@ def build(sdk, *, native_tabs=False):
                 children.append(node);slots.append(dict(index=index,x=x,y=472,w=288,h=108,style='mainfilter',caption=caption));mapping[f'Q-Link {5+n}']=index
             rects=['20 192 1236 128','20 324 1236 128','20 470 1236 112']
         elif page['kind'] in ('envelopes','envelopepanels'):
-            for key,x,width in [('ui.voice.mono',24,240),('keyMode',280,580),('tiModulation.portamento',876,380)]:
-                index=byid[key]
-                children.append(control(index,x,86,width,72,'voice'))
-                slots.append(dict(index=index,x=x,y=86,w=width,h=72,style='voice'))
+            if not native_tabs:
+                for key,x,width,style in zip(VOICE_SETTINGS,(24,656),(580,240),('voice','sourceTune')):
+                    index=byid[key]
+                    children.append(control(index,x,86,width,72,style))
+                    slots.append(dict(index=index,x=x,y=86,w=width,h=72,style=style))
             for row,title in enumerate(['AMP','FILTER','MOD 1','MOD 2']):
-                panel_x=24+628*(row%2);panel_y=164+210*(row//2)
-                y=panel_y
-                d.rounded_rectangle((panel_x,y,panel_x+604,y+204),radius=8,fill=PANEL,outline=EDGE)
+                panel_x,y,height,plot_height=envelope_panel_geometry(row,native_tabs)
+                d.rounded_rectangle((panel_x,y,panel_x+604,y+height),radius=8,fill=PANEL,outline=EDGE)
                 d.text((panel_x+14,y+10),title+' ENVELOPE',font=font(21,True),fill=WHITE)
-                d.rounded_rectangle((panel_x+12,y+34,panel_x+592,y+94),radius=4,fill='#18191d')
+                cy=y+38+plot_height
+                d.rounded_rectangle((panel_x+12,y+34,panel_x+592,cy),radius=4,fill='#18191d')
                 prefix=['amplitude','filterEnvelope','modEnvelope0','modEnvelope1'][row]
-                children.append(mpc_main_panel.envelope_component(ui,definitions,byid,prefix,title+' envelope',f'{panel_x+14} {y+36} 576 56'))
-                for col,index in enumerate(page['params'][row*4:row*4+4]):
-                    x=panel_x+14+144*col;cy=y+94
-                    children.append(control(index,x,cy,136,104,'envmini'));slots.append(dict(index=index,x=x,y=cy,w=136,h=104,style='envmini'))
-                    mapping[f'Q-Link {13+col-row*4}']=index
-                rects.append(f'{panel_x+10} {y+90} 576 112')
+                children.append(mpc_main_panel.envelope_component(ui,definitions,byid,prefix,title+' envelope',
+                    f'{panel_x+14} {y+36} 576 {plot_height}'))
+                indices=page['params'][row*4:row*4+4]
+                compact=native_tabs and row==0
+                if compact:indices=[*indices,*page['params'][16:]]
+                width,pitch=(88,96) if compact else (136,144)
+                captions={'amplitudeVelocityAmount':'AMP VELOCITY','ti2Amplitude3':'SUSTAIN SLOPE'}
+                for col,index in enumerate(indices):
+                    x=panel_x+14+pitch*col
+                    caption=captions.get(params[index]['id'])
+                    children.append(control(index,x,cy,width,104,'envmini',caption))
+                    slots.append(dict(index=index,x=x,y=cy,w=width,h=104,style='envmini',caption=caption))
+                    if col<4:mapping[f'Q-Link {13+col-row*4}']=index
+                rects.append(f'{panel_x+10} {cy} 576 108')
         elif mpc_filter_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,control=control)):
             pass
         elif mpc_source_panels.build(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,rects=rects,define=define,label=label,control=control,definitions=definitions,line_segment=line_segment,graph_shield=graph_shield),native_tabs=native_tabs):
@@ -736,11 +794,11 @@ def build(sdk, *, native_tabs=False):
         with Image.open(out/name) as asset:report['decoded_png_bytes']+=asset.width*asset.height*4
     (ROOT/'build/native-curve-inventory.json').write_text(json.dumps(report,indent=2)+'\n')
     (PROJECT/'skin-layout.json').write_text(json.dumps(layout,indent=2)+'\n')
-    render_previews(out,previews,layout,params,section_names)
+    render_previews(out,previews,layout,params,section_names,native_tabs=native_tabs)
     print(f'Built {len(tabs)} pages, {len(section_names)} sections, {len(params)} bound parameters and {selector_count} shared dropdowns at 1280 x 628.')
 
 
-def render_previews(skins,out,pages,params,sections):
+def render_previews(skins,out,pages,params,sections,*,native_tabs):
     rendered=PROJECT/'build/preview-values.json'
     actual=json.loads(rendered.read_text()) if rendered.exists() else {}
     values=actual.get('values',[])
@@ -896,11 +954,21 @@ def render_previews(skins,out,pages,params,sections):
                 else:
                     paste(im,f'knob-64-{"bi" if p["min"]<0 else "uni"}.png',x+4,y+3,norm(p));d.text((x+80,y+3),(slot.get('caption') or theme.title(p)),font=font(17),fill=MUTED);d.text((x+80,y+37),value(p),font=font(20),fill=WHITE)
             elif style=='voice':
-                d.text((x,y),theme.title(p),font=font(16),fill=WHITE)
-                if p['kind']=='bool':paste(im,'toggle-on.png' if p['default'] else 'toggle-off.png',x,y+24)
-                else:d.text((x+8,y+28),value(p),font=font(20),fill=WHITE)
+                d.text((x,y),slot.get('caption') or theme.title(p),font=font(16),fill=WHITE)
+                d.text((x+8,y+28),value(p),font=font(20),fill=WHITE)
+                d.text((x+w-24,y+28),'v',font=font(18),fill=WHITE)
+            elif style=='engineSetting':
+                d.rectangle((x,y,x+w-1,y+slot['h']-1),fill=PANEL)
+                d.text((x+12,y+7),slot['caption'],font=font(17,True),fill=WHITE)
+                d.text((x+w-12,y+7),value(p),font=font(17),fill=WHITE,anchor='ra')
+                d.text((x+12,y+slot['h']-21),slot['hint'],font=font(14),fill=MUTED)
             elif style=='envmini':
-                d.text((x+68,y+9),theme.title(p).split()[-1].upper(),font=font(15),fill=MUTED,anchor='mm');paste(im,'knob-64-uni.png',x+36,y+20,norm(p));d.text((x+68,y+94),value(p),font=font(15),fill=WHITE,anchor='mm')
+                diameter=48 if w<100 else 64
+                polarity='bi' if p['min']<0 else 'uni'
+                d.text((x+w/2,y+9),slot.get('caption') or theme.title(p).split()[-1].upper(),
+                       font=font(11 if w<100 else 15),fill=MUTED,anchor='mm')
+                paste(im,f'knob-{diameter}-{polarity}.png',x+(w-diameter)//2,y+20,norm(p))
+                d.text((x+w/2,y+30+diameter),value(p),font=font(14),fill=WHITE,anchor='mm')
             elif style=='envelope':
                 d.text((x,y+8),theme.title(p).split()[-1].upper(),font=font(19),fill=MUTED)
                 paste(im,'fader-190.png',x+4,y+42,norm(p),40)
@@ -948,9 +1016,14 @@ def render_previews(skins,out,pages,params,sections):
         # Native Envelope widget preview uses its four bound defaults.
         if page['kind']=='envelopepanels':
             for row in range(4):
-                x=38+628*(row%2);y=200+210*(row//2);stages=[params[i] for i in page['params'][row*4:row*4+4]]
-                sustain=norm(stages[2]);points=[(x+8,y+50),(x+60+int(norm(stages[0])*70),y+4),(x+250,y+49-int(sustain*43)),(x+440,y+49-int(sustain*43)),(x+568,y+50)]
-                d.polygon(points+[(x+568,y+52),(x+8,y+52)],fill='#45202b');d.line(points,fill=RED,width=3,joint="curve")
+                panel_x,panel_y,_,height=envelope_panel_geometry(row,native_tabs)
+                x,y=panel_x+14,panel_y+36
+                stages=[params[i] for i in page['params'][row*4:row*4+4]]
+                sustain_y=y+height-7-round(norm(stages[2])*(height-13))
+                floor=y+height-6
+                points=[(x+8,floor),(x+60+int(norm(stages[0])*70),y+4),
+                        (x+250,sustain_y),(x+440,sustain_y),(x+568,floor)]
+                d.polygon(points+[(x+568,floor+2),(x+8,floor+2)],fill='#45202b');d.line(points,fill=RED,width=3,joint="curve")
                 for xx,yy in points[1:-1]:d.ellipse((xx-5,yy-5,xx+5,yy+5),fill=RED,outline=WHITE)
         if page['kind']=='envelopes':
             for row,title in enumerate(['AMP','FILTER','MOD 1','MOD 2']):
@@ -972,19 +1045,20 @@ def render_previews(skins,out,pages,params,sections):
             nav_x=page['navigation_button_x']
             d.rectangle((nav_x,12,nav_x+149,59),outline='#62666e',width=2)
             d.text((nav_x+75,36),'PAGES',font=font(20),fill=WHITE,anchor='mm')
-        for identity,_,title,x,polarity in HEADER_LEVELS:
+        for identity,_,title,x,polarity in (() if native_tabs else HEADER_LEVELS):
             p=params[byid[identity]]
             d.text((x+49,15),title,font=font(12),fill=WHITE,anchor='ra')
             d.text((x+49,34),value(p),font=font(12),fill=WHITE,anchor='ra')
             paste(im,f'knob-42-{polarity}.png',x+53,15,norm(p))
-        if n==0:
+        if n==0 and not native_tabs:
             for identity,_,title,hint,x,width in ENGINE_SETTINGS:
                 d.rectangle((x,12,x+width-1,59),fill=PANEL)
                 d.text((x+12,20),title,font=font(13,True),fill=WHITE)
                 d.text((x+width-12,20),value(params[byid[identity]]),font=font(14),fill=WHITE,anchor='ra')
                 d.text((x+12,40),hint,font=font(12),fill=MUTED)
         content=im.convert('RGB')
-        legacy_more=page.get('source_ids')==[1] or page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSC MIX','STEP 2 / 2')
+        legacy_more=not native_tabs and (page.get('source_ids')==[1] or
+            page['title'] in ('DUAL FILTERS','FOUR ENVELOPES','OSC MIX','STEP 2 / 2'))
         if page.get('is_more') or page.get('has_more') or legacy_more:
             ImageDraw.Draw(content).text((819,36),'<  BACK' if page.get('is_more') else 'MORE  >',
                 font=font(21),fill=WHITE,anchor='mm')

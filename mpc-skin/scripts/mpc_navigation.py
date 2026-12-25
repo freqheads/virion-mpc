@@ -7,6 +7,8 @@ import mpc_extra_panels
 
 
 FUNCTION_KEYS=('MAIN','OSC','FILTER','MOD','FX','ARP')
+NATIVE_FUNCTION_KEYS=('MAIN','OSC','SETTINGS','MATRIX','FX','ARP')
+NATIVE_SECTIONS={'FILTER':'OSC','ENV':'MATRIX','LFO':'MATRIX','MOD':'MATRIX'}
 
 
 def function_section(editor):
@@ -28,7 +30,8 @@ def put(node,key,value):
 def write_header(path,layout,qlinks,params,*,native_tabs=False):
     """Export the original single-root page assignments for the adapter."""
     if len(qlinks)!=len(layout):raise ValueError('Mismatched layout and Q-Link counts')
-    legacy=[(page,mapping) for page,mapping in zip(layout,qlinks) if page.get('arp_steps',(0,))[0]==0]
+    legacy=[(page,mapping) for page,mapping in zip(layout,qlinks)
+            if page['kind']!='settings' and page.get('arp_steps',(0,))[0]==0]
     if len(legacy)!=23:
         raise ValueError('Navigation requires the 23 original Virion pages')
     rows=[[get(get(mapping,'Q-Links'),f'Q-Link {slot}') for slot in range(1,17)]
@@ -50,6 +53,7 @@ def write_header(path,layout,qlinks,params,*,native_tabs=False):
         for osc,detune in enumerate((None,'detuneCents','oscillator3DetuneCents')):
             set_row(2+osc,f'OSC {osc+1}',[f'source{osc}.algorithm']+[None]*6+
                     ['unison']+[None]*4+[f'oscillator{osc+1}Semitones',detune,None,None])
+        set_row(9,'AMPLITUDE DETAIL',[None]*12+['amplitudeVelocityAmount','ti2Amplitude3',None,None])
         for start in range(0,32,4):
             set_row(11+start//4,f'MODULATION {start+1:02d} - {start+4:02d}',
                     [f'mod{route}.{field}' if field else None for route in reversed(range(start,start+4))
@@ -91,9 +95,8 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
                 '0 0 1280 628','No','Show','Always'))
     by_title={page['title']:index for index,page in enumerate(layout)}
     by_id={parameter['id']:index for index,parameter in enumerate(params)}
-    # OSC and Filter Common are native substeps, outside the primary mount.
-    details=[('AMPLITUDE DETAIL','ui.envelope.details',('FOUR ENVELOPES',)),
-             ('FX FILTER BANK','ui.fx.details',('STEP 2 / 2',))]
+    # Common oscillator and filter controls have their own native substeps.
+    details=[('FX FILTER BANK','ui.fx.details',('STEP 2 / 2',))]
     detail_parents={}
     for title,parameter,parents in details:
         detail=by_title[title];parent_ids=[by_title[parent] for parent in parents]
@@ -123,8 +126,8 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
     native_tabs=[];native_qlinks=[]
     for page_id,(tab,qlink,page) in enumerate(zip(tabs,qlinks,layout)):
         original=page['section']
-        section=function_section(original)
-        function=FUNCTION_KEYS.index(section)
+        section=NATIVE_SECTIONS.get(original,original)
+        function=NATIVE_FUNCTION_KEYS.index(section)
         if page.get('native_hidden'):
             page.update(page_id=page_id,section=section,function_key=function,subtab=-1,is_more=False)
             continue
@@ -149,10 +152,10 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
             page['bank_direction']='Row'
             put(qlink,'Q-Links',ui.Obj([(f'Q-Link {slot}',index) for slot,index in enumerate(targets,1)]))
             put(tab,'tabName',f'ARP{start+1}-{stop}')
-        elif original in ('ENV','LFO'):
-            put(tab,'tabName',f'MOD {original}')
+        elif original in ('ENV','LFO') or page['kind']=='filterpanels':
+            put(tab,'tabName',original)
         elif page['kind']=='tiMatrix':
-            put(tab,'tabName','MOD')
+            put(tab,'tabName','MATRIX')
         else:
             put(tab,'tabName',section if subtab==0 else page['title'])
         put(tab,'fnKeyIndex',function)
@@ -160,7 +163,9 @@ def install_native(ui,definitions,tabs,qlinks,layout,params,label):
         put(qlink,'Tab',function+1)
         put(qlink,'SubTab',subtab+1)
         native_tabs.append(tab);native_qlinks.append(qlink)
-    return native_tabs,native_qlinks,list(FUNCTION_KEYS)
+    order=sorted(range(len(native_tabs)),key=lambda n:
+        (get(native_tabs[n],'fnKeyIndex'),get(native_tabs[n],'fnKeySubIndex')))
+    return [native_tabs[n] for n in order],[native_qlinks[n] for n in order],list(NATIVE_FUNCTION_KEYS)
 
 
 def install(ui,definitions,tabs,qlinks,layout,params,out,label):

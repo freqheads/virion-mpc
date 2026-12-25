@@ -20,7 +20,7 @@ PANEL_Y = 457
 def envelope_data(ui, byid, prefix, title, *, read_only=False, handles=None):
     env = ui.obj(
         ('version', 1), ('envelopeType', 'ADSR'), ('envelopeStyle', 'WithoutHeader'),
-        ('envelopeName', title), ('backgroundColour', 'ff111213'), ('scaleColour', 'ff393b40'),
+        ('envelopeName', title), ('backgroundColour', 'ff111213'), ('scaleColour', '00000000'),
         ('lineColour', 'ffed2443'), ('fillColour', '35ed2443'), ('highlightColour', 'ffffffff'),
         ('lineWidth', 2 if read_only else 5), ('handleWidth', 1 if read_only else 24),
         ('handleHeight', 1 if read_only else 24), ('handleShape', 'Circle'),

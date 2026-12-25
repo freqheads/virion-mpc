@@ -4528,7 +4528,7 @@
     "is_more": false
   },
   {
-    "section": "FILTER",
+    "section": "OSC",
     "title": "DUAL FILTERS",
     "params": [
       163,
@@ -5702,8 +5702,8 @@
         "width": 1
       }
     ],
-    "function_key": 2,
-    "subtab": 0,
+    "function_key": 1,
+    "subtab": 2,
     "qlink_rects": [
       "20 84 612 532",
       "648 84 612 532"
@@ -5952,13 +5952,13 @@
       }
     ],
     "page_id": 6,
-    "logical_function_key": 2,
-    "logical_subtab": 0,
+    "logical_function_key": 1,
+    "logical_subtab": 2,
     "is_more": false,
     "state_name": "FILTER"
   },
   {
-    "section": "FILTER",
+    "section": "OSC",
     "title": "FILTER COMMON",
     "params": [
       4134,
@@ -6288,8 +6288,8 @@
         "radius": 7
       }
     ],
-    "function_key": 2,
-    "subtab": 1,
+    "function_key": 1,
+    "subtab": 3,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [
@@ -6645,13 +6645,13 @@
       }
     ],
     "page_id": 7,
-    "logical_function_key": 2,
-    "logical_subtab": 1,
+    "logical_function_key": 1,
+    "logical_subtab": 3,
     "is_more": false,
     "state_name": "FILTER"
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "FOUR ENVELOPES",
     "params": [
       186,
@@ -6670,163 +6670,172 @@
       203,
       204,
       205,
-      5707,
-      5706,
-      5590
+      16,
+      13
     ],
     "kind": "envelopepanels",
     "slots": [
       {
-        "index": 5707,
-        "x": 24,
-        "y": 86,
-        "w": 240,
-        "h": 72,
-        "style": "voice"
-      },
-      {
-        "index": 5706,
-        "x": 280,
-        "y": 86,
-        "w": 580,
-        "h": 72,
-        "style": "voice"
-      },
-      {
-        "index": 5590,
-        "x": 876,
-        "y": 86,
-        "w": 380,
-        "h": 72,
-        "style": "voice"
-      },
-      {
         "index": 186,
         "x": 38,
-        "y": 258,
-        "w": 136,
+        "y": 220,
+        "w": 88,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 187,
-        "x": 182,
-        "y": 258,
-        "w": 136,
+        "x": 134,
+        "y": 220,
+        "w": 88,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 188,
-        "x": 326,
-        "y": 258,
-        "w": 136,
+        "x": 230,
+        "y": 220,
+        "w": 88,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 189,
-        "x": 470,
-        "y": 258,
-        "w": 136,
+        "x": 326,
+        "y": 220,
+        "w": 88,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
+      },
+      {
+        "index": 16,
+        "x": 422,
+        "y": 220,
+        "w": 88,
+        "h": 104,
+        "style": "envmini",
+        "caption": "AMP VELOCITY"
+      },
+      {
+        "index": 13,
+        "x": 518,
+        "y": 220,
+        "w": 88,
+        "h": 104,
+        "style": "envmini",
+        "caption": "SUSTAIN SLOPE"
       },
       {
         "index": 190,
         "x": 666,
-        "y": 258,
+        "y": 220,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 191,
         "x": 810,
-        "y": 258,
+        "y": 220,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 192,
         "x": 954,
-        "y": 258,
+        "y": 220,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 193,
         "x": 1098,
-        "y": 258,
+        "y": 220,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 194,
         "x": 38,
-        "y": 468,
+        "y": 474,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 195,
         "x": 182,
-        "y": 468,
+        "y": 474,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 196,
         "x": 326,
-        "y": 468,
+        "y": 474,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 197,
         "x": 470,
-        "y": 468,
+        "y": 474,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 202,
         "x": 666,
-        "y": 468,
+        "y": 474,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 203,
         "x": 810,
-        "y": 468,
+        "y": 474,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 204,
         "x": 954,
-        "y": 468,
+        "y": 474,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       },
       {
         "index": 205,
         "x": 1098,
-        "y": 468,
+        "y": 474,
         "w": 136,
         "h": 104,
-        "style": "envmini"
+        "style": "envmini",
+        "caption": null
       }
     ],
     "background": "page-08.png",
@@ -6872,7 +6881,7 @@
         "text": "AMP ENVELOPE",
         "xy": [
           38,
-          174
+          104
         ],
         "anchor": null,
         "fill": "#f4f3ef",
@@ -6881,16 +6890,16 @@
         "bold": true,
         "ink_bbox": [
           38,
-          179,
+          109,
           205,
-          194
+          124
         ]
       },
       {
         "text": "FILTER ENVELOPE",
         "xy": [
           666,
-          174
+          104
         ],
         "anchor": null,
         "fill": "#f4f3ef",
@@ -6899,16 +6908,16 @@
         "bold": true,
         "ink_bbox": [
           666,
-          179,
+          109,
           860,
-          194
+          124
         ]
       },
       {
         "text": "MOD 1 ENVELOPE",
         "xy": [
           38,
-          384
+          358
         ],
         "anchor": null,
         "fill": "#f4f3ef",
@@ -6917,16 +6926,16 @@
         "bold": true,
         "ink_bbox": [
           38,
-          389,
+          363,
           225,
-          404
+          378
         ]
       },
       {
         "text": "MOD 2 ENVELOPE",
         "xy": [
           666,
-          384
+          358
         ],
         "anchor": null,
         "fill": "#f4f3ef",
@@ -6935,9 +6944,9 @@
         "bold": true,
         "ink_bbox": [
           666,
-          389,
+          363,
           853,
-          404
+          378
         ]
       }
     ],
@@ -6946,9 +6955,9 @@
         "kind": "rectangle",
         "xy": [
           24,
-          164,
+          94,
           628,
-          368
+          332
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -6959,9 +6968,9 @@
         "kind": "rectangle",
         "xy": [
           36,
-          198,
+          128,
           616,
-          258
+          220
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -6972,9 +6981,9 @@
         "kind": "rectangle",
         "xy": [
           652,
-          164,
+          94,
           1256,
-          368
+          332
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -6985,9 +6994,9 @@
         "kind": "rectangle",
         "xy": [
           664,
-          198,
+          128,
           1244,
-          258
+          220
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -6998,9 +7007,9 @@
         "kind": "rectangle",
         "xy": [
           24,
-          374,
+          348,
           628,
-          578
+          586
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -7011,9 +7020,9 @@
         "kind": "rectangle",
         "xy": [
           36,
-          408,
+          382,
           616,
-          468
+          474
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -7024,9 +7033,9 @@
         "kind": "rectangle",
         "xy": [
           652,
-          374,
+          348,
           1256,
-          578
+          586
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -7037,9 +7046,9 @@
         "kind": "rectangle",
         "xy": [
           664,
-          408,
+          382,
           1244,
-          468
+          474
         ],
         "fill": "ff18191d",
         "outline": null,
@@ -7049,147 +7058,14 @@
     ],
     "function_key": 3,
     "subtab": 0,
-    "qlink_rects": [],
-    "bank_direction": "RowTopDown",
-    "dropdowns": [
-      {
-        "component": "p5706-voice",
-        "parameter": 5706,
-        "x": 280,
-        "y": 86,
-        "w": 580,
-        "h": 72,
-        "conditions": [],
-        "body": [
-          0,
-          24,
-          580,
-          48
-        ],
-        "image": "",
-        "background_colour": "ff212225",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "name",
-            "kind": "Text",
-            "text": "KEY MODE / LEGATO",
-            "bounds": [
-              10,
-              0,
-              560,
-              24
-            ],
-            "size": 19.0,
-            "bold": true,
-            "colour": "ffb8bac0",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              6,
-              26,
-              538,
-              44
-            ],
-            "size": 24.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              556,
-              26,
-              20,
-              44
-            ],
-            "size": 20.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
-      },
-      {
-        "component": "p5590-voice",
-        "parameter": 5590,
-        "x": 876,
-        "y": 86,
-        "w": 380,
-        "h": 72,
-        "conditions": [],
-        "body": [
-          0,
-          24,
-          380,
-          48
-        ],
-        "image": "",
-        "background_colour": "ff212225",
-        "body_colour": "ff18191d",
-        "labels": [
-          {
-            "name": "name",
-            "kind": "Text",
-            "text": "PORTAMENTO / GLIDE",
-            "bounds": [
-              10,
-              0,
-              360,
-              24
-            ],
-            "size": 19.0,
-            "bold": true,
-            "colour": "ffb8bac0",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          },
-          {
-            "name": "value",
-            "kind": "Value",
-            "text": "",
-            "bounds": [
-              6,
-              26,
-              338,
-              44
-            ],
-            "size": 24.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Data"
-          },
-          {
-            "name": "arrow",
-            "kind": "Text",
-            "text": "v",
-            "bounds": [
-              356,
-              26,
-              20,
-              44
-            ],
-            "size": 20.0,
-            "bold": false,
-            "colour": "fff4f3ef",
-            "align": "left",
-            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
-          }
-        ]
-      }
+    "qlink_rects": [
+      "34 220 576 108",
+      "662 220 576 108",
+      "34 474 576 108",
+      "662 474 576 108"
     ],
-    "has_more": true,
+    "bank_direction": "RowTopDown",
+    "dropdowns": [],
     "page_id": 8,
     "logical_function_key": 3,
     "logical_subtab": 0,
@@ -7197,123 +7073,12 @@
     "state_name": "ENV"
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "AMPLITUDE DETAIL",
-    "params": [
-      16,
-      9,
-      null,
-      null,
-      10,
-      11,
-      12,
-      13,
-      14,
-      4158,
-      4159,
-      4160,
-      4161,
-      4162
-    ],
-    "kind": "grid",
-    "slots": [
-      {
-        "index": 16,
-        "x": 24,
-        "y": 94,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 9,
-        "x": 334,
-        "y": 94,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 10,
-        "x": 24,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 11,
-        "x": 334,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 12,
-        "x": 644,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 13,
-        "x": 954,
-        "y": 216,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 14,
-        "x": 24,
-        "y": 338,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 4158,
-        "x": 334,
-        "y": 338,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 4159,
-        "x": 644,
-        "y": 338,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 4160,
-        "x": 954,
-        "y": 338,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 4161,
-        "x": 24,
-        "y": 460,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      },
-      {
-        "index": 4162,
-        "x": 334,
-        "y": 460,
-        "w": 288,
-        "h": 110,
-        "style": "normal"
-      }
-    ],
+    "params": [],
+    "kind": "reserved",
+    "native_hidden": true,
+    "slots": [],
     "background": "page-09.png",
     "native_background": "",
     "static_text": [
@@ -7354,181 +7119,17 @@
         ]
       }
     ],
-    "static_shapes": [
-      {
-        "kind": "rectangle",
-        "xy": [
-          21,
-          91,
-          315,
-          207
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          331,
-          91,
-          625,
-          207
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          21,
-          213,
-          315,
-          329
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          331,
-          213,
-          625,
-          329
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          641,
-          213,
-          935,
-          329
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          951,
-          213,
-          1245,
-          329
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          21,
-          335,
-          315,
-          451
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          331,
-          335,
-          625,
-          451
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          641,
-          335,
-          935,
-          451
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          951,
-          335,
-          1245,
-          451
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          21,
-          457,
-          315,
-          573
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      },
-      {
-        "kind": "rectangle",
-        "xy": [
-          331,
-          457,
-          625,
-          573
-        ],
-        "fill": "ff212225",
-        "outline": "ff393b40",
-        "width": 1,
-        "radius": 8
-      }
-    ],
+    "static_shapes": [],
     "function_key": 3,
-    "subtab": 0,
-    "qlink_rects": [
-      "16 86 614 126",
-      "16 208 1234 126",
-      "16 330 1234 126",
-      "16 452 614 126"
-    ],
+    "subtab": -1,
+    "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [],
     "page_id": 9,
-    "logical_function_key": 3,
-    "logical_subtab": 0,
-    "is_more": true
+    "is_more": false
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "LOW FREQUENCY OSCILLATORS",
     "params": [
       5574,
@@ -7945,8 +7546,8 @@
     "state_name": "LFO"
   },
   {
-    "section": "MOD",
-    "title": "MODULATION MATRIX",
+    "section": "MATRIX",
+    "title": "MATRIX",
     "params": [
       5301,
       5308,
@@ -8814,7 +8415,7 @@
         ]
       },
       {
-        "text": "MODULATION MATRIX",
+        "text": "MATRIX",
         "xy": [
           226,
           25
@@ -8827,7 +8428,7 @@
         "ink_bbox": [
           226,
           29,
-          444,
+          303,
           44
         ]
       },
@@ -11775,7 +11376,7 @@
     "state_name": "MOD"
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "MODULATION 05 - 08",
     "params": [],
     "kind": "reserved",
@@ -11831,7 +11432,7 @@
     "is_more": false
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "MODULATION 09 - 12",
     "params": [],
     "kind": "reserved",
@@ -11887,7 +11488,7 @@
     "is_more": false
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "MODULATION 13 - 16",
     "params": [],
     "kind": "reserved",
@@ -11943,7 +11544,7 @@
     "is_more": false
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "MODULATION 17 - 20",
     "params": [],
     "kind": "reserved",
@@ -11999,7 +11600,7 @@
     "is_more": false
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "MODULATION 21 - 24",
     "params": [],
     "kind": "reserved",
@@ -12055,7 +11656,7 @@
     "is_more": false
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "MODULATION 25 - 28",
     "params": [],
     "kind": "reserved",
@@ -12111,7 +11712,7 @@
     "is_more": false
   },
   {
-    "section": "MOD",
+    "section": "MATRIX",
     "title": "MODULATION 29 - 32",
     "params": [],
     "kind": "reserved",
@@ -19516,6 +19117,290 @@
     "page_id": 23,
     "logical_function_key": 5,
     "logical_subtab": 1,
+    "is_more": false
+  },
+  {
+    "section": "SETTINGS",
+    "title": "SETTINGS",
+    "params": [
+      5706,
+      5590,
+      0,
+      5656,
+      5657,
+      5660
+    ],
+    "kind": "settings",
+    "slots": [
+      {
+        "index": 5706,
+        "x": 48,
+        "y": 149,
+        "w": 624,
+        "h": 72,
+        "style": "voice",
+        "caption": "KEY MODE / LEGATO"
+      },
+      {
+        "index": 5590,
+        "x": 816,
+        "y": 114,
+        "w": 288,
+        "h": 124,
+        "style": "mixerMain",
+        "caption": "PORTAMENTO / GLIDE"
+      },
+      {
+        "index": 0,
+        "x": 48,
+        "y": 344,
+        "w": 192,
+        "h": 124,
+        "style": "mixerMain",
+        "caption": "PATCH VOLUME"
+      },
+      {
+        "index": 5656,
+        "x": 244,
+        "y": 344,
+        "w": 192,
+        "h": 124,
+        "style": "mixerMain",
+        "caption": "MASTER VOLUME"
+      },
+      {
+        "index": 5657,
+        "x": 512,
+        "y": 350,
+        "w": 342,
+        "h": 64,
+        "style": "engineSetting",
+        "caption": "ENGINE THREAD",
+        "hint": "On audio restart"
+      },
+      {
+        "index": 5660,
+        "x": 876,
+        "y": 350,
+        "w": 342,
+        "h": 64,
+        "style": "engineSetting",
+        "caption": "VOICE BUDGET",
+        "hint": "On audio restart"
+      }
+    ],
+    "background": "page-24.png",
+    "native_background": "",
+    "static_text": [
+      {
+        "text": "VIRION",
+        "xy": [
+          26,
+          18
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 33,
+        "bold": true,
+        "ink_bbox": [
+          25,
+          24,
+          140,
+          48
+        ]
+      },
+      {
+        "text": "SETTINGS",
+        "xy": [
+          226,
+          25
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 20,
+        "bold": true,
+        "ink_bbox": [
+          226,
+          29,
+          325,
+          44
+        ]
+      },
+      {
+        "text": "VOICE",
+        "xy": [
+          46,
+          110
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          45,
+          114,
+          98,
+          126
+        ]
+      },
+      {
+        "text": "LEVELS",
+        "xy": [
+          46,
+          296
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          46,
+          300,
+          110,
+          312
+        ]
+      },
+      {
+        "text": "ENGINE",
+        "xy": [
+          510,
+          296
+        ],
+        "anchor": null,
+        "fill": "#f4f3ef",
+        "colour": "fff4f3ef",
+        "font_size": 17,
+        "bold": true,
+        "ink_bbox": [
+          510,
+          300,
+          574,
+          312
+        ]
+      }
+    ],
+    "static_shapes": [
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          92,
+          1256,
+          256
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          24,
+          278,
+          464,
+          552
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      },
+      {
+        "kind": "rectangle",
+        "xy": [
+          488,
+          278,
+          1256,
+          552
+        ],
+        "fill": "ff212225",
+        "outline": "ff393b40",
+        "width": 1,
+        "radius": 8
+      }
+    ],
+    "function_key": 2,
+    "subtab": 0,
+    "qlink_rects": [],
+    "bank_direction": "RowTopDown",
+    "dropdowns": [
+      {
+        "component": "p5706-voice",
+        "parameter": 5706,
+        "x": 48,
+        "y": 149,
+        "w": 624,
+        "h": 72,
+        "conditions": [],
+        "body": [
+          0,
+          24,
+          624,
+          48
+        ],
+        "image": "",
+        "background_colour": "ff212225",
+        "body_colour": "ff18191d",
+        "labels": [
+          {
+            "name": "name",
+            "kind": "Text",
+            "text": "KEY MODE / LEGATO",
+            "bounds": [
+              10,
+              0,
+              604,
+              24
+            ],
+            "size": 19.0,
+            "bold": true,
+            "colour": "ffb8bac0",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          },
+          {
+            "name": "value",
+            "kind": "Value",
+            "text": "",
+            "bounds": [
+              6,
+              26,
+              582,
+              44
+            ],
+            "size": 24.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Data"
+          },
+          {
+            "name": "arrow",
+            "kind": "Text",
+            "text": "v",
+            "bounds": [
+              600,
+              26,
+              20,
+              44
+            ],
+            "size": 20.0,
+            "bold": false,
+            "colour": "fff4f3ef",
+            "align": "left",
+            "handle": "Fixed/displayRange 0 1 valueRange 0 1 fineIncrement 0.01 coarseIncrement 0.1 defaultValue 0 displayString '0' name 'Caption' value 0"
+          }
+        ]
+      }
+    ],
+    "page_id": 24,
+    "logical_function_key": 2,
+    "logical_subtab": 0,
     "is_more": false
   }
 ]

@@ -364,6 +364,8 @@ int main() {
         for(const auto& patch:bank.patches) {
             const auto converted=importVirusSingle(patch);
             check(converted.source.parameters==patch.parameters,"source parameters retained unchanged");
+            check(converted.patch.ti2Amplitude && converted.patch.ti2FilterEnvelope,
+                  "fresh SysEx conversion selects both recovered envelopes");
             std::ostringstream document;check(savePreset(document,converted.patch),"imported patch serializes");
             std::istringstream serialized(document.str());Patch loaded;check(loadPreset(serialized,loaded),"imported patch reloads");
             std::ostringstream compact;check(saveSparsePreset(compact,converted.patch),"imported patch saves in the sparse format");

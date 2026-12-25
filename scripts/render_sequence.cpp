@@ -86,7 +86,7 @@ int main(int argc, char** argv) {
             for(const auto& warning:warnings) std::cerr << "Import: " << warning << '\n';
         }
         if(filterEnvelopeOverride>=0)patch.ti2FilterEnvelope=filterEnvelopeOverride!=0;
-        if(filterEnvelopeOverride==1 && envelopePath.empty())throw std::runtime_error("Experimental TI2 filter envelope requires --ti2-envelopes");
+        if(filterEnvelopeOverride==1 && envelopePath.empty())throw std::runtime_error("Recovered TI2 filter envelope requires --ti2-envelopes");
         if(sectionGainOverride==1 && envelopePath.empty())throw std::runtime_error("Experimental TI2 section gain requires --ti2-envelopes");
         if(effectSendsOverride==1 && envelopePath.empty())throw std::runtime_error("Experimental TI2 effect sends require --ti2-envelopes");
         for(int argument=3;argument<argc;++argument)

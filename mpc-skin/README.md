@@ -113,8 +113,9 @@ The graphs are read-only, with tuning on the knobs and switches. The separate
 Offset alias respects the DSP range without renumbering or narrowing the
 legacy saved parameter. Curves and readouts include settled macro/link clamps.
 The two filters each expose type, cutoff, resonance, envelope amount/polarity,
-keyfollow and both velocity depths. **FILTER COMMON** is the second native
-step under **FILTER** for shared routing and legacy controls. The motion
+keyfollow and both velocity depths. **FILTER** and **FILTER COMMON** follow
+the oscillator editors and **OSC COMMON** under **OSC**. Filter Common holds
+the shared routing and legacy controls. The motion
 preview publishes 31 samples per filter. The settled response uses 157.
 
 Classic oscillators use one continuous Shape knob: spectral at 0%, pure saw

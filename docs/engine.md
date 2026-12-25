@@ -301,11 +301,10 @@ validation evidence, setup and current limits.
 
 ## Key Mode, Mono, Legato and Glide
 
-On the **ENV** page, **Mono** switches between Poly and the last selected mono
-mode. **Key Mode / Legato** selects the TI mode, and **Portamento / Glide** uses
-the original raw range: **Off (0)** through **127**. Turning Mono off keeps the
-selected mono mode available for the next activation. The preference survives
-MPC project saves. Key Mode remains authoritative when a project is restored.
+On **SETTINGS**, **Key Mode / Legato** selects Poly, one of the four mono
+modes, or Hold. The **Portamento / Glide** knob uses the original range of
+**Off (0)** through **127**. Key Mode and Glide save with the preset and
+restore with the MPC project.
 
 | Key Mode | Voice allocation | Overlapping notes | Glide eligibility |
 | --- | --- | --- | --- |

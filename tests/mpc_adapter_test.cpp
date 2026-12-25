@@ -1071,7 +1071,7 @@ void testLazyGraphPages() {
         const int index=virion_native_graph::parameter(1,point);
         check(host.values[size_t(index)].load()==plugin->getNormalised(index),"the final visible source cache matches the latest preset");
     }
-    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.18","the visible runtime version comes from the loaded binary");
+    std::string version;check(plugin->formatValue(kVisualFrameIndex,0,version) && version=="0.1.19","the visible runtime version comes from the loaded binary");
 }
 void testNativeGraphDemand() {
     CachedHost host;AEffect effect{};effect.user=&host;
@@ -1860,21 +1860,21 @@ void testEngineProjectSettings() {
     AEffect effect{};
     effect.object=plugin.get();
     const int worker=plugin->hostParameter(kEngineThreadIndex);
-    const int neon=plugin->hostParameter(kNeonVoiceBatchingIndex);
-    const int shared=plugin->hostParameter(kSharedUnisonFilterIndex);
-    const int adaptive=plugin->hostParameter(kAdaptivePolyphonyIndex);
-    std::array<int,4> settings{{worker,neon,shared,adaptive}};
-    std::sort(settings.begin(),settings.end());
-    check(settings.front()>=0 && std::adjacent_find(settings.begin(),settings.end())==settings.end(),
-          "engine settings have distinct MPC bindings");
-    for(int host:settings)
+    const int budget=plugin->hostParameter(kAdaptivePolyphonyIndex);
+    check(worker>=0 && budget>=0 && worker!=budget,"Engine Thread and Voice Budget have distinct MPC bindings");
+    if(plugin->publishedParameterCount()<kParamCount)
+        check(plugin->hostParameter(kNeonVoiceBatchingIndex)<0 && plugin->hostParameter(kSharedUnisonFilterIndex)<0,
+              "retired engine settings have no compact MPC bindings");
+    for(int host:{worker,budget})
         check(!virionDispatcher(&effect,effCanBeAutomated,host,0,nullptr,0),"engine settings are not automatable");
+    constexpr std::array<int,4> projectSettings{{
+        kEngineThreadIndex,kAdaptivePolyphonyIndex,kNeonVoiceBatchingIndex,kSharedUnisonFilterIndex}};
     const auto allSettingsAre = [&](float value) {
-        return std::all_of(settings.begin(),settings.end(),[&](int host) {
-            return virionGetParameter(&effect,host)==value;
+        return std::all_of(projectSettings.begin(),projectSettings.end(),[&](int canonical) {
+            return plugin->getNormalised(canonical)==value;
         });
     };
-    check(allSettingsAre(1),"all engine optimizations default On");
+    check(allSettingsAre(1),"project settings default On");
     const auto save=[&](int preset) {
         void* data=nullptr;
         const auto size=virionDispatcher(&effect,effGetChunk,preset,0,&data,0);
@@ -1886,7 +1886,7 @@ void testEngineProjectSettings() {
         return virionDispatcher(&effect,effSetChunk,preset,VstIntPtr(bytes.size()),bytes.data(),0)==1;
     };
     auto enabled=save(0),preset=save(1);
-    for(int setting:{kEngineThreadIndex,kNeonVoiceBatchingIndex,kSharedUnisonFilterIndex,kAdaptivePolyphonyIndex}) {
+    for(int setting:projectSettings) {
         const auto& id=plugin->param(setting).id;
         const auto contains=[&id](const auto& bytes) {
             return std::search(bytes.begin(),bytes.end(),id.begin(),id.end())!=bytes.end();
@@ -1894,9 +1894,11 @@ void testEngineProjectSettings() {
         check(contains(enabled) && !contains(preset),"engine settings are saved with the project only");
     }
     virionSetParameter(&effect,worker,0);
-    check(!plugin->engineThreadRequested() && plugin->neonVoiceBatchingRequested(),
-          "the worker and NEON can be configured independently");
-    for(int host:settings)virionSetParameter(&effect,host,0);
+    check(!plugin->engineThreadRequested() && virionGetParameter(&effect,budget)==1,
+          "Engine Thread and Voice Budget can be configured independently");
+    virionSetParameter(&effect,budget,0);
+    plugin->set(kNeonVoiceBatchingIndex,0);
+    plugin->set(kSharedUnisonFilterIndex,0);
     auto disabled=save(0);
     virionDispatcher(&effect,effSetProgram,0,5,nullptr,0);
     check(allSettingsAre(0),"factory program keeps engine settings");
@@ -1905,8 +1907,36 @@ void testEngineProjectSettings() {
           "preset loads keep engine settings");
     auto old=parameterPrefixState(*plugin,kEngineThreadIndex);
     check(load(0,old) && allSettingsAre(1),"projects missing engine settings use the current defaults");
-    check(load(0,disabled) && allSettingsAre(0),"explicitly disabled optimizations stay disabled");
-    check(load(0,enabled) && allSettingsAre(1),"project reload restores enabled optimizations");
+    check(load(0,disabled) && allSettingsAre(0),"project reload preserves explicit Off values including legacy settings");
+    check(load(0,enabled) && allSettingsAre(1),"project reload restores saved On values");
+
+    virion::Patch patch;
+    patch.unison=virion::UnisonCount::eight;
+    patch.filter1Mode=patch.filter2Mode=virion::FilterMode::lowpass12;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    virionSetParameter(&effect,worker,0);
+    plugin->set(kSharedUnisonFilterIndex,0);
+    auto legacy=save(0);
+    check(load(0,legacy) && !plugin->getBool(kSharedUnisonFilterIndex),"legacy Shared Filter Off round-trips");
+    plugin->internalSetSampleRate(48000);
+    plugin->internalSetBlockSize(32);
+    std::array<float,32> left{},right{};
+    float* outputs[]{left.data(),right.data()};
+    plugin->internalProcess(nullptr,outputs,32);
+    const auto audible=plugin->audiblePatch();
+    check(plugin->ready() && audible.unison==virion::UnisonCount::eight,
+          "lazy processing applies the shared-filter test patch");
+    auto reference=std::make_unique<virion::Engine>();
+    reference->setPatch(audible);
+    const auto separateWork=reference->patchComplexity();
+    reference->setSharedUnisonFilter(true);
+    const auto sharedWork=reference->patchComplexity();
+    check(sharedWork<separateWork && plugin->audiblePatchComplexity()==sharedWork,
+          "lazy processing enables shared filtering even with legacy Shared Filter Off");
+    plugin->resumeAudio();
+    plugin->internalProcess(nullptr,outputs,32);
+    check(plugin->audiblePatchComplexity()==sharedWork,
+          "host resume keeps shared filtering enabled with legacy Shared Filter Off");
 }
 void testMasterVolume() {
     auto plugin=std::make_unique<Virion>(true,false);
@@ -2074,6 +2104,7 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
     for(const int index:kNativeTableSingleParameters)transient[size_t(index)]=true;
     for(const auto& source:kNativeTablePathParameters)for(const int index:source)transient[size_t(index)]=true;
     for(const int index:kBrowserRows)transient[size_t(index)]=true;
+    transient[size_t(kBrowserCategoryIndex)]=true;transient[size_t(kBrowserPageIndex)]=true;
     transient[size_t(kBrowserCountIndex)]=true;transient[size_t(kBrowserStatusIndex)]=true;
     transient[size_t(kBrowserCommandIndex)]=true;
     for(const int index:{kSharedChoiceOpen,kSharedChoiceCursor,kSharedChoiceCommand,kSharedChoiceConfirm,
@@ -4073,6 +4104,55 @@ void testArpVelocityKnobEcho() {
     effect->dispatcher(effect,effClose,0,0,nullptr,0);
 }
 
+void testCompactPresetCategories() {
+    auto* effect=createVirionEffect(nullptr);
+    check(effect && effect->numParams<kParamCount,"preset categories use the compact MPC skin bindings");
+    auto& plugin=*static_cast<Virion*>(effect->object);
+    VirionPresetLibrary library;library.load();
+    plugin.internalSetSampleRate(48000);plugin.internalSetBlockSize(32);plugin.internalResume();
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    const auto process=[&]{effect->processReplacing(effect,nullptr,outputs,32);};
+    const auto write=[&](int index,float plain) {
+        const int physical=plugin.hostParameter(index);
+        check(physical>=0,"preset category and row controls have published MPC handles");
+        effect->setParameter(effect,physical,plugin.param(index).toNormalised(plain));
+    };
+    const auto checkRows=[&](int category,int page) {
+        check(plugin.getInt(kBrowserCategoryIndex)==category && plugin.getInt(kBrowserPageIndex)==page,
+              "preset picker retains the selected category and page");
+        const auto& entries=library.categories[size_t(category)];
+        for(size_t row=0;row<kBrowserRows.size();++row) {
+            const size_t offset=size_t(page)*kBrowserRows.size()+row;
+            check(plugin.getInt(kBrowserRows[row])==(offset<entries.size()?entries[offset]+1:0),
+                  "each published preset row contains only the selected category");
+        }
+    };
+    process();write(kBrowserNextIndex,1);process();checkRows(0,1);
+    const auto oldPreset=plugin.internalSaveState();
+    const int categoryOpen=kChoiceOpenForParameter[kBrowserCategoryIndex];
+    const int lead=3;
+    check(library.categories[lead].size()>kBrowserRows.size(),"factory Lead category spans multiple pages");
+    write(categoryOpen,1);
+    check(plugin.getBool(kSharedChoiceOpen),"Category opens the shared picker");
+    write(kSharedChoiceCommand,float(lead+1));process();
+    checkRows(lead,0);
+    write(kUIBrowserOpenIndex,1);write(kBrowserNextIndex,0);process();checkRows(lead,1);
+    const int selected=library.categories[lead][kBrowserRows.size()];
+    write(kBrowserLoads.front(),1);write(kUIBrowserOpenIndex,0);process();
+    check(plugin.currentProgram()==selected,"touching PRESET loads the displayed matching preset");
+    checkRows(lead,1);
+    const auto project=plugin.internalSaveState();
+    effect->dispatcher(effect,effSetProgram,0,selected,nullptr,0);process();
+    checkRows(lead,1);
+    check(plugin.internalLoadState(oldPreset.data(),oldPreset.size(),false),"legacy preset chunk still loads");
+    process();checkRows(lead,1);
+    write(categoryOpen,1);write(kSharedChoiceCursor,0);write(kSharedChoiceConfirm,1);process();checkRows(0,0);
+    check(plugin.internalLoadState(project.data(),project.size()),"project restores the preset browser view");
+    process();checkRows(lead,1);
+    effect->dispatcher(effect,effClose,0,0,nullptr,0);
+    std::cout<<"PASS: compact Category filters PRESET and survives host and saved-preset recall\n";
+}
+
 void testCompactHostParameters() {
     auto* effect=createVirionEffect(nullptr);
     check(effect && effect->numParams<kParamCount,"packaged MPC effect advertises the compact parameter count");
@@ -4145,7 +4225,8 @@ void testCompactHostParameters() {
 }
 
 int main(int argc,char** argv) {
-    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testArpVelocityKnobEcho();testMatrixMenuRestore();testEngineProjectSettings();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testCompactPresetCategories();testArpVelocityKnobEcho();testMatrixMenuRestore();testEngineProjectSettings();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-preset-category-test"){testCompactPresetCategories();return 0;}
     if(argc==2 && std::string(argv[1])=="--mixed-preset-bank-test") {
         auto plugin=std::make_unique<Virion>();
         check(plugin->numPrograms()==386,"factory, user MIDI, sparse native and legacy native programs coexist");

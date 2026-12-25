@@ -35,12 +35,14 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=118;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=119;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
     explicit Virion(bool nativeTabs=kUISkinUsesNativeTabs,bool automaticGraphs=true):
         mpc::Plugin(makeInfo()),nativeTabs_(nativeTabs),automaticGraphs_(nativeTabs && automaticGraphs) {
+        engine_.setNeonVoiceBatching(virion::Engine::supportsNeonVoiceBatching());
+        engine_.setSharedUnisonFilter(true);
         for(auto& pending:pendingHostUpdates_)pending.store(false);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         for(auto& requested:pendingOscillatorType_)requested.store(-1);
@@ -442,12 +444,8 @@ public:
     // can also call prepare() lazily from process(), so it must never start a thread.
     void resumeAudio() {
         stopEngineThread();
-        const bool neon=neonVoiceBatchingRequested() && virion::Engine::supportsNeonVoiceBatching();
-        const bool sharedFilter = getBool(kSharedUnisonFilterIndex);
         const bool adaptivePolyphony = getBool(kAdaptivePolyphonyIndex);
-        if(neonBatching_!=neon || sharedUnisonFilter_!=sharedFilter || adaptivePolyphony_!=adaptivePolyphony) {
-            neonBatching_=neon;
-            sharedUnisonFilter_=sharedFilter;
+        if(adaptivePolyphony_!=adaptivePolyphony) {
             adaptivePolyphony_=adaptivePolyphony;
             internalSetBlockSize(maxBlockSize());
         }
@@ -494,8 +492,6 @@ public:
         hostRate_=rate;
         const double engineRate=oscillatorsReady_?48000:rate;
         engine_.prepare(engineRate);
-        engine_.setNeonVoiceBatching(neonBatching_);
-        engine_.setSharedUnisonFilter(sharedUnisonFilter_);
         engine_.setAdaptivePolyphony(adaptivePolyphony_);
         outputRate_.prepare(rate,oscillatorsReady_);
         if(threadedAudio_)threadedAudio_->latency=std::clamp(maxFrames,audioJobFrames,maxThreadedBlockFrames);
@@ -614,8 +610,8 @@ public:
                 const bool r=std::isfinite(last_[size_t(raw)]) && normalized_[size_t(raw)]!=last_[size_t(raw)];
                 // The active DSP already uses raw bytes when both views change.
                 if(n||r) {
-                    const double v=(n&&!r)?(stage==2?snapshot_[size_t(normal)]*1.27:std::log2(std::max(0.0,double(snapshot_[size_t(normal)]))+1)*127/14):snapshot_[size_t(raw)];
-                    const double byte=std::clamp(std::round(v),0.0,127.0);
+                    const double byte=(n&&!r)?envelopeByte(snapshot_[size_t(normal)],stage):
+                        std::clamp(std::round(double(snapshot_[size_t(raw)])),0.0,127.0);
                     const double displayed=stage==2?byte/1.27:std::exp2(14*byte/127)-1;
                     publishParameter(raw,float(byte));publishParameter(normal,float(displayed));
                     normalized_[size_t(raw)]=getNormalised(raw);normalized_[size_t(normal)]=getNormalised(normal);
@@ -627,14 +623,14 @@ public:
                 const bool n=std::isfinite(last_[size_t(normal)])&&normalized_[size_t(normal)]!=last_[size_t(normal)];
                 const bool r=std::isfinite(last_[size_t(raw)])&&normalized_[size_t(raw)]!=last_[size_t(raw)];
                 if(n||r) {
-                    const double value=(n&&!r)?(stage==2?snapshot_[size_t(normal)]*1.27:std::log2(std::max(0.,double(snapshot_[size_t(normal)]))+1)*127/14):snapshot_[size_t(raw)];
-                    const double byte=std::clamp(std::round(value),0.,127.);
+                    const double byte=(n&&!r)?envelopeByte(snapshot_[size_t(normal)],stage):
+                        std::clamp(std::round(double(snapshot_[size_t(raw)])),0.,127.);
                     const double displayed=stage==2?byte/1.27:std::exp2(14*byte/127)-1;
                     publishParameter(raw,float(byte));publishParameter(normal,float(displayed));
                     for(const int parameter:{normal,raw}) {normalized_[size_t(parameter)]=getNormalised(parameter);snapshot_[size_t(parameter)]=get(parameter);}
                 }
             }
-            const auto patch=makePatch(snapshot_);
+            const auto patch=makePatch(snapshot_,envelopeReady_);
             const auto displayPatch=virion_filter_ui::settled(patch,visualRate_.load(),filtersReady_);
             for(size_t f=0;f<2;++f) {
                 publishParameter(kFilterAvailableParameters[f],(virion::analogFilterMode(f?displayPatch.filter2Mode:displayPatch.filter1Mode)&&!filtersReady_)?0.f:1.f);
@@ -914,7 +910,6 @@ public:
     int currentProgram()const {return committedProgram_.load(std::memory_order_acquire);}
     bool usesFactoryPresetFiles()const {return factoryPresetFiles_;}
     bool engineThreadRequested()const {return getBool(kEngineThreadIndex);}
-    bool neonVoiceBatchingRequested()const {return getBool(kNeonVoiceBatchingIndex);}
     int presetCount()const {return int(presetLibrary_.entries.size());}
     std::string presetName(int program)const {
         return factoryPresetFiles_?VirionPresetLibrary::hostName(presetLibrary_.entries[size_t(program)]):programName(program);
@@ -954,6 +949,7 @@ public:
             size=preset.size();
         }
         ChoiceRestoreScope scope(*this);
+        const int browserCategory=getInt(kBrowserCategoryIndex),browserPage=getInt(kBrowserPageIndex);
         const float priorKeyMode=getNormalised(kKeyModeIndex);
         setNormalised(kKeyModeIndex,0);
         // Chunks from before the selection markers leave those IDs absent.
@@ -990,6 +986,10 @@ public:
         if(restored && project) {
             for(size_t i=0;i<kProjectSettings.size();++i)
                 if(!(*settings)[i].begin)publishParameter(kProjectSettings[i],param(kProjectSettings[i]).def);
+        } else if(restored) {
+            // An older preset can also carry a pending category choice in its UI extension.
+            publishParameter(kBrowserCategoryIndex,float(browserCategory));
+            publishParameter(kBrowserPageIndex,float(browserPage));
         }
         tiMatrixRestoreThread_.store(std::thread::id{},std::memory_order_release);
         if(restored)refreshTIMatrix(std::clamp(getInt(kBrowserCurrentIndex),0,presetCount()-1),tiMatrixInputsRestored_);
@@ -1078,6 +1078,7 @@ public:
     }
 #ifdef VIRION_ADAPTER_TEST
     const virion::Patch& audiblePatch() const {return engine_.patch();}
+    unsigned audiblePatchComplexity() const {return engine_.patchComplexity();}
     float previewSoftKnobNormal(int slot)const {return softKnobNormal(softSoundTarget(slot));}
     bool previewSoftKnobEnabled(int slot)const {return softSoundTarget(slot)!=virion_ti_soft::unavailable;}
     virion_native_graph::TableSource previewTableReference(unsigned id) const {return tableSource(id,false);}
@@ -1172,7 +1173,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.18";return true;}
+        if(index==kVisualFrameIndex){out="0.1.19";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -1211,9 +1212,26 @@ public:
         }
         return false;
     }
-    static virion::Patch makePatch(const std::array<float,kParamCount>& values) {
+    static uint8_t envelopeByte(double displayValue,size_t stage) {
+        const double value=std::max(0.,displayValue);
+        const double raw=stage==2?value*1.27:std::log2(value+1)*127/14;
+        return uint8_t(std::clamp(std::round(raw),0.,127.));
+    }
+    static virion::Patch makePatch(const std::array<float,kParamCount>& values,bool envelopeTablesReady=false) {
         const auto read=[&](int i){return double(values[size_t(i)]);};
         virion::Patch patch;applyNative(patch,read);
+        if(envelopeTablesReady) {
+            // Patches that stored the recovered mode already carry the active
+            // bytes. Convert the regular ADSR values for older portable patches
+            // without changing their stored fields or public parameter IDs.
+            constexpr std::array<size_t,4> offsets{{0,1,2,4}};
+            for(size_t stage=0;stage<offsets.size();++stage) {
+                const size_t raw=offsets[stage];
+                if(!patch.ti2Amplitude)patch.ti2AmplitudeControls[raw]=envelopeByte(read(kAmpParameters[stage]),stage);
+                if(!patch.ti2FilterEnvelope)patch.ti2FilterEnvelopeControls[raw]=envelopeByte(read(kFilterEnvParameters[stage]),stage);
+            }
+            patch.ti2Amplitude=patch.ti2FilterEnvelope=true;
+        }
         patch.cutoffHz*=std::exp2((read(1)-50)*.08);
         patch.cutoff2Hz*=std::exp2((read(1)-50)*.08);
         patch.resonanceQ+=(read(2)-50)*.10;
@@ -1286,8 +1304,10 @@ private:
         return result;
     }();
     struct StateRecord { size_t begin=0,end=0; };
-    inline static constexpr std::array<int,5> kProjectSettings{
-        kMasterVolumeIndex,kEngineThreadIndex,kNeonVoiceBatchingIndex,kSharedUnisonFilterIndex,kAdaptivePolyphonyIndex};
+    // Keep the retired NEON and shared-filter values in existing project records.
+    inline static constexpr std::array<int,7> kProjectSettings{
+        kMasterVolumeIndex,kEngineThreadIndex,kNeonVoiceBatchingIndex,kSharedUnisonFilterIndex,kAdaptivePolyphonyIndex,
+        kBrowserCategoryIndex,kBrowserPageIndex};
     using ProjectStateRecords=std::array<StateRecord,kProjectSettings.size()>;
     static uint32_t stateWord(const uint8_t* bytes) {
         return uint32_t(bytes[0]) | uint32_t(bytes[1])<<8 | uint32_t(bytes[2])<<16 | uint32_t(bytes[3])<<24;
@@ -1370,7 +1390,6 @@ private:
             nativeGraphDemand_.store(0,std::memory_order_release);
             visualEpoch_.fetch_add(1,std::memory_order_acq_rel);visualDirty_.store(true,std::memory_order_release);
         } else beginChoiceRestore();
-        const int category=browserCategory_,page=browserPage_;
         const bool loading=loadingBrowser_.exchange(true,std::memory_order_acq_rel);
         // Publish the skin's preset and visible controls immediately. The
         // native host's own preset header is notified separately after browsing.
@@ -1390,7 +1409,6 @@ private:
             }
         }
         if(fromAudio) {
-            set(kBrowserCategoryIndex,float(category));set(kBrowserPageIndex,float(page));
             stateLoadPending_.store(false,std::memory_order_release);
             reset();
             // Preserve the display update for programmatic browser requests
@@ -3034,7 +3052,7 @@ private:
                         for(const int index:kOscillatorNativeRequiredParameters)values[size_t(index)]=get(index);
                     }
                     const double rate=visualRate_.load(),tempo=visualTempo_.load();
-                    const auto patch=virion_filter_ui::settled(makePatch(values),rate,filtersReady_);
+                    const auto patch=virion_filter_ui::settled(makePatch(values,envelopeReady_),rate,filtersReady_);
                     unsigned recalculate=graphs;
                     unsigned nativeRequired=0;
                     for(size_t osc=0;osc<3;++osc)
@@ -3530,7 +3548,7 @@ private:
     std::unique_ptr<ThreadedAudio> threadedAudio_;
     AudioSettings audioSettings_{};
     virion::Patch audioPatch_{};
-    bool audioPatchPending_=false,audioPatchKnown_=false,audioResetPending_=false,neonBatching_=false,sharedUnisonFilter_=false,adaptivePolyphony_=false;
+    bool audioPatchPending_=false,audioPatchKnown_=false,audioResetPending_=false,adaptivePolyphony_=false;
     double resetWidth_=1,renderTempo_=-1,lastTempo_=-1,width_=1,widthDecay_=0,hostRate_=48000;
     double masterGain_=1,masterTarget_=1;
     int masterSetting_=kMasterVolumeUnity;

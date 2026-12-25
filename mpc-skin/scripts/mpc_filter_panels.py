@@ -48,7 +48,7 @@ def build(c):
             if identity=='filter1.graph.offset':c.slots[-1]['targets']=[c.byid['filter2OffsetSemitones']]
         note=['Independent envelope polarity and velocity depths for each filter.',
               'Split routing is approximate. Saturation selection is stored; its DSP is not implemented.',
-              'Sustain slope requires experimental TI2 Filter Env mode and its resource. Legacy controls preserve existing projects.'][state]
+              'Sustain slope uses the TI2 envelope tables. Legacy controls preserve existing projects.'][state]
         children.append(c.label('support note',note,'40 554 1192 24',14,'ffb8bac0'))
         name=f'FilterSettingsState{state}';c.define(name,children,[])
         c.children.append(ui.entry(name,name,ui.obj(('version',1),('handleName','Data')),'0 0 1280 628','Children','Hide','Always',invalidating=[f'IndexedEnabling/{state}/3/{handle}']))

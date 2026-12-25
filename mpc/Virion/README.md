@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.18-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.19-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -20,6 +20,13 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.19 settings and envelopes
+
+OSC includes the oscillator and filter pages. SETTINGS holds Key Mode, Glide,
+Patch Volume, Master Volume, Engine Thread and Voice Budget. The AMP and filter
+envelopes use the recovered TI2 models with the envelope tables installed. AMP
+Velocity and Sustain Slope sit beside the AMP ADSR knobs on ENV.
 
 ### 0.1.18 shared Main and detail visualizations
 
@@ -118,7 +125,7 @@ keeps its numeric mapping. The SDK requires a contiguous index space.
 Desktop builds retain the full list. To build the standalone package with
 the original numeric interface, pass `--full-host-parameters` to `scripts/build_mpc.py`.
 
-The **MOD** tab shows all six slots in a single matrix. Each row has one
+The **MATRIX** page shows all six slots in a single matrix. Each row has one
 source and three destination and depth pairs. **TI** shows the original TI
 mapping. **Native** shows grouped routes saved by Virion. The same Q-Links
 edit the source and depths in the selected view.
@@ -128,7 +135,7 @@ to open it, turn the data wheel to browse, then press the wheel or tap an
 option to apply it. Use **Previous** and **Next** to browse by page or the
 **×** to close the picker.
 
-The **Patch** knob recalls the preset's level. **Master** trims the final
+Under **SETTINGS**, **Patch Volume** recalls the preset's level. **Master Volume** trims the final
 plugin output from mute to +12 dB, starts at 0 dB, and saves with the MPC
 project. Loading a preset keeps the current Master setting.
 
@@ -211,9 +218,9 @@ selected type. The mixer occupies its own row across the bottom of the same page
 controls, the amp and filter envelope previews, and the three Soft Knobs. The
 single-root research layout retains its OSC Mix and individual oscillator pages.
 
-The four audio settings on MAIN start On. They take effect when the host
-next restarts plugin audio. A project retains each setting it explicitly
-saved. Projects with missing settings use the current defaults.
+**Engine Thread** and **Voice Budget** under **SETTINGS** start On and take
+effect when the host next restarts plugin audio. Compatible NEON batching and
+the shared unison filter run automatically.
 
 - **Engine Thread** moves synthesis to a dedicated worker. It adds 256 host
   samples (about 5.8 ms at 44.1 kHz), or one host block if the configured block
@@ -228,7 +235,7 @@ saved. Projects with missing settings use the current defaults.
   remain available, and the setting adds no latency. The Analog ladder processes
   the combined signal, which changes how it responds to drive. Shared mode
   uses the scalar filter path. Unison 1 uses the usual single-lane path.
-- **Adaptive Polyphony** (Voice Budget on MAIN) estimates the work per note
+- **Voice Budget** estimates the work per note
   from oscillator modes, number of lanes, filter modes and modulation. It
   admits up to 16 notes for light patches and fewer for heavier ones. It
   applies the limit on new note requests using the usual voice-stealing order.
@@ -317,9 +324,9 @@ The MPC groups the editing views into six tabs.
 | Section | States/pages | Controls |
 | --- | --- | --- |
 | MAIN | 1 | Three Soft Knobs, oscillator summaries, filter 1/2 plots and controls, amp and filter envelope previews, and the preset browser |
-| OSC | 2 | OSC 1, OSC 2 and OSC 3 editors and mixer, then OSC COMMON |
-| FILTER | 2 | Two filter panels, then FILTER COMMON |
-| MOD | 3 + ENV More | ENV with four envelopes, LFO with two panels, and MOD with the six-slot matrix |
+| OSC | 4 | OSC editors and mixer, OSC COMMON, FILTER, FILTER COMMON |
+| SETTINGS | 1 | Key Mode, Glide, Patch and Master Volume, Engine Thread, and Voice Budget |
+| MATRIX | 3 | ENV with four envelopes, LFO with two panels, and the six-slot MATRIX |
 | FX | 3 | Effects 1: Reverb, Delay, Chorus; Effects 2: Distortion & Analog Coloration, Atomizer, EQ; More: filter bank |
 | ARP | 1 | All 32 steps with individual enable, length and velocity controls |
 
@@ -359,8 +366,8 @@ and sound parity remain unfinished. Phaser stages 1–6 select native allpass
 stages. Atomizer processes Virion's synth output; TI external-input/MIDI
 performance behavior has not been recovered.
 
-OSC COMMON and FILTER COMMON are separate native steps. Envelope keeps a
-**More / Back** view for its secondary settings within its own step.
+OSC COMMON, FILTER and FILTER COMMON are native steps under OSC. AMP velocity
+and sustain slope sit beside the AMP ADSR knobs on ENV.
 
 All 455 native patch fields and eight macros remain available. Predefined choice
 lists open explicit option panels with radio buttons and native captions, page buttons for
@@ -460,7 +467,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.18-mpc.zip` — installable package.
+- `dist/virion-0.1.19-mpc.zip` — installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
@@ -494,7 +501,7 @@ The main filter page exposes cutoff, resonance, envelope amount, polarity,
 keyfollow, velocity-to-envelope and velocity-to-resonance for each filter.
 Analog Drive appears for Filter 1's analog modes; Cutoff Link appears on Filter 2.
 Filter type uses the same explicit labeled selection panel as the other menus.
-FILTER COMMON is the second native step. It opens separately and contains
+FILTER COMMON follows FILTER under OSC. It contains
 the shared routing, balance, cutoff link, filter-2 offset and keyfollow
 settings along with the envelope and compatibility controls.
 During a filter edit the graph publishes a 31-sample preview per filter.
@@ -507,10 +514,12 @@ are implemented with native approximations. Existing native field IDs and
 older preset loading are preserved. New SysEx imports populate these controls
 instead of hiding the envelope/keyfollow values in modulation slots.
 
-Saturation type remains stored only. Filter-envelope sustain slope runs in
-experimental TI2 Filter Env mode with the private envelope resource. This mode
-defaults off, including for SysEx imports, because full-bank testing found new
-clipping despite aggregate improvement. Legacy filter ADSR remains the default.
+Saturation type remains stored only. With the envelope tables installed,
+both AMP and filter use the recovered TI2 envelopes. The regular ADSR controls
+edit the active envelopes. Filter Common contains the filter sustain slope,
+and the AMP panel contains its sustain slope and velocity amount. Fresh SysEx
+imports retain the original envelope bytes. Older MPC presets are adapted from
+their saved ADSR values when a recovered envelope was inactive.
 Split remains a parallel approximation, and analog modes require a
 private filter resource. The builder copies an existing local
 `private/filter-integration/ti2-filter-v2.tables` into ignored Content when present;
@@ -521,9 +530,9 @@ to separate TI sections and are outside this main filter-control inventory.
 
 ### Mono, Legato and Portamento
 
-The ENV page has a **Mono** on/off switch, a **Key Mode / Legato** selector,
-and **Portamento / Glide** (Off through 127). Mono on recalls the last selected
-Mono 1–4 mode; Mono off selects Poly. Mono 3/4 preserve envelopes during
+**SETTINGS** has a **Key Mode / Legato** selector and a **Portamento / Glide**
+knob (Off through 127). Key Mode determines whether playback is monophonic.
+Mono 3/4 preserve envelopes during
 legato playing. Mono 1/2 retrigger them. Mono 1/3 glide across detached notes;
 Mono 2/4 glide only between overlapping keys. Poly also supports glide while
 retaining independent voices. Glide Off still permits legato envelope behavior.

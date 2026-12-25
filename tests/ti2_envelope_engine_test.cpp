@@ -164,14 +164,139 @@ void testLiveAmplitudeEngine(){
         subject->noteOn(69,100);renderPrefix(*subject,37);edited.ti2FilterEnvelope=true;
         check(subject->setPatch(edited)&&subject->activeVoices()==0,"filter envelope mode changes retain their existing reset");
         subject->noteOn(69,100);renderPrefix(*subject,37);edited.ti2FilterEnvelopeControls[0]=127;
-        check(subject->setPatch(edited)&&subject->activeVoices()==0,"active raw filter envelope changes retain their existing reset");
+        edited.gain*=.75;
+        check(subject->setPatch(edited)&&subject->activeVoices()==1,"combined filter-envelope and gain edits retain the held voice");
+        edited.ti2FilterEnvelope=false;
+        check(subject->setPatch(edited)&&subject->activeVoices()==0,"disabling TI2 filter envelope retains its existing mode reset");
     }
+}
+
+void testLiveFilterEngine(){
+    using namespace virion;
+    const auto resource=varyingTables();
+    constexpr unsigned frames=4096;
+    constexpr double depth=.75;
+    for(const double rate:{44100.,48000.})for(const bool matrix:{false,true})for(unsigned control=0;control<5;++control){
+        Patch patch;
+        patch.oscillator1=patch.oscillator2=Waveform::sine;
+        patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+        patch.amplitude={0,0,1,.5};
+        patch.amplitudeVelocityAmount=0;
+        patch.gain=.1;
+        patch.ti2FilterEnvelope=true;
+        patch.ti2FilterEnvelopeControls={32,52,72,64,70};
+        // Observe the filter envelope directly through the output gain.
+        patch.modulation[0]={ModSource::filterEnvelope,ModDestination::amplitude,-depth};
+        if(matrix){
+            patch.tiModulation.enabled=true;
+            patch.tiModulation.slots[0]={24,{std::uint8_t(33+control),0,0},{7,0,0}};
+        }
+        auto carrierPatch=patch;
+        carrierPatch.modulation[0]={};
+        auto subject=std::make_unique<Engine>(rate),split=std::make_unique<Engine>(rate);
+        auto unchanged=std::make_unique<Engine>(rate),carrier=std::make_unique<Engine>(rate);
+        for(auto* engine:{subject.get(),split.get(),unchanged.get(),carrier.get()}){
+            check(engine->setTI2EnvelopeTables(resource)&&engine->setPatch(engine==carrier.get()?carrierPatch:patch),
+                  "live filter envelope fixture installs");
+            engine->noteOn(69,127);
+        }
+        const auto rateScale=rate==44100?0x4406f7:0x3e8000;
+        const auto parameters=[&](const Patch& state,bool applyMatrix){
+            auto raw=state.ti2FilterEnvelopeControls;
+            raw[3]=state.filterEnvelopeSlope;
+            if(applyMatrix)raw[control]=std::uint8_t(std::min(127,int(raw[control])+7));
+            return ti2::filterEnvelopeParameters(resource,raw,rateScale);
+        };
+        const auto base=parameters(patch,false);
+        const unsigned attackFrames=unsigned((base.attackTarget+4*base.attack-1)/(4*base.attack))*16;
+        // Retarget once just before and once exactly at a ramp boundary.
+        const unsigned after=matrix?32:37;
+        const unsigned sustainFrames=48000;
+        const unsigned prefix=control==0?after:control==1?attackFrames+after:sustainFrames+(control==4?0:after);
+        ti2::AudibleEnvelope oracle;
+        oracle.configure(base);
+        oracle.start();
+        oracle.process();
+        if(matrix)oracle.update(parameters(patch,true)); // First matrix tick follows the first sample.
+        advance(oracle,prefix-1);
+        for(auto* engine:{subject.get(),split.get(),unchanged.get(),carrier.get()})renderPrefix(*engine,prefix);
+        if(control==4){
+            oracle.stop();
+            advance(oracle,after);
+            for(auto* engine:{subject.get(),split.get(),unchanged.get(),carrier.get()}){
+                engine->noteOff(69);
+                renderPrefix(*engine,after);
+            }
+        }
+
+        auto edited=patch;
+        if(control==3)edited.filterEnvelopeSlope=0;
+        else edited.ti2FilterEnvelopeControls[control]=0;
+        oracle.update(parameters(edited,matrix));
+        std::array<float,frames> left{},right{},splitLeft{},splitRight{},oldLeft{},oldRight{},dryLeft{},dryRight{};
+        allocation_probe::allocations=0;
+        allocation_probe::trackAllocations=true;
+        const bool installed=subject->setPatch(edited)&&split->setPatch(edited);
+        const bool retained=subject->activeVoices()==1 && split->activeVoices()==1;
+        subject->render(left.data(),right.data(),frames);
+        unchanged->render(oldLeft.data(),oldRight.data(),frames);
+        carrier->render(dryLeft.data(),dryRight.data(),frames);
+        for(unsigned i=0;i<frames;){
+            const auto count=std::min(37u,frames-i);
+            split->render(splitLeft.data()+i,splitRight.data()+i,count);
+            i+=count;
+        }
+        allocation_probe::trackAllocations=false;
+        check(installed && retained,"live filter attack, decay, sustain, slope and release preserve voices");
+        check(!allocation_probe::allocations && left==splitLeft && right==splitRight,
+              "live filter edits are allocation-free and host-block independent");
+        const unsigned remaining=(16-(prefix+(control==4?after:0))%16)%16;
+        double difference=0;
+        for(unsigned i=0;i<frames;++i){
+            const double scale=1-depth*oracle.process();
+            check(std::abs(left[i]-dryLeft[i]*scale)<2e-8 && std::abs(right[i]-dryRight[i]*scale)<2e-8,
+                  "filter edit uses the new coefficient and last matrix offsets at the next natural ramp boundary");
+            if(i<remaining)
+                check(left[i]==oldLeft[i] && right[i]==oldRight[i],"live filter edit finishes the existing ramp exactly");
+            difference+=std::abs(left[i]-oldLeft[i])+std::abs(right[i]-oldRight[i]);
+        }
+        check(difference>1e-6,"each live filter envelope coefficient changes the sounding note or tail");
+    }
+}
+
+void testLiveFilterEnvelopeCadence(){
+    using namespace virion;
+    const auto resource=varyingTables();
+    Patch patch;
+    patch.oscillator1=patch.oscillator2=Waveform::sine;
+    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+    patch.ti2FilterEnvelope=true;
+    patch.ti2FilterEnvelopeControls={1,64,120,64,64};
+    patch.modulation[0]={ModSource::filterEnvelope,ModDestination::amplitude,-.5};
+    patch.tiModulation.enabled=true;
+    // The sustain edit is inaudible after the fixed velocity offset clamps
+    // both values. The independent LFO route detects a restarted matrix tick.
+    patch.tiModulation.slots[0]={24,{35,0,0},{20,0,0}};
+    patch.tiModulation.slots[1]={21,{1,0,0},{30,0,0}};
+    patch.lfos[0]={LfoWave::sine,19.,false,1.};
+    auto subject=std::make_unique<Engine>(),reference=std::make_unique<Engine>();
+    for(auto* engine:{subject.get(),reference.get()}){
+        check(engine->setTI2EnvelopeTables(resource)&&engine->setPatch(patch),"filter modulation cadence fixture installs");
+        engine->noteOn(69,127);
+        renderPrefix(*engine,4101);
+    }
+    patch.ti2FilterEnvelopeControls[2]=127;
+    check(subject->setPatch(patch)&&subject->activeVoices()==1,"clamped raw edit preserves the current voice");
+    std::array<float,1024> left{},right{},expectedLeft{},expectedRight{};
+    subject->render(left.data(),right.data(),left.size());
+    reference->render(expectedLeft.data(),expectedRight.data(),expectedLeft.size());
+    check(left==expectedLeft && right==expectedRight,"filter-only edit preserves the existing matrix cadence");
 }
 }
 int main(int argc,char** argv){
     using namespace virion;
-    testLiveAmplitudeEnvelopes();testLiveAmplitudeEngine();
-    std::cout<<"PASS: live AMP stage/ramp/slope updates, terminal states, two-rate Engine audio and unchanged filter reset policy\n";
+    testLiveAmplitudeEnvelopes();testLiveAmplitudeEngine();testLiveFilterEngine();testLiveFilterEnvelopeCadence();
+    std::cout<<"PASS: live AMP and filter stage/ramp/slope updates, terminal states, two-rate audio, matrix cadence and mode resets\n";
     // A linear attack at Q23/128 per tick reaches the observed 127/128 target at 127*16 samples.
     ti2::AudibleEnvelope env;env.configure({16384,-16384,0x200000,0,-524288});env.start();
     double last=0;

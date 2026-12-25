@@ -150,19 +150,16 @@ correct TI2 sound: complete parameter conversion and several oscillator/effect
 models remain unfinished. Sampled wave resources stay local under their
 personal-use terms. See [sample archive findings](docs/research/sampled-wavetables.md).
 
-The [optional recovered TI2 amplitude adapter](docs/research/ti2-envelope-integration.md)
-now drives native audio using user-extracted resources. Full EDM sound parity
-remains unfinished.
+The regular AMP and filter ADSRs use the recovered TI2 envelopes when the
+envelope tables are installed. Fresh SysEx imports retain the original attack,
+decay, sustain, slope and release controls. Full EDM sound parity remains
+unfinished. See the [amplitude envelope report](docs/research/ti2-envelope-integration.md)
+and [filter-envelope report](docs/research/ti2-filter-envelope-integration.md).
 
 The [recovered classic filter integration](docs/research/ti2-filter-integration.md) now
 implements all eight main filter-1 modes and all four filter-2 modes, including
 recovered analog control/sample kernels. All 256 EDM presets have been compared;
 full sound parity remains unfinished.
-
-An opt-in recovered filter-envelope adapter adds raw TI2 attack, decay, sustain,
-slope and release processing. Imported presets retain the legacy default because
-experimental full-bank comparisons exposed clipping regressions. See the
-[filter-envelope integration report](docs/research/ti2-filter-envelope-integration.md).
 
 The separate [100-agent filter/LFO/envelope campaign](docs/research/ti2-filter-lfo-envelope-campaign.md)
 records completed audits, tested corrections and remaining runtime proof gaps.

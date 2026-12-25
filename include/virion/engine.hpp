@@ -25,6 +25,7 @@
 #include <new>
 #include <type_traits>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 namespace virion {
@@ -277,7 +278,23 @@ public:
         patch.effects=patch_.effects;
         const bool effectsOnly=nextEffects.expanded==patch_.effects.expanded && samePatch(patch,patch_);
         patch.effects=nextEffects;
-        if (!effectsOnly && !arpeggiator_.configure(patch.arpeggiator, arpPatterns_, patch.tiModulation.enabled)) return false;
+        const bool filterEnvelopeParametersChanged=
+            patch.ti2FilterEnvelopeControls!=patch_.ti2FilterEnvelopeControls ||
+            patch.filterEnvelopeSlope!=patch_.filterEnvelopeSlope;
+        const bool liveFilterEdit=ti2TablesLoaded_ && patch.ti2FilterEnvelope && filterEnvelopeParametersChanged;
+        bool filterEnvelopeOnly=false;
+        if (liveFilterEdit && patch_.ti2FilterEnvelope) {
+            // The editor sends the display ADSR and recovered bytes together.
+            const auto envelope=std::exchange(patch.filterEnvelope,patch_.filterEnvelope);
+            const auto raw=std::exchange(patch.ti2FilterEnvelopeControls,patch_.ti2FilterEnvelopeControls);
+            const auto slope=std::exchange(patch.filterEnvelopeSlope,patch_.filterEnvelopeSlope);
+            filterEnvelopeOnly=samePatch(patch,patch_);
+            patch.filterEnvelope=envelope;
+            patch.ti2FilterEnvelopeControls=raw;
+            patch.filterEnvelopeSlope=slope;
+        }
+        const bool refreshRouting=!effectsOnly && !filterEnvelopeOnly;
+        if (refreshRouting && !arpeggiator_.configure(patch.arpeggiator, arpPatterns_, patch.tiModulation.enabled)) return false;
         const bool keyModeChanged = patch.keyMode != patch_.keyMode;
         const bool arpChanged = patch.arpeggiator.mode != patch_.arpeggiator.mode;
         const bool addedUnisonLanes = unsigned(patch.unison) > unsigned(patch_.unison);
@@ -288,9 +305,7 @@ public:
         const bool classicChanged=patch.ti2ClassicCoupled!=patch_.ti2ClassicCoupled || (patch.ti2ClassicCoupled&&patch.classicShapes[0]!=patch_.classicShapes[0]);
         const bool amplitudeControlsChanged=patch.ti2AmplitudeControls!=patch_.ti2AmplitudeControls;
         const bool envelopeReset=patch.ti2Amplitude!=patch_.ti2Amplitude ||
-            patch.ti2FilterEnvelope!=patch_.ti2FilterEnvelope ||
-            (patch.ti2FilterEnvelope && (patch.ti2FilterEnvelopeControls!=patch_.ti2FilterEnvelopeControls ||
-                patch.filterEnvelopeSlope!=patch_.filterEnvelopeSlope));
+            patch.ti2FilterEnvelope!=patch_.ti2FilterEnvelope;
         const std::array<Waveform,3> previousWaves{{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3}};
         const std::array<Waveform,3> nextWaves{{patch.oscillator1,patch.oscillator2,patch.oscillator3}};
         for(size_t source=0;activeVoices()>0 && source<previousWaves.size();++source) {
@@ -314,27 +329,32 @@ public:
             !detail::patchValueEqual(patch.amplitude,patch_.amplitude) ||
             !detail::patchValueEqual(patch.filterEnvelope,patch_.filterEnvelope) ||
             !detail::patchValueEqual(patch.modulationEnvelopes,patch_.modulationEnvelopes);
-        const bool filterEnvelopeParametersChanged=
-            patch.ti2FilterEnvelopeControls!=patch_.ti2FilterEnvelopeControls ||
-            patch.filterEnvelopeSlope!=patch_.filterEnvelopeSlope;
         const bool sendProvenanceChanged = patch.tiModulation.enabled!=patch_.tiModulation.enabled;
         patch_ = patch;
         refreshPatchComplexity();
         if (sendProvenanceChanged) refreshTI2EffectSends();
-        if (midiBendValue_ != 0.) midiPitchBend(midiBendValue_);
+        if (!filterEnvelopeOnly && midiBendValue_ != 0.) midiPitchBend(midiBendValue_);
         if(genericEnvelopeRatesChanged)refreshEnvelopeRates();
         refreshTI2Envelope(filterEnvelopeParametersChanged,amplitudeControlsChanged);
         if(ti2TablesLoaded_ && envelopeReset)panic();
-        else if(ti2TablesLoaded_ && patch_.ti2Amplitude && amplitudeControlsChanged)
-            for(auto& voice:voices_)if(voice.envelope.active())voice.envelope.updateTI2(ti2Amplitude_);
-        if(!effectsOnly)refreshModulation();
+        else {
+            if(ti2TablesLoaded_ && patch_.ti2Amplitude && amplitudeControlsChanged)
+                for(auto& voice:voices_)if(voice.envelope.active())voice.envelope.updateTI2(ti2Amplitude_);
+            if(liveFilterEdit)for(auto& voice:voices_)if(voice.envelope.active()) {
+                // A filter-only edit retains the last matrix offsets and
+                // control tick. Reapply those offsets before the next ramp.
+                if(filterEnvelopeOnly && voice.tiFilterEnvPrepared)prepareTIModulatedEnvelope(voice,false);
+                else voice.filterEnvelope.updateTI2(ti2FilterEnvelope_);
+            }
+        }
+        if(refreshRouting)refreshModulation();
         if(classicChanged)std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
         if(modesChanged)invalidateFilterDesignCache();
         if (modesChanged) for (auto& voice : voices_) {
             for (auto& lane : voice.lanes) { lane.filter1 = {}; lane.filter2 = {}; }
             voice.tick = 0;
         }
-        if(!effectsOnly)for (auto& voice : voices_) {
+        if(refreshRouting)for (auto& voice : voices_) {
             voice.tick = 0;
             if (addedUnisonLanes && voice.envelope.active())
                 voice.usedLanes = std::max(voice.usedLanes, std::uint8_t(patch_.unison));
@@ -348,7 +368,7 @@ public:
             heldKeys_.clear();previousVoice_=voices_.size();arpeggiator_.reset();
         }
         else if (arpChanged) allNotesOff();
-        setTargets(false);
+        if(!filterEnvelopeOnly)setTargets(false);
         if(ti2FineDrift_ && !effectsOnly)fineRuntime_.stopForUnsupportedScope();
         return true;
     }
