@@ -1565,9 +1565,9 @@ private:
         const auto morphRaw=originalShape*127;
         return {weights,originalShape,morphRaw,shape<0x400000};
     }
-    // Source-local ratios are pure functions of the complete final exponent.
-    // Keep these three last values across voices/control ticks/render calls;
-    // all note/keyfollow/detune contributions are already present in each key.
+    // Pitch ratios are pure functions of the complete final exponent.
+    // Keep source ratios and the common ratio across voices/control ticks/render calls;
+    // Callers keep their remaining frequency/rate arithmetic in its original order.
     double sourcePitchRatio(unsigned source,double exponent) {
         // Nonfinite values retain the original libm call behavior.
         if(!std::isfinite(exponent))return std::exp2(exponent);
@@ -2488,7 +2488,7 @@ private:
     }
     void updateVoice(Voice& voice, const std::array<double, controlCount>& c, const Modulation& mod, double filterEnv,
                      UnisonDetune& detuneRatios) {
-        const double base = voice.frequency * std::exp2((c[bend] + (std::clamp(mod.pitch, -48.0, 48.0) + mod.glide)) / 12.0) / sampleRate_;
+        const double base = voice.frequency * sourcePitchRatio(3,(c[bend] + (std::clamp(mod.pitch, -48.0, 48.0) + mod.glide)) / 12.0) / sampleRate_;
         const double common = c[envAmount] * filterEnv + c[keyTrack] * (voice.note + mod.glide - 60.0) / 12.0 +
             c[velocityCutoff] * voice.velocity;
         const double key=(voice.note+mod.glide-double(patch_.filterKeytrackBase))/12;
@@ -2775,9 +2775,9 @@ private:
     bool ti2FineDrift_=false;
     int64_t fineCoefficient_=0;
     UnisonDetune unisonDetuneMemo_{};
-    std::array<std::uint64_t,3> sourcePitchKeys_{};
-    std::array<double,3> sourcePitchRatios_{};
-    std::array<bool,3> sourcePitchReady_{};
+    std::array<std::uint64_t,4> sourcePitchKeys_{};
+    std::array<double,4> sourcePitchRatios_{};
+    std::array<bool,4> sourcePitchReady_{};
     std::array<Voice, maxPolyphonicNotes> voices_{};
     std::array<Lfo, 3> lfos_{};
     std::array<double, tiMatrixControllers.size()> tiControllers_{};
