@@ -1503,6 +1503,32 @@ class MpcSkinTests(unittest.TestCase):
                  if (row['Tab'],row['SubTab'])==(tab['fnKeyIndex']+1,tab['fnKeySubIndex']+1))
         return {key:aliases.get(index,index) for key,index in row['Q-Links'].items()}
 
+    def test_native_tab_sections_keep_filters_independent_and_settings_last(self):
+        self._require_native_tabs()
+        import mpc_navigation
+        self.assertEqual(mpc_navigation.FUNCTION_KEYS,('MAIN','OSC','FILTER','MOD','FX','ARP'))
+        self.assertEqual([mpc_navigation.function_section(section) for section in ('FILTER','ENV','LFO')],
+                         ['FILTER','MOD','MOD'])
+        self.assertEqual(mpc_navigation.NATIVE_FUNCTION_KEYS,
+                         ('MAIN','OSC','FILTER','MATRIX','FX','ARP','SETTINGS'))
+        expected=[('MAIN',0,0),('OSC',1,0),('OSC COMMON',1,1),
+                  ('FILTER',2,0),('FILTER COMMON',2,1),
+                  ('ENV',3,0),('LFO',3,1),('MATRIX',3,2),
+                  ('FX',4,0),('STEP 2 / 2',4,1),
+                  ('ARP1-16',5,0),('ARP17-32',5,1),('SETTINGS',6,0)]
+        self.assertEqual([(tab['tabName'],tab['fnKeyIndex'],tab['fnKeySubIndex'])
+                          for tab in self.native_tui['tabs']],expected)
+        rows=self.native_qlinks['Screen Mode Q-Links']['map']
+        locations=[(function+1,subtab+1) for _,function,subtab in expected]
+        self.assertEqual([(row['Tab'],row['SubTab']) for row in rows],locations)
+        self.assertEqual(len(set(locations)),len(locations))
+        for tab,row in zip(self.logical_pages,rows):
+            with self.subTest(tab=tab['tabName']):
+                self.assertEqual(set(row['Q-Links']),{f'Q-Link {slot}' for slot in range(1,17)})
+                page=next(page for page in self.layout if not page.get('native_hidden') and not page.get('is_more')
+                          and (page['function_key'],page['subtab'])==(tab['fnKeyIndex'],tab['fnKeySubIndex']))
+                self.assertEqual(row['Bank Direction'],page['bank_direction'])
+
     def test_native_tab_patch_and_master_use_separate_bindings(self):
         self._require_native_tabs()
         byid={param['id']:index for index,param in enumerate(self.params)}
@@ -1527,12 +1553,41 @@ class MpcSkinTests(unittest.TestCase):
             self.assertTrue({*(f'p{index}-mixerMain' for index in controls.values()),
                              'HeaderPatch','HeaderMaster'}.isdisjoint(types))
 
+    def test_native_tab_settings_complexity_and_capacity_are_readonly(self):
+        self._require_native_tabs()
+        page=next(page for page in self.layout if page['kind']=='settings')
+        native_tab=next(tab for tab in self.native_tui['tabs']
+                        if (tab['fnKeyIndex'],tab['fnKeySubIndex'])==(page['function_key'],page['subtab']))
+        nodes=native_tab['componentDefinition']['componentsData']
+        by_name={node['componentData']['name']:node for node in nodes}
+        names={'visual.patchComplexity':'Patch complexity level',
+               'visual.patchCapacity':'Patch reference capacity',
+               'visual.patchNoteLimit':'Patch note limit',
+               'visual.patchFx':'Patch global effects'}
+        targets=set(self._native_screen_qlinks(native_tab).values())
+        for identity,name in names.items():
+            index=next(i for i,p in enumerate(self.params) if p['id']==identity)
+            parameter=self.params[index]
+            self.assertTrue(parameter['readonly'])
+            self.assertNotIn(index,targets)
+            node=by_name[name]
+            self.assertEqual(node['componentData']['data']['type'],'Value')
+            self.assertEqual(node['handle remapping']['map'],[
+                {'key':'Data','value':f'Parameter {self.native_aliases.get(index,index)}'}])
+            self.assertEqual(node['bounds']['acceptsHWFocus'],'No')
+        capacity=by_name['Remaining reference note capacity']
+        self.assertEqual(capacity['componentData']['type'],'Slider')
+        self.assertEqual(capacity['componentData']['data']['sliderType'],'ColourBar')
+        index=next(i for i,p in enumerate(self.params) if p['id']=='visual.patchCapacity')
+        self.assertEqual(capacity['componentData']['data']['handleName'],f'Parameter {self.native_aliases.get(index,index)}')
+        self.assertIn('Read-only patch capacity',by_name)
+
     def test_native_tab_settings_has_key_mode_and_a_glide_knob(self):
         self._require_native_tabs()
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}
         page=next(page for page in self.layout if page['kind']=='settings')
         tab=self._page_tab(page)
-        self.assertEqual((tab['tabName'],tab['fnKeyIndex'],tab['fnKeySubIndex']),('SETTINGS',2,0))
+        self.assertEqual((tab['tabName'],tab['fnKeyIndex'],tab['fnKeySubIndex']),('SETTINGS',6,0))
         slots={self.params[slot['index']]['id']:slot for slot in page['slots']}
         self.assertIn('keyMode',slots)
         self.assertIn(f'ChoicePanel{byid["keyMode"]}',self.defs)
@@ -1702,7 +1757,7 @@ class MpcSkinTests(unittest.TestCase):
                 self.assertEqual(binding['DepthQLink'],parameter('ui.matrix.qlink13'))
 
         native_links=self.native_qlinks['Screen Mode Q-Links']['map']
-        filters=next(row for row in native_links if (row['Tab'],row['SubTab'])==(2,3))
+        filters=next(row for row in native_links if (row['Tab'],row['SubTab'])==(3,1))
         index=byid['ui.filter2.cutoffOrOffset']
         self.assertEqual(filters['Q-Links']['Q-Link 14'],self.native_aliases.get(index,index))
         for identity in ('cutoff2Hz','filter1.graph.offset'):
@@ -1716,7 +1771,7 @@ class MpcSkinTests(unittest.TestCase):
         byid={param['id']:index for index,param in enumerate(self.params)}
         registered=[tab for tab in self.logical_pages if tab['fnKeyIndex']==1]
         self.assertEqual([(tab['tabName'],tab['fnKeySubIndex']) for tab in registered],
-                         [('OSC',0),('OSC COMMON',1),('FILTER',2),('FILTER COMMON',3)])
+                         [('OSC',0),('OSC COMMON',1)])
         page=next(page for page in self.layout if page.get('combined_sources'))
         self.assertEqual((page['title'],page['source_ids'],page['page_id']),('OSCILLATORS',[0,1,2],2))
         self.assertEqual(self._page_tab(page),registered[0])
@@ -1948,13 +2003,15 @@ class MpcSkinTests(unittest.TestCase):
         import mpc_filter_panels
         pages={page['title']:page for page in self.layout}
         primary,common=(pages[title] for title in ('DUAL FILTERS','FILTER COMMON'))
-        self.assertEqual((primary['function_key'],primary['subtab'],primary['page_id']),(1,2,6))
-        self.assertEqual((common['function_key'],common['subtab'],common['page_id']),(1,3,7))
+        self.assertEqual((primary['section'],primary['function_key'],primary['subtab'],primary['page_id']),
+                         ('FILTER',2,0,6))
+        self.assertEqual((common['section'],common['function_key'],common['subtab'],common['page_id']),
+                         ('FILTER',2,1,7))
         self.assertFalse(primary.get('has_more',False))
         self.assertFalse(common['is_more'])
-        tabs=[tab for tab in self.logical_pages if tab['fnKeyIndex']==1 and tab['fnKeySubIndex']>=2]
+        tabs=[tab for tab in self.logical_pages if tab['fnKeyIndex']==2]
         self.assertEqual([(tab['tabName'],tab['fnKeySubIndex']) for tab in tabs],
-                         [('FILTER',2),('FILTER COMMON',3)])
+                         [('FILTER',0),('FILTER COMMON',1)])
         self.assertEqual([self._page_tab(page) for page in (primary,common)],tabs)
         self.assertNotIn('NativeMoreScene7',self.defs)
         root=tabs[0]['componentDefinition']['componentsData']
@@ -1965,7 +2022,16 @@ class MpcSkinTests(unittest.TestCase):
         self.assertEqual(states,{f'FilterSettingsState{index}' for index in range(3)})
         self.assertEqual({self.params[slot['index']]['id'] for slot in common['slots']},
                          {pair[0] for group in mpc_filter_panels.GROUPS for pair in group if pair})
-        self.assertEqual(len(self._native_screen_qlinks(tabs[1])),16)
+        byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        expected=['filter1KeyTracking','filter2KeyTracking',None,None,
+                  'filter1EnvelopeOctaves','filter2EnvelopeOctaves',None,None,
+                  'resonanceQ','resonance2Q',None,None,
+                  'cutoffHz','ui.filter2.cutoffOrOffset','filter1Mode','filter2Mode']
+        self.assertEqual(self._native_screen_qlinks(tabs[0]),
+                         {f'Q-Link {slot}':byid[identity] if identity else -1
+                          for slot,identity in enumerate(expected,1)})
+        self.assertEqual(self._native_screen_qlinks(tabs[1]),
+                         {f'Q-Link {slot}':-1 for slot in range(1,17)})
 
     def test_native_tab_filter_link_selects_direct_cutoff_or_offset(self):
         self._require_native_tabs()
@@ -2299,7 +2365,7 @@ class MpcSkinTests(unittest.TestCase):
             return sum(1+(mounted(definitions[node['componentData']['type']])
                            if node['componentData']['type'] in definitions else 0)
                        for node in scene['componentsData'])
-        for group,sub,limit,picker_count in ((3,0,460,0),(1,0,1800,1),(1,2,800,1),(2,0,100,1)):
+        for group,sub,limit,picker_count in ((3,0,460,0),(1,0,1800,1),(2,0,800,1),(6,0,100,1)):
             tab=next(t for t in page['tabs'] if (t['fnKeyIndex'],t['fnKeySubIndex'])==(group,sub))
             scene=tab['componentDefinition']
             self.assertEqual(sum(node['componentData']['type']=='NativeSharedChoicePicker'

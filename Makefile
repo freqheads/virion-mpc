@@ -12,6 +12,7 @@ all test: build/ti2-fine-runtime-test build/ti2-source-history-test build/ti2-cl
 all test: build/vital-wavetable-default-test
 all test: build/key-mode-test
 all test: build/paired-filter-test
+all test: build/polyphony-budget-test
 all test: build/rhythm-delay-stability-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
@@ -57,6 +58,9 @@ build/ti2-section-gain-test: tests/ti2_section_gain_test.cpp tests/allocation_pr
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/paired-filter-test: tests/paired_filter_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/polyphony-budget-test: tests/polyphony_budget_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp mpc/Virion/src/PatchComplexity.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/patch-update-test: tests/patch_update_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
@@ -137,6 +141,7 @@ build/sysex-test: tests/sysex_test.cpp $(HEADERS) | build
 
 test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-fine-state-test build/ti2-classic-pitch-test build/classic-keyfollow-test build/legacy-unison-import-test build/native-output-rate-test build/serial-filter-balance-test build/effects-test build/ti2-section-gain-test build/patch-update-test build/ti2-classic-test build/ti2-oscillator-engine-test build/benchmark build/ti2-filter-test build/ti2-envelope-engine-test build/ti2-kernel-test build/ti2-envelope-tables-test build/render-sequence build/virus-import-test build/sysex-test build/render-demo build/preset-tool build/wavetable-test build/arpeggiator-test build/virus-bank-test build/oscillator-stack-test build/triangle-test build/engine-test build/features-test build/preset-test build/classic-shape-test build/wave-tool
 	./build/paired-filter-test
+	./build/polyphony-budget-test
 	./build/vital-wavetable-default-test
 	./build/ti2-classic-cycle-test
 	./build/ti2-fine-runtime-test

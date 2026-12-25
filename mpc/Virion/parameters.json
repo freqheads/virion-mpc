@@ -78453,5 +78453,49 @@
     "scale": 1,
     "unit": "",
     "readonly": true
+  },
+  {
+    "id": "visual.patchComplexity",
+    "name": "Estimated Patch Complexity",
+    "kind": "float",
+    "min": 1,
+    "max": 128,
+    "default": 1,
+    "scale": 1,
+    "unit": "x",
+    "readonly": true
+  },
+  {
+    "id": "visual.patchCapacity",
+    "name": "Estimated Reference Note Capacity",
+    "kind": "float",
+    "min": 0,
+    "max": 100,
+    "default": 100,
+    "scale": 1,
+    "unit": "%",
+    "readonly": true
+  },
+  {
+    "id": "visual.patchFx",
+    "name": "Active Global Effects",
+    "kind": "int",
+    "min": 0,
+    "max": 16,
+    "default": 0,
+    "scale": 1,
+    "unit": "FX",
+    "readonly": true
+  },
+  {
+    "id": "visual.patchNoteLimit",
+    "name": "Polyphonic Note Limit",
+    "kind": "int",
+    "min": 1,
+    "max": 16,
+    "default": 16,
+    "scale": 1,
+    "unit": "notes",
+    "readonly": true
   }
 ]

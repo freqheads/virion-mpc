@@ -1744,9 +1744,106 @@ void testAutomaticNativeOscillatorPlots(bool requireTables=false,bool densePaths
     check(wait([&]{return plugin->visualWorkerTick()>=settledTick+5;}) &&
           host.notificationCallbacks.load()==settledCallbacks,
           "settled automatic plots do not repeat host callbacks");
+    // Exercise the plugin boundary used when the native host revisits cached
+    // OSC/Main controls. This models parameter reads and harmless readbacks,
+    // not native skin construction or its component/listener lifetime.
+    const std::array<int,10> oscillatorReadbacks{{kOscillatorTypeParameters[0],
+        kClassicUIShapeParameters[0],kClassicDualParameters[0],kWavetableIdParameters[0],
+        kWavetablePositionParameters[0],virion_native_graph::parameter(0,0),
+        virion_native_graph::parameter(0,48),virion_native_graph::parameter(0,96),
+        kNativeTableAvailableParameters[0],kNativeTablePathParameters[0][0]}};
+    const std::array<int,10> mainReadbacks{{indexOf(*plugin,"unison"),
+        indexOf(*plugin,"oscillatorMix"),indexOf(*plugin,"cutoffHz"),
+        indexOf(*plugin,"resonanceQ"),indexOf(*plugin,"cutoff2Hz"),
+        indexOf(*plugin,"resonance2Q"),kClassicUIShapeParameters[0],
+        kClassicDualParameters[0],kNativeTableAvailableParameters[0],
+        kNativeTablePathParameters[0][1]}};
+    const std::array<int,2> ordinaryEchoes{{indexOf(*plugin,"unison"),indexOf(*plugin,"cutoffHz")}};
+    const auto revisitComputations=plugin->visualComputeCount();
+    const auto revisitGraphCallbacks=host.graphCallbacks.load();
+    const auto revisitCallbacks=host.notificationCallbacks.load();
+    const auto revisitScans=plugin->hostUpdateScanCount();
+    for(int revisit=0;revisit<50;++revisit) {
+        const auto& readbacks=revisit%2?mainReadbacks:oscillatorReadbacks;
+        size_t readCount=0;
+        for(const int index:readbacks) {
+            const int physical=plugin->hostParameter(index);
+            if(physical<0)continue; // Compact skins omit unused graph carriers.
+            const float normal=effect.getParameter(&effect,physical);
+            check(std::isfinite(normal) && normal>=0.f && normal<=1.f,
+                  "revisited native controls retain finite normalized readbacks");
+            char text[64]{};
+            for(const int opcode:{effGetParamName,effGetParamDisplay,effGetParamLabel})
+                effect.dispatcher(&effect,opcode,physical,0,text,0);
+            check(effect.getParameter(&effect,physical)==normal,
+                  "native value/name/display reads leave their parameter unchanged");
+            ++readCount;
+        }
+        check(readCount>0,"each simulated OSC/Main revisit reads published native handles");
+        for(const int index:ordinaryEchoes) {
+            const int physical=plugin->hostParameter(index);
+            check(physical>=0,"ordinary host readbacks use published sound controls");
+            effect.setParameter(&effect,physical,effect.getParameter(&effect,physical));
+        }
+        const auto revisitTick=plugin->visualWorkerTick();
+        check(wait([&]{return plugin->visualWorkerTick()>=revisitTick+2 && plugin->visualsReady();}),
+              "every repeated native readback reaches a settled worker boundary");
+        check(plugin->visualComputeCount()==revisitComputations &&
+              host.graphCallbacks.load()==revisitGraphCallbacks,
+              "unchanged native revisits do not accumulate graph computation or publication");
+        check(host.notificationCallbacks.load()==revisitCallbacks &&
+              plugin->hostUpdateScanCount()==revisitScans,
+              "ordinary same-value echoes do not accumulate callback or host-scan work");
+    }
     check(host.highParameterCallbacks.load()==0 && host.audioCallbacks.load()==0 && host.maxTickNotifications.load()<=16,
           "automatic oscillator plots retain low handles and a bounded off-audio callback queue");
     std::cout<<"PASS: automatic native oscillator plots"<<(hasTables?", full cached surface and live Position highlight":" with no optional table resource")<<"\n";
+}
+
+void testPatchComplexityReadbacks() {
+    CachedHost host;AEffect effect{};effect.user=&host;
+    auto plugin=std::make_unique<Virion>(true);
+    effect.object=plugin.get();effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
+    effect.dispatcher=&virionDispatcher;plugin->effect_=&effect;plugin->host_=&CachedHost::callback;
+    plugin->set(kEngineThreadIndex,0);plugin->set(kAdaptivePolyphonyIndex,1);
+    plugin->internalSetSampleRate(48000);plugin->internalSetBlockSize(32);plugin->resumeAudio();
+    const auto wait=[&](auto ready){for(int i=0;i<3000;++i){if(ready())return true;std::this_thread::sleep_for(std::chrono::milliseconds(2));}return false;};
+    virion::Patch patch;patch.oscillator1=patch.oscillator2=virion::Waveform::sine;
+    patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;
+    patch.unison=virion::UnisonCount::four;patch.oscillator3Level=0;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && plugin->get(kPatchComplexityIndex)==4 &&
+        plugin->get(kPatchCapacityIndex)==25 && plugin->getInt(kPatchNoteLimitIndex)==4;}),
+        "Settings score, capacity and allowed notes use the same inverse-polyphony model");
+    const auto audible=plugin->audiblePatch();
+    for(const int index:{kPatchComplexityIndex,kPatchCapacityIndex,kPatchFxIndex,kPatchNoteLimitIndex}) {
+        const int physical=plugin->hostParameter(index);check(physical>=0 && physical<kNativeMpcParameterLimit,"complexity output has a native-safe alias");
+        const float before=plugin->getNormalised(index);
+        effect.setParameter(&effect,physical,before<.5f?1.f:0.f);
+        check(plugin->getNormalised(index)==before,"complexity outputs reject live host writes");
+        check(!plugin->param(index).automatable,"complexity readouts never become sound automation");
+    }
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(virion::samePatch(audible,plugin->audiblePatch()),"reading or editing the meter cannot alter the sound patch");
+    const auto meterCallbacks=[&] {
+        unsigned count=0;
+        for(const int index:{kPatchComplexityIndex,kPatchCapacityIndex,kPatchFxIndex,kPatchNoteLimitIndex})
+            count+=host.parameterCallbacks[size_t(index)].load();
+        return count;
+    };
+    const auto tick=plugin->visualWorkerTick();
+    const auto callbacks=meterCallbacks();
+    // Native filter detail may still refine its own geometry after a ready
+    // preview. Observe the meter's outputs independently from that work.
+    check(wait([&]{return plugin->visualWorkerTick()>=tick+5;}) && meterCallbacks()==callbacks,
+          "a settled meter adds no recurring idle notifications");
+    plugin->set(kAdaptivePolyphonyIndex,0);plugin->resumeAudio();
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchNoteLimitIndex)==16;}) &&
+          plugin->get(kPatchComplexityIndex)==4,"Adaptive Off keeps the hard note maximum while retaining the patch cost estimate");
+    std::cout<<"PASS: readonly Settings inverse-capacity meter, actual adaptive policy and idle notification gating\n";
 }
 
 void testPageQLinkProxies() {
@@ -4269,6 +4366,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--shared-visual-cache-test"){testSharedVisualCurveCache();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-surface-test"){testAutomaticNativeOscillatorPlots(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--native-wavetable-path-test"){testAutomaticNativeOscillatorPlots(true,true);return 0;}
+    if(argc==2 && std::string(argv[1])=="--patch-complexity-test"){testPatchComplexityReadbacks();return 0;}
     if(argc==2 && std::string(argv[1])=="--page-proxy-echo-test"){testImportedQLinkMirrorEcho();return 0;}
     if(argc==2 && std::string(argv[1])=="--master-volume-test"){testMasterVolume();return 0;}
     if(argc==2 && std::string(argv[1])=="--engine-project-settings-test"){testEngineProjectSettings();return 0;}
@@ -4429,5 +4527,6 @@ int main(int argc,char** argv) {
     testMasterVolume();testEngineProjectSettings();testFactoryArpRestore();testFactoryPresetApply();testPresetNotificationCoalescing();testNativePresetHeaderRefresh();testNativeParameterAliases();testNativeSoftKnobs();testSharedKnobs();testHeldAmpEnvelopeEdits();
     testLazyGraphPages();testNativeGraphDemand();testNativeFilterLatestFrame();testSharedVisualCurveCache();testPageQLinkProxies();testImportedQLinkMirrorEcho();
     testAutomaticNativeOscillatorPlots();
+    testPatchComplexityReadbacks();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }

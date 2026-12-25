@@ -235,14 +235,19 @@ the shared unison filter run automatically.
   remain available, and the setting adds no latency. The Analog ladder processes
   the combined signal, which changes how it responds to drive. Shared mode
   uses the scalar filter path. Unison 1 uses the usual single-lane path.
-- **Voice Budget** estimates the work per note
-  from oscillator modes, number of lanes, filter modes and modulation. It
-  admits up to 16 notes for light patches and fewer for heavier ones. It
+- **Voice Budget** uses the documented Access resource penalties to estimate
+  remaining note capacity: Unison divides by its count, Analog filtering and
+  Wavetable PWM/Complex Grain or Formant each halve it, and OSC3 reduces it
+  by a quarter. Virion multiplies these factors once per patch, then rounds
+  down once; this combination is an approximation, not TI2's unpublished
+  allocator. It admits at most 16 polyphonic notes. Each note can contain up
+  to eight Unison synthesis voices, for up to 128 synthesis voices overall. It
   applies the limit on new note requests using the usual voice-stealing order.
   Already sounding notes can finish when an edit lowers the limit. It also
   spreads periodic control updates across notes after their initial update.
-  The score is a relative work estimate and does not measure the MPC's
-  available CPU.
+  Settings shows reciprocal complexity (Unison 3 is ×3), unrounded reference
+  capacity, the effective note budget and a separate global FX count. These
+  estimates do not measure available CPU or guarantee a buffer deadline.
 
 See the [unison and voice budget benchmark](../../docs/research/virion-unison-budget-benchmark.md) for measured CPU time and silent callback counts.
 
@@ -319,16 +324,18 @@ so triggers, option panels and close buttons resolve the same state.
 The MPC function keys select the main tabs and their steps. **More / Back**
 buttons give access to secondary controls within their parent tab.
 
-The MPC groups the editing views into six tabs.
+The generated editing order is MAIN, OSC, FILTER, MATRIX, FX, ARP, SETTINGS.
+The seventh function-key position still requires MPC hardware acceptance.
 
 | Section | States/pages | Controls |
 | --- | --- | --- |
 | MAIN | 1 | Three Soft Knobs, oscillator summaries, filter 1/2 plots and controls, amp and filter envelope previews, and the preset browser |
-| OSC | 4 | OSC editors and mixer, OSC COMMON, FILTER, FILTER COMMON |
-| SETTINGS | 1 | Key Mode, Glide, Patch and Master Volume, Engine Thread, and Voice Budget |
+| OSC | 2 | OSC editors and mixer, OSC COMMON |
+| FILTER | 2 | FILTER, FILTER COMMON |
 | MATRIX | 3 | ENV with four envelopes, LFO with two panels, and the six-slot MATRIX |
 | FX | 3 | Effects 1: Reverb, Delay, Chorus; Effects 2: Distortion & Analog Coloration, Atomizer, EQ; More: filter bank |
 | ARP | 1 | All 32 steps with individual enable, length and velocity controls |
+| SETTINGS | 1 | Key Mode, Glide, Patch and Master Volume, Engine Thread, Voice Budget, complexity and reference capacity |
 
 Choose **Effects 1** or **Effects 2** in the MPC's FX tab.
 These steps group the editors; they do not change the DSP processing order.

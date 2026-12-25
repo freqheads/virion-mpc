@@ -251,6 +251,10 @@ void testStalledWorker() {
     check(instance.process(256, {{0, 0x90, 60, 100}}).silent(),
           "first worker block is delayed");
     instance.waitForWorker();
+    const auto startup=instance.virion().engineThreadDiagnosticsForTest();
+    check(startup.submitted==1 && startup.completed==1 && startup.expectedFrames==0 &&
+          startup.deliveredFrames==0 && startup.missingFrames==0,
+          "declared startup latency is not reported as missing audio");
     instance.virion().pauseEngineWorkerForTest(true);
     check(waitFor([&] { return instance.virion().engineWorkerPausedForTest(); }),
           "fault injection pauses the engine worker before consuming requests");
@@ -282,6 +286,14 @@ void testStalledWorker() {
     instance.waitForWorker();
     check(!instance.process(256).silent(), "the worker renders new notes after recovery");
     instance.waitForWorker();
+    const auto delivery=instance.virion().engineThreadDiagnosticsForTest();
+    check(delivery.expectedFrames==delivery.deliveredFrames+delivery.missingFrames,
+          "delivery counters partition every post-latency frame");
+    check(delivery.missingFrames>0 && delivery.missingCallbacks>0 && delivery.rejectedRequests>0 &&
+          delivery.rejectedFrames>0 && delivery.staleFrames>0,
+          "nonblocking starvation records missing output, rejected work and stale responses");
+    check(delivery.peakActiveNotes>=1 && delivery.submitted==delivery.completed,
+          "worker telemetry observes actual admitted voices and completed work");
 }
 
 void testOneFrameCallbacks() {
@@ -314,6 +326,14 @@ void testOneFrameCallbacks() {
                           (callbacks - delay) * sizeof(float)) == 0,
               "the worker retains exact PCM through more than 256 pending one-frame responses");
     }
+    const auto delivery=threaded.virion().engineThreadDiagnosticsForTest();
+    check(delivery.expectedFrames==callbacks-unsigned(delay) &&
+          delivery.deliveredFrames==delivery.expectedFrames && delivery.missingFrames==0 &&
+          delivery.missingCallbacks==0 && delivery.staleFrames==0 && delivery.rejectedRequests==0 &&
+          delivery.droppedResponseFrames==0,
+          "sample-count telemetry treats delivered zero-valued samples as valid output");
+    check(direct.virion().engineThreadDiagnosticsForTest().submitted==0,
+          "the direct audio path has no fictitious worker delivery statistics");
 }
 
 void testUnpacedHost() {

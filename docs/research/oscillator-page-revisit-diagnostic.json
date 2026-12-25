@@ -1,0 +1,283 @@
+{
+  "source_commit": "c1d620c946632591e17cf719e772c882b25707c9",
+  "source_version": "0.1.19",
+  "source_manifest_sha256": "0cd586605bcf075312b1ad8c9f722a02cf3924d26f4e3d9c45c97cc01a71ce9b",
+  "files": 113,
+  "changed_files": [
+    "Plugin Skins/TUI.json"
+  ],
+  "binary_hashes": {
+    "VST/virion-arm32.so": "d779ceefb1aa15ee25f5c71d914d22d64d432efeee869470038398bc0db812c0",
+    "VST/virion-arm64.so": "e715a46c9225bc7c8339a6017ef7d738283c9c8a8fc21a7fafa7b94e77116c50"
+  },
+  "candidate_tui_sha256": "704e564f8cb8016d3ffb64695d1694a992f340345f3ded75fb9ff41461fd8bac",
+  "source_tui_sha256": "73ca438c48a32210b269b6dbb66d18fc124ee59b9b0d8d2022be439324eaa705",
+  "diagnostic_only": true,
+  "installed": false,
+  "scope": "Temporary native-plot isolation diagnostic; not a production fix",
+  "sound_control_and_action_invariants": {
+    "native_tab_metadata_and_order_identical": true,
+    "other_tabs_identical": true,
+    "retained_definition_content_identical_except_six_shield_only_containers": true,
+    "non_path_replacement_lists_identical_including_order": true,
+    "all_expanded_sound_controls_and_bindings_identical": true,
+    "all_expanded_actions_identical": true,
+    "all_expanded_readonly_shields_identical": true,
+    "sdk_ordered_parser_round_trip_identical": true,
+    "sealed_package_all_file_hashes_unchanged": true,
+    "schema_host_map_qlinks_binaries_content_untouched": true
+  },
+  "static_structure": {
+    "source_tui_sha256": "73ca438c48a32210b269b6dbb66d18fc124ee59b9b0d8d2022be439324eaa705",
+    "candidate_tui_sha256": "704e564f8cb8016d3ffb64695d1694a992f340345f3ded75fb9ff41461fd8bac",
+    "count_policy": "Expand named component placements recursively from each tab; leaves refer to native widget entries. Counts are schema structure only, not measured native objects, allocations, listeners, buffers or runtime lifetimes.",
+    "before_per_tab": [
+      {
+        "tab": "MAIN",
+        "function_key": 0,
+        "subtab": 0,
+        "root_entries": 148,
+        "expanded_placements": 815,
+        "envelope_leaves": 266,
+        "path_leaves": 3
+      },
+      {
+        "tab": "OSC",
+        "function_key": 1,
+        "subtab": 0,
+        "root_entries": 192,
+        "expanded_placements": 978,
+        "envelope_leaves": 216,
+        "path_leaves": 3
+      },
+      {
+        "tab": "OSC COMMON",
+        "function_key": 1,
+        "subtab": 1,
+        "root_entries": 17,
+        "expanded_placements": 192,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "FILTER",
+        "function_key": 1,
+        "subtab": 2,
+        "root_entries": 33,
+        "expanded_placements": 509,
+        "envelope_leaves": 144,
+        "path_leaves": 0
+      },
+      {
+        "tab": "FILTER COMMON",
+        "function_key": 1,
+        "subtab": 3,
+        "root_entries": 8,
+        "expanded_placements": 187,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "SETTINGS",
+        "function_key": 2,
+        "subtab": 0,
+        "root_entries": 8,
+        "expanded_placements": 86,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "ENV",
+        "function_key": 3,
+        "subtab": 0,
+        "root_entries": 23,
+        "expanded_placements": 132,
+        "envelope_leaves": 4,
+        "path_leaves": 0
+      },
+      {
+        "tab": "LFO",
+        "function_key": 3,
+        "subtab": 1,
+        "root_entries": 80,
+        "expanded_placements": 231,
+        "envelope_leaves": 64,
+        "path_leaves": 0
+      },
+      {
+        "tab": "MATRIX",
+        "function_key": 3,
+        "subtab": 2,
+        "root_entries": 132,
+        "expanded_placements": 436,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "FX",
+        "function_key": 4,
+        "subtab": 0,
+        "root_entries": 90,
+        "expanded_placements": 526,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "STEP 2 / 2",
+        "function_key": 4,
+        "subtab": 1,
+        "root_entries": 42,
+        "expanded_placements": 343,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "ARP1-16",
+        "function_key": 5,
+        "subtab": 0,
+        "root_entries": 76,
+        "expanded_placements": 274,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "ARP17-32",
+        "function_key": 5,
+        "subtab": 1,
+        "root_entries": 76,
+        "expanded_placements": 274,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      }
+    ],
+    "after_per_tab": [
+      {
+        "tab": "MAIN",
+        "function_key": 0,
+        "subtab": 0,
+        "root_entries": 49,
+        "expanded_placements": 344,
+        "envelope_leaves": 50,
+        "path_leaves": 0
+      },
+      {
+        "tab": "OSC",
+        "function_key": 1,
+        "subtab": 0,
+        "root_entries": 90,
+        "expanded_placements": 495,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "OSC COMMON",
+        "function_key": 1,
+        "subtab": 1,
+        "root_entries": 17,
+        "expanded_placements": 192,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "FILTER",
+        "function_key": 1,
+        "subtab": 2,
+        "root_entries": 33,
+        "expanded_placements": 509,
+        "envelope_leaves": 144,
+        "path_leaves": 0
+      },
+      {
+        "tab": "FILTER COMMON",
+        "function_key": 1,
+        "subtab": 3,
+        "root_entries": 8,
+        "expanded_placements": 187,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "SETTINGS",
+        "function_key": 2,
+        "subtab": 0,
+        "root_entries": 8,
+        "expanded_placements": 86,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "ENV",
+        "function_key": 3,
+        "subtab": 0,
+        "root_entries": 23,
+        "expanded_placements": 132,
+        "envelope_leaves": 4,
+        "path_leaves": 0
+      },
+      {
+        "tab": "LFO",
+        "function_key": 3,
+        "subtab": 1,
+        "root_entries": 80,
+        "expanded_placements": 231,
+        "envelope_leaves": 64,
+        "path_leaves": 0
+      },
+      {
+        "tab": "MATRIX",
+        "function_key": 3,
+        "subtab": 2,
+        "root_entries": 132,
+        "expanded_placements": 436,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "FX",
+        "function_key": 4,
+        "subtab": 0,
+        "root_entries": 90,
+        "expanded_placements": 526,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "STEP 2 / 2",
+        "function_key": 4,
+        "subtab": 1,
+        "root_entries": 42,
+        "expanded_placements": 343,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "ARP1-16",
+        "function_key": 5,
+        "subtab": 0,
+        "root_entries": 76,
+        "expanded_placements": 274,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      },
+      {
+        "tab": "ARP17-32",
+        "function_key": 5,
+        "subtab": 1,
+        "root_entries": 76,
+        "expanded_placements": 274,
+        "envelope_leaves": 0,
+        "path_leaves": 0
+      }
+    ]
+  },
+  "source_tui_bytes": 16471254,
+  "candidate_tui_bytes": 1910669,
+  "sdk_strict_validation": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "log_sha256": "f5b95dd6abdb02dce103cfbc48522efdaab6c7fb8508521d15e3f802ee63f044"
+  },
+  "approval_pending": true,
+  "restart_pending": true
+}

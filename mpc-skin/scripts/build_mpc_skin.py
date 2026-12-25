@@ -522,8 +522,8 @@ def build(sdk, *, native_tabs=False):
         elif page['kind']=='reserved':
             pass
         elif page['kind']=='settings':
-            for x,y,w,h,title in ((24,92,1232,164,'VOICE'),(24,278,440,274,'LEVELS'),
-                                  (488,278,768,274,'ENGINE')):
+            for x,y,w,h,title in ((24,92,1232,164,'VOICE'),(24,278,440,298,'LEVELS'),
+                                  (488,278,768,298,'ENGINE')):
                 d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)
                 d.text((x+22,y+18),title,font=font(17,True),fill=WHITE)
             for q,(key,x,y,w,h,style,title) in enumerate((
@@ -544,6 +544,25 @@ def build(sdk, *, native_tabs=False):
                 children.append(engine_control(identity,key,title,hint,x,y,342,64))
                 slots.append(dict(index=byid[identity],x=x,y=y,w=342,h=64,style='engineSetting',
                                   caption=title,hint=hint))
+            children.append(label('Patch complexity title','PATCH COMPLEXITY (EST.)',
+                                  '512 432 520 28',16,'fff4f3ef'))
+            for identity,name,area in [
+                    ('visual.patchComplexity','Patch complexity level','1096 432 118 28'),
+                    ('visual.patchCapacity','Patch reference capacity','512 510 702 26'),
+                    ('visual.patchNoteLimit','Patch note limit','512 540 390 26'),
+                    ('visual.patchFx','Patch global effects','928 540 286 26')]:
+                node=label(name,None,area,16,'fff4f3ef',kind='Value',align='right verticallyCentred'
+                           if identity=='visual.patchComplexity' else 'left verticallyCentred')
+                ui_map=mpc_navigation.get(mpc_navigation.get(node,'handle remapping'),'map')
+                ui_map.append(ui.obj(('key','Data'),('value',f'Parameter {byid[identity]}')))
+                children.append(node)
+            children.append(ui.entry('Remaining reference note capacity','Slider',
+                ui.obj(('version',2),('sliderType','ColourBar'),('direction','Horizontal'),
+                       ('backgroundColour','ff393b40'),('outlineColour','ff62666e'),
+                       ('valueColour','ff8cb6a4'),('isBipolar',False),
+                       ('handleName',f'Parameter {byid["visual.patchCapacity"]}')),
+                '512 473 702 22','No','Show','Always'))
+            children.append(mpc_native_curves.shield(ui,definitions,'Read-only patch capacity','512 473 702 22'))
         elif page['kind']=='macros':
             mpc_extra_panels.browser(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,definitions=definitions))
             d.rounded_rectangle((24,156,1256,454),radius=8,fill=PANEL,outline=EDGE)
@@ -1041,6 +1060,18 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
         elif page['kind']=='tiMatrix':mpc_ti_matrix.render(context)
         else:mpc_extra_panels.render(context)
         mpc_control_theme.render(SimpleNamespace(page=page,draw=d,params=params,paste=paste,image=im,font=font,value=value,actual=actual,skins=skins))
+        if page['kind']=='settings':
+            score=params[byid['visual.patchComplexity']]['default']
+            capacity=max(0,min(100,params[byid['visual.patchCapacity']]['default']))
+            note_limit=round(params[byid['visual.patchNoteLimit']]['default'])
+            effects=round(params[byid['visual.patchFx']]['default'])
+            d.text((512,446),'PATCH COMPLEXITY (EST.)',font=font(16),fill=WHITE,anchor='lm')
+            d.text((1214,446),f'x{score:.2f}',font=font(16),fill=WHITE,anchor='rm')
+            d.rectangle((512,473,1214,495),fill='#393b40',outline='#62666e')
+            if capacity>0:d.rectangle((513,474,513+round(700*capacity/100),494),fill='#8cb6a4')
+            d.text((512,523),f'{capacity:.1f}% reference capacity',font=font(16),fill=WHITE,anchor='lm')
+            d.text((512,553),f'Note limit: {note_limit} / 16',font=font(16),fill=WHITE,anchor='lm')
+            d.text((928,553),f'Global FX: {effects} enabled',font=font(16),fill=WHITE,anchor='lm')
         if 'navigation_button_x' in page:
             nav_x=page['navigation_button_x']
             d.rectangle((nav_x,12,nav_x+149,59),outline='#62666e',width=2)

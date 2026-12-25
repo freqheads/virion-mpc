@@ -3,6 +3,7 @@
 #include "ti2_high_fine_pitch.hpp"
 #include "effects.hpp"
 #include "patch_equal.hpp"
+#include "polyphony_budget.hpp"
 #include "arpeggiator.hpp"
 #include "wavetable.hpp"
 #include "ti2_waves.hpp"
@@ -40,7 +41,11 @@ struct Event {
 // Original portable synthesis engine; no firmware emulation in the audio path.
 class Engine {
 public:
-    static constexpr std::size_t voiceCount = 16;
+    static constexpr std::size_t maxPolyphonicNotes = 16;
+    static constexpr std::size_t maxUnisonVoicesPerNote = 8;
+    static constexpr std::size_t maxSynthesisVoices = maxPolyphonicNotes * maxUnisonVoicesPerNote;
+    // Compatibility name: existing callers used voiceCount for note slots.
+    static constexpr std::size_t voiceCount = maxPolyphonicNotes;
     explicit Engine(double sampleRate = 48000.0) { prepare(sampleRate); }
     // Experimental portable-table lookup profile. Configuration survives
     // prepare/panic, is not a Patch field, and never selects native TI2 kernels.
@@ -650,21 +655,64 @@ public:
         adaptivePolyphony_ = enabled;
         return true;
     }
+    // Virion-specific relative work units, not the unpublished TI2 meter formula.
+    // This pure estimator shares the existing adaptive-budget calculation with
+    // offline/display consumers without constructing or reading a live Engine.
+    static unsigned estimatePatchComplexity(const Patch& patch,bool sharedUnisonFilter=false) noexcept {
+        const auto filterCost = [](FilterMode mode) -> unsigned {
+            if (mode == FilterMode::bypass) return 0;
+            if (analogFilterMode(mode)) return 10;
+            if (mode == FilterMode::lowpass24 || mode == FilterMode::highpass24) return 4;
+            return 2;
+        };
+        const unsigned lanes = unsigned(patch.unison);
+        const bool shared = sharedUnisonFilter && patch.unison != UnisonCount::one &&
+            (patch.filter1Mode != FilterMode::bypass || patch.filter2Mode != FilterMode::bypass);
+        const unsigned filterPaths = shared ? 2 : lanes;
+        const std::array<Waveform,3> waves{{patch.oscillator1,patch.oscillator2,patch.oscillator3}};
+        unsigned sourceCost = 0;
+        for (unsigned i=0; i<waves.size(); ++i) {
+            if (i==2 && patch.oscillator3Level==0 && !patch.tiModulation.enabled) break;
+            sourceCost += 2;
+            if (patch.ti2HyperSaw[i])
+                sourceCost += 1 + 8 * unsigned(patch.hyperDensity[i]) / 127;
+            if (waves[i]==Waveform::wavetable || waves[i]==Waveform::classic) sourceCost += 2;
+            if (patch.ti2WavePWM[i]) sourceCost += 2;
+            if (patch.ti2GrainMode[i]) sourceCost += 4;
+        }
+        sourceCost += patch.oscillatorSync ? 2 : 0;
+        sourceCost += patch.fmMode != FmMode::off ? 2 : 0;
+        sourceCost += patch.subLevel > 0 ? 1 : 0;
+        unsigned modulationCost = patch.tiModulation.enabled ? 4 : 0;
+        for (const auto& route : patch.modulation)
+            modulationCost += route.source != ModSource::none && route.amount != 0;
+        for (const auto& slot : patch.modulationMatrix)
+            if (slot.source != ModSource::none)
+                for (const auto& target : slot.targets)
+                    modulationCost += target.destination != ModDestination::none && target.amount != 0;
+        return 4 + lanes * sourceCost + modulationCost +
+            filterPaths * (filterCost(patch.filter1Mode) + filterCost(patch.filter2Mode)) +
+            (patch.filterRouting == FilterRouting::serial6 ? 2 * filterPaths : 0);
+    }
     // Relative work per note, independent of wall-clock scheduling and block size.
     unsigned patchComplexity() const noexcept {
         return patchComplexity_;
     }
     std::size_t adaptiveVoiceLimit() const noexcept {
-        // Work units reserve room for a dense stack but leave inexpensive
-        // patches at the full voice count. This is not a device CPU percentage.
-        constexpr unsigned voiceBudget = 384;
-        return std::clamp<std::size_t>(voiceBudget / patchComplexity_, 1, voiceCount);
+        return adaptiveNoteLimit_;
     }
-    std::size_t activeVoices() const {
+    std::size_t polyphonicNoteLimit() const noexcept {
+        return adaptivePolyphony_?adaptiveVoiceLimit():maxPolyphonicNotes;
+    }
+    std::size_t activePolyphonicNotes() const {
         std::size_t count = 0;
         for (const auto& voice : voices_) if (voice.envelope.active()) ++count;
         return count;
     }
+    std::size_t unisonVoicesPerNote() const noexcept { return std::size_t(patch_.unison); }
+    std::size_t activeSynthesisVoices() const { return activePolyphonicNotes() * unisonVoicesPerNote(); }
+    // Compatibility accessor: this counts active/releasing notes, not Unison lanes.
+    std::size_t activeVoices() const { return activePolyphonicNotes(); }
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
     void render(float* left,float* right,std::size_t frames) {
 #if defined(__aarch64__) && defined(__ARM_NEON)
@@ -708,38 +756,8 @@ private:
             (patch.filter1Mode != FilterMode::bypass || patch.filter2Mode != FilterMode::bypass);
     }
     void refreshPatchComplexity() noexcept {
-        const auto filterCost = [](FilterMode mode) -> unsigned {
-            if (mode == FilterMode::bypass) return 0;
-            if (analogFilterMode(mode)) return 10;
-            if (mode == FilterMode::lowpass24 || mode == FilterMode::highpass24) return 4;
-            return 2;
-        };
-        const unsigned lanes = unsigned(patch_.unison);
-        const unsigned filterPaths = useSharedUnisonFilter(patch_) ? 2 : lanes;
-        const std::array<Waveform,3> waves{{patch_.oscillator1,patch_.oscillator2,patch_.oscillator3}};
-        unsigned sourceCost = 0;
-        for (unsigned i=0; i<waves.size(); ++i) {
-            if (i==2 && patch_.oscillator3Level==0 && !patch_.tiModulation.enabled) break;
-            sourceCost += 2;
-            if (patch_.ti2HyperSaw[i])
-                sourceCost += 1 + 8 * unsigned(patch_.hyperDensity[i]) / 127;
-            if (waves[i]==Waveform::wavetable || waves[i]==Waveform::classic) sourceCost += 2;
-            if (patch_.ti2WavePWM[i]) sourceCost += 2;
-            if (patch_.ti2GrainMode[i]) sourceCost += 4;
-        }
-        sourceCost += patch_.oscillatorSync ? 2 : 0;
-        sourceCost += patch_.fmMode != FmMode::off ? 2 : 0;
-        sourceCost += patch_.subLevel > 0 ? 1 : 0;
-        unsigned modulationCost = patch_.tiModulation.enabled ? 4 : 0;
-        for (const auto& route : patch_.modulation)
-            modulationCost += route.source != ModSource::none && route.amount != 0;
-        for (const auto& slot : patch_.modulationMatrix)
-            if (slot.source != ModSource::none)
-                for (const auto& target : slot.targets)
-                    modulationCost += target.destination != ModDestination::none && target.amount != 0;
-        patchComplexity_ = 4 + lanes * sourceCost + modulationCost +
-            filterPaths * (filterCost(patch_.filter1Mode) + filterCost(patch_.filter2Mode)) +
-            (patch_.filterRouting == FilterRouting::serial6 ? 2 * filterPaths : 0);
+        patchComplexity_=estimatePatchComplexity(patch_,sharedUnisonFilter_);
+        adaptiveNoteLimit_=estimatePolyphonyBudget(patch_).noteLimit(maxPolyphonicNotes);
     }
     void renderScalar(float* left, float* right, std::size_t frames) {
         if(frames)effectsProcessed_=true;
@@ -1526,7 +1544,7 @@ private:
         unsigned punchFrames = 0;
     };
     struct Voice : VoiceState {
-        std::array<Lane, 8> lanes{};
+        std::array<Lane, maxUnisonVoicesPerNote> lanes{};
     };
     struct Modulation { double glide = 0.0, pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
@@ -2760,7 +2778,7 @@ private:
     std::array<std::uint64_t,3> sourcePitchKeys_{};
     std::array<double,3> sourcePitchRatios_{};
     std::array<bool,3> sourcePitchReady_{};
-    std::array<Voice, voiceCount> voices_{};
+    std::array<Voice, maxPolyphonicNotes> voices_{};
     std::array<Lfo, 3> lfos_{};
     std::array<double, tiMatrixControllers.size()> tiControllers_{};
     std::array<bool, 3> tiLfoNeeded_{}, tiLfoRateModulated_{};
@@ -2833,5 +2851,6 @@ private:
     bool neonVoiceBatching_=false;
     bool sharedUnisonFilter_=false,adaptivePolyphony_=false;
     unsigned patchComplexity_=1;
+    std::size_t adaptiveNoteLimit_=maxPolyphonicNotes;
 };
 } // namespace virion

@@ -14,6 +14,7 @@
 #include "Navigation.hpp"
 #include "FilterControls.hpp"
 #include "TIMatrixControls.hpp"
+#include "PatchComplexity.hpp"
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -32,6 +33,7 @@
 
 class Virion final : public mpc::Plugin {
 public:
+    inline static constexpr bool sharedUnisonFilterPolicy=true;
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
@@ -42,7 +44,7 @@ public:
     explicit Virion(bool nativeTabs=kUISkinUsesNativeTabs,bool automaticGraphs=true):
         mpc::Plugin(makeInfo()),nativeTabs_(nativeTabs),automaticGraphs_(nativeTabs && automaticGraphs) {
         engine_.setNeonVoiceBatching(virion::Engine::supportsNeonVoiceBatching());
-        engine_.setSharedUnisonFilter(true);
+        engine_.setSharedUnisonFilter(sharedUnisonFilterPolicy);
         for(auto& pending:pendingHostUpdates_)pending.store(false);
         for(auto& selected:pendingWavetableSelection_)selected.store(false);
         for(auto& requested:pendingOscillatorType_)requested.store(-1);
@@ -142,6 +144,7 @@ private:
 public:
     bool handleNativeGraphParameter(int index,float normal) {
         if(!nativeTabs_ || index<0 || index>=kParamCount)return false;
+        if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex)return true;
         if(index==kNativeFilterFrameIndex)return true;
         // Native plot scalars are outputs while a plot is armed. A delayed
         // host echo must not overwrite the worker's current frame.
@@ -173,6 +176,14 @@ public:
         publishParameter(kMonoSwitchIndex,mono?1.f:0.f);
     }
     void parameterChanged(int index,float plain) override {
+        if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex) {
+            // Restore only the saved display cache; canonical patch inputs
+            // recompute it on the display worker. Live edits cannot change it.
+            if(choiceRestoreInProgress())
+                visualObserved_[size_t(index)].store(getNormalised(index),std::memory_order_release);
+            else values_[size_t(index)]->store(visualObserved_[size_t(index)].load(std::memory_order_acquire),std::memory_order_relaxed);
+            return;
+        }
         if(index==kMonoSwitchIndex) {
             // This convenience switch edits the canonical TI key mode. During
             // chunk restoration only keyMode is authoritative; reset derives
@@ -478,8 +489,29 @@ public:
         internalSetBlockSize(maxBlockSize());
     }
 #ifdef VIRION_ADAPTER_TEST
+    // Observational counters for the real wrapper's delivery tests. Startup
+    // latency is excluded from expected output; these are not audio levels.
+    // Voice counts sample request boundaries. Read after worker quiescence for
+    // a coherent per-case partition; live multi-counter reads are best-effort.
+    struct EngineThreadDiagnostics {
+        uint64_t submitted=0,completed=0,expectedFrames=0,deliveredFrames=0;
+        uint64_t missingFrames=0,missingCallbacks=0,staleFrames=0;
+        uint64_t rejectedRequests=0,rejectedFrames=0,droppedResponseFrames=0;
+        uint64_t peakActiveNotes=0,finalActiveNotes=0,peakSynthesisVoices=0,finalSynthesisVoices=0;
+    };
+    EngineThreadDiagnostics engineThreadDiagnosticsForTest() const {
+        if(!threadedAudio_)return {};
+        const auto& audio=*threadedAudio_;
+        return {audio.submitted.load(std::memory_order_relaxed),audio.completed.load(std::memory_order_relaxed),
+            audio.expectedFrames.load(std::memory_order_relaxed),audio.deliveredFrames.load(std::memory_order_relaxed),
+            audio.missingFrames.load(std::memory_order_relaxed),audio.missingCallbacks.load(std::memory_order_relaxed),
+            audio.staleFrames.load(std::memory_order_relaxed),audio.rejectedRequests.load(std::memory_order_relaxed),
+            audio.rejectedFrames.load(std::memory_order_relaxed),audio.droppedResponseFrames.load(std::memory_order_relaxed),
+            audio.peakActiveNotes.load(std::memory_order_relaxed),audio.finalActiveNotes.load(std::memory_order_relaxed),
+            audio.peakSynthesisVoices.load(std::memory_order_relaxed),audio.finalSynthesisVoices.load(std::memory_order_relaxed)};
+    }
     bool engineWorkerIdleForTest() const {
-        return !threadedAudio_ || threadedAudio_->submitted==threadedAudio_->completed.load(std::memory_order_acquire);
+        return !threadedAudio_ || threadedAudio_->submitted.load(std::memory_order_acquire)==threadedAudio_->completed.load(std::memory_order_acquire);
     }
     void pauseEngineWorkerForTest(bool paused) {
         if(threadedAudio_)threadedAudio_->pauseRequested.store(paused,std::memory_order_release);
@@ -493,6 +525,7 @@ public:
         const double engineRate=oscillatorsReady_?48000:rate;
         engine_.prepare(engineRate);
         engine_.setAdaptivePolyphony(adaptivePolyphony_);
+        adaptivePolicyActive_.store(adaptivePolyphony_,std::memory_order_release);
         outputRate_.prepare(rate,oscillatorsReady_);
         if(threadedAudio_)threadedAudio_->latency=std::clamp(maxFrames,audioJobFrames,maxThreadedBlockFrames);
         setLatency(outputRate_.latency()+(threadedAudio_?threadedAudio_->latency:0));
@@ -1088,6 +1121,10 @@ public:
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
 #endif
     bool formatValue(int index,float plain,std::string& out) override {
+        if(index==kPatchComplexityIndex) {char text[32];std::snprintf(text,sizeof(text),"x%.2f",double(plain));out=text;return true;}
+        if(index==kPatchCapacityIndex) {char text[40];std::snprintf(text,sizeof(text),"%.1f%% reference capacity",double(plain));out=text;return true;}
+        if(index==kPatchFxIndex) {out="Global FX: "+std::to_string(int(std::lround(plain)))+" enabled";return true;}
+        if(index==kPatchNoteLimitIndex) {out="Note limit: "+std::to_string(int(std::lround(plain)))+" / 16";return true;}
         if(index==kMasterVolumeIndex) {
             const int setting=int(std::lround(plain));
             if(setting==0)out="-inf";
@@ -2922,7 +2959,8 @@ private:
         constexpr size_t firstTableValue=filterFrameValue+1;
         constexpr size_t tableSize=(kNativeTableLayers+1)*kNativeTablePoints;
         constexpr size_t tableStride=tableSize+4;
-        constexpr size_t valueCount=firstTableValue+3*tableStride;
+        constexpr size_t firstComplexityValue=firstTableValue+3*tableStride;
+        constexpr size_t valueCount=firstComplexityValue+4;
         std::array<float,valueCount> notified{};notified.fill(std::numeric_limits<float>::quiet_NaN());
         std::array<int,valueCount> queue{};
         std::array<virion_native_graph::Inputs,virion_native_graph::graphCount> cachedInputs{};
@@ -2944,6 +2982,10 @@ private:
             if(value<pointCount+3)return kScopeWindowParameters[value-pointCount];
             if(value==curveTimeValue)return kNativeCurveTimeIndex;
             if(value==filterFrameValue)return kNativeFilterFrameIndex;
+            if(value==firstComplexityValue)return kPatchComplexityIndex;
+            if(value==firstComplexityValue+1)return kPatchCapacityIndex;
+            if(value==firstComplexityValue+2)return kPatchFxIndex;
+            if(value==firstComplexityValue+3)return kPatchNoteLimitIndex;
             if(value>=firstTableValue) {
                 const size_t source=(value-firstTableValue)/tableStride,point=(value-firstTableValue)%tableStride;
                 if(point==tableSize)return kNativeTableSingleParameters[source];
@@ -3040,6 +3082,7 @@ private:
                 unsigned graphs=nativeTabs_?nativeDemand:
                     (getBool(kUINavigationOpenIndex)?0:kUIPageGraphMasks[size_t(uiPage())]);
                 auto frameInputs=cachedInputs;
+                std::optional<virion_patch_complexity::Estimate> complexity;
                 if(graphs) {
                     std::array<float,kParamCount> values{};
                     const auto edits=displaySourceEdits();
@@ -3053,6 +3096,7 @@ private:
                     }
                     const double rate=visualRate_.load(),tempo=visualTempo_.load();
                     const auto patch=virion_filter_ui::settled(makePatch(values,envelopeReady_),rate,filtersReady_);
+                    complexity=virion_patch_complexity::estimate(patch,adaptivePolicyActive_.load(std::memory_order_acquire));
                     unsigned recalculate=graphs;
                     unsigned nativeRequired=0;
                     for(size_t osc=0;osc<3;++osc)
@@ -3112,6 +3156,12 @@ private:
                         if(host_ && effect_ && hostParameter(index)>=0 &&
                            ((!filterFrame && changed) || notified[value]!=normal))queue[count++]=int(value);
                     };
+                    if(complexity) {
+                        stage(firstComplexityValue,float(complexity->relativeCost));
+                        stage(firstComplexityValue+1,float(complexity->capacityPercent));
+                        stage(firstComplexityValue+2,float(complexity->globalEffects));
+                        stage(firstComplexityValue+3,float(complexity->noteLimit));
+                    }
                     if(filterFrame) {
                         const auto& preview=virion_native_graph::nativeFilterPreviewPoints;
                         const auto& detail=virion_native_graph::nativeFilterPoints;
@@ -3290,8 +3340,11 @@ private:
         uint64_t nextFrame=0; // Callback only, in host-rate frames.
         int latency=0;
 #ifdef VIRION_ADAPTER_TEST
-        size_t submitted=0;
+        std::atomic<size_t> submitted{0};
         std::atomic<size_t> completed{0};
+        std::atomic<uint64_t> expectedFrames{0},deliveredFrames{0},missingFrames{0},missingCallbacks{0};
+        std::atomic<uint64_t> staleFrames{0},rejectedRequests{0},rejectedFrames{0},droppedResponseFrames{0};
+        std::atomic<uint64_t> peakActiveNotes{0},finalActiveNotes{0},peakSynthesisVoices{0},finalSynthesisVoices{0};
         std::atomic<bool> pauseRequested{false},paused{false};
 #endif
     };
@@ -3395,7 +3448,12 @@ private:
             for(size_t done=0;done<frames;) {
                 size_t available=0;
                 auto* result=audio.responses.tryReserve(available);
-                if(!result)break;
+                if(!result) {
+#ifdef VIRION_ADAPTER_TEST
+                    audio.droppedResponseFrames.fetch_add(frames-done,std::memory_order_relaxed);
+#endif
+                    break;
+                }
                 const size_t count=std::min(available,frames-done);
                 for(size_t i=0;i<count;++i)
                     result[i]={request->start+done+i,left[done+i],right[done+i]};
@@ -3404,6 +3462,13 @@ private:
             }
             audio.requests.consume();
 #ifdef VIRION_ADAPTER_TEST
+            // Request-boundary samples, not an exhaustive within-request peak.
+            const auto active=uint64_t(engine_.activePolyphonicNotes());
+            const auto synthesis=active*engine_.unisonVoicesPerNote();
+            audio.peakActiveNotes.store(std::max(active,audio.peakActiveNotes.load(std::memory_order_relaxed)),std::memory_order_relaxed);
+            audio.finalActiveNotes.store(active,std::memory_order_relaxed);
+            audio.peakSynthesisVoices.store(std::max(synthesis,audio.peakSynthesisVoices.load(std::memory_order_relaxed)),std::memory_order_relaxed);
+            audio.finalSynthesisVoices.store(synthesis,std::memory_order_relaxed);
             audio.completed.fetch_add(1,std::memory_order_release);
 #endif
         }
@@ -3414,19 +3479,38 @@ private:
         const uint64_t delay=unsigned(audio.latency),end=audio.nextFrame+unsigned(ctx.numFrames);
         if(end<=delay)return;
         const uint64_t first=audio.nextFrame>delay?audio.nextFrame-delay:0,last=end-delay;
+#ifdef VIRION_ADAPTER_TEST
+        uint64_t delivered=0,stale=0;
+#endif
         size_t available=0;
         while(const auto* result=audio.responses.tryPeek(available)) {
             if(result[0].frame>=last)break;
             size_t count=0;
             for(;count<available && result[count].frame<last;++count) {
                 const auto& sample=result[count];
-                if(sample.frame<first)continue;
+                if(sample.frame<first) {
+#ifdef VIRION_ADAPTER_TEST
+                    ++stale;
+#endif
+                    continue;
+                }
                 const size_t index=size_t(sample.frame+delay-audio.nextFrame);
                 ctx.outputs[0][index]=sample.left;
                 ctx.outputs[1][index]=sample.right;
+#ifdef VIRION_ADAPTER_TEST
+                ++delivered;
+#endif
             }
             audio.responses.consume(count);
         }
+#ifdef VIRION_ADAPTER_TEST
+        const uint64_t expected=last-first,missing=expected>delivered?expected-delivered:0;
+        audio.expectedFrames.fetch_add(expected,std::memory_order_relaxed);
+        audio.deliveredFrames.fetch_add(delivered,std::memory_order_relaxed);
+        audio.missingFrames.fetch_add(missing,std::memory_order_relaxed);
+        audio.missingCallbacks.fetch_add(missing!=0,std::memory_order_relaxed);
+        audio.staleFrames.fetch_add(stale,std::memory_order_relaxed);
+#endif
     }
     void processThreadedAudio(mpc::ProcessContext& ctx,ThreadedAudio& audio) {
         readThreadedAudio(ctx,audio);
@@ -3436,6 +3520,10 @@ private:
             const int end=begin+std::min(ctx.numFrames-begin,audioJobFrames);
             auto* request=audio.requests.tryReserve();
             if(!request) {
+#ifdef VIRION_ADAPTER_TEST
+                audio.rejectedRequests.fetch_add(1,std::memory_order_relaxed);
+                audio.rejectedFrames.fetch_add(unsigned(ctx.numFrames-begin),std::memory_order_relaxed);
+#endif
                 // Dropped note-offs are unsafe. Clear voices and reapply the
                 // latest patch at the next admitted block; never replay events late.
                 audioResetPending_=true;
@@ -3687,6 +3775,7 @@ private:
         for(const int index:virion_native_graph::parameters())result[size_t(index)]=true;
         for(const int index:kScopeWindowParameters)result[size_t(index)]=true;
         result[kNativeCurveTimeIndex]=true;result[kNativeFilterPreviewIndex]=true;result[kNativeFilterFrameIndex]=true;
+        result[kPatchComplexityIndex]=true;result[kPatchCapacityIndex]=true;result[kPatchFxIndex]=true;result[kPatchNoteLimitIndex]=true;
         for(const auto& bank:kAllNativeFilterPreviewParameters)for(const int index:bank)result[size_t(index)]=true;
         return result;
     }();
@@ -3734,7 +3823,7 @@ private:
     std::array<std::atomic<uint64_t>,2> visualFilterConfigurations_{};
     void (*parameterObserver_)(int)=nullptr;
 #endif
-    std::atomic<bool> stopVisuals_{false},visualDirty_{true};
+    std::atomic<bool> stopVisuals_{false},visualDirty_{true},adaptivePolicyActive_{false};
     std::atomic<double> visualRate_{48000};
     std::vector<int> canonicalHostParameters_,projectedHostParameters_;
     std::atomic<int> matrixChoiceOwner_{-1},sharedChoiceOwner_{-1};

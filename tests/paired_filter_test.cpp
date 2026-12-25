@@ -258,8 +258,8 @@ void adaptivePolyphony() {
     check(!engine->setAdaptivePolyphony(false),"voice budget policy rejects held-note changes");
     engine->panic();
     check(engine->setSharedUnisonFilter(true),"adaptive policy can use shared filtering");
-    check(engine->patchComplexity()<heavyCost && engine->adaptiveVoiceLimit()>heavyLimit,
-          "shared chains reduce the estimate and allow more notes");
+    check(engine->patchComplexity()<heavyCost && engine->adaptiveVoiceLimit()==heavyLimit,
+          "shared chains reduce Virion work without changing the Access-factor note budget");
     check(engine->setPatch(light),"light preset restores full cap");
     for(int note=40;note<56;++note)engine->noteOn(note,100);
     check(engine->setPatch(heavy) && engine->activeVoices()==16,"live edit does not cut held notes");

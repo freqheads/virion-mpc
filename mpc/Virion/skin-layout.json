@@ -4528,7 +4528,7 @@
     "is_more": false
   },
   {
-    "section": "OSC",
+    "section": "FILTER",
     "title": "DUAL FILTERS",
     "params": [
       163,
@@ -5702,8 +5702,8 @@
         "width": 1
       }
     ],
-    "function_key": 1,
-    "subtab": 2,
+    "function_key": 2,
+    "subtab": 0,
     "qlink_rects": [
       "20 84 612 532",
       "648 84 612 532"
@@ -5952,13 +5952,13 @@
       }
     ],
     "page_id": 6,
-    "logical_function_key": 1,
-    "logical_subtab": 2,
+    "logical_function_key": 2,
+    "logical_subtab": 0,
     "is_more": false,
     "state_name": "FILTER"
   },
   {
-    "section": "OSC",
+    "section": "FILTER",
     "title": "FILTER COMMON",
     "params": [
       4134,
@@ -6288,8 +6288,8 @@
         "radius": 7
       }
     ],
-    "function_key": 1,
-    "subtab": 3,
+    "function_key": 2,
+    "subtab": 1,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
     "dropdowns": [
@@ -6645,8 +6645,8 @@
       }
     ],
     "page_id": 7,
-    "logical_function_key": 1,
-    "logical_subtab": 3,
+    "logical_function_key": 2,
+    "logical_subtab": 1,
     "is_more": false,
     "state_name": "FILTER"
   },
@@ -19303,7 +19303,7 @@
           24,
           278,
           464,
-          552
+          576
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -19316,7 +19316,7 @@
           488,
           278,
           1256,
-          552
+          576
         ],
         "fill": "ff212225",
         "outline": "ff393b40",
@@ -19324,7 +19324,7 @@
         "radius": 8
       }
     ],
-    "function_key": 2,
+    "function_key": 6,
     "subtab": 0,
     "qlink_rects": [],
     "bank_direction": "RowTopDown",
@@ -19399,7 +19399,7 @@
       }
     ],
     "page_id": 24,
-    "logical_function_key": 2,
+    "logical_function_key": 6,
     "logical_subtab": 0,
     "is_more": false
   }

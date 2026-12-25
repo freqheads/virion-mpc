@@ -1,0 +1,63 @@
+{
+  "base": "ee033cc4ecf874474e0d86abb0295175afda0b3f",
+  "scope": "50 alternating unchanged OSC/Main parameter-readback visits (25 each); excludes native MPC component construction",
+  "test_sha256": "0f391ce204adf651411454afd170f77d9091cbd88a9646b445dafb31f6f8e95c",
+  "binary_sha256": "5d14f04182293c89fd7c42834f2abc501e24023ef75e65e270e62a4273e304e5",
+  "results": [
+    {
+      "profile": "ordinary",
+      "option": "--native-wavetable-surface-test",
+      "exit_code": 0,
+      "output": "PASS: automatic native oscillator plots, full cached surface and live Position highlight\n"
+    },
+    {
+      "profile": "installed-compact-dense",
+      "option": "--native-wavetable-path-test",
+      "exit_code": 0,
+      "output": "PASS: automatic native oscillator plots, full cached surface and live Position highlight\n"
+    }
+  ],
+  "shared_commit": "f0ea53cee4b6d337cccb13ffe4402716fb00cd16",
+  "asserted_counter_deltas": {
+    "visual_computations": 0,
+    "graph_callbacks": 0,
+    "all_callbacks": 0,
+    "host_update_scans": 0
+  },
+  "native_widget_lifetime_measured": false,
+  "temporary_fixtures_cleaned": true,
+  "disposable_test_binary_removed": true,
+  "hardware_baseline": {
+    "scope": "read-only idle process snapshot; no navigation or causality claim",
+    "exit_code": 0,
+    "stdout": "utc=2026-12-25T06:27:30Z\nservice_pid=893679\nprocess=MPC 3 Main\nState:\tS (sleeping)\nVmPeak:\t 1160888 kB\nVmSize:\t 1142456 kB\nVmHWM:\t  397456 kB\nVmRSS:\t  397456 kB\nRssAnon:\t  242392 kB\nRssFile:\t  151064 kB\nRssShmem:\t    4000 kB\nVmSwap:\t       0 kB\nThreads:\t57\nfd_count=62\nloaded_virion_mappings=7\n",
+    "stderr": "",
+    "navigation_observed": false
+  },
+  "hardware_after_user_cycles": {
+    "scope": "read-only process snapshot after user reported ten MAIN/OSC switches with stopped playback and Classic preset",
+    "exit_code": 0,
+    "stdout": "utc=2026-12-25T06:47:42Z\nservice_pid=922236\nprocess=MPC 3 Main\nState:\tS (sleeping)\nVmPeak:\t 1146552 kB\nVmSize:\t 1124024 kB\nVmHWM:\t  397456 kB\nVmRSS:\t  397456 kB\nRssAnon:\t  242392 kB\nRssFile:\t  151064 kB\nRssShmem:\t    4000 kB\nVmSwap:\t       0 kB\nThreads:\t57\nfd_count=62\nloaded_virion_mappings=7\n",
+    "stderr": ""
+  },
+  "hardware_comparison_valid": false,
+  "hardware_comparison_limit": "Service PID changed between baseline and post-navigation snapshot; resource differences cannot establish retention or absence of retention.",
+  "hardware_service_followup": {
+    "exit_code": 0,
+    "stdout": "2026-12-25T06:48:18Z\nMainPID=922236\nNRestarts=0\nExecMainStartTimestamp=Fri 2026-12-25 06:30:01 UTC\nActiveEnterTimestamp=Fri 2026-12-25 06:30:01 UTC\n",
+    "stderr": ""
+  },
+  "second_hardware_baseline": {
+    "exit_code": 0,
+    "stdout": "utc=2026-12-25T06:49:25Z\nservice_pid=922236\nExecMainStartTimestamp=Fri 2026-12-25 06:30:01 UTC\nVmPeak:\t 1146552 kB\nVmSize:\t 1124024 kB\nVmHWM:\t  397456 kB\nVmRSS:\t  397456 kB\nRssAnon:\t  242392 kB\nRssFile:\t  151064 kB\nRssShmem:\t    4000 kB\nVmSwap:\t       0 kB\nThreads:\t57\nfd_count=62\nloaded_virion_mappings=7\n",
+    "stderr": "",
+    "scope": "Fresh baseline after independently confirmed 0.1.19 app restart; awaiting same-process user navigation."
+  },
+  "hardware_after_progressive_slowdown_report": {
+    "exit_code": 0,
+    "stdout": "utc=2026-12-25T06:51:46Z\nservice_pid=922236\nExecMainStartTimestamp=Fri 2026-12-25 06:30:01 UTC\nVmPeak:\t 1148600 kB\nVmSize:\t 1126072 kB\nVmHWM:\t  397456 kB\nVmRSS:\t  397456 kB\nRssAnon:\t  242392 kB\nRssFile:\t  151064 kB\nRssShmem:\t    4000 kB\nVmSwap:\t       0 kB\nThreads:\t57\nfd_count=62\nloaded_virion_mappings=7\n",
+    "stderr": "",
+    "scope": "User confirms progressive slowing on original ten Classic visits; additional cycles since fresh baseline not yet confirmed."
+  },
+  "readback_visits_per_profile": 50
+}
