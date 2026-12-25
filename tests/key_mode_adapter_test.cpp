@@ -20,6 +20,10 @@ std::vector<uint8_t> state(const Virion& plugin,bool includeMode) {
 }
 int main(){
     auto p=std::make_unique<Virion>();
+    int glide=-1;
+    for(int index=0;index<kParamCount;++index)
+        if(p->param(index).id=="tiModulation.portamento")glide=index;
+    check(glide>=0,"Portamento binding is registered");
     p->set(kKeyModeIndex,0);check(!p->getBool(kMonoSwitchIndex),"Poly shows Mono off");
     p->set(kMonoSwitchIndex,1);check(p->getInt(kKeyModeIndex)==1,"Mono switch activates default Mono 1");
     for(int mode=1;mode<=4;++mode){
@@ -31,8 +35,9 @@ int main(){
     p->set(kKeyModeIndex,4);const auto saved=state(*p,true);
     p->set(kKeyModeIndex,0);check(p->internalLoadState(saved.data(),saved.size()),"restore mode state");
     check(p->getInt(kKeyModeIndex)==4&&p->getBool(kMonoSwitchIndex),"canonical mode wins over stale switch on restore");
-    p->set(kMonoSwitchIndex,0);const auto off=p->internalSaveState();
+    p->set(kMonoSwitchIndex,0);p->set(glide,83);const auto off=p->internalSaveState();
     auto restored=std::make_unique<Virion>();check(restored->internalLoadState(off.data(),off.size()),"restore switch-off state");
+    check(restored->getInt(glide)==83,"MPC project round trip preserves the saved glide value");
     restored->set(kMonoSwitchIndex,1);check(restored->getInt(kKeyModeIndex)==4,"preferred Mono mode survives save while off");
     const auto old=state(*p,false);restored->set(kKeyModeIndex,3);
     check(restored->internalLoadState(old.data(),old.size())&&restored->getInt(kKeyModeIndex)==0&&!restored->getBool(kMonoSwitchIndex),"older state without key mode restores Poly");

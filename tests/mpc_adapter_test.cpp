@@ -2080,7 +2080,7 @@ void testFactoryPresetApply(bool filePreset=false) {
         values[kBrowserCurrentIndex]=float(program);
         // The remembered Mono choice is a project preference. Only the
         // canonical Key Mode and Portamento are part of the factory sound.
-        values[kLastMonoModeIndex]=reference->get(kLastMonoModeIndex);
+        values[kLastMonoModeIndex]=subject->get(kLastMonoModeIndex);
         FactorySetterCounter::count.store(0);reference->setParameterObserver(&FactorySetterCounter::observe);
         {Virion::ChoiceRestoreScope guard(*reference);
             for(int index=0;index<kParamCount;++index)reference->set(index,values[size_t(index)]);
