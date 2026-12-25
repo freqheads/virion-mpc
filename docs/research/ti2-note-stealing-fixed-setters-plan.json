@@ -1,0 +1,7 @@
+{
+  "discovery": "Independent review found original64/256callback contrast also changed parameter setter spacing (n*block). Those original64captures are retained as combined-history/callback interventions, not isolated block-size evidence.",
+  "correction": "New independently named64-frame cohort uses absolute setter spacing256, matching every setter timestamp in the original256cohort. Notes, controls, phase offsets and raw metrics remain identical.",
+  "cohort": "Allfour phases andfour matched counterfactuals perphase;16newcaptures, no selective retries.",
+  "comparison_gate": "Verify full event lists and event hashes match corresponding256captures before any block-only inference. Retain originalconfounded cells and all new failures.",
+  "reproducibility": "Final recipe exposes --setter-step64 to reproduce the historical combined intervention and --setter-step256 for the corrected block-only comparison. New captures additionally record experiment script hash and spacing. Reference binary, firmware, state and event hashes remain separately frozen."
+}

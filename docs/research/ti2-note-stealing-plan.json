@@ -1,0 +1,17 @@
+{
+  "question": "Measure OsTIrus-hosted TI2 note-victim selection and the transition after voice exhaustion; separate findings from physical TI2 behavior.",
+  "source": "bb1ddb9218a57bf29fe030c860ae7464de17f12b",
+  "reference_binary_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "scope_limit": "Upstream OsTIrus disables cross-DSP note handover. No physical TI2 or MPC measurement is claimed. Channel-0 single-part allocation only.",
+  "rate": 48000,
+  "block": 256,
+  "fixture": "Authored fixed-phase single Classic sine, muted OSC2/OSC3/sub/noise/ring/FM, no FX/LFO/matrix, open LPF1/resonance0, full AMP sustain and finite long release, poly mode. Explicit amplitude velocity sensitivity for level contrasts.",
+  "validity": ["fresh 44.1/48k tuning calibration within one cent", "exactly two successful MMU notices", "zero DSP/illegal-opcode faults", "all 512 actual current-program bytes checked before notes", "finite and unclipped output", "no post-render gain or alignment"],
+  "pilot": {"notes": "60,62,...,122", "spacing_frames": 12000, "unison": 8, "source_levels_raw36": [16,8], "repeats": 2, "monitor_raw91": 64},
+  "measurement": "Hann-windowed known-carrier amplitudes, separate stereo channels, final 100ms of each250ms step. Retain raw dB levels and within-note changes. Detect complete loss at20dB attenuation on both channels and partial attenuation at3dB on both; report ambiguous or global attenuation separately.",
+  "followups": ["Freeze reproducible exhaustion K before selection tests", "Same K+1 pitch set in forward/reverse age order", "Counterbalance old/young measured level with velocity", "Young released note versus held notes, with matching no-extra-note control", "Same release while sustain held", "Four victim phase positions and blocks64/256 with no-extra-note controls, if victim selection is reproducible"],
+  "interpretation": "Output measurements support bounded policy/mechanism hypotheses, not unique firmware implementation. Partial Unison attenuation is not automatically whole-note stealing. Do not infer millisecond fades from100ms spectral windows.",
+  "stop": "Preserve invalid attempts. Stop a branch as inconclusive if controls fail, no reproducible exhaustion occurs, source-level contrast changes interpretation, or clipping/leakage prevents identification.",
+  "cleanup": "DSP Lab audio_workspace per capture; preserve scalar levels, diagnostics, controls/events/source/binary hashes and recipes; delete generated WAVs and other owned scratch after analysis. No shared resources modified."
+}

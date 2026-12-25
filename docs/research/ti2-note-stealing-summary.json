@@ -1,0 +1,4321 @@
+{
+  "source_base": "bb1ddb9218a57bf29fe030c860ae7464de17f12b",
+  "instrument_renders": 160,
+  "calibration_renders": 6,
+  "profiles": {
+    "diagnostic-default": 4,
+    "handover-restored": 50,
+    "sealed-stock": 106
+  },
+  "exact_repeat_pairs": 52,
+  "repeat_pairs": [
+    [
+      "handover-default/handover-pressure20-repeat1.json",
+      "handover-default/handover-pressure20-repeat2.json"
+    ],
+    [
+      "handover-default/handover-pressure9-repeat1.json",
+      "handover-default/handover-pressure9-repeat2.json"
+    ],
+    [
+      "handover-restored/handover-pressure20-repeat1.json",
+      "handover-restored/handover-pressure20-repeat2.json"
+    ],
+    [
+      "handover-restored/handover-pressure9-repeat1.json",
+      "handover-restored/handover-pressure9-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-control16-repeat1.json",
+      "handover-restored/restored-control16-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-control8-repeat1.json",
+      "handover-restored/restored-control8-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-pedal72-control16-repeat1.json",
+      "handover-restored/restored-pedal72-control16-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-pedal72-pressure17-repeat1.json",
+      "handover-restored/restored-pedal72-pressure17-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-pressure17-repeat1.json",
+      "handover-restored/restored-pressure17-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-earlier-release72-control-repeat1.json",
+      "handover-restored/restored-release-ranking-earlier-release72-control-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-earlier-release72-pressure-repeat1.json",
+      "handover-restored/restored-release-ranking-earlier-release72-pressure-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-earlier-release90-control-repeat1.json",
+      "handover-restored/restored-release-ranking-earlier-release90-control-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-earlier-release90-pressure-repeat1.json",
+      "handover-restored/restored-release-ranking-earlier-release90-pressure-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-quiet72-orderforward-control-repeat1.json",
+      "handover-restored/restored-release-ranking-quiet72-orderforward-control-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-quiet72-orderforward-pressure-repeat1.json",
+      "handover-restored/restored-release-ranking-quiet72-orderforward-pressure-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-quiet72-orderreverse-control-repeat1.json",
+      "handover-restored/restored-release-ranking-quiet72-orderreverse-control-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-quiet72-orderreverse-pressure-repeat1.json",
+      "handover-restored/restored-release-ranking-quiet72-orderreverse-pressure-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-quiet90-orderforward-control-repeat1.json",
+      "handover-restored/restored-release-ranking-quiet90-orderforward-control-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-quiet90-orderforward-pressure-repeat1.json",
+      "handover-restored/restored-release-ranking-quiet90-orderforward-pressure-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-quiet90-orderreverse-control-repeat1.json",
+      "handover-restored/restored-release-ranking-quiet90-orderreverse-control-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release-ranking-quiet90-orderreverse-pressure-repeat1.json",
+      "handover-restored/restored-release-ranking-quiet90-orderreverse-pressure-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release72-control16-repeat1.json",
+      "handover-restored/restored-release72-control16-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release72-pressure17-repeat1.json",
+      "handover-restored/restored-release72-pressure17-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release90-control16-repeat1.json",
+      "handover-restored/restored-release90-control16-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-release90-pressure17-repeat1.json",
+      "handover-restored/restored-release90-pressure17-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-reverse-control16-repeat1.json",
+      "handover-restored/restored-reverse-control16-repeat2.json"
+    ],
+    [
+      "handover-restored/restored-reverse17-repeat1.json",
+      "handover-restored/restored-reverse17-repeat2.json"
+    ],
+    [
+      "pressure-source16-repeat1.json",
+      "pressure-source16-repeat2.json"
+    ],
+    [
+      "pressure-source8-repeat1.json",
+      "pressure-source8-repeat2.json"
+    ],
+    [
+      "release-ranking-earlier-release72-control-repeat1.json",
+      "release-ranking-earlier-release72-control-repeat2.json"
+    ],
+    [
+      "release-ranking-earlier-release72-pressure-repeat1.json",
+      "release-ranking-earlier-release72-pressure-repeat2.json"
+    ],
+    [
+      "release-ranking-earlier-release74-control-repeat1.json",
+      "release-ranking-earlier-release74-control-repeat2.json"
+    ],
+    [
+      "release-ranking-earlier-release74-pressure-repeat1.json",
+      "release-ranking-earlier-release74-pressure-repeat2.json"
+    ],
+    [
+      "release-ranking-quiet72-orderforward-control-repeat1.json",
+      "release-ranking-quiet72-orderforward-control-repeat2.json"
+    ],
+    [
+      "release-ranking-quiet72-orderforward-pressure-repeat1.json",
+      "release-ranking-quiet72-orderforward-pressure-repeat2.json"
+    ],
+    [
+      "release-ranking-quiet72-orderreverse-control-repeat1.json",
+      "release-ranking-quiet72-orderreverse-control-repeat2.json"
+    ],
+    [
+      "release-ranking-quiet72-orderreverse-pressure-repeat1.json",
+      "release-ranking-quiet72-orderreverse-pressure-repeat2.json"
+    ],
+    [
+      "release-ranking-quiet74-orderforward-control-repeat1.json",
+      "release-ranking-quiet74-orderforward-control-repeat2.json"
+    ],
+    [
+      "release-ranking-quiet74-orderforward-pressure-repeat1.json",
+      "release-ranking-quiet74-orderforward-pressure-repeat2.json"
+    ],
+    [
+      "release-ranking-quiet74-orderreverse-control-repeat1.json",
+      "release-ranking-quiet74-orderreverse-control-repeat2.json"
+    ],
+    [
+      "release-ranking-quiet74-orderreverse-pressure-repeat1.json",
+      "release-ranking-quiet74-orderreverse-pressure-repeat2.json"
+    ],
+    [
+      "selection-age-forward-repeat1.json",
+      "selection-age-forward-repeat2.json"
+    ],
+    [
+      "selection-age-reverse-repeat1.json",
+      "selection-age-reverse-repeat2.json"
+    ],
+    [
+      "selection-no-extra-control-repeat1.json",
+      "selection-no-extra-control-repeat2.json"
+    ],
+    [
+      "selection-old-quiet-repeat1.json",
+      "selection-old-quiet-repeat2.json"
+    ],
+    [
+      "selection-release-control-repeat1.json",
+      "selection-release-control-repeat2.json"
+    ],
+    [
+      "selection-reverse-control-repeat1.json",
+      "selection-reverse-control-repeat2.json"
+    ],
+    [
+      "selection-young-pedal-repeat1.json",
+      "selection-young-pedal-repeat2.json"
+    ],
+    [
+      "selection-young-quiet-repeat1.json",
+      "selection-young-quiet-repeat2.json"
+    ],
+    [
+      "selection-young-release-repeat1.json",
+      "selection-young-release-repeat2.json"
+    ],
+    [
+      "unison1-pressure20-repeat1.json",
+      "unison1-pressure20-repeat2.json"
+    ],
+    [
+      "unison4-pressure20-repeat1.json",
+      "unison4-pressure20-repeat2.json"
+    ]
+  ],
+  "gates": "All retained instrument captures:512-byte readback exact,2MMU,zero faults,finite/unclipped",
+  "stock_matched_level_changes_db": {
+    "held-forward": {
+      "60": [
+        -3.810187109558605,
+        -3.810187109558605
+      ],
+      "62": [
+        0.00398264158812367,
+        0.00398264158812367
+      ],
+      "64": [
+        0.0021975790433330644,
+        0.0021975790433330644
+      ],
+      "66": [
+        0.00038302396006173467,
+        0.00038302396006173467
+      ],
+      "68": [
+        0.0005660768948700934,
+        0.0005660768948700934
+      ],
+      "70": [
+        -0.00012763167897844596,
+        -0.00012763167897844596
+      ],
+      "72": [
+        0.000753161913422673,
+        0.000753161913422673
+      ],
+      "74": [
+        -0.0009688834347940656,
+        -0.0009688834347940656
+      ]
+    },
+    "held-reverse": {
+      "76": [
+        -5.809500632976338,
+        -5.809500632976338
+      ],
+      "74": [
+        0.000570555020225072,
+        0.000570555020225072
+      ],
+      "72": [
+        0.0008049567465775453,
+        0.0008049567465775453
+      ],
+      "70": [
+        -9.512223571306322e-05,
+        -9.512223571306322e-05
+      ],
+      "68": [
+        -0.0010746883816707964,
+        -0.0010746883816707964
+      ],
+      "66": [
+        -0.00010343802853896022,
+        -0.00010343802853896022
+      ],
+      "64": [
+        0.0023117347976864266,
+        0.0023117347976864266
+      ],
+      "62": [
+        -0.05649605486255638,
+        -0.05649605486255638
+      ]
+    },
+    "young-released": {
+      "60": [
+        8.84005472556737e-06,
+        8.84005472556737e-06
+      ],
+      "62": [
+        5.513669770351726e-05,
+        5.513669770351726e-05
+      ],
+      "64": [
+        -5.1161593049187104e-05,
+        -5.1161593049187104e-05
+      ],
+      "66": [
+        4.349423758753801e-05,
+        4.349423758753801e-05
+      ],
+      "68": [
+        5.917209231398601e-05,
+        5.917209231398601e-05
+      ],
+      "70": [
+        0.0002676698269894473,
+        0.0002676698269894473
+      ],
+      "72": [
+        -0.0009814773049257042,
+        -0.0009814773049257042
+      ],
+      "74": [
+        -3.797148494206837,
+        -3.797148494206837
+      ]
+    },
+    "pedal-held": {
+      "60": [
+        -3.810187109558605,
+        -3.810187109558605
+      ],
+      "62": [
+        0.00398264158812367,
+        0.00398264158812367
+      ],
+      "64": [
+        0.0021975790433330644,
+        0.0021975790433330644
+      ],
+      "66": [
+        0.00038302396006173467,
+        0.00038302396006173467
+      ],
+      "68": [
+        0.0005660768948700934,
+        0.0005660768948700934
+      ],
+      "70": [
+        -0.00012763167897844596,
+        -0.00012763167897844596
+      ],
+      "72": [
+        0.000753161913422673,
+        0.000753161913422673
+      ],
+      "74": [
+        -0.0009688834347940656,
+        -0.0009688834347940656
+      ]
+    },
+    "young-quiet-prepost": {
+      "60": [
+        -3.801152357568661,
+        -3.801152357568661
+      ],
+      "62": [
+        0.02164123376352478,
+        0.02164123376352478
+      ],
+      "64": [
+        0.007372601147842772,
+        0.007372601147842772
+      ],
+      "66": [
+        0.0067450020322681326,
+        0.0067450020322681326
+      ],
+      "68": [
+        0.12530047437169856,
+        0.12530047437169856
+      ],
+      "70": [
+        0.005756073854627175,
+        0.005756073854627175
+      ],
+      "72": [
+        0.003997792689716562,
+        0.003997792689716562
+      ],
+      "74": [
+        0.01224490877636697,
+        0.01224490877636697
+      ]
+    }
+  },
+  "restored_matched_level_changes_db": {
+    "nine-notes": {
+      "60": [
+        3.572422437514433e-05,
+        3.572422437514433e-05
+      ],
+      "62": [
+        -6.0609395688970835e-06,
+        -6.0609395688970835e-06
+      ],
+      "64": [
+        -6.392281687794821e-05,
+        -6.392281687794821e-05
+      ],
+      "66": [
+        -3.3658470627528914e-05,
+        -3.3658470627528914e-05
+      ],
+      "68": [
+        0.0003679382269936582,
+        0.0003679382269936582
+      ],
+      "70": [
+        -0.0006486258277931256,
+        -0.0006486258277931256
+      ],
+      "72": [
+        0.0010107636996821157,
+        0.0010107636996821157
+      ],
+      "74": [
+        0.0009287452686379538,
+        0.0009287452686379538
+      ]
+    },
+    "seventeen-notes": {
+      "60": [
+        3.3487490782135865e-05,
+        3.3487490782135865e-05
+      ],
+      "62": [
+        -2.4197622217059234e-05,
+        -2.4197622217059234e-05
+      ],
+      "64": [
+        -0.00013180999083317602,
+        -0.00013180999083317602
+      ],
+      "66": [
+        0.0002602290383535433,
+        0.0002602290383535433
+      ],
+      "68": [
+        -0.0012252950438735866,
+        -0.0012252950438735866
+      ],
+      "70": [
+        0.0029115524638783086,
+        0.0029115524638783086
+      ],
+      "72": [
+        -3.800883616959915,
+        -3.800883616959915
+      ],
+      "74": [
+        0.0039175808919154065,
+        0.0039175808919154065
+      ],
+      "76": [
+        -0.0003472265822352938,
+        -0.0003472265822352938
+      ],
+      "78": [
+        9.992288506310842e-05,
+        9.992288506310842e-05
+      ],
+      "80": [
+        -6.288001166865342e-06,
+        -6.288001166865342e-06
+      ],
+      "82": [
+        -2.916802003483099e-06,
+        -2.916802003483099e-06
+      ],
+      "84": [
+        4.544920330573632e-05,
+        4.544920330573632e-05
+      ],
+      "86": [
+        2.4211556969078174e-05,
+        2.4211556969078174e-05
+      ],
+      "88": [
+        4.227652850374852e-05,
+        4.227652850374852e-05
+      ],
+      "90": [
+        0.00012060589102702579,
+        0.00012060589102702579
+      ]
+    },
+    "reversed-seventeen": {
+      "92": [
+        5.509324880392796e-05,
+        5.509324880392796e-05
+      ],
+      "90": [
+        -1.3346962390414774e-05,
+        -1.3346962390414774e-05
+      ],
+      "88": [
+        0.0001802759062385917,
+        0.0001802759062385917
+      ],
+      "86": [
+        1.741988076986445e-05,
+        1.741988076986445e-05
+      ],
+      "84": [
+        0.00013085571139015428,
+        0.00013085571139015428
+      ],
+      "82": [
+        6.290160939670386e-06,
+        6.290160939670386e-06
+      ],
+      "80": [
+        -3.8027257826474212,
+        -3.8027257826474212
+      ],
+      "78": [
+        -7.287520841714468e-05,
+        -7.287520841714468e-05
+      ],
+      "76": [
+        -1.368286106639971e-07,
+        -1.368286106639971e-07
+      ],
+      "74": [
+        -4.073666000437015e-05,
+        -4.073666000437015e-05
+      ],
+      "72": [
+        0.0003318444839806034,
+        0.0003318444839806034
+      ],
+      "70": [
+        -0.0005458174838608443,
+        -0.0005458174838608443
+      ],
+      "68": [
+        -4.984249268602525e-05,
+        -4.984249268602525e-05
+      ],
+      "66": [
+        4.249567313507896e-05,
+        4.249567313507896e-05
+      ],
+      "64": [
+        -0.0010512999365417386,
+        -0.0010512999365417386
+      ],
+      "62": [
+        0.019877355743140868,
+        0.019877355743140868
+      ]
+    },
+    "released72": {
+      "60": [
+        1.616833713313781e-05,
+        1.616833713313781e-05
+      ],
+      "62": [
+        -1.928678155849184e-05,
+        -1.928678155849184e-05
+      ],
+      "64": [
+        -9.207225045315681e-05,
+        -9.207225045315681e-05
+      ],
+      "66": [
+        0.00013794665588306998,
+        0.00013794665588306998
+      ],
+      "68": [
+        -0.0007456104718670531,
+        -0.0007456104718670531
+      ],
+      "70": [
+        0.0019089054624927826,
+        0.0019089054624927826
+      ],
+      "72": [
+        -3.802833865343807,
+        -3.802833865343807
+      ],
+      "74": [
+        0.0023372961152290372,
+        0.0023372961152290372
+      ],
+      "76": [
+        -0.00021113595504829163,
+        -0.00021113595504829163
+      ],
+      "78": [
+        6.238346439602083e-05,
+        6.238346439602083e-05
+      ],
+      "80": [
+        2.7382847733292692e-05,
+        2.7382847733292692e-05
+      ],
+      "82": [
+        -1.1927412963075312e-05,
+        -1.1927412963075312e-05
+      ],
+      "84": [
+        2.8711203306386324e-05,
+        2.8711203306386324e-05
+      ],
+      "86": [
+        2.769634483001937e-05,
+        2.769634483001937e-05
+      ],
+      "88": [
+        4.2283502139639495e-05,
+        4.2283502139639495e-05
+      ],
+      "90": [
+        0.00012263863369810224,
+        0.00012263863369810224
+      ]
+    },
+    "released90": {
+      "60": [
+        4.233645562123911e-06,
+        4.233645562123911e-06
+      ],
+      "62": [
+        4.986845482335411e-06,
+        4.986845482335411e-06
+      ],
+      "64": [
+        1.2463500475234923e-05,
+        1.2463500475234923e-05
+      ],
+      "66": [
+        -2.183227820751199e-08,
+        -2.183227820751199e-08
+      ],
+      "68": [
+        1.6317812665533893e-06,
+        1.6317812665533893e-06
+      ],
+      "70": [
+        6.422456920063269e-06,
+        6.422456920063269e-06
+      ],
+      "72": [
+        3.6612023492921253e-06,
+        3.6612023492921253e-06
+      ],
+      "74": [
+        9.783799917784108e-06,
+        9.783799917784108e-06
+      ],
+      "76": [
+        -1.1022457378828676e-05,
+        -1.1022457378828676e-05
+      ],
+      "78": [
+        -1.6027995414447105e-05,
+        -1.6027995414447105e-05
+      ],
+      "80": [
+        3.227927658144836e-05,
+        3.227927658144836e-05
+      ],
+      "82": [
+        1.0958387051118734e-05,
+        1.0958387051118734e-05
+      ],
+      "84": [
+        4.898893941174265e-06,
+        4.898893941174265e-06
+      ],
+      "86": [
+        3.535685910094344e-05,
+        3.535685910094344e-05
+      ],
+      "88": [
+        8.520653721433291e-05,
+        8.520653721433291e-05
+      ],
+      "90": [
+        -3.8025606770355935,
+        -3.8025606770355935
+      ]
+    },
+    "pedal72": {
+      "60": [
+        4.036026474096843e-05,
+        4.036026474096843e-05
+      ],
+      "62": [
+        -1.5784201728763492e-05,
+        -1.5784201728763492e-05
+      ],
+      "64": [
+        -0.00012556624211867984,
+        -0.00012556624211867984
+      ],
+      "66": [
+        0.0002501376572396907,
+        0.0002501376572396907
+      ],
+      "68": [
+        -0.0012274764805866312,
+        -0.0012274764805866312
+      ],
+      "70": [
+        0.0029189624196490627,
+        0.0029189624196490627
+      ],
+      "72": [
+        -3.800876222637612,
+        -3.800876222637612
+      ],
+      "74": [
+        0.00391815765053849,
+        0.00391815765053849
+      ],
+      "76": [
+        -0.00035007204306936046,
+        -0.00035007204306936046
+      ],
+      "78": [
+        0.00010257496055743331,
+        0.00010257496055743331
+      ],
+      "80": [
+        -5.592100222884255e-07,
+        -5.592100222884255e-07
+      ],
+      "82": [
+        -1.4200847324730148e-05,
+        -1.4200847324730148e-05
+      ],
+      "84": [
+        4.3520431937338344e-05,
+        4.3520431937338344e-05
+      ],
+      "86": [
+        1.844488078006634e-05,
+        1.844488078006634e-05
+      ],
+      "88": [
+        4.216619281294243e-05,
+        4.216619281294243e-05
+      ],
+      "90": [
+        0.00012298636068663882,
+        0.00012298636068663882
+      ]
+    }
+  },
+  "release_rankings_matched_level_changes_db": {
+    "stock": {
+      "release-ranking-earlier-release72-pressure-repeat1": {
+        "60": [
+          5.489898643418201e-05,
+          5.489898643418201e-05
+        ],
+        "62": [
+          4.342067796869742e-05,
+          4.342067796869742e-05
+        ],
+        "64": [
+          -0.00018476336279604766,
+          -0.00018476336279604766
+        ],
+        "66": [
+          -0.00010452191764187546,
+          -0.00010452191764187546
+        ],
+        "68": [
+          -4.786478744733813e-05,
+          -4.786478744733813e-05
+        ],
+        "70": [
+          0.003368260245601107,
+          0.003368260245601107
+        ],
+        "72": [
+          -3.797582203543172,
+          -3.797582203543172
+        ],
+        "74": [
+          -0.004584932764664984,
+          -0.004584932764664984
+        ]
+      },
+      "release-ranking-earlier-release74-pressure-repeat1": {
+        "60": [
+          4.122026311392801e-05,
+          4.122026311392801e-05
+        ],
+        "62": [
+          4.066188572693363e-05,
+          4.066188572693363e-05
+        ],
+        "64": [
+          -0.00019176871017378971,
+          -0.00019176871017378971
+        ],
+        "66": [
+          -0.00011581756104561691,
+          -0.00011581756104561691
+        ],
+        "68": [
+          -4.7961860396128486e-05,
+          -4.7961860396128486e-05
+        ],
+        "70": [
+          0.003533681009272982,
+          0.003533681009272982
+        ],
+        "72": [
+          -3.798131899874697,
+          -3.798131899874697
+        ],
+        "74": [
+          -0.004849994309914507,
+          -0.004849994309914507
+        ]
+      },
+      "release-ranking-quiet72-orderforward-pressure-repeat1": {
+        "60": [
+          1.5828169409815018e-05,
+          1.5828169409815018e-05
+        ],
+        "62": [
+          6.092257557099856e-05,
+          6.092257557099856e-05
+        ],
+        "64": [
+          -9.080679490125476e-05,
+          -9.080679490125476e-05
+        ],
+        "66": [
+          -2.4527544560726255e-05,
+          -2.4527544560726255e-05
+        ],
+        "68": [
+          -6.251550735925093e-05,
+          -6.251550735925093e-05
+        ],
+        "70": [
+          0.0010133745971003805,
+          0.0010133745971003805
+        ],
+        "72": [
+          -3.8167163307772967,
+          -3.8167163307772967
+        ],
+        "74": [
+          -0.000489643652649363,
+          -0.000489643652649363
+        ]
+      },
+      "release-ranking-quiet72-orderreverse-pressure-repeat1": {
+        "60": [
+          1.5828169409815018e-05,
+          1.5828169409815018e-05
+        ],
+        "62": [
+          6.092257557099856e-05,
+          6.092257557099856e-05
+        ],
+        "64": [
+          -9.080679490125476e-05,
+          -9.080679490125476e-05
+        ],
+        "66": [
+          -2.4527544560726255e-05,
+          -2.4527544560726255e-05
+        ],
+        "68": [
+          -6.251550735925093e-05,
+          -6.251550735925093e-05
+        ],
+        "70": [
+          0.0010133745971003805,
+          0.0010133745971003805
+        ],
+        "72": [
+          -3.8167163307772967,
+          -3.8167163307772967
+        ],
+        "74": [
+          -0.000489643652649363,
+          -0.000489643652649363
+        ]
+      },
+      "release-ranking-quiet74-orderforward-pressure-repeat1": {
+        "60": [
+          3.075066341295951e-05,
+          3.075066341295951e-05
+        ],
+        "62": [
+          4.9035674301478593e-05,
+          4.9035674301478593e-05
+        ],
+        "64": [
+          -0.00019561289033731555,
+          -0.00019561289033731555
+        ],
+        "66": [
+          -0.0001058873283099615,
+          -0.0001058873283099615
+        ],
+        "68": [
+          -0.0002807212119648739,
+          -0.0002807212119648739
+        ],
+        "70": [
+          0.003721629172282803,
+          0.003721629172282803
+        ],
+        "72": [
+          -3.802121649659199,
+          -3.802121649659199
+        ],
+        "74": [
+          -0.012973910563076174,
+          -0.012973910563076174
+        ]
+      },
+      "release-ranking-quiet74-orderreverse-pressure-repeat1": {
+        "60": [
+          3.075066341295951e-05,
+          3.075066341295951e-05
+        ],
+        "62": [
+          4.9035674301478593e-05,
+          4.9035674301478593e-05
+        ],
+        "64": [
+          -0.00019561289033731555,
+          -0.00019561289033731555
+        ],
+        "66": [
+          -0.0001058873283099615,
+          -0.0001058873283099615
+        ],
+        "68": [
+          -0.0002807212119648739,
+          -0.0002807212119648739
+        ],
+        "70": [
+          0.003721629172282803,
+          0.003721629172282803
+        ],
+        "72": [
+          -3.802121649659199,
+          -3.802121649659199
+        ],
+        "74": [
+          -0.012973910563076174,
+          -0.012973910563076174
+        ]
+      }
+    },
+    "restored": {
+      "restored-release-ranking-earlier-release72-pressure-repeat1": {
+        "60": [
+          4.786430750414183e-06,
+          4.786430750414183e-06
+        ],
+        "62": [
+          9.469464515632353e-06,
+          9.469464515632353e-06
+        ],
+        "64": [
+          -7.898505182168947e-05,
+          -7.898505182168947e-05
+        ],
+        "66": [
+          0.0001445842230936023,
+          0.0001445842230936023
+        ],
+        "68": [
+          -0.0006846974339467238,
+          -0.0006846974339467238
+        ],
+        "70": [
+          0.0017368321179134227,
+          0.0017368321179134227
+        ],
+        "72": [
+          -3.8030928774641097,
+          -3.8030928774641097
+        ],
+        "74": [
+          0.0022175874621055414,
+          0.0022175874621055414
+        ],
+        "76": [
+          -0.00019361833104625248,
+          -0.00019361833104625248
+        ],
+        "78": [
+          5.583282539589618e-05,
+          5.583282539589618e-05
+        ],
+        "80": [
+          1.4440824870121105e-05,
+          1.4440824870121105e-05
+        ],
+        "82": [
+          -7.591985792032574e-06,
+          -7.591985792032574e-06
+        ],
+        "84": [
+          2.9115096978671318e-05,
+          2.9115096978671318e-05
+        ],
+        "86": [
+          3.195249597354177e-05,
+          3.195249597354177e-05
+        ],
+        "88": [
+          4.130075623010043e-05,
+          4.130075623010043e-05
+        ],
+        "90": [
+          0.0002071111187689212,
+          0.0002071111187689212
+        ]
+      },
+      "restored-release-ranking-earlier-release90-pressure-repeat1": {
+        "60": [
+          2.5873642464091517e-05,
+          2.5873642464091517e-05
+        ],
+        "62": [
+          -7.861716753154724e-06,
+          -7.861716753154724e-06
+        ],
+        "64": [
+          -0.00010567326926036458,
+          -0.00010567326926036458
+        ],
+        "66": [
+          0.00014583564404091476,
+          0.00014583564404091476
+        ],
+        "68": [
+          -0.0007739010046989847,
+          -0.0007739010046989847
+        ],
+        "70": [
+          0.001843272764830317,
+          0.001843272764830317
+        ],
+        "72": [
+          -3.802905071664391,
+          -3.802905071664391
+        ],
+        "74": [
+          0.0022762650234326998,
+          0.0022762650234326998
+        ],
+        "76": [
+          -0.00019536717612567145,
+          -0.00019536717612567145
+        ],
+        "78": [
+          6.55135382885419e-05,
+          6.55135382885419e-05
+        ],
+        "80": [
+          1.1767524419781239e-05,
+          1.1767524419781239e-05
+        ],
+        "82": [
+          5.27684733242495e-07,
+          5.27684733242495e-07
+        ],
+        "84": [
+          3.111035736935719e-05,
+          3.111035736935719e-05
+        ],
+        "86": [
+          2.755517956387621e-05,
+          2.755517956387621e-05
+        ],
+        "88": [
+          4.410647842689741e-05,
+          4.410647842689741e-05
+        ],
+        "90": [
+          0.0002167564181263515,
+          0.0002167564181263515
+        ]
+      },
+      "restored-release-ranking-quiet72-orderforward-pressure-repeat1": {
+        "60": [
+          1.0615661132362675e-05,
+          1.0615661132362675e-05
+        ],
+        "62": [
+          4.759771258022738e-06,
+          4.759771258022738e-06
+        ],
+        "64": [
+          -2.318575816673274e-06,
+          -2.318575816673274e-06
+        ],
+        "66": [
+          2.7664107030034302e-05,
+          2.7664107030034302e-05
+        ],
+        "68": [
+          -0.00017513986723827202,
+          -0.00017513986723827202
+        ],
+        "70": [
+          0.00040618414890047916,
+          0.00040618414890047916
+        ],
+        "72": [
+          -3.8538201956025233,
+          -3.8538201956025233
+        ],
+        "74": [
+          0.0005090593605601157,
+          0.0005090593605601157
+        ],
+        "76": [
+          -4.9503812263651525e-05,
+          -4.9503812263651525e-05
+        ],
+        "78": [
+          1.1954704078220857e-05,
+          1.1954704078220857e-05
+        ],
+        "80": [
+          4.0569612444585346e-05,
+          4.0569612444585346e-05
+        ],
+        "82": [
+          -2.108839751713276e-06,
+          -2.108839751713276e-06
+        ],
+        "84": [
+          9.492159563251334e-06,
+          9.492159563251334e-06
+        ],
+        "86": [
+          3.0991075320230266e-05,
+          3.0991075320230266e-05
+        ],
+        "88": [
+          4.406356079300622e-05,
+          4.406356079300622e-05
+        ],
+        "90": [
+          0.00020500514711585538,
+          0.00020500514711585538
+        ]
+      },
+      "restored-release-ranking-quiet72-orderreverse-pressure-repeat1": {
+        "60": [
+          1.0615661132362675e-05,
+          1.0615661132362675e-05
+        ],
+        "62": [
+          4.759771258022738e-06,
+          4.759771258022738e-06
+        ],
+        "64": [
+          -2.318575816673274e-06,
+          -2.318575816673274e-06
+        ],
+        "66": [
+          2.7664107030034302e-05,
+          2.7664107030034302e-05
+        ],
+        "68": [
+          -0.00017513986723827202,
+          -0.00017513986723827202
+        ],
+        "70": [
+          0.00040618414890047916,
+          0.00040618414890047916
+        ],
+        "72": [
+          -3.8538201956025233,
+          -3.8538201956025233
+        ],
+        "74": [
+          0.0005090593605601157,
+          0.0005090593605601157
+        ],
+        "76": [
+          -4.9503812263651525e-05,
+          -4.9503812263651525e-05
+        ],
+        "78": [
+          1.1954704078220857e-05,
+          1.1954704078220857e-05
+        ],
+        "80": [
+          4.0569612444585346e-05,
+          4.0569612444585346e-05
+        ],
+        "82": [
+          -2.108839751713276e-06,
+          -2.108839751713276e-06
+        ],
+        "84": [
+          9.492159563251334e-06,
+          9.492159563251334e-06
+        ],
+        "86": [
+          3.0991075320230266e-05,
+          3.0991075320230266e-05
+        ],
+        "88": [
+          4.406356079300622e-05,
+          4.406356079300622e-05
+        ],
+        "90": [
+          0.00020500514711585538,
+          0.00020500514711585538
+        ]
+      },
+      "restored-release-ranking-quiet90-orderforward-pressure-repeat1": {
+        "60": [
+          1.0179242913466169e-05,
+          1.0179242913466169e-05
+        ],
+        "62": [
+          -1.2166332695073834e-05,
+          -1.2166332695073834e-05
+        ],
+        "64": [
+          -9.436843203758372e-05,
+          -9.436843203758372e-05
+        ],
+        "66": [
+          0.00012215260198189526,
+          0.00012215260198189526
+        ],
+        "68": [
+          -0.0007420422906747604,
+          -0.0007420422906747604
+        ],
+        "70": [
+          0.001819412192723746,
+          0.001819412192723746
+        ],
+        "72": [
+          -3.802898223159737,
+          -3.802898223159737
+        ],
+        "74": [
+          0.00226885775764174,
+          0.00226885775764174
+        ],
+        "76": [
+          -0.00019996758375384616,
+          -0.00019996758375384616
+        ],
+        "78": [
+          7.374947920624209e-05,
+          7.374947920624209e-05
+        ],
+        "80": [
+          1.5625374004457626e-05,
+          1.5625374004457626e-05
+        ],
+        "82": [
+          -3.801508327683223e-06,
+          -3.801508327683223e-06
+        ],
+        "84": [
+          3.405781406939923e-05,
+          3.405781406939923e-05
+        ],
+        "86": [
+          2.8235510598051405e-05,
+          2.8235510598051405e-05
+        ],
+        "88": [
+          4.2812860847618595e-05,
+          4.2812860847618595e-05
+        ],
+        "90": [
+          0.0009754231315000084,
+          0.0009754231315000084
+        ]
+      },
+      "restored-release-ranking-quiet90-orderreverse-pressure-repeat1": {
+        "60": [
+          1.0179242913466169e-05,
+          1.0179242913466169e-05
+        ],
+        "62": [
+          -1.2166332695073834e-05,
+          -1.2166332695073834e-05
+        ],
+        "64": [
+          -9.436843203758372e-05,
+          -9.436843203758372e-05
+        ],
+        "66": [
+          0.00012215260198189526,
+          0.00012215260198189526
+        ],
+        "68": [
+          -0.0007420422906747604,
+          -0.0007420422906747604
+        ],
+        "70": [
+          0.001819412192723746,
+          0.001819412192723746
+        ],
+        "72": [
+          -3.802898223159737,
+          -3.802898223159737
+        ],
+        "74": [
+          0.00226885775764174,
+          0.00226885775764174
+        ],
+        "76": [
+          -0.00019996758375384616,
+          -0.00019996758375384616
+        ],
+        "78": [
+          7.374947920624209e-05,
+          7.374947920624209e-05
+        ],
+        "80": [
+          1.5625374004457626e-05,
+          1.5625374004457626e-05
+        ],
+        "82": [
+          -3.801508327683223e-06,
+          -3.801508327683223e-06
+        ],
+        "84": [
+          3.405781406939923e-05,
+          3.405781406939923e-05
+        ],
+        "86": [
+          2.8235510598051405e-05,
+          2.8235510598051405e-05
+        ],
+        "88": [
+          4.2812860847618595e-05,
+          4.2812860847618595e-05
+        ],
+        "90": [
+          0.0009754231315000084,
+          0.0009754231315000084
+        ]
+      }
+    }
+  },
+  "corrected_transition_comparison": [
+    {
+      "phase": 0,
+      "offset": 0,
+      "first_above_threshold_frames256": 1216,
+      "first_above_threshold_frames64_fixed_setters": 1216,
+      "event_hashes_equal": true,
+      "baseline_fraction256": [
+        0.8553055730949454,
+        0.8553055730949454
+      ],
+      "late_carrier_ratio256": [
+        0.6462443921368055,
+        0.6462443921368055
+      ]
+    },
+    {
+      "phase": 1,
+      "offset": 183,
+      "first_above_threshold_frames256": 1033,
+      "first_above_threshold_frames64_fixed_setters": 1033,
+      "event_hashes_equal": true,
+      "baseline_fraction256": [
+        0.8553055730949454,
+        0.8553055730949454
+      ],
+      "late_carrier_ratio256": [
+        0.8389124314539385,
+        0.8389124314539385
+      ]
+    },
+    {
+      "phase": 2,
+      "offset": 367,
+      "first_above_threshold_frames256": 1361,
+      "first_above_threshold_frames64_fixed_setters": 1361,
+      "event_hashes_equal": true,
+      "baseline_fraction256": [
+        0.7667076534511981,
+        0.7667076534511981
+      ],
+      "late_carrier_ratio256": [
+        0.6463522667183453,
+        0.6463522667183453
+      ]
+    },
+    {
+      "phase": 3,
+      "offset": 550,
+      "first_above_threshold_frames256": 1178,
+      "first_above_threshold_frames64_fixed_setters": 1178,
+      "event_hashes_equal": true,
+      "baseline_fraction256": [
+        0.7667076534511981,
+        0.7667076534511981
+      ],
+      "late_carrier_ratio256": [
+        0.6475589605925681,
+        0.6475589605925681
+      ]
+    }
+  ],
+  "limits": [
+    "No physical TI2 measurements",
+    "Partial carrier loss does not identify individual Unison lane count",
+    "Stock and handover-restored profiles must not be pooled",
+    "Initial64-frame transition cells confound setter timing; retained and superseded for block-only inference",
+    "Pilot note122 is below identification level; no32-note capacity claim",
+    "Threshold onset includes reference pipeline and is not fade duration",
+    "Early orchestration evolved without per-capture Python hashes; actual event/control/input/reference/readback/audio hashes retained; later recipes frozen separately"
+  ],
+  "production_changes": false,
+  "generated_audio_retained": false,
+  "cases": [
+    {
+      "id": "fixed-setters-transition-b64-p0-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "1d742e738dcf72995e028eb0206cdeb3ecf3abe508c6e2b7ae7e9be3084389bc",
+      "audio_sha256": "d1768d563d6fd15810c70848ed3afee767b3df7f13c9191415d9cc0fddea0604",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -23.863255740277907,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p0-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "5911a743e4a92e839962d1c40475e78d3a0926e6cad28bed602f5c0edc84be2c",
+      "audio_sha256": "70530ea10441cad09da9ea3d3703a2691ee1a42a78ad9cda412196128a57960d",
+      "events_sha256": "40b08f7952c2bee570a3f5268a22e4a24923c2a6815e7cf1b7ec1ad980ce2357",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.21969305804855,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p0-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "e6a16a5c2893747980518f44fe8b1294b829fce702542aaae18167f7213f1ae9",
+      "audio_sha256": "c812435d445ccfe6eca68d09663f1957aa635e201efa6f0c34e3b5bd74daf0f5",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.680589697556762,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p0-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "0b73a1109e1ac04d79dcb845f1c83c807f417f0664a4b5eb9c63451bf16eee06",
+      "audio_sha256": "6e9407657d9b11816e5864b7fc8b2f4e20286467b78c12ffa05bf2d47f32311a",
+      "events_sha256": "7a9cb48d2e91668ab905d99605294cf5a5dbbfb1f51c9af21512b42dca5bad62",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.761793324421433,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p1-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "e08b7f580b9318825f1814d2942d6133d314385849a71efb6991b1a6c528fb07",
+      "audio_sha256": "d1768d563d6fd15810c70848ed3afee767b3df7f13c9191415d9cc0fddea0604",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -23.863255740277907,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p1-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "cbae8788e8abad785fdf313213daf41aa2fc602f768ee67ded2b53e1b06d914b",
+      "audio_sha256": "eccb5f800d1b36a44623603ae46878b5bef73caed28f78fa693b0bf8bad76d28",
+      "events_sha256": "a862cfc8eb3c0e64a29f57de90cd7ac4f631bc8050dcfd81ba2bf72384612cee",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.085647396091264,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p1-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "28a191015037e4ff54d4b48cb6de8d9ce1eeb56cef7eb295bc80317c9f7dfa2d",
+      "audio_sha256": "c812435d445ccfe6eca68d09663f1957aa635e201efa6f0c34e3b5bd74daf0f5",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.680589697556762,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p1-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "0de87c357f4c63f104e477023328a5a12a829cd2da13cdd9d5aebd613cbdcbec",
+      "audio_sha256": "8f29a852d001315dcc54c283bcba8adfda41605c703c260b2b76f34d987e1db4",
+      "events_sha256": "a83bbbb7f273018d368586d3f43b5b0370c2b871fa28321f279826f54f02586c",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.78461100527097,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p2-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "3f6382d1792299f84f150df4328b9a69d8507f2afe98430a3cf9a94049d5f755",
+      "audio_sha256": "d1768d563d6fd15810c70848ed3afee767b3df7f13c9191415d9cc0fddea0604",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -23.863255740277907,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p2-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "edaa9ee4ea1e2117edc34fd579620cfa804fa0846b67415dbe23fa1cd8e3dd25",
+      "audio_sha256": "3f265f68f8f866f181dd77f6e89715bab2d4bd8a8a4c79c8e9503638d6080eb1",
+      "events_sha256": "88a780c5a6db2013b60f2591648760f5c69434f316f7aede8346d7524125f993",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.271687748252052,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p2-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "e4603440fdfb63e0b72c50745fe1985cd527ab8a2220e88a29d674f2a7032ee8",
+      "audio_sha256": "c812435d445ccfe6eca68d09663f1957aa635e201efa6f0c34e3b5bd74daf0f5",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.680589697556762,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p2-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "9156b241b12049ab0d3f9af3bc7bbf65d41611ddeb395855d4c82b61605d338b",
+      "audio_sha256": "c073dbe63f0f3d1afff26e08a9a798c1490ff8bf80057eed5daebc18764a9878",
+      "events_sha256": "75c206ac303e1f441a3595bfb9cd758397146228faef61eb1dd273209be6d024",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.81718324205767,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p3-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "00194ee5d6cb1a80657c7fc2c2d1db58dcc9ad9dc68526737ffe3a88b6288134",
+      "audio_sha256": "d1768d563d6fd15810c70848ed3afee767b3df7f13c9191415d9cc0fddea0604",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -23.863255740277907,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p3-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "ed28dffc0db32647c659759726390a58fe18d9788494e9fb4080b332160dad7b",
+      "audio_sha256": "e0c0343fc231d715e2b91a374c25cbb13345c92ed8672ce46dcc17b1c68a8444",
+      "events_sha256": "413a2c48bb761d99ffa99f58c0aba6a6ef08c84d0cf84783d46c11974b15ebc3",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.156504378642246,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p3-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "3c2dc014f93602b4f6f799116aee7df6d25afef54caa9193cd491452e36284b8",
+      "audio_sha256": "c812435d445ccfe6eca68d09663f1957aa635e201efa6f0c34e3b5bd74daf0f5",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.680589697556762,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "fixed-setters-transition-b64-p3-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "868380d4410f0b09ae6ae37484792cdceaa358b82de6691d8a38f9438748b445",
+      "audio_sha256": "c9695b57b0f9ed01220b14b105736479a34090a60590e9ba6ab023d9a9549703",
+      "events_sha256": "e223326caf2d0ec3309fdd1a7ba5160e30ac4f6c60a10d75a1ad15eb7652a25d",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -24.694550983531258,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-default/handover-pressure20-repeat1.json",
+      "profile": "diagnostic-default",
+      "sha256": "fbc3108597020fc25127289b31aa89bd7a496d8eb9b3bcfcca2f55d7102b2a0b",
+      "audio_sha256": "128b2903f618fd451da16e62c1789a3782e43db6e74fbc96a34f5be9940d7f15",
+      "events_sha256": "cc2ca6d6563a250a6fcf131674cde85f9e55282c5d30ed60837c8134c0d7abe2",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.5265247219879,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-default/handover-pressure20-repeat2.json",
+      "profile": "diagnostic-default",
+      "sha256": "1980c0f50cfa1950691cb60f909ce2045c5cade0fe21614cadc53b124d60fa1b",
+      "audio_sha256": "128b2903f618fd451da16e62c1789a3782e43db6e74fbc96a34f5be9940d7f15",
+      "events_sha256": "cc2ca6d6563a250a6fcf131674cde85f9e55282c5d30ed60837c8134c0d7abe2",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.5265247219879,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-default/handover-pressure9-repeat1.json",
+      "profile": "diagnostic-default",
+      "sha256": "020a38c2c6c0542622a32750f0cce491ba809da637569c2748fc0a8c0372bd19",
+      "audio_sha256": "70d81def3b69187d7a39af8eb2f110e7c245365bedda9a65e6b18bbf7fce610b",
+      "events_sha256": "4f5eafeb11c552fde2953dfc3072a23038aebb51630450d9b3e366fc2295636a",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.691639141013756,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-default/handover-pressure9-repeat2.json",
+      "profile": "diagnostic-default",
+      "sha256": "11d7bec7066497da30a6d61688ddf66b693f571a76ba274dbdf89a2c898b904e",
+      "audio_sha256": "70d81def3b69187d7a39af8eb2f110e7c245365bedda9a65e6b18bbf7fce610b",
+      "events_sha256": "4f5eafeb11c552fde2953dfc3072a23038aebb51630450d9b3e366fc2295636a",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.691639141013756,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/handover-pressure20-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "87dfd5ceaa7c8f5dbb199ae40437d07e3b5f238156b488e5a2c21a5b59571a1f",
+      "audio_sha256": "b0515ab013aa8e172bcc9587cdd7902246cd7f6c6b6ee3d2b64dd4f8d5b56503",
+      "events_sha256": "cc2ca6d6563a250a6fcf131674cde85f9e55282c5d30ed60837c8134c0d7abe2",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -14.53550261479052,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/handover-pressure20-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "d2f8eb06c1a87d25dccedfbb1639b7257d7019ddafaacded8001f8a87fb58062",
+      "audio_sha256": "b0515ab013aa8e172bcc9587cdd7902246cd7f6c6b6ee3d2b64dd4f8d5b56503",
+      "events_sha256": "cc2ca6d6563a250a6fcf131674cde85f9e55282c5d30ed60837c8134c0d7abe2",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -14.53550261479052,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/handover-pressure9-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "bbf3e5317ecc95bff1b79d5918cec153d82e8a250df29bfb1649232a7d114a43",
+      "audio_sha256": "c397ef4db825804a11279207545b187bc4426682158eacda749d26cc6b53e9a5",
+      "events_sha256": "4f5eafeb11c552fde2953dfc3072a23038aebb51630450d9b3e366fc2295636a",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -17.916470491491797,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/handover-pressure9-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "910b9bdef4f681053f6fe5e48c290850482f3a69eb55c4f74c90cb4e3867fe8a",
+      "audio_sha256": "c397ef4db825804a11279207545b187bc4426682158eacda749d26cc6b53e9a5",
+      "events_sha256": "4f5eafeb11c552fde2953dfc3072a23038aebb51630450d9b3e366fc2295636a",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -17.916470491491797,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-control16-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "f08bd872fac03126be58e9198320c75682bd87cf12c73bc67477d0be1a3902e8",
+      "audio_sha256": "df4ac03276fef1f1376ead50248b38f70e31e2beb6645d34d6c29dc372eb6c86",
+      "events_sha256": "720cb59b8b3b0258e3a24a688567716333fed07ce0c12558cd98133f97ca6a6f",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.203665105819546,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-control16-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "3c2377ee11fa16d7b5482b0ef6e2b4ef26f4109cfd47fa687e6fb6cd0623a800",
+      "audio_sha256": "df4ac03276fef1f1376ead50248b38f70e31e2beb6645d34d6c29dc372eb6c86",
+      "events_sha256": "720cb59b8b3b0258e3a24a688567716333fed07ce0c12558cd98133f97ca6a6f",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.203665105819546,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-control8-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "a906337187c869bc47ea37d42c8ac838e6f5a368a84b9b483b575b483ab58cd5",
+      "audio_sha256": "c33012387ab1d85265aebd3178729f2fbc3df3957744a00813b1f12eb8a42de2",
+      "events_sha256": "c95682b83908004e1e02520e9398d13f6c8faeca0a66d8a86dfe69c26a2b3639",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.27750205781587,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-control8-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "2d0d1f9fc08e050d4e067c235d7c03e63336b4e17d549ccd164cf0756f3e0018",
+      "audio_sha256": "c33012387ab1d85265aebd3178729f2fbc3df3957744a00813b1f12eb8a42de2",
+      "events_sha256": "c95682b83908004e1e02520e9398d13f6c8faeca0a66d8a86dfe69c26a2b3639",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.27750205781587,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-pedal72-control16-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "6697578e89e12c0b64e28247f17a6e8fd3bc85fcf892cf1c8ad5a10201962489",
+      "audio_sha256": "df4ac03276fef1f1376ead50248b38f70e31e2beb6645d34d6c29dc372eb6c86",
+      "events_sha256": "bb5c975dd070f340d89863eb551b9ea600b5614cf88733d3b3a78e62689d5045",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.203665105819546,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-pedal72-control16-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "074aa350e986c774c31f7b1a1061c89ed45a5bc6a9c07b11a02393698e2055f1",
+      "audio_sha256": "df4ac03276fef1f1376ead50248b38f70e31e2beb6645d34d6c29dc372eb6c86",
+      "events_sha256": "bb5c975dd070f340d89863eb551b9ea600b5614cf88733d3b3a78e62689d5045",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.203665105819546,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-pedal72-pressure17-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "1f0c53731f40693b6f861023ff84802340d44a6f3c99b8f269ba84f2e56d9e9d",
+      "audio_sha256": "d56383119dae89e47d34b0bd524c78c615c4bc1e3d4c10ad914152d6c429363a",
+      "events_sha256": "07e856e2296e2efdf8a3cee095a37fe375cef10cc7eea4205e4858e34d5a09c6",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.00647078020638,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-pedal72-pressure17-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "dc098c1efdc205036737c3070f4b94ad0be1771a4802d74d637d989dc0fd4303",
+      "audio_sha256": "d56383119dae89e47d34b0bd524c78c615c4bc1e3d4c10ad914152d6c429363a",
+      "events_sha256": "07e856e2296e2efdf8a3cee095a37fe375cef10cc7eea4205e4858e34d5a09c6",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.00647078020638,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-pressure17-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "9d1e0196db22c1ab8c9a7fa204f1842eb326852c661c20107b01ef9485bccca9",
+      "audio_sha256": "c6b2e270affa31932f56c9c300f6a2ed6f92e92f11d9be458d2cc0527f9c7027",
+      "events_sha256": "d77c70481f4d095c6ff294d0e5259e9af5c91649269c8426e2c4d6d944675719",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.01516907671979,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-pressure17-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "35f92274b1a2163f029028a190b17f587abdc37377a6250f2cd61864a285b4ae",
+      "audio_sha256": "c6b2e270affa31932f56c9c300f6a2ed6f92e92f11d9be458d2cc0527f9c7027",
+      "events_sha256": "d77c70481f4d095c6ff294d0e5259e9af5c91649269c8426e2c4d6d944675719",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.01516907671979,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-earlier-release72-control-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "7ee6091447af4a01ef3aea03de9ce03ef1a40ceb9a0f6e215b1878dfa70d4800",
+      "audio_sha256": "ecb20d47aafb48429795254dfbf2cb948e0266c3823396ea7a8eddc3e957b06c",
+      "events_sha256": "f8fb69606e57ceada64aca69ac2fa5d9a1c3b4e722e5a989bf135cf4cebc5230",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.389726517854438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-earlier-release72-control-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "398fdfb1793ec626561315b56b487677d89ef511440ffa0533fabc54a37df077",
+      "audio_sha256": "ecb20d47aafb48429795254dfbf2cb948e0266c3823396ea7a8eddc3e957b06c",
+      "events_sha256": "f8fb69606e57ceada64aca69ac2fa5d9a1c3b4e722e5a989bf135cf4cebc5230",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.389726517854438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-earlier-release72-pressure-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "c977b1d32a61373927f7b6a46e2ccf768ec90a146cefaa240e8a9f561d7f6a52",
+      "audio_sha256": "2c927116891dc143ccb0a6d58f0cff9e00bd1047399b1ee86100c1e8652ca657",
+      "events_sha256": "b4ccd9fcb8d2abb3c97d2a6f3bf026fa8e646327b469c366c75e219373f23bd6",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.311652623270632,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-earlier-release72-pressure-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "84606de47bcd98ff49a60af5ff349dc7ebde27a554dc69d567d1a1dad965426f",
+      "audio_sha256": "2c927116891dc143ccb0a6d58f0cff9e00bd1047399b1ee86100c1e8652ca657",
+      "events_sha256": "b4ccd9fcb8d2abb3c97d2a6f3bf026fa8e646327b469c366c75e219373f23bd6",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.311652623270632,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-earlier-release90-control-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "9ee8e5639fc93c1e0e9bb4c18735b5d78df9b813a026b0476e2395df26df3c86",
+      "audio_sha256": "77143581151e683e09a3c99bb7589d0e18c0d736948751121bf175d55fc18cff",
+      "events_sha256": "3c15fcdc7c0305234f960a6b023f25a7a09e5f7165067aa4245bc400b78d1c1c",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.389726517854438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-earlier-release90-control-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "017ef0ffa444ef4ada9dd765925db27c52fa6082b684b870ba0674ce337ed8ba",
+      "audio_sha256": "77143581151e683e09a3c99bb7589d0e18c0d736948751121bf175d55fc18cff",
+      "events_sha256": "3c15fcdc7c0305234f960a6b023f25a7a09e5f7165067aa4245bc400b78d1c1c",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.389726517854438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-earlier-release90-pressure-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "0a126c8521b57f9e9b25ca1a63e0c189549a93d0640473fd84535c3149080eaa",
+      "audio_sha256": "8b6b20f148d3475b2f7280c64b3cdd7ed9f368cd90d65dcd466b61e16a2b723d",
+      "events_sha256": "2b3fcfa23e03a4f80235f37ba8ef9d779ad70cff522c23d532b2825c3c3c29c4",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.297577378341547,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-earlier-release90-pressure-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "b6d4bf21907084ea5c4aabafec094e03bd66d76fffbbf6a810161e4c2846ccbc",
+      "audio_sha256": "8b6b20f148d3475b2f7280c64b3cdd7ed9f368cd90d65dcd466b61e16a2b723d",
+      "events_sha256": "2b3fcfa23e03a4f80235f37ba8ef9d779ad70cff522c23d532b2825c3c3c29c4",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.297577378341547,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet72-orderforward-control-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "2d35f1ee5973c732b8c780673eb4ba6411c9f0307955cf7201e678bfc305fa9a",
+      "audio_sha256": "5699a54735ccf6205e67d70ec45e2fadb230c29a0c6753369e1dfb8596727c3c",
+      "events_sha256": "b7b61c564b601106328675aae5803104b7e7b7f9fc45fc10e4ce04a7318b1c92",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.902013385382975,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet72-orderforward-control-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "94280be4217cd5ee9e4cd867a8a1244a31001ef531f3f795bd38b22c60d43058",
+      "audio_sha256": "5699a54735ccf6205e67d70ec45e2fadb230c29a0c6753369e1dfb8596727c3c",
+      "events_sha256": "b7b61c564b601106328675aae5803104b7e7b7f9fc45fc10e4ce04a7318b1c92",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.902013385382975,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet72-orderforward-pressure-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "926d92fa3317ab3dafe810e59d2447aa6ed86d19e334e5f675128f6f49395e87",
+      "audio_sha256": "2cf079882245b98bb79ee7ed42b1a0e25bb1082b664ad54ec79995d799efebbd",
+      "events_sha256": "1f84bb7c70515abc8a5d2920d9c607eb970584c52d8ce3a5db92b612d23495bf",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.584194442952278,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet72-orderforward-pressure-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "977cecfa061efdc75a39e9b7ebd3151dd1fbab33590341566128a3269b43cdac",
+      "audio_sha256": "2cf079882245b98bb79ee7ed42b1a0e25bb1082b664ad54ec79995d799efebbd",
+      "events_sha256": "1f84bb7c70515abc8a5d2920d9c607eb970584c52d8ce3a5db92b612d23495bf",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.584194442952278,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet72-orderreverse-control-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "d67f31576986000612e0c54b5da3e8eaae12feebf2fdcbdd06a8f4d8282ab723",
+      "audio_sha256": "5699a54735ccf6205e67d70ec45e2fadb230c29a0c6753369e1dfb8596727c3c",
+      "events_sha256": "3cffde551f8a249afd54e6326623571e1cf573bf1dbd05229c807b7d62a13c97",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.902013385382975,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet72-orderreverse-control-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "a0eb998847844c17cad4a6d0f705b566bdd33a4262b65ac303a40a93c10ab6b3",
+      "audio_sha256": "5699a54735ccf6205e67d70ec45e2fadb230c29a0c6753369e1dfb8596727c3c",
+      "events_sha256": "3cffde551f8a249afd54e6326623571e1cf573bf1dbd05229c807b7d62a13c97",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.902013385382975,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet72-orderreverse-pressure-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "7cc4c7e49e039abe38a4c7361fe98d8dcfb4db55e06eeaf70d0aeb859132ef50",
+      "audio_sha256": "2cf079882245b98bb79ee7ed42b1a0e25bb1082b664ad54ec79995d799efebbd",
+      "events_sha256": "01cb159a93042dad2fa6dc39fc3d772d0584ffbb1e074dfb10df7833cb8e471e",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.584194442952278,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet72-orderreverse-pressure-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "32ec0b31d060b7db98fcb4fdc4e5bf87bd61d433dad62098c5c85d1e4e5b2b3f",
+      "audio_sha256": "2cf079882245b98bb79ee7ed42b1a0e25bb1082b664ad54ec79995d799efebbd",
+      "events_sha256": "01cb159a93042dad2fa6dc39fc3d772d0584ffbb1e074dfb10df7833cb8e471e",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.584194442952278,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet90-orderforward-control-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "cd252561aa53ac7b1b61042e3b9d5da5d7dd23e613d458c03bbb22722ad9a6ef",
+      "audio_sha256": "28fffa1f06aad39e80a74b3e8b2cfb10bc3920eeee33f666c06ee2182717469c",
+      "events_sha256": "8702c83e02217460a07f212c399e718fb2843605616bca3bb56061704d78b585",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.389726517854438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet90-orderforward-control-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "c681ef4681938b852ba9f58b1c1293006693d2ff3184c8f9674e33a8e82d7961",
+      "audio_sha256": "28fffa1f06aad39e80a74b3e8b2cfb10bc3920eeee33f666c06ee2182717469c",
+      "events_sha256": "8702c83e02217460a07f212c399e718fb2843605616bca3bb56061704d78b585",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.389726517854438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet90-orderforward-pressure-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "00c4446ca7fdb9cc72017c290997b574f47619f91a72e8ba3e7d07b5ea928e8b",
+      "audio_sha256": "928aa0b9c4a85c72acd04926d46b50d613b370e4605f0acc257aa38c7110a76c",
+      "events_sha256": "ae8a824c2bbcd568ca5f3f6c17da5e44fc2d894274e0fe05fb91888ce5109bf3",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.282538353393583,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet90-orderforward-pressure-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "736f4c443a94cf3763e798274dc7eb1974859666be25fefa8bc6338340d40e6f",
+      "audio_sha256": "928aa0b9c4a85c72acd04926d46b50d613b370e4605f0acc257aa38c7110a76c",
+      "events_sha256": "ae8a824c2bbcd568ca5f3f6c17da5e44fc2d894274e0fe05fb91888ce5109bf3",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.282538353393583,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet90-orderreverse-control-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "60778685dbe79fd1228b1f93f47678691c1f113e3265516c1327b725ce67d965",
+      "audio_sha256": "28fffa1f06aad39e80a74b3e8b2cfb10bc3920eeee33f666c06ee2182717469c",
+      "events_sha256": "c7f17d25cdbbc02237726ce193e9b42cbde206746f430b521c70032ed4ae5322",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.389726517854438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet90-orderreverse-control-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "d6cd3911dea769521b99e5c1a81dc4c04eb8c23c829974177d4e847d6ef81f15",
+      "audio_sha256": "28fffa1f06aad39e80a74b3e8b2cfb10bc3920eeee33f666c06ee2182717469c",
+      "events_sha256": "c7f17d25cdbbc02237726ce193e9b42cbde206746f430b521c70032ed4ae5322",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.389726517854438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet90-orderreverse-pressure-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "be425a65e818695b2635491237180abd2272e3199380dec0ec215958d459836f",
+      "audio_sha256": "928aa0b9c4a85c72acd04926d46b50d613b370e4605f0acc257aa38c7110a76c",
+      "events_sha256": "5a4cdaae1e35cf4be16a05bc36356a2ee59a1bf8767d598e98cc8132942e8702",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.282538353393583,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release-ranking-quiet90-orderreverse-pressure-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "6012c294e42dca2e7e7fc489c2cdd0e14dabbc37b33a0c2aaf0b6be8d1da7f19",
+      "audio_sha256": "928aa0b9c4a85c72acd04926d46b50d613b370e4605f0acc257aa38c7110a76c",
+      "events_sha256": "5a4cdaae1e35cf4be16a05bc36356a2ee59a1bf8767d598e98cc8132942e8702",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.282538353393583,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release72-control16-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "a7852d420c4e09e02fb031f00190db1dfabea7ba5a64625a201bb94fdaa1e8c9",
+      "audio_sha256": "99649bd7370098abc3ae6911d5843178affdec867bb4645cfcd2466160290d0a",
+      "events_sha256": "c373859ec57d193f74b36ad75805860c483fc1069c5099be33662276f61f1edc",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.38290849749741,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release72-control16-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "91a87749b5afdd28487a3bc97b618c7db8bd3697457c40a5ab00ab3359f15fcc",
+      "audio_sha256": "99649bd7370098abc3ae6911d5843178affdec867bb4645cfcd2466160290d0a",
+      "events_sha256": "c373859ec57d193f74b36ad75805860c483fc1069c5099be33662276f61f1edc",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.38290849749741,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release72-pressure17-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "95196ce887c5b8eb3ded591da76a517585532e41bc3a044b299770fba621ea15",
+      "audio_sha256": "0f70f4bb0bbeef2da89e3cd320b018f166b3820cdcdbef29e34441e87a53223e",
+      "events_sha256": "16af952a3b5194514717222d477089b225a593d0a02ba8cc0909586b26a3757f",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.178772564979797,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release72-pressure17-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "06d086831a1b0d4c25a87173726f09a78a7252cbfa5c8f26f5018c4afa13ce4d",
+      "audio_sha256": "0f70f4bb0bbeef2da89e3cd320b018f166b3820cdcdbef29e34441e87a53223e",
+      "events_sha256": "16af952a3b5194514717222d477089b225a593d0a02ba8cc0909586b26a3757f",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.178772564979797,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release90-control16-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "ca88401f1585026400905402ad9dfa928ab215629e2e3f04b92f5d4a072216d6",
+      "audio_sha256": "58c0bbf6239410a2580454b8ab916244c976b50b92a893d28b9e7d08c10d8abd",
+      "events_sha256": "a8e5a4c93104d856e420e5c61c6c2f2b923d2e8b539ba32d607856ca9c14764d",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.315938824309256,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release90-control16-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "a629dcd8dae64326d1eae72494d7e0d1f7a4ddf764b0c014d8c219d0db59f786",
+      "audio_sha256": "58c0bbf6239410a2580454b8ab916244c976b50b92a893d28b9e7d08c10d8abd",
+      "events_sha256": "a8e5a4c93104d856e420e5c61c6c2f2b923d2e8b539ba32d607856ca9c14764d",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.315938824309256,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release90-pressure17-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "25ce9d34f4beb897cead118040beaf4f948c336c165b685197afbe25b90cb5dd",
+      "audio_sha256": "47d8c8ef243e90f8243b36badf72605435be14c331f47ef39315b25e10b82c9d",
+      "events_sha256": "27e75842bbeac1a2cc229ed3e79dcc58bcf627920b4372d4f9cc96a10b12528d",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -14.789318846810337,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-release90-pressure17-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "0bf985f376b441477c8ccfd98ac85e8c0fd6d361dea8b7b1ccbda3c57afe5028",
+      "audio_sha256": "47d8c8ef243e90f8243b36badf72605435be14c331f47ef39315b25e10b82c9d",
+      "events_sha256": "27e75842bbeac1a2cc229ed3e79dcc58bcf627920b4372d4f9cc96a10b12528d",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -14.789318846810337,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-reverse-control16-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "0cd17fb8d276c87686afe8384fb7fc874f706ca832dcc83bdc85276a40353c86",
+      "audio_sha256": "c93c806cd1bcc2831a72a1072f7edd753de4e4ccc5c70b50f8f02c653509d7da",
+      "events_sha256": "afab6a8e1d4de513e44e97bf866fb4955ea3482990f0233c8eda76287f2e8337",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.379610983272896,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-reverse-control16-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "67c9900eda9c5b6561d4a15377d37ebcace7bea82c040266a2ce30bf53a98660",
+      "audio_sha256": "c93c806cd1bcc2831a72a1072f7edd753de4e4ccc5c70b50f8f02c653509d7da",
+      "events_sha256": "afab6a8e1d4de513e44e97bf866fb4955ea3482990f0233c8eda76287f2e8337",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.379610983272896,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-reverse17-repeat1.json",
+      "profile": "handover-restored",
+      "sha256": "8f0ec29981fdbef3b0b55e03f038ff1cfbd1eb02ff13292b935137bc4d312dc7",
+      "audio_sha256": "222515a26e434202125d523e31454a0d0a33364702ccd8e16dd40e3509d6900e",
+      "events_sha256": "215f4a5551e02ed6f734f9d90b52b39565f238f250caf358ced8dc14d2c9c1de",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.732212671682378,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "handover-restored/restored-reverse17-repeat2.json",
+      "profile": "handover-restored",
+      "sha256": "c47bcce54f3e58289487a98087c8af5abca70abd7393a1528b3a6db4aca94c91",
+      "audio_sha256": "222515a26e434202125d523e31454a0d0a33364702ccd8e16dd40e3509d6900e",
+      "events_sha256": "215f4a5551e02ed6f734f9d90b52b39565f238f250caf358ced8dc14d2c9c1de",
+      "reference_sha256": "e75974498925b92e3a4c3b776c0a8f7e01883ec46511f3af7612f8981469af87",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -15.732212671682378,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "pressure-source16-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "50414339ddcde36ae437bb674e77f6c47e7c9d421d626f05a013f5c38034ecc6",
+      "audio_sha256": "6850f1ab94158935b85afdff83904858c34171e9ac11a214b59e664daba6e923",
+      "events_sha256": "7a548a93d6c0bf265be2a19957fecdf1295b9ac0260087cc1302656cfd32638e",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.359345745693766,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "pressure-source16-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "9c9ca221ccab2929b18d9818d20b78cf93c17cdb8ddf04f46ad95eedb770c3cc",
+      "audio_sha256": "6850f1ab94158935b85afdff83904858c34171e9ac11a214b59e664daba6e923",
+      "events_sha256": "7a548a93d6c0bf265be2a19957fecdf1295b9ac0260087cc1302656cfd32638e",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.359345745693766,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "pressure-source8-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "705c7550a6dabc1836468d9e7dc557e8407cd13906c73f3eacaa5cb601b8a7f7",
+      "audio_sha256": "05c4534b0dc61e8430d69cab1478ec6393cd81188dcae9b0026291a455109648",
+      "events_sha256": "4a417838f1c0530674542e4d4d2596c8e37994c45f6d14d96215df95bbdb2761",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.90579797085642,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "pressure-source8-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "2d2722d50ed6c938a1ac4cb4e593791b4bbeeee6b85e9dd4f314103f576ce20b",
+      "audio_sha256": "05c4534b0dc61e8430d69cab1478ec6393cd81188dcae9b0026291a455109648",
+      "events_sha256": "4a417838f1c0530674542e4d4d2596c8e37994c45f6d14d96215df95bbdb2761",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.90579797085642,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "refinement-b256-p0-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "71743a0c357c5ba2fcb5dec0bd318e5961625d8a65d77a2750f4c7af8f59d478",
+      "audio_sha256": "99629b2f702ea60e9769f41334dc70b994878cb40ecc0cb577747cd2efddba84",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -23.740004971424572,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "refinement-b256-p0-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "d1f1a25bcc3fef3d4198b023d1c7d9f6bfd37de5b3daa79836f82af56a7964cc",
+      "audio_sha256": "8a6be14aed10da7e3dba66cc1d46b7fddf8f93cfad67b2d6cbac7ca560ab2407",
+      "events_sha256": "40b08f7952c2bee570a3f5268a22e4a24923c2a6815e7cf1b7ec1ad980ce2357",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.095032904957062,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "refinement-b256-p0-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "dacf81c10841dba9cd872af4023b6eb6d9df7451dc8341a9eea63bd8b2431bb5",
+      "audio_sha256": "0acec623a2e5d21b646122609219a564817ec8cd5009447fe2f813bfb6689c6a",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.557022567920104,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "refinement-b256-p0-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "2007470ed241b553d274e3bbb26ca480e46d2f22cc51095494bea8a05a837625",
+      "audio_sha256": "339eb63ba1ba71ff75b518bbb804c702d03dc38acc077c2fb4d12c61b64cfc2d",
+      "events_sha256": "7a9cb48d2e91668ab905d99605294cf5a5dbbfb1f51c9af21512b42dca5bad62",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.63707385269259,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "refinement-b256-p2-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "57f2a801e39174581a2819c3b504c9aea577a090fa9b20ac860211d6e56ec34a",
+      "audio_sha256": "99629b2f702ea60e9769f41334dc70b994878cb40ecc0cb577747cd2efddba84",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -23.740004971424572,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "refinement-b256-p2-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "05238e76082c32851b4b05ddb2552667ad31852183ba4986e7daf274437d7e51",
+      "audio_sha256": "6200484956bf779ce3974de1af8271e6cb98825a2424a7c4308880cd47aadf5f",
+      "events_sha256": "88a780c5a6db2013b60f2591648760f5c69434f316f7aede8346d7524125f993",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.12987771966168,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "refinement-b256-p2-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "56278778d7597946de085a9084362d4cc2f14938e604fb516a154c85d6e29737",
+      "audio_sha256": "0acec623a2e5d21b646122609219a564817ec8cd5009447fe2f813bfb6689c6a",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.557022567920104,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "refinement-b256-p2-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "df8ae98d434460b63a9a9017cdd2e94cbc7cb00f139b4a87213318044f05f335",
+      "audio_sha256": "ac6be72ce1829423f081845229914c83b996e991abbea2ff0e6b5b2400a39b35",
+      "events_sha256": "75c206ac303e1f441a3595bfb9cd758397146228faef61eb1dd273209be6d024",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.67413176036616,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-earlier-release72-control-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "c8e43cab17d3fddc99a799a48230a73ce6affa9d21a82e08d0731b9d673e1591",
+      "audio_sha256": "e662a9694e63eacdd36411e6fa570e35759e177b2463435583c94c97c54cb23b",
+      "events_sha256": "a6507f74d512ba39736c9d4477702d15fcd24cca91e9488efa2ac7873e6c2e9b",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.12618993411349,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-earlier-release72-control-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "e3ec994cb5cad961e611f906695171f5633010274a43a6ff9d945576eea76490",
+      "audio_sha256": "e662a9694e63eacdd36411e6fa570e35759e177b2463435583c94c97c54cb23b",
+      "events_sha256": "a6507f74d512ba39736c9d4477702d15fcd24cca91e9488efa2ac7873e6c2e9b",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.12618993411349,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-earlier-release72-pressure-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "b1a6482330316adf1775f1bac1ec41b4f522cf22daa0184aee49f6d427b7e835",
+      "audio_sha256": "965cf0acba0637ed0f764d4176f14ecfc12c129cd39765ae7d07ceb6f458ca2f",
+      "events_sha256": "a6764d3ba3cae326dc01dc5da4d9bfeb262755422e0b4afac2de9777183bd62c",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.990880695168954,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-earlier-release72-pressure-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "961b70659914b698e701b0a65adf759d404a8a9c6e09dc5141e4bac67e5708a7",
+      "audio_sha256": "965cf0acba0637ed0f764d4176f14ecfc12c129cd39765ae7d07ceb6f458ca2f",
+      "events_sha256": "a6764d3ba3cae326dc01dc5da4d9bfeb262755422e0b4afac2de9777183bd62c",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.990880695168954,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-earlier-release74-control-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "b148b26a0a08c2480cc5cfc5bfc36475594aed0b7ae8418530d722658cef6e94",
+      "audio_sha256": "8096f7f7f2556a614f9f6705153cead7a10684450c64f2add18ee0dc9a78f517",
+      "events_sha256": "b9cdb1d54628403371b5477bdc3b14316ca14e5bc248734a2cb151a4221e9bed",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.15079432957794,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-earlier-release74-control-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "642b57ebb067b87460cdd0543e372025dc205313cf59bad60cc78ebb53fe3242",
+      "audio_sha256": "8096f7f7f2556a614f9f6705153cead7a10684450c64f2add18ee0dc9a78f517",
+      "events_sha256": "b9cdb1d54628403371b5477bdc3b14316ca14e5bc248734a2cb151a4221e9bed",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.15079432957794,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-earlier-release74-pressure-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "27bafd7076371a97bce368ab70b0305d31101b34a4b18f72d3065b38adcdbbcd",
+      "audio_sha256": "3800c5256a7de770ca9089386e8463e322f451a09bede6604490d7fe6ef4f004",
+      "events_sha256": "ce06d894261eee7c7f602620ab17593ac093b2804bbc4a4c0de00d06691942e0",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.97111991685943,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-earlier-release74-pressure-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "361701dd942eae5f5f807eb1df828200b1d6e261824c6b8484db53478580aa15",
+      "audio_sha256": "3800c5256a7de770ca9089386e8463e322f451a09bede6604490d7fe6ef4f004",
+      "events_sha256": "ce06d894261eee7c7f602620ab17593ac093b2804bbc4a4c0de00d06691942e0",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.97111991685943,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet72-orderforward-control-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "e37e5b22918f77accd21c47fa42605a2fe0b1de5d89f9b43967c5af9e94722d5",
+      "audio_sha256": "0f23ffe84b7a06f6f9a29eb3da6d333f322123c213d0c3239734b2c2f7f4f267",
+      "events_sha256": "6d9b390f14d862e02a8640ac553593fbf3a41e28a857eec9f2106727f0a71f0d",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.73068477014754,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet72-orderforward-control-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "c7f2ec8702d60aa3312222a8a7728fe11a5d5f6735a3f854f1984ed4ab4fbe60",
+      "audio_sha256": "0f23ffe84b7a06f6f9a29eb3da6d333f322123c213d0c3239734b2c2f7f4f267",
+      "events_sha256": "6d9b390f14d862e02a8640ac553593fbf3a41e28a857eec9f2106727f0a71f0d",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.73068477014754,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet72-orderforward-pressure-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "b124385e2286d5d166fe90554ff0744928dcb26ebdd8821e25e72b2df435521e",
+      "audio_sha256": "6afe75d1123dfa38e13a3730d8c00b0051bb7983ee6b513c91c3e89bbef33fba",
+      "events_sha256": "2a5841d81aaf9dd03bf89a3a4bd531e0ca2fd2f85db504b0e25690f5057b0099",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.578145474488046,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet72-orderforward-pressure-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "72e74f335641190452a3e759a0ae311586024aee40fc2ed9b472a00c1868e0f5",
+      "audio_sha256": "6afe75d1123dfa38e13a3730d8c00b0051bb7983ee6b513c91c3e89bbef33fba",
+      "events_sha256": "2a5841d81aaf9dd03bf89a3a4bd531e0ca2fd2f85db504b0e25690f5057b0099",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.578145474488046,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet72-orderreverse-control-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "82299ec461cc8dd7659f92008d660e0490df1df090e6fd7eb48ddf6a8f99c6fc",
+      "audio_sha256": "0f23ffe84b7a06f6f9a29eb3da6d333f322123c213d0c3239734b2c2f7f4f267",
+      "events_sha256": "b3635f76fabee238536eb7f9eb8df6b2788bc4a6df213cfbbb0ebf7e6223f7d9",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.73068477014754,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet72-orderreverse-control-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "fac8a8eca485dbb11148b7963f59a63ee98a32a899a043df8057b49255d10193",
+      "audio_sha256": "0f23ffe84b7a06f6f9a29eb3da6d333f322123c213d0c3239734b2c2f7f4f267",
+      "events_sha256": "b3635f76fabee238536eb7f9eb8df6b2788bc4a6df213cfbbb0ebf7e6223f7d9",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.73068477014754,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet72-orderreverse-pressure-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "6a0656e51692f187953428c4706edc4623e5868b6225104ac00d74226ad6da6e",
+      "audio_sha256": "6afe75d1123dfa38e13a3730d8c00b0051bb7983ee6b513c91c3e89bbef33fba",
+      "events_sha256": "0b30498db6198e5d506bac86fa6de9449215ab9887aaa403fd8f05a402b13832",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.578145474488046,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet72-orderreverse-pressure-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "3cb4dc53fb6e71ef16c552c23f0cca167b3f8ff7a493a6b0fa5388e50fbf3c86",
+      "audio_sha256": "6afe75d1123dfa38e13a3730d8c00b0051bb7983ee6b513c91c3e89bbef33fba",
+      "events_sha256": "0b30498db6198e5d506bac86fa6de9449215ab9887aaa403fd8f05a402b13832",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.578145474488046,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet74-orderforward-control-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "002416ccac98b5f06ce54ae1f50bb2106f1525a3158a40f08e5ed4e7b88b8264",
+      "audio_sha256": "fb61fef129ca7df5337746b93bc98ac07b1f2c3e02a00105dc982c0995ee83ca",
+      "events_sha256": "1ad0ea5fc70921ee899b6c7a8b7300b91371e7927b4746c94d928c87b66dd343",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -20.102141625107603,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet74-orderforward-control-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "2ee8543fa10a5ff3b451d1c01eb1362699bfd08ba7f2d94d6d15f63b46a64900",
+      "audio_sha256": "fb61fef129ca7df5337746b93bc98ac07b1f2c3e02a00105dc982c0995ee83ca",
+      "events_sha256": "1ad0ea5fc70921ee899b6c7a8b7300b91371e7927b4746c94d928c87b66dd343",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -20.102141625107603,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet74-orderforward-pressure-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "7f2851d5f34b6d74d2167b8774da52ea456905d6a8c15dc71d997ad3add8b3ec",
+      "audio_sha256": "e94768b46db28db5d4b73a9a14fc78d8a7eb55e5f6a4c278e8bd03600c131201",
+      "events_sha256": "3ad8325ae5afd8bb4241170b949e53c3338c867a1e9e44032f786ee66761a832",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.086225360278277,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet74-orderforward-pressure-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "eb2152d781c0f15243e1e069d331a6bc09c16046ac2932cd18aef260e9d924c3",
+      "audio_sha256": "e94768b46db28db5d4b73a9a14fc78d8a7eb55e5f6a4c278e8bd03600c131201",
+      "events_sha256": "3ad8325ae5afd8bb4241170b949e53c3338c867a1e9e44032f786ee66761a832",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.086225360278277,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet74-orderreverse-control-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "0e5bf8715e51f130a13a0b64fd2213d4613e760ba0954e1414c13394db039c6b",
+      "audio_sha256": "fb61fef129ca7df5337746b93bc98ac07b1f2c3e02a00105dc982c0995ee83ca",
+      "events_sha256": "aa9eabe64274f93aee1b357237e769fc7affdffd407a6cc24d814f88e67ba599",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -20.102141625107603,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet74-orderreverse-control-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "a537fe24673198faea8725f468f67ea09a5d144641f26fcd43508cd8b1d3574d",
+      "audio_sha256": "fb61fef129ca7df5337746b93bc98ac07b1f2c3e02a00105dc982c0995ee83ca",
+      "events_sha256": "aa9eabe64274f93aee1b357237e769fc7affdffd407a6cc24d814f88e67ba599",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -20.102141625107603,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet74-orderreverse-pressure-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "c5ed5fbd6a4a762f12e878433d5ff016563c25879f9d96a3e5bfdd0f1f22f5dc",
+      "audio_sha256": "e94768b46db28db5d4b73a9a14fc78d8a7eb55e5f6a4c278e8bd03600c131201",
+      "events_sha256": "2099377908db06bbd537ad4860912a1291feb06c11249c63d43ccfb52fe567b1",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.086225360278277,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "release-ranking-quiet74-orderreverse-pressure-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "4da18896c2d9ac59e3ad02101ef17b73c8a6ebecdcd73face5ba1d85855775a2",
+      "audio_sha256": "e94768b46db28db5d4b73a9a14fc78d8a7eb55e5f6a4c278e8bd03600c131201",
+      "events_sha256": "2099377908db06bbd537ad4860912a1291feb06c11249c63d43ccfb52fe567b1",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.086225360278277,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-age-forward-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "19a162b0559bc007257877389c6d1793a743b7f0dbf3f1fa3ef2a744b024ad13",
+      "audio_sha256": "70d81def3b69187d7a39af8eb2f110e7c245365bedda9a65e6b18bbf7fce610b",
+      "events_sha256": "4f5eafeb11c552fde2953dfc3072a23038aebb51630450d9b3e366fc2295636a",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.691639141013756,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-age-forward-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "bbb4f0adda0945a901376951c1550824b8ef963d4c9352b4ff1a2986cdb7fc60",
+      "audio_sha256": "70d81def3b69187d7a39af8eb2f110e7c245365bedda9a65e6b18bbf7fce610b",
+      "events_sha256": "4f5eafeb11c552fde2953dfc3072a23038aebb51630450d9b3e366fc2295636a",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.691639141013756,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-age-reverse-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "c0fada45b19a5ab615ea28fde3436f03d423962f802e8f46608105dfed8205d7",
+      "audio_sha256": "70376256cbf02ace21e39ef2a4434f71e2dcff2d4b1845500e4668073de5a193",
+      "events_sha256": "9ff28eb892ab50b2c32d13dd0aaa00ceda5d65ca31c39bc6e1431950f5815cfd",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -17.831694001265717,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-age-reverse-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "6b28694b1c630ebff4ea4e58e3653a8eb511ae68ee54d16ba3be640dbfe12f06",
+      "audio_sha256": "70376256cbf02ace21e39ef2a4434f71e2dcff2d4b1845500e4668073de5a193",
+      "events_sha256": "9ff28eb892ab50b2c32d13dd0aaa00ceda5d65ca31c39bc6e1431950f5815cfd",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -17.831694001265717,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-no-extra-control-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "7fa8b50d4a785ea9ae1e5de42abc29ac74beae439a6585eec9d96263b139a689",
+      "audio_sha256": "614090d86f89175acfb8f7d100948818aab647758cf893be64334c040a4b63a1",
+      "events_sha256": "c95682b83908004e1e02520e9398d13f6c8faeca0a66d8a86dfe69c26a2b3639",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.99438449776596,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-no-extra-control-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "0176e6187e8487ffc8140449d989e96dc74f65ff1f0c2c1920ebcfee7b762586",
+      "audio_sha256": "614090d86f89175acfb8f7d100948818aab647758cf893be64334c040a4b63a1",
+      "events_sha256": "c95682b83908004e1e02520e9398d13f6c8faeca0a66d8a86dfe69c26a2b3639",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.99438449776596,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-old-quiet-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "b5895e282561d3875527b8b8330db4fc7e7fd201bca5c6fc74401b519569b12d",
+      "audio_sha256": "ca742b2cdefded9c34df8e69e093ba6c328fd3f5050f35d99fbfc6fd42c8ea78",
+      "events_sha256": "7f01f7b283ff3153063e654d5e920cbb48d049a28d3d179584a01c2630cd5c7b",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.27432030505119,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-old-quiet-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "1be54e77d3ddbd2df3032ead618886775b5c50f4bddd094b14618553256fd5bb",
+      "audio_sha256": "ca742b2cdefded9c34df8e69e093ba6c328fd3f5050f35d99fbfc6fd42c8ea78",
+      "events_sha256": "7f01f7b283ff3153063e654d5e920cbb48d049a28d3d179584a01c2630cd5c7b",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.27432030505119,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-release-control-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "7043e8da6aa586ce023927bd42b33c178a72d26aac468c3205f204d7dc34ee31",
+      "audio_sha256": "301a1ddb825ba650128ac0b81e465ae717410ea2f6af58af1e1ad7188d951a2a",
+      "events_sha256": "2dcec6b93881a81029748de1474bd116e909b0736c7d4eb16b0e735ae6b02e43",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.043568172786248,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-release-control-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "476e4de8c3339d872eb6202320ce6ac355d5d56605b38ef749bfffee0f1f9509",
+      "audio_sha256": "301a1ddb825ba650128ac0b81e465ae717410ea2f6af58af1e1ad7188d951a2a",
+      "events_sha256": "2dcec6b93881a81029748de1474bd116e909b0736c7d4eb16b0e735ae6b02e43",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -19.043568172786248,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-reverse-control-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "cbbeb8c5d8eae79daf5debd431d3cdfc342c89762529b97af18db10297fe244d",
+      "audio_sha256": "00d91c0cfcd0da1ddd0fd5d76b2c53a306b38ff870043501484ddbdc9691388e",
+      "events_sha256": "574b2c01901e75048ee7de7535af475a21259266518644b09d6278b5e082f9be",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.73097002954438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-reverse-control-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "ec0422c323d0dbcf404443bba5eda79cddb447ed3b72e667953f49a2ff6643b7",
+      "audio_sha256": "00d91c0cfcd0da1ddd0fd5d76b2c53a306b38ff870043501484ddbdc9691388e",
+      "events_sha256": "574b2c01901e75048ee7de7535af475a21259266518644b09d6278b5e082f9be",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.73097002954438,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-young-pedal-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "7e07c660879f29fdcf583d50935286ce43bf4e2e700e9df9911fe1c2422dad63",
+      "audio_sha256": "70d81def3b69187d7a39af8eb2f110e7c245365bedda9a65e6b18bbf7fce610b",
+      "events_sha256": "8ff279334f2813f1e1a09f552f69759c2ac6b2943d65b0df1e74dac1a9a9f06b",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.691639141013756,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-young-pedal-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "5dff1b2a0acdcac394d2098ade8a8f38fbecd1b7686983bfc17461daef6fc2cd",
+      "audio_sha256": "70d81def3b69187d7a39af8eb2f110e7c245365bedda9a65e6b18bbf7fce610b",
+      "events_sha256": "8ff279334f2813f1e1a09f552f69759c2ac6b2943d65b0df1e74dac1a9a9f06b",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.691639141013756,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-young-quiet-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "5e92524f3f02efd5716c62b9d7504a62d996bf9e18792d3c82c7e448148a802c",
+      "audio_sha256": "f6e0175e8992503c9818051bc00e5c9d9742e09cb35b0ab267dc73bed9a03336",
+      "events_sha256": "c6f77e55d43df6eb420930570799eb621750b2a141d720c664a5753611a390b1",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.89865067957394,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-young-quiet-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "1545978e91c3108f148f3aaa7989511400cfffbe60b13ebc196fa505a15bcb2b",
+      "audio_sha256": "f6e0175e8992503c9818051bc00e5c9d9742e09cb35b0ab267dc73bed9a03336",
+      "events_sha256": "c6f77e55d43df6eb420930570799eb621750b2a141d720c664a5753611a390b1",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.89865067957394,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-young-release-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "88e1b27e0cb94fd1ca24b28f8cc67cfa9c3a7af0cdd84aa8f5e6879e92448c94",
+      "audio_sha256": "92fd09fb2601e38efa67e6ce1bd9ddaaa0b7be4a7f57dbb51cf8e030222bad6e",
+      "events_sha256": "0705c3b583bf95dcb62f8b5e402738396fde1a71e10434191a46d71fe43703ee",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.46695621970624,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "selection-young-release-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "111386a6444335170ce9cb51dbd6e999b46cc0d1962536f024fa0aa71793d9a0",
+      "audio_sha256": "92fd09fb2601e38efa67e6ce1bd9ddaaa0b7be4a7f57dbb51cf8e030222bad6e",
+      "events_sha256": "0705c3b583bf95dcb62f8b5e402738396fde1a71e10434191a46d71fe43703ee",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "5d954904c69ff4e0ff8740a22a6e2227c2a01109e8e7051c5d9e930cd6bf6f84",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -18.46695621970624,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p0-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "1d246c0d90d93f4d1b3059540fbca8baed11723f65cb0134bbaa8e277392c42f",
+      "audio_sha256": "99629b2f702ea60e9769f41334dc70b994878cb40ecc0cb577747cd2efddba84",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -23.740004971424572,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p0-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "d430b94a0223c0cff21e639c80804e3261b64ae83b574a1efc91a76cc50e2f30",
+      "audio_sha256": "8a6be14aed10da7e3dba66cc1d46b7fddf8f93cfad67b2d6cbac7ca560ab2407",
+      "events_sha256": "40b08f7952c2bee570a3f5268a22e4a24923c2a6815e7cf1b7ec1ad980ce2357",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.095032904957062,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p0-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "4907df6058082c66172a8733fbf0cf9dd8958eda3aa2470db1ea67d000b048d8",
+      "audio_sha256": "0acec623a2e5d21b646122609219a564817ec8cd5009447fe2f813bfb6689c6a",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.557022567920104,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p0-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "b7fa22185b4d7e4adcbf166ef6d2bb05ec68912f0e6d1c882993f8d2b42245f8",
+      "audio_sha256": "339eb63ba1ba71ff75b518bbb804c702d03dc38acc077c2fb4d12c61b64cfc2d",
+      "events_sha256": "7a9cb48d2e91668ab905d99605294cf5a5dbbfb1f51c9af21512b42dca5bad62",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.63707385269259,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p1-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "cabdc2654ceac881a565402aa1e9180b034695f6ae0a1a58d0511f1c460a4af5",
+      "audio_sha256": "99629b2f702ea60e9769f41334dc70b994878cb40ecc0cb577747cd2efddba84",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -23.740004971424572,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p1-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "5199307fa4df4f08d2f0fc19307997ad94acb21fd72544248211dfb95e64926c",
+      "audio_sha256": "4ab19555f47de244cfc12cde9f1d520a88a2ef0ce5b301c67decc8fde15240f0",
+      "events_sha256": "a862cfc8eb3c0e64a29f57de90cd7ac4f631bc8050dcfd81ba2bf72384612cee",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -23.960268768492377,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p1-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "e5c35fdcdcd0d77ac4e743e89012913d16572a1861433e4af3770488c628e609",
+      "audio_sha256": "0acec623a2e5d21b646122609219a564817ec8cd5009447fe2f813bfb6689c6a",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.557022567920104,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p1-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "97c446555795f9a2bb8dfce5f80eb327d420784799f8bef973f6292a0737ad7f",
+      "audio_sha256": "afe6920bb949662837ff11630b2fa257e12c0c485422aea0411afd51367a4ce9",
+      "events_sha256": "a83bbbb7f273018d368586d3f43b5b0370c2b871fa28321f279826f54f02586c",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.65910549216881,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p2-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "9a31cb4c3c0d97093e425de9662414ee613a31c1f9afe7d604b38e1432e9be42",
+      "audio_sha256": "99629b2f702ea60e9769f41334dc70b994878cb40ecc0cb577747cd2efddba84",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -23.740004971424572,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p2-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "edb8d4e356e9123080da05b31632b512df36057d30101113f1ee8f1eb487f9d0",
+      "audio_sha256": "6200484956bf779ce3974de1af8271e6cb98825a2424a7c4308880cd47aadf5f",
+      "events_sha256": "88a780c5a6db2013b60f2591648760f5c69434f316f7aede8346d7524125f993",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.12987771966168,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p2-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "d7cb003fb13504b661d8c2a4d0b9e003c1922b5e84bb169997b901684ee3d085",
+      "audio_sha256": "0acec623a2e5d21b646122609219a564817ec8cd5009447fe2f813bfb6689c6a",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.557022567920104,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p2-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "973be64ec145795470394a5de2bd354dbe8e542108ffa7095242344f49d838d9",
+      "audio_sha256": "ac6be72ce1829423f081845229914c83b996e991abbea2ff0e6b5b2400a39b35",
+      "events_sha256": "75c206ac303e1f441a3595bfb9cd758397146228faef61eb1dd273209be6d024",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.67413176036616,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p3-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "5d258b6c0b38cdce5cb67878e46b542d0bbb6f0fd7ec87bfe0d7487f36cc7bcb",
+      "audio_sha256": "99629b2f702ea60e9769f41334dc70b994878cb40ecc0cb577747cd2efddba84",
+      "events_sha256": "d4934c3e3a82b5b972ff94649a3941c75a714bc7d30cdfe6439823cc93862592",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -23.740004971424572,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p3-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "34782eb81960a50d352e86ef049abb32c7090bcdd7a833956e78469f4172577b",
+      "audio_sha256": "e43a89d66fa895314e0a92b12b6268d7d1714f6570ad814be6bf803ca78834e1",
+      "events_sha256": "413a2c48bb761d99ffa99f58c0aba6a6ef08c84d0cf84783d46c11974b15ebc3",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.029875658547503,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p3-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "daf76247b41dd9ac6edae97d6a7ed41c4d233317680337f4b39379cd3d711ee8",
+      "audio_sha256": "0acec623a2e5d21b646122609219a564817ec8cd5009447fe2f813bfb6689c6a",
+      "events_sha256": "21959efef8897d2c4851f2937f56f70d4c4d0694a5b85f059590682791e825ca",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.557022567920104,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b256-p3-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "d698233066ae3a37b10030b99e660e8e27f525b119a37450c16b994f3a8c036a",
+      "audio_sha256": "c73447f96404709c25eec547480596f6118167395c8297734b6522dd1fa87fe7",
+      "events_sha256": "e223326caf2d0ec3309fdd1a7ba5160e30ac4f6c60a10d75a1ad15eb7652a25d",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -24.567772671061476,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p0-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "8d3665b4f436628f10db37af4fe4c0fb4f72f17e00fa288ba10d84b032c50f14",
+      "audio_sha256": "0df6da61ddf4e33ad4837e6ff7fd33dbcff84902c7070383d82f302123f2e5c9",
+      "events_sha256": "8710f6f06f8981043835da4918398f7b6072564dcd91e4aa54b82c28f28893fb",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -25.11413556147003,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p0-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "b82598cfbf680f554f8ab5c98b5430e7400b9e27d56b144921070ef0fe8a1630",
+      "audio_sha256": "144a212608dde776fba6308ddbcc65c0904c4a7220eaeb994ef208c32f8ee4ab",
+      "events_sha256": "ea869996c389f18675416e36a87cfca992ef93a60f11d2443e72ed05c6a52101",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -25.542469332883066,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p0-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "7b4c27635d226dca4d8c98fe5219c6ccc47f6b090b3633a3e50fe7ce1719dad0",
+      "audio_sha256": "246d09f068dd1546847b31efef4f47d694318ba9b10364d5db17b02a33d34868",
+      "events_sha256": "dc3b7cb1cc10b65cbde870feabec0bad8f58ee0a5684aa92744eb24e267edac9",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -26.07699449120735,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p0-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "011e4cede27561961687734998328c0b67fd8c815a445cf35bf63d6cd961da75",
+      "audio_sha256": "6cab9292194404ff5deda35ac2b5ae0fc9372f2af73804c729fc6fb88f88c23b",
+      "events_sha256": "c6f57544ef3d0f0b87a58e961e0a254fb7a3919fc9eef24d3ff6467982603ed1",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -26.181168038811578,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p1-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "3cb1b3fab5fa4481aea80469283bab128d8269388c3d8c62ac6c858e298a150a",
+      "audio_sha256": "0df6da61ddf4e33ad4837e6ff7fd33dbcff84902c7070383d82f302123f2e5c9",
+      "events_sha256": "8710f6f06f8981043835da4918398f7b6072564dcd91e4aa54b82c28f28893fb",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -25.11413556147003,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p1-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "18494b5ee0f5c8231688430fea50ce4272d7da6239dcc82ed7ce0f6ba5dd8b16",
+      "audio_sha256": "363f3ccc317e5887614cb76e99dc311455a2b9521d611e5aff3365a2e8e40ed3",
+      "events_sha256": "9b5a076b7a431d0a4ffb43af5d09e9d9f603c570a8700bc56bd2462ffa637093",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -25.63456451832511,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p1-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "276557bd16aae97ec761fa131d475443fa73fa3035456ac1e7bff3a57f4e1be4",
+      "audio_sha256": "246d09f068dd1546847b31efef4f47d694318ba9b10364d5db17b02a33d34868",
+      "events_sha256": "dc3b7cb1cc10b65cbde870feabec0bad8f58ee0a5684aa92744eb24e267edac9",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -26.07699449120735,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p1-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "c607872dab237a86bb38872d476db895ff23a717fc0de4a36ec36ef6603edd71",
+      "audio_sha256": "34eed2c7cd2e8259af9f2a7adfaa7fed28c282408c2b9cc7bdf4837961b10770",
+      "events_sha256": "45517f3938bc0e14bd58cb3428a7bc8c6dd28e863b7e6025db14340aea553171",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -26.280373386666657,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p2-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "1ba6d9a00a30ad0668fbbfc72a682844cc7020d5c44149715da0c0cff8877c88",
+      "audio_sha256": "0df6da61ddf4e33ad4837e6ff7fd33dbcff84902c7070383d82f302123f2e5c9",
+      "events_sha256": "8710f6f06f8981043835da4918398f7b6072564dcd91e4aa54b82c28f28893fb",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -25.11413556147003,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p2-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "c8ca06c4105bde69168604b88e79eddecac97654acf94782c67c4be6cdc7422b",
+      "audio_sha256": "f64ddf5b4ddec53bff295ef0f3097fab8a15ad032e1dba48b115947e3c82e35a",
+      "events_sha256": "149d5f0cef1d23b5c7d3aaa18a89e88cb784a21ecc8c88ed8695b4716a14d52a",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -25.542469332883066,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p2-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "23a2f5eccc1f8c6adf9fa131f6a0fd2827465a19a25d6d064ba09b7e375bd37d",
+      "audio_sha256": "246d09f068dd1546847b31efef4f47d694318ba9b10364d5db17b02a33d34868",
+      "events_sha256": "dc3b7cb1cc10b65cbde870feabec0bad8f58ee0a5684aa92744eb24e267edac9",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -26.07699449120735,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p2-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "3c6ad7859855c96757fbdcb8cd0b94982fd71dcd15e18a56f8880c2324fb7db2",
+      "audio_sha256": "b76ea9422573e8367c1f2f646ed585313f04b4ff520d05ab28ee56dbeb6749c0",
+      "events_sha256": "0509b4438e6b10d1ffe7a03f3389ed253cf0ba13f5fb2cb72784c71264280313",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -26.185514729048997,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p3-v100-control.json",
+      "profile": "sealed-stock",
+      "sha256": "3a6462bfd0472a5398898d578598297b90eade5d6aaa0bbcabc32928405f09ac",
+      "audio_sha256": "0df6da61ddf4e33ad4837e6ff7fd33dbcff84902c7070383d82f302123f2e5c9",
+      "events_sha256": "8710f6f06f8981043835da4918398f7b6072564dcd91e4aa54b82c28f28893fb",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -25.11413556147003,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p3-v100-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "edcae70141bbd1636d6742161f385fb3580ec09b372a23b10a99a3ebf5ad3974",
+      "audio_sha256": "660aa6ff4128e108f04ee5cc7663f07296291831d82a13c66e8f06468e65f2f0",
+      "events_sha256": "c0181e94b7b82288f4fc963b7ac50e4c5eb81cc31a0629694578524cf6f3d689",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -25.44002103898712,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p3-v40-control.json",
+      "profile": "sealed-stock",
+      "sha256": "d839075f469e16c5cdec90124cf15ea3912b82f6676e8a51232b79fd09ef2932",
+      "audio_sha256": "246d09f068dd1546847b31efef4f47d694318ba9b10364d5db17b02a33d34868",
+      "events_sha256": "dc3b7cb1cc10b65cbde870feabec0bad8f58ee0a5684aa92744eb24e267edac9",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -26.07699449120735,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "transition-b64-p3-v40-overload.json",
+      "profile": "sealed-stock",
+      "sha256": "77ef50c92dc66f8edf4f9c77173850242c971f6deeb9b352810116cb37bcd6da",
+      "audio_sha256": "2d159fb3f4901017ea7040b3d671aaf9190fe57e63c46f27bc29d44ac18ae951",
+      "events_sha256": "47ba4c08f4b08da0945c0da40cc70f004f4fb63560275066354bf3c0b764e1d9",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "bd4d1b8b53f5f885b093d1434e120ea6d31c340da58a51c24d590e769b425d3b",
+      "rate": 48000,
+      "block": 64,
+      "peak_dbfs": -26.074535286638607,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "unison1-pressure20-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "ca080afa68966372a1914b0255a69dc04fa5188e0f4fbc649d3f046a822665a8",
+      "audio_sha256": "c746bde11fcf3cfedf44b24d445fc70b000277a15140e9c79b6acf39f3bb8ba1",
+      "events_sha256": "d22501f07a4e7f4298992a6ca3999c5b8ecf7a10cb99299cb5bf6232ab2403b0",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "ffc38d656afef9ecaf5ea21d8c08b23471f01c08d6ffe1a23cafd5e76e461994",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -25.21309172866308,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "unison1-pressure20-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "a633dddec268c2a4a9a821b1bfd2f2c0b5e41e4655e5d5ac0e0dbf6d2a793d1d",
+      "audio_sha256": "c746bde11fcf3cfedf44b24d445fc70b000277a15140e9c79b6acf39f3bb8ba1",
+      "events_sha256": "d22501f07a4e7f4298992a6ca3999c5b8ecf7a10cb99299cb5bf6232ab2403b0",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "ffc38d656afef9ecaf5ea21d8c08b23471f01c08d6ffe1a23cafd5e76e461994",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -25.21309172866308,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "unison4-pressure20-repeat1.json",
+      "profile": "sealed-stock",
+      "sha256": "68c092a5e1571954e5c2ed8fd790441ea1bb901491095da933ef697d12e4c154",
+      "audio_sha256": "ec518f1807ff02c15d96842816582781231a721a8590ad8b858cb008d0782b89",
+      "events_sha256": "54942a3952ce933109eaf8f5840454fa444d158fbdbf70089d987c2d5f27ebed",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "e68bbcd80e64d4a1f8b865ee59b8905cf709c839e3d16a87940f3c91fcb9bdb1",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -17.888704249326278,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    },
+    {
+      "id": "unison4-pressure20-repeat2.json",
+      "profile": "sealed-stock",
+      "sha256": "d977f466f8f210370a87df3e87983f4b5d43d202e0c4a19afadbdfb976febfc7",
+      "audio_sha256": "ec518f1807ff02c15d96842816582781231a721a8590ad8b858cb008d0782b89",
+      "events_sha256": "54942a3952ce933109eaf8f5840454fa444d158fbdbf70089d987c2d5f27ebed",
+      "reference_sha256": "39aef029f2a8236eb36adc5ea338dba6b5a09302f6662f31cc2a3f4d915bd58d",
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "readback_sha256": "e68bbcd80e64d4a1f8b865ee59b8905cf709c839e3d16a87940f3c91fcb9bdb1",
+      "rate": 48000,
+      "block": 256,
+      "peak_dbfs": -17.888704249326278,
+      "program_bytes_checked": 512,
+      "mmu_mappings": 2,
+      "emulator_faults": 0,
+      "clipped_samples": 0,
+      "audio_retained": false
+    }
+  ]
+}

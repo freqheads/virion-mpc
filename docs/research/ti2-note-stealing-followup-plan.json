@@ -1,0 +1,7 @@
+{
+  "basis": "Initial cohorts found repeatable partial carrier losses, phase-dependent thresholds and a handover-profile effect. These followups add missing matched controls and finer scalar observations; they are not retries replacing prior cells.",
+  "stock_reverse_control": "Two fresh8-note reverse-prefix holding controls, same12slots as reverse9-note cases.",
+  "handover_restored_selection": {"cases":["8-note holding control paired with existing9-note pressure", "16-note holding control", "17-note pressure", "16-note reversed-prefix control", "17-note reversed age", "note72release64frames before17th with/without17th", "note90release64frames before17th with/without17th", "note72release withpedal with/without17th"],"repeats":2,"note_set":"60,62,...,92","slots":20,"nine_note_control_slots":12,"all_other_controls":"same source16U8 fixture"},
+  "transition_refinement": {"source":"sealed stock reference","block":256,"phases":[0,2],"four_counterfactuals_each":"identical previous event recipes under new refinement IDs; require original audio hashes exact", "additional_measurement":"raw differential peaks and adjacent-sample steps in windows around the first2e-6 crossing, with baseline prepeak recorded", "limits":"These are output-differential observations, not a unique fit of a fade law. Original phase1/3 and block64 differences remain retained."},
+  "release_policy": "No production changes, note-budget adjustments, preset exceptions or claims of hardware equivalence."
+}

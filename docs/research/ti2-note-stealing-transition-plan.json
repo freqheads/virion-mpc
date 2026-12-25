@@ -1,0 +1,18 @@
+{
+  "reference": "Sealed upstream-default OsTIrus TI2 profile; cross-DSP handover remains disabled.",
+  "question": "Measure onset dependence on victim output phase and callback size, while canceling the new-note contribution using an explicit differential control.",
+  "victim_note":36,
+  "other_notes":[60,62,64,66,68,70,72],
+  "trigger_note":74,
+  "trigger_velocity":16,
+  "victim_velocity_contrast":[100,40],
+  "source_raw36":8,
+  "blocks":[256,64],
+  "phase_offsets":"0,1/4,1/2,3/4 of the calibrated victim period, rounded toframes; note triggers at65536+8*12000+offset",
+  "captures_per_phase":4,
+  "controls":"Both victim velocities with and without the ninth note, same duration/events otherwise. Require exact entire preevent PCM for each overload/control pair.",
+  "method":"Raw difference of the two victim-velocity contrasts (overload versus no-overload). Keep all raw amplitude statistics and hashes. No fitted gain/delay. Harmonic projections use DSP Lab and explicit absolute recording-frame coordinates.",
+  "onset":"First sample whose differential exceeds absolute2e-6 on either channel in the4096-frame postevent window; retain threshold and full window peak summaries.",
+  "validity":"Same512-byte readback/MMU/fault/clip gates. If no identifiable target change, prefix differs, or a control is unstable, mark this phase inconclusive rather than interpreting a fade.",
+  "limits":"Threshold crossing is not a unique internal fade start. Output phase is not proof of individual Unison lane phase. A response away from the summed victim's zero crossing can challenge summed-output gating, not rule out every per-lane zero-cross mechanism. No physicalTI2claim."
+}

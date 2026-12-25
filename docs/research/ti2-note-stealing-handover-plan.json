@@ -1,0 +1,9 @@
+{
+  "question": "Does restoring the source-proven original cross-DSP handover branch change the observed single-part allocation?",
+  "status_before_render": "Isolated private reference build ready; no Device construction or capture was performed during build.",
+  "profiles": ["same new binary with read-only handover inspection and no program change", "same new binary with exactly one original branch word restored on each DSP"],
+  "required_controls": ["guard exact unique upstream-patched signature on both DSPs", "readback exactly0changedPwords in control and exactly1perDSP in restoredprofile", "safe owning-DSP writes and JIT invalidation", "fresh44.1/48k calibration,2MMU andzero faults for each profile", "default-control9-note audio must match sealed-reference9-note condition byte-for-byte before interpreting restoredprofile", "all512programbytes exact and no clipping"],
+  "cohort": {"unison":8,"notes":"first9 and first20 of60,62,...,122", "repeats":2,"spacing_frames":12000,"source_raw36":16,"monitor_raw91":64},
+  "no_hardware_claim": "Restoring one upstream change does not make the emulator a physical TI2. Host timing, device/peripheral behavior and other emulator differences remain. No shared library, firmware file, installed plugin or production source is modified.",
+  "stop": "If any signature, program diff, calibration, fault or control-null gate fails, retain failure and do not interpret restored measurements."
+}

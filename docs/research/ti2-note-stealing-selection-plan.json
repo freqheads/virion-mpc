@@ -1,0 +1,10 @@
+{
+  "frozen_after": "Four pressure pilots, exactly two fresh repeats at each source level16/8; repeat audio hashes identical; all512 bytes exact; two MMU mappings; zero faults.",
+  "scope": "Only the first nine audible carriers60,62,...,76 are used for this cohort. Pilot note122's initial carrier was below -120dBFS; the upper-pitch suffix remains unclassified and is retained. No32-note capacity claim.",
+  "question": "Separate a change caused by the ninth note from autonomous decay, age/pitch/level preference, release state and pedal handling.",
+  "first_pressure_evidence": "At ninth note, first-note60 carrier drops3.28dB in both channels at both source levels/repeats. This is an exhaustion candidate, not proof of an8-note hard cap or whole-note stealing.",
+  "workload": {"unison":8,"source_level":16,"monitor":64,"rate":48000,"block":256,"note_spacing_frames":12000,"first_note_frame":65536,"measurement_slots":12},
+  "cases": ["8-note no-extra control", "9-note age-forward", "same9pitches reverse age", "oldest quiet velocity40", "youngest preexisting quiet velocity40", "youngest note-off64frames before9th", "same note-off with sustain held", "8-note release/no-extra control"],
+  "repeats": 2,
+  "analysis": "Compare raw carrier trajectories, actual measured levels, same-duration controls and identical scheduling. Retain partial/ambiguous outcomes. No delay/gain fitting. Subsequent phase/callback probes require identifiable victim and baseline drift control."
+}

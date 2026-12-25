@@ -1,0 +1,9 @@
+{
+  "profile":"sealed upstream-default OsTIrus TI2, not physicalhardware",
+  "question":"When two notes are releasing, do source amplitude/velocity, note-off order or time spent inrelease change which carrier is attenuated?",
+  "fixture":"SameU8source16/monitor64/readback-verified fixture; initial8notes60,62,...,74 then optional76 at65536+8*12000. Twelve250msmeasurement slots.",
+  "cases":["vel72=40,vel74=100; simultaneousoff order72,74", "vel72=40,vel74=100; simultaneousoff order74,72", "vel72=100,vel74=40; simultaneousoff order72,74", "vel72=100,vel74=40; simultaneousoff order74,72", "bothvel100; release72 attrigger−4096 and74 attrigger−512", "bothvel100; release74 attrigger−4096 and72 attrigger−512"],
+  "controls":"Everycell has same-duration no-extra-note counterpart andtwofreshrepeats. Simultaneousnote-offs occur512frames before trigger. Preserve actualeventorder.",
+  "analysis":"Compare all existing carriers against their ownmatched no-extra control. Velocity-induced source level is not assumed to equal the firmware's internal envelope level. Do not infer arbitrary global priority from onepair/context.",
+  "validity":"All512programbytes exact,2MMU,zero faults,finite/unclipped; retain every ambiguity and regression. No gain/delayfit."
+}

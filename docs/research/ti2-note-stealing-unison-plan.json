@@ -1,0 +1,7 @@
+{
+  "question": "Do first-note attenuation events move with Unison workload, while an8-note holding control remains stable?",
+  "basis": "U8 first9pitches show reproducible old-note attenuation; no-extra control remains stable. This is not yet a direct voice-ownership trace.",
+  "cohort": {"unison":[1,4],"notes":"60,62,...,98 (20 unique pitches)","repeats":2,"spacing_frames":12000,"source_level":16,"all_other_fixture_controls":"same as pressure pilots"},
+  "validity": "Same full512readback, fresh MMU/fault checks, unclipped output and raw separate-channel carrier analysis. No new threshold, normalization or fitting.",
+  "interpretation": "A workload-dependent threshold supports an allocation/resource mechanism; a lack of movement or unrelated changes must be retained and investigated. No exact hardware-TI2 capacity inference."
+}
