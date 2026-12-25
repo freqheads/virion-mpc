@@ -8,6 +8,7 @@ PYTHON ?= python3
 .PHONY: all test demo clean comparison-test comparison-suite source-packet-test phase-consistency-test vital-test vital-prototype vital-source-check
 all test: build/ti2-fine-runtime-test build/ti2-source-history-test build/ti2-classic-cycle-shapes-test
 all test: build/vital-wavetable-default-test
+all test: build/key-mode-test
 all test: build/paired-filter-test
 all test: build/rhythm-delay-stability-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
@@ -57,6 +58,9 @@ build/paired-filter-test: tests/paired_filter_test.cpp tests/allocation_probe.cp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/patch-update-test: tests/patch_update_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/key-mode-test: tests/key_mode_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/engine-test: tests/engine_test.cpp $(HEADERS) | build
@@ -162,6 +166,7 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/virus-bank-test
 	./build/oscillator-stack-test
 	./build/triangle-test
+	./build/key-mode-test
 	./build/engine-test
 	./build/features-test
 	./build/preset-test

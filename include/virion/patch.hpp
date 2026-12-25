@@ -1,5 +1,6 @@
 #pragma once
 #include "dsp.hpp"
+#include "key_mode.hpp"
 #include "ti_modulation.hpp"
 #include "arp_settings.hpp"
 #include "extended_effect_fields.hpp"
@@ -46,6 +47,7 @@ inline LfoWave tiLfoWaveform(LfoWave basic, unsigned extra) {
 }
 
 struct Patch {
+    KeyMode keyMode = KeyMode::poly;
     Waveform oscillator1 = Waveform::saw, oscillator2 = Waveform::saw;
     double oscillatorMix = 0.5, detuneCents = 7.0, pulseWidth = 0.5;
     double oscillator1Semitones = 0.0, oscillator2Semitones = 0.0, pulseWidth2 = 0.5;
@@ -165,6 +167,7 @@ inline double filterCutoffMaximum(const Patch& patch,double sampleRate,unsigned 
     return recovered?std::max(20480.0,sampleRate*.45):sampleRate*.45;
 }
 inline Patch sanitized(Patch patch, double sampleRate) {
+    if (int(patch.keyMode) < 0 || int(patch.keyMode) > 5) patch.keyMode = KeyMode::poly;
     for (auto& identity : patch.classicWaveIds) identity = std::min<std::uint8_t>(identity, 63);
     for(auto& follow:patch.classicKeyFollow) {
         follow=bounded(follow,-2,2,1);

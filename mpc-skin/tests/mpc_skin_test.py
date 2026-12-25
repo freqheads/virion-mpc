@@ -1510,6 +1510,37 @@ class MpcSkinTests(unittest.TestCase):
                              if node['componentData']['name']=='name')
                 self.assertEqual(caption,name.upper())
 
+    def test_native_tab_envelope_page_exposes_mono_legato_and_glide(self):
+        self._require_native_tabs()
+        byid={parameter['id']:index for index,parameter in enumerate(self.params)}
+        page=next(page for page in self.layout if page['title']=='FOUR ENVELOPES')
+        tab=self._page_tab(page)
+        root=tab['componentDefinition']['componentsData']
+        keys=('ui.voice.mono','keyMode','tiModulation.portamento')
+        slots={self.params[slot['index']]['id']:slot for slot in page['slots']}
+        for key in keys:
+            parameter=self.params[byid[key]]
+            node=next(node for node in root if node['componentData']['name'].endswith(parameter['name'].upper()))
+            self.assertEqual(node['bounds']['acceptsHWFocus'],'Yes')
+            def bound(nodes,seen=frozenset()):
+                for child in nodes:
+                    if {'key':'Data','value':f'Parameter {byid[key]}'} in child.get('handle remapping',{}).get('map',[]):return True
+                    kind=child['componentData']['type']
+                    if kind in self.defs and kind not in seen and bound(self.defs[kind]['componentsData'],seen|{kind}):return True
+                return False
+            self.assertTrue(bound([node]),key)
+            self.assertIn(key,slots)
+        self.assertTrue(self.params[byid['ui.voice.mono']]['ui_control'])
+        self.assertEqual(self.params[byid['keyMode']]['choices'],
+                         ['Poly','Mono 1','Mono 2','Mono 3 (Legato)','Mono 4 (Legato)','Hold'])
+        glide=self.params[byid['tiModulation.portamento']]
+        self.assertFalse(glide.get('readonly',False))
+        self.assertEqual((glide['min'],glide['max'],glide['menuChoices'][0]),(0,127,'Off'))
+        envelopes=[slot for key,slot in slots.items() if key.startswith(('amplitude.','filterEnvelope.','modEnvelope'))]
+        self.assertEqual(len(envelopes),16)
+        self.assertLessEqual(max(slots[key]['y']+slots[key]['h'] for key in keys),
+                             min(slot['y'] for slot in envelopes))
+
     def test_native_tab_main_has_project_engine_settings(self):
         self._require_native_tabs()
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}

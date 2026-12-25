@@ -37,7 +37,7 @@ per-control certification. The inventory remains the exhaustive reference list.
 | --- | --- | --- |
 | Oscillators | Analytic sine/saw/pulse/triangle, native spectral morph and sampled wavetable playback | HyperSaw, Wave PWM, grain/formant variants, complete oscillator-specific modes, sync/FM choices, keyfollow and phase behavior |
 | Wave resources | User-supplied local resources; not bundled | Complete resource loading, identity/selection and mode-specific interpolation validation |
-| Voice/common | 16 native voices, unison, bend, velocity, pan | Full key modes, portamento, bend scales/ranges, punch, phase and complete per-oscillator behavior |
+| Voice/common | 16 native voices; Poly, Mono 1–4, Hold; mono legato/retrigger; portable poly/mono portamento; unison, bend, velocity, pan | Exact TI2 glide timing/curve, poly glide allocation and undocumented key-mode edge behavior; bend scales/ranges, punch, phase and complete per-oscillator behavior |
 | Filters | Native multimode serial/parallel filters | Full routing including split behavior, analog variants, saturation modes, independent modulation/keyfollow and link semantics |
 | Envelopes | Four native ADSR envelopes; optional recovered amplitude-stage resource | Sustain-time/slope behavior across the required envelopes, complete raw-control transfer functions and modulation behavior |
 | LFOs | Two native LFOs with basic shape/rate/sync | LFO 3, complete shape sets, symmetry, envelope modes, trigger/keyfollow, phase, fade and dedicated destinations |
