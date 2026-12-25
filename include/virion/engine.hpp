@@ -2445,11 +2445,30 @@ private:
     std::array<FilterCopyStamp,voiceCount> filterCopyStamps_{};
     std::array<FilterDesignEntry,2*voiceCount> filterDesignCache_{};
     std::array<std::uint8_t,2> filterDesignLastIndices_{{2*voiceCount,2*voiceCount}};
+    // The final exponent is the complete key for this pure ratio. Keep each
+    // voice/filter's last value so interleaved keytracked notes cannot evict it.
+    std::array<std::array<std::uint64_t,2>,voiceCount> filterExponentKeys_{};
+    std::array<std::array<double,2>,voiceCount> filterExponentRatios_{};
+    std::array<std::array<bool,2>,voiceCount> filterExponentReady_{};
     std::uint64_t filterTableGeneration_=0;
     void invalidateFilterDesignCache() noexcept {
         for(auto& stamp:filterCopyStamps_)stamp={};
         for(auto& entry:filterDesignCache_)entry.ready=false;
         filterDesignLastIndices_.fill(2*voiceCount);
+        for(auto& ready:filterExponentReady_)ready.fill(false);
+    }
+    double filterCutoffRatio(std::size_t voice,unsigned filter,double exponent) {
+        // Retain the original libm behavior for nonfinite input.
+        if(!std::isfinite(exponent))return std::exp2(exponent);
+        std::uint64_t key;
+        static_assert(sizeof(key)==sizeof(exponent),"filter exponent key size");
+        std::memcpy(&key,&exponent,sizeof(key));
+        if(!filterExponentReady_[voice][filter] || filterExponentKeys_[voice][filter]!=key) {
+            filterExponentRatios_[voice][filter]=std::exp2(exponent);
+            filterExponentKeys_[voice][filter]=key;
+            filterExponentReady_[voice][filter]=true;
+        }
+        return filterExponentRatios_[voice][filter];
     }
     const FilterDesignEntry& filterDesign(std::size_t slot,double hz,double q,FilterMode mode,bool serial6) {
         const FilterDesignKey key{hz,q,sampleRate_,mode,patch_.analogDriveRaw,serial6,
@@ -2496,8 +2515,9 @@ private:
         const double env2=std::clamp(c[filterEnv2]+8*mod.ti(29),0.,8.)*(patch_.filter2EnvelopePositive?1:-1)*std::clamp(1+c[filterVelEnv2]*(voice.velocity-1),0.,2.);
         const double q1=std::clamp(c[Engine::q1]+9.5*c[filterVelQ1]*voice.velocity+9.5*mod.ti(26),.5,10.);
         const double q2=std::clamp(c[Engine::q2]+9.5*c[filterVelQ2]*voice.velocity+9.5*mod.ti(27),.5,10.);
-        const double hz1 = std::clamp(c[cutoff1] * std::exp2(std::clamp(common + env1*filterEnv+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, cutoffMaximum(0));
-        const double hz2 = std::clamp(c[cutoff2] * std::exp2(std::clamp(common + env2*filterEnv+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, cutoffMaximum(1));
+        const auto voiceIndex=std::size_t(&voice-voices_.data());
+        const double hz1 = std::clamp(c[cutoff1] * filterCutoffRatio(voiceIndex,0,std::clamp(common + env1*filterEnv+c[filterKey1]*key + mod.cutoff1, -16.0, 16.0)), 20.0, cutoffMaximum(0));
+        const double hz2 = std::clamp(c[cutoff2] * filterCutoffRatio(voiceIndex,1,std::clamp(common + env2*filterEnv+c[filterKey2]*key + mod.cutoff2, -16.0, 16.0)), 20.0, cutoffMaximum(1));
         const auto count = static_cast<std::size_t>(patch_.unison);
         const auto lanePosition=[count](size_t index) {
             return count>1?2.0*index/static_cast<double>(count-1)-1.0:0.0;
@@ -2513,7 +2533,6 @@ private:
         }
         // Shared stereo needs two filter histories regardless of lane count.
         const auto filterCount = useSharedUnisonFilter(patch_) ? 2 : count;
-        const auto voiceIndex=std::size_t(&voice-voices_.data());
         const auto cacheBase=voiceIndex*2;
         const std::array<const FilterDesignEntry*,2> filterTemplates{{
             &filterDesign(cacheBase,hz1,q1,patch_.filter1Mode,patch_.ti2Serial6 || patch_.filterRouting==FilterRouting::serial6),
