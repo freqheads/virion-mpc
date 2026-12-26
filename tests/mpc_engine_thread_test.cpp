@@ -121,16 +121,25 @@ struct Instance {
         dispatch(effMainsChanged, 0, 1);
     }
 
-    void loadTone() {
+    void loadTone(virion::UnisonCount unison = virion::UnisonCount::one) {
         virion::Patch tone;
         tone.oscillator1 = tone.oscillator2 = virion::Waveform::sine;
         tone.filter1Mode = tone.filter2Mode = virion::FilterMode::bypass;
+        tone.unison = unison;
         tone.amplitude = {.002, .051, .8, .076};
         tone.gain = .05;
         const auto values = valuesForPatch(tone);
         const Virion::ChoiceRestoreScope scope(virion());
         for (int index = 0; index < kParamCount; ++index)
             virion().set(index, values[size_t(index)]);
+    }
+
+    void setUnison(int count) {
+        auto& plugin=virion();
+        int index=0;
+        while(index<kParamCount && plugin.param(index).id!="unison")++index;
+        check(index<kParamCount,"Unison is available");
+        plugin.set(index,float(count));
     }
 
     std::vector<uint8_t> savePreset() const {
@@ -634,6 +643,77 @@ void testParallelVoiceBanks(int workers) {
     check(plugin.activeVoiceBanksForTest()==1,"audio restart applies the new worker count");
 }
 
+void testWorkerVoiceBudget(int workers, float workerSetting) {
+    Instance instance;
+    instance.loadTone(virion::UnisonCount::eight);
+    auto& plugin=instance.virion();
+    plugin.set(kAmpParameters[3],0.f);
+    const int workerParameter=plugin.hostParameter(kEngineWorkerCountIndex);
+    check(workerParameter>=0 && workerParameter<instance.effect->numParams,
+          "the worker selector is on the host parameter surface");
+    instance.effect->setParameter(instance.effect,workerParameter,workerSetting);
+    check(plugin.getBool(kAdaptivePolyphonyIndex),"the voice budget is on by default");
+    instance.start(48000,256,true);
+
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        const auto audio=instance.process(256,midi);
+        instance.waitForWorker();
+        return audio;
+    };
+    const int expectedNotes=2*workers;
+    const auto expectedVoices=uint64_t(16*workers);
+    for(int note=0;note<expectedNotes;++note)
+        render({{32,0x90,static_cast<unsigned char>(48+note),100}});
+    check(plugin.activeVoiceBanksForTest()==size_t(workers) && plugin.noteLimitPerBankForTest()==2,
+          "each active worker contributes two note slots at Unison 8");
+    const auto full=plugin.engineThreadDiagnosticsForTest();
+    check(full.finalActiveNotes==uint64_t(expectedNotes) && full.finalSynthesisVoices==expectedVoices &&
+          full.requestsWithVoiceSteals==0 && full.missingFrames==0 && !render().silent(),
+          "all worker voice budgets can fill without stealing or losing audio");
+
+    render({{32,0x90,static_cast<unsigned char>(48+expectedNotes),100}});
+    const auto overflow=plugin.engineThreadDiagnosticsForTest();
+    check(overflow.finalActiveNotes==uint64_t(expectedNotes) && overflow.finalSynthesisVoices==expectedVoices &&
+          overflow.requestsWithVoiceSteals==1 && overflow.missingFrames==0,
+          "the next note steals once at the combined worker budget");
+    render({{32,0xb0,120,0}});
+    check(plugin.activeVoices()==0,"all sound off clears the expanded worker budget");
+
+    instance.setUnison(1);
+    for(int note=0;note<16*workers;++note)
+        render({{32,0x90,static_cast<unsigned char>(32+note),100}});
+    const auto beforeEdit=plugin.engineThreadDiagnosticsForTest();
+    check(beforeEdit.finalActiveNotes==expectedVoices && beforeEdit.finalSynthesisVoices==expectedVoices,
+          "Unison 1 fills the entire worker budget with distinct held notes");
+    instance.setUnison(8);
+    render();
+    const auto afterEdit=plugin.engineThreadDiagnosticsForTest();
+    check(afterEdit.finalActiveNotes==uint64_t(expectedNotes) && afterEdit.finalSynthesisVoices==expectedVoices &&
+          afterEdit.requestsWithVoiceSteals==beforeEdit.requestsWithVoiceSteals+1 && afterEdit.missingFrames==0,
+          "a held Unison increase retires excess notes before rendering on every worker");
+    for(int note=0;note<16*workers;++note)
+        render({{0,0x80,static_cast<unsigned char>(32+note),0}});
+    for(int block=0;block<50;++block)render();
+    check(plugin.activeVoices()==0,"note-offs clear the surviving keys after a budget trim");
+}
+
+void testDefaultVoiceBudgetWithoutResume() {
+    Instance instance;
+    instance.loadTone(virion::UnisonCount::eight);
+    instance.dispatch(effSetBlockSize,0,256);
+    for(unsigned char note=60;note<63;++note)instance.process(256,{{0,0x90,note,100}});
+    check(instance.virion().noteLimitPerBankForTest()==2 && instance.virion().activeVoices()==2,
+          "lazy host prepare applies the default single-bank voice budget before explicit resume");
+
+    Instance optedOut;
+    optedOut.loadTone(virion::UnisonCount::eight);
+    optedOut.virion().set(kAdaptivePolyphonyIndex,0.f);
+    optedOut.dispatch(effSetBlockSize,0,256);
+    for(unsigned char note=60;note<63;++note)optedOut.process(256,{{0,0x90,note,100}});
+    check(optedOut.virion().noteLimitPerBankForTest()==16 && optedOut.virion().activeVoices()==3,
+          "lazy host prepare also honors an explicit Voice Budget opt-out");
+}
+
 void testShortFourBankSpans() {
     Instance instance;
     instance.loadTone();
@@ -655,10 +735,7 @@ void testShortFourBankSpans() {
     instance.waitForWorker();
     check(plugin.inlineVoiceSpansForTest()==inlineSpans,"long spans retain helper dispatch");
 
-    int unison=0;
-    while(unison<kParamCount && plugin.param(unison).id!="unison")++unison;
-    check(unison<kParamCount,"unison parameter is available");
-    plugin.set(unison,8);
+    instance.setUnison(8);
     instance.process(32);
     instance.waitForWorker();
     check(plugin.inlineVoiceSpansForTest()==inlineSpans,"short spans above the voice budget retain helper dispatch");
@@ -703,6 +780,10 @@ int main(int argc, char** argv) {
     testSettingsVoiceHealth(true);
     testParallelVoiceBanks(2);
     testParallelVoiceBanks(4);
+    testWorkerVoiceBudget(1,0.f);
+    testWorkerVoiceBudget(2,.5f);
+    testWorkerVoiceBudget(4,1.f);
+    testDefaultVoiceBudgetWithoutResume();
     testShortFourBankSpans();
     std::cout << "PASS: Virion single-instance 2/4-worker capacity, note routing and project settings\n";
     std::cout << "PASS: Settings health detects delivery misses and voice steals, then clears on the visual worker\n";

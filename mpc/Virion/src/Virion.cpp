@@ -39,7 +39,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=121;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=123;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -567,6 +567,9 @@ public:
 #endif
     void prepare(double rate,int maxFrames) override {
         hostRate_=rate;
+        // A host can start the synchronous renderer without an explicit resume.
+        // Honor its initial project value before applying the normal resume policy.
+        if(!hostReady_.load(std::memory_order_acquire))adaptivePolyphony_=getBool(kAdaptivePolyphonyIndex);
         const double engineRate=oscillatorsReady_?48000:rate;
         engine_.prepare(engineRate);
         engine_.setAdaptivePolyphony(adaptivePolyphony_);
@@ -1287,7 +1290,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.21";return true;}
+        if(index==kVisualFrameIndex){out="0.1.23";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;

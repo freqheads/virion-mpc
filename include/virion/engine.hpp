@@ -44,6 +44,9 @@ public:
     static constexpr std::size_t maxPolyphonicNotes = 16;
     static constexpr std::size_t maxUnisonVoicesPerNote = 8;
     static constexpr std::size_t maxSynthesisVoices = maxPolyphonicNotes * maxUnisonVoicesPerNote;
+    static constexpr std::size_t synthesisVoiceBudget = 16;
+    static_assert(synthesisVoiceBudget >= maxUnisonVoicesPerNote,
+                  "the voice budget must accommodate at least one note");
     // Compatibility name: existing callers used voiceCount for note slots.
     static constexpr std::size_t voiceCount = maxPolyphonicNotes;
     explicit Engine(double sampleRate = 48000.0) { prepare(sampleRate); }
@@ -384,17 +387,18 @@ public:
             }
             voice.tick = 0;
         }
-        if(refreshRouting)for (auto& voice : voices_) {
-            voice.tick = 0;
-            if (addedUnisonLanes && voice.envelope.active())
-                voice.usedLanes = std::max(voice.usedLanes, std::uint8_t(patch_.unison));
-        }
         if (keyModeChanged) {
             // Voice assignment changes must not clear shared effect tails or
             // reset the player's pitch bend, mod wheel or channel volume.
             resetVoiceAssignment();
         }
         else if (arpChanged) allNotesOff();
+        if (addedUnisonLanes && adaptivePolyphony_) trimSynthesisVoiceBudget();
+        if(refreshRouting)for (auto& voice : voices_) {
+            voice.tick = 0;
+            if (addedUnisonLanes && voice.envelope.active())
+                voice.usedLanes = std::max(voice.usedLanes, std::uint8_t(patch_.unison));
+        }
         if(!filterEnvelopeOnly)setTargets(false);
         if(ti2FineDrift_ && !effectsOnly)fineRuntime_.stopForUnsupportedScope();
         return true;
@@ -528,10 +532,7 @@ private:
         if (!selected && (!adaptivePolyphony_ || activeVoices() < adaptiveVoiceLimit())) {
             for (auto& voice : voices_) if (!voice.envelope.active()) { selected = &voice; break; }
         }
-        if (!selected) for (auto& voice : voices_) if (voice.envelope.releasing() &&
-            (!selected || voice.envelope.level() < selected->envelope.level())) selected = &voice;
-        if (!selected) for (auto& voice : voices_) if (voice.envelope.active() &&
-            (!selected || voice.serial < selected->serial)) selected = &voice;
+        if (!selected) selected = voiceStealCandidate();
         if (!mono && selected->envelope.active()) voiceStealPending_=true;
         const Stereo tail = selected->last;
         // Only lanes admitted by the old note can contain oscillator or
@@ -557,7 +558,7 @@ private:
         // mode already resets every sidecar before it can be consumed.
         if (patch_.ti2ClassicCoupled && !classicVoices_.empty())
             classicVoices_[voiceIndex * selected->lanes.size()] = {};
-        selected->tail = tail; selected->fade = std::max(std::abs(tail.left), std::abs(tail.right)) > 1e-12 ? 1.0 : 0.0;
+        setVoiceStealTail(*selected, tail);
         selected->note = note; selected->velocity = velocity / 127.0;
         selected->held = true; selected->serial = ++serial_;
         if (previousPitch >= 0. && (!legatoGlide(patch_.keyMode) || connected) &&
@@ -732,6 +733,9 @@ public:
     std::size_t adaptiveVoiceLimit() const noexcept {
         return adaptiveNoteLimit_;
     }
+    static std::size_t adaptiveNoteLimit(const PolyphonyBudget& budget) noexcept {
+        return std::min(maxPolyphonicNotes, budget.noteLimit(synthesisVoiceBudget));
+    }
     std::size_t polyphonicNoteLimit() const noexcept {
         return adaptivePolyphony_?adaptiveVoiceLimit():maxPolyphonicNotes;
     }
@@ -822,7 +826,7 @@ private:
     }
     void refreshPatchComplexity() noexcept {
         patchComplexity_=estimatePatchComplexity(patch_,sharedUnisonFilter_);
-        adaptiveNoteLimit_=estimatePolyphonyBudget(patch_).noteLimit(maxPolyphonicNotes);
+        adaptiveNoteLimit_=adaptiveNoteLimit(estimatePolyphonyBudget(patch_));
     }
     template<bool PortableClassic24>
     void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry) {
@@ -1690,6 +1694,30 @@ private:
     struct Voice : VoiceState {
         std::array<Lane, maxUnisonVoicesPerNote> lanes{};
     };
+    Voice* voiceStealCandidate() noexcept {
+        Voice* selected = nullptr;
+        for (auto& voice : voices_) if (voice.envelope.releasing() &&
+            (!selected || voice.envelope.level() < selected->envelope.level())) selected = &voice;
+        if (!selected) for (auto& voice : voices_) if (voice.envelope.active() &&
+            (!selected || voice.serial < selected->serial)) selected = &voice;
+        return selected;
+    }
+    static void setVoiceStealTail(Voice& voice, Stereo tail) noexcept {
+        voice.tail = tail;
+        voice.fade = std::max(std::abs(tail.left), std::abs(tail.right)) > 1e-12 ? 1.0 : 0.0;
+    }
+    void trimSynthesisVoiceBudget() noexcept {
+        const auto noteLimit = synthesisVoiceBudget / unisonVoicesPerNote();
+        for (auto active = activePolyphonicNotes(); active > noteLimit; --active) {
+            auto& voice = *voiceStealCandidate();
+            // The held sample fades through the existing mix without running
+            // any lanes. Keep physical key history for subsequent note-offs.
+            setVoiceStealTail(voice, voice.last);
+            voice.envelope = {};
+            voice.held = false;
+            voiceStealPending_ = true;
+        }
+    }
     struct Modulation { double glide = 0.0, pitch = 0.0, cutoff1 = 0.0, cutoff2 = 0.0, pulseWidth = 0.0,
         oscillatorMix = 0.0, amplitude = 0.0, pan = 0.0;
         std::array<double, 3> wavetable{}, classic{};

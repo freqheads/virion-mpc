@@ -76,7 +76,7 @@ inline Estimate estimate(const virion::Patch& patch,bool adaptivePolyphony,
     const double release=virion::monophonic(patch.keyMode)?0.:ampReleaseSeconds(patch,tables,sampleRate);
     const double score=std::min(128.,capacity.relativeComplexity()*(1.+release/referenceNoteSeconds));
     const auto limit=virion::monophonic(patch.keyMode)?1u:
-        unsigned(adaptivePolyphony?capacity.noteLimit(virion::Engine::maxPolyphonicNotes):
+        unsigned(adaptivePolyphony?virion::Engine::adaptiveNoteLimit(capacity):
                                   virion::Engine::maxPolyphonicNotes);
     return {score,100/score,limit,
             globalEffectCount(patch,researchModels)};

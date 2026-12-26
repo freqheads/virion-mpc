@@ -1,12 +1,11 @@
 # Patch complexity and note capacity
 
-Virion retains **16 polyphonic note slots**. A note can have one to eight Unison
-synthesis voices; the maximum is therefore **128 synthesis voices**, not a
-16-synthesis-voice pool. Mono/legato key modes, the arpeggiator and release tails
-also affect actual note occupancy. TI2's 16 multitimbral Parts are a different
-concept.
-Here a synthesis voice means a Unison lane; a lane can contain several
-oscillators or HyperSaw partials. The count is not an executed-operation meter.
+Virion has **16 polyphonic note slots per active engine bank**. Compatible
+polyphonic patches can use 1, 2, or 4 banks with Engine Thread enabled. Each
+additional bank contributes 16 slots before Voice Budget applies the patch's
+penalties. A synthesis voice is one Unison lane. A note uses one to eight lanes,
+and each lane can contain several oscillators or HyperSaw partials. TI2's 16
+multitimbral Parts are a separate concept.
 
 The Settings complexity score starts with the inverse of **unrounded**
 remaining resource capacity. It multiplies that cost by estimated note
@@ -37,14 +36,18 @@ Simple Formant do not receive the Complex penalty. Unselected advanced-source
 metadata does not create a penalty. OSC3's factor uses its level because Virion
 does not currently retain an independent live OSC3 Off selector.
 
-With Voice Budget enabled, the allocator floors the full rational expression
-`16 × remaining resource capacity` once and admits at least one note. With it
-disabled, the hard maximum is 16 notes per bank. A mono patch uses one note
-slot and its subsequent notes reuse that slot. Changes to the project policy
-apply when host audio next resumes. Lowering the budget through a live patch
-edit lets existing notes finish. Later note requests use the established
-stealing order. The explicit occupancy APIs are `activePolyphonicNotes()`,
-`unisonVoicesPerNote()` and `activeSynthesisVoices()`.
+Voice Budget defaults to On. The allocator floors `16 × remaining resource capacity`
+once per bank and admits at least one note per bank. For example, with Unison 8
+and no other penalties, 1, 2, or 4 workers allow 2, 4, or 8 notes respectively,
+using 16, 32, or 64 synthesis voices. With Voice Budget disabled, each bank
+allows up to 16 notes regardless of Unison. Patches with coupled note histories
+use a single bank. A mono patch reuses one note slot. Worker and Voice Budget settings
+apply when host audio next resumes. If a live Unison increase exceeds the hard
+lane limit, excess notes retire immediately in the established stealing order.
+Each retired note fades from its last stereo sample without processing more
+synthesis lanes. Changes to the other patch penalties only affect new note
+admission. The compatibility API `activeVoices()` counts notes. The occupancy APIs are
+`activePolyphonicNotes()`, `unisonVoicesPerNote()` and `activeSynthesisVoices()`.
 
 The release estimate uses the recovered AMP coefficient and nominal quiet
 level when envelope tables are available. Portable envelopes use their stored
