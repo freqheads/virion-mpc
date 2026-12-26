@@ -567,6 +567,9 @@ public:
 #endif
     void prepare(double rate,int maxFrames) override {
         hostRate_=rate;
+        // A host can start the synchronous renderer without an explicit resume.
+        // Honor its initial project value before applying the normal resume policy.
+        if(!hostReady_.load(std::memory_order_acquire))adaptivePolyphony_=getBool(kAdaptivePolyphonyIndex);
         const double engineRate=oscillatorsReady_?48000:rate;
         engine_.prepare(engineRate);
         engine_.setAdaptivePolyphony(adaptivePolyphony_);

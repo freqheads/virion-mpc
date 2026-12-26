@@ -324,7 +324,8 @@ void adaptivePolyphony() {
     const auto heavyLimit=engine->adaptiveVoiceLimit();
     check(heavyCost>lightCost && heavyLimit<Engine::voiceCount,"heavy preset gets a lower limit");
     for(int note=40;note<65;++note)engine->noteOn(note,100);
-    check(engine->activeVoices()==heavyLimit,"adaptive note-on steals instead of exceeding its cap");
+    check(engine->activeVoices()==heavyLimit && engine->consumeVoiceSteal(),
+          "adaptive note-on steals instead of exceeding its cap");
     check(!engine->setAdaptivePolyphony(false),"voice budget policy rejects held-note changes");
     engine->panic();
     check(engine->setSharedUnisonFilter(true),"adaptive policy can use shared filtering");
@@ -332,9 +333,15 @@ void adaptivePolyphony() {
           "shared chains reduce Virion work without changing the Access-factor note budget");
     check(engine->setPatch(light),"light preset restores full cap");
     for(int note=40;note<56;++note)engine->noteOn(note,100);
-    check(engine->setPatch(heavy) && engine->activeVoices()==16,"live edit does not cut held notes");
+    auto analog=heavy;
+    analog.unison=UnisonCount::one;
+    check(engine->setPatch(analog) && engine->activeVoices()==16 && !engine->consumeVoiceSteal(),
+          "a lower patch estimate lets held notes finish inside the hard lane cap");
+    check(engine->setPatch(heavy) && engine->activeVoices()==2 && engine->activeSynthesisVoices()==16 &&
+          engine->consumeVoiceSteal(),"a held Unison increase immediately trims to the hard lane cap");
     engine->noteOn(56,100);
-    check(engine->activeVoices()==16,"new notes replace existing notes while above the lower cap");
+    check(engine->activeVoices()==2 && engine->consumeVoiceSteal(),
+          "new notes replace existing notes while above the lower patch estimate");
 }
 
 }

@@ -49,7 +49,7 @@ inline Estimate estimate(const virion::Patch& patch,bool adaptivePolyphony,
                          bool researchModels=false) noexcept {
     const auto capacity=virion::estimatePolyphonyBudget(patch);
     return {capacity.relativeComplexity(),100*capacity.remainingFraction(),
-            unsigned(adaptivePolyphony?capacity.noteLimit(virion::Engine::maxPolyphonicNotes):
+            unsigned(adaptivePolyphony?virion::Engine::adaptiveNoteLimit(capacity):
                                       virion::Engine::maxPolyphonicNotes),
             globalEffectCount(patch,researchModels)};
 }
