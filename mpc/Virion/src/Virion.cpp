@@ -3198,7 +3198,9 @@ private:
                 }
                 const double rate=visualRate_.load(),tempo=visualTempo_.load();
                 const auto patch=virion_filter_ui::settled(makePatch(values,envelopeReady_),rate,filtersReady_);
-                const auto complexity=virion_patch_complexity::estimate(patch,adaptivePolicyActive_.load(std::memory_order_acquire));
+                const auto complexity=virion_patch_complexity::estimate(patch,
+                    adaptivePolicyActive_.load(std::memory_order_acquire),false,
+                    envelopeReady_?&envelopeVisualTables_:nullptr,rate);
                 if(graphs) {
                     unsigned recalculate=graphs;
                     unsigned nativeRequired=0;
@@ -3379,8 +3381,8 @@ private:
         }
         {
             std::ifstream input(mpc::contentPath("ti2-envelope.tables"));
-            virion::ti2::EnvelopeTables tables;
-            envelopeReady_=input && virion::ti2::loadEnvelopeTables(input,tables) && engine_.setTI2EnvelopeTables(tables);
+            envelopeReady_=input && virion::ti2::loadEnvelopeTables(input,envelopeVisualTables_) &&
+                engine_.setTI2EnvelopeTables(envelopeVisualTables_);
         }
         // Private, optional pair. Setup happens at the engine's initial 48 kHz;
         // prepare() retains that backend rate and converts only its output.
@@ -4008,6 +4010,7 @@ private:
     virion::WavetableLibrary waves_;
     virion::ClassicWaveLibrary classic_;
     std::unique_ptr<const virion::ti2::OscillatorTables> oscillatorVisualTables_;
+    virion::ti2::EnvelopeTables envelopeVisualTables_{};
     virion::ArpPatternLibrary arp_;
     virion::Engine engine_;
     virion::NativeOutputRate outputRate_;

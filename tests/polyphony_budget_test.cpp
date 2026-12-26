@@ -59,6 +59,7 @@ int main() {
     patch.oscillator1=Waveform::wavetable;patch.ti2GrainMode[0]=0;patch.ti2WavePWM[0]=true;
     check(estimatePolyphonyBudget(patch).noteLimit(16)==8,"WavePWM receives the documented resource penalty");
     patch.unison=UnisonCount::four;patch.oscillator3Level=.5;patch.filter1Mode=FilterMode::analog4;
+    patch.amplitude.release=0.;
     const auto dense=estimatePolyphonyBudget(patch);
     check(dense.noteLimit(16)==1 && dense.remainingFraction()*16<1,
           "minimum one-note admission remains explicit when the estimate is below one");
@@ -67,6 +68,25 @@ int main() {
     check(display.noteLimit==dense.noteLimit(16) && display.relativeCost==dense.relativeComplexity() &&
           display.capacityPercent==100*dense.remainingFraction(),"display and allocator share one capacity model");
     check(virion_patch_complexity::estimate(patch,false).noteLimit==16,"disabled adaptive policy retains the sixteen-note hard maximum");
+    auto releasePatch=simplePatch();
+    releasePatch.amplitude.release=2.;
+    const auto longRelease=virion_patch_complexity::estimate(releasePatch,true);
+    check(longRelease.relativeCost==3. && longRelease.capacityPercent==100./3. && longRelease.noteLimit==16,
+          "two seconds of release adds occupancy while retaining the sixteen-note allocation limit");
+    releasePatch.filterEnvelope.release=30.;releasePatch.effects.reverbMix=.75;
+    check(virion_patch_complexity::estimate(releasePatch,true).relativeCost==longRelease.relativeCost,
+          "filter and shared reverb tails do not occupy a note slot");
+    releasePatch.keyMode=KeyMode::mono2;
+    const auto mono=virion_patch_complexity::estimate(releasePatch,true);
+    check(mono.relativeCost==1. && mono.noteLimit==1,"mono reports one note and does not stack release voices");
+    releasePatch.keyMode=KeyMode::poly;releasePatch.ti2Amplitude=true;
+    releasePatch.ti2AmplitudeControls[4]=93;
+    virion::ti2::EnvelopeTables releaseTables;
+    // A 48 kHz falling coefficient of −571 matches the qualified note's release time.
+    releaseTables.decay.fill(584);
+    const auto recovered=virion_patch_complexity::estimate(releasePatch,true,false,&releaseTables,48000);
+    check(std::abs(recovered.relativeCost-13.72)<.02 && recovered.noteLimit==16,
+          "the score uses the recovered envelope time when tables are installed");
     auto equalized=simplePatch();
     const auto dryEffects=virion_patch_complexity::globalEffectCount(equalized);
     equalized.effects.eqLowGainDb=6;

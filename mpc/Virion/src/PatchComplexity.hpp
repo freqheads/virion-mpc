@@ -1,16 +1,37 @@
 #pragma once
 #include "../../../include/virion/engine.hpp"
 #include <array>
+#include <cmath>
+#include <limits>
 
 namespace virion_patch_complexity {
 
-// Relative complexity is the inverse of the unrounded remaining polyphony
-// fraction. It has no invented official five-level thresholds. The shared core
-// helper also supplies the integer note budget used by the adaptive allocator.
+// The score describes estimated occupancy at the reference note duration.
+// The note limit comes from the same capacity model used by the allocator.
 struct Estimate {
     double relativeCost=1,capacityPercent=100;
     unsigned noteLimit=unsigned(virion::Engine::maxPolyphonicNotes),globalEffects=0;
 };
+
+// Estimate the time from a full-level note-off to the ordinary AMP retirement
+// level. This uses the recovered release coefficient when the engine has its
+// tables. The continuous ratio approximates the high-word recurrence; the
+// mixer, other envelopes and live matrix edits do not enter this estimate.
+inline double ampReleaseSeconds(const virion::Patch& patch,
+                                const virion::ti2::EnvelopeTables* tables,
+                                double sampleRate) noexcept {
+    if (!tables || !patch.ti2Amplitude) return patch.amplitude.release;
+    const auto parameters = virion::ti2::envelopeParameters(*tables,patch.ti2AmplitudeControls,
+        sampleRate == 44100 ? 0x4406f7 : 0x3e8000);
+    // Each 16-sample update adds twice the level times the Q24 coefficient
+    // after shifting the coefficient left by two in the ordinary AMP stage.
+    constexpr double coefficientScale = 2097152.0;
+    const auto fraction = -double(parameters.release)/coefficientScale;
+    if (fraction <= 0.) return std::numeric_limits<double>::infinity();
+    const auto quietLevel = double(parameters.releaseRetirementLevel)/parameters.attackTarget;
+    const auto updates = fraction >= 1. ? 1. : std::ceil(std::log(quietLevel)/std::log1p(-fraction));
+    return (updates+1)*16/sampleRate;
+}
 
 // Settled, unmodulated module admission only. Shared FX are counted separately
 // from per-note work, never multiplied by active voices or Unison. Live tails,
@@ -46,11 +67,18 @@ inline unsigned globalEffectCount(const virion::Patch& patch,bool researchModels
 // Requires a sanitized patch. Global FX admission remains a separate fact;
 // Access does not publish numeric per-effect capacity penalties to apply here.
 inline Estimate estimate(const virion::Patch& patch,bool adaptivePolyphony,
-                         bool researchModels=false) noexcept {
+                         bool researchModels=false,const virion::ti2::EnvelopeTables* tables=nullptr,
+                         double sampleRate=48000) noexcept {
     const auto capacity=virion::estimatePolyphonyBudget(patch);
-    return {capacity.relativeComplexity(),100*capacity.remainingFraction(),
-            unsigned(adaptivePolyphony?capacity.noteLimit(virion::Engine::maxPolyphonicNotes):
-                                      virion::Engine::maxPolyphonicNotes),
+    // One second held is the reference. At that keying rate a polyphonic
+    // patch with a one-second release occupies twice as much of the pool.
+    constexpr double referenceNoteSeconds=1.;
+    const double release=virion::monophonic(patch.keyMode)?0.:ampReleaseSeconds(patch,tables,sampleRate);
+    const double score=std::min(128.,capacity.relativeComplexity()*(1.+release/referenceNoteSeconds));
+    const auto limit=virion::monophonic(patch.keyMode)?1u:
+        unsigned(adaptivePolyphony?capacity.noteLimit(virion::Engine::maxPolyphonicNotes):
+                                  virion::Engine::maxPolyphonicNotes);
+    return {score,100/score,limit,
             globalEffectCount(patch,researchModels)};
 }
 

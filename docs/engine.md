@@ -69,9 +69,10 @@ The selected source, filter routing and resource profiles determine the signal
 path. Filters can run per lane or through the supported shared stereo topology.
 Note amplitude, velocity and pan feed the voice sum and stereo effects. Effect
 tails may remain after all notes release; `panic()` logically clears notes and
-effect history. The optional [note budget](research/patch-capacity.md) limits new
-admission using inverse estimated reference capacity, while the hard maximum
-remains sixteen notes. It is separate from a measured CPU or buffer guarantee.
+effect history. The optional note budget limits new admission using the
+patch's source, filter and Unison settings, with a hard maximum of sixteen
+notes per bank. The Settings complexity estimate also accounts for AMP release
+occupancy, using a reference note duration. [Patch complexity and note capacity](research/patch-capacity.md)
 
 | Oscillator and output control | Range | Sound and CPU implications |
 | --- | --- | --- |

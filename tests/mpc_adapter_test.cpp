@@ -1834,14 +1834,17 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     virion::Patch patch;patch.oscillator1=patch.oscillator2=virion::Waveform::sine;
     patch.filter1Mode=patch.filter2Mode=virion::FilterMode::bypass;
     patch.unison=virion::UnisonCount::four;patch.oscillator3Level=0;
+    patch.amplitude.release=0.;
     patch.effects.chorusType=0;patch.effects.chorusMix=0;
     patch.effects.eqLowGainDb=patch.effects.eqMidGainDb=patch.effects.eqHighGainDb=0;
     loadPatchFixture(*plugin,valuesForPatch(patch));
     std::array<float,32> left{},right{};float* outputs[]{left.data(),right.data()};
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
-    check(wait([&]{return plugin->visualsReady() && plugin->get(kPatchComplexityIndex)==4 &&
-        plugin->get(kPatchCapacityIndex)==25 && plugin->getInt(kPatchNoteLimitIndex)==4;}),
-        "Settings score, capacity and allowed notes use the same inverse-polyphony model");
+    check(wait([&]{return plugin->visualsReady() && plugin->get(kPatchComplexityIndex)>=4 &&
+        plugin->get(kPatchComplexityIndex)<4.10f && plugin->getInt(kPatchNoteLimitIndex)==4;}),
+        "a short-release Unison 4 patch reports the four-note limit and near-base complexity");
+    const auto shortScore=plugin->get(kPatchComplexityIndex);
+    const auto shortCapacity=plugin->get(kPatchCapacityIndex);
     const auto audible=plugin->audiblePatch();
     for(const int index:{kPatchComplexityIndex,kPatchCapacityIndex,kPatchFxIndex,kPatchNoteLimitIndex}) {
         const int physical=plugin->hostParameter(index);check(physical>=0 && physical<kNativeMpcParameterLimit,"complexity output has a native-safe alias");
@@ -1870,6 +1873,13 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     effectEdit("effects.eqLowGainDb",6,1);
     effectEdit("effects.eqEnabled",0,0);
     effectEdit("effects.eqEnabled",1,1);
+    plugin->set(kAmpParameters[3],2000.f);
+    mpc::detail::processReplacing(&effect,nullptr,outputs,32);
+    check(wait([&]{return plugin->visualsReady() && plugin->get(kPatchComplexityIndex)>shortScore &&
+          plugin->get(kPatchCapacityIndex)<shortCapacity && plugin->getInt(kPatchNoteLimitIndex)==4;}) &&
+          std::abs(plugin->get(kPatchComplexityIndex)*plugin->get(kPatchCapacityIndex)-100.)<.02,
+          "live AMP release increases the score and bar fill with the same allocation limit");
+    const auto longScore=plugin->get(kPatchComplexityIndex);
     if(!automaticGraphs)check(plugin->visualComputeCount()==0,"meter-only edits never force graph computation");
     const auto meterCallbacks=[&] {
         unsigned count=0;
@@ -1886,8 +1896,8 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
     plugin->set(kAdaptivePolyphonyIndex,0);plugin->resumeAudio();
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
     check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchNoteLimitIndex)==16;}) &&
-          plugin->get(kPatchComplexityIndex)==4,"Adaptive Off keeps the hard note maximum while retaining the patch cost estimate");
-    std::cout<<"PASS: readonly Settings inverse-capacity meter, actual adaptive policy and idle notification gating\n";
+          plugin->get(kPatchComplexityIndex)==longScore,"Adaptive Off restores the hard note maximum with the same occupancy estimate");
+    std::cout<<"PASS: readonly Settings release-aware complexity, actual adaptive policy and idle notification gating\n";
 }
 void testPatchComplexityReadbacks() {
     for(const bool automatic:{false,true})testPatchComplexityReadbacksProfile(automatic);

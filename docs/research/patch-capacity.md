@@ -8,22 +8,21 @@ concept.
 Here a synthesis voice means a Unison lane; a lane can contain several
 oscillators or HyperSaw partials. The count is not an executed-operation meter.
 
-Settings uses the inverse of **unrounded** remaining reference capacity as its
-complexity score. Unison 3 is ×3 complexity and 33.3% reference capacity, even
-though flooring a 16-note reference gives five admitted notes. It is not ×3.2.
+The Settings complexity score starts with the inverse of **unrounded**
+remaining resource capacity. It multiplies that cost by estimated note
+occupancy for a one-second held note plus its AMP release. With a negligible
+release, Unison 3 is about ×3 complexity and 33.3% reference capacity. A
+one-second release makes that ×6 and 16.7% in the same reference pattern.
 
-The Settings bar fills as reference capacity falls: its normalized fill is
-`1 − remaining capacity`. For example, 100% capacity leaves the bar empty,
-50% fills it halfway, and 12.5% (two of sixteen reference notes) fills it
-87.5%. The adjacent reciprocal score is respectively ×1, ×2 and ×8. The
-capacity percentage and admitted note count remain separate readouts; the bar
-is an estimated patch-complexity indicator rather than measured CPU usage.
+The Settings bar fills as estimated reference capacity falls. Its normalized
+fill is `1 − 1 / score`, so ×1 leaves it empty, ×2 fills it halfway, and ×8
+fills it 87.5%. The percentage describes the reference pattern, while the
+note-limit readout shows how many slots the allocator can admit.
 
-Access's [TI Quickstart](https://www.virus.info/download/199), printed pages
-41–43, documents a five-level complexity meter and individual polyphony
-reductions. It does not publish the complete allocation formula or five-level
-thresholds. Virion therefore labels its own reciprocal score and reference
-capacity rather than inventing official TI2 meter levels.
+Access’s Quickstart, printed pages 41–43, documents a five-level meter and
+individual polyphony reductions. Page 42 explains that longer release tails
+can make the active voice count stack up. The one-second reference pattern
+and reciprocal display are Virion estimates. [Access TI Quickstart](https://www.virus.info/download/199)
 
 | Patch feature | Remaining capacity factor |
 | --- | ---: |
@@ -39,18 +38,20 @@ metadata does not create a penalty. OSC3's factor uses its level because Virion
 does not currently retain an independent live OSC3 Off selector.
 
 With Voice Budget enabled, the allocator floors the full rational expression
-`16 × remaining capacity` once and admits at least one note. With it disabled,
-the hard maximum stays 16 notes. Changes to the project policy apply when host
-audio next resumes. Lowering the budget through a live patch edit lets existing
-notes finish; later note requests use the established stealing order. The
-compatibility API `activeVoices()` still counts notes; the explicit APIs are
-`activePolyphonicNotes()`, `unisonVoicesPerNote()` and `activeSynthesisVoices()`.
+`16 × remaining resource capacity` once and admits at least one note. With it
+disabled, the hard maximum is 16 notes per bank. A mono patch uses one note
+slot and its subsequent notes reuse that slot. Changes to the project policy
+apply when host audio next resumes. Lowering the budget through a live patch
+edit lets existing notes finish. Later note requests use the established
+stealing order. The explicit occupancy APIs are `activePolyphonicNotes()`,
+`unisonVoicesPerNote()` and `activeSynthesisVoices()`.
 
-The separate Settings FX count describes settled, unmodulated global module
-admission. It is not multiplied by Unison or note count. Access gives no numeric
-per-effect capacity factor to insert here. Long releases, feedback, modulation,
-resource/backend choice, block size and scheduling still require measurement.
-Even a one-note patch can exceed its buffer budget.
+The release estimate uses the recovered AMP coefficient and nominal quiet
+level when envelope tables are available. Portable envelopes use their stored
+time in seconds. The estimate assumes a full-level note-off and settled
+controls. Filter and effect tails have separate lifetimes. The Settings FX
+count reflects settled global module admission. Feedback, live modulation,
+resource/backend choice, block size and scheduling also affect measured CPU.
 
 The previous integer work heuristic remains available as a diagnostic API. It
 no longer determines this capacity estimate or note admission. Historical CPU
