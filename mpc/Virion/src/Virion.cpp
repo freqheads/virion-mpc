@@ -3788,7 +3788,10 @@ private:
            audio.renderedFrames.load(std::memory_order_acquire)==previousPublication) {
             const auto* request=audio.requests.tryPeek();
             if(request && request->start>=oldest && request->frames>0 && request->frames<=32 &&
-               !request->reset && !request->updatePatch && engine_.polyphonicNoteLimit()<=16) {
+               !request->reset && !request->updatePatch && engine_.polyphonicNoteLimit()<=16 &&
+               // All Sound Off resets the effects bus and SRC history.
+               std::none_of(request->midi.begin(),request->midi.begin()+request->eventCount,
+                   [](const mpc::MidiEvent& event){return event.isAllNotesOff() && event.controller()==120;})) {
                 std::array<float,32> left{},right{};
                 renderThreadedRequest(audio,request,1,left.data(),right.data());
 #ifdef VIRION_ADAPTER_TEST

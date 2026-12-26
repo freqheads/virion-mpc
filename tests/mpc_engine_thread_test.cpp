@@ -335,7 +335,8 @@ void testExpiredBacklog() {
     Virion::fixedEngineDelayForTest=delay;
     threaded.start(44100,frames,true);
     Virion::fixedEngineDelayForTest=0;
-    check(threaded.effect->initialDelay==delay,"expired recovery retains the reported engine delay");
+    check(threaded.effect->initialDelay-direct.effect->initialDelay==delay,
+          "expired recovery retains the reported engine delay in addition to SRC latency");
     Stream reference;
     for(int block=0;block<48;++block) {
         if(block==pauseAt) {
@@ -423,14 +424,17 @@ void testAdaptiveBacklogKeepsNotes() {
     Virion::disableCallbackRescueForTest=true;
     Instance instance;
     instance.loadTone();
-    instance.start(44100,frames,true);
     auto& plugin=instance.virion();
+    // Use the shortest release in both the portable and recovered envelopes.
+    plugin.set(kAmpParameters[3],0.f);
+    instance.start(44100,frames,true);
     const auto render=[&](std::initializer_list<Midi> midi={}) {
         instance.process(frames,midi);
         instance.waitForWorker();
     };
     render({{0,0x90,60,100}});
     render({{0,0x90,65,100}});
+    check(plugin.activeVoices()==2,"both held notes are active before stalling the worker");
     const auto pause=[&] {
         plugin.pauseEngineWorkerForTest(true);
         check(waitFor([&] {return plugin.engineWorkerPausedForTest();}),"pause the warmed worker");
@@ -469,6 +473,31 @@ void testAdaptiveBacklogKeepsNotes() {
     finishRelease();
     check(plugin.engineThreadDiagnosticsForTest().finalActiveNotes==0,"original held note survives both stalls and releases");
     Virion::disableCallbackRescueForTest=false;
+}
+
+void testCallbackRescueDefersAllSoundOff() {
+    Instance instance;
+    instance.loadTone();
+    constexpr int frames=32;
+    instance.start(44100,frames,true);
+    auto& plugin=instance.virion();
+    instance.process(frames,{{0,0x90,60,100}});
+    instance.waitForWorker();
+    for(int block=0;block<5;++block) {
+        instance.process(frames);
+        instance.waitForWorker();
+    }
+
+    plugin.pauseEngineWorkerForTest(true);
+    check(waitFor([&] {return plugin.engineWorkerPausedForTest();}),"pause the worker before All Sound Off");
+    instance.process(frames,{{11,0xb0,120,0}});
+    for(int block=0;block<3;++block)instance.process(frames);
+    check(plugin.rescuedBlocksForTest()==0 && plugin.activeVoices()==1,
+          "callback rescue leaves All Sound Off and its reset queued for the worker");
+
+    plugin.pauseEngineWorkerForTest(false);
+    instance.waitForWorker();
+    check(plugin.activeVoices()==0,"the resumed worker applies the queued All Sound Off event");
 }
 
 void testSettingsVoiceHealth(bool threaded) {
@@ -548,6 +577,7 @@ void testParallelVoiceBanks(int workers) {
     Instance instance;
     instance.loadTone();
     auto& plugin=instance.virion();
+    plugin.set(kAmpParameters[3],0.f);
     const int workerSetting=plugin.hostParameter(kEngineWorkerCountIndex);
     check(workerSetting>=0 && workerSetting<kNativeMpcParameterLimit,
           "the worker count is addressable by a native MPC handle");
@@ -610,7 +640,8 @@ void testShortFourBankSpans() {
     auto& plugin=instance.virion();
     plugin.set(kEngineWorkerCountIndex,2);
     plugin.set(kAdaptivePolyphonyIndex,0);
-    instance.start(44100,32,true);
+    // Keep host and engine span sizes equal even when native resources enable SRC.
+    instance.start(48000,32,true);
     check(instance.effect->initialDelay==96,"a 32-frame host starts three blocks behind");
     for(int i=0;i<16;++i) {
         instance.process(32,{{0,0x90,static_cast<unsigned char>(48+i),100}});
@@ -637,11 +668,14 @@ void testShortFourBankSpans() {
 }
 
 void testUnpacedHost() {
-    Instance instance;
+    Instance instance,direct;
     instance.loadTone();
+    direct.loadTone();
+    direct.start(44100,maxFrames,false);
     instance.start(44100, maxFrames, true);
     check(instance.virion().engineThreadRequested(), "the offline host keeps the project setting");
-    check(instance.effect->initialDelay == 0, "the unpaced host uses synchronous playback");
+    check(instance.effect->initialDelay==direct.effect->initialDelay,
+          "the unpaced host adds no worker delay to synchronous playback");
     check(!instance.process(maxFrames, {{0, 0x90, 60, 100}}).silent(),
           "the unpaced host receives the rendered note in its first block");
 }
@@ -664,6 +698,7 @@ int main(int argc, char** argv) {
     testAdaptiveDelayRecovery(false);
     testAdaptiveDelayRecovery(true);
     testAdaptiveBacklogKeepsNotes();
+    testCallbackRescueDefersAllSoundOff();
     testSettingsVoiceHealth(false);
     testSettingsVoiceHealth(true);
     testParallelVoiceBanks(2);

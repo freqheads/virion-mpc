@@ -2321,7 +2321,8 @@ void testFactoryPresetApply(bool filePreset=false,bool requireResources=false) {
             for(int index=0;index<kParamCount;++index)reference->set(index,values[size_t(index)]);
         }
         reference->setParameterObserver(nullptr);
-        check(FactorySetterCounter::count.load()==kParamCount,"full-setter oracle visits every saved program field");
+        check(FactorySetterCounter::count.load()==kParamCount-1,
+              "full-setter oracle visits every field except the runtime-only Settings health indicator");
         reference->reset();reference->process(rc);
         allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
         FactorySetterCounter::count.store(0);subject->setParameterObserver(&FactorySetterCounter::observe);
