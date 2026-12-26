@@ -827,6 +827,8 @@ private:
     template<bool PortableClassic24>
     void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry) {
         if(frames && !dry)effectsProcessed_=true;
+        // A releasing voice can still own shared effects or arpeggiator modulation.
+        const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
         const bool sharedFilter = useSharedUnisonFilter(patch_);
 #if defined(__aarch64__) && defined(__ARM_NEON)
         const bool pairedSharedFilter = sharedFilter && (pairedFilterProcessing_ || neonVoiceBatching_) &&
@@ -922,8 +924,8 @@ private:
                 Stereo sample{};
                 if (voice.envelope.active()) {
                     const double amp = voice.tiAmpPrepared ?
-                        voice.envelope.process(voice.tiAmp, voice.tiAmpRates) :
-                        voice.envelope.process(patch_.amplitude, envelopeRates_[0]);
+                        voice.envelope.process(voice.tiAmp, voice.tiAmpRates, retireQuietAmpRelease) :
+                        voice.envelope.process(patch_.amplitude, envelopeRates_[0], retireQuietAmpRelease);
                     const double filterEnv = voice.tiFilterEnvPrepared ?
                         voice.filterEnvelope.process(voice.tiFilterEnv, voice.tiFilterEnvRates) :
                         voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);
@@ -1187,6 +1189,7 @@ private:
     void renderPaired(float* left,float* right,std::size_t frames,Stereo* dry) {
         if(frames && !dry)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
+        const bool retireQuietAmpRelease = !tiEffectRoutes_ && !tiArpRoutes_;
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
         const auto sourceLevels=prepareSourceLevels();
         const bool thirdUsesSecondWidth=classicWidthSource(patch_,2)==1;
@@ -1322,8 +1325,8 @@ private:
                 Stereo sample{};
                 if (voice.envelope.active()) {
                     const double amp = voice.tiAmpPrepared ?
-                        voice.envelope.process(voice.tiAmp, voice.tiAmpRates) :
-                        voice.envelope.process(patch_.amplitude, envelopeRates_[0]);
+                        voice.envelope.process(voice.tiAmp, voice.tiAmpRates, retireQuietAmpRelease) :
+                        voice.envelope.process(patch_.amplitude, envelopeRates_[0], retireQuietAmpRelease);
                     const double filterEnv = voice.tiFilterEnvPrepared ?
                         voice.filterEnvelope.process(voice.tiFilterEnv, voice.tiFilterEnvRates) :
                         voice.filterEnvelope.process(patch_.filterEnvelope, envelopeRates_[1]);

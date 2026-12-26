@@ -49,16 +49,17 @@ public:
     double process(const EnvelopeSettings& settings, double sampleRate) {
         return processStage(settings,sampleRate,nullptr);
     }
-    double process(const EnvelopeSettings& settings, const EnvelopeRates& rates) {
-        return processStage(settings,0.0,&rates);
+    double process(const EnvelopeSettings& settings, const EnvelopeRates& rates, bool retireQuietRelease=true) {
+        return processStage(settings,0.0,&rates,retireQuietRelease);
     }
     bool active() const { return ti2Enabled_?ti2Envelope_.active():stage_ != Stage::idle; }
     bool releasing() const { return ti2Enabled_?ti2Envelope_.releasing():stage_ == Stage::release; }
     double level() const { return ti2Enabled_?ti2Envelope_.level():level_; }
 private:
     // Both entry points share the same stage transitions and retirement rule.
-    double processStage(const EnvelopeSettings& settings,double sampleRate,const EnvelopeRates* rates) {
-        if(ti2Enabled_)return ti2Envelope_.process();
+    double processStage(const EnvelopeSettings& settings,double sampleRate,const EnvelopeRates* rates,
+                        bool retireQuietRelease=true) {
+        if(ti2Enabled_)return ti2Envelope_.process(retireQuietRelease);
         switch (stage_) {
         case Stage::idle: return 0.0;
         case Stage::attack:

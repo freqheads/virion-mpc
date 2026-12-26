@@ -6,12 +6,17 @@ namespace virion::ti2 {
 struct EnvelopeParameters {
     std::int32_t attack=1, decay=-1, sustain=0, slope=0, release=-1;
     std::int32_t attackTarget=0x7f0000;
+    std::int32_t releaseRetirementLevel=0;
 };
 inline EnvelopeParameters envelopeParameters(const EnvelopeTables& tables,
     const std::array<std::uint8_t,5>& raw,std::int32_t rateScale) {
-    return {attackCoefficient(tables,raw[0],rateScale),fallingCoefficient(tables,raw[1],rateScale),
+    EnvelopeParameters parameters{attackCoefficient(tables,raw[0],rateScale),fallingCoefficient(tables,raw[1],rateScale),
         sustainTarget(tables,raw[2]),sustainSlopeCoefficient(tables,raw[3],rateScale),
         fallingCoefficient(tables,raw[4],rateScale)};
+    // Original ordinary AMP stops processing released voices at this high word.
+    // Filter and generic envelopes keep their existing terminal level.
+    parameters.releaseRetirementLevel=0x100;
+    return parameters;
 }
 
 inline EnvelopeParameters filterEnvelopeParameters(const EnvelopeTables& tables,
@@ -40,7 +45,7 @@ public:
     }
     void start() { state_={}; slopeFinished_=sustainRetarget_=false; stage_=0; remaining_=0; output_=increment_=0; }
     void stop() { if(stage_<4){stage_=3;sustainRetarget_=false;} }
-    double process() {
+    double process(bool retireQuietRelease=true) {
         if(stage_==5)return 0;
         if(!remaining_) {
             if(stage_==4){stage_=5;output_=0;return 0;}
@@ -62,10 +67,11 @@ public:
                 if(stage_<2)++stage_;
                 else if(stage_==2)slopeFinished_=true;
             }
-            // A fractional residue with high word zero is inaudible and cannot
-            // decrease further in this kernel; retire it after the output ramp.
-            const auto high=state_.level48/(std::int64_t{1}<<24);
-            if(stage_==3 && high==0){state_.level48=0;stage_=4;}
+            auto high=state_.level48/(std::int64_t{1}<<24);
+            if(stage_==3 && (high==0 || (retireQuietRelease && high>0 && high<=parameters_.releaseRetirementLevel))) {
+                // Finish the existing interpolation to zero before freeing the voice.
+                state_.level48=0;high=0;stage_=4;
+            }
             const double target=static_cast<double>(high)/8388608.0;
             increment_=(target-output_)/16.0;remaining_=16;
         }

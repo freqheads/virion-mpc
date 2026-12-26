@@ -100,6 +100,52 @@ virion::ti2::EnvelopeTables varyingTables(){
     for(unsigned i=0;i<result.decay.size();++i)result.decay[i]=32768-int(i)*800;
     return result;
 }
+void testRecoveredAmplitudeReleaseRetirement() {
+    using namespace virion::ti2;
+    const auto resource = varyingTables();
+    const std::array<std::uint8_t,5> raw{{0,0,127,64,93}};
+    auto ampParameters = envelopeParameters(resource, raw, 0x3e8000);
+    auto filterParameters = filterEnvelopeParameters(resource, raw, 0x3e8000);
+    // Use the same initial trajectory in both roles. The filter envelope
+    // serves as the continuing release oracle across the AMP retirement level.
+    ampParameters.release = -571;
+    filterParameters.attack = ampParameters.attack;
+    filterParameters.attackTarget = ampParameters.attackTarget;
+    filterParameters.sustain = ampParameters.sustain;
+    filterParameters.release = ampParameters.release;
+    AudibleEnvelope amp, filter, modulationOwner;
+    amp.configure(ampParameters);
+    filter.configure(filterParameters);
+    modulationOwner.configure(ampParameters);
+    amp.start();
+    filter.start();
+    modulationOwner.start();
+    advance(amp, 4096);
+    advance(filter, 4096);
+    advance(modulationOwner, 4096);
+    check(amp.level() == filter.level() && amp.level() > .5,
+          "AMP and filter begin release at the same held level");
+    amp.stop();
+    filter.stop();
+    modulationOwner.stop();
+    for (unsigned step=0; step<100000; ++step) {
+        advance(amp, 16);
+        advance(filter, 16);
+        for (unsigned frame=0; frame<16; ++frame) modulationOwner.process(false);
+        if (filter.level() == 256.0/8388608) {
+            check(amp.level() == 0. && amp.releasing(),
+                  "recovered AMP finishes its final ramp at high word 256");
+            check(amp.process() == 0. && !amp.active(), "silent AMP voice is released for allocation");
+            check(filter.process() > 0. && filter.active(), "the filter envelope continues its ordinary release");
+            check(modulationOwner.process(false) == filter.level() && modulationOwner.active(),
+                  "an AMP envelope that owns shared modulation continues its ordinary release");
+            return;
+        }
+        check(filter.level() > 256.0/8388608 && amp.level() == filter.level(),
+              "release trajectory is exact above the AMP retirement threshold");
+    }
+    check(false, "slow AMP release reaches the tested threshold");
+}
 void renderPrefix(virion::Engine& engine,unsigned frames){
     std::array<float,37> left{},right{};
     for(unsigned i=0;i<frames;){const auto count=std::min(37u,frames-i);engine.render(left.data(),right.data(),count);i+=count;}
@@ -295,7 +341,8 @@ void testLiveFilterEnvelopeCadence(){
 }
 int main(int argc,char** argv){
     using namespace virion;
-    testLiveAmplitudeEnvelopes();testLiveAmplitudeEngine();testLiveFilterEngine();testLiveFilterEnvelopeCadence();
+    testLiveAmplitudeEnvelopes();testRecoveredAmplitudeReleaseRetirement();testLiveAmplitudeEngine();
+    testLiveFilterEngine();testLiveFilterEnvelopeCadence();
     std::cout<<"PASS: live AMP and filter stage/ramp/slope updates, terminal states, two-rate audio, matrix cadence and mode resets\n";
     // A linear attack at Q23/128 per tick reaches the observed 127/128 target at 127*16 samples.
     ti2::AudibleEnvelope env;env.configure({16384,-16384,0x200000,0,-524288});env.start();
