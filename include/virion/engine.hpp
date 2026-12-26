@@ -768,7 +768,13 @@ public:
             }
         }
 #endif
-        renderScalar(left,right,frames);
+        // Choose the portable Classic/lowpass24 kernel once per render span.
+        // Keep the per-lane dispatch for other patches on its existing path.
+        const bool portableClassic24=!ti2FiltersLoaded_ && !ti2OscillatorsLoaded_ &&
+            patch_.oscillator1==Waveform::classic && patch_.oscillator2==Waveform::classic &&
+            patch_.filter1Mode==FilterMode::lowpass24 && patch_.filter2Mode==FilterMode::lowpass24;
+        if(portableClassic24)renderScalar<true>(left,right,frames);
+        else renderScalar<false>(left,right,frames);
     }
 private:
     Stereo processEffects(Stereo ingress) {
@@ -794,6 +800,7 @@ private:
         patchComplexity_=estimatePatchComplexity(patch_,sharedUnisonFilter_);
         adaptiveNoteLimit_=estimatePolyphonyBudget(patch_).noteLimit(maxPolyphonicNotes);
     }
+    template<bool PortableClassic24>
     void renderScalar(float* left, float* right, std::size_t frames) {
         if(frames)effectsProcessed_=true;
         const bool sharedFilter = useSharedUnisonFilter(patch_);
@@ -964,7 +971,10 @@ private:
                     auto* hyperSawCoefficients=hyperSawCoefficients_.empty()?nullptr:hyperSawCoefficients_.data()+firstLane;
                     const auto filterLane = [&](Lane& lane, double input) {
                         double first,second;
-                        if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
+                        if constexpr(PortableClassic24) {
+                            first=lane.filter1.processGenericLowpass24(input);
+                            second=lane.filter2.processGenericLowpass24(parallelFilters?input:first);
+                        } else if(lane.filter1.wordKernel(patch_.filter1Mode)&&lane.filter2.wordKernel(patch_.filter2Mode)) {
                             const auto word=Filter::inputWord(input);
                             const auto firstWord=lane.filter1.processWord(word,patch_.filter1Mode);
                             first=firstWord/1048576.0;
@@ -998,7 +1008,7 @@ private:
                         double a=0;
                         const bool originalClassic=classicVoice&&recoveredClassicSample(lane,*classicVoice,voice.note,voice.frequency/sampleRate_,width,width2,c,mod,a);
                         if(!originalClassic)
-                            a = oscillatorSample(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], wave1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
+                            a = oscillatorSample<PortableClassic24>(lane.osc1, lane.hyper[0], hyperCache, lane.wavePhase[0], lane.wavePWM[0], lane.grain[0], lane.waveControls[0], lane.waveControlIds[0], lane.decodedWave[0], wave1, lane.dt1, width, 0, c, &mod,0,lane.preparedPitch[0],lane.source1CycleFraction,classicAPtr);
                         const auto noiseSample=oscillatorNoise(lane,voice);
                         double carrierStep = lane.dt2;
                         if (mod.classicFm != 0. && patch_.fmMode == FmMode::off)
@@ -1006,7 +1016,7 @@ private:
                         if (!nativeSecondPhase&&patch_.fmMode == FmMode::linear) carrierStep *= 1.0 + fmDepthVoice * a;
                         else if (!nativeSecondPhase&&patch_.fmMode == FmMode::exponential) carrierStep *= std::exp2(fmDepthVoice * a / 12.0);
                         const double carrierPhase = lane.osc2.phase();
-                        double b = oscillatorSample(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
+                        double b = oscillatorSample<PortableClassic24>(lane.osc2, lane.hyper[1], hyperCache, lane.wavePhase[1], lane.wavePWM[1], lane.grain[1], lane.waveControls[1], lane.waveControlIds[1], lane.decodedWave[1], wave2, carrierStep, width2, 1, c, &mod, (nativeSecondPhase&&(patch_.ti2WaveFmAmount||mod.fm!=0.)?(originalClassic?classicVoice->lastOutput:nativeFMSource(masterPhase,lane.dt1,width,a,c,&mod,classicAPtr)):0),carrierStep==lane.dt2?lane.preparedPitch[1]:ti2::unpreparedOscillatorPitch,false,classicBPtr) + lane.syncCorrection;
                         lane.syncCorrection = 0.0;
                         if (patch_.oscillatorSync && lane.osc1.phase() < masterPhase) {
                             const double masterStep = std::clamp(lane.dt1, 1e-9, 0.45);
@@ -1030,7 +1040,7 @@ private:
                         if(subVoice!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
                         else lane.sub.advance(lane.dtSub);
                         const double thirdPhase=lane.osc3.phase();
-                        const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
+                        const double third = thirdVoice > 0.0 ? oscillatorSample<PortableClassic24>(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
                         const auto audibleA=wave1!=patch_.oscillator1 || sourceLevels[0]==SourceLevelKind::classicMorph?
                             oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]):scalarSourceLevel(sourceLevels[0],a);
                         const auto audibleB=wave2!=patch_.oscillator2 || sourceLevels[1]==SourceLevelKind::classicMorph?
@@ -1968,6 +1978,7 @@ private:
         return ti2::grainMix(ti2Oscillators_,phase,first,second)/8388608.0;
     }
     using HyperSawLaneCoefficients = std::array<ti2::HyperSawVoice::Coefficients,3>;
+    template<bool PortableClassic24=false>
     double oscillatorSample(Oscillator& oscillator, ti2::HyperSawVoice& hyper, HyperSawLaneCoefficients* hyperCache, ti2::WavetablePhase& phaseState, ti2::WavetablePWM& pwm, ti2::GrainVoice& grain, ti2::WaveControls& waveControl, unsigned& waveControlId, DecodedWaveLookup& decodedWave, Waveform wave, double increment, double width, std::size_t index,
                             const std::array<double, controlCount>& controls, const Modulation* mod = nullptr,int32_t fmInput=0,int32_t preparedPitch=ti2::unpreparedOscillatorPitch,bool fractionalClassic=false,ClassicComponents* classic=nullptr) {
         if(nativeWavePhase(index,wave)&&patch_.ti2GrainMode[index])return grainSample(oscillator,phaseState,grain,increment,index,controls,mod,fmInput,preparedPitch);
@@ -2015,6 +2026,18 @@ private:
             return sample;
         }
         if (wave != Waveform::wavetable && wave != Waveform::classic) return oscillator.process(wave, increment, width,patch_.ti2ClassicPulseWidth);
+        if constexpr(PortableClassic24) {
+            if(wave==Waveform::classic &&
+               controls[classicShape1+index]==0.0 && controls[classicPosition1+index]==0.0 &&
+               oscillator.phase()>0.0 && oscillator.phase()<1.0 &&
+               (!mod || (mod->classic[index]==0.0 && (index==2 || mod->ti(index?13:8)==0.0)))) {
+                // The fallback spectral endpoint is the ordinary sine. Its
+                // sample and phase advance are already combined in Oscillator.
+                const auto value=oscillator.process(Waveform::sine,increment,width);
+                if(classic){classic->spectral=value;classic->ready|=1;}
+                return value;
+            }
+        }
         if(wave==Waveform::wavetable && ti2WavesLoaded_ && ti2Waves_.has(patch_.wavetableIds[index])) {
             oscillator.advance24(increment);
             return oscillatorAt(wave,oscillator.phase(),increment,width,index,controls,mod,&decodedWave);

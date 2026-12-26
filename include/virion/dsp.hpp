@@ -247,6 +247,11 @@ public:
         }
         return recovered_.step(word,cascade_);
     }
+    // Generic lowpass24 always runs both stages. Call only for the
+    // floating-point backend, with the same lane-local integrators.
+    double processGenericLowpass24(double input) {
+        return stages_[1].process(stages_[0].process(input,FilterMode::lowpass24),FilterMode::lowpass24);
+    }
     double process(double input, FilterMode mode = FilterMode::lowpass12) {
         if (mode == FilterMode::bypass) return input;
         if(wordKernel(mode))return processWord(inputWord(input),mode)/1048576.0;
