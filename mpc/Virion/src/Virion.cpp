@@ -10,6 +10,7 @@
 #include "../../../include/virion/virus_import.hpp"
 #include "Parameters.hpp"
 #include "Visuals.hpp"
+#include "ClassicWidth.hpp"
 #include "NativeGraph.hpp"
 #include "Navigation.hpp"
 #include "FilterControls.hpp"
@@ -37,7 +38,7 @@ public:
     static mpc::PluginInfo makeInfo() {
         mpc::PluginInfo i;
         i.name="Virion";i.vendor="FreqHeads";
-        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=120;
+        i.uniqueId=MPC_FOURCC('F','h','V','r');i.version=121;
         i.isInstrument=true;i.numInputs=0;i.numOutputs=2;
         return i;
     }
@@ -180,6 +181,9 @@ public:
         if(index==kSettingsHealthIndex) {
             // The live status is published separately from the SDK chunk.
             values_[size_t(index)]->store(0.f,std::memory_order_relaxed);
+#ifdef VIRION_ADAPTER_TEST
+            if(parameterObserver_)parameterObserver_(index);
+#endif
             return;
         }
         if(index==kPatchComplexityIndex || index==kPatchCapacityIndex || index==kPatchFxIndex || index==kPatchNoteLimitIndex) {
@@ -1225,7 +1229,7 @@ public:
             }
             return true;
         }
-        if(index==kVisualFrameIndex){out="0.1.20";return true;}
+        if(index==kVisualFrameIndex){out="0.1.21";return true;}
         const auto& id=param(index).id;
         for(const int follow:kClassicKeyFollowParameters)if(index==follow) {
             const double displayed=plain;
@@ -2567,12 +2571,12 @@ private:
                     publishParameter(kClassicWaveParameters[osc],float(wave));
                     publishParameter(kClassicBlendParameters[osc],float((position-wave)*100));
                 } else {
-                    publishParameter(kClassicWidthParameters[osc],50*(1-dual));
+                    publishParameter(classicWidthParameter(osc,[this](int id){return get(id);},true),50*(1-dual));
                     publishParameter(kClassicNarrowWidthIndex,1);
                 }
             }
             if(widthEdit) {
-                publishParameter(kClassicWidthParameters[osc],100-width);
+                publishParameter(classicWidthParameter(osc,[this](int id){return get(id);},true),100-width);
                 publishParameter(kClassicNarrowWidthIndex,1);
             }
         }
@@ -2582,7 +2586,7 @@ private:
             const double position=mode==0?0:mode==3?1:get(kClassicWaveParameters[osc])+get(kClassicBlendParameters[osc])*.01;
             publishParameter(kClassicUIShapeParameters[osc],float(raw<=64?raw*50/64:50+(raw-64)*50/63));
             publishParameter(kClassicPulseRegionParameters[osc],raw>=64-1e-5?1.f:0.f);
-            const double duty=get(kClassicWidthParameters[osc]);
+            const double duty=get(classicWidthParameter(osc,[this](int id){return get(id);}));
             const double width=100-std::min(duty,100-duty);
             publishParameter(kClassicUIWidthParameters[osc],float(width));
             publishParameter(kClassicDualParameters[osc],raw<64-1e-5?float(position/63):float((width-50)/50));
@@ -2832,9 +2836,9 @@ private:
                     if(std::abs(position-std::round(position))<1e-6)position=std::round(position);
                     const int wave=int(position);
                     assign(kClassicWaveParameters[osc],float(wave));assign(kClassicBlendParameters[osc],float((position-wave)*100));
-                } else {assign(kClassicWidthParameters[osc],50*(1-edit.dual));assign(kClassicNarrowWidthIndex,1);}
+                } else {assign(classicWidthParameter(osc,[&](int id){return values[size_t(id)];},true),50*(1-edit.dual));assign(kClassicNarrowWidthIndex,1);}
             }
-            if(edit.widthPending){assign(kClassicWidthParameters[osc],100-edit.width);assign(kClassicNarrowWidthIndex,1);}
+            if(edit.widthPending){assign(classicWidthParameter(osc,[&](int id){return values[size_t(id)];},true),100-edit.width);assign(kClassicNarrowWidthIndex,1);}
         }
         for(size_t osc=0;osc<2;++osc)if(edits.follow[osc]) {
             if(std::abs(values[size_t(kClassicKeyFollowParameters[osc])]-32)<=1.00005f)assign(kClassicKeyFollowParameters[osc],32);

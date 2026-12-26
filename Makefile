@@ -9,6 +9,7 @@ PYTHON ?= python3
 all test: build/effect-bypass-test
 all test: build/static-equalizer-test build/independent-filter2-test
 all test: build/ti-mix-gain-test
+all test: build/ti2-osc3-pwm-test build/ti2-osc3-transition-test
 
 all test: build/ti2-fine-runtime-test build/ti2-source-history-test build/ti2-classic-cycle-shapes-test
 all test: build/vital-wavetable-default-test
@@ -39,6 +40,12 @@ build:
 	mkdir -p $@
 
 build/static-equalizer-test: tests/static_equalizer_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-osc3-transition-test: tests/ti2_osc3_transition_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+
+build/ti2-osc3-pwm-test: tests/ti2_osc3_pwm_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/ti-mix-gain-test: tests/ti_mix_gain_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
@@ -151,6 +158,9 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/independent-filter2-test
 	./build/static-equalizer-test
 	./build/ti-mix-gain-test
+	./build/ti2-osc3-pwm-test
+	./build/ti2-osc3-transition-test
+	./build/ti2-osc3-transition-test --portable-classic
 	./build/paired-filter-test
 	./build/polyphony-budget-test
 	./build/vital-wavetable-default-test

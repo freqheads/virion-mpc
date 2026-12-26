@@ -1040,13 +1040,16 @@ private:
                         if(subVoice!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
                         else lane.sub.advance(lane.dtSub);
                         const double thirdPhase=lane.osc3.phase();
-                        const double third = thirdVoice > 0.0 ? oscillatorSample<PortableClassic24>(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
+                        // TI OSC3 Pulse/Classic shares oscillator 2's static and matrix width.
+                        // Native-authored controls and other source-3 waveforms retain their path.
+                        const double thirdWidth=classicWidthSource(patch_,2)==1 ? width2 : width;
+                        const double third = thirdVoice > 0.0 ? oscillatorSample<PortableClassic24>(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, thirdWidth, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
                         const auto audibleA=wave1!=patch_.oscillator1 || sourceLevels[0]==SourceLevelKind::classicMorph?
                             oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]):scalarSourceLevel(sourceLevels[0],a);
                         const auto audibleB=wave2!=patch_.oscillator2 || sourceLevels[1]==SourceLevelKind::classicMorph?
                             oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]):scalarSourceLevel(sourceLevels[1],b);
                         const auto audibleThird=thirdVoice>0.0?(sourceLevels[2]==SourceLevelKind::classicMorph?
-                            oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):scalarSourceLevel(sourceLevels[2],third)):0.0;
+                            oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,thirdWidth,c,&mod,classicThirdPtr,preparedGain[2]):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
                         double mixed;
                         if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
@@ -1404,13 +1407,16 @@ private:
                         if(subVoice!=0)sub=lane.sub.process(subWave,lane.dtSub,0.5);
                         else lane.sub.advance(lane.dtSub);
                         const double thirdPhase=lane.osc3.phase();
-                        const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, width, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
+                        // TI OSC3 Pulse/Classic shares oscillator 2's static and matrix width.
+                        // Native-authored controls and other source-3 waveforms retain their path.
+                        const double thirdWidth=classicWidthSource(patch_,2)==1 ? width2 : width;
+                        const double third = thirdVoice > 0.0 ? oscillatorSample(lane.osc3, lane.hyper[2], hyperCache, lane.wavePhase[2], lane.wavePWM[2], lane.grain[2], lane.waveControls[2], lane.waveControlIds[2], lane.decodedWave[2], patch_.oscillator3, lane.dt3, thirdWidth, 2, c, &mod,0,lane.preparedPitch[2],false,classicThirdPtr) : 0.0;
                         const auto audibleA=wave1!=patch_.oscillator1 || sourceLevels[0]==SourceLevelKind::classicMorph?
                             oscillatorLevel(0,wave1,a,masterPhase,lane.dt1,width,c,&mod,classicAPtr,preparedGain[0]):scalarSourceLevel(sourceLevels[0],a);
                         const auto audibleB=wave2!=patch_.oscillator2 || sourceLevels[1]==SourceLevelKind::classicMorph?
                             oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1]):scalarSourceLevel(sourceLevels[1],b);
                         const auto audibleThird=thirdVoice>0.0?(sourceLevels[2]==SourceLevelKind::classicMorph?
-                            oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,width,c,&mod,classicThirdPtr,preparedGain[2]):scalarSourceLevel(sourceLevels[2],third)):0.0;
+                            oscillatorLevel(2,patch_.oscillator3,third,thirdPhase,lane.dt3,thirdWidth,c,&mod,classicThirdPtr,preparedGain[2]):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
                         double mixed;
                         if (independentRing || (recoveredRingMix && ringVoice != 0.)) {

@@ -60,6 +60,7 @@ inline constexpr std::array<int,3> kClassicUIWidthParameters{4333,4336,4339};
 inline constexpr std::array<int,3> kClassicPulseRegionParameters{4334,4337,4340};
 inline constexpr std::array<int,3> kClassicDualParameters{4341,4342,4343};
 constexpr int kClassicNarrowWidthIndex=4178;
+constexpr int kClassicOriginalMixIndex=4182;
 constexpr int kNativeFieldCount=605;
 constexpr int kResourceStatusIndex=306;
 constexpr int kTI2AmplitudeIndex=9;

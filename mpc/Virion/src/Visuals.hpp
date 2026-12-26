@@ -55,7 +55,7 @@ inline double wave(const virion::Patch& patch,int oscillator,double phase,
                    const virion::ti2::OscillatorTables* recovered=nullptr) {
     using namespace virion;
     const Waveform kind=oscillator==0?patch.oscillator1:oscillator==1?patch.oscillator2:patch.oscillator3;
-    const double width=oscillator==1?patch.pulseWidth2:patch.pulseWidth;
+    const double width=classicWidthSource(patch,unsigned(oscillator))==1?patch.pulseWidth2:patch.pulseWidth;
     constexpr double increment=1e-6; // one-cycle shape, without pitch-dependent band limiting
     if(kind==Waveform::wavetable) {
         const auto& table=tables.tables[patch.wavetableIds[size_t(oscillator)]];

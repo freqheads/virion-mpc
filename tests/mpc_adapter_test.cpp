@@ -3247,6 +3247,27 @@ void testSharedKnobs() {
         check(std::abs((osc==1?plugin->audiblePatch().pulseWidth2:plugin->audiblePatch().pulseWidth)-.25)<1e-5,
               "typed 75 percent width reaches the existing canonical pulse DSP control");
     }
+    // Imported Pulse3 edits share PW2 after the cached host acknowledges
+    // its physical-slot mode. Stale/unpublished mirrors intentionally ignore input.
+    for(const bool narrow:{false,true}) {
+        virion::Patch imported;imported.oscillator3=virion::Waveform::pulse;
+        imported.ti2OscillatorMix=true;imported.ti2ClassicPulseWidth=narrow;
+        imported.pulseWidth=.35;imported.pulseWidth2=.25;
+        loadPatchFixture(*plugin,valuesForPatch(imported));plugin->reset();process();
+        const auto dual=std::find_if(kSharedKnobs.begin(),kSharedKnobs.end(),[](const auto& binding){
+            return binding.selector==kOscillatorTypeParameters[2] && binding.wave==kClassicDualParameters[2];
+        });
+        check(dual!=kSharedKnobs.end(),"imported OSC3 has a shared physical width slot");
+        const auto tick=plugin->visualWorkerTick();
+        check(wait([&]{return plugin->visualWorkerTick()>=tick+3;}),"imported OSC3 physical mode reaches worker");
+        check(settled(*dual,kClassicDualParameters[2],"PULSE WIDTH"),"imported OSC3 host acknowledges width mirror");
+        set(dual->knob,.75f);process();
+        const auto edited=plugin->audiblePatch();
+        check(edited.oscillator3==virion::Waveform::classic && edited.ti2ClassicPulseWidth,
+              "physical OSC3 width edit retains promotion and enables narrow mode");
+        check(std::abs(edited.pulseWidth2-.125)<1e-6 && std::abs(edited.pulseWidth-.35)<1e-6,
+              "physical imported OSC3 width edits PW2 without changing PW1");
+    }
     check(host.rebuilds.load()==0,"shared knob mode and value updates need no broad host display rebuild");
     std::cout<<"PASS: "<<active<<" active and "<<inactive<<" inactive source shared-knob routes, all 8 modes, canonical filter routing, dynamic captions, equal-position units and synchronous stale VST echo\n";
 }
@@ -4370,6 +4391,8 @@ void testCompactHostParameters() {
     std::cout<<"PASS: compact VST bindings, preset row and paging actions, retained automation, old chunk and all 256 factory references\n";
 }
 
+#include "ti2_osc3_width_adapter_checks.hpp"
+
 int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testCompactHostParameters();testCompactPresetCategories();testArpVelocityKnobEcho();testMatrixMenuRestore();testEngineProjectSettings();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-preset-category-test"){testCompactPresetCategories();return 0;}
@@ -4550,6 +4573,7 @@ int main(int argc,char** argv) {
     }
     testFilterReadoutsAndOffset();
     testClassicControls();
+    check(osc3_width_regression::run()==0,"imported OSC3 effective width, pending state, previews and shared knob");
     testHeldNoteLiveEdits();
     testHeldWavetablePosition();
     testLegacyClassicControls();

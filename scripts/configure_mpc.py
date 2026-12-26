@@ -347,6 +347,7 @@ def generate_header(parameters):
            'inline constexpr std::array<int,3> kClassicPulseRegionParameters{'+','.join(str(byid[f'source{i}.classic.pulseRegion']) for i in range(3))+'};',
            'inline constexpr std::array<int,3> kClassicDualParameters{'+','.join(str(byid[f'source{i}.classic.waveOrWidth']) for i in range(3))+'};',
            f'constexpr int kClassicNarrowWidthIndex={byid["ti2ClassicPulseWidth"]};',
+           f'constexpr int kClassicOriginalMixIndex={byid["ti2OscillatorMix"]};',
            f'constexpr int kNativeFieldCount={sum("expression" in p for p in parameters)};',
            f'constexpr int kResourceStatusIndex={byid["resource.status"]};',
            f'constexpr int kTI2AmplitudeIndex={byid["ti2Amplitude"]};',

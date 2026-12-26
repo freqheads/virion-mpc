@@ -130,6 +130,19 @@ struct Patch {
     ModMatrix modulationMatrix{};
 };
 
+
+// Imported OSC3 Pulse and the pulse component of its Classic continuation
+// share oscillator 2's duty/modulation bus. Native-authored routes stay intact.
+inline unsigned classicWidthSource(bool narrow, bool originalMix, Waveform third,
+                                   unsigned oscillator) noexcept {
+    return oscillator==1 || (oscillator==2 && narrow && originalMix &&
+        (third==Waveform::pulse || third==Waveform::classic)) ? 1u : 0u;
+}
+inline unsigned classicWidthSource(const Patch& patch,unsigned oscillator) noexcept {
+    return classicWidthSource(patch.ti2ClassicPulseWidth,patch.ti2OscillatorMix,
+                              patch.oscillator3,oscillator);
+}
+
 inline void sanitize(EnvelopeSettings& env) {
     env.attack = bounded(env.attack, 0.0, 30.0, 0.01);
     env.decay = bounded(env.decay, 0.0, 30.0, 0.15);

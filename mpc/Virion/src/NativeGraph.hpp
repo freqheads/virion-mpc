@@ -103,7 +103,7 @@ inline Inputs inputs(const virion::Patch& patch,int graph,double rate,double tem
         if(wave==virion::Waveform::saw && patch.ti2HyperSaw[osc]) {
             key[1]=1;key[2]=patch.hyperDensity[osc];key[3]=patch.hyperSpread[osc];key[4]=patch.hyperSync[osc];
         }
-        if(wave==virion::Waveform::pulse || wave==virion::Waveform::classic)key[1]=osc==1?patch.pulseWidth2:patch.pulseWidth;
+        if(wave==virion::Waveform::pulse || wave==virion::Waveform::classic)key[1]=virion::classicWidthSource(patch,unsigned(osc))==1?patch.pulseWidth2:patch.pulseWidth;
         if(wave==virion::Waveform::classic) {
             key[2]=patch.classicWaveIds[osc];key[3]=patch.classicWaveBlends[osc];
             key[4]=patch.classicShapes[osc];key[5]=patch.ti2ClassicSourceGain;

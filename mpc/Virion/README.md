@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.20-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.21-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -20,6 +20,14 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.21 OSC3 pulse-width correction
+
+Imported TI OSC3 Pulse uses OSC2's pulse-width and matrix-width controls. This
+routing also remains active when a Classic width edit promotes the pulse to
+Classic, including the shared knob, saved edits and waveform preview. Native
+patches without both TI width/mixer flags retain their previous width routing.
+The patch-volume law and unfinished Slave/source-gain experiments are unchanged.
 
 ### 0.1.20 note capacity candidate
 
@@ -288,7 +296,9 @@ section. **OSC COMMON** is the second OSC step for shared controls.
 Shape morphs continuously from spectral at 0%, through saw at 50%, to pulse at
 100%. The adjacent knob blends the 64 spectral waves below 50% Shape, then
 adjusts pulse width from 50% to 100%. Its caption changes with its function.
-Shape shows a percentage and waveform icons. OSC1 and OSC3 share pulse width.
+Shape shows a percentage and waveform icons. Native OSC1 and OSC3 share pulse
+width. Imported TI OSC3 Pulse and its Classic continuation instead share OSC2's
+width, including the corresponding TI matrix destination.
 
 Hypersaw enables Density, Spread and Sync. Wavetable enables Position and
 Interpolation. For table-based algorithms, OSC 2 adds FM Amount and places
@@ -499,7 +509,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.20-mpc.zip` — candidate installable package.
+- `dist/virion-0.1.21-mpc.zip` — candidate installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
