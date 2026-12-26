@@ -17,6 +17,7 @@ all test: build/key-mode-test
 all test: build/paired-filter-test
 all test: build/polyphony-budget-test
 all test: build/rhythm-delay-stability-test
+all test: build/unison-audio-sharing-test
 # Keep shared-header edits/pin upgrades visible to incremental make builds.
 # Escape spaces in each dependency path, preserving the list separators.
 dsp_lab_empty :=
@@ -38,6 +39,9 @@ all: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2-
 
 build:
 	mkdir -p $@
+
+build/unison-audio-sharing-test: tests/unison_audio_sharing_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
 
 build/static-equalizer-test: tests/static_equalizer_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
@@ -182,6 +186,7 @@ test: build/ti2-classic-cycle-test build/ti2-classic-cycle-engine-test build/ti2
 	./build/effect-bypass-test
 	./build/rhythm-delay-stability-test
 	./build/unison-efficiency-test
+	./build/unison-audio-sharing-test
 	./build/cpu-spike-efficiency-test
 	./build/ti2-effect-send-test
 	./build/ti2-classic-test
