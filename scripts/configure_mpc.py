@@ -357,6 +357,7 @@ def generate_header(parameters):
            f'constexpr double kMasterVolumeMinimumDb={parameters[byid["project.masterVolume"]]["minimumDb"]};',
            f'constexpr double kMasterVolumeMaximumDb={parameters[byid["project.masterVolume"]]["maximumDb"]};',
            f'constexpr int kEngineThreadIndex={byid["project.engineThread"]};',
+           f'constexpr int kEngineWorkerCountIndex={byid["project.engineWorkerCount"]};',
            f'constexpr int kNeonVoiceBatchingIndex={byid["project.neonVoiceBatching"]};',
            f'constexpr int kSharedUnisonFilterIndex={byid["project.sharedUnisonFilter"]};',
            f'constexpr int kAdaptivePolyphonyIndex={byid["project.adaptivePolyphony"]};',
@@ -948,15 +949,19 @@ def main():
                                    default=1,scale=1,unit='',readonly=True))
         else:
             parameter['default']=1
+    if not any(p['id']=='project.engineWorkerCount' for p in parameters):
+        parameters.append(dict(id='project.engineWorkerCount',name='Engine Workers',kind='choice',
+                               min=0,max=2,default=0,choices=['1','2','4'],scale=1,unit='',readonly=True))
     for identity,name,kind,minimum,maximum,default,unit in [
             ('visual.patchComplexity','Estimated Relative Complexity','float',1,128,1,'x'),
             ('visual.patchCapacity','Estimated Reference Note Capacity','float',0,100,100,'%'),
             ('visual.patchFx','Active Global Effects','int',0,16,0,'FX'),
-            ('visual.patchNoteLimit','Polyphonic Note Limit','int',1,16,16,'notes'),
+            ('visual.patchNoteLimit','Polyphonic Note Limit','int',1,64,16,'notes'),
             ('visual.settings.health','Engine Health','int',0,3,0,'')]:
         if not any(p['id']==identity for p in parameters):
             parameters.append(dict(id=identity,name=name,kind=kind,min=minimum,max=maximum,
                                    default=default,scale=1,unit=unit,readonly=True))
+    next(p for p in parameters if p['id']=='visual.patchNoteLimit')['max']=64
     graph_keys=set(graphics.bank_keys(0)+graphics.bank_keys(1))
     for parameter in parameters:
         if parameter['id'] in graph_keys:parameter['default']=(32*64+32)/4095

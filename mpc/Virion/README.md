@@ -33,8 +33,8 @@ The patch-volume law and unfinished Slave/source-gain experiments are unchanged.
 
 OSC and FILTER have separate generated sections; SETTINGS is last. Settings
 shows inverse-capacity complexity, estimated reference capacity, note budget
-and global effect count. The maximum remains 16 polyphonic notes, with up to
-eight Unison synthesis voices per note. See the [capacity policy](../../docs/research/patch-capacity.md)
+and global effect count. The default engine supports 16 polyphonic notes, with
+up to eight Unison synthesis voices per note. See the [capacity policy](../../docs/research/patch-capacity.md)
 for the documented factors and the limits of this estimate. The two ARP banks
 share the ENV/LFO/MATRIX group so SETTINGS fits the sixth physical function key.
 The current layout and progressive OSC revisit symptom need hardware acceptance.
@@ -244,8 +244,9 @@ selected type. The mixer occupies its own row across the bottom of the same page
 controls, the amp and filter envelope previews, and the three Soft Knobs. The
 single-root research layout retains its OSC Mix and individual oscillator pages.
 
-**Engine Thread** and **Voice Budget** under **SETTINGS** start On and take
-effect when the host next restarts plugin audio. Compatible NEON batching and
+**Engine Thread** and **Voice Budget** under **SETTINGS** start On. **Engine
+Workers** starts at 1. Changes to these settings take effect when the host
+next restarts plugin audio. Compatible NEON batching and
 the shared unison filter run automatically.
 
 Two lights in the **SETTINGS** header show recent playback events. **Audio
@@ -254,11 +255,25 @@ fills the missing frames with silence. **Voice Steal** turns red when a new
 note replaces an active or releasing note at the polyphony limit. Each light
 returns to green about three quarters of a second after its last event.
 
-- **Engine Thread** moves synthesis to a dedicated worker. It adds 256 host
-  samples (about 5.8 ms at 44.1 kHz), or one host block if the configured block
-  is longer, on top of the normal sample-rate conversion delay. The audio
-  callback fills any samples the worker misses with silence and keeps latency
-  fixed.
+- **Engine Thread** moves synthesis to a dedicated worker. With configured
+  blocks of 128 frames or less, the host reports a two-block engine delay.
+  A 32-frame host block starts three blocks behind (96 frames, or 2.18 ms at
+  44.1 kHz). If the worker falls behind, the callback can wait for up to two
+  block periods. It fills any
+  remaining gap with silence and can play recovered samples later, up to
+  256 frames of engine delay. Stale samples can be discarded while queued MIDI
+  and voice state still advance. With one worker and 32-frame blocks, the
+  callback can render one due block if the worker is idle. This fallback applies
+  to unison-off sine patches with both filters bypassed. The host reports the
+  startup delay separately. Larger block sizes use the fixed-delay path, with an
+  engine delay of 256 samples or one configured block if longer. Sample-rate
+  conversion adds its own delay when active.
+- **Engine Workers** selects 1, 2, or 4 workers for this plugin instance. Each
+  worker can render up to 16 polyphonic notes, for a maximum of 16, 32, or 64.
+  The workers share the stereo effects bus and the same reported latency.
+  Mono, Hold, arpeggiated, gliding, and voice-modulated global effects use
+  one bank so they keep a shared note history. Switching into or out of this
+  mode releases the currently held notes. The project stores the selection.
 - **NEON Voice Batching** batches compatible polyphonic filter calculations
   on ARM64. The scalar path handles incompatible filters and other platforms.
   It can run with either engine-thread setting.
@@ -273,9 +288,9 @@ returns to green about three quarters of a second after its last event.
   Wavetable PWM/Complex Grain or Formant each halve it, and OSC3 reduces it
   by a quarter. Virion multiplies these factors once per patch, then rounds
   down once; this combination is an approximation, not TI2's unpublished
-  allocator. It admits at most 16 polyphonic notes. Each note can contain up
-  to eight Unison synthesis voices, for up to 128 synthesis voices overall. It
-  applies the limit on new note requests using the usual voice-stealing order.
+  allocator. It limits admission per voice bank. Each bank can host up to
+  16 notes with up to eight Unison synthesis voices per note. Once all banks
+  reach their budget, a new note uses the selected bank’s voice-stealing order.
   Already sounding notes can finish when an edit lowers the limit. It also
   spreads periodic control updates across notes after their initial update.
   Settings shows reciprocal complexity (Unison 3 is ×3), unrounded reference
@@ -370,7 +385,7 @@ group's last two substeps. This layout still requires MPC hardware acceptance.
 | FILTER | 2 | FILTER, FILTER COMMON |
 | MATRIX | 5 | ENV with four envelopes, LFO with two panels, six-slot MATRIX, and ARP banks 1–16 / 17–32 with individual step controls |
 | FX | 3 | Effects 1: Reverb, Delay, Chorus; Effects 2: Distortion & Analog Coloration, Atomizer, EQ; More: filter bank |
-| SETTINGS | 1 | Key Mode, Glide, Patch and Master Volume, Engine Thread, Voice Budget, complexity and reference capacity |
+| SETTINGS | 1 | Key Mode, Glide, Patch and Master Volume, Engine Thread, Engine Workers, Voice Budget, complexity and reference capacity |
 
 Choose **Effects 1** or **Effects 2** in the MPC's FX tab.
 These steps group the editors; they do not change the DSP processing order.

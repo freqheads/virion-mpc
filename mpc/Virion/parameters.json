@@ -78492,7 +78492,7 @@
     "name": "Polyphonic Note Limit",
     "kind": "int",
     "min": 1,
-    "max": 16,
+    "max": 64,
     "default": 16,
     "scale": 1,
     "unit": "notes",
@@ -78505,6 +78505,22 @@
     "min": 0,
     "max": 3,
     "default": 0,
+    "scale": 1,
+    "unit": "",
+    "readonly": true
+  },
+  {
+    "id": "project.engineWorkerCount",
+    "name": "Engine Workers",
+    "kind": "choice",
+    "min": 0,
+    "max": 2,
+    "default": 0,
+    "choices": [
+      "1",
+      "2",
+      "4"
+    ],
     "scale": 1,
     "unit": "",
     "readonly": true

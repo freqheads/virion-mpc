@@ -31,6 +31,7 @@
 #include <chrono>
 #include "PresetLibrary.hpp"
 #include "TISoftControls.hpp"
+#include "VoiceWorkers.hpp"
 
 class Virion final : public mpc::Plugin {
 public:
@@ -487,6 +488,17 @@ public:
         if(!threadedAudio_)return;
         try {
             auto& audio=*threadedAudio_;
+            const auto requested=engineWorkerCountRequested();
+            if(requested>1) {
+                try {
+                    audio.voices=std::make_unique<VirionVoiceWorkers>(engine_,requested);
+                    audio.voices->start();
+                } catch(const std::bad_alloc&) {
+                    audio.voices.reset();
+                } catch(const std::system_error&) {
+                    audio.voices.reset();
+                }
+            }
             audio.worker=std::thread([this,&audio]{runEngineThread(audio);});
         } catch(const std::system_error&) {
             stopEngineThread();
@@ -498,6 +510,7 @@ public:
         threadedAudio_->stop.store(true,std::memory_order_release);
         if(threadedAudio_->worker.joinable())threadedAudio_->worker.join();
         threadedAudio_.reset();
+        voiceBanksActive_.store(1,std::memory_order_release);
         // Recalculate latency if the host processes again without a resume.
         internalSetBlockSize(maxBlockSize());
     }
@@ -511,6 +524,9 @@ public:
         uint64_t missingFrames=0,missingCallbacks=0,staleFrames=0;
         uint64_t rejectedRequests=0,rejectedFrames=0,droppedResponseFrames=0;
         uint64_t peakActiveNotes=0,finalActiveNotes=0,peakSynthesisVoices=0,finalSynthesisVoices=0;
+        uint64_t requestsWithVoiceSteals=0,renderNanoseconds=0,renderOverPeriod=0;
+        uint64_t expiredRequestsCoalesced=0,expiredFramesSkipped=0;
+        uint32_t playbackDelay=0;
     };
     EngineThreadDiagnostics engineThreadDiagnosticsForTest() const {
         if(!threadedAudio_)return {};
@@ -521,7 +537,23 @@ public:
             audio.staleFrames.load(std::memory_order_relaxed),audio.rejectedRequests.load(std::memory_order_relaxed),
             audio.rejectedFrames.load(std::memory_order_relaxed),audio.droppedResponseFrames.load(std::memory_order_relaxed),
             audio.peakActiveNotes.load(std::memory_order_relaxed),audio.finalActiveNotes.load(std::memory_order_relaxed),
-            audio.peakSynthesisVoices.load(std::memory_order_relaxed),audio.finalSynthesisVoices.load(std::memory_order_relaxed)};
+            audio.peakSynthesisVoices.load(std::memory_order_relaxed),audio.finalSynthesisVoices.load(std::memory_order_relaxed),
+            audio.requestsWithVoiceSteals.load(std::memory_order_relaxed),audio.renderNanoseconds.load(std::memory_order_relaxed),
+            audio.renderOverPeriod.load(std::memory_order_relaxed),
+            audio.expiredRequestsCoalesced.load(std::memory_order_relaxed),
+            audio.expiredFramesSkipped.load(std::memory_order_relaxed),
+            audio.adaptiveDelay?audio.playbackDelay:uint32_t(audio.latency)};
+    }
+    static inline int fixedEngineDelayForTest=0;
+    static inline bool disableCallbackRescueForTest=false;
+    uint64_t rescuedBlocksForTest() const {
+        return threadedAudio_?threadedAudio_->rescuedBlocks:0;
+    }
+    size_t noteLimitPerBankForTest() const {return engine_.polyphonicNoteLimit();}
+    size_t activeVoiceBanksForTest() const {return voiceBanksActive_.load(std::memory_order_acquire);}
+    size_t inlineVoiceSpansForTest() const {
+        const auto* voices=threadedAudio_?threadedAudio_->voices.get():nullptr;
+        return voices?voices->inlineSpansForTest():0;
     }
     bool engineWorkerIdleForTest() const {
         return !threadedAudio_ || threadedAudio_->submitted.load(std::memory_order_acquire)==threadedAudio_->completed.load(std::memory_order_acquire);
@@ -540,7 +572,29 @@ public:
         engine_.setAdaptivePolyphony(adaptivePolyphony_);
         adaptivePolicyActive_.store(adaptivePolyphony_,std::memory_order_release);
         outputRate_.prepare(rate,oscillatorsReady_);
-        if(threadedAudio_)threadedAudio_->latency=std::clamp(maxFrames,audioJobFrames,maxThreadedBlockFrames);
+        if(threadedAudio_) {
+            auto& audio=*threadedAudio_;
+            audio.adaptiveDelay=maxFrames>0 && maxFrames<=maxAdaptiveHostBlock;
+            // A third block at 32 frames gives the worker more scheduling
+            // headroom for less than one millisecond of extra startup delay.
+            const int adaptiveBlocks=maxFrames==32?3:2;
+            audio.latency=audio.adaptiveDelay?adaptiveBlocks*maxFrames:
+                std::clamp(maxFrames,audioJobFrames,maxThreadedBlockFrames);
+#ifdef VIRION_ADAPTER_TEST
+            if(fixedEngineDelayForTest>0) {
+                audio.adaptiveDelay=false;
+                audio.latency=fixedEngineDelayForTest;
+            }
+#endif
+            audio.prefill=audio.latency;
+            audio.callbackRescue=audio.adaptiveDelay && maxFrames==32 && engineWorkerCountRequested()==1;
+#ifdef VIRION_ADAPTER_TEST
+            if(disableCallbackRescueForTest)audio.callbackRescue=false;
+#endif
+#ifdef VIRION_ADAPTER_TEST
+            audio.playbackDelay=unsigned(audio.latency);
+#endif
+        }
         setLatency(outputRate_.latency()+(threadedAudio_?threadedAudio_->latency:0));
         visualRate_.store(engineRate);visualDirty_.store(true);
         widthDecay_=std::exp(-1.0/(.01*rate));
@@ -957,6 +1011,9 @@ public:
     int currentProgram()const {return committedProgram_.load(std::memory_order_acquire);}
     bool usesFactoryPresetFiles()const {return factoryPresetFiles_;}
     bool engineThreadRequested()const {return getBool(kEngineThreadIndex);}
+    size_t engineWorkerCountRequested()const {
+        return size_t(1u<<std::clamp(getInt(kEngineWorkerCountIndex),0,2));
+    }
     int presetCount()const {return int(presetLibrary_.entries.size());}
     std::string presetName(int program)const {
         return factoryPresetFiles_?VirionPresetLibrary::hostName(presetLibrary_.entries[size_t(program)]):programName(program);
@@ -1129,7 +1186,7 @@ public:
     float previewSoftKnobNormal(int slot)const {return softKnobNormal(softSoundTarget(slot));}
     bool previewSoftKnobEnabled(int slot)const {return softSoundTarget(slot)!=virion_ti_soft::unavailable;}
     virion_native_graph::TableSource previewTableReference(unsigned id) const {return tableSource(id,false);}
-    size_t activeVoices() const {return engine_.activeVoices();}
+    size_t activeVoices() const {return activeRenderNotes();}
     unsigned sourcePhaseRoutingMask() const {return engine_.sourcePhaseRoutingMask();}
     void setParameterObserver(void (*observer)(int)) {parameterObserver_=observer;}
     bool choiceCommandsPending()const {return pendingChoiceCommandsAny_.load(std::memory_order_acquire);}
@@ -1143,7 +1200,8 @@ public:
         if(index==kPatchComplexityIndex) {char text[32];std::snprintf(text,sizeof(text),"x%.2f",double(plain));out=text;return true;}
         if(index==kPatchCapacityIndex) {char text[40];std::snprintf(text,sizeof(text),"%.1f%% reference capacity",double(plain));out=text;return true;}
         if(index==kPatchFxIndex) {out="Global FX: "+std::to_string(int(std::lround(plain)))+" enabled";return true;}
-        if(index==kPatchNoteLimitIndex) {out="Note limit: "+std::to_string(int(std::lround(plain)))+" / 16";return true;}
+        if(index==kPatchNoteLimitIndex) {out="Note limit: "+std::to_string(int(std::lround(plain)))+" / "+
+            std::to_string(virion::Engine::maxPolyphonicNotes*voiceBanksActive_.load(std::memory_order_acquire));return true;}
         if(index==kMasterVolumeIndex) {
             const int setting=int(std::lround(plain));
             if(setting==0)out="-inf";
@@ -1361,9 +1419,9 @@ private:
     }();
     struct StateRecord { size_t begin=0,end=0; };
     // Keep the retired NEON and shared-filter values in existing project records.
-    inline static constexpr std::array<int,7> kProjectSettings{
+    inline static constexpr std::array<int,8> kProjectSettings{
         kMasterVolumeIndex,kEngineThreadIndex,kNeonVoiceBatchingIndex,kSharedUnisonFilterIndex,kAdaptivePolyphonyIndex,
-        kBrowserCategoryIndex,kBrowserPageIndex};
+        kBrowserCategoryIndex,kBrowserPageIndex,kEngineWorkerCountIndex};
     using ProjectStateRecords=std::array<StateRecord,kProjectSettings.size()>;
     static uint32_t stateWord(const uint8_t* bytes) {
         return uint32_t(bytes[0]) | uint32_t(bytes[1])<<8 | uint32_t(bytes[2])<<16 | uint32_t(bytes[3])<<24;
@@ -1712,9 +1770,11 @@ private:
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
     }
     void applySoftController(size_t index, int value) {
-        if (index == 13) engine_.aftertouch(value/127.0);
-        else if (index == 14) engine_.midiController(7,value/127.0);
-        else engine_.midiController(virion::tiMatrixControllers[index],value/127.0);
+        forEachRenderBank([&](virion::Engine& bank) {
+            if(index==13)bank.aftertouch(value/127.0);
+            else if(index==14)bank.midiController(7,value/127.0);
+            else bank.midiController(virion::tiMatrixControllers[index],value/127.0);
+        });
     }
     float softKnobNormal(int target)const {
         if (target <= virion_ti_soft::modWheel)
@@ -3202,7 +3262,7 @@ private:
                     stage(firstComplexityValue,float(complexity.relativeCost));
                     stage(firstComplexityValue+1,float(complexity.capacityPercent));
                     stage(firstComplexityValue+2,float(complexity.globalEffects));
-                    stage(firstComplexityValue+3,float(complexity.noteLimit));
+                    stage(firstComplexityValue+3,float(complexity.noteLimit*voiceBanksActive_.load(std::memory_order_acquire)));
                     if(filterFrame) {
                         const auto& preview=virion_native_graph::nativeFilterPreviewPoints;
                         const auto& detail=virion_native_graph::nativeFilterPoints;
@@ -3371,28 +3431,106 @@ private:
         uint64_t frame=0;
         float left=0,right=0;
     };
+    static constexpr int maxAdaptiveHostBlock=128;
+    static constexpr uint64_t maxAdaptiveDelay=256;
     struct ThreadedAudio {
         static constexpr size_t requestCapacity=64;
+        static_assert(std::atomic<uint32_t>::is_always_lock_free,"audio retirement must remain lock-free");
+        // Callback publishes the first source sample it has yet to read.
+        alignas(64) std::atomic<uint32_t> retiredOutputBefore{0};
+        std::atomic<uint32_t> renderedFrames{0};
         dsp_lab::rt::SpscQueue<AudioRequest,requestCapacity> requests;
         // Store stereo frames so tiny host blocks cost exactly the same
         // response space as a larger block containing the same samples.
         dsp_lab::rt::SpscQueue<RenderedFrame,2*maxThreadedBlockFrames> responses;
         std::atomic<bool> stop{false};
         std::thread worker;
+        std::unique_ptr<VirionVoiceWorkers> voices;
+        struct RoutedKey {uint32_t held=0;size_t bank=0;};
+        std::array<RoutedKey,128> keys{};
+        size_t nextBank=0;
+        bool parallel=false;
         uint64_t nextFrame=0; // Callback only, in host-rate frames.
-        int latency=0;
+        uint32_t consumedFrames=0;
+        int latency=0,prefill=0;
+        bool adaptiveDelay=false,callbackRescue=false;
+        std::atomic_flag renderOwned=ATOMIC_FLAG_INIT;
+        std::atomic<bool> rescuePatch{false};
 #ifdef VIRION_ADAPTER_TEST
+        uint32_t playbackDelay=0;
+        uint64_t rescuedBlocks=0;
         std::atomic<size_t> submitted{0};
         std::atomic<size_t> completed{0};
         std::atomic<uint64_t> expectedFrames{0},deliveredFrames{0},missingFrames{0},missingCallbacks{0};
         std::atomic<uint64_t> staleFrames{0},rejectedRequests{0},rejectedFrames{0},droppedResponseFrames{0};
         std::atomic<uint64_t> peakActiveNotes{0},finalActiveNotes{0},peakSynthesisVoices{0},finalSynthesisVoices{0};
+        std::atomic<uint64_t> requestsWithVoiceSteals{0},renderNanoseconds{0},renderOverPeriod{0};
+        std::atomic<uint64_t> expiredRequestsCoalesced{0},expiredFramesSkipped{0};
         std::atomic<bool> pauseRequested{false},paused{false};
 #endif
     };
+    template<class Apply>
+    void forEachRenderBank(Apply&& apply) {
+        apply(engine_);
+        if(auto* voices=threadedAudio_?threadedAudio_->voices.get():nullptr)
+            for(size_t i=1;i<voices->count();++i)apply(voices->bank(i));
+    }
+    size_t activeRenderNotes() const {
+        size_t active=engine_.activePolyphonicNotes();
+        if(threadedAudio_ && threadedAudio_->parallel)
+            for(size_t i=1;i<threadedAudio_->voices->count();++i)
+                active+=threadedAudio_->voices->bank(i).activePolyphonicNotes();
+        return active;
+    }
+    void clearRoutedNotes() {
+        if(threadedAudio_) {
+            threadedAudio_->keys={};
+            threadedAudio_->nextBank=0;
+        }
+    }
+    void panicRenderBanks() {
+        forEachRenderBank([](virion::Engine& bank){bank.panic();});
+        clearRoutedNotes();
+    }
+    void releaseRenderBanks() {
+        forEachRenderBank([](virion::Engine& bank){bank.allNotesOff();});
+        clearRoutedNotes();
+    }
+    void noteOnRender(int note,int velocity) {
+        if(note<0 || note>127)return;
+        auto* audio=threadedAudio_.get();
+        if(!audio || !audio->parallel) {engine_.noteOn(note,velocity);return;}
+        auto& key=audio->keys[size_t(note)];
+        if(!key.held) {
+            const auto count=audio->voices->count();
+            size_t best=virion::Engine::maxPolyphonicNotes+1;
+            for(size_t offset=0;offset<count;++offset) {
+                const size_t i=(audio->nextBank+offset)%count;
+                auto& bank=audio->voices->bank(i);
+                const auto active=bank.activePolyphonicNotes();
+                if(active<best && active<bank.polyphonicNoteLimit()) {
+                    best=active;
+                    key.bank=i;
+                }
+            }
+            if(best>virion::Engine::maxPolyphonicNotes)key.bank=audio->nextBank;
+            audio->nextBank=(key.bank+1)%count;
+        }
+        if(key.held!=std::numeric_limits<uint32_t>::max())++key.held;
+        audio->voices->bank(key.bank).noteOn(note,velocity);
+    }
+    void noteOffRender(int note,int velocity) {
+        if(note<0 || note>127)return;
+        auto* audio=threadedAudio_.get();
+        if(!audio || !audio->parallel) {engine_.noteOff(note,velocity);return;}
+        auto& key=audio->keys[size_t(note)];
+        if(!key.held)return;
+        --key.held;
+        audio->voices->bank(key.bank).noteOff(note,velocity);
+    }
     void resetRenderState(double width) {
-        engine_.panic();
-        engine_.setSourcePhaseRoutingMask(0);
+        panicRenderBanks();
+        forEachRenderBank([](virion::Engine& bank){bank.setSourcePhaseRoutingMask(0);});
         outputRate_.reset();
         width_=width;
         renderTempo_=-1;
@@ -3401,13 +3539,29 @@ private:
     void applyRenderSettings(const AudioSettings& settings,const virion::Patch* patch,bool reset,double resetWidth) {
         if(reset)resetRenderState(resetWidth);
         if(patch) {
-            engine_.setSourcePhaseRoutingMask(settings.sourceMask);
             int status=settings.patchStatus;
-            const bool nextReady=status==0 && engine_.setPatch(*patch);
+            bool nextReady=status==0;
+            forEachRenderBank([&](virion::Engine& bank) {
+                bank.setSourcePhaseRoutingMask(settings.sourceMask);
+                if(status==0 && !bank.setPatch(*patch))nextReady=false;
+            });
             if(!nextReady && status==0)status=5;
             resourceStatus_.store(status,std::memory_order_release);
+            if(threadedAudio_ && threadedAudio_->voices) {
+                auto& audio=*threadedAudio_;
+                const bool parallel=nextReady && engine_.supportsParallelVoiceBanks();
+                if(parallel!=audio.parallel) {
+                    // A coupled patch must own one note history. Clear held
+                    // routing on transitions and keep the main effects tail.
+                    releaseRenderBanks();
+                    for(size_t i=1;i<audio.voices->count();++i)audio.voices->bank(i).resetVoiceAssignment();
+                    audio.parallel=parallel;
+                    voiceBanksActive_.store(parallel?unsigned(audio.voices->count()):1u,std::memory_order_release);
+                    visualDirty_.store(true,std::memory_order_release);
+                }
+            }
             if(!nextReady || !ready_.load(std::memory_order_relaxed)) {
-                engine_.panic();
+                panicRenderBanks();
                 for(size_t i=0;i<settings.controllers.size();++i)applySoftController(i,settings.controllers[i]);
                 outputRate_.reset();
             }
@@ -3416,10 +3570,10 @@ private:
         for(size_t i=0;i<settings.pendingControllers.size();++i)
             if(settings.pendingControllers[i]>=0)applySoftController(i,settings.pendingControllers[i]);
         if(settings.bpm!=renderTempo_) {
-            engine_.setTempo(settings.bpm);
+            forEachRenderBank([&](virion::Engine& bank){bank.setTempo(settings.bpm);});
             renderTempo_=settings.bpm;
         }
-        if(wasPlaying_ && !settings.playing)engine_.allNotesOff();
+        if(wasPlaying_ && !settings.playing)releaseRenderBanks();
         wasPlaying_=settings.playing;
     }
     static int softMidiIndex(const mpc::MidiEvent& event) {
@@ -3454,20 +3608,115 @@ private:
             const int controller=softMidiIndex(event);
             if(direct)observeSoftMidi(event,controller);
             if(event.isNoteOn()) {
-                if(ready_.load(std::memory_order_relaxed))engine_.noteOn(event.note(),event.velocity());
-            } else if(event.isNoteOff())engine_.noteOff(event.note(),event.velocity());
-            else if(event.isPitchBend())engine_.midiPitchBend(event.pitchBend()/8192.0);
+                if(ready_.load(std::memory_order_relaxed))noteOnRender(event.note(),event.velocity());
+            } else if(event.isNoteOff())noteOffRender(event.note(),event.velocity());
+            else if(event.isPitchBend())
+                forEachRenderBank([&](virion::Engine& bank){bank.midiPitchBend(event.pitchBend()/8192.0);});
             else if(event.isAllNotesOff()) {
                 if(event.controller()==120) {
-                    engine_.panic();
+                    panicRenderBanks();
                     outputRate_.clearHistory();
-                } else engine_.allNotesOff();
+                } else releaseRenderBanks();
             } else if(controller>=0)applySoftController(size_t(controller),event.isAftertouch()?event.data[1]:event.controllerValue());
-            else if(event.isController())engine_.midiController(event.controller(),event.controllerValue()/127.0);
+            else if(event.isController())
+                forEachRenderBank([&](virion::Engine& bank){bank.midiController(event.controller(),event.controllerValue()/127.0);});
         }
         span(position,frames);
-        if(engine_.consumeVoiceSteal() && nativeTabs_)
+        bool stole=false;
+        forEachRenderBank([&](virion::Engine& bank){stole=bank.consumeVoiceSteal() || stole;});
+#ifdef VIRION_ADAPTER_TEST
+        if(stole && !direct)threadedAudio_->requestsWithVoiceSteals.fetch_add(1,std::memory_order_relaxed);
+#endif
+        if(stole && nativeTabs_)
             audioHealthEvents_.fetch_or(voiceStealHealth,std::memory_order_relaxed);
+    }
+    static size_t expiredOutputPrefix(const ThreadedAudio& audio,uint64_t start,size_t frames) noexcept {
+        // Use a 32-bit cursor on the callback. A playable request is within
+        // the bounded queue/latency window, so a backward distance is outside
+        // the forward half-range even when the cursor wraps.
+        const uint32_t distance=audio.retiredOutputBefore.load(std::memory_order_acquire)-uint32_t(start);
+        return distance<=uint32_t(std::numeric_limits<int32_t>::max())?std::min(frames,size_t(distance)):0;
+    }
+    static bool canCoalesceExpired(const AudioRequest& first,const AudioRequest& next) noexcept {
+        if(next.frames<=0 || next.eventCount || next.reset || next.updatePatch)return false;
+        if(first.settings.width!=next.settings.width || first.settings.master!=next.settings.master)return false;
+        if(!next.applySettings)return true;
+        if(first.settings.bpm!=next.settings.bpm || first.settings.playing!=next.settings.playing)return false;
+        return std::all_of(next.settings.pendingControllers.begin(),next.settings.pendingControllers.end(),
+            [](int value){return value<0;});
+    }
+    void renderThreadedRequest(ThreadedAudio& audio,const AudioRequest* request,size_t queued,
+                               float* left,float* right) {
+        // Coalesce a snapshot of expired work. A playable block keeps
+        // its own publish point and never waits to fill a larger batch.
+        const auto expired=expiredOutputPrefix(audio,request->start,audioJobFrames);
+        size_t frames=unsigned(request->frames),requestCount=1;
+        while(requestCount<queued && frames<expired) {
+            const auto& next=request[requestCount];
+            if(next.start!=request->start+frames || unsigned(next.frames)>expired-frames ||
+               !canCoalesceExpired(*request,next))break;
+            frames+=unsigned(next.frames);
+            ++requestCount;
+        }
+#ifdef VIRION_ADAPTER_TEST
+        const auto renderStart=std::chrono::steady_clock::now();
+#endif
+        if(request->applySettings) {
+            applyRenderSettings(request->settings,request->updatePatch?&request->patch:nullptr,request->reset,request->resetWidth);
+            if(audio.callbackRescue && (request->updatePatch || request->reset)) {
+                const auto& patch=engine_.patch();
+                audio.rescuePatch.store(ready_.load(std::memory_order_acquire) &&
+                    patch.oscillator1==virion::Waveform::sine && patch.oscillator2==virion::Waveform::sine &&
+                    patch.oscillator3Level==0 && !patch.tiModulation.enabled &&
+                    patch.filter1Mode==virion::FilterMode::bypass && patch.filter2Mode==virion::FilterMode::bypass &&
+                    engine_.unisonVoicesPerNote()==1 && engine_.supportsParallelVoiceBanks(),
+                    std::memory_order_release);
+            }
+        }
+        renderAudio(left,right,int(frames),request->midi.data(),
+                    request->eventCount,request->settings,false);
+#ifdef VIRION_ADAPTER_TEST
+        const auto elapsed=std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now()-renderStart).count();
+        audio.renderNanoseconds.fetch_add(uint64_t(elapsed),std::memory_order_relaxed);
+        if(double(elapsed)*hostRate_>double(frames)*1e9)
+            audio.renderOverPeriod.fetch_add(1,std::memory_order_relaxed);
+#endif
+        size_t done=expiredOutputPrefix(audio,request->start,frames);
+        const size_t expiredFrames=done;
+#ifdef VIRION_ADAPTER_TEST
+        audio.expiredFramesSkipped.fetch_add(done,std::memory_order_relaxed);
+        audio.staleFrames.fetch_add(done,std::memory_order_relaxed);
+#endif
+        while(done<frames) {
+            size_t available=0;
+            auto* result=audio.responses.tryReserve(available);
+            if(!result) {
+#ifdef VIRION_ADAPTER_TEST
+                audio.droppedResponseFrames.fetch_add(frames-done,std::memory_order_relaxed);
+#endif
+                break;
+            }
+            const size_t count=std::min(available,frames-done);
+            for(size_t i=0;i<count;++i)
+                result[i]={request->start+done+i,left[done+i],right[done+i]};
+            audio.responses.publish(count);
+            done+=count;
+        }
+        audio.requests.consume(requestCount);
+        if(audio.adaptiveDelay)
+            audio.renderedFrames.fetch_add(uint32_t(done-expiredFrames),std::memory_order_release);
+#ifdef VIRION_ADAPTER_TEST
+        audio.expiredRequestsCoalesced.fetch_add(requestCount-1,std::memory_order_relaxed);
+        // Request-boundary samples, not an exhaustive within-request peak.
+        const auto active=uint64_t(activeRenderNotes());
+        const auto synthesis=active*engine_.unisonVoicesPerNote();
+        audio.peakActiveNotes.store(std::max(active,audio.peakActiveNotes.load(std::memory_order_relaxed)),std::memory_order_relaxed);
+        audio.finalActiveNotes.store(active,std::memory_order_relaxed);
+        audio.peakSynthesisVoices.store(std::max(synthesis,audio.peakSynthesisVoices.load(std::memory_order_relaxed)),std::memory_order_relaxed);
+        audio.finalSynthesisVoices.store(synthesis,std::memory_order_relaxed);
+        audio.completed.fetch_add(requestCount,std::memory_order_release);
+#endif
     }
     void runEngineThread(ThreadedAudio& audio) {
         mpc::ScopedDenormalsOff denormalsOff;
@@ -3476,45 +3725,20 @@ private:
 #ifdef VIRION_ADAPTER_TEST
             const bool paused=audio.pauseRequested.load(std::memory_order_acquire);
             audio.paused.store(paused,std::memory_order_release);
-            const auto* request=paused?nullptr:audio.requests.tryPeek();
-#else
-            const auto* request=audio.requests.tryPeek();
-#endif
-            if(!request) {
+            if(paused) {
                 std::this_thread::sleep_for(std::chrono::microseconds(100));
                 continue;
             }
-            if(request->applySettings)
-                applyRenderSettings(request->settings,request->updatePatch?&request->patch:nullptr,request->reset,request->resetWidth);
-            renderAudio(left.data(),right.data(),request->frames,request->midi.data(),
-                        request->eventCount,request->settings,false);
-            const size_t frames=size_t(request->frames);
-            for(size_t done=0;done<frames;) {
-                size_t available=0;
-                auto* result=audio.responses.tryReserve(available);
-                if(!result) {
-#ifdef VIRION_ADAPTER_TEST
-                    audio.droppedResponseFrames.fetch_add(frames-done,std::memory_order_relaxed);
 #endif
-                    break;
-                }
-                const size_t count=std::min(available,frames-done);
-                for(size_t i=0;i<count;++i)
-                    result[i]={request->start+done+i,left[done+i],right[done+i]};
-                audio.responses.publish(count);
-                done+=count;
+            const bool ownsEngine=!audio.callbackRescue || !audio.renderOwned.test_and_set(std::memory_order_acquire);
+            const AudioRequest* request=nullptr;
+            if(ownsEngine) {
+                size_t queued=0;
+                request=audio.requests.tryPeek(queued);
+                if(request)renderThreadedRequest(audio,request,queued,left.data(),right.data());
+                if(audio.callbackRescue)audio.renderOwned.clear(std::memory_order_release);
             }
-            audio.requests.consume();
-#ifdef VIRION_ADAPTER_TEST
-            // Request-boundary samples, not an exhaustive within-request peak.
-            const auto active=uint64_t(engine_.activePolyphonicNotes());
-            const auto synthesis=active*engine_.unisonVoicesPerNote();
-            audio.peakActiveNotes.store(std::max(active,audio.peakActiveNotes.load(std::memory_order_relaxed)),std::memory_order_relaxed);
-            audio.finalActiveNotes.store(active,std::memory_order_relaxed);
-            audio.peakSynthesisVoices.store(std::max(synthesis,audio.peakSynthesisVoices.load(std::memory_order_relaxed)),std::memory_order_relaxed);
-            audio.finalSynthesisVoices.store(synthesis,std::memory_order_relaxed);
-            audio.completed.fetch_add(1,std::memory_order_release);
-#endif
+            if(!request)std::this_thread::sleep_for(std::chrono::microseconds(100));
         }
     }
     void readThreadedAudio(mpc::ProcessContext& ctx,ThreadedAudio& audio) {
@@ -3524,9 +3748,7 @@ private:
         if(end<=delay)return;
         const uint64_t first=audio.nextFrame>delay?audio.nextFrame-delay:0,last=end-delay;
         uint64_t delivered=0;
-#ifdef VIRION_ADAPTER_TEST
         uint64_t stale=0;
-#endif
         size_t available=0;
         while(const auto* result=audio.responses.tryPeek(available)) {
             if(result[0].frame>=last)break;
@@ -3535,9 +3757,7 @@ private:
             size_t count=0;
             while(count<available && result[count].frame<first)++count;
             const size_t firstDelivered=count;
-#ifdef VIRION_ADAPTER_TEST
             stale+=count;
-#endif
             for(;count<available && result[count].frame<last;++count) {
                 const auto& sample=result[count];
                 const size_t index=size_t(sample.frame+delay-audio.nextFrame);
@@ -3547,7 +3767,11 @@ private:
             delivered+=count-firstDelivered;
             audio.responses.consume(count);
         }
-        const uint64_t expected=last-first,missing=expected>delivered?expected-delivered:0;
+        audio.retiredOutputBefore.store(uint32_t(last),std::memory_order_release);
+        accountThreadedOutput(audio,last-first,delivered,stale);
+    }
+    void accountThreadedOutput(ThreadedAudio& audio,uint64_t expected,uint64_t delivered,uint64_t stale) {
+        const auto missing=expected-delivered;
         if(missing && nativeTabs_)audioHealthEvents_.fetch_or(engineLateHealth,std::memory_order_relaxed);
 #ifdef VIRION_ADAPTER_TEST
         audio.expectedFrames.fetch_add(expected,std::memory_order_relaxed);
@@ -3555,26 +3779,134 @@ private:
         audio.missingFrames.fetch_add(missing,std::memory_order_relaxed);
         audio.missingCallbacks.fetch_add(missing!=0,std::memory_order_relaxed);
         audio.staleFrames.fetch_add(stale,std::memory_order_relaxed);
+#else
+        (void)audio;
+        (void)stale;
 #endif
     }
+    using AudioClock=std::chrono::steady_clock;
+    bool rescueAdaptiveBlock(ThreadedAudio& audio,uint64_t oldest,uint32_t previousPublication) {
+        if(audio.voices || audio.renderOwned.test_and_set(std::memory_order_acquire))return false;
+        bool rescued=false;
+        if(audio.rescuePatch.load(std::memory_order_acquire) &&
+           audio.renderedFrames.load(std::memory_order_acquire)==previousPublication) {
+            const auto* request=audio.requests.tryPeek();
+            if(request && request->start>=oldest && request->frames>0 && request->frames<=32 &&
+               !request->reset && !request->updatePatch && engine_.polyphonicNoteLimit()<=16 &&
+               // All Sound Off resets the effects bus and SRC history.
+               std::none_of(request->midi.begin(),request->midi.begin()+request->eventCount,
+                   [](const mpc::MidiEvent& event){return event.isAllNotesOff() && event.controller()==120;})) {
+                std::array<float,32> left{},right{};
+                renderThreadedRequest(audio,request,1,left.data(),right.data());
+#ifdef VIRION_ADAPTER_TEST
+                ++audio.rescuedBlocks;
+#endif
+                rescued=true;
+            }
+        }
+        audio.renderOwned.clear(std::memory_order_release);
+        return rescued;
+    }
+    void readAdaptiveAudio(mpc::ProcessContext& ctx,ThreadedAudio& audio,bool accepted,
+                           AudioClock::time_point deadline) {
+        const int prefill=std::min(audio.prefill,ctx.numFrames);
+        audio.prefill-=prefill;
+        const int needed=ctx.numFrames-prefill;
+        std::fill_n(ctx.outputs[0],ctx.numFrames,0.f);
+        std::fill_n(ctx.outputs[1],ctx.numFrames,0.f);
+        const auto end=audio.nextFrame+unsigned(ctx.numFrames);
+        const auto oldest=audio.nextFrame>maxAdaptiveDelay?audio.nextFrame-maxAdaptiveDelay:0;
+        uint32_t stale=0;
+        int position=prefill;
+        if(accepted && needed) {
+            bool rescueChecked=false;
+            for(;;) {
+                // Keep late samples in order, up to the playback-age limit.
+                const auto published=audio.renderedFrames.load(std::memory_order_acquire);
+                auto remaining=published-audio.consumedFrames;
+                while(remaining) {
+                    size_t contiguous=0;
+                    const auto* result=audio.responses.tryPeek(contiguous);
+                    const auto span=std::min<size_t>(remaining,contiguous);
+                    size_t expired=0;
+                    while(expired<span && result[expired].frame<oldest)++expired;
+                    if(!expired)break;
+                    audio.responses.consume(expired);
+                    audio.consumedFrames+=uint32_t(expired);
+                    stale+=uint32_t(expired);
+                    remaining-=uint32_t(expired);
+                    if(expired<span)break;
+                }
+                if(audio.callbackRescue && !rescueChecked && remaining<unsigned(needed) &&
+                   audio.rescuePatch.load(std::memory_order_acquire) && AudioClock::now()<deadline) {
+                    rescueChecked=true;
+                    if(rescueAdaptiveBlock(audio,oldest,published))continue;
+                }
+                if(remaining>=unsigned(needed) || AudioClock::now()>=deadline) {
+                    auto toCopy=std::min(remaining,unsigned(needed));
+                    while(toCopy) {
+                        size_t contiguous=0;
+                        const auto* result=audio.responses.tryPeek(contiguous);
+                        const auto count=std::min<size_t>(toCopy,contiguous);
+#ifdef VIRION_ADAPTER_TEST
+                        const auto outputFrame=audio.nextFrame+unsigned(position);
+                        audio.playbackDelay=uint32_t(outputFrame>result[0].frame?outputFrame-result[0].frame:0);
+#endif
+                        for(size_t i=0;i<count;++i) {
+                            ctx.outputs[0][position]=result[i].left;
+                            ctx.outputs[1][position++]=result[i].right;
+                        }
+                        audio.responses.consume(count);
+                        audio.consumedFrames+=uint32_t(count);
+                        toCopy-=uint32_t(count);
+                    }
+                    break;
+                }
+                std::this_thread::yield();
+            }
+        }
+        // Once a source frame is too old for the next callback, the worker
+        // can advance synthesis without spending time publishing that sample.
+        audio.retiredOutputBefore.store(uint32_t(end>maxAdaptiveDelay?end-maxAdaptiveDelay:0),
+                                        std::memory_order_release);
+        accountThreadedOutput(audio,unsigned(needed),unsigned(position-prefill),stale);
+    }
     void processThreadedAudio(mpc::ProcessContext& ctx,ThreadedAudio& audio) {
-        readThreadedAudio(ctx,audio);
+        const auto deadline=audio.adaptiveDelay?AudioClock::now()+std::chrono::microseconds(
+            int64_t(2.0e6*std::min(ctx.numFrames,maxAdaptiveHostBlock)/hostRate_)):AudioClock::time_point{};
+        if(!audio.adaptiveDelay)readThreadedAudio(ctx,audio);
+        bool accepted=true;
         int begin=0,event=0;
         const int eventCount=std::clamp(ctx.numMidiEvents,0,int(kMaxMidiEvents));
         do {
             const int end=begin+std::min(ctx.numFrames-begin,audioJobFrames);
+            // Keep queued MIDI and DSP state even after the corresponding PCM
+            // expires. The output age limit is independent of request capacity.
             auto* request=audio.requests.tryReserve();
             if(!request) {
+                accepted=false;
 #ifdef VIRION_ADAPTER_TEST
                 audio.rejectedRequests.fetch_add(1,std::memory_order_relaxed);
                 audio.rejectedFrames.fetch_add(unsigned(ctx.numFrames-begin),std::memory_order_relaxed);
 #endif
-                // Dropped note-offs are unsafe. Clear voices and reapply the
-                // latest patch at the next admitted block; never replay events late.
-                audioResetPending_=true;
-                audioPatchPending_=audioPatchKnown_;
-                resetWidth_=audioSettings_.width;
-                for(;event<eventCount;++event)observeSoftMidi(ctx.midi[event],softMidiIndex(ctx.midi[event]));
+                if(!audio.adaptiveDelay || event<eventCount) {
+                    // MIDI lost at true saturation can leave stuck notes.
+                    // Reset before the next admitted block.
+                    audioResetPending_=true;
+                    audioPatchPending_=audioPatchKnown_;
+                    resetWidth_=audioSettings_.width;
+                    for(;event<eventCount;++event)
+                        observeSoftMidi(ctx.midi[event],softMidiIndex(ctx.midi[event]));
+                } else if(begin==0) {
+                    // Audio-only overflow leaves voices intact. Retry controller
+                    // edits consumed for this callback unless a newer edit won.
+                    for(size_t i=0;i<softControllerPending_.size();++i) {
+                        const int value=audioSettings_.pendingControllers[i];
+                        int empty=-1;
+                        if(value>=0)
+                            softControllerPending_[i].compare_exchange_strong(empty,value,std::memory_order_relaxed);
+                    }
+                }
                 break;
             }
             request->start=audio.nextFrame+unsigned(begin);
@@ -3603,6 +3935,7 @@ private:
 #endif
             begin=end;
         } while(begin<ctx.numFrames);
+        if(audio.adaptiveDelay)readAdaptiveAudio(ctx,audio,accepted,deadline);
         audio.nextFrame+=unsigned(ctx.numFrames);
         if(ctx.numMidiEvents>eventCount) {
             audioResetPending_=true;
@@ -3613,7 +3946,10 @@ private:
     void renderAudioSpan(float* l,float* r,int begin,int end,double target,int masterSetting) {
         if(end<=begin)return;
         if(!ready_){std::fill(l+begin,l+end,0);std::fill(r+begin,r+end,0);return;}
-        outputRate_.render(l+begin,r+begin,size_t(end-begin),[&](float* left,float* right,size_t count){engine_.render(left,right,count);});
+        outputRate_.render(l+begin,r+begin,size_t(end-begin),[&](float* left,float* right,size_t count) {
+            if(threadedAudio_ && threadedAudio_->parallel)threadedAudio_->voices->render(left,right,count);
+            else engine_.render(left,right,count);
+        });
         for(int i=begin;i<end;++i) {
             width_=target+(width_-target)*widthDecay_;
             const double mid=(l[i]+r[i])*.5,side=(l[i]-r[i])*.5*width_;
@@ -3687,7 +4023,7 @@ private:
     int masterSetting_=kMasterVolumeUnity;
     std::atomic<bool> ready_{false};
     static_assert(std::atomic<unsigned>::is_always_lock_free,"audio health events must remain lock-free");
-    std::atomic<unsigned> audioHealthEvents_{0};
+    std::atomic<unsigned> audioHealthEvents_{0},voiceBanksActive_{1};
     bool wasPlaying_=false;
     bool filtersReady_=false,wavesReady_=false,classicReady_=false,arpReady_=false,envelopeReady_=false;
     inline static constexpr auto kFactoryTransientParameters=[] {
