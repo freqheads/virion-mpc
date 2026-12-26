@@ -103446,6 +103446,52 @@
           }
         },
         {
+          "key": "VirionPanelFillff64d594",
+          "value": {
+            "version": 2,
+            "actions": [],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "ff64d594",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "ff64d594",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": true,
+            "disableCoarseDataWheel": false,
+            "componentsData": []
+          }
+        },
+        {
+          "key": "VirionPanelFillfff45365",
+          "value": {
+            "version": 2,
+            "actions": [],
+            "backgroundData": {
+              "version": 1,
+              "focussed": {
+                "version": 1,
+                "colour": "fff45365",
+                "image": ""
+              },
+              "unfocussed": {
+                "version": 1,
+                "colour": "fff45365",
+                "image": ""
+              }
+            },
+            "ignoreMousePresses": true,
+            "disableCoarseDataWheel": false,
+            "componentsData": []
+          }
+        },
+        {
           "key": "p5706-voice",
           "value": {
             "version": 2,
@@ -415321,17 +415367,20 @@
               "componentData": {
                 "version": 1,
                 "name": "Settings health light AUDIO ENGINE ok",
-                "type": "Image",
+                "type": "VirionPanelFillff64d594",
                 "data": {
-                  "version": 2,
-                  "imageType": "Regular",
-                  "colour": "0",
-                  "image": "settings-health-ok.png"
+                  "version": 1,
+                  "handleName": "Data"
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": []
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 0"
+                  }
+                ]
               },
               "bounds": {
                 "version": 1,
@@ -415339,7 +415388,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "878 28 16 16"
+                "bounds": "879 29 14 14"
               }
             },
             {
@@ -415347,25 +415396,28 @@
               "componentData": {
                 "version": 1,
                 "name": "Settings health light AUDIO ENGINE warning",
-                "type": "Image",
+                "type": "VirionPanelFillfff45365",
                 "data": {
-                  "version": 2,
-                  "imageType": "Regular",
-                  "colour": "0",
-                  "image": "settings-health-warning.png"
+                  "version": 1,
+                  "handleName": "Data"
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": []
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 0"
+                  }
+                ]
               },
               "bounds": {
                 "version": 2,
                 "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Hide",
+                "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "878 28 16 16",
+                "bounds": "879 29 14 14",
                 "additionalInvalidatingHandles": [
                   "RangedEnabling/1/2/4/Parameter 4023"
                 ]
@@ -415414,17 +415466,20 @@
               "componentData": {
                 "version": 1,
                 "name": "Settings health light VOICE STEAL ok",
-                "type": "Image",
+                "type": "VirionPanelFillff64d594",
                 "data": {
-                  "version": 2,
-                  "imageType": "Regular",
-                  "colour": "0",
-                  "image": "settings-health-ok.png"
+                  "version": 1,
+                  "handleName": "Data"
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": []
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 0"
+                  }
+                ]
               },
               "bounds": {
                 "version": 1,
@@ -415432,7 +415487,7 @@
                 "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1084 28 16 16"
+                "bounds": "1085 29 14 14"
               }
             },
             {
@@ -415440,25 +415495,28 @@
               "componentData": {
                 "version": 1,
                 "name": "Settings health light VOICE STEAL warning",
-                "type": "Image",
+                "type": "VirionPanelFillfff45365",
                 "data": {
-                  "version": 2,
-                  "imageType": "Regular",
-                  "colour": "0",
-                  "image": "settings-health-warning.png"
+                  "version": 1,
+                  "handleName": "Data"
                 }
               },
               "handle remapping": {
                 "version": 1,
-                "map": []
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 0"
+                  }
+                ]
               },
               "bounds": {
                 "version": 2,
                 "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Hide",
+                "showWhenDataModelInvalid": "Show",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "1084 28 16 16",
+                "bounds": "1085 29 14 14",
                 "additionalInvalidatingHandles": [
                   "RangedEnabling/2/3/4/Parameter 4023"
                 ]
