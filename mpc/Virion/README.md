@@ -8,7 +8,7 @@ of the latest build, including the filter frame update, is pending.
 
 ## Install
 
-Unzip `virion-0.1.21-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
+Unzip `virion-0.1.23-mpc.zip`. Copy the complete **FreqHeads - VST - Virion** folder
 into **VST2 Plugins** at the root of an MPC drive, USB drive or SD card. Keep its
 folder name and contents intact. It includes both ARM32 and ARM64 binaries;
 the MPC XL uses the ARM64 binary.
@@ -20,6 +20,12 @@ This instrument does **not** run on the MPC Sample.
 
 No root access, firmware patch, SSH installation or system-file modification is
 required. To remove it, remove its plugin folder while it is not loaded.
+
+### 0.1.23 synthesis voice budget
+
+Voice Budget defaults to On. With 1, 2, or 4 active engine workers the budget
+caps synthesis voices at 16, 32, or 64. Raising Unison on held notes retires
+excess notes with the existing voice-steal fade.
 
 ### 0.1.21 OSC3 pulse-width correction
 
@@ -529,7 +535,7 @@ setup. The local native adapter test needs a C++17 compiler.
 Outputs relative to this folder:
 
 - `build/FreqHeads - VST - Virion/` — complete MPC plugin folder.
-- `dist/virion-0.1.21-mpc.zip` — candidate installable package.
+- `dist/virion-0.1.23-mpc.zip` — candidate installable package.
 - `build/previews/index.html` — all pages and More views, with exact-size content PNGs.
 - Repository `build/mpc-validation.txt` — build and test results.
 
