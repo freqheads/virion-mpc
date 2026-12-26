@@ -2436,8 +2436,16 @@ private:
         const auto& offsets = voice.tiOffsets;
         auto& envelope = amplitude ? voice.envelope : voice.filterEnvelope;
         auto& prepared = amplitude ? voice.tiAmpPrepared : voice.tiFilterEnvPrepared;
-        auto adjusted = amplitude ? patch_.amplitude : patch_.filterEnvelope;
         const bool recovered = ti2TablesLoaded_ && (amplitude ? patch_.ti2Amplitude : patch_.ti2FilterEnvelope);
+        // A routed controller can sit at zero indefinitely. Use the patch's
+        // prepared TI2 coefficients and restore them once when modulation ends.
+        if (recovered && std::all_of(offsets.begin()+base, offsets.begin()+base+5,
+                                     [](double offset) { return offset == 0.; })) {
+            if (prepared) envelope.updateTI2(amplitude ? ti2Amplitude_ : ti2FilterEnvelope_);
+            prepared = false;
+            return;
+        }
+        auto adjusted = amplitude ? patch_.amplitude : patch_.filterEnvelope;
         if (recovered) {
             auto raw = amplitude ? patch_.ti2AmplitudeControls : patch_.ti2FilterEnvelopeControls;
             if (!amplitude) raw[3] = patch_.filterEnvelopeSlope;
