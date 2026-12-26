@@ -1,0 +1,140 @@
+# Unison preparation and callback deadlines
+
+This work compares topology-preserving preparation changes against
+`666cc4b4417cb067a561d183c03ed96df6fa0fd0`. The objective is fewer missed
+callback deadlines and missing output frames at the same admitted note count,
+Unison, resource cohort, sound, worker count and latency policy. A lower average
+CPU value alone does not establish that objective.
+
+## Selected implementation
+
+Classic shape, morph and spectral coordinates are prepared once per note and
+sample for eligible Unison paths. Detuned lanes share these pure coordinates;
+each lane retains its pitch, sample lookup, phase and component history.
+Dedicated prepared Classic leaves avoid repeatedly dispatching through unrelated
+wavetable, grain and HyperSaw branches. Five original unprepared helper bodies
+and signatures remain unchanged for other paths. The existing portable Classic
+specialization stays separate. OSC3 keeps its imported PW2 routing, with the
+patch-only width-source choice hoisted to the render span.
+
+This adds no approximation, parameter, note cap, gain law, admission rule,
+worker setting or serialized state. Preparation is local to the current sample:
+no persistent Engine, Voice or Oscillator storage is added. Source and note
+modulation remain live; this does not share phase or audio between voices.
+
+Two other exact candidates were measured separately and left out: a rounded
+phase-step memo and a per-lane raw-pitch memo. Their sound gates passed, but
+the target tests did not establish a reliable CPU benefit. Their patches,
+failed hypotheses and measurements remain in the local research evidence.
+
+## Sound and lifecycle checks
+
+`tests/unison_deadlines_exact.py` composes DSP Lab's immutable-revision export,
+compilation, byte comparison and disposable workspace APIs. The runtime remains
+pinned to DSP Lab `f0ea53cee4b6d337cccb13ffe4402716fb00cd16`; timing tools are a
+separate published install at `8ab2dd68f2c4a01ec5f209355d6c2ea31759b7ec`.
+
+The all-bank recipe uses both original EDM MIDI banks and all actual required
+resources. It renders each of the 256 presets at its authored Unison and at
+2, 4 and 8 lanes, with a four-note chord, pitch/modulation changes, note-offs,
+panic and retrigger. Native processing is 48 kHz, with 128/37/32-frame spans;
+host 44.1 kHz requires the production native-output rate converter. Both default
+contraction and `-ffp-contract=off` comparisons require exact, unfitted audio and
+occupancy streams. Each reference/candidate stream has 23,920,640 bytes.
+
+Authored fixtures additionally cover live lane edits, shape endpoints and
+blends, spectral interpolation, modulation, FM/sync, release retirement,
+callback partitioning and processing allocations. Final selected sources pass
+both cohorts at `-O2` and `-O3`, each with default contraction and
+`-ffp-contract=off`: 124,049,408 matching audio/state bytes per implementation.
+
+Final ARM compile checks retain baseline Engine/Oscillator sizes: 710,832/8
+bytes on ARM64 and 706,456/8 on ARM32. Reset and note-on frames are unchanged.
+The largest emitted static frame remains 3,136 bytes in Arpeggiator rebuild;
+no dynamic frames were reported. These are individual-function compile checks,
+not whole-wrapper stack or device deadline proofs. ASan/UBSan passes the
+96 synthetic and 48 actual-resource Classic cases.
+
+## Deadline interpretation
+
+The instrumented SDK adapter reuses the maintained real VST fixture and worker
+implementation. DSP Lab supplies absolute callback pacing and separate callback
+thread CPU/wall clocks. Retain callback zero, silent warmup, first-note admission,
+late releases and every outlier. Keep scheduled finish misses, callback execution
+overruns and worker missing-output counters separate. Process CPU includes worker
+and visualization threads and is distinct from callback-thread CPU.
+
+The primary geometry is configured maximum 128 with delivered blocks of 32;
+configured 32/delivered 32 is a different continuity experiment. The qualification
+fixture observes 256 frames of initial playback delay rather than assuming 128.
+Adaptive admission is off for fixed-residency stress. Shared-filter and native
+NEON policies, actual resident notes/lanes and worker count must match.
+
+Untimed lockstep sound qualification waits for the actual worker after each
+callback; it is not a deadline result. Paced trials do not perform that wait.
+The test-instrumented Mac SDK translation unit is not an unmodified shipping
+dynamic plugin, MPC benchmark or universal real-time guarantee.
+
+Final performance measurements and any retained limitations are recorded after
+the frozen paired trials. No MPC installation or restart is part of this task.
+
+## First combined screen
+
+All 96 scheduled runs completed in the first 16-case screen. Median worker
+render-time reductions across three alternating pairs were:
+
+| Workload | Unison 1 | Unison 2 | Unison 4 | Unison 8 |
+| --- | ---: | ---: | ---: | ---: |
+| Authored Classic | -8.12% | 13.95% | 13.32% | 17.23% |
+| Authored HyperSaw | -2.50% | -2.52% | 0.12% | -0.83% |
+| BodyROX | -1.11% | 6.80% | 8.51% | 10.76% |
+| NoiseArpQR | -1.47% | 1.82% | 1.36% | -0.11% |
+
+Negative reductions are regressions. Whole-process CPU supports the larger
+Classic and BodyROX gains, but also shows control regressions. This first
+combined implementation therefore remains an investigated candidate rather
+than a universal improvement.
+
+Across the first screen, callback execution overruns were 8 versus 0, scheduled
+finish misses 60 versus 4, and missing frames 192 versus 0. The missing-output
+baseline run had a host scheduling stall of 5.48 ms before the first missing
+callback, with zero active synthesis voices. These totals **do not establish**
+that the DSP changes fixed an overloaded active-note callback. All raw cases,
+including that failure and the slower controls, are retained locally.
+
+The follow-up separates the three changes and tests a Classic-only prepared
+leaf path that restores the original unprepared helper signatures. Its exact
+audio gates remain separate from its performance result. The final selected
+implementation and high-note-count results follow after those trials.
+
+## Final primary screen
+
+The selected Classic preparation/leaves implementation completed all 96
+scheduled primary runs. Median worker render-time reductions were:
+
+| Workload | Unison 1 | Unison 2 | Unison 4 | Unison 8 |
+| --- | ---: | ---: | ---: | ---: |
+| Authored Classic | -0.41% | 25.73% | 30.48% | 35.51% |
+| Authored HyperSaw | -1.57% | -0.51% | -0.48% | 0.68% |
+| BodyROX | -0.69% | 21.79% | 23.10% | 29.21% |
+| NoiseArpQR | -1.58% | -1.52% | -2.54% | -0.52% |
+
+Whole-process CPU reductions for Classic Unison 2/4/8 were 14.33/19.26/26.30%;
+BodyROX reductions were 14.34/16.62/24.21%. Small control regressions remain
+reported; this does not establish an improvement for every generator.
+
+All requested worker processing completed, with no missing/stale/rejected/
+dropped/expired output, rescues, worker over-period events or callback execution
+overruns. Actual note/voice counts matched and every observed delay remained
+256 frames. Main scheduled-finish misses were baseline 0 / selected 1. That
+one host wake was already 0.363 ms beyond its deadline; processing took 3 us
+wall / 2.667 us CPU and delivered all 32 frames with 4 notes/16 lanes.
+
+Startup is retained separately: 47 first silent-warmup releases per binary
+were already late in this instrumented host. Thus this result establishes
+additional compute headroom and complete audio delivery in this cohort, not a
+universal absence of late host callbacks or MPC deadline qualification.
+
+The fixed 21-case high-note/live/SRC cohort and the separate 8-second hold
+passed exact sound/count qualification. Their paced results are recorded after
+the remaining short, independently coordinated batches.
