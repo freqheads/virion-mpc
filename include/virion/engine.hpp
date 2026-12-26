@@ -392,10 +392,7 @@ public:
         if (keyModeChanged) {
             // Voice assignment changes must not clear shared effect tails or
             // reset the player's pitch bend, mod wheel or channel volume.
-            invalidateFilterDesignCache();
-            std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
-            for(auto& voice:voices_) ::new (static_cast<void*>(&voice)) Voice{};
-            heldKeys_.clear();previousVoice_=voices_.size();arpeggiator_.reset();
+            resetVoiceAssignment();
         }
         else if (arpChanged) allNotesOff();
         if(!filterEnvelopeOnly)setTargets(false);
@@ -633,6 +630,13 @@ public:
         arpeggiator_.reset(); sustain_ = false; heldKeys_.clear();
         for (auto& voice : voices_) { voice.held = false; release(voice); }
     }
+    // Clear note ownership while keeping post-mix tails and MIDI controls.
+    void resetVoiceAssignment() {
+        invalidateFilterDesignCache();
+        std::fill(classicVoices_.begin(),classicVoices_.end(),ti2::ClassicSpectralVoice{});
+        for(auto& voice:voices_) ::new (static_cast<void*>(&voice)) Voice{};
+        heldKeys_.clear();previousVoice_=voices_.size();arpeggiator_.reset();
+    }
     void panic() {
         controlsSettled_=false;
         invalidateFilterDesignCache();
@@ -749,6 +753,27 @@ public:
     }
     // Overwrite separate L/R float buffers. No allocation, locks or file I/O.
     void render(float* left,float* right,std::size_t frames) {
+        renderOutput(left,right,frames,nullptr);
+    }
+    // Voice banks share one effects bus. Globally coupled patches stay on the
+    // original render path so they retain their note and modulation ordering.
+    bool supportsParallelVoiceBanks() const noexcept {
+        return patch_.keyMode==KeyMode::poly && patch_.arpeggiator.mode==ArpMode::off &&
+            patch_.tiModulation.portamento==0 && !tiPortamento_ && !tiEffectRoutes_ && !ti2FineDrift_;
+    }
+    void renderVoiceBank(Stereo* output,std::size_t frames) {
+        renderOutput(nullptr,nullptr,frames,output);
+    }
+    void renderEffectsBus(const Stereo* input,float* left,float* right,std::size_t frames) {
+        if(frames)effectsProcessed_=true;
+        for(std::size_t i=0;i<frames;++i)writeOutput(processEffects(input[i]),left[i],right[i]);
+    }
+private:
+    static void writeOutput(Stereo output,float& left,float& right) {
+        left=static_cast<float>(std::clamp(output.left,-1.0,1.0));
+        right=static_cast<float>(std::clamp(output.right,-1.0,1.0));
+    }
+    void renderOutput(float* left,float* right,std::size_t frames,Stereo* dry) {
 #if defined(__aarch64__) && defined(__ARM_NEON)
         // Only ordinary recovered filters can use the shared integer kernel.
         const bool eligible=!useSharedUnisonFilter(patch_) && (pairedFilterProcessing_ || neonVoiceBatching_) &&
@@ -759,11 +784,11 @@ public:
             const auto count = unsigned(patch_.unison);
             // Keep the established threshold for pairing Unison lanes.
             if (count >= 4) {
-                renderPaired<false>(left, right, frames);
+                renderPaired<false>(left,right,frames,dry);
                 return;
             }
             if (neonVoiceBatching_ && count == 1 && activeVoices() > 1) {
-                renderPaired<true>(left, right, frames);
+                renderPaired<true>(left,right,frames,dry);
                 return;
             }
         }
@@ -773,10 +798,9 @@ public:
         const bool portableClassic24=!ti2FiltersLoaded_ && !ti2OscillatorsLoaded_ &&
             patch_.oscillator1==Waveform::classic && patch_.oscillator2==Waveform::classic &&
             patch_.filter1Mode==FilterMode::lowpass24 && patch_.filter2Mode==FilterMode::lowpass24;
-        if(portableClassic24)renderScalar<true>(left,right,frames);
-        else renderScalar<false>(left,right,frames);
+        if(portableClassic24)renderScalar<true>(left,right,frames,dry);
+        else renderScalar<false>(left,right,frames,dry);
     }
-private:
     Stereo processEffects(Stereo ingress) {
         const auto highpass=[this](Stereo signal) {
             if (!patch_.ti2OutputHighpass || !ti2OscillatorsLoaded_ || !ti2Oscillators_.hasOutputHighpass)
@@ -801,8 +825,8 @@ private:
         adaptiveNoteLimit_=estimatePolyphonyBudget(patch_).noteLimit(maxPolyphonicNotes);
     }
     template<bool PortableClassic24>
-    void renderScalar(float* left, float* right, std::size_t frames) {
-        if(frames)effectsProcessed_=true;
+    void renderScalar(float* left,float* right,std::size_t frames,Stereo* dry) {
+        if(frames && !dry)effectsProcessed_=true;
         const bool sharedFilter = useSharedUnisonFilter(patch_);
 #if defined(__aarch64__) && defined(__ARM_NEON)
         const bool pairedSharedFilter = sharedFilter && (pairedFilterProcessing_ || neonVoiceBatching_) &&
@@ -1141,14 +1165,13 @@ private:
                 if (tiEffectRoutes_) effects_.setTIMatrixModulation(offsets);
                 if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(offsets[114], offsets[115], offsets[116]);
             }
-            const Stereo output = processEffects(ingress);
-            left[i] = static_cast<float>(std::clamp(output.left, -1.0, 1.0));
-            right[i] = static_cast<float>(std::clamp(output.right, -1.0, 1.0));
+            if(dry)dry[i]=ingress;
+            else writeOutput(processEffects(ingress),left[i],right[i]);
         }
     }
     template<bool AcrossNotes>
-    void renderPaired(float* left, float* right, std::size_t frames) {
-        if(frames)effectsProcessed_=true;
+    void renderPaired(float* left,float* right,std::size_t frames,Stereo* dry) {
+        if(frames && !dry)effectsProcessed_=true;
         // Routing may change between event segments, never within this call.
         const bool nativeSecondPhase=nativeWavePhase(1,patch_.oscillator2);
         const auto sourceLevels=prepareSourceLevels();
@@ -1543,9 +1566,8 @@ private:
                 if (tiEffectRoutes_) effects_.setTIMatrixModulation(offsets);
                 if (tiArpRoutes_) arpeggiator_.setTIMatrixModulation(offsets[114], offsets[115], offsets[116]);
             }
-            const Stereo output = processEffects(ingress);
-            left[i] = static_cast<float>(std::clamp(output.left, -1.0, 1.0));
-            right[i] = static_cast<float>(std::clamp(output.right, -1.0, 1.0));
+            if(dry)dry[i]=ingress;
+            else writeOutput(processEffects(ingress),left[i],right[i]);
         }
     }
 public:

@@ -246,7 +246,8 @@ def build_pages(parameters,*,native_tabs=False):
         if native_tabs:pages[-1]['arp_steps']=(start,stop)
     if native_tabs:
         page('SETTINGS','SETTINGS',[*VOICE_SETTINGS,'gain','project.masterVolume',
-                                    *(setting[0] for setting in ENGINE_SETTINGS)],'settings')
+                                    *(setting[0] for setting in ENGINE_SETTINGS),
+                                    'project.engineWorkerCount'],'settings')
     missing=set(range(len(parameters)))-used
     if missing:raise ValueError('Unplaced parameters: '+str([parameters[i]['id'] for i in missing]))
     assert len(pages)<=32
@@ -479,7 +480,7 @@ def build(sdk, *, native_tabs=False):
         define(key,[
             label('title',title,f'12 3 {width-58} 22',13 if compact else 17,'fff4f3ef'),
             label('setting',None,f'{width-50} 3 38 22',14 if compact else 17,'fff4f3ef','Value',align='right'),
-            label('apply timing',hint,f'12 {height-23} {width-24} 18',12 if compact else 14),
+            *([label('apply timing',hint,f'12 {height-23} {width-24} 18',12 if compact else 14)] if hint else []),
             ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {width} {height}','No','Show','WhenFocussed'),
         ],[ui.action(event,'Toggle Switch','Data') for event in ('Mouse Down','Enter Pressed')],
             background='ff212225')
@@ -537,10 +538,9 @@ def build(sdk, *, native_tabs=False):
                         ui.obj(('version',1),('handleName','Invalid'),('path',lamp_path),
                                ('drawPath',True),('colour',colour),('opacity',1.0)),
                         f'{x} 28 16 16','No','Show','Always',invalidating=gates))
-            for x,y,w,h,title in ((24,92,1232,164,'VOICE'),(24,278,440,298,'LEVELS'),
-                                  (488,278,768,298,'ENGINE')):
+            for x,y,w,h in ((24,92,1232,164),(24,278,440,298),(488,278,768,298)):
                 d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)
-                d.text((x+22,y+18),title,font=font(17,True),fill=WHITE)
+            d.text((510,296),'ENGINE · ON AUDIO RESTART',font=font(17,True),fill=WHITE)
             for q,(key,x,y,w,h,style,title) in enumerate((
                     ('keyMode',48,149,624,72,'voice','KEY MODE / LEGATO'),
                     ('tiModulation.portamento',816,114,288,124,'mixerMain','PORTAMENTO / GLIDE')),13):
@@ -555,10 +555,23 @@ def build(sdk, *, native_tabs=False):
                 slots.append(dict(index=index,x=x,y=344,w=192,h=124,style='mixerMain',caption=title))
                 mapping[f'Q-Link {q}']=index
             for n,(identity,key,title,hint,_,_) in enumerate(ENGINE_SETTINGS):
-                x=512+364*n;y=350
-                children.append(engine_control(identity,key,title,hint,x,y,342,64))
-                slots.append(dict(index=byid[identity],x=x,y=y,w=342,h=64,style='engineSetting',
-                                  caption=title,hint=hint))
+                x=512+240*n;y=350
+                children.append(engine_control(identity,key,title,'',x,y,224,64))
+                slots.append(dict(index=byid[identity],x=x,y=y,w=224,h=64,style='engineSetting',
+                                  caption=title))
+            index=byid['project.engineWorkerCount']
+            children.append(label('Worker count title','ENGINE WORKERS','992 345 224 26',17,'fff4f3ef'))
+            for choice,workers in enumerate((1,2,4)):
+                x=992+74*choice
+                for enabled in (False,True):
+                    art=Image.new('RGBA',(66,40))
+                    draw=ImageDraw.Draw(art)
+                    draw.rounded_rectangle((0,0,65,39),radius=5,fill=RED if enabled else BG,outline=EDGE)
+                    draw.text((33,20),str(workers),font=font(17,True),fill=WHITE,anchor='mm')
+                    art.save(out/f'engine-workers-{workers}-{int(enabled)}.png')
+                data=ui.button_data(f'engine-workers-{workers}-1.png',f'engine-workers-{workers}-0.png',choice,3)
+                children.append(ui.entry(f'Engine workers {workers}','Button',data,f'{x} 373 66 40',
+                    'Yes','Show','Always',remap=[('Data',f'Parameter {index}')]))
             children.append(label('Patch complexity title','PATCH COMPLEXITY (EST.)',
                                   '512 432 520 28',16,'fff4f3ef'))
             for identity,name,area in [
@@ -998,7 +1011,7 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
                 d.rectangle((x,y,x+w-1,y+slot['h']-1),fill=PANEL)
                 d.text((x+12,y+7),slot['caption'],font=font(17,True),fill=WHITE)
                 d.text((x+w-12,y+7),value(p),font=font(17),fill=WHITE,anchor='ra')
-                d.text((x+12,y+slot['h']-21),slot['hint'],font=font(14),fill=MUTED)
+                d.text((x+12,y+slot['h']-21),slot.get('hint',''),font=font(14),fill=MUTED)
             elif style=='envmini':
                 diameter=48 if w<100 else 64
                 polarity='bi' if p['min']<0 else 'uni'
@@ -1084,6 +1097,10 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
                 colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
                 d.ellipse((x+1,29,x+15,43),fill='#'+colour[2:])
                 d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
+            selected=round(params[byid['project.engineWorkerCount']]['default'])
+            d.text((992,358),'ENGINE WORKERS',font=font(17),fill=WHITE,anchor='lm')
+            for choice,workers in enumerate((1,2,4)):
+                paste(im,f'engine-workers-{workers}-{int(choice==selected)}.png',992+74*choice,373)
             score=params[byid['visual.patchComplexity']]['default']
             capacity=max(0,min(100,params[byid['visual.patchCapacity']]['default']))
             complexity_fill=1-capacity/100

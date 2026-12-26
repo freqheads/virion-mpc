@@ -1681,6 +1681,14 @@ class MpcSkinTests(unittest.TestCase):
             self.assertEqual([(action['onAction'],action['handler'],action['handleName']) for action in actions],
                              [(event,'Toggle Switch','Data') for event in ('Mouse Down','Enter Pressed')])
             self.assertNotIn(index,self._native_screen_qlinks(tab).values())
+        index=byid['project.engineWorkerCount']
+        handle=f'Parameter {index}'
+        self.assertEqual(self.params[index]['choices'],['1','2','4'])
+        for choice,workers in enumerate((1,2,4)):
+            node=next(node for node in children if node['componentData']['name']==f'Engine workers {workers}')
+            self.assertEqual(node['handle remapping']['map'],[{'key':'Data','value':handle}])
+            data=node['componentData']['data']
+            self.assertEqual((data['buttonId'],data['numButtonsInGroup']),(choice,3))
         visible={slot['index'] for page in self.layout for slot in page['slots']}
         for identity in ('project.neonVoiceBatching','project.sharedUnisonFilter'):
             self.assertNotIn(byid[identity],visible)
@@ -2385,6 +2393,7 @@ class MpcSkinTests(unittest.TestCase):
             self.assertGreaterEqual(mapping[index],0)
         published={self.params[index]['id'] for index in mapping if index>=0}
         self.assertTrue({'project.neonVoiceBatching','project.sharedUnisonFilter'}.isdisjoint(published))
+        self.assertIn('project.engineWorkerCount',published)
         health,=[slot for slot,index in enumerate(mapping)
                  if index>=0 and self.params[index]['id']=='visual.settings.health']
         settings=next(tab for tab in page['tabs'] if tab['tabName']=='SETTINGS')

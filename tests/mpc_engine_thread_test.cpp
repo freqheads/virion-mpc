@@ -326,6 +326,151 @@ void testStalledWorker() {
     check(instance.healthUpdatesFromAudio==0,"worker starvation sends no health notification from audio");
 }
 
+void testExpiredBacklog() {
+    constexpr int frames=32, delay=256, pauseAt=10, resumeAt=30;
+    Instance direct,threaded;
+    direct.loadTone();
+    threaded.loadTone();
+    direct.start(44100,frames,false);
+    Virion::fixedEngineDelayForTest=delay;
+    threaded.start(44100,frames,true);
+    Virion::fixedEngineDelayForTest=0;
+    check(threaded.effect->initialDelay==delay,"expired recovery retains the reported engine delay");
+    Stream reference;
+    for(int block=0;block<48;++block) {
+        if(block==pauseAt) {
+            threaded.virion().pauseEngineWorkerForTest(true);
+            check(waitFor([&] {return threaded.virion().engineWorkerPausedForTest();}),
+                  "hold queued requests long enough for their output to expire");
+        }
+        if(block==resumeAt) {
+            threaded.virion().pauseEngineWorkerForTest(false);
+            threaded.waitForWorker();
+        }
+        const auto render=[&](Instance& instance) {
+            if(block==0)return instance.process(frames,{{0,0x90,60,100}});
+            if(block==12)return instance.process(frames,{{7,0x80,60,0},{16,0x90,67,100}});
+            if(block==24)return instance.process(frames,{{11,0x90,73,95}});
+            return instance.process(frames);
+        };
+        append(reference,render(direct),frames);
+        const auto actual=render(threaded);
+        if(block<pauseAt || block>=resumeAt)threaded.waitForWorker();
+        if(block>=resumeAt) {
+            const auto origin=size_t(block*frames-delay);
+            check(std::memcmp(actual.left.data(),reference[0].data()+origin,frames*sizeof(float))==0 &&
+                  std::memcmp(actual.right.data(),reference[1].data()+origin,frames*sizeof(float))==0,
+                  "playable audio remains byte-identical after expired work and sample-offset MIDI");
+        }
+    }
+    const auto result=threaded.virion().engineThreadDiagnosticsForTest();
+    check(result.expiredRequestsCoalesced>0 && result.expiredFramesSkipped>0,
+          "recovery batches stale requests and skips their output");
+    check(result.missingCallbacks==resumeAt-pauseAt-delay/frames && result.rejectedRequests==0 &&
+          result.submitted==result.completed,
+          "only the explicitly stalled output is missing and every request advances engine state");
+}
+
+void testAdaptiveDelayRecovery(bool useRescue) {
+    constexpr int frames=32, startupBlocks=3, pauseAt=10, resumeAt=pauseAt+startupBlocks+1;
+    Virion::disableCallbackRescueForTest=!useRescue;
+    Instance direct,threaded;
+    direct.loadTone();
+    threaded.loadTone();
+    direct.start(44100,frames,false);
+    threaded.start(44100,frames,true);
+    check(threaded.effect->initialDelay-direct.effect->initialDelay==startupBlocks*frames,
+          "a 32-frame host declares a three-block adaptive prefill");
+    Stream reference,candidate;
+    for(int block=0;block<40;++block) {
+        if(block==pauseAt) {
+            threaded.virion().pauseEngineWorkerForTest(true);
+            check(waitFor([&] {return threaded.virion().engineWorkerPausedForTest();}),"pause the initialized engine");
+        }
+        if(block==resumeAt) {
+            threaded.virion().pauseEngineWorkerForTest(false);
+            threaded.waitForWorker();
+        }
+        const auto process=[&](Instance& instance) {
+            if(block==0)return instance.process(frames,{{7,0x90,60,100}});
+            if(block==pauseAt)return instance.process(frames,{{11,0x90,65,100}});
+            if(block==resumeAt)return instance.process(frames,{{19,0x80,60,0}});
+            return instance.process(frames);
+        };
+        append(reference,process(direct),frames);
+        const auto output=process(threaded);
+        if(block<pauseAt || block>=resumeAt)threaded.waitForWorker();
+        if(!useRescue && block==resumeAt-1)check(output.silent(),"late worker block returns silence");
+        else if(block>=startupBlocks)append(candidate,output,frames);
+    }
+    for(size_t channel=0;channel<candidate.size();++channel)
+        check(std::memcmp(reference[channel].data(),candidate[channel].data(),
+                          candidate[channel].size()*sizeof(float))==0,
+              "recovered samples and sample-offset MIDI play in order and byte-exact");
+    const auto result=threaded.virion().engineThreadDiagnosticsForTest();
+    const auto gaps=unsigned(!useRescue);
+    check(result.missingCallbacks==gaps && result.missingFrames==gaps*frames &&
+          result.playbackDelay==(startupBlocks+gaps)*frames &&
+          result.rejectedRequests==0 && result.expiredFramesSkipped==0,
+          "adaptive playback uses the expected delay without dropping source samples");
+    check((threaded.virion().rescuedBlocksForTest()>0)==useRescue,
+          "callback rescue supplies audio while the worker is paused");
+    Virion::disableCallbackRescueForTest=false;
+}
+
+void testAdaptiveBacklogKeepsNotes() {
+    constexpr int frames=32;
+    Virion::disableCallbackRescueForTest=true;
+    Instance instance;
+    instance.loadTone();
+    instance.start(44100,frames,true);
+    auto& plugin=instance.virion();
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        instance.process(frames,midi);
+        instance.waitForWorker();
+    };
+    render({{0,0x90,60,100}});
+    render({{0,0x90,65,100}});
+    const auto pause=[&] {
+        plugin.pauseEngineWorkerForTest(true);
+        check(waitFor([&] {return plugin.engineWorkerPausedForTest();}),"pause the warmed worker");
+    };
+    const auto resume=[&] {
+        plugin.pauseEngineWorkerForTest(false);
+        instance.waitForWorker();
+        render();
+    };
+
+    pause();
+    for(int block=0;block<24;++block) {
+        if(block==12)instance.process(frames,{{0,0x80,65,0},{19,0x90,67,100}});
+        else instance.process(frames);
+    }
+    resume();
+    const auto finishRelease=[&] {
+        for(int i=0;i<192;++i)render();
+    };
+    finishRelease();
+    auto stats=plugin.engineThreadDiagnosticsForTest();
+    check(stats.rejectedRequests==0 && stats.missingCallbacks>0 && stats.expiredFramesSkipped>0 &&
+          stats.playbackDelay<=256 && stats.finalActiveNotes==2,
+          "backlog beyond eight blocks keeps held notes and accepts sample-offset MIDI while expiring audio");
+    render({{0,0x80,67,0}});
+    finishRelease();
+    check(plugin.engineThreadDiagnosticsForTest().finalActiveNotes==1,"queued note on is still releasable");
+
+    pause();
+    for(int block=0;block<70;++block)instance.process(frames);
+    resume();
+    stats=plugin.engineThreadDiagnosticsForTest();
+    check(stats.rejectedRequests>0 && stats.finalActiveNotes==1,
+          "audio-only overflow of the full queue does not clear voices");
+    render({{0,0x80,60,0}});
+    finishRelease();
+    check(plugin.engineThreadDiagnosticsForTest().finalActiveNotes==0,"original held note survives both stalls and releases");
+    Virion::disableCallbackRescueForTest=false;
+}
+
 void testSettingsVoiceHealth(bool threaded) {
     Instance instance;
     instance.loadTone();
@@ -399,6 +544,98 @@ void testOneFrameCallbacks() {
           "the direct audio path has no fictitious worker delivery statistics");
 }
 
+void testParallelVoiceBanks(int workers) {
+    Instance instance;
+    instance.loadTone();
+    auto& plugin=instance.virion();
+    const int workerSetting=plugin.hostParameter(kEngineWorkerCountIndex);
+    check(workerSetting>=0 && workerSetting<kNativeMpcParameterLimit,
+          "the worker count is addressable by a native MPC handle");
+    const float setting=workers==2?.5f:1.f;
+    instance.effect->setParameter(instance.effect,workerSetting,setting);
+    plugin.set(kAdaptivePolyphonyIndex,0);
+    instance.start(48000,256,true);
+    check(instance.effect->initialDelay==256,"parallel workers retain the existing host latency");
+
+    const auto render=[&](std::initializer_list<Midi> midi={}) {
+        const auto audio=instance.process(256,midi);
+        instance.waitForWorker();
+        return audio;
+    };
+    for(int note=0;note<16*workers;++note)
+        render({{32,0x90,static_cast<unsigned char>(32+note),100}});
+    const auto full=plugin.engineThreadDiagnosticsForTest();
+    check(plugin.activeVoiceBanksForTest()==size_t(workers),"all configured note banks render");
+    check(full.finalActiveNotes==uint64_t(16*workers),"all requested notes remain active in one plugin");
+    check(full.missingCallbacks==0 && !render().silent(),"all banks reach the shared stereo output");
+    render({{40,0xb0,120,0}});
+    check(plugin.activeVoices()==0,"all-sound-off clears every bank");
+
+    // Repeated note-offs pair with the same bank, one note at a time.
+    render({{0,0x90,60,100},{3,0x90,60,100}});
+    render({{0,0x80,60,0}});
+    for(int block=0;block<50;++block)render();
+    check(plugin.activeVoices()==1,"a repeated key retains its second voice after one release");
+    render({{0,0x80,60,0}});
+    for(int block=0;block<50;++block)render();
+    check(plugin.activeVoices()==0,"the second matching release ends the repeated key");
+
+    plugin.set(kKeyModeIndex,float(virion::KeyMode::mono3));
+    render({{0,0x90,60,100},{3,0x90,67,100}});
+    check(plugin.activeVoiceBanksForTest()==1 && plugin.activeVoices()==1,
+          "legato patches keep one mono voice and a single note history");
+    plugin.set(kKeyModeIndex,float(virion::KeyMode::poly));
+    render({{0,0x90,60,100},{3,0x90,67,100}});
+    check(plugin.activeVoiceBanksForTest()==size_t(workers) && plugin.activeVoices()==2,
+          "switching back to poly restores the requested worker count");
+
+    void* bytes=nullptr;
+    const auto size=instance.dispatch(effGetChunk,0,0,&bytes);
+    check(size>0 && bytes,"save a bank with the worker count");
+    Instance restored;
+    check(restored.dispatch(effSetChunk,0,size,bytes)!=0,"restore the worker count from a project chunk");
+    check(restored.virion().engineWorkerCountRequested()==size_t(workers),"worker count persists in projects");
+    instance.effect->setParameter(instance.effect,workerSetting,0.f);
+    render();
+    check(plugin.activeVoiceBanksForTest()==size_t(workers),"live edits wait until audio restarts");
+    instance.dispatch(effMainsChanged);
+    instance.dispatch(effMainsChanged,0,1);
+    render();
+    check(plugin.activeVoiceBanksForTest()==1,"audio restart applies the new worker count");
+}
+
+void testShortFourBankSpans() {
+    Instance instance;
+    instance.loadTone();
+    auto& plugin=instance.virion();
+    plugin.set(kEngineWorkerCountIndex,2);
+    plugin.set(kAdaptivePolyphonyIndex,0);
+    instance.start(44100,32,true);
+    check(instance.effect->initialDelay==96,"a 32-frame host starts three blocks behind");
+    for(int i=0;i<16;++i) {
+        instance.process(32,{{0,0x90,static_cast<unsigned char>(48+i),100}});
+        instance.waitForWorker();
+    }
+    check(plugin.activeVoiceBanksForTest()==4 && plugin.activeVoices()==16,
+          "short inline rendering keeps all four voice banks and all held notes");
+    const auto inlineSpans=plugin.inlineVoiceSpansForTest();
+    check(inlineSpans==16,"the coordinator renders short four-bank spans within the voice budget");
+    instance.process(64);
+    instance.waitForWorker();
+    check(plugin.inlineVoiceSpansForTest()==inlineSpans,"long spans retain helper dispatch");
+
+    int unison=0;
+    while(unison<kParamCount && plugin.param(unison).id!="unison")++unison;
+    check(unison<kParamCount,"unison parameter is available");
+    plugin.set(unison,8);
+    instance.process(32);
+    instance.waitForWorker();
+    check(plugin.inlineVoiceSpansForTest()==inlineSpans,"short spans above the voice budget retain helper dispatch");
+    const auto diagnostic=plugin.engineThreadDiagnosticsForTest();
+    check(diagnostic.finalActiveNotes==16 && diagnostic.finalSynthesisVoices==128 && diagnostic.missingCallbacks==0,
+          "switching dispatch preserves voices and complete output");
+}
+
 void testUnpacedHost() {
     Instance instance;
     instance.loadTone();
@@ -423,8 +660,17 @@ int main(int argc, char** argv) {
     testAlignedPlayback(44100, requireNative);
     testOneFrameCallbacks();
     testStalledWorker();
+    testExpiredBacklog();
+    testAdaptiveDelayRecovery(false);
+    testAdaptiveDelayRecovery(true);
+    testAdaptiveBacklogKeepsNotes();
     testSettingsVoiceHealth(false);
     testSettingsVoiceHealth(true);
+    testParallelVoiceBanks(2);
+    testParallelVoiceBanks(4);
+    testShortFourBankSpans();
+    std::cout << "PASS: Virion single-instance 2/4-worker capacity, note routing and project settings\n";
     std::cout << "PASS: Settings health detects delivery misses and voice steals, then clears on the visual worker\n";
     std::cout << "PASS: MPC Engine Thread latency, exact stereo PCM, lifecycle and bounded overflow recovery\n";
+    return 0;
 }

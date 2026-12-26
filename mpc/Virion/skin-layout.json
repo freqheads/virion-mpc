@@ -19128,7 +19128,8 @@
       0,
       5656,
       5657,
-      5660
+      5660,
+      5722
     ],
     "kind": "settings",
     "slots": [
@@ -19172,21 +19173,19 @@
         "index": 5657,
         "x": 512,
         "y": 350,
-        "w": 342,
+        "w": 224,
         "h": 64,
         "style": "engineSetting",
-        "caption": "ENGINE THREAD",
-        "hint": "On audio restart"
+        "caption": "ENGINE THREAD"
       },
       {
         "index": 5660,
-        "x": 876,
+        "x": 752,
         "y": 350,
-        "w": 342,
+        "w": 224,
         "h": 64,
         "style": "engineSetting",
-        "caption": "VOICE BUDGET",
-        "hint": "On audio restart"
+        "caption": "VOICE BUDGET"
       }
     ],
     "background": "page-24.png",
@@ -19204,10 +19203,10 @@
         "font_size": 33,
         "bold": true,
         "ink_bbox": [
+          26,
           25,
-          24,
-          140,
-          48
+          157,
+          49
         ]
       },
       {
@@ -19224,48 +19223,12 @@
         "ink_bbox": [
           226,
           29,
-          325,
+          337,
           44
         ]
       },
       {
-        "text": "VOICE",
-        "xy": [
-          46,
-          110
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          45,
-          114,
-          98,
-          126
-        ]
-      },
-      {
-        "text": "LEVELS",
-        "xy": [
-          46,
-          296
-        ],
-        "anchor": null,
-        "fill": "#f4f3ef",
-        "colour": "fff4f3ef",
-        "font_size": 17,
-        "bold": true,
-        "ink_bbox": [
-          46,
-          300,
-          110,
-          312
-        ]
-      },
-      {
-        "text": "ENGINE",
+        "text": "ENGINE \u00b7 ON AUDIO RESTART",
         "xy": [
           510,
           296
@@ -19278,7 +19241,7 @@
         "ink_bbox": [
           510,
           300,
-          574,
+          787,
           312
         ]
       }
