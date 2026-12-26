@@ -1,0 +1,1612 @@
+{
+  "schema": 1,
+  "scope": "Instrumented real SDK fixture on desktop ARM64; separate fixed quiet windows; no MPC qualification.",
+  "baseline_commit": "666cc4b4417cb067a561d183c03ed96df6fa0fd0",
+  "implementation_commit": "364679fac5063820febc7d87ce70d4f7441e3963",
+  "compiled_worktree_base_commit": "743c230ec45fa2d53fe26c9e2d54054ea4b08e2f",
+  "compiled_source_identity": "Candidate engine hash identifies the tested uncommitted implementation subsequently committed as implementation_commit; the base commit alone does not identify the candidate.",
+  "candidate_engine_sha256": "c52ec349a7cb4679ab63382a5e886fb3505a7c164921698ce6016a3193a3ab69",
+  "candidate_dsp_sha256": "c6e11d0df0f4c47e09cd8009478495ac75f4d4d5d9c6b72a4f0be63c60c2b51b",
+  "candidate_binary_sha256": "04539dee6342b17e01182ad872579a3ffc66574e742647549ff070871b362a42",
+  "baseline_binary_sha256": "2f466185e7f995b01dbd56ac8990e2443eb43c9610dd7bd47750901170aaa31f",
+  "runtime_dsp_lab_pin": "f0ea53cee4b6d337cccb13ffe4402716fb00cd16",
+  "tools_dsp_lab_pin": "8ab2dd68f2c4a01ec5f209355d6c2ea31759b7ec",
+  "sound": {
+    "all_256_edm_presets": true,
+    "unison": [
+      "authored",
+      2,
+      4,
+      8
+    ],
+    "four_compiler_policies": [
+      "O2/default-contraction",
+      "O2/ffp-contract-off",
+      "O3/default-contraction",
+      "O3/ffp-contract-off"
+    ],
+    "matching_audio_state_bytes_per_implementation": 124049408,
+    "comparison": "exact unfitted",
+    "approximation": false
+  },
+  "native_sdk": {
+    "summary_sha256": "e807a83475af1321bdd788288f438ac8404e42f0f9601dd816253bf2323ae6b7",
+    "host_passed": 19,
+    "warnings": 0,
+    "skin_passed": 22,
+    "static_passed": 9,
+    "native_parameters": 605,
+    "editable_parameters": 453,
+    "total_parameters": 5723,
+    "all256_resources_state_audio": true
+  },
+  "coverage": {
+    "primary_cases": 16,
+    "stress_cases": 21,
+    "stability_cases": 1,
+    "pairs_per_case": 3,
+    "captures": 228,
+    "omitted_cases": 0,
+    "timed_retries": 0
+  },
+  "primary": {
+    "cases": [
+      {
+        "ordinal": 0,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 1,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          -4.453343897218409,
+          0.13703417503103665,
+          -0.40840267444295364
+        ],
+        "process_cpu_reduction_percent": [
+          -2.410915479509601,
+          0.48605684005871286,
+          -0.11313441352103215
+        ],
+        "median_worker_reduction_percent": -0.40840267444295364,
+        "median_process_cpu_reduction_percent": -0.11313441352103215
+      },
+      {
+        "ordinal": 1,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 2,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          27.28831038614582,
+          24.631974945316138,
+          25.725429365261142
+        ],
+        "process_cpu_reduction_percent": [
+          15.566246997812417,
+          13.545844658530692,
+          14.326257588060166
+        ],
+        "median_worker_reduction_percent": 25.725429365261142,
+        "median_process_cpu_reduction_percent": 14.326257588060166
+      },
+      {
+        "ordinal": 2,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 4,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          33.58874914156637,
+          29.78878770330783,
+          30.484586594619923
+        ],
+        "process_cpu_reduction_percent": [
+          23.202925581369136,
+          19.260580854030295,
+          16.55489917436903
+        ],
+        "median_worker_reduction_percent": 30.484586594619923,
+        "median_process_cpu_reduction_percent": 19.260580854030295
+      },
+      {
+        "ordinal": 3,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 8,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          35.510610059893565,
+          34.9561108338513,
+          36.217798630267936
+        ],
+        "process_cpu_reduction_percent": [
+          26.966515417480874,
+          26.29969418960245,
+          25.16867666232073
+        ],
+        "median_worker_reduction_percent": 35.510610059893565,
+        "median_process_cpu_reduction_percent": 26.29969418960245
+      },
+      {
+        "ordinal": 4,
+        "recipe": {
+          "scenario": "hypersaw",
+          "unison": 1,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          -0.28964691668158515,
+          -1.5686881030613442,
+          -6.472771523791776
+        ],
+        "process_cpu_reduction_percent": [
+          0.920835055808189,
+          -0.1543162248078822,
+          -3.7606397804506697
+        ],
+        "median_worker_reduction_percent": -1.5686881030613442,
+        "median_process_cpu_reduction_percent": -0.1543162248078822
+      },
+      {
+        "ordinal": 5,
+        "recipe": {
+          "scenario": "hypersaw",
+          "unison": 2,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          -0.0023617091534866574,
+          -0.6181181497472821,
+          -0.5062664810796536
+        ],
+        "process_cpu_reduction_percent": [
+          -0.7481123212359497,
+          -1.339702703423984,
+          -0.8896704215052953
+        ],
+        "median_worker_reduction_percent": -0.5062664810796536,
+        "median_process_cpu_reduction_percent": -0.8896704215052953
+      },
+      {
+        "ordinal": 6,
+        "recipe": {
+          "scenario": "hypersaw",
+          "unison": 4,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          -2.708638639338057,
+          0.2348478157885192,
+          -0.4786859619408057
+        ],
+        "process_cpu_reduction_percent": [
+          -1.6683597166962993,
+          1.28326731016013,
+          -0.35636912784831054
+        ],
+        "median_worker_reduction_percent": -0.4786859619408057,
+        "median_process_cpu_reduction_percent": -0.35636912784831054
+      },
+      {
+        "ordinal": 7,
+        "recipe": {
+          "scenario": "hypersaw",
+          "unison": 8,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          0.684573573287639,
+          2.771140200455402,
+          0.3453444174187248
+        ],
+        "process_cpu_reduction_percent": [
+          1.1790843291871966,
+          2.504091488699456,
+          0.48620440219075967
+        ],
+        "median_worker_reduction_percent": 0.684573573287639,
+        "median_process_cpu_reduction_percent": 1.1790843291871966
+      },
+      {
+        "ordinal": 8,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 1,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          -1.803429854448102,
+          -0.693542398338165,
+          0.25011535081894687
+        ],
+        "process_cpu_reduction_percent": [
+          -2.2808938399700107,
+          -0.7893170276408012,
+          -1.024779690864297
+        ],
+        "median_worker_reduction_percent": -0.693542398338165,
+        "median_process_cpu_reduction_percent": -1.024779690864297
+      },
+      {
+        "ordinal": 9,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 2,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          19.888783355142227,
+          23.238101395071332,
+          21.79047819262405
+        ],
+        "process_cpu_reduction_percent": [
+          13.395890166042824,
+          15.035849732477413,
+          14.335459756076773
+        ],
+        "median_worker_reduction_percent": 21.79047819262405,
+        "median_process_cpu_reduction_percent": 14.335459756076773
+      },
+      {
+        "ordinal": 10,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 4,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          23.095463586921618,
+          22.069240337719222,
+          25.811213670664667
+        ],
+        "process_cpu_reduction_percent": [
+          16.616902328789507,
+          15.629945112081668,
+          19.026356644639407
+        ],
+        "median_worker_reduction_percent": 23.095463586921618,
+        "median_process_cpu_reduction_percent": 16.616902328789507
+      },
+      {
+        "ordinal": 11,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 8,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          30.634728302334857,
+          29.214229270305047,
+          28.58467325713937
+        ],
+        "process_cpu_reduction_percent": [
+          25.41763516165062,
+          24.213653449739304,
+          23.78403031583072
+        ],
+        "median_worker_reduction_percent": 29.214229270305047,
+        "median_process_cpu_reduction_percent": 24.213653449739304
+      },
+      {
+        "ordinal": 12,
+        "recipe": {
+          "scenario": "factory194",
+          "unison": 1,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          -6.488882509878757,
+          0.6333973862217124,
+          -1.5759760945853518
+        ],
+        "process_cpu_reduction_percent": [
+          -3.7238827066896185,
+          -4.6852411617821055,
+          0.9687677176029807
+        ],
+        "median_worker_reduction_percent": -1.5759760945853518,
+        "median_process_cpu_reduction_percent": -3.7238827066896185
+      },
+      {
+        "ordinal": 13,
+        "recipe": {
+          "scenario": "factory194",
+          "unison": 2,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          -0.03595292132918537,
+          -4.884183525124253,
+          -1.5151934946047385
+        ],
+        "process_cpu_reduction_percent": [
+          1.2825678989603628,
+          -0.9394087182702737,
+          0.03414817954877636
+        ],
+        "median_worker_reduction_percent": -1.5151934946047385,
+        "median_process_cpu_reduction_percent": 0.03414817954877636
+      },
+      {
+        "ordinal": 14,
+        "recipe": {
+          "scenario": "factory194",
+          "unison": 4,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          -2.539012977753008,
+          3.3600037428184404,
+          -3.107866642342283
+        ],
+        "process_cpu_reduction_percent": [
+          -0.8248154142923569,
+          1.849606490156741,
+          -0.43830074173971667
+        ],
+        "median_worker_reduction_percent": -2.539012977753008,
+        "median_process_cpu_reduction_percent": -0.43830074173971667
+      },
+      {
+        "ordinal": 15,
+        "recipe": {
+          "scenario": "factory194",
+          "unison": 8,
+          "notes": 4,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          3.020460152122628,
+          -1.4493049862037477,
+          -0.5242446821056568
+        ],
+        "process_cpu_reduction_percent": [
+          1.418426303297371,
+          -0.42210138038558664,
+          -0.5667123079263758
+        ],
+        "median_worker_reduction_percent": -0.5242446821056568,
+        "median_process_cpu_reduction_percent": -0.42210138038558664
+      }
+    ],
+    "counters": {
+      "reference": {
+        "main": {
+          "callbacks": 144000,
+          "execution_overruns": 0,
+          "finish_deadline_misses": 0,
+          "releases_after_deadline": 0,
+          "missing_callbacks": 0,
+          "missing_frames": 0,
+          "expected_frames": 4608000,
+          "delivered_frames": 4608000,
+          "callback_rescued_blocks": 0
+        },
+        "silent_warmup": {
+          "callbacks": 1536,
+          "execution_overruns": 0,
+          "finish_deadline_misses": 47,
+          "releases_after_deadline": 47,
+          "missing_callbacks": 0,
+          "missing_frames": 0,
+          "expected_frames": 36864,
+          "delivered_frames": 36864,
+          "callback_rescued_blocks": 0
+        }
+      },
+      "candidate": {
+        "main": {
+          "callbacks": 144000,
+          "execution_overruns": 0,
+          "finish_deadline_misses": 1,
+          "releases_after_deadline": 1,
+          "missing_callbacks": 0,
+          "missing_frames": 0,
+          "expected_frames": 4608000,
+          "delivered_frames": 4608000,
+          "callback_rescued_blocks": 0
+        },
+        "silent_warmup": {
+          "callbacks": 1536,
+          "execution_overruns": 0,
+          "finish_deadline_misses": 47,
+          "releases_after_deadline": 47,
+          "missing_callbacks": 0,
+          "missing_frames": 0,
+          "expected_frames": 36864,
+          "delivered_frames": 36864,
+          "callback_rescued_blocks": 0
+        }
+      }
+    },
+    "independent_audit_passed": true,
+    "one_candidate_main_finish_miss": {
+      "already_past_deadline_at_wake_ns": 362932,
+      "wake_lateness_ns": 1029598,
+      "callback_wall_ns": 3000,
+      "callback_thread_cpu_ns": 2667,
+      "delivered_frames": 32,
+      "notes": 4,
+      "synthesis_lanes": 16
+    }
+  },
+  "stress": {
+    "aggregate_file": "final-stress-aggregate.json",
+    "aggregate_sha256": "22993b563a3e644466043949de9059df513fc339d1d6150762d316ec209cb538",
+    "plan_sha256": "62427dfa1861d4a6b10b1566012c58c7e83a6daae8d78fdacd3875d2a441e98b",
+    "oracle_sha256": "1d281cf0e0b9c0de2654483b493fd889d7a55cf56fceca562ad6b01cf97a645c",
+    "coverage_exactly_once": true,
+    "cases": 21,
+    "captures": 126,
+    "totals": {
+      "reference": {
+        "worker": {
+          "submitted": 136440,
+          "completed": 136440,
+          "expected_frames": 6096384,
+          "delivered_frames": 6096384,
+          "missing_frames": 0,
+          "missing_callbacks": 0,
+          "stale_frames": 0,
+          "rejected_requests": 0,
+          "rejected_frames": 0,
+          "dropped_response_frames": 0,
+          "requests_with_voice_steals": 42,
+          "worker_render_ns": 34253821374,
+          "worker_render_over_period": 0,
+          "expired_requests_coalesced": 0,
+          "expired_frames_skipped": 0
+        },
+        "phases": {
+          "all": {
+            "callbacks": 136440,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 37,
+            "finish_misses_after_already_late_wake": 37,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 37,
+            "expected_frames": 6096384,
+            "delivered_frames": 6096384,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "silent_warmup": {
+            "callbacks": 1440,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 37,
+            "finish_misses_after_already_late_wake": 37,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 37,
+            "expected_frames": 48384,
+            "delivered_frames": 48384,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "main": {
+            "callbacks": 135000,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 6048000,
+            "delivered_frames": 6048000,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "first16_main": {
+            "callbacks": 1008,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 69120,
+            "delivered_frames": 69120,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "remaining_main": {
+            "callbacks": 133992,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 5978880,
+            "delivered_frames": 5978880,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          }
+        }
+      },
+      "candidate": {
+        "worker": {
+          "submitted": 136440,
+          "completed": 136440,
+          "expected_frames": 6096384,
+          "delivered_frames": 6096384,
+          "missing_frames": 0,
+          "missing_callbacks": 0,
+          "stale_frames": 0,
+          "rejected_requests": 0,
+          "rejected_frames": 0,
+          "dropped_response_frames": 0,
+          "requests_with_voice_steals": 42,
+          "worker_render_ns": 22893259292,
+          "worker_render_over_period": 0,
+          "expired_requests_coalesced": 0,
+          "expired_frames_skipped": 0
+        },
+        "phases": {
+          "all": {
+            "callbacks": 136440,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 38,
+            "finish_misses_after_already_late_wake": 38,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 38,
+            "expected_frames": 6096384,
+            "delivered_frames": 6096384,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "silent_warmup": {
+            "callbacks": 1440,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 38,
+            "finish_misses_after_already_late_wake": 38,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 38,
+            "expected_frames": 48384,
+            "delivered_frames": 48384,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "main": {
+            "callbacks": 135000,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 6048000,
+            "delivered_frames": 6048000,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "first16_main": {
+            "callbacks": 1008,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 69120,
+            "delivered_frames": 69120,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "remaining_main": {
+            "callbacks": 133992,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 5978880,
+            "delivered_frames": 5978880,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          }
+        }
+      }
+    },
+    "per_case": [
+      {
+        "ordinal": 0,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 4,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          31.923907687948237,
+          31.836609417993234,
+          31.07779943791369
+        ],
+        "process_cpu_reduction_percent": [
+          24.569520483833372,
+          24.368278226643405,
+          23.978235919883172
+        ],
+        "median_worker_reduction_percent": 31.836609417993234,
+        "median_process_cpu_reduction_percent": 24.368278226643405
+      },
+      {
+        "ordinal": 1,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 4,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 128,
+          "configured": 128,
+          "callbacks": 750,
+          "warmup": 8,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          31.983243016713146,
+          31.67686653614816,
+          31.328098333610132
+        ],
+        "process_cpu_reduction_percent": [
+          25.911274135463223,
+          25.382677284985377,
+          24.538534568948855
+        ],
+        "median_worker_reduction_percent": 31.67686653614816,
+        "median_process_cpu_reduction_percent": 25.382677284985377
+      },
+      {
+        "ordinal": 2,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 4,
+          "notes": 16,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          30.33145393806751,
+          33.19341211149571,
+          32.19378488062604
+        ],
+        "process_cpu_reduction_percent": [
+          25.70921460648301,
+          28.622089966326957,
+          27.42414352670275
+        ],
+        "median_worker_reduction_percent": 32.19378488062604,
+        "median_process_cpu_reduction_percent": 27.42414352670275
+      },
+      {
+        "ordinal": 3,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 4,
+          "notes": 16,
+          "rate": 48000,
+          "delivered": 128,
+          "configured": 128,
+          "callbacks": 750,
+          "warmup": 8,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          31.989514209894722,
+          32.457618115776256,
+          31.954468546853775
+        ],
+        "process_cpu_reduction_percent": [
+          28.214383244481912,
+          28.616792109119494,
+          28.07591281093995
+        ],
+        "median_worker_reduction_percent": 31.989514209894722,
+        "median_process_cpu_reduction_percent": 28.214383244481912
+      },
+      {
+        "ordinal": 4,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 8,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          38.078514280571994,
+          35.50383127222546,
+          36.13351848286514
+        ],
+        "process_cpu_reduction_percent": [
+          32.48045208898057,
+          29.883937162542818,
+          30.56101320543756
+        ],
+        "median_worker_reduction_percent": 36.13351848286514,
+        "median_process_cpu_reduction_percent": 30.56101320543756
+      },
+      {
+        "ordinal": 5,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 8,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 128,
+          "configured": 128,
+          "callbacks": 750,
+          "warmup": 8,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          38.60368367526515,
+          37.51220290291182,
+          38.41094610097642
+        ],
+        "process_cpu_reduction_percent": [
+          33.49484722473333,
+          33.195739878319294,
+          33.80556683639999
+        ],
+        "median_worker_reduction_percent": 38.41094610097642,
+        "median_process_cpu_reduction_percent": 33.49484722473333
+      },
+      {
+        "ordinal": 6,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 8,
+          "notes": 16,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          38.683784099031605,
+          37.88753909027638,
+          38.31524634785435
+        ],
+        "process_cpu_reduction_percent": [
+          35.80217200435099,
+          35.02722024775561,
+          35.36542785525538
+        ],
+        "median_worker_reduction_percent": 38.31524634785435,
+        "median_process_cpu_reduction_percent": 35.36542785525538
+      },
+      {
+        "ordinal": 7,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 8,
+          "notes": 16,
+          "rate": 48000,
+          "delivered": 128,
+          "configured": 128,
+          "callbacks": 750,
+          "warmup": 8,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          38.16888432396297,
+          39.34568239980724,
+          38.1754446442351
+        ],
+        "process_cpu_reduction_percent": [
+          35.79473170622593,
+          37.13236818034857,
+          35.7264075509257
+        ],
+        "median_worker_reduction_percent": 38.1754446442351,
+        "median_process_cpu_reduction_percent": 35.79473170622593
+      },
+      {
+        "ordinal": 8,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 4,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          27.181514265008666,
+          28.037493484279974,
+          27.379876303703064
+        ],
+        "process_cpu_reduction_percent": [
+          22.977169252530615,
+          23.50339793325048,
+          22.9508696725107
+        ],
+        "median_worker_reduction_percent": 27.379876303703064,
+        "median_process_cpu_reduction_percent": 22.977169252530615
+      },
+      {
+        "ordinal": 9,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 4,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 128,
+          "configured": 128,
+          "callbacks": 750,
+          "warmup": 8,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          29.18170885693019,
+          27.66583012953796,
+          27.989812939235726
+        ],
+        "process_cpu_reduction_percent": [
+          25.733415558100603,
+          23.94146064222791,
+          24.001791067790734
+        ],
+        "median_worker_reduction_percent": 27.989812939235726,
+        "median_process_cpu_reduction_percent": 24.001791067790734
+      },
+      {
+        "ordinal": 10,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 4,
+          "notes": 16,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          28.015377801237552,
+          27.316252902604198,
+          27.42080025501854
+        ],
+        "process_cpu_reduction_percent": [
+          25.73016503147507,
+          24.76867214621197,
+          24.786001206350015
+        ],
+        "median_worker_reduction_percent": 27.42080025501854,
+        "median_process_cpu_reduction_percent": 24.786001206350015
+      },
+      {
+        "ordinal": 11,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 4,
+          "notes": 16,
+          "rate": 48000,
+          "delivered": 128,
+          "configured": 128,
+          "callbacks": 750,
+          "warmup": 8,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          28.3095720310497,
+          27.9921827188785,
+          28.761930573754203
+        ],
+        "process_cpu_reduction_percent": [
+          26.281157651556875,
+          25.87869608949066,
+          26.668741632207414
+        ],
+        "median_worker_reduction_percent": 28.3095720310497,
+        "median_process_cpu_reduction_percent": 26.281157651556875
+      },
+      {
+        "ordinal": 12,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 8,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          31.180183191487753,
+          31.848340407486376,
+          30.980075003459383
+        ],
+        "process_cpu_reduction_percent": [
+          27.688832555603547,
+          28.64740841572001,
+          27.62228859705036
+        ],
+        "median_worker_reduction_percent": 31.180183191487753,
+        "median_process_cpu_reduction_percent": 27.688832555603547
+      },
+      {
+        "ordinal": 13,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 8,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 128,
+          "configured": 128,
+          "callbacks": 750,
+          "warmup": 8,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          32.19572759532271,
+          32.650753977863964,
+          32.07072073141993
+        ],
+        "process_cpu_reduction_percent": [
+          29.53299527482265,
+          29.833644696765937,
+          29.306186632047616
+        ],
+        "median_worker_reduction_percent": 32.19572759532271,
+        "median_process_cpu_reduction_percent": 29.53299527482265
+      },
+      {
+        "ordinal": 14,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 8,
+          "notes": 16,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          32.199466785390186,
+          32.372552540102106,
+          32.46800605241364
+        ],
+        "process_cpu_reduction_percent": [
+          30.663095915035676,
+          30.758725591106117,
+          30.87671732600803
+        ],
+        "median_worker_reduction_percent": 32.372552540102106,
+        "median_process_cpu_reduction_percent": 30.758725591106117
+      },
+      {
+        "ordinal": 15,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 8,
+          "notes": 16,
+          "rate": 48000,
+          "delivered": 128,
+          "configured": 128,
+          "callbacks": 750,
+          "warmup": 8,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          32.13525754363301,
+          32.47499381919175,
+          32.19486341911738
+        ],
+        "process_cpu_reduction_percent": [
+          30.829066941220162,
+          31.063704969866677,
+          30.867329454500393
+        ],
+        "median_worker_reduction_percent": 32.19486341911738,
+        "median_process_cpu_reduction_percent": 30.867329454500393
+      },
+      {
+        "ordinal": 16,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 8,
+          "notes": 16,
+          "rate": 44100,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          36.570031658381566,
+          36.97955463132525,
+          36.92284399001687
+        ],
+        "process_cpu_reduction_percent": [
+          33.981294829121936,
+          34.46901871389054,
+          34.33559251446743
+        ],
+        "median_worker_reduction_percent": 36.92284399001687,
+        "median_process_cpu_reduction_percent": 34.33559251446743
+      },
+      {
+        "ordinal": 17,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 8,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "retrigger"
+        },
+        "worker_reduction_percent": [
+          38.42479643728517,
+          38.455353136592784,
+          38.368476973029644
+        ],
+        "process_cpu_reduction_percent": [
+          35.699822595803546,
+          35.83733517798046,
+          35.683362443554564
+        ],
+        "median_worker_reduction_percent": 38.42479643728517,
+        "median_process_cpu_reduction_percent": 35.699822595803546
+      },
+      {
+        "ordinal": 18,
+        "recipe": {
+          "scenario": "classic",
+          "unison": 8,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "live"
+        },
+        "worker_reduction_percent": [
+          34.606858109345794,
+          33.86757337640759,
+          33.259492504420294
+        ],
+        "process_cpu_reduction_percent": [
+          28.916317173341444,
+          27.913168640387454,
+          27.32922547289248
+        ],
+        "median_worker_reduction_percent": 33.86757337640759,
+        "median_process_cpu_reduction_percent": 27.913168640387454
+      },
+      {
+        "ordinal": 19,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 8,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "retrigger"
+        },
+        "worker_reduction_percent": [
+          32.440469415108595,
+          31.926216274344434,
+          32.18502736463885
+        ],
+        "process_cpu_reduction_percent": [
+          30.913192804508416,
+          30.380321146172307,
+          30.57702833855396
+        ],
+        "median_worker_reduction_percent": 32.18502736463885,
+        "median_process_cpu_reduction_percent": 30.57702833855396
+      },
+      {
+        "ordinal": 20,
+        "recipe": {
+          "scenario": "factory181",
+          "unison": 8,
+          "notes": 8,
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "callbacks": 3000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "live"
+        },
+        "worker_reduction_percent": [
+          27.55067867308575,
+          28.040099640888695,
+          27.681251884985326
+        ],
+        "process_cpu_reduction_percent": [
+          24.299599517018855,
+          24.712032114667316,
+          24.535062276062103
+        ],
+        "median_worker_reduction_percent": 27.681251884985326,
+        "median_process_cpu_reduction_percent": 24.535062276062103
+      }
+    ]
+  },
+  "stability": {
+    "aggregate_file": "final-stability-aggregate.json",
+    "aggregate_sha256": "3866525aef0eb851abb35e618e4c2a0ff1826e8e052358d72a9413fdbde20434",
+    "plan_sha256": "12570bc7a8614be3267b6eeeac547ea920057071fd6c774581d161501e5f1415",
+    "oracle_sha256": "a0917e1e5e78af4c210da9be24c7156b37b1894093db56f0e2cbd5d30ab0bffb",
+    "coverage_exactly_once": true,
+    "cases": 1,
+    "captures": 6,
+    "totals": {
+      "reference": {
+        "worker": {
+          "submitted": 36096,
+          "completed": 36096,
+          "expected_frames": 1154304,
+          "delivered_frames": 1154304,
+          "missing_frames": 0,
+          "missing_callbacks": 0,
+          "stale_frames": 0,
+          "rejected_requests": 0,
+          "rejected_frames": 0,
+          "dropped_response_frames": 0,
+          "requests_with_voice_steals": 0,
+          "worker_render_ns": 12579890038,
+          "worker_render_over_period": 24,
+          "expired_requests_coalesced": 0,
+          "expired_frames_skipped": 0
+        },
+        "phases": {
+          "all": {
+            "callbacks": 36096,
+            "execution_overruns": 5,
+            "scheduled_finish_misses": 14,
+            "finish_misses_after_already_late_wake": 8,
+            "finish_misses_with_wake_before_deadline": 6,
+            "releases_after_deadline": 8,
+            "expected_frames": 1154304,
+            "delivered_frames": 1154304,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "silent_warmup": {
+            "callbacks": 96,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 3,
+            "finish_misses_after_already_late_wake": 3,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 3,
+            "expected_frames": 2304,
+            "delivered_frames": 2304,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "main": {
+            "callbacks": 36000,
+            "execution_overruns": 5,
+            "scheduled_finish_misses": 11,
+            "finish_misses_after_already_late_wake": 5,
+            "finish_misses_with_wake_before_deadline": 6,
+            "releases_after_deadline": 5,
+            "expected_frames": 1152000,
+            "delivered_frames": 1152000,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "first16_main": {
+            "callbacks": 48,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 1536,
+            "delivered_frames": 1536,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "remaining_main": {
+            "callbacks": 35952,
+            "execution_overruns": 5,
+            "scheduled_finish_misses": 11,
+            "finish_misses_after_already_late_wake": 5,
+            "finish_misses_with_wake_before_deadline": 6,
+            "releases_after_deadline": 5,
+            "expected_frames": 1150464,
+            "delivered_frames": 1150464,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          }
+        }
+      },
+      "candidate": {
+        "worker": {
+          "submitted": 36096,
+          "completed": 36096,
+          "expected_frames": 1154304,
+          "delivered_frames": 1154304,
+          "missing_frames": 0,
+          "missing_callbacks": 0,
+          "stale_frames": 0,
+          "rejected_requests": 0,
+          "rejected_frames": 0,
+          "dropped_response_frames": 0,
+          "requests_with_voice_steals": 0,
+          "worker_render_ns": 8515996463,
+          "worker_render_over_period": 0,
+          "expired_requests_coalesced": 0,
+          "expired_frames_skipped": 0
+        },
+        "phases": {
+          "all": {
+            "callbacks": 36096,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 3,
+            "finish_misses_after_already_late_wake": 3,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 3,
+            "expected_frames": 1154304,
+            "delivered_frames": 1154304,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "silent_warmup": {
+            "callbacks": 96,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 3,
+            "finish_misses_after_already_late_wake": 3,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 3,
+            "expected_frames": 2304,
+            "delivered_frames": 2304,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "main": {
+            "callbacks": 36000,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 1152000,
+            "delivered_frames": 1152000,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "first16_main": {
+            "callbacks": 48,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 1536,
+            "delivered_frames": 1536,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          },
+          "remaining_main": {
+            "callbacks": 35952,
+            "execution_overruns": 0,
+            "scheduled_finish_misses": 0,
+            "finish_misses_after_already_late_wake": 0,
+            "finish_misses_with_wake_before_deadline": 0,
+            "releases_after_deadline": 0,
+            "expected_frames": 1150464,
+            "delivered_frames": 1150464,
+            "missing_frames": 0,
+            "missing_callbacks": 0,
+            "rescued_blocks": 0,
+            "invalid_wall_clocks": 0,
+            "invalid_cpu_clocks": 0
+          }
+        }
+      }
+    },
+    "per_case": [
+      {
+        "ordinal": 0,
+        "recipe": {
+          "scenario": "factory181",
+          "rate": 48000,
+          "delivered": 32,
+          "configured": 128,
+          "unison": 8,
+          "notes": 16,
+          "callbacks": 12000,
+          "warmup": 32,
+          "adaptive": 0,
+          "workers": 1,
+          "pattern": "held"
+        },
+        "worker_reduction_percent": [
+          32.68996764968881,
+          32.185037170478424,
+          32.03601971514758
+        ],
+        "process_cpu_reduction_percent": [
+          31.216220960610308,
+          30.67821963257902,
+          30.44399532240999
+        ],
+        "median_worker_reduction_percent": 32.185037170478424,
+        "median_process_cpu_reduction_percent": 30.67821963257902
+      }
+    ]
+  },
+  "retained_local_evidence_sha256": {
+    "final-performance-findings.json": "8f65bb8ac54238659ddb45d2012a346066625030d02fb2d6f6e197636fdf5321",
+    "final-primary-summary.json": "ca248a584ec8800d65cc2ea1c932ca86a191811f6496160249f031c65cab6d3e",
+    "final-primary-independent-audit.json": "7d10d8e04458f39217372054e6311d82d0884c552fc9cb3e06857d59092b5685",
+    "final-stress-aggregate.json": "22993b563a3e644466043949de9059df513fc339d1d6150762d316ec209cb538",
+    "final-stability-aggregate.json": "3866525aef0eb851abb35e618e4c2a0ff1826e8e052358d72a9413fdbde20434",
+    "final-primary-plan.json": "177e011c9f6ef1d38b0872b6205d9f4d79359dbdea4ac1420301f99285d56d05",
+    "final-stress-plan.json": "62427dfa1861d4a6b10b1566012c58c7e83a6daae8d78fdacd3875d2a441e98b",
+    "final-stability-plan.json": "12570bc7a8614be3267b6eeeac547ea920057071fd6c774581d161501e5f1415"
+  },
+  "limits": [
+    "Worker render nanoseconds are aggregate elapsed render time, not worker thread CPU.",
+    "Process CPU covers the whole host process during the stream before final drain.",
+    "Stability quarters contain callback-thread CPU/wall, delivery and best-effort pending snapshots; no per-quarter worker cost is measured.",
+    "Startup and main outcomes remain separate; no outliers, retries or failed counters are filtered.",
+    "No MPC callback, listening or universal deadline guarantee follows from these host results.",
+    "Primary controls include small regressions; this is not a universal generator speedup.",
+    "Stability baseline outliers concentrate in pair 0 first quarter; both variants delivered all audio. No causal dropout-fix claim.",
+    "Candidate stability pending snapshots remained 1 and callback CPU mean was about 1.55 to 1.50 us first-to-last quarter; no per-quarter worker CPU measurement.",
+    "Eight-second stability observation is not a long-play guarantee.",
+    "No main push, installation or restart performed for this optimization."
+  ]
+}

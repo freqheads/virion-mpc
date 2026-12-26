@@ -135,6 +135,60 @@ were already late in this instrumented host. Thus this result establishes
 additional compute headroom and complete audio delivery in this cohort, not a
 universal absence of late host callbacks or MPC deadline qualification.
 
-The fixed 21-case high-note/live/SRC cohort and the separate 8-second hold
-passed exact sound/count qualification. Their paced results are recorded after
-the remaining short, independently coordinated batches.
+## Final high-note and stability results
+
+All 21 fixed stress cases completed three AB/BA pairs each, followed by three
+pairs of the separately qualified 8-second BodyROX hold. Together with the
+primary screen, this is 228 final captures, with no omitted or retried cases.
+Stress batches retained consecutive frozen ordinals across independently
+coordinated quiet windows. These are desktop ARM64 instrumented SDK results.
+
+At 16 held notes and Unison 8 (128 synthesis lanes), median reductions were:
+
+| Workload | Host rate / delivered block | Worker render time | Whole-process CPU |
+| --- | --- | ---: | ---: |
+| Authored Classic | 48 kHz / 32 | 38.32% | 35.37% |
+| Authored Classic | 48 kHz / 128 | 38.18% | 35.79% |
+| BodyROX | 48 kHz / 32 | 32.37% | 30.76% |
+| BodyROX | 48 kHz / 128 | 32.19% | 30.87% |
+| Authored Classic with SRC | 44.1 kHz / 32 | 36.92% | 34.34% |
+
+All 63 stress pairs reduced both elapsed worker render time and whole-process
+CPU. Per-case median reductions range from 27.38–38.42% and 22.98–35.79%,
+respectively, including live Unison edits and retriggers. Both variants had
+zero main-phase execution overruns, scheduled-finish misses, missing/stale/
+rejected/dropped/expired frames, rescues or worker-over-period events. Startup
+scheduled-finish misses were 37 reference / 38 candidate; all had already-late
+host wakes. At 44.1 kHz, reported latency was 376 frames and worker delay was
+256, equal between variants; the 48 kHz delay remained 256 frames.
+
+The separate 8-second hold retained 16 notes and 128 synthesis lanes in every
+capture, with no steals or missing audio. Median elapsed worker render time
+fell 32.19% and whole-process CPU fell 30.68%. Reference versus candidate
+counts were 24 versus 0 worker-over-period events, 5 versus 0 main execution
+overruns and 11 versus 0 main scheduled-finish misses. The reference outliers
+clustered in the first quarter of the first pair, and both variants delivered
+all audio; this does not establish that the optimization causally fixed
+dropouts. Startup misses were 3 per variant, separate from these main counts.
+
+Candidate pending snapshots remained at one, and callback-thread CPU averaged
+about 1.55 us in the first quarter versus 1.50 us in the last. This shows no
+growth in those observations over eight seconds, not a long-play or worker-CPU
+growth proof: no per-quarter worker CPU was measured. Worker render time is
+elapsed time, while whole-process CPU includes all plugin threads.
+
+The final native SDK qualification passed all 256 resource-backed presets,
+state/audio and Engine Thread checks, 22 skin and 9 static checks, and host
+19/19 with zero warnings. No new parameter or generated UI change remains.
+The machine-readable [validation summary](../validation/unison-deadlines.json)
+records identities, all final per-case paired reductions and retained counters.
+Raw callback traces, failure reports and compiler/input hashes remain in the
+ignored local experiment evidence. Disposable binaries, builds, the detached
+baseline worktree and tools environment were removed after sealing the evidence,
+releasing approximately 149 MiB of logical file data. Original resources and
+shared Git stores remain intact.
+
+This establishes more compute headroom for the tested Classic Unison paths
+without changing their audio. MPC callback performance, listening acceptance
+and a universal absence of missed callbacks remain unqualified. The change is
+local; this task does not merge, push, install or restart the plugin.
