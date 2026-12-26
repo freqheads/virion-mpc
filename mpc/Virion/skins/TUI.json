@@ -415321,14 +415321,12 @@
               "componentData": {
                 "version": 1,
                 "name": "Settings health light AUDIO ENGINE ok",
-                "type": "Path",
+                "type": "Image",
                 "data": {
-                  "version": 1,
-                  "handleName": "Invalid",
-                  "path": "m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 c 4 15 1 12 1 8 c 1 4 4 1 8 1 z",
-                  "drawPath": true,
-                  "colour": "ff64d594",
-                  "opacity": 1.0
+                  "version": 2,
+                  "imageType": "Regular",
+                  "colour": "0",
+                  "image": "settings-health-ok.png"
                 }
               },
               "handle remapping": {
@@ -415349,14 +415347,12 @@
               "componentData": {
                 "version": 1,
                 "name": "Settings health light AUDIO ENGINE warning",
-                "type": "Path",
+                "type": "Image",
                 "data": {
-                  "version": 1,
-                  "handleName": "Invalid",
-                  "path": "m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 c 4 15 1 12 1 8 c 1 4 4 1 8 1 z",
-                  "drawPath": true,
-                  "colour": "fff45365",
-                  "opacity": 1.0
+                  "version": 2,
+                  "imageType": "Regular",
+                  "colour": "0",
+                  "image": "settings-health-warning.png"
                 }
               },
               "handle remapping": {
@@ -415366,7 +415362,7 @@
               "bounds": {
                 "version": 2,
                 "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
+                "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "878 28 16 16",
@@ -415418,14 +415414,12 @@
               "componentData": {
                 "version": 1,
                 "name": "Settings health light VOICE STEAL ok",
-                "type": "Path",
+                "type": "Image",
                 "data": {
-                  "version": 1,
-                  "handleName": "Invalid",
-                  "path": "m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 c 4 15 1 12 1 8 c 1 4 4 1 8 1 z",
-                  "drawPath": true,
-                  "colour": "ff64d594",
-                  "opacity": 1.0
+                  "version": 2,
+                  "imageType": "Regular",
+                  "colour": "0",
+                  "image": "settings-health-ok.png"
                 }
               },
               "handle remapping": {
@@ -415446,14 +415440,12 @@
               "componentData": {
                 "version": 1,
                 "name": "Settings health light VOICE STEAL warning",
-                "type": "Path",
+                "type": "Image",
                 "data": {
-                  "version": 1,
-                  "handleName": "Invalid",
-                  "path": "m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 c 4 15 1 12 1 8 c 1 4 4 1 8 1 z",
-                  "drawPath": true,
-                  "colour": "fff45365",
-                  "opacity": 1.0
+                  "version": 2,
+                  "imageType": "Regular",
+                  "colour": "0",
+                  "image": "settings-health-warning.png"
                 }
               },
               "handle remapping": {
@@ -415463,7 +415455,7 @@
               "bounds": {
                 "version": 2,
                 "acceptsHWFocus": "No",
-                "showWhenDataModelInvalid": "Show",
+                "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "1084 28 16 16",

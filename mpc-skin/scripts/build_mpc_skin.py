@@ -54,7 +54,7 @@ ENGINE_SETTINGS=(('project.engineThread','EngineThread','ENGINE THREAD','On audi
 VOICE_SETTINGS=('keyMode','tiModulation.portamento')
 AMP_SETTINGS=('amplitudeVelocityAmount','ti2Amplitude3')
 SETTINGS_HEALTH_LIGHTS=(('AUDIO ENGINE',878,(1,2)),('VOICE STEAL',1084,(2,3)))
-SETTINGS_HEALTH_COLOURS=('ff64d594','fff45365')
+SETTINGS_HEALTH_ART=(('ok','#64d594'),('warning','#f45365'))
 SETTINGS_HEALTH_CHOICES=('Healthy','Audio missed','Audio missed and voice stolen','Voice stolen')
 LEGACY_ENVELOPE_FIELDS=('ti2Amplitude','ti2FilterEnvelope',
                         *(f'ti2Amplitude{i}' for i in (0,1,2,4)),
@@ -278,6 +278,10 @@ def make_assets(out):
         strip.save(out/name)
     for n,colour in [('red',RED),('grey','#d2d4db')]:
         im=Image.new('RGBA',(24,24));d=ImageDraw.Draw(im);d.ellipse((2,2,21,21),fill=colour,outline=WHITE,width=2);im.save(out/f'puck-{n}.png')
+    for state,colour in SETTINGS_HEALTH_ART:
+        lamp=Image.new('RGBA',(64,64))
+        ImageDraw.Draw(lamp).ellipse((4,4,59,59),fill=colour)
+        lamp.resize((16,16),Image.Resampling.LANCZOS).save(out/f'settings-health-{state}.png')
     for selected in (False,True):
         im=Image.new('RGBA',(128,48));d=ImageDraw.Draw(im);d.rounded_rectangle((0,0,127,47),radius=6,fill='#a21931' if selected else '#292c31',outline=RED if selected else EDGE,width=2);im.save(out/f'graph-select-{"on" if selected else "off"}.png')
 
@@ -527,17 +531,16 @@ def build(sdk, *, native_tabs=False):
             pass
         elif page['kind']=='settings':
             handle=f'Parameter {byid["visual.settings.health"]}'
-            lamp_path=('m 8 1 c 12 1 15 4 15 8 c 15 12 12 15 8 15 '
-                       'c 4 15 1 12 1 8 c 1 4 4 1 8 1 z')
             for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
                 children.append(label(title+' status',title,f'{x+24} 24 146 24',15,'fff4f3ef',
                                       align='left verticallyCentred'))
-                for state,colour in zip(('ok','warning'),SETTINGS_HEALTH_COLOURS):
-                    gates=[f'RangedEnabling/{first}/{last}/4/{handle}'] if state=='warning' else None
-                    children.append(ui.entry(f'Settings health light {title} {state}','Path',
-                        ui.obj(('version',1),('handleName','Invalid'),('path',lamp_path),
-                               ('drawPath',True),('colour',colour),('opacity',1.0)),
-                        f'{x} 28 16 16','No','Show','Always',invalidating=gates))
+                for state,_ in SETTINGS_HEALTH_ART:
+                    warning=state=='warning'
+                    gates=[f'RangedEnabling/{first}/{last}/4/{handle}'] if warning else None
+                    children.append(ui.entry(f'Settings health light {title} {state}','Image',
+                        ui.obj(('version',2),('imageType','Regular'),('colour','0'),
+                               ('image',f'settings-health-{state}.png')),
+                        f'{x} 28 16 16','No','Hide' if warning else 'Show','Always',invalidating=gates))
             for x,y,w,h in ((24,92,1232,164),(24,278,440,298),(488,278,768,298)):
                 d.rounded_rectangle((x,y,x+w,y+h),radius=8,fill=PANEL,outline=EDGE)
             d.text((510,296),'ENGINE · ON AUDIO RESTART',font=font(17,True),fill=WHITE)
@@ -1094,8 +1097,8 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs):
         if page['kind']=='settings':
             health=round(params[byid['visual.settings.health']]['default'])
             for title,x,(first,last) in SETTINGS_HEALTH_LIGHTS:
-                colour=SETTINGS_HEALTH_COLOURS[first<=health<=last]
-                d.ellipse((x+1,29,x+15,43),fill='#'+colour[2:])
+                state,_=SETTINGS_HEALTH_ART[first<=health<=last]
+                paste(im,f'settings-health-{state}.png',x,28)
                 d.text((x+24,36),title,font=font(15),fill=WHITE,anchor='lm')
             selected=round(params[byid['project.engineWorkerCount']]['default'])
             d.text((992,358),'ENGINE WORKERS',font=font(17),fill=WHITE,anchor='lm')

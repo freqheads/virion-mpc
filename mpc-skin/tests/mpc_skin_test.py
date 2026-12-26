@@ -427,9 +427,7 @@ class MpcSkinTests(unittest.TestCase):
         for tab in self.logical_pages:
             for node in self._native_leaves(tab['componentDefinition']['componentsData']):
                 self.assertFalse(gates & set(node['bounds'].get('additionalInvalidatingHandles',[])))
-                if tab['tabName']=='SETTINGS' and node['componentData']['name'].startswith('Settings health light '):
-                    self.assertEqual(node['componentData']['type'],'Path')
-                else:self.assertNotIn(node['componentData']['type'],('Path','Plotter'))
+                self.assertNotIn(node['componentData']['type'],('Path','Plotter'))
                 data=node['componentData']['data']
                 if node['componentData']['type']=='Envelope' and data['envelopeType']=='Pitch':
                     self._assert_native_curve(node);curves.append(node)
@@ -1612,17 +1610,24 @@ class MpcSkinTests(unittest.TestCase):
             self.assertIsNotNone(matched)
             first,last=map(int,matched.groups())
             self.assertEqual({state for state in range(4) if first<=state<=last},red_states)
-            for lamp,colour in ((green,'ff64d594'),(red,'fff45365')):
-                with self.subTest(indicator=title,colour=colour):
+            for lamp,state,colour in ((green,'ok',(100,213,148,255)),(red,'warning',(244,83,101,255))):
+                with self.subTest(indicator=title,state=state):
                     bounds=lamp['bounds']
                     _,y,w,h=map(int,bounds['bounds'].split())
                     self.assertLessEqual(y+h,72)
-                    self.assertEqual(w,h)
+                    self.assertEqual((w,h),(16,16))
                     self.assertEqual(bounds['acceptsHWFocus'],'No')
+                    self.assertEqual(bounds['whenVisible'],'Always')
+                    self.assertEqual(bounds['showWhenDataModelInvalid'],'Hide' if state=='warning' else 'Show')
                     self.assertEqual(lamp['handle remapping']['map'],[])
-                    self.assertEqual(lamp['componentData']['type'],'Path')
-                    self.assertEqual(lamp['componentData']['data']['handleName'],'Invalid')
-                    self.assertEqual(lamp['componentData']['data']['colour'],colour)
+                    component=lamp['componentData']
+                    image=f'settings-health-{state}.png'
+                    self.assertEqual(component['type'],'Image')
+                    self.assertEqual(component['data'],dict(version=2,imageType='Regular',colour='0',image=image))
+                    with Image.open(PROJECT/'skins'/image) as asset:
+                        self.assertEqual((asset.mode,asset.size),('RGBA',(w,h)))
+                        self.assertEqual(asset.getpixel((8,8)),colour)
+                        self.assertEqual(asset.getpixel((0,0))[3],0)
         for other in self.logical_pages:
             if other is tab:continue
             self.assertFalse(any(node['componentData']['name'].startswith('Settings health light ')
@@ -2400,6 +2405,8 @@ class MpcSkinTests(unittest.TestCase):
         lamps=[node for node in settings['componentDefinition']['componentsData']
                if node['componentData']['name'].startswith('Settings health light ')]
         self.assertEqual(len(lamps),4)
+        self.assertEqual({lamp['componentData']['data']['image'] for lamp in lamps},
+                         {'settings-health-ok.png','settings-health-warning.png'})
         self.assertEqual([gate for lamp in lamps for gate in lamp['bounds'].get('additionalInvalidatingHandles',[])],
                          [f'RangedEnabling/1/2/4/Parameter {health}',f'RangedEnabling/2/3/4/Parameter {health}'])
         self.assertNotIn('browser.command',published)
