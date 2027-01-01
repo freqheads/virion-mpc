@@ -46,6 +46,10 @@ never-wet Mix0 endpoint is separately qualified without curve data. Hard4
 remains approximate; its valid Drive/full signed24 input domain reaches live
 physical voice-template memory, requiring the actual runtime owner rather than
 a frozen table. Wider engine gaps remain open.
+The [explicit distortion ownership cleanup](ti2-distortion-routing-ownership.md)
+also removes the now-unreachable generic tanh route and its normalization cache,
+with exact frozen-source preservation. This does not remove Hard's remaining
+approximation or complete the wider target.
 
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and

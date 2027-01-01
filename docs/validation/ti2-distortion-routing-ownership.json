@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "base_commit": "598d4fdf0a0216cb1636268a50f4f65eb97f47bd",
+  "dsp_lab_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "scope": "Remove unreachable generic tanh/normalization path; existing native selector owners and remaining Hard approximation unchanged",
+  "engine_fallback_removal_complete": false,
+  "remaining_distortion_substitutes": [
+    4
+  ],
+  "source_sha256": {
+    "include/virion/effects.hpp": "2eaa1111acab9937a38a106c87593258455f84197cb7b2f52592d3ccdfb29fad",
+    "research/distortion_routing_probe.cpp": "675a20b7f6080232f3c229e64ae445fa47c93d39e6fee737d6aafbef04241b27"
+  },
+  "preservation": {
+    "receipt_sha256": "e41d3dc751a24c8724795c20791d8b7b8eb9a329b48bbde9bd2dfc05aec351a0",
+    "cases_per_variant": 4160,
+    "frames_per_case": 257,
+    "selectors": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "rates": [
+      8000,
+      44100,
+      48000,
+      96000,
+      192000
+    ],
+    "cohorts": [
+      "ordinary/expanded",
+      "authored/imported",
+      "production/research",
+      "absent/present synthetic resources",
+      "disabled/enabled distortion",
+      "Drive/Mix/matrix automation",
+      "reset/tails"
+    ],
+    "runs": [
+      {
+        "optimization": "-O2",
+        "equal": true,
+        "bytes": 17405444,
+        "sha256": "954658914f5ad03dcab8e0c0bc767986d2a879a70576094ee2380e2596fa3eab"
+      },
+      {
+        "optimization": "-O3",
+        "equal": true,
+        "bytes": 17405444,
+        "sha256": "954658914f5ad03dcab8e0c0bc767986d2a879a70576094ee2380e2596fa3eab"
+      }
+    ],
+    "fitted_gain": false,
+    "fitted_delay": false,
+    "normalization": false,
+    "claim": "Exact same-platform preservation with synthetic resources; not a new TI2-fidelity cohort"
+  },
+  "native_gate": {
+    "receipt_sha256": "82751f28091275ef9d55f25381389e02945a54bd72b91ca6b767a4d52a56b767",
+    "passed": true,
+    "compiler_invocations": 251,
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "sdk": {
+    "receipt_sha256": "70148faa66ec84f6c1047fcae34fc2326d994260f1dcd094a82ef468e761cf2a",
+    "passed": 19,
+    "warnings": 0,
+    "failures": 0,
+    "parameters_restored": 2084,
+    "state_byte_identical": true,
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "limitations": [
+    "Hard4 and the standalone portable Hard transfer remain approximate.",
+    "Shared canonical startup/program/note/cache/quality/voice/filter/FX scheduling is still not the ordinary renderer.",
+    "No complete engine/preset/ARM/device/CPU parity claim."
+  ],
+  "all_completed_owned_workspaces_removed": true
+}

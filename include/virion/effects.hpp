@@ -294,7 +294,7 @@ public:
             resetChorus();
         }
         // The selector owns the transfer. Patch provenance and FX profile
-        // only determine the surrounding insert order and legacy fallback.
+        // only determine the surrounding insert order.
         tiDistortion_.configure(baseSettings_.distortionType,
                                 baseSettings_.distortionHighCutHz,true,
                                 baseSettings_.distortionTone,baseSettings_.distortionTreble,
@@ -480,7 +480,7 @@ public:
             for(auto& channel:comb_)for(auto& line:channel)line.reset();
             for(auto& channel:allpass_)for(auto& line:channel)line.reset();
         }
-        damping_={};phase_ = 0.0; classicChorusStarted_=false; normalizationValid_=false; activeModules_=0;
+        damping_={};phase_ = 0.0; classicChorusStarted_=false; activeModules_=0;
     }
 private:
     void setLegacyControls(const EffectsSettings& settings, bool immediate) {
@@ -699,10 +699,11 @@ private:
             result=researchModels_?extended_.processTICharacter(input):input;
             if(equalizer && !equalizerAfterCarrier)result=processEqualizer(result);
             if(eqBeforeHighpass)result=busHighpass(result);
-            if (distortion&&tiDistortion_.enabled()) {
+            // All other nonzero selectors are owned by the native branch
+            // above, including missing-resource admission. Only Hard4 reaches
+            // this branch; its explicitly selected processor is configured.
+            if (distortion) {
                 result = processTIDistortion(result, c[drive], c[distortionMix]);
-            } else if (distortion) {
-                result=processFallbackDistortion(result,c[drive],c[distortionMix],distortionType);
             }
         }
         if(!baseSettings_.ti2CharacterRawValid)result=analogBoost_.process(result);
@@ -931,16 +932,6 @@ private:
         if(result&&nativeCommonDistortion_.wetWork())recordWetWork(EffectModule::distortion);
         return result;
     }
-    Stereo processFallbackDistortion(Stereo input,double drive,double mix,unsigned type) {
-        if(!normalizationValid_ || normalizationDrive_!=drive ||
-           std::signbit(normalizationDrive_)!=std::signbit(drive)) {
-            normalizationDrive_=drive;normalization_=std::tanh(drive);normalizationValid_=true;
-        }
-        const auto weight=importedTI_ && !researchModels_ && type==6
-            ? ti2::LegacyDistortion::mixWeight(mix) : mix;
-        return {blend(input.left,std::tanh(drive*input.left)/normalization_,weight),
-                blend(input.right,std::tanh(drive*input.right)/normalization_,weight)};
-    }
     template<class BusHighpass>
     std::optional<Stereo> processExpandedInserts(Stereo input,BusHighpass& busHighpass,bool originalInserts) {
         const auto& fx=extended_.settings();
@@ -956,7 +947,6 @@ private:
         const bool hasTITransfer=tiDistortion_.enabled();
         const bool distortion=admit(EffectModule::distortion,(originalInserts||hasTITransfer)&&
             fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0);
-        const bool recovered=distortion&&hasTITransfer;
         const bool nativeEq=baseSettings_.ti2EqualizerRawValid && ti2::equalizer::enabledBands(baseSettings_);
         const bool eqBeforeHighpass=originalInserts&&nativeEq&&!distortion;
         if(distortion)recordWetWork(EffectModule::distortion);
@@ -964,8 +954,7 @@ private:
         auto signal=nativeEq?processRecoveredEqualizer(input):std::optional<Stereo>{extended_.processTIEqualizer(input)};
         if(!signal)return {};
         if(distortion) {
-            *signal=recovered?processTIDistortion(*signal,fx.drive,fx.distortionMix):
-                processFallbackDistortion(*signal,fx.drive,fx.distortionMix,fx.distortionType);
+            *signal=processTIDistortion(*signal,fx.drive,fx.distortionMix);
         }
         if(eqBeforeHighpass)*signal=busHighpass(*signal);
         if(!originalInserts)signal=extended_.processDistortion(*signal,!hasTITransfer);
@@ -995,7 +984,7 @@ private:
             extended_.resetModule(module);
             if(module==EffectModule::chorus)resetChorus();
             else if(module==EffectModule::delay)for(auto& d:delay_)d.reset();
-            else if(module==EffectModule::distortion){tiDistortion_.reset();normalizationValid_=false;}
+            else if(module==EffectModule::distortion){tiDistortion_.reset();}
             else if(module==EffectModule::reverb){room_.reset();for(auto& c:comb_)for(auto& d:c)d.reset();for(auto& c:allpass_)for(auto& d:c)d.reset();damping_={};}
         }
         return enabled;
@@ -1086,6 +1075,5 @@ private:
     std::array<std::array<double,4>,2> damping_{},combLength_{};
     std::array<std::array<double,2>,2> allpassLength_{};
     double rate_ = 48000.0, phase_ = 0.0;
-    double normalizationDrive_=0,normalization_=0;bool normalizationValid_=false;
 };
 } // namespace virion
