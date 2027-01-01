@@ -1,0 +1,81 @@
+{
+  "scope": "Native P5CC42 bank arbitration and two-bank context swap; integrated supervisor owner. Not ordinary renderer activation or completion of all fallback removal.",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "source_sha256": {
+    "include/virion/ti2_canonical_buffer_cache.hpp": "6bf8c413fde143a305ff0848921535ff3ce328e4c01f794a8611cdee10819d36",
+    "include/virion/ti2_canonical_program_supervisor.hpp": "70c584e4ccc464e9ebb74b91e52990062dae44d0b4d879bc9b6a5dcd2bd1e943",
+    "comparison/reference/canonical_buffer_cache_check.cpp": "c2a59c6305d13cc25d562e7ab287f86cbd4c0cc83a2ee4c29b8d3b6b23f23d99",
+    "tests/ti2_canonical_buffer_cache_test.cpp": "16fb6aad03d3c533b46b5285515530016fd98cc80e1bfaf3a6c2c361af1f9f7b",
+    "research/check_canonical_buffer_cache.py": "288ba2e9ce634cc46432c9f982af6fb553e33f0bae72fb15771e00110f712dcc",
+    "Makefile": "eea843c054a440cbfd1a1830b00b022aa999b74749200057d974f86e153d1e6e"
+  },
+  "original": {
+    "scenarios_per_variant": 128,
+    "variants": [
+      "O2",
+      "UBSan"
+    ],
+    "bank_copies_per_variant": 30,
+    "exact_state_and_physical_checks_per_variant": 134221184,
+    "maximum_journal_writes": 6166,
+    "maximum_error": 0,
+    "independent_retained_native_memory": true,
+    "supervisor_dispatch_transaction_identical": true
+  },
+  "native_contract": {
+    "asan_ubsan_pass": true,
+    "missing_prefetch_checked_at": "X78601",
+    "pending_reads": true,
+    "budget_rollback": true,
+    "capacity_rollback": true,
+    "composed_tail_rollback": true,
+    "explicit_publication": true,
+    "processing_allocations": 0
+  },
+  "supervisor_preservation": {
+    "scenarios": 3072,
+    "exact_checks": 3221317632,
+    "maximum_error": 0,
+    "scope": "Existing eleven helpers, actual voice loops and DE0 body stopped before P5FBAB"
+  },
+  "full_native": {
+    "targets": 252,
+    "all_pass": true,
+    "test_pass": true,
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "sdk": {
+    "host_passes": 19,
+    "warnings": 0,
+    "failures": 0,
+    "internal_parameters": 6516,
+    "restored_host_parameters": 2084,
+    "state_byte_identical": true,
+    "dsp_resource_hashes_unchanged": true,
+    "post_test_reporting_assertion": "Invalid comparison of old archive profile (6500/1838) with newly generated profile (6516/2084); original failure and separate assessment retained.",
+    "binary_hash_collected": false
+  },
+  "limits": [
+    "No SR/flags/LA/LC/hardware-stack equivalence claim.",
+    "Linear effective modifiers FFFFFF and12FFFF in original cohort.",
+    "P5FBAB cache/DMA service and P545FE replay remain separate supervisor dependencies.",
+    "Hard4 and Tape Delay still need actual shared canonical live runtime ownership.",
+    "No ordinary MIDI-to-output activation, device qualification or complete TI2 parity claim."
+  ],
+  "private_receipts_sha256": {
+    "original-01-o2.json": "85b3b58c5455c7042ab25e469e73f2173b51c3213ba74cc649fd71163b7c343b",
+    "contract-01-asan-ubsan.json": "a7471f7162731bd39b45a8e4f8027c09cc58a2afaa22244201faa18ed67c67d8",
+    "contract-02-asan-ubsan.json": "b45437d7b16069770547737965e19c67c6c9117771a00c70d51164ad847d2a00",
+    "contract-03-diagnostic.json": "13b675433f8d3fe0e79167ba6a6b163ac3fb50d57ed3ec0649c0718bb2ae00cc",
+    "contract-04-asan-ubsan.json": "2a8e08567d272e574d4a85e3058ca6f526f81dca46c5d062de8fb426fa152d85",
+    "promoted-contract-01-asan-ubsan.json": "594f7800befffa6db56798493d749255748e2712220d5e3e7bb1786afc491269",
+    "promoted-original-01-o2.json": "a498afadd8e55e8dd7693615babae98b2e78afc0582e0da93d37b9350eb9d327",
+    "promoted-original-02-ubsan.json": "a175a71564c94d8d4c70e47ce9e1d6c8684c0221b3f25b772ea305df62260d84",
+    "combined-full-native-01.json": "a09caded76ef9c0c11d92fb52207d356457e26ff5cf0d2260a93343a6d5294cd",
+    "sdk-host-sim-01.json": "b75be46aaa02a5a5c98f973ff85eb6d09cc3752a202f6e13518d8493698a14c1",
+    "sdk-host-sim-01-assessment.json": "1bb4e22e9f8dcf132862f44ddf06af5ce824b3af6fc6f3da6da770bbf2668dad",
+    "supervisor-preservation-01-o2.json": "843be2e8cec7963e0eecaf302c16648662de8f7e373239ec11868321cbe062bf"
+  }
+}

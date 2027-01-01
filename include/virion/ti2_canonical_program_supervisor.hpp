@@ -1,11 +1,12 @@
 #pragma once
 #include "ti2_canonical_activation.hpp"
+#include "ti2_canonical_buffer_cache.hpp"
 #include "ti2_canonical_clock.hpp"
 #include "ti2_canonical_geometry.hpp"
 
 namespace virion::ti2::canonical_program_supervisor {
 using Word=wave_cache::Word;using I=wave_cache::I;using Registers=canonical_registers::State;using Space=wave_cache::Space;using Journal=program_context::Journal;
-enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedCall,unsupportedGraph,invalidSequence};
+enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,unsupportedEntry,unsupportedCall,unsupportedGraph,invalidSequence,budgetExceeded};
 struct Result {Status status=Status::applied;unsigned endpoint=0,nextEntry=0;explicit operator bool()const noexcept{return status==Status::applied;}};
 struct Reject {
  template<class Read,class Writes>Status operator()(unsigned,Registers&,const Read&,Writes&)const noexcept{return Status::unsupportedCall;}
@@ -97,7 +98,17 @@ public:
   }
   if(good())issue={Status::invalidSequence,0xe8e};
  }
- void tail()noexcept {if(!external(0x5fbab)||!external(0x5cc42))return;const auto read=reader();const auto status=calls.segment(0x545fe,0x5385f,r,read,this->writes);if(status!=Status::applied)issue={status,0x545fe};else issue.nextEntry=0x5385f;}
+ bool bufferCache()noexcept {
+  if(!good())return false;
+  const auto status=canonical_buffer_cache::process(r,this->original,this->writes);
+  using S=canonical_buffer_cache::Status;
+  if(status!=S::applied)issue={status==S::missingWord?Status::missingWord:
+   status==S::capacity?Status::capacity:status==S::invalidAddress?Status::invalidAddress:
+   status==S::unsupportedAddressing?Status::unsupportedAddressing:
+   status==S::budgetExceeded?Status::budgetExceeded:Status::invalidInput,0x5cc42};
+  return good();
+ }
+ void tail()noexcept {if(!external(0x5fbab)||!bufferCache())return;const auto read=reader();const auto status=calls.segment(0x545fe,0x5385f,r,read,this->writes);if(status!=Status::applied)issue={status,0x545fe};else issue.nextEntry=0x5385f;}
  void supervisor()noexcept {
   r.r[1]=0;bool fetch=true;
   for(unsigned visits=0;visits<32768&&good();++visits){
@@ -117,7 +128,7 @@ public:
   if(good())issue={Status::invalidSequence,0xde0};
  }
  void execute(unsigned entry)noexcept {
-  switch(entry){case 0xde0:supervisor();return;case 0xe04:control();return;case 0xe27:phase();return;case 0xe53:common();return;case 0xe65:audio();return;case 0xe8e:voice();return;case 0xf31:voiceTail();return;case 0xf51:workGraph();return;case 0xf59:workBody();return;case 0xf66:beginCost();return;case 0xf69:endCost(true);return;case 0xf6a:endCost(false);return;case 0x549f9:account();return;case 0x53859:tail();return;default:issue={Status::unsupportedEntry,entry};return;}
+  switch(entry){case 0x5cc42:bufferCache();return;case 0xde0:supervisor();return;case 0xe04:control();return;case 0xe27:phase();return;case 0xe53:common();return;case 0xe65:audio();return;case 0xe8e:voice();return;case 0xf31:voiceTail();return;case 0xf51:workGraph();return;case 0xf59:workBody();return;case 0xf66:beginCost();return;case 0xf69:endCost(true);return;case 0xf6a:endCost(false);return;case 0x549f9:account();return;case 0x53859:tail();return;default:issue={Status::unsupportedEntry,entry};return;}
  }
 };
 // Actual call bodies with whole-State/journal/dependency-state rollback. The

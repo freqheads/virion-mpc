@@ -51,6 +51,14 @@ also removes the now-unreachable generic tanh route and its normalization cache,
 with exact frozen-source preservation. This does not remove Hard's remaining
 approximation or complete the wider target.
 
+The [native program bank-cache service](ti2-canonical-buffer-cache.md) now
+replaces the supervisor's external P5CC42 dependency with the actual native
+arbitration and two-bank save/load owner. Its uncut original comparison passes
+128 scenarios and134,221,184 exact State/physical-memory checks in each of
+optimized and UBSan builds. P5FBAB, retained-program replay and ordinary
+canonical streaming remain separate work; this does not remove Hard4 or Tape
+Delay approximations.
+
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and
 [retained compiler admission](ti2-native-compiled-fx.md) now connect actual
