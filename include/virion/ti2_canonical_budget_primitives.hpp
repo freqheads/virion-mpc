@@ -7,13 +7,13 @@
 namespace virion::ti2::canonical_budget {
 using Word=wave_cache::Word;using I=wave_cache::I;using Space=wave_cache::Space;
 using Registers=canonical_registers::State;using Journal=program_context::Journal;
-enum class Entry {interpolate1A8,ringMeter55267,workLimit56268};
+enum class Entry {interpolate1A8,ringMeter55267,ringAdvance55284,workLimit56268};
 enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity};
 // Actual scheduler leaves. The ring meter consumes executing R7 and current
 // firmware ring words; it never substitutes elapsed native CPU time.
 template<class Read,class WriteJournal=Journal>
 Status process(Entry entry,Registers& registers,const Read& read,WriteJournal& writes)noexcept {
- if(entry!=Entry::interpolate1A8&&entry!=Entry::ringMeter55267&&entry!=Entry::workLimit56268)return Status::invalidInput;
+ if(entry!=Entry::interpolate1A8&&entry!=Entry::ringMeter55267&&entry!=Entry::ringAdvance55284&&entry!=Entry::workLimit56268)return Status::invalidInput;
  for(unsigned i=0;i<8;++i)if(registers.r[i]>0xffffffu||registers.n[i]>0xffffffu||registers.m[i]>0xffffffu)return Status::invalidInput;
  if(!wave_cache::word(registers.x0)||!wave_cache::word(registers.x1)||!wave_cache::word(registers.y0)||!wave_cache::word(registers.y1)||registers.a<-(I(1)<<55)||registers.a>=(I(1)<<55)||registers.b<-(I(1)<<55)||registers.b>=(I(1)<<55))return Status::invalidInput;
  auto r=registers;auto pending=writes;Status status=Status::applied;constexpr I q=0x1000000;
@@ -49,6 +49,11 @@ Status process(Entry entry,Registers& registers,const Read& read,WriteJournal& w
   r.a=wrap(I(std::uint64_t(r.a)<<11));r.x0=get(Space::x,0x55249);r.a=I(low(r.a))*q;r.a=wrap(I(std::uint64_t(r.a)<<3));
   if(r.a<I(r.x0)*q)r.a=I(r.x0)*q;r.b=-I(0x400000)*q;
   put(Space::x,0x55249,wave_cache::transfer(r.a));r.b=wrap(r.b+r.a);
+ }else if(entry==Entry::ringAdvance55284){
+  r.b=I(get(Space::y,0x55247))*q;r.y1=0x800;r.b=wrap(r.b+I(r.y1)*q);
+  r.x0=0x4c000;const bool wrapped=r.b>=I(r.x0)*q;r.x0=0x2000;
+  if(wrapped)r.b=wrap(r.b-I(r.x0)*q);r.x0=0;
+  put(Space::x,0x55249,r.x0);put(Space::y,0x55247,wave_cache::transfer(r.b));
  }else{
   r.x0=wave_cache::transfer(r.a);r.y0=8;r.a=I(r.y0)*q;
   r.a=wrap(r.a-2*I(r.y0)*r.x0);r.x0=get(Space::y,0x16);

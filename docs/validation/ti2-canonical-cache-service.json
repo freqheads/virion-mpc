@@ -1,0 +1,122 @@
+{
+  "scope": "Independent native cache checkpoint based on e4c23c6, prior to reconciling overlapping public-main implementation. Not qualification of main or ordinary streaming.",
+  "base_commit": "e4c23c64",
+  "dsp_lab_pin": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "public_main_discovered": "51106617",
+  "integration_requirement": "Preserve newer public-main cache/resource/program/audio composition and requalify retained additions.",
+  "source_sha256": {
+    "Makefile": "8322c593b8beee9071c733a0c9fda0bc630bc0b287e75a488298045c351ba7e5",
+    "include/virion/ti2_canonical_budget_primitives.hpp": "bdb39fb5f36cc06b66f2ba27069f8d54a6c57f1c816656d1e7b5534647149e9b",
+    "include/virion/ti2_canonical_cache_workspace.hpp": "20f1a97d1a72afe7f3bb12fee6c6056b49e2b093fec3c7477c5aa62077ec699c",
+    "include/virion/ti2_canonical_cache_service.hpp": "283c05e4b7937e9efb4880a2cf31e784dc6992389698f6d6ecf899dfe49d26d7",
+    "tests/ti2_canonical_cache_service_test.cpp": "9042a6848f8c874f76ff1f1f641cc1dca984d965c43ee11415f9d5e0135f9bfe",
+    "comparison/reference/canonical_cache_workspace_check.cpp": "4c441be76c09256960dd238fcb41005913d4888b904ec4d0d1c1c6f7c3d7fe05",
+    "comparison/reference/canonical_cache_source_check.cpp": "926b893fe7f213f70fc9f1091bf5234b2efba1da7a284fec61b2a28f7432750d",
+    "comparison/reference/canonical_cache_service_check.cpp": "a2b25915f90d626c814e93d482a747889356f6f0a4692b860b7c3c95f3f84f24",
+    "research/check_canonical_cache_workspace.py": "e08de620122b3d8372203a6eb4f520b9aa2f7f193871a24381dd3127e752a35c",
+    "research/check_canonical_cache_source.py": "f99e11268732294a5af86c64eccf8039d5dd37be91be7b6ea8d89555e5343ada",
+    "research/check_canonical_cache_service.py": "10e1ae475cd07b407bc34ae50ab0723c716a92207f295b3eb05105714825962d"
+  },
+  "receipts": [
+    {
+      "private_receipt": "promoted-01-workspace-contract-ubsan.json",
+      "sha256": "a957f2e13da89fe6a98bc4f2551aad7ddd658871e7cd0fac828e175ff2d87773",
+      "results": [
+        "original uncut P5FDFB native cache workspace save scenarios=512 (128 save+128 restore+128 CPU age+128 resource-owner age) savesOrAges=298 fullStatePhysicalChecks=536886272 agedReleases=201 newDmaIssues=213 maximumWrites=7181 maxError=0; retained independent RAM, actual loader/synthetic twiddles and fragmented/exact-capacity allocation and countdown/null/static/timestamp/small-release aging; complete State/physical RAM plus real DMA register/payload issue with native resource owner; no inferred completion/IRQ, no ordinary activation claim",
+        "native cache save/restore/age resource-owner atomic publication, genuine issue/payload without inferred IRQ, and pending reads, late missing/capacity rollback, actual scratch order, signed twiddle clipping, publication, countdown/table boundaries, source selection, final spectrum prefetch, metadata recipe, complete service cursor/manager/capacity rollback and zero allocations; synthetic contract fixture"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "promoted-02-source-ubsan.json",
+      "sha256": "39d1d00937398d1872e836937fa9791518ccfee39636e799bb25690a6d38c35f",
+      "results": [
+        "native pending/select/spectrum/metadata source contexts actualRomSources=99 pressureCleanups=16 dmaIssues=16 visits=473 completeStatePhysicalChecks=495991111 maximumWrites=11271 maximumSpectrumWords=11267 maxError=0; independent retained native RAM, real ROM input, no original feedback; declared source-service segments and authentic empty/fragmented-heap cleanup; no FFT/ordinary activation claim"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "promoted-03-source-o2.json",
+      "sha256": "df068a191f546b718c23347915c30047096ecd724cedc1dd989e058ba1d8ecd0",
+      "results": [
+        "native pending/select/spectrum/metadata source contexts actualRomSources=99 pressureCleanups=16 dmaIssues=16 visits=473 completeStatePhysicalChecks=495991111 maximumWrites=11271 maximumSpectrumWords=11267 maxError=0; independent retained native RAM, real ROM input, no original feedback; declared source-service segments and authentic empty/fragmented-heap cleanup; no FFT/ordinary activation claim"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "promoted-04-service-o2.json",
+      "sha256": "0e457886df8a422140e34b8c8bf9b4c8b1eb7fc6855e8af13ffb1d159a2669cb",
+      "results": [
+        "complete-context native cache service scenes=100 visits=10812 frames=1014 pauses=424 readerAdvances=424 genuineIrqs=622 dmaIssues=622 maximumWrites=11272 fullStatePhysicalChecks=11337538884 maxError=0; retained independent native RAM, actual ROM headers and original uninterrupted service stack between published prefixes; no inferred IRQ/completion or ordinary-renderer activation claim"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "promoted-05-service-ubsan.json",
+      "sha256": "a91e37720d8eb02876203a66244cbd0d90fdd7487bf5a3596c208ac587041b8f",
+      "results": [
+        "complete-context native cache service scenes=100 visits=10812 frames=1014 pauses=424 readerAdvances=424 genuineIrqs=622 dmaIssues=622 maximumWrites=11272 fullStatePhysicalChecks=11337538884 maxError=0; retained independent native RAM, actual ROM headers and original uninterrupted service stack between published prefixes; no inferred IRQ/completion or ordinary-renderer activation claim"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "promoted-06-workspace-contract-o2.json",
+      "sha256": "f4bf73955b1fae194f655750be1563d119357c19de4ef0d24f1ec52c65851dbd",
+      "results": [
+        "original uncut P5FDFB native cache workspace save scenarios=512 (128 save+128 restore+128 CPU age+128 resource-owner age) savesOrAges=298 fullStatePhysicalChecks=536886272 agedReleases=201 newDmaIssues=213 maximumWrites=7181 maxError=0; retained independent RAM, actual loader/synthetic twiddles and fragmented/exact-capacity allocation and countdown/null/static/timestamp/small-release aging; complete State/physical RAM plus real DMA register/payload issue with native resource owner; no inferred completion/IRQ, no ordinary activation claim",
+        "native cache save/restore/age resource-owner atomic publication, genuine issue/payload without inferred IRQ, and pending reads, late missing/capacity rollback, actual scratch order, signed twiddle clipping, publication, countdown/table boundaries, source selection, final spectrum prefetch, metadata recipe, complete service cursor/manager/capacity rollback and zero allocations; synthetic contract fixture"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "promoted-09-large-aging-irq-ubsan.json",
+      "sha256": "5d8bcbf9094251e613759c6ab43bbca273ef10517d2cc5bee770d0eeb08b87c0",
+      "results": [
+        "complete-context native cache service romSourceScenes=0 expiredResourceScenes=8 visits=836 frames=0 pauses=0 readerAdvances=0 genuineIrqs=12 dmaIssues=12 maximumWrites=52553 fullStatePhysicalChecks=876635452 maxError=0; retained independent native RAM, actual ROM headers and original uninterrupted service stack between published prefixes; no inferred IRQ/completion or ordinary-renderer activation claim"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "promoted-10-service-all-108-o2.json",
+      "sha256": "60c700ba9d1903a080843e4d2e1e8b72fb240dd8e4d51786940c2be6b5f71bbd",
+      "results": [
+        "complete-context native cache service romSourceScenes=100 expiredResourceScenes=8 visits=11648 frames=1014 pauses=424 readerAdvances=424 genuineIrqs=634 dmaIssues=634 maximumWrites=52553 fullStatePhysicalChecks=12214174336 maxError=0; retained independent native RAM, actual ROM headers and original uninterrupted service stack between published prefixes; no inferred IRQ/completion or ordinary-renderer activation claim"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "combined-full-native-01.json",
+      "sha256": "cdedf1dbf467f8cdf2559d66b3116a9271a3e2bc1f6c18b29d2dd6ad89a59f82",
+      "results": [],
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "full_native": {
+    "compiled_executables": 255,
+    "exit": 0
+  },
+  "complete_fallback_removal": false,
+  "ordinary_canonical_streaming_active": false,
+  "native_runtime": true,
+  "firmware_execution_in_plugin": false,
+  "cleanup": {
+    "superseded_owned_prototypes_removed": 9,
+    "reproduction_deltas_retained": true,
+    "generated_reference_and_native_scratch_removed": true
+  },
+  "remaining": [
+    "Reconcile newer public main",
+    "Native ordinary streaming integration",
+    "Remaining Hard distortion and Tape Delay owner integration",
+    "End-to-end source/voice/effect and wrapper qualification"
+  ]
+}
