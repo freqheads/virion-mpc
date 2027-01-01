@@ -5,6 +5,16 @@ namespace virion::ti2::distortion_parameters {
 enum class Axis : unsigned { drive,mix,treble,highCut,tone,quality,selector };
 inline constexpr std::array<unsigned,7> ordinals{{229,328,326,327,330,329,228}};
 
+// The original selector owns Off. The retained Virion switch belongs only to
+// explicitly legacy data and cannot bypass a native graph or its admission.
+inline bool enabled(const EffectsSettings& fx) noexcept {
+    return fx.ti2DistortionRawValid || fx.distortionEnabled;
+}
+inline bool wet(const EffectsSettings& fx) noexcept {
+    return enabled(fx) && fx.distortionType!=0 &&
+        (fx.ti2DistortionRawValid ? fx.ti2DistortionMixRaw!=0 : fx.distortionMix>0.);
+}
+
 // Original raw controls are authoritative. The inverse physical carriers are
 // retained solely for explicitly legacy EffectsSettings and their migration.
 // In particular the importer's ten-octave High Cut display is not the native
@@ -57,7 +67,13 @@ inline bool setParameter(Patch& patch,Axis axis,unsigned raw) noexcept {
     std::array<unsigned,6> values{};
     for(unsigned i=0;i<values.size();++i)values[i]=parameter(patch,Axis(i));
     if(index<values.size())values[index]=raw;
+    const bool legacyBypass=!patch.effects.ti2DistortionRawValid &&
+        !patch.effects.distortionEnabled && axis!=Axis::selector;
     if(!setParameters(patch.effects,values[0],values[1],values[2],values[3],values[4],values[5]))return false;
+    if(legacyBypass) {
+        patch.effects.distortionType=0;
+        patch.ti2OriginalParameters.write(ordinals[unsigned(Axis::selector)],0);
+    }
     if(axis==Axis::selector)patch.effects.distortionType=std::uint8_t(raw);
     patch.ti2OriginalParameters.write(ordinals[index],raw);
     return true;

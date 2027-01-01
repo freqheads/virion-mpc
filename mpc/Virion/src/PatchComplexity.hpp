@@ -34,13 +34,17 @@ inline double ampReleaseSeconds(const virion::Patch& patch,
 }
 
 // Legacy effects count their On switches, including neutral controls. Native
-// EQ, Phaser and Character count native nonneutral base controls independently
+// Distortion, EQ, Phaser and Character count native nonneutral base controls independently
 // of their retained software flags. Modulation and running tails are separate.
 inline unsigned globalEffectCount(const virion::EffectsSettings& effects) noexcept {
     unsigned count=0;
 #define VIRION_COUNT_ENABLED_EFFECT(type,name,initial,low,high) count+=unsigned(effects.name);
     VIRION_EFFECT_BYPASS_FIELDS(VIRION_COUNT_ENABLED_EFFECT)
 #undef VIRION_COUNT_ENABLED_EFFECT
+    if(effects.ti2DistortionRawValid) {
+        count-=unsigned(effects.distortionEnabled);
+        count+=unsigned(virion::ti2::distortion_parameters::wet(effects));
+    }
     if(effects.ti2EqualizerRawValid) {
         count-=unsigned(effects.eqEnabled);
         count+=unsigned(virion::ti2::equalizer::wet(effects));

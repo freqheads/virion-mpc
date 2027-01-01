@@ -189,6 +189,32 @@ static void testExternalArpeggiatorPCM() {
     std::cout<<"PASS: six exact one-bank external Chord PCM cases, source offsets, releases and phase-order control\n";
 }
 
+static void testNativeInsertActivity() {
+    {
+        auto native=simplePatch();
+        check(ti2_phaser::setParameter(native,4,64) && ti2::equalizer::setParameter(native,0,88) &&
+              ti2::character::setParameter(native,0,64) &&
+              ti2::distortion_parameters::setParameter(native,ti2::distortion_parameters::Axis::selector,2) &&
+              ti2::distortion_parameters::setParameter(native,ti2::distortion_parameters::Axis::mix,64),
+              "author four native insert activity controls");
+        for(unsigned mask=0;mask<16;++mask) {
+            auto& fx=native.effects;
+            fx.phaserEnabled=(mask&1)!=0;fx.eqEnabled=(mask&2)!=0;
+            fx.characterEnabled=(mask&4)!=0;fx.distortionEnabled=(mask&8)!=0;
+            check(virion_patch_complexity::estimate(native,true).globalEffects==9,
+                  "all four native inserts ignore every retained software bypass mask");
+            auto neutral=native;
+            check(ti2::distortion_parameters::setParameter(neutral,ti2::distortion_parameters::Axis::mix,0) &&
+                  virion_patch_complexity::estimate(neutral,true).globalEffects==8,
+                  "original Mix0 makes the base distortion meter neutral");
+            check(ti2::distortion_parameters::setParameter(neutral,ti2::distortion_parameters::Axis::mix,64) &&
+                  ti2::distortion_parameters::setParameter(neutral,ti2::distortion_parameters::Axis::selector,0) &&
+                  virion_patch_complexity::estimate(neutral,true).globalEffects==8,
+                  "original selector Off is neutral even with positive Mix");
+        }
+    }
+}
+
 static void testArpeggiatorBankEligibility() {
     auto engine=std::make_unique<Engine>();
     auto patch=simplePatch();
@@ -395,6 +421,7 @@ int main() {
     }
     testSharedEffectModulation();
     testExternalArpeggiatorPCM();
+    testNativeInsertActivity();
     testArpeggiatorBankEligibility();
     std::cout<<"PASS: inverse-capacity score, note/Unison accounting and voice-steal events\n";
 }

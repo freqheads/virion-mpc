@@ -8,6 +8,7 @@
 #include "virion/ti2_distortion_spice_runtime.hpp"
 #include "virion/preset_io.hpp"
 #include "virion/patch_equal.hpp"
+#include "virion/extended_effects.hpp"
 #include "../desktop/DesktopParameters.hpp"
 #include "allocation_probe.hpp"
 #include <cstdlib>
@@ -30,6 +31,36 @@ int main() {
     baseline.ti2OriginalParameters.values[344]=baseline.modulationEnvelopeSlopes[1];
     baseline.effects.distortionType=2;baseline.ti2OriginalParameters.values[228]=2;
     check(dp::setParameters(baseline.effects,64,64,64,127,64,127),"native distortion controls initialize");
+    check(desktop::findParameter(90)->legacyStorageOnly,
+          "the old desktop distortion switch is hidden storage");
+    for(unsigned selector=0;selector<=25;++selector)for(unsigned mix:{0u,64u,127u}) {
+        auto patch=baseline;patch.effects.distortionType=std::uint8_t(selector);
+        patch.effects.ti2DistortionMixRaw=std::uint8_t(mix);
+        for(bool retained:{false,true}) {
+            patch.effects.distortionEnabled=retained;
+            check(dp::enabled(patch.effects) && dp::wet(patch.effects)==bool(selector&&mix),
+                  "native selector and Mix own activity independently of the saved switch");
+        }
+        patch.effects.ti2DistortionRawValid=false;patch.effects.distortionEnabled=false;
+        check(!dp::enabled(patch.effects) && !dp::wet(patch.effects),"explicit legacy bypass remains readable");
+    }
+    for(const auto axis:{Axis::drive,Axis::mix,Axis::highCut}) {
+        auto patch=baseline;patch.effects.ti2DistortionRawValid=false;patch.effects.distortionEnabled=false;
+        check(dp::setParameter(patch,axis,96) && patch.effects.distortionType==0 &&
+              patch.ti2OriginalParameters.values[228]==0,"a migrated legacy bypass becomes original selector Off");
+        check(dp::setParameter(patch,Axis::selector,3) && patch.effects.distortionType==3 &&
+              !patch.effects.distortionEnabled && dp::wet(patch.effects),"a new selector gesture plays native distortion with the saved switch false");
+    }
+    {
+        auto patch=baseline;patch.effects.ti2DistortionRawValid=false;patch.effects.distortionEnabled=false;
+        check(dp::setParameter(patch,Axis::selector,2) && patch.effects.distortionType==2,
+              "a first explicit selector gesture supersedes old bypass state");
+        ExtendedEffects portable;portable.prepare(48000);
+        for(unsigned selector=1;selector<=25;++selector)if(selector!=4) {
+            patch.effects.distortionType=std::uint8_t(selector);portable.setSettings(patch.effects,120);
+            check(!portable.processDistortion({.125,-.25}),"a saved false switch cannot bypass missing native graph ownership");
+        }
+    }
     unsigned checks=0;
     for(unsigned axis=0;axis<dp::ordinals.size();++axis)for(unsigned raw=0;raw<=(axis==6?25u:127u);++raw) {
         auto patch=baseline;

@@ -90370,101 +90370,6 @@
           }
         },
         {
-          "key": "Extra-DISTORTION On-5661",
-          "value": {
-            "version": 2,
-            "actions": [
-              {
-                "version": 1,
-                "onAction": "Mouse Down",
-                "handler": "Q-Link",
-                "handleName": "Data",
-                "additionalData": ""
-              },
-              {
-                "version": 1,
-                "onAction": "Enter Pressed",
-                "handler": "Toggle Switch",
-                "handleName": "Data",
-                "additionalData": ""
-              }
-            ],
-            "backgroundData": {
-              "version": 1,
-              "focussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              },
-              "unfocussed": {
-                "version": 1,
-                "colour": "00000000",
-                "image": ""
-              }
-            },
-            "ignoreMousePresses": false,
-            "disableCoarseDataWheel": false,
-            "componentsData": [
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "focus",
-                  "type": "Focus",
-                  "data": {
-                    "version": 1,
-                    "backgroundColour": "00000000",
-                    "outlineColour": "fff4f3ef",
-                    "backgroundInset": 4.0,
-                    "outlineThickness": 2.0
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "WhenFocussed",
-                  "boundsType": "Proportional",
-                  "bounds": "0 0 1 1"
-                }
-              },
-              {
-                "version": 2,
-                "componentData": {
-                  "version": 1,
-                  "name": "toggle",
-                  "type": "Button",
-                  "data": {
-                    "version": 2,
-                    "onImage": "fx-switch-on.png",
-                    "offImage": "fx-switch-off.png",
-                    "buttonId": 1,
-                    "numButtonsInGroup": 1,
-                    "handleName": "Data",
-                    "gestureBehaviour": "Instant"
-                  }
-                },
-                "handle remapping": {
-                  "version": 1,
-                  "map": []
-                },
-                "bounds": {
-                  "version": 1,
-                  "acceptsHWFocus": "No",
-                  "showWhenDataModelInvalid": "Show",
-                  "whenVisible": "Always",
-                  "boundsType": "Absolute",
-                  "bounds": "0 0 100 48"
-                }
-              }
-            ]
-          }
-        },
-        {
           "key": "Extra-DISTORTION type-4262",
           "value": {
             "version": 2,
@@ -335881,13 +335786,6 @@
         ]
       },
       {
-        "key": "Parameter 3963",
-        "value": [
-          "Off",
-          "On"
-        ]
-      },
-      {
         "key": "Parameter 3964",
         "value": [
           "Off",
@@ -380268,35 +380166,6 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "DISTORTION On",
-                "type": "Extra-DISTORTION On-5661",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 3963"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 1,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "222 92 100 48"
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
                 "name": "Wheel selector: DISTORTION type",
                 "type": "WheelSelector55",
                 "data": {
@@ -380320,6 +380189,38 @@
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
                 "bounds": "346 92 270 48"
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Effect control 1",
+                "type": "EffectControl-173-188x194",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 173"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "36 281 188 194",
+                "additionalInvalidatingHandles": [
+                  "RangedEnabling/0/5/26/Parameter 2104"
+                ]
               }
             },
             {
@@ -380350,7 +380251,7 @@
                 "boundsType": "Absolute",
                 "bounds": "36 281 188 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/0/5/26/Parameter 2104"
+                  "IndexedEnabling/7/26/Parameter 2104"
                 ]
               }
             },
@@ -380382,7 +380283,7 @@
                 "boundsType": "Absolute",
                 "bounds": "36 281 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/7/26/Parameter 2104"
+                  "IndexedEnabling/21/26/Parameter 2104"
                 ]
               }
             },
@@ -380414,7 +380315,7 @@
                 "boundsType": "Absolute",
                 "bounds": "36 281 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/21/26/Parameter 2104"
+                  "IndexedEnabling/25/26/Parameter 2104"
                 ]
               }
             },
@@ -380423,7 +380324,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Effect control 5",
-                "type": "EffectControl-173-188x194",
+                "type": "EffectControl-174-188x194",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -380434,7 +380335,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 173"
+                    "value": "Parameter 174"
                   }
                 ]
               },
@@ -380444,9 +380345,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "36 281 188 194",
+                "bounds": "232 281 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/25/26/Parameter 2104"
+                  "RangedEnabling/0/5/26/Parameter 2104"
                 ]
               }
             },
@@ -380478,7 +380379,7 @@
                 "boundsType": "Absolute",
                 "bounds": "232 281 188 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/0/5/26/Parameter 2104"
+                  "IndexedEnabling/7/26/Parameter 2104"
                 ]
               }
             },
@@ -380510,7 +380411,7 @@
                 "boundsType": "Absolute",
                 "bounds": "232 281 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/7/26/Parameter 2104"
+                  "IndexedEnabling/21/26/Parameter 2104"
                 ]
               }
             },
@@ -380542,38 +380443,6 @@
                 "boundsType": "Absolute",
                 "bounds": "232 281 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/21/26/Parameter 2104"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Effect control 9",
-                "type": "EffectControl-174-188x194",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 174"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "232 281 188 194",
-                "additionalInvalidatingHandles": [
                   "IndexedEnabling/25/26/Parameter 2104"
                 ]
               }
@@ -380582,7 +380451,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 10",
+                "name": "Effect control 9",
                 "type": "EffectControl-4263-188x194",
                 "data": {
                   "version": 1,
@@ -380614,7 +380483,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 11",
+                "name": "Effect control 10",
                 "type": "EffectControl-4263-188x194",
                 "data": {
                   "version": 1,
@@ -380646,7 +380515,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 12",
+                "name": "Effect control 11",
                 "type": "EffectControl-4263-188x194",
                 "data": {
                   "version": 1,
@@ -380678,7 +380547,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 13",
+                "name": "Effect control 12",
                 "type": "EffectControl-4263-188x194",
                 "data": {
                   "version": 1,
@@ -380710,7 +380579,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 14",
+                "name": "Effect control 13",
                 "type": "EffectControl-173-188x194",
                 "data": {
                   "version": 1,
@@ -380742,7 +380611,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 15",
+                "name": "Effect control 14",
                 "type": "EffectControl-173-188x194",
                 "data": {
                   "version": 1,
@@ -380767,6 +380636,38 @@
                 "bounds": "36 180 188 194",
                 "additionalInvalidatingHandles": [
                   "RangedEnabling/18/19/26/Parameter 2104"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Effect control 15",
+                "type": "EffectControl-174-188x194",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 174"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "232 180 188 194",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/6/26/Parameter 2104"
                 ]
               }
             },
@@ -380798,7 +380699,7 @@
                 "boundsType": "Absolute",
                 "bounds": "232 180 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/26/Parameter 2104"
+                  "RangedEnabling/18/19/26/Parameter 2104"
                 ]
               }
             },
@@ -380807,7 +380708,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Effect control 17",
-                "type": "EffectControl-174-188x194",
+                "type": "EffectControl-4263-188x194",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -380818,7 +380719,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 174"
+                    "value": "Parameter 2105"
                   }
                 ]
               },
@@ -380828,9 +380729,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "232 180 188 194",
+                "bounds": "428 180 188 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/18/19/26/Parameter 2104"
+                  "IndexedEnabling/6/26/Parameter 2104"
                 ]
               }
             },
@@ -380862,7 +380763,7 @@
                 "boundsType": "Absolute",
                 "bounds": "428 180 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/26/Parameter 2104"
+                  "RangedEnabling/18/19/26/Parameter 2104"
                 ]
               }
             },
@@ -380871,7 +380772,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Effect control 19",
-                "type": "EffectControl-4263-188x194",
+                "type": "EffectControl-4264-188x194",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -380882,7 +380783,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 2105"
+                    "value": "Parameter 2106"
                   }
                 ]
               },
@@ -380892,9 +380793,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "428 180 188 194",
+                "bounds": "36 382 188 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/18/19/26/Parameter 2104"
+                  "IndexedEnabling/6/26/Parameter 2104"
                 ]
               }
             },
@@ -380926,7 +380827,7 @@
                 "boundsType": "Absolute",
                 "bounds": "36 382 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/26/Parameter 2104"
+                  "RangedEnabling/18/19/26/Parameter 2104"
                 ]
               }
             },
@@ -380935,7 +380836,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Effect control 21",
-                "type": "EffectControl-4264-188x194",
+                "type": "EffectControl-4265-188x194",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -380946,7 +380847,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 2106"
+                    "value": "Parameter 2107"
                   }
                 ]
               },
@@ -380956,9 +380857,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "36 382 188 194",
+                "bounds": "232 382 188 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/18/19/26/Parameter 2104"
+                  "IndexedEnabling/6/26/Parameter 2104"
                 ]
               }
             },
@@ -380990,7 +380891,7 @@
                 "boundsType": "Absolute",
                 "bounds": "232 382 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/26/Parameter 2104"
+                  "RangedEnabling/18/19/26/Parameter 2104"
                 ]
               }
             },
@@ -380999,7 +380900,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Effect control 23",
-                "type": "EffectControl-4265-188x194",
+                "type": "EffectControl-4266-188x194",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -381010,7 +380911,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 2107"
+                    "value": "Parameter 2108"
                   }
                 ]
               },
@@ -381020,9 +380921,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "232 382 188 194",
+                "bounds": "428 382 188 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/18/19/26/Parameter 2104"
+                  "IndexedEnabling/6/26/Parameter 2104"
                 ]
               }
             },
@@ -381054,38 +380955,6 @@
                 "boundsType": "Absolute",
                 "bounds": "428 382 188 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/6/26/Parameter 2104"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Effect control 25",
-                "type": "EffectControl-4266-188x194",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2108"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "428 382 188 194",
-                "additionalInvalidatingHandles": [
                   "RangedEnabling/18/19/26/Parameter 2104"
                 ]
               }
@@ -381094,7 +380963,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 26",
+                "name": "Effect control 25",
                 "type": "EffectControl-173-242x194",
                 "data": {
                   "version": 1,
@@ -381126,7 +380995,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 27",
+                "name": "Effect control 26",
                 "type": "EffectControl-174-242x194",
                 "data": {
                   "version": 1,
@@ -381158,7 +381027,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 28",
+                "name": "Effect control 27",
                 "type": "EffectControl-173-242x194",
                 "data": {
                   "version": 1,
@@ -381183,6 +381052,38 @@
                 "bounds": "80 180 242 194",
                 "additionalInvalidatingHandles": [
                   "RangedEnabling/12/17/26/Parameter 2104"
+                ]
+              }
+            },
+            {
+              "version": 2,
+              "componentData": {
+                "version": 1,
+                "name": "Effect control 28",
+                "type": "EffectControl-173-242x194",
+                "data": {
+                  "version": 1,
+                  "handleName": "Data"
+                }
+              },
+              "handle remapping": {
+                "version": 1,
+                "map": [
+                  {
+                    "key": "Data",
+                    "value": "Parameter 173"
+                  }
+                ]
+              },
+              "bounds": {
+                "version": 2,
+                "acceptsHWFocus": "Yes",
+                "showWhenDataModelInvalid": "Hide",
+                "whenVisible": "Always",
+                "boundsType": "Absolute",
+                "bounds": "80 180 242 194",
+                "additionalInvalidatingHandles": [
+                  "IndexedEnabling/20/26/Parameter 2104"
                 ]
               }
             },
@@ -381214,7 +381115,7 @@
                 "boundsType": "Absolute",
                 "bounds": "80 180 242 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/20/26/Parameter 2104"
+                  "RangedEnabling/22/24/26/Parameter 2104"
                 ]
               }
             },
@@ -381223,7 +381124,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Effect control 30",
-                "type": "EffectControl-173-242x194",
+                "type": "EffectControl-174-242x194",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -381234,7 +381135,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 173"
+                    "value": "Parameter 174"
                   }
                 ]
               },
@@ -381244,9 +381145,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "80 180 242 194",
+                "bounds": "330 180 242 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/22/24/26/Parameter 2104"
+                  "RangedEnabling/12/17/26/Parameter 2104"
                 ]
               }
             },
@@ -381278,7 +381179,7 @@
                 "boundsType": "Absolute",
                 "bounds": "330 180 242 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/12/17/26/Parameter 2104"
+                  "IndexedEnabling/20/26/Parameter 2104"
                 ]
               }
             },
@@ -381310,7 +381211,7 @@
                 "boundsType": "Absolute",
                 "bounds": "330 180 242 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/20/26/Parameter 2104"
+                  "RangedEnabling/22/24/26/Parameter 2104"
                 ]
               }
             },
@@ -381319,7 +381220,7 @@
               "componentData": {
                 "version": 1,
                 "name": "Effect control 33",
-                "type": "EffectControl-174-242x194",
+                "type": "EffectControl-4263-242x194",
                 "data": {
                   "version": 1,
                   "handleName": "Data"
@@ -381330,7 +381231,7 @@
                 "map": [
                   {
                     "key": "Data",
-                    "value": "Parameter 174"
+                    "value": "Parameter 2105"
                   }
                 ]
               },
@@ -381340,9 +381241,9 @@
                 "showWhenDataModelInvalid": "Hide",
                 "whenVisible": "Always",
                 "boundsType": "Absolute",
-                "bounds": "330 180 242 194",
+                "bounds": "80 382 242 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/22/24/26/Parameter 2104"
+                  "RangedEnabling/12/17/26/Parameter 2104"
                 ]
               }
             },
@@ -381374,7 +381275,7 @@
                 "boundsType": "Absolute",
                 "bounds": "80 382 242 194",
                 "additionalInvalidatingHandles": [
-                  "RangedEnabling/12/17/26/Parameter 2104"
+                  "IndexedEnabling/20/26/Parameter 2104"
                 ]
               }
             },
@@ -381406,38 +381307,6 @@
                 "boundsType": "Absolute",
                 "bounds": "80 382 242 194",
                 "additionalInvalidatingHandles": [
-                  "IndexedEnabling/20/26/Parameter 2104"
-                ]
-              }
-            },
-            {
-              "version": 2,
-              "componentData": {
-                "version": 1,
-                "name": "Effect control 36",
-                "type": "EffectControl-4263-242x194",
-                "data": {
-                  "version": 1,
-                  "handleName": "Data"
-                }
-              },
-              "handle remapping": {
-                "version": 1,
-                "map": [
-                  {
-                    "key": "Data",
-                    "value": "Parameter 2105"
-                  }
-                ]
-              },
-              "bounds": {
-                "version": 2,
-                "acceptsHWFocus": "Yes",
-                "showWhenDataModelInvalid": "Hide",
-                "whenVisible": "Always",
-                "boundsType": "Absolute",
-                "bounds": "80 382 242 194",
-                "additionalInvalidatingHandles": [
                   "RangedEnabling/22/24/26/Parameter 2104"
                 ]
               }
@@ -381446,7 +381315,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 37",
+                "name": "Effect control 36",
                 "type": "EffectControl-4264-242x194",
                 "data": {
                   "version": 1,
@@ -381478,7 +381347,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 38",
+                "name": "Effect control 37",
                 "type": "EffectControl-4265-242x194",
                 "data": {
                   "version": 1,
@@ -381510,7 +381379,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 39",
+                "name": "Effect control 38",
                 "type": "EffectControl-4265-242x194",
                 "data": {
                   "version": 1,
@@ -381571,7 +381440,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 41",
+                "name": "Effect control 40",
                 "type": "EffectControl-4242-242x194",
                 "data": {
                   "version": 1,
@@ -381603,7 +381472,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 42",
+                "name": "Effect control 41",
                 "type": "EffectControl-4242-242x194",
                 "data": {
                   "version": 1,
@@ -381635,7 +381504,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 43",
+                "name": "Effect control 42",
                 "type": "EffectControl-4243-242x194",
                 "data": {
                   "version": 1,
@@ -381667,7 +381536,7 @@
               "version": 2,
               "componentData": {
                 "version": 1,
-                "name": "Effect control 44",
+                "name": "Effect control 43",
                 "type": "EffectControl-4243-242x194",
                 "data": {
                   "version": 1,

@@ -139,7 +139,8 @@ int main(int argc,char** argv) {
         auto damaged=bytes;damaged[4]=2;
         assert(!c::CommonTables::parse(reinterpret_cast<const std::uint8_t*>(damaged.data()),damaged.size()));
     }
-    assert(tables.valid());controls(tables);processors(tables);effects(tables);portableAdmission();engine(tables);
+    assert(tables.valid());distortion_native_fixture::nativeBypass<c::CommonRuntime>(tables);
+    controls(tables);processors(tables);effects(tables);portableAdmission();engine(tables);
     if(argc==3)desktop(argv[2]);
     std::cout<<"PASS common distortion native playback: exact control carriers, matrix endpoints, 1536 retained vectors, ordinary/expanded before-HP composition, Engine guards/bank resources and no processing allocations; "
              <<(argc==1?"synthetic contract resources":"explicit original resources")<<'\n';

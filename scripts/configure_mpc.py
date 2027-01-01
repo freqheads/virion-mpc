@@ -662,7 +662,7 @@ def generate_header(parameters):
     for slot in range(6):
         oscillator3_mode_inputs += [f'tiModulation.slot{slot}.source',
                                     *(f'tiModulation.slot{slot}.destination{leg}' for leg in range(3))]
-    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"','#include "virion/ti2_phaser_parameters.hpp"','#include "virion/ti2_equalizer_parameters.hpp"','#include "virion/ti2_character_parameters.hpp"','#include "virion/ti2_pitch_parameters.hpp"','#include "virion/ti2_distortion_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
+    lines=['// Generated from parameters.json; IDs/order are permanent.','#pragma once','#include <array>','#include "virion/ti2_envelope_parameters.hpp"','#include "virion/ti2_phaser_parameters.hpp"','#include "virion/ti2_equalizer_parameters.hpp"','#include "virion/ti2_character_parameters.hpp"','#include "virion/ti2_pitch_parameters.hpp"','#include "virion/ti2_distortion_parameters.hpp"','#include "virion/ti2_matrix_parameters.hpp"',f'constexpr int kParamCount={len(parameters)};',
            f'constexpr int kOscillator3ModeIndex={byid["oscillator3Mode"]},kOscillator3RoutingIndex={byid["oscillator3Routing"]};',
            f'inline constexpr std::array<int,{len(oscillator3_mode_inputs)}> kOscillator3ModeInputs{{'+
                ','.join(str(byid[key]) for key in oscillator3_mode_inputs)+'};',
@@ -772,6 +772,7 @@ def generate_header(parameters):
            'inline constexpr std::array<int,6> kTIOriginalDistortionParameters{'+','.join(str(byid[f'ti2OriginalRaw{ordinal}']) for ordinal in NATIVE_DISTORTION_ORDINALS)+'};',
            f'constexpr int kTI2DistortionRawValidIndex={byid["effects.ti2DistortionRawValid"]},kTI2DistortionQualityValidIndex={byid["effects.ti2DistortionQualityValid"]};',
            f'constexpr int kDistortionTypeIndex={byid["effects.distortionType"]},kTIOriginalDistortionTypeIndex={byid["ti2OriginalRaw228"]};',
+           f'constexpr int kLegacyDistortionEnabledIndex={byid["effects.distortionEnabled"]};',
            'inline constexpr std::array<int,555> kPatchCompatibilityParameters{'+','.join(str(byid[key]) for key in (
                'effects.ti2DistortionRawValid',*(f'effects.ti2Distortion{name}Raw' for name in NATIVE_DISTORTION_NAMES[:5]),
                *MOD_ENVELOPE_SLOPES,
@@ -898,6 +899,7 @@ def generate_header(parameters):
     lines.append('    for(unsigned i=0;i<kModEnvelopeSlopeBindings.size();++i)')
     lines.append('        virion::ti2::setModulationEnvelopeSlope(patch,i,patch.modulationEnvelopeSlopes[i]);')
     lines.append(f'    virion::ti2::setAmplitudeVelocityParameter(patch,unsigned(read({byid["amplitudeVelocityAmount"]})));')
+    lines.append('    virion::ti2::matrix_parameters::synchronizeOriginal(patch);')
     lines+=['}','inline virion::MatrixMode mpcMatrixModeForPatch(const virion::Patch& patch) {',
             '    if(!patch.tiModulation.enabled)',
             '        for(const auto& slot:patch.tiModulation.slots)if(slot.source>0 && slot.source<40)',
@@ -973,7 +975,7 @@ def generate_header(parameters):
     bands=('Low','Mid','High')
     lines.append('inline constexpr std::array<int,4> kRetainedEQBypassParameters{'+
                  ','.join(str(byid[identity]) for identity in mpc_effects.LEGACY_EQ_BYPASS_KEYS)+'};')
-    lines.append('inline constexpr std::array<int,6> kRetainedInsertBypassParameters{'+
+    lines.append(f'inline constexpr std::array<int,{len(mpc_effects.LEGACY_INSERT_BYPASS_KEYS)}> kRetainedInsertBypassParameters{{'+
                  ','.join(str(byid[identity]) for identity in mpc_effects.LEGACY_INSERT_BYPASS_KEYS)+'};')
     lines.append('inline constexpr std::array<int,3> kEQBandEnableParameters{'+
                  ','.join(str(byid[f'effects.eq{band}Enabled']) for band in bands)+'};')
@@ -1234,6 +1236,13 @@ def generate_header(parameters):
         destinations=','.join(str(byid[prefix+f'destination{leg}']) for leg in range(3))
         amounts=','.join(str(byid[prefix+f'amount{leg}']) for leg in range(3))
         lines.append(f'    {{{byid[prefix+"source"]},{{{{{destinations}}}}},{{{{{amounts}}}}}}},')
+    lines.append('}};')
+    lines.append('inline constexpr std::array<TIRawMatrixSlot,6> kTIOriginalMatrixSlots{{')
+    for source,targets in ((192,(193,346,348)),(195,(196,198,350)),(200,(201,203,205)),
+                           (231,(232,352,354)),(234,(235,356,358)),(237,(238,360,362))):
+        destinations=','.join(str(byid[f'ti2OriginalRaw{ordinal}']) for ordinal in targets)
+        amounts=','.join(str(byid[f'ti2OriginalRaw{ordinal+1}']) for ordinal in targets)
+        lines.append(f'    {{{byid[f"ti2OriginalRaw{source}"]},{{{{{destinations}}}}},{{{{{amounts}}}}}}},')
     lines.append('}};')
     for name, options in TI_MATRIX_CHOICES.items():
         lines.append(f'inline constexpr std::array<unsigned,{len(options)}> kTIMatrix{name.title()}Codes{{'+

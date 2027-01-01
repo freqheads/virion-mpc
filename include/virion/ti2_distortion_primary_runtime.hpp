@@ -20,7 +20,7 @@ public:
     void prepare(double rate)noexcept{rate_=rate;reset();}
     void reset()noexcept{stream_={};part_={};current_=0;started_=eliminated_=false;}
     static bool selected(const EffectsSettings& settings)noexcept {
-        return settings.distortionEnabled&&PrimaryStream::supports(settings.distortionType);
+        return distortion_parameters::enabled(settings)&&PrimaryStream::supports(settings.distortionType);
     }
     bool selected()const noexcept{return selected(desired_);}
     bool usableTables(const EffectsSettings& settings,bool research)const noexcept {

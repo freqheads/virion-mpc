@@ -349,7 +349,7 @@ public:
     }
     bool distortionBeforePatchVolume(bool hasMatrixEffectRoutes, bool /*hasDistortionMixRoute*/) const noexcept {
         if(nativeDistortionSelected())return true;
-        return baseSettings_.distortionEnabled && tiDistortion_.volumeFollowsShaper() &&
+        return ti2::distortion_parameters::enabled(baseSettings_) && tiDistortion_.volumeFollowsShaper() &&
             (hasMatrixEffectRoutes || !controls_[distortionMix].settledAt(0.0));
     }
     static constexpr unsigned tiLegacyModuleForMatrixDestination(unsigned id) {
@@ -689,7 +689,7 @@ private:
         const auto distortionType = baseSettings_.distortionType;
         const bool nativeDistortion=nativeDistortionSelected();
         // Native graphs own their original Mix0 and cooldown gates.
-        const bool distortion = admit(EffectModule::distortion,nativeDistortion || (baseSettings_.distortionEnabled &&
+        const bool distortion = admit(EffectModule::distortion,nativeDistortion || (ti2::distortion_parameters::enabled(baseSettings_) &&
             distortionType && c[distortionMix] > 0.0));
         const bool equalizer=equalizerAdmitted();
         const bool carrierBank=extended_.usesTICarrierFilterBank();
@@ -964,7 +964,7 @@ private:
         }
         const bool hasTITransfer=tiDistortion_.enabled();
         const bool distortion=admit(EffectModule::distortion,(originalInserts||hasTITransfer)&&
-            fx.distortionEnabled&&fx.distortionType&&fx.distortionMix>0);
+            ti2::distortion_parameters::enabled(fx)&&fx.distortionType&&fx.distortionMix>0);
         const bool nativeEq=baseSettings_.ti2EqualizerRawValid && ti2::equalizer::enabledBands(baseSettings_);
         const bool eqBeforeHighpass=originalInserts&&nativeEq&&!distortion;
         if(distortion)recordWetWork(EffectModule::distortion);

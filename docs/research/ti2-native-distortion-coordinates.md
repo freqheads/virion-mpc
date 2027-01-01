@@ -48,9 +48,51 @@ though canonical IDs and compact aliases remained unchanged.
 This is a control-coordinate correction. Hard4 still uses the legacy
 approximation, and complete original program ownership, streaming and other
 control consumers remain unfinished. Hard's mutable voice-template lookup
-cells cannot be replaced by a frozen table or guessed memory. The distortion
-software bypass also remains a separate Virion control. None of these paths
-is qualified by exact editor readback or receiver-word tests.
+cells cannot be replaced by a frozen table or guessed memory. These remaining
+processor paths are not qualified by exact editor readback or receiver-word tests.
+
+## Native selector and Mix own activity
+
+Native distortion now ignores the retained Virion bypass bit. All seven
+recovered runtime adapters select from the original selector and raw control
+bank, and the base activity meter follows selector/Mix. A false saved bit cannot
+disable native resource admission or substitute dry audio for a missing native
+processor. Hard4 remains the unqualified legacy approximation described above.
+
+The old bypass has no touch or Q-Link editor. Desktop ID90 is hidden and
+nonautomatable. Its canonical MPC ID, compact alias and existing published host
+slot remain reserved storage, alongside the six previously retired insert
+flags. Both complete host-slot permutations remain identical to frozen
+`339ed1e44f19758cab25d06d844d119f7521310c`: 2,094 grouped and 4,009 legacy slots.
+
+Explicit legacy state retains its old switch behavior before migration. When
+entering native mode, an old bypassed state migrates to original selector Off;
+an explicit selector gesture instead owns the chosen selector. Save-before-audio
+and processed recall retain that distinction. Native state already carrying
+the raw bank keeps its original selection even with the saved bypass false.
+
+The focused native and UBSan cohorts pass for all seven runtime families, with
+synthetic and original-resource fixtures. The full and compact MPC adapters
+also pass exact paired audio while toggling the bit, state/migration tests,
+factory compatibility and allocation checks. The optimized SDK host passes all
+19 checks, with seven expected empty-label warnings for the reserved old slots;
+the reserved-profile positive/negative checks and both desktop architecture
+syntax checks pass. The actual universal VST3 build, Steinberg validator and
+hosted core/EQ/Phaser regressions also pass. The new distortion cohort passes50
+cases at each of44.1/48/96kHz: ordinary and expanded profiles, all supported
+selectors except Hard4, exact paired audio with opposite saved switch bits,
+exact state recall and seven audible family positive controls.
+
+The declared test host leaves controller values stale after its component-only
+`.vstpreset` load. The fixture recipe performs an exact opaque-state round trip
+before rendering, requires unchanged state bytes, and checks Drive64/Mix96.
+The report retains both initial stale readbacks and their restored values.
+This qualifies the stated opaque host-state cohort, not that host's direct
+component-preset/controller synchronization. Initial linkage and preset-readback
+failures remain in the receipts. Hard4, other hosts/architectures at runtime,
+hardware and full TI2 parity remain unqualified.
+
+See the [scoped distortion/matrix validation receipt](../validation/ti2-native-distortion-matrix-authority.json).
 
 The [validation receipt](../validation/ti2-native-distortion-coordinates.json)
 records passing optimized and UBSan contracts (1,946 cases each), 13,141 binding

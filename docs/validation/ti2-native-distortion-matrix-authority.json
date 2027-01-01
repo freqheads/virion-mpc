@@ -1,0 +1,438 @@
+{
+  "format": 1,
+  "base_commit": "339ed1e44f19758cab25d06d844d119f7521310c",
+  "scope": "Native distortion selector/Mix authority and TI2 matrix coordinate/state synchronization; scoped functional validation, not complete TI2 DSP qualification.",
+  "scoped_checks_passed": true,
+  "mapping_complete": false,
+  "native_dsp_complete": false,
+  "dsp_lab_commit": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "hypotheses": [
+    "A retained Virion switch cannot change native distortion selection, resource admission, running audio or state recall.",
+    "Supported matrix edits synchronize their existing original bytes; amounts are byte-64, source/destination identity is preserved, and absent Single provenance stays absent."
+  ],
+  "matrix_causal_control": {
+    "base_commit": "339ed1e44f19758cab25d06d844d119f7521310c",
+    "input": "Fully specified synthetic v12 Single; original194=64; edit first matrix amount to-24.",
+    "baseline": {
+      "exit": 1,
+      "playback_amount": -24,
+      "original194": 64
+    },
+    "candidate": {
+      "exit": 0,
+      "playback_amount": -24,
+      "original194": 40
+    }
+  },
+  "components": {
+    "matrix_cases_per_build": 4848,
+    "matrix_builds": [
+      "-O2",
+      "-O2 -fsanitize=undefined -fno-sanitize-recover=all"
+    ],
+    "native_binding_inverses": 17989,
+    "distortion_parameter_cases_per_build": 1946,
+    "distortion_runtime_families": [
+      "primary",
+      "common",
+      "legacy_common",
+      "wave",
+      "legacy_rate",
+      "rate",
+      "spice"
+    ],
+    "distortion_resources": {
+      "ti2_distortion_primary_runtime_resource_sha256": "dd34750db0115d7d228fe50d5632b7c47dd6a27a42971dda5fa93275a10977e7",
+      "ti2_distortion_common_runtime_resource_sha256": "12e57fa5a2eeff5e5b571b99e312c329b2e1fd29e5ddca58c9c669e5ab3fc50f",
+      "ti2_distortion_legacy_common_runtime_resource_sha256": "08d8fabe712321cd5dc9067414f7d30a6257fabaf1cd1bf8b25e044a5734a5cb",
+      "ti2_distortion_wave_runtime_resource_sha256": {
+        "ti2-distortion-primary.bin": "dd34750db0115d7d228fe50d5632b7c47dd6a27a42971dda5fa93275a10977e7",
+        "ti2-filter.tables": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc"
+      },
+      "ti2_distortion_legacy_rate_runtime_resource_sha256": "cdb0cf043c9bf7f88efb75d50c37ef941c042b3cac3d1a4fd95faea5a795dc70",
+      "ti2_distortion_rate_runtime_resource_sha256": "64458c01c1f93cef7deb03ffd64bca630f2bd2ef15e92204cd8ea7d0dcc62227",
+      "ti2_distortion_spice_runtime_resource_sha256": "bef4a0b63a717c7ed3b1dfada85e69fd54803b48849746014af8829f7fbba24a"
+    }
+  },
+  "mpc": {
+    "adapter_optimization": "-O0",
+    "sdk_plugin_optimization": "-O2",
+    "matrix_gestures_per_host_projection": 4848,
+    "matrix_projections": [
+      "full",
+      "compact grouped"
+    ],
+    "factory_programs": 257,
+    "factory_prefix_receipt": {
+      "name": "pitch-wrappers-matrix-state-r2.json",
+      "sha256": "8407981c1bb09ad8e9305b6367944b97b52b3422887ed8a45573f51495ea1e10",
+      "qualification": "Production sources unchanged in final continuation; only the compact fixture Cancel flow changed."
+    },
+    "native_distortion_exact_paired_audio": true,
+    "queued_saves_and_recall": true,
+    "processing_allocations": 0,
+    "picker_search_undo_redo": true,
+    "sdk_host_passes": 19,
+    "sdk_host_warnings": [
+      "WARN  parameter 412 has an empty name",
+      "WARN  parameter 444 has an empty name",
+      "WARN  parameter 451 has an empty name",
+      "WARN  parameter 473 has an empty name",
+      "WARN  parameter 2072 has an empty name",
+      "WARN  parameter 2073 has an empty name",
+      "WARN  parameter 2074 has an empty name"
+    ],
+    "sdk_binary_sha256": "2c7f82f876a35ecc9a03bbe3084d2bcd38f63430917b0e2bc977b71b803cd35e",
+    "reserved_insert_slots": 7,
+    "advertised_host_maps": {
+      "grouped": {
+        "baseline_slots": 2094,
+        "candidate_slots": 2094,
+        "equal": true,
+        "baseline_sha256": "3e73ad964fe65e50fc157f02057e0a3ff6837e18beb6a8cc7d082cc96fe9c0c6",
+        "candidate_sha256": "3e73ad964fe65e50fc157f02057e0a3ff6837e18beb6a8cc7d082cc96fe9c0c6",
+        "first_differences": []
+      },
+      "legacy": {
+        "baseline_slots": 4009,
+        "candidate_slots": 4009,
+        "equal": true,
+        "baseline_sha256": "cea702c7cf6ab4e8fc4bfdc7b568787159d0320145616122b0a6d8118229aa47",
+        "candidate_sha256": "cea702c7cf6ab4e8fc4bfdc7b568787159d0320145616122b0a6d8118229aa47",
+        "first_differences": []
+      }
+    },
+    "source_stable": true
+  },
+  "desktop": {
+    "build_architectures": [
+      "arm64",
+      "x86_64"
+    ],
+    "hosted_architecture": "arm64",
+    "universal_release_build": true,
+    "steinberg_ctest": true,
+    "hosted_core_eq_phaser": true,
+    "binary_sha256": "1f83c98ff60011793c05f18c6b7bee374f7f9f5f4b1c0a12eb9f8ed481302b7f",
+    "source_manifest_sha256": "336c29bb8d15001fa6d84de5c039ba907e4f7a33170a9753f438e9f756036478",
+    "source_stable": true,
+    "fixture_writer": "desktop/tests/native_distortion_fixtures.cpp (Steinberg PresetFile/MemoryStream APIs)",
+    "fixture_count": 100,
+    "protocol": {
+      "source": "Authored flat sine with filter bypass; not a full TI2 source-parity fixture.",
+      "selector": "0..25 excluding Hard4",
+      "expanded_profiles": [
+        false,
+        true
+      ],
+      "retained_switch": [
+        false,
+        true
+      ],
+      "raw_controls": {
+        "drive": 64,
+        "mix": 96,
+        "treble": 32,
+        "high_cut": 100,
+        "tone": 64,
+        "quality": 64
+      },
+      "note": 60,
+      "velocity": 100,
+      "note_on_seconds": 0.125,
+      "note_off_seconds": 0.375,
+      "duration_seconds": 1.25,
+      "host_block": 127
+    },
+    "results": [
+      {
+        "sample_rate": 44100,
+        "cases": 50,
+        "exact_switch_independence": true,
+        "exact_state_recall": true,
+        "representative_family_difference_rms": {
+          "2": 0.02014757458273282,
+          "5": 0.027223543836389415,
+          "6": 0.034410858475641216,
+          "9": 0.012983124054755397,
+          "15": 0.03143534791258547,
+          "18": 0.020687035779681725,
+          "20": 0.028443907672964567
+        },
+        "direct_preset_readback_reconciliations": [
+          {
+            "fixture": "native-0-0-1.vstpreset",
+            "direct": [
+              0.0,
+              0.0
+            ],
+            "restored": [
+              64.0,
+              96.0
+            ]
+          },
+          {
+            "fixture": "native-0-0-0.vstpreset",
+            "direct": [
+              0.0,
+              0.0
+            ],
+            "restored": [
+              64.0,
+              96.0
+            ]
+          }
+        ]
+      },
+      {
+        "sample_rate": 48000,
+        "cases": 50,
+        "exact_switch_independence": true,
+        "exact_state_recall": true,
+        "representative_family_difference_rms": {
+          "2": 0.02001185898496724,
+          "5": 0.027297287902105557,
+          "6": 0.03450175604768934,
+          "9": 0.012999268371901258,
+          "15": 0.0315070376676737,
+          "18": 0.020662713929073085,
+          "20": 0.028473336828040176
+        },
+        "direct_preset_readback_reconciliations": [
+          {
+            "fixture": "native-0-0-1.vstpreset",
+            "direct": [
+              0.0,
+              0.0
+            ],
+            "restored": [
+              64.0,
+              96.0
+            ]
+          },
+          {
+            "fixture": "native-0-0-0.vstpreset",
+            "direct": [
+              0.0,
+              0.0
+            ],
+            "restored": [
+              64.0,
+              96.0
+            ]
+          }
+        ]
+      },
+      {
+        "sample_rate": 96000,
+        "cases": 50,
+        "exact_switch_independence": true,
+        "exact_state_recall": true,
+        "representative_family_difference_rms": {
+          "2": 0.0201484571808318,
+          "5": 0.02722274240137649,
+          "6": 0.03440982443742329,
+          "9": 0.013002018954166769,
+          "15": 0.031434348451391585,
+          "18": 0.020686498832107648,
+          "20": 0.02844108338723796
+        },
+        "direct_preset_readback_reconciliations": [
+          {
+            "fixture": "native-0-0-1.vstpreset",
+            "direct": [
+              0.0,
+              0.0
+            ],
+            "restored": [
+              64.0,
+              96.0
+            ]
+          },
+          {
+            "fixture": "native-0-0-0.vstpreset",
+            "direct": [
+              0.0,
+              0.0
+            ],
+            "restored": [
+              64.0,
+              96.0
+            ]
+          }
+        ]
+      }
+    ],
+    "host_limit": "Pedalboard0.9.26 component-only preset load leaves controller readbacks stale. Before rendering, the recipe uses its existing raw_state API for an exact byte-preserving state round trip. Direct preset/controller refresh is not qualified."
+  },
+  "frontend_audit": {
+    "strict_exit": 1,
+    "summary": {
+      "mpc_parameter_count": 528,
+      "mpc_status_counts": {
+        "legacy_or_virion_control": 14,
+        "native_coordinate_and_processor_guard": 28,
+        "unverified": 462,
+        "exact_coordinate_only_backend_not_qualified": 24
+      },
+      "desktop_count": 81,
+      "desktop_status_counts": {
+        "legacy_or_virion_control": 5,
+        "exact_coordinate_only_backend_not_qualified": 8,
+        "unverified": 56,
+        "native_coordinate_and_processor_guard": 12
+      }
+    },
+    "unresolved_local_handles": 7,
+    "unknown_aliases": 0,
+    "unreviewed_surfaces": [
+      "Callback semantics",
+      "Dynamic Soft Knob destinations",
+      "Interactive SDK component types outside the declared input set"
+    ]
+  },
+  "unqualified": [
+    "Hard4 live physical voice-template ownership and native processing",
+    "Ordinary Envelope3/4 integration",
+    "Original post-effects Patch Volume and configuration/performance words",
+    "Remaining physical-unit editors and Virion controls",
+    "Complete source/event/cache/voice/FX streaming",
+    "Original lifecycle and whole-patch TI2 audio equivalence",
+    "Intel runtime, other hosts, ARM MPC libraries/device, installation and physical performance"
+  ],
+  "validation_receipts": [
+    {
+      "name": "pitch-distortion-bypass-r1-gate.json",
+      "sha256": "04f99d096054c6740b3b4028f689abc1e501b21a5ca4ffab6eb06aadcab191d7",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "name": "pitch-skin-distortion-bypass-r1.json",
+      "sha256": "7df3cf7bca842c6cf462934aa143810cb9df6dbe8b8a7af0cbefbce3d9b2ace1",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "name": "pitch-wrappers-distortion-bypass-r2.json",
+      "sha256": "d47d262abcef7dad8cab72774a48ba310690c5df1a44e497ecfa77d7fe77bf2e",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "name": "pitch-matrix-state-r3-gate.json",
+      "sha256": "0c8ebcb6d3158e2cca66bace1391c9a0651c16886dbe5ab1003cf733a434d0fd",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "name": "pitch-wrappers-matrix-state-r3.json",
+      "sha256": "db4910f3d1e5958119ecb5acfd3f7f3116b41daea94aa2616cff8ba126964ce7",
+      "passed": true,
+      "scratch_removed": true
+    },
+    {
+      "name": "eq-desktop-distortion-bypass-r4.json",
+      "sha256": "067c7a569427ba16feb0b95a00826ab6c93f401e1b2adc4634aaef376207fc16",
+      "passed": true,
+      "scratch_removed": true
+    }
+  ],
+  "retained_failures": [
+    {
+      "receipt": "pitch-wrappers-distortion-bypass-r1.json",
+      "sha256": "2b32e5547f2c9e8c3574157d30c616e82b3e1b8422affb3718e875baa6d9e998",
+      "finding": "Stale generated skin retained a retired bypass handle; maintained assets were regenerated.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "eq-desktop-distortion-bypass-r1.json",
+      "sha256": "8805c83895b10a90dafc3bc1ee59b4e17d434f19386ac919be88517fa5ac343a",
+      "finding": "The new SDK fixture helper lacked MemoryStream/CoreFoundation linkage; corrected in its optional CMake target.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "eq-desktop-distortion-bypass-r2.json",
+      "sha256": "184cd54f4ee684d59458e805723af60a848f020276916baf97212b1caa6ac82a",
+      "finding": "Direct component-preset load left the test host controller at defaults; this attempt lacked diagnostic values.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "eq-desktop-distortion-bypass-r3.json",
+      "sha256": "e8bc2eab20d8427bcf96afd2a67e70a898d2b968046c7eda08a335ce4c965b67",
+      "finding": "Repeated direct component-preset readback failure: Drive/Mix0 before and after rendering. The final recipe proves unchanged opaque state restores64/96 before rendering.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-matrix-state-r1-gate.json",
+      "sha256": "b4185100d0b24a258f2d021f2ee4b6db299fb5d988bf975b1f2691016e204615",
+      "finding": "New test omitted patch_equal.hpp; test include corrected.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-matrix-state-r1.json",
+      "sha256": "95baf567fa87ea8f74289a3df51f96f666a301b149338f09f5a9234910c1be5e",
+      "finding": "New test assumed an unsupported seven-bit destination existed; all128 identities are registered. Fixture corrected without changing production.",
+      "scratch_removed": true
+    },
+    {
+      "receipt": "pitch-wrappers-matrix-state-r2.json",
+      "sha256": "8407981c1bb09ad8e9305b6367944b97b52b3422887ed8a45573f51495ea1e10",
+      "finding": "Compact test tried clearing a row behind its restored picker; final test first verifies rejection, then closes through normal Cancel before clear.",
+      "scratch_removed": true
+    }
+  ],
+  "cleanup": {
+    "all_referenced_scratch_removed": true,
+    "local_build_link_absent": true,
+    "private_resources_preserved": true,
+    "installed_plugins_unchanged": true,
+    "hardware_unchanged": true
+  },
+  "source_sha256": {
+    "Makefile": "c1dc4331deb4dc522cb4d1f7190e9e998c5d5336139f14e28868be342dc1b7a1",
+    "desktop/CMakeLists.txt": "55696a10deb3a6cabd7796479a414c4bfd5b4f8a34486fb4bbabc1695615f383",
+    "desktop/DesktopParameters.hpp": "d6914db05c21f1eb30ed727c3f38d2486249890a0ba7d1af21a5fa408c0c84e9",
+    "desktop/tests/native_distortion_fixtures.cpp": "422271536b7333b0778141fb3bcc8e384dcb2f8b54bab6a59a5f62cb3946fe86",
+    "desktop/tests/test_native_distortion.py": "355b7ab620f1ba05329c9b3322971500cdb8e3a48904eb7fee7ade47d0f86711",
+    "docs/research/ti2-native-control-mapping.md": "ccf8ac54ffc9388a5be3ddc05fb8b73fe22bd982b955bd4230c2b3fb4bc0e353",
+    "docs/research/ti2-native-distortion-coordinates.md": "6b325d3786a2bdfc55b5f4d22e43ff418bf675a585586e368de2d3a3d872ab52",
+    "include/virion/effects.hpp": "9888f3adb0a1aa76d9960919f31c1077d3a161c848c594f2a11a2fc89d58c67a",
+    "include/virion/extended_effects.hpp": "2840c7cf91e097308da0ccb12c17361c0885152fa3f796e8a1b6e42279110b78",
+    "include/virion/ti2_distortion_common_runtime.hpp": "acd4268276f5ceac639fbf35577ceeb513a4054148ff14b56d710413a63d5dd2",
+    "include/virion/ti2_distortion_legacy_common_runtime.hpp": "ac89d84663f3cf6b41c6d00a4ee82826287934c6bb0bdfd2afe7f51a1bbe714e",
+    "include/virion/ti2_distortion_legacy_rate_runtime.hpp": "8dbdeb186db85ed562fc4a589f20d7b1d7af70beab36d80c659b9e9331ecdf52",
+    "include/virion/ti2_distortion_parameters.hpp": "994a473a7585e008caf74477609ee49110b17792da2a11802bbc64b88d008ac3",
+    "include/virion/ti2_distortion_primary_runtime.hpp": "a7bd51c51b46a6374a323fe1b99d575be0fed06f4bf58c8a5e188c840a707d9e",
+    "include/virion/ti2_distortion_rate_runtime.hpp": "617a4ba5a5bbc651e76038e64538675b1f14fdb5d15ded20fa6218cf97bf56c0",
+    "include/virion/ti2_distortion_spice_runtime.hpp": "070fc8ddb756031c25d3ae1c469a74fb1d355fbc5b259d2c35c2b898e9f5fb37",
+    "include/virion/ti2_distortion_wave_runtime.hpp": "a50d57607be854e723c14213d7394cd3561c8747c119186425a3a9135c57e655",
+    "include/virion/ti2_live_parameter_bindings.hpp": "01ea4ad5f8a90e797a509c9112fb40c8e983237e9def9c139b2a6aa96d7500bf",
+    "include/virion/ti2_matrix_parameters.hpp": "4566c1fdae1bc7aed6aed92bd8722a855a976e7b40c98a945dcfd7f7740bf07f",
+    "mpc-skin/scripts/mpc_effects.py": "22e25cdda5f51df372a76bdba69293bf09d011560e5c3038308538c648e4b926",
+    "mpc-skin/scripts/mpc_extra_panels.py": "c005009aa7289da2e83b6c8d5856105505cbd08fc8e041a22953b9beb76e407b",
+    "mpc-skin/tests/mpc_skin_test.py": "efad04ef5d326d47aa933d5f202b4088635dfa8e177a93f08fd9cdfce17f55fc",
+    "mpc/Virion/parameters.json": "2e0c33b7c0072f10df74e9abba7da78fc3a214ccdac650b1d2173f2330c7813e",
+    "mpc/Virion/skin-layout.json": "d3a47fa90a6856d16474111e9e6761e3fc5d80085c75c07e1e704e59a29e37fa",
+    "mpc/Virion/skins/Q-Links.json": "c225602ab4043dd3c0286709f0fec2a90743679c21fabdc0291c900b94e6a68e",
+    "mpc/Virion/skins/TUI.json": "4000037042a895b281a747ebf08556c6cc6afc672f1c9acb88563c23d675a537",
+    "mpc/Virion/src/Parameters.hpp": "7cd30471e14a57d323de0fc2cfe53ddf87e41fcdf0052273417464eef225c88d",
+    "mpc/Virion/src/PatchComplexity.hpp": "963bfc57dd8b0fb7326932103f67033c5fffe61f4d03017eb8b0803b4dcb2bd0",
+    "mpc/Virion/src/Virion.cpp": "b2633910528bac0d2fe880d405489ebf5d594049049745aafeda85a1a9625e1a",
+    "scripts/configure_mpc.py": "a9a496e8b692e1755bca52d65622cf18230df4dcf0a60f55cffc8270915b588f",
+    "tests/mpc_adapter_test.cpp": "723c2e14151dc5b73c42b6a09899977e772e093ee2375450e160af8ce6649149",
+    "tests/mpc_native_matrix_state_fixture.hpp": "182d8255818ce5a5346eb08d30b5de23b35865b9ab2ab0782824ed990a557c2d",
+    "tests/polyphony_budget_test.cpp": "e0cf7d0250dd970b18a0533fb1a7be515e256b65b59f8515d76c5f8eb0c3c034",
+    "tests/ti2_distortion_common_runtime_test.cpp": "3eba128ccedeec144af14f8dbb629cf9f93f0262dd1df1b19f42efbf7b5c930c",
+    "tests/ti2_distortion_legacy_common_runtime_test.cpp": "e0150ed5673da736dde613e74a5cbe68d9f139a1676c8b098b2042f769b9db22",
+    "tests/ti2_distortion_legacy_rate_runtime_test.cpp": "3f534f5799f7aa8ed2e47e131fdbec89a61f96d9115b6c88c42bc5d60acd7fb7",
+    "tests/ti2_distortion_native_fixture.hpp": "65589cb70cd311b65ef2dccffce19d25e62cc49d82d803d0d9f19af31c450bda",
+    "tests/ti2_distortion_parameters_test.cpp": "8d328509167436897040d530573fb6d880e758c01cdc08574158a22f22c62ddb",
+    "tests/ti2_distortion_primary_runtime_test.cpp": "198ca268d80ec107501d1faa9daa48bdd35b8dddd186cf5f9d9417f1637a400d",
+    "tests/ti2_distortion_rate_runtime_test.cpp": "ef609f014a51e532e3b0ca63fbdf5783bb74df5ced6e9d99bb8a5efc38a96d53",
+    "tests/ti2_distortion_spice_runtime_test.cpp": "22a6f11ee941c137404f8f149842636426ced291bd8cea618a53207913cec18a",
+    "tests/ti2_distortion_wave_runtime_test.cpp": "9d3d2f2de470989cf0d69f32c1918ada6dd1d3f09de3c390bad7be8117974b0a",
+    "tests/ti2_live_parameter_bindings_test.cpp": "c5010dbfe8e898c3276d617fc3c0751f6f576232b026e12f0851e672c288917f",
+    "tests/ti2_matrix_parameters_test.cpp": "f279db7fe6b8706e1d4f27a7dfb77645ff4188866f4286a085047435d119c1e1"
+  }
+}
