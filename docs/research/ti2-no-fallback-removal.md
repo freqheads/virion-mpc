@@ -55,9 +55,16 @@ The [native program bank-cache service](ti2-canonical-buffer-cache.md) now
 replaces the supervisor's external P5CC42 dependency with the actual native
 arbitration and two-bank save/load owner. Its uncut original comparison passes
 128 scenarios and134,221,184 exact State/physical-memory checks in each of
-optimized and UBSan builds. P5FBAB, retained-program replay and ordinary
-canonical streaming remain separate work; this does not remove Hard4 or Tape
-Delay approximations.
+optimized and UBSan builds. P5FBAB and ordinary canonical streaming remain
+separate work; this does not remove Hard4 or Tape Delay approximations.
+
+The [native complete-context quality/replay join](ti2-canonical-quality-replay.md)
+now executes P545FE through P5385F, replacing its external segment callback.
+Quality table dispatch, physical refresh/P patches, fresh work allocation and
+work load/save/retirement use actual native owners. Optimized and UBSan each
+pass4096 quality scenarios and512 replay/allocation scenarios, including48
+retained extra-work visits through actual empty graphs. P5FBAB, new-work graph
+rebuild/physical-source construction and ordinary streaming remain open.
 
 The [native graph construction](ti2-native-graph-construction.md),
 [copied-code FX dispatch](ti2-native-relocated-fx.md) and

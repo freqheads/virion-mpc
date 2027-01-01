@@ -8,7 +8,16 @@
 #include <random>
 #include <vector>
 using namespace dsp56k;namespace p=virion::ti2::canonical_program_supervisor;
-struct Calls:p::Reject {template<class Read,class Writes>p::Status operator()(unsigned entry,p::Registers& registers,const Read& read,Writes& writes)const noexcept {if(entry==0x54419||entry==0x54426||entry==0x5457d){const auto result=virion::ti2::canonical_retirement::process(entry==0x54419?virion::ti2::canonical_retirement::Entry::load54419:entry==0x54426?virion::ti2::canonical_retirement::Entry::save54426:virion::ti2::canonical_retirement::Entry::retire5457D,registers,read,writes);using S=virion::ti2::canonical_retirement::Status;return result==S::applied?p::Status::applied:result==S::missingWord?p::Status::missingWord:result==S::capacity?p::Status::capacity:result==S::invalidAddress?p::Status::invalidAddress:p::Status::unsupportedCall;}if(entry!=0x53dd1)return p::Status::unsupportedCall;const auto result=virion::ti2::canonical_frame_service::process(entry,registers,read,writes);using S=virion::ti2::canonical_clock::Status;return result==S::applied?p::Status::applied:result==S::missingWord?p::Status::missingWord:result==S::capacity?p::Status::capacity:result==S::invalidAddress?p::Status::invalidAddress:p::Status::unsupportedCall;}};
+// Concrete work-bank load/save/retirement now dispatch in the supervisor;
+// only the separately qualified frame service remains an external dependency.
+struct Calls:p::Reject {
+ template<class Read,class Writes>p::Status operator()(unsigned entry,p::Registers& registers,const Read& read,Writes& writes)const noexcept {
+  if(entry!=0x53dd1)return p::Status::unsupportedCall;
+  const auto result=virion::ti2::canonical_frame_service::process(entry,registers,read,writes);
+  using S=virion::ti2::canonical_clock::Status;
+  return result==S::applied?p::Status::applied:result==S::missingWord?p::Status::missingWord:result==S::capacity?p::Status::capacity:result==S::invalidAddress?p::Status::invalidAddress:p::Status::unsupportedCall;
+ }
+};
 int main(int argc,char**argv){try{
  if(argc!=2)return 2;DefaultMemoryValidator validator;Peripherals56367 py;Peripherals56362 px(&py);Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);{std::ifstream f(argv[1]);unsigned area,at,value;while(f>>std::hex>>area>>at>>value)memory.set(EMemArea(area),at,value);if(!f.eof())return 2;}
  const auto put=[&](EMemArea area,unsigned at,int value){memory.set(area,at,unsigned(value)&0xffffffu);};const auto get=[&](EMemArea area,unsigned at){return int(dsp_lab::sign_extend(memory.get(area,at),24));};const auto wr=[&](EReg reg,unsigned value){dsp.writeReg(reg,TReg24(value&0xffffffu));};const auto reg=[&](EReg reg){TReg24 value;dsp.readReg(reg,value);return unsigned(value.var);};

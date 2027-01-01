@@ -1,0 +1,135 @@
+{
+  "scope": "Native complete-context quality helpers, retained-program replay and fresh work allocation integrated into canonical supervisor. Not completion of all fallback removal.",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_commit": "6250403bde67f4715bdb65bd2812be23cd615b2d",
+  "source_sha256": {
+    "Makefile": "a4ca1ef551b0a633aade95135a7d78586492d5aadef0a419191c1b9291868838",
+    "include/virion/ti2_canonical_quality.hpp": "6a76720023ff3c44677682cffa42788bb8042777f884a3cff35c5e1690a89a7c",
+    "include/virion/ti2_canonical_program_supervisor.hpp": "407218c6987f6126090bd15f325990ffc0081cdc122438dbff817550081d0f2d",
+    "comparison/reference/canonical_quality_check.cpp": "a131170828842f55c0c09d937e3881d7ce7d4ecdbce00db1220e77a5440c6fe3",
+    "comparison/reference/canonical_program_replay_check.cpp": "947cb3e4de1037b3f56164cc4508c62cc15f50c2009b121cfa17ee3f56c8dfd1",
+    "comparison/reference/canonical_program_supervisor_check.cpp": "64f7d12a7bdb9cf68ae52f24f2ea2a226fa5de90dacb125a79045021dc9bd29b",
+    "tests/ti2_canonical_quality_test.cpp": "f5170df3477b5e73c026269ad1631d22f80d1e62c493b38539dd71b40c407ef0",
+    "tests/ti2_canonical_program_replay_test.cpp": "801ec066c8aaa4cdba9bfa38197e819c2c598a43a7cf192fe2e4b0aa0ca6a426",
+    "tests/ti2_canonical_buffer_cache_test.cpp": "4ed087caddd6a5a3fb16faa5059d181de6a4650ad5323dbcccd21fc1b3595206",
+    "research/check_canonical_quality.py": "cea9c2de32282ca4cc608a3833edba07c404a405d00bc79857ca3201ad6abb7b",
+    "research/check_canonical_program_replay.py": "8663b2728904fcae383861a51e6b2686c1e392dfcfe9237d77ee5cf7bf8ed941"
+  },
+  "quality": {
+    "entries": [
+      "54A35",
+      "54A39",
+      "54AB6",
+      "54B1E",
+      "56268",
+      "56274",
+      "4F8E2",
+      "4F8BB"
+    ],
+    "variants": [
+      "O2",
+      "UBSan"
+    ],
+    "scenarios_per_variant": 4096,
+    "exact_state_and_physical_checks_per_variant": 4295077888,
+    "large_transactions_per_variant": 1068,
+    "maximum_journal_writes": 676,
+    "maximum_error": 0,
+    "includes_thresholds_and_fractional_accumulators": true,
+    "live_profile_tables": true,
+    "on_chip_patches_from_actual_external_program_words": true
+  },
+  "replay": {
+    "variants": [
+      "O2",
+      "UBSan"
+    ],
+    "scenarios_per_variant": 512,
+    "replay_scenarios": 256,
+    "fresh_allocation_scenarios": 256,
+    "actual_extra_work_visits": 48,
+    "exact_state_and_physical_checks_per_variant": 536884736,
+    "maximum_journal_writes": 233,
+    "maximum_error": 0,
+    "default_reject_policy": true,
+    "declared_graphs": "Actual empty control/audio/work graphs; idle/disabled primary voice plus retained extra-work bank, loaded/detached/null contexts",
+    "continuation": "5385F",
+    "direct_native_work_entries": [
+      "54419",
+      "5441B",
+      "54426",
+      "5457D"
+    ]
+  },
+  "supervisor_preservation": {
+    "variants": [
+      "O2",
+      "UBSan"
+    ],
+    "scenarios_per_variant": 3072,
+    "exact_checks_per_variant": 3221317632,
+    "maximum_error": 0,
+    "declared_stop": "Existing DE0 body at53859 before P5FBAB"
+  },
+  "native_contracts": {
+    "asan_ubsan_pass": true,
+    "processing_allocations": 0,
+    "whole_state_and_journal_rollback": true,
+    "explicit_memory_publication": true,
+    "unsupported_callback_rejected": true,
+    "table_visit_budget": true
+  },
+  "full_native": {
+    "targets": 254,
+    "all_pass": true,
+    "test_pass": true,
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "sdk": {
+    "host_passes": 19,
+    "warnings": 0,
+    "failures": 0,
+    "restored_parameters": 2084,
+    "internal_parameters": 6516,
+    "state_byte_identical": true,
+    "profile_header": "VIRION_MPC_PARAMETERS_3 6516 2084",
+    "generated_manifest_unchanged_after_host": true,
+    "binary_sha256": "79a06956039cfdcfc2a502048e8e4b23ed7d8543cd97d2fe4b55c16b25915a38",
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "retained_failures": [
+    "Replay candidate initially executed a newly selected head too early; original TST condition remains through TEQ/MOVE and defers it. Corrected before promotion; diagnostic and failure retained.",
+    "First promoted contract build retained a prototype namespace qualifier; corrected without algorithm or threshold changes."
+  ],
+  "limits": [
+    "Ordinary SR arithmetic; no full SR/flags/LA/LC/hardware-stack contract.",
+    "Original modifier cohort FFFFFF and12FFFF; physical refresh bound is the actual55-slot pool.",
+    "P5FBAB cache/DMA service remains an external supervisor dependency.",
+    "P543D0 new-work graph rebuilding and P56006 physical-source construction still require their native owner composition.",
+    "The graph cohort contains actual empty graphs, not arbitrary executing source/effect graphs or full-preset audio.",
+    "Ordinary canonical MIDI-to-output scheduling, Hard4, Tape Delay and wider signal-path substitutions remain open."
+  ],
+  "private_receipts_sha256": {
+    "quality-context-recovery-01/original-01-o2.json": "22fb9d77426381ccf3a6337131d6ad9f36dac4d74e8a00ae85996397a2e401ed",
+    "quality-context-recovery-01/original-02-edges-o2.json": "26a9b1074abade1fba511dd86d640bc200c865930d177ec5325a1b423a7cdcf4",
+    "quality-context-recovery-01/original-03-edges-ubsan.json": "129233a565b2973977c54aa33ea2f932c77eb064fe1193cca7c6420bac1ee291",
+    "quality-context-recovery-01/contract-01-asan-ubsan.json": "27b7c41c0502ccb3b2b175c0324c9bd0cc9d12d97b00ad7d65d2d2403502b91a",
+    "quality-context-recovery-01/promoted-original-01-o2.json": "c60f493dee06925f1933ec199c87eef2ff42b1f819ffb00699bd60d7c8796640",
+    "quality-context-recovery-01/promoted-original-02-ubsan.json": "7bcb6f0a96f1bb61334b44d14a719a5072feedba29d649c3f029dd3b079476e6",
+    "program-replay-recovery-01/original-01-o2.json": "d22d7ef6ba92b9ded4aeb26570f5f2cb015fb7ecd7dc6e85f6a6136104a7771f",
+    "program-replay-recovery-01/original-02-diagnostic.json": "c861cc86601a2b65bab3e7982876d90e9a21501260401c965e5773eab359156b",
+    "program-replay-recovery-01/original-03-deferred-condition-o2.json": "9e2f7ec4e933dda4e9ebc82581d3691d3d2c8ef18ab44f3f8539c20415bd5951",
+    "program-replay-recovery-01/original-04-existing-work-o2.json": "b6e16c6fc256c6ed41ff1972e56ba7835d80569ba3081a3fe5ec2f6c9072c3c1",
+    "program-replay-recovery-01/original-05-work-allocation-o2.json": "436b7b0ec370eeaf343a72b931fa7339df21bc80b7e6af996d45f03d6a21f402",
+    "program-replay-recovery-01/joined-contract-01-asan-ubsan.json": "1657f93aae505a978d281f1b4fbcc5cebd08339923d641c0b2718146f97d16e4",
+    "program-replay-recovery-01/joined-contract-02-asan-ubsan.json": "ca358cf3a156254e3de82e90374e4076d692fafae2fae9282a934b7ccff11495",
+    "program-replay-recovery-01/promoted-original-01-o2.json": "1728e2dce52767bd685894ba6403be4d76de8dcc75a5275ced2025f1fb64ac08",
+    "program-replay-recovery-01/promoted-original-02-ubsan.json": "5f36cbab37a7bb2d3f0eda52a279a76e2c07d01e45bf1ff7cb7d9d7708604fa4",
+    "program-replay-recovery-01/supervisor-native-work-01-o2.json": "af522fb0c24d95c624259e269ce564f3cdacb122c0e67a6722f5e07d49ecb75f",
+    "program-replay-recovery-01/supervisor-native-work-02-ubsan.json": "24c9de6fa79accee058830f212474cf58f4280892ef3849a962b6675d81d438e",
+    "program-replay-recovery-01/combined-full-native-01.json": "5b3b7cade310cac356eeb98fc54379693d68fda7305bb0a22a053883182e28ac",
+    "program-replay-recovery-01/sdk-host-sim-01.json": "4d5be701ae7ea8786e2d00a23f979f2446396fa24d216a1f0b4f69d860b1bfd5"
+  }
+}

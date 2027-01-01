@@ -38,8 +38,10 @@ No original post-visit state repairs the native owner.
 The native contract passes AddressSanitizer and UBSan, including pending caller
 reads, the actual discarded prefetch, visit-budget and capacity rollback,
 explicit publication, CPU gating and zero processing allocations. A composed
-tail test uses explicitly synthetic P5FBAB/P545FE dependencies to verify native
-P5CC42 dispatch and whole-State/journal/dependency-state rollback. These test
+tail test originally used explicitly synthetic P5FBAB/P545FE dependencies to
+verify native P5CC42 dispatch and whole-State/journal/dependency-state rollback.
+The later replay join uses actual native P545FE and a late missing operand for
+that rollback check; only P5FBAB remains synthetic in this contract. Test
 callbacks do not stand in for recovered firmware processing.
 
 The first fixture attempts are retained: one lacked an explicit memory-owner
@@ -81,8 +83,9 @@ source/receipt hashes, exact counts and remaining limits.
 ## Remaining composition
 
 P5FBAB still needs its shared cache/heap/DMA and returned-register composition.
-P545FE's retained-program replay and extra-work path still needs qualification;
-its private prototype is separate from this change. The wider canonical
+P545FE's retained-program replay and retained extra-work path are now qualified
+in the separate [quality/replay join](ti2-canonical-quality-replay.md). New-work
+graph rebuilding and physical-source constructor composition remain open. The wider canonical
 scheduler must then drive the actual source/control/filter/output and MAIN FX
 owners continuously. Hard4 reads mutable physical voice templates and Tape
 Delay depends on shared heap/RNG/clock lifetime. Neither can be replaced with

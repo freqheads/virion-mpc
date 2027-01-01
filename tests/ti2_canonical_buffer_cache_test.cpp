@@ -8,18 +8,13 @@
 namespace c=virion::ti2::canonical_buffer_cache;
 namespace cm=virion::ti2::canonical_memory;
 namespace supervisor=virion::ti2::canonical_program_supervisor;
-// Synthetic dependency contracts exercise composition and rollback only;
-// these callbacks do not represent recovered P5FBAB or P545FE processing.
+// Synthetic P5FBAB dependency exercises native bank/replay composition only.
+// It does not represent recovered cache/DMA processing.
 struct TailFixture:supervisor::Reject {
-    bool reject=true;unsigned visits=0;
+    unsigned visits=0;
     template<class Read,class Writes>supervisor::Status operator()(unsigned entry,c::Registers&,const Read&,Writes& writes)noexcept {
         assert(entry==0x5fbab);++visits;
         return writes.stage(0x55248,0)?supervisor::Status::applied:supervisor::Status::capacity;
-    }
-    template<class Read,class Writes>supervisor::Status segment(unsigned entry,unsigned end,c::Registers& r,const Read&,Writes& writes)noexcept {
-        assert(entry==0x545fe&&end==0x5385f&&r.r[0]==0x79602);
-        assert(writes.latest(0x5cc3e)==0x70000&&writes.latest(0x1001000)==100);
-        ++visits;return reject?supervisor::Status::unsupportedCall:supervisor::Status::applied;
     }
 };
 static bool same(const c::Registers& a,const c::Registers& b){return a.r==b.r&&a.m==b.m&&a.n==b.n&&a.x0==b.x0&&a.x1==b.x1&&a.y0==b.y0&&a.y1==b.y1&&a.a==b.a&&a.b==b.b;}
@@ -47,15 +42,15 @@ int main(){
     TailFixture dependencies;auto tailRegisters=initial;auto tailWrites=std::make_unique<c::Journal>();
     assert(tailWrites->stage(7,9));
     auto tail=supervisor::process(0x53859,tailRegisters,read,*tailWrites,dependencies);
-    assert(tail.status==supervisor::Status::unsupportedCall&&tail.endpoint==0x545fe);
+    assert(tail.status==supervisor::Status::missingWord&&observedMissing==0x545fb);
     assert(same(tailRegisters,initial)&&tailWrites->size()==1&&tailWrites->latest(7)==9&&!dependencies.visits);
     missing=0x78601;observedMissing.reset();
     tail=supervisor::process(0x53859,tailRegisters,read,*tailWrites,dependencies);
     assert(tail.status==supervisor::Status::missingWord&&tail.endpoint==0x5cc42&&observedMissing==missing);
     assert(same(tailRegisters,initial)&&tailWrites->size()==1&&!dependencies.visits);
-    missing=0xffffffffu;dependencies.reject=false;
+    missing=0xffffffffu;seed(cm::Area::x,0x545fb,-1);
     tail=supervisor::process(0x53859,tailRegisters,read,*tailWrites,dependencies);
-    assert(tail&&tail.nextEntry==0x5385f&&dependencies.visits==2&&tailWrites->latest(7)==9);
+    assert(tail&&tail.nextEntry==0x5385f&&dependencies.visits==1&&tailWrites->latest(7)==9);
     assert(tailWrites->latest(0x5cc3e)==0x70000&&tailWrites->latest(0x1001000)==100);
     assert(!memory.read(cm::Area::y,0x1000));
     allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
