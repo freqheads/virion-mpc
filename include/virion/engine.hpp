@@ -963,6 +963,7 @@ public:
     }
     auto presetChorusNonzeroInputsForAudit()const {return effects_.presetChorusNonzeroInputsForAudit();}
     const EffectsSettings& presetEffectSettingsForAudit()const {return effects_.presetBaseSettingsForAudit();}
+    bool ti2StaticClassicDelayStarted()const noexcept {return effects_.ti2StaticClassicDelayRuntime().started();}
     Stereo processPresetEffectBusForAudit(Stereo input) {
         effectsProcessed_=true;
         return processEffects(input);

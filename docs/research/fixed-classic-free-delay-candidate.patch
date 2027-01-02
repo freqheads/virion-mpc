@@ -1,0 +1,216 @@
+--- a/include/virion/ti2_classic_delay_static_runtime.hpp
++++ b/include/virion/ti2_classic_delay_static_runtime.hpp
+@@ -8,11 +8,12 @@
+ namespace virion::ti2::classic_delay {
+ // Native cold-clear activation policy, like the ordinary Room adapter. This
+ // does not manufacture an original allocation, graph epoch or LFO history.
+-// Only fixed clocked records with zero modulation use this streaming owner.
++// Only fixed read positions with zero modulation use this streaming owner.
+ class StaticRuntime final {
+ public:
+     void setPresets(const EffectPresets& presets) {
+         records_=presets.sharedDelayRecords;tempo_=presets.roomTempo48k;
++        timeRate_=presets.roomTimeRate48k[0];
+         std::copy_n(presets.roomColorCurve.begin(),64,resources_.filter.begin());
+         resources_.modes=records_;clockReady_=presets.hasRoomClock;
+         if(clockReady_)stream_.resize(1);else stream_.clear();
+@@ -28,14 +29,21 @@
+     void reset() noexcept {configured_=started_=rejected_=false;}
+     void leaveFixedDomain() noexcept {if(started_)rejected_=true;}
+     bool started()const noexcept{return started_;}
+-    bool configure(unsigned mode,unsigned mixRaw,unsigned feedbackRaw,unsigned colorRaw,double tempo) noexcept {
++    // syncWord is the original musical clock coordinate (48 ticks/beat),
++    // not a sample count. The mode's nonzero internal clock takes precedence.
++    bool configure(unsigned mode,unsigned mixRaw,unsigned feedbackRaw,unsigned colorRaw,double tempo,
++                   unsigned timeRaw=0,Word syncWord=0) noexcept {
+         if(rejected_)return false;
+         if(!clockReady_ || !filterReady_ || !sendReady_ || stream_.empty() ||
+-           mode<6 || mode>22 || mixRaw>127 || feedbackRaw>127 || colorRaw>127 ||
++           mode<1 || mode>22 || mixRaw>127 || feedbackRaw>127 || colorRaw>127 ||
++           timeRaw>127 || syncWord<0 || !word(syncWord) ||
+            !std::isfinite(tempo) || tempo!=std::floor(tempo) || tempo<63 || tempo>190) {
+             leaveFixedDomain();return false;
+         }
+-        const std::array<unsigned,5> controls{{mode,mixRaw,feedbackRaw,colorRaw,unsigned(tempo)}};
++        // Pattern modes ignore both the free-time and external clock inputs.
++        // An external clock in turn makes free Time an exact null.
++        const std::array<unsigned,7> controls{{mode,mixRaw,feedbackRaw,colorRaw,unsigned(tempo),
++            mode>=6 || syncWord?0:timeRaw,mode>=6?0:unsigned(syncWord)}};
+         if(configured_ && controls==controls_)return true;
+         // Changing an already audible fixed epoch leaves this contract.
+         // Do not clear/recreate the ring on the next sample after fallback.
+@@ -48,6 +56,8 @@
+         Context context;context.tempo1F75=tempo_[unsigned(tempo)-63];
+         // A newly cleared native ring starts at its authored fixed target.
+         state.stampY6F=1;
++        if(!classic_delay::clock(state,syncWord,1) ||
++           !classic_delay::time(state,Word(timeRaw*65536u),timeRate_,context))return false;
+         if(!updateTime(state,context))return false;
+         if(!stream_[0].clear(state))return false;
+         controls_=controls;configured_=true;return true;
+@@ -66,8 +76,8 @@
+ private:
+     Resources resources_{};std::array<std::array<Word,2>,26> records_{};
+     std::array<Word,128> tempo_{};
+-    std::vector<StaticStream> stream_{};std::array<unsigned,5> controls_{};
+-    Word colorRate_=0;bool clockReady_=false,filterReady_=false,sendReady_=false;
++    std::vector<StaticStream> stream_{};std::array<unsigned,7> controls_{};
++    Word colorRate_=0,timeRate_=0;bool clockReady_=false,filterReady_=false,sendReady_=false;
+     bool configured_=false,started_=false,rejected_=false;
+ };
+ } // namespace virion::ti2::classic_delay
+--- a/include/virion/effects.hpp
++++ b/include/virion/effects.hpp
+@@ -958,16 +958,18 @@
+     std::optional<Stereo> processStaticClassicDelay(Stereo input) {
+         const auto& s=extended_.settings();
+         if(!importedTI_ || researchModels_ || rate_!=48000. || !legacySendCurve_ ||
+-           s.delayType!=0 || s.delayMode<6 || s.delayMode>22 ||
++           s.delayType!=0 || s.delayMode<1 || s.delayMode>22 ||
+            baseSettings_.delayModDepthMs!=0. || s.delayModDepthMs!=0. ||
+            matrixOffsets_[67]!=0. || matrixOffsets_[69]!=0. || matrixOffsets_[70]!=0. ||
+-           matrixOffsets_[71]!=0. || matrixOffsets_[92]!=0.) {
++           matrixOffsets_[71]!=0. || matrixOffsets_[92]!=0. ||
++           (s.delayMode<=5 && !s.delaySync && matrixOffsets_[68]!=0.)) {
+             staticDelay_.leaveFixedDomain();return {};
+         }
+         if(!s.delayEnabled || s.delayMix<=0.) {staticDelay_.reset();return input;}
+         const auto raw=[](double value){return unsigned(std::clamp(std::llround(value),0LL,127LL));};
++        const auto clock=s.delaySync?static_cast<ti2::classic_delay::Word>(std::llround(s.delayBeats*48.)):0;
+         if(!staticDelay_.configure(s.delayMode,raw(s.delayMix*127.),raw(s.delayFeedback*(127./.95)),
+-                                   raw(s.delayColor*64.+64.),tempo_))return {};
++                                   raw(s.delayColor*64.+64.),tempo_,raw(s.delaySeconds*(127./.6936)),clock))return {};
+         const auto output=staticDelay_.process(input);
+         if(output)recordWetWork(EffectModule::delay);
+         return output;
+--- a/tests/ti2_classic_delay_static_fixture.hpp
++++ b/tests/ti2_classic_delay_static_fixture.hpp
+@@ -3,7 +3,10 @@
+ namespace classic_delay_static_fixture {
+ inline virion::ti2::EffectPresets presets() {
+     virion::ti2::EffectPresets p;p.hasRoomClock=true;
++    p.roomTimeRate48k[0]=0x200000;
+     p.roomTempo48k.fill(0x40000);
++    p.sharedDelayRecords[1]={0,0x7fffff};
++    for(unsigned i=5;i<9;++i)p.sharedDelayRecords[i]={0,i%2?0x400000:-0x400000};
+     for(unsigned i=9;i<26;++i)p.sharedDelayRecords[i]={24,0x400000};
+     for(unsigned i=0;i<33;++i) {
+         p.roomColorCurve[2*i]=0x200000;p.roomColorCurve[2*i+1]=0x100000;
+--- a/tests/ti2_classic_delay_workers_test.cpp
++++ b/tests/ti2_classic_delay_workers_test.cpp
+@@ -9,11 +9,12 @@
+ 
+ int main() {
+     using namespace virion;using namespace classic_delay_static_fixture;
+-    for(const bool expanded:{false,true}) {
++    for(const bool expanded:{false,true})for(unsigned mode:{1u,2u,5u,15u})for(const bool sync:{false,true}) {
+         Patch patch;patch.oscillator1=patch.oscillator2=Waveform::sine;
+         patch.detuneCents=0.;patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+         patch.amplitude={0,0,1,.02};patch.gain=.2;
+-        patch.effects=settings(15,expanded);patch.tiModulation.enabled=true;
++        patch.effects=settings(mode,expanded);patch.effects.delaySync=sync;patch.effects.delayBeats=.5;
++        patch.effects.delaySeconds=.6936*64./127.;patch.tiModulation.enabled=true;
+         const auto filter=filters();ti2::EnvelopeTables envelope;
+         envelope.attack.fill(1);envelope.decay.fill(1);envelope.sustain=curve();envelope.hasSustainSlope=true;
+         auto direct=std::make_unique<Engine>(),primary=std::make_unique<Engine>();
+@@ -35,7 +36,7 @@
+             direct->render(left.data(),right.data(),count);workers.render(otherLeft.data(),otherRight.data(),count);
+             for(unsigned frame=0;frame<count;++frame) {
+                 if(left[frame]!=otherLeft[frame] || right[frame]!=otherRight[frame])
+-                    std::cerr<<"Difference expanded="<<expanded<<" span="<<span<<" frame="<<frame
++                    std::cerr<<"Difference expanded="<<expanded<<" mode="<<mode<<" sync="<<sync<<" span="<<span<<" frame="<<frame
+                         <<" direct="<<std::hexfloat<<left[frame]<<","<<right[frame]
+                         <<" workers="<<otherLeft[frame]<<","<<otherRight[frame]
+                         <<" active="<<direct->ti2StaticClassicDelayStarted()<<","<<primary->ti2StaticClassicDelayStarted()<<'\n';
+--- /dev/null
++++ b/tests/ti2_classic_delay_time_test.cpp
+@@ -0,0 +1,89 @@
++#include "virion/effects.hpp"
++#include "allocation_probe.hpp"
++#include "ti2_classic_delay_static_fixture.hpp"
++#include <cassert>
++#include <iostream>
++#include <memory>
++
++namespace c=virion::ti2::classic_delay;
++using namespace classic_delay_static_fixture;
++
++int main() {
++    const auto p=presets();const auto f=filters();const auto send=curve();
++    std::uint64_t words=0;
++    for(const bool expanded:{false,true})for(const bool sync:{false,true})
++    for(unsigned mode=1;mode<=22;++mode) {
++        auto fx=std::make_unique<virion::Effects>();fx->prepare(48000.);
++        fx->setPresets(p);assert(fx->setTI2WaveShaperTables(f));fx->setTI2SendCurve(&send);
++        auto s=settings(mode,expanded);s.delaySync=sync;s.delayBeats=.5;
++        s.delaySeconds=.6936*64./127.;fx->setSettings(s,142.,true,true);
++        c::Resources resources;resources.modes=p.sharedDelayRecords;resources.mix=send;
++        std::copy_n(p.roomColorCurve.begin(),64,resources.filter.begin());
++        c::State state;c::Word release=0;
++        assert(c::mode(state,resources,c::Word(mode*65536),release)==c::Status::applied);
++        assert(c::mix(state,resources,95*65536));assert(c::feedback(state,64*65536));
++        assert(c::color(state,resources,64*65536,f.voiceSaturationRateCompensation[1]));
++        c::Context context;context.tempo1F75=p.roomTempo48k[142-63];
++        context.rampYB48=1024;
++        assert(c::clock(state,sync?24:0,1));
++        assert(c::time(state,64*65536,p.roomTimeRate48k[0],context));
++        assert(c::updateTime(state,context));
++        auto ring=std::make_unique<c::Ring>();
++        for(unsigned vector=0;vector<512;++vector) {
++            c::Stereo audio{};
++            for(unsigned frame=0;frame<64;++frame) {
++                const auto i=vector*64+frame;
++                audio[0][frame]=i<5000?int(600000*std::sin(.071*i)):0;
++                audio[1][frame]=i<5000?int(400000*std::cos(.039*i)):0;
++            }
++            const auto input=audio;std::array<int,64> mono{};
++            assert(c::preamble(state,context,audio,mono));
++            c::I right=2*c::I(state.currentY66)*state.rightY6B;
++            if(right<0)right=c::I(state.currentY66)*c::unit;
++            c::I left=2*c::I(state.currentY66)*state.rightY6B;
++            if(left>0)left=c::I(state.currentY66)*c::unit;
++            if(left<0)left=-left;
++            assert(c::channel(*ring,state.history[0],right,0,0,1024,state.feedbackY6A,
++                              state.filter,state.stampY6F!=0,mono,audio[1]));
++            assert(c::channel(*ring,state.history[1],left,0,0,1024,state.feedbackY6A,
++                              state.filter,state.stampY6F!=0,mono,audio[0]));
++            ring->cursor=ring->index(c::I(ring->cursor)-64);state.stampY6F=0;
++            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
++            for(unsigned frame=0;frame<64;++frame) {
++                const auto actual=fx->process({input[0][frame]/8388608.,input[1][frame]/8388608.});
++                assert(actual.left==audio[0][frame]/8388608.);
++                assert(actual.right==audio[1][frame]/8388608.);words+=2;
++            }
++            allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations);
++            const auto* stream=fx->ti2StaticClassicDelayRuntime().stream();assert(stream);
++            assert(stream->ring().words==ring->words && stream->ring().cursor==ring->cursor);
++            for(unsigned channel=0;channel<2;++channel) {
++                const auto& a=stream->state().history[channel];const auto& b=state.history[channel];
++                assert(a.delayHigh==b.delayHigh && a.delayLow==b.delayLow && a.input==b.input && a.output==b.output);
++            }
++        }
++        assert(fx->ti2StaticClassicDelayRuntime().started());
++        auto reference=std::make_unique<virion::Effects>(*fx);
++        auto edited=s;edited.delaySeconds=.6936*96./127.;fx->setSettings(edited,142.,true,true);
++        for(unsigned i=0;i<111;++i) {
++            const auto a=fx->process({.03,-.02}),b=reference->process({.03,-.02});
++            if(sync || mode>=6)assert(a.left==b.left && a.right==b.right);
++        }
++        if(!sync && mode<=5) {
++            edited=s;fx->setSettings(edited,142.,true,true);fx->process({});
++            // Returning to the original time must not silently cold-restart.
++            auto before=fx->ti2StaticClassicDelayRuntime().stream()->index();
++            fx->process({});assert(fx->ti2StaticClassicDelayRuntime().stream()->index()==before);
++        }
++    }
++    auto runtime=std::make_unique<c::StaticRuntime>();runtime->setPresets(p);
++    runtime->setFilterTables(f);runtime->setSendCurve(&send);
++    assert(!runtime->configure(1,95,64,64,142.,0,0)); // unsafe current-write dependency
++    assert(!runtime->configure(1,95,64,64,142.,128,0));
++    assert(!runtime->configure(1,95,64,64,142.,64,-1));
++    assert(runtime->configure(1,95,64,64,142.,64,24));assert(runtime->process({.1,.2}));
++    assert(runtime->configure(1,95,64,64,142.,127,24)); // synced free-Time null
++    assert(!runtime->configure(1,95,64,64,142.,64,48)); // live clock change
++    std::cout<<"PASS Classic fixed free/synced times: "<<words
++             <<" exact output words, complete shared-ring/history, both FX topologies, no allocations\n";
++}

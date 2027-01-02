@@ -105,6 +105,7 @@ TI2_COMPLETION_SOURCES += tests/ti2_distortion_parameters_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_analog_boost_runtime_test.cpp tests/ti2_equalizer_stream_test.cpp tests/ti2_equalizer_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_source_midi_frame_test.cpp tests/ti2_canonical_source_midi_pre_serial_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_delay_construction_test.cpp tests/ti2_canonical_tape_scalars_test.cpp tests/ti2_canonical_tape_arithmetic_test.cpp tests/ti2_canonical_tape_gates_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_classic_delay_static_test.cpp tests/ti2_classic_delay_static_runtime_test.cpp
 TI2_COMPLETION_BINS := $(patsubst tests/%_test.cpp,build/%-test,$(TI2_COMPLETION_SOURCES))
 .PHONY: ti2-completion-test
 all: $(TI2_COMPLETION_BINS)
@@ -113,6 +114,7 @@ ti2-completion-test: $(TI2_COMPLETION_BINS)
 	@set -e; for binary in $(TI2_COMPLETION_BINS); do "$$binary"; done
 $(TI2_COMPLETION_BINS): build/%-test: tests/%_test.cpp tests/allocation_probe.cpp tests/allocation_probe.hpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< tests/allocation_probe.cpp -o $@
+build/ti2_classic_delay_static_runtime-test: tests/ti2_classic_delay_static_fixture.hpp
 build/ti2_analog_boost_runtime-test: desktop/DesktopContent.hpp
 build/ti2_character_bus-test: desktop/DesktopContent.hpp tests/ti2_character_fixture.hpp
 build/ti2_control_classic_eq_phaser-test build/ti2_control_classic_chorus-test build/ti2_distortion_classic_word-test build/ti2_distortion_classic_graph-test: tests/ti2_distortion_native_fixture.hpp

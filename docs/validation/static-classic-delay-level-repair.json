@@ -1,0 +1,332 @@
+{
+  "scope": "Active native fixed Classic rhythm-delay correction; partial level/fidelity improvement, not a general clipping repair or full wrapper/release qualification.",
+  "source_base": "5ea7bbd4fc147f83385203d9dddda166c57b9349",
+  "source_sha256": {
+    "Makefile": "20067df73c647a82f341600ed76840bba134154bd99edfe5975626beb0e8ced2",
+    "scripts/build_mpc.py": "c23ee19c3afa5df517d87981950eb0e8442777eb2832ae63758b5e680140e10f",
+    "include/virion/engine.hpp": "fc1f06ad895928134397e4173c97c0ab23186fdb86f384f286652cb8f868280f",
+    "include/virion/effects.hpp": "28e2c89a2feaca808394c9f5b6b9eeb543be87e36645431d0201e9ca13d757b8",
+    "include/virion/extended_effects.hpp": "ab0efbc5bfd8f62f623839954e43254ce96350ca656a550ce6fe533eb5f627e7",
+    "include/virion/ti2_classic_delay_static.hpp": "58d5266dd72a7db6a02769e3d39b94503a208bf17c73e1cdb93d3f6cb6cd9ff7",
+    "include/virion/ti2_classic_delay_static_runtime.hpp": "f0493136e659169a7be16c1be3de1d92adc47b91bcce891f1536f6ebd531473f",
+    "tests/ti2_classic_delay_static_test.cpp": "cba65d126439954abcf087d39f3b9b1282f217d599090fd8ad70c2dea5eb9c58",
+    "tests/ti2_classic_delay_static_runtime_test.cpp": "c14efaf7d655e41aa4856eec5dd399f3341f6921971d5ba145fe596fdff585b4",
+    "tests/ti2_classic_delay_static_fixture.hpp": "a927c2f22e0262894d6deeda3c1b754322855b41ffd058b878a0ed63cbc0c046",
+    "tests/ti2_classic_delay_workers_test.cpp": "8f660f1d9939f93ec4c4a401db1d73cab415df8db0ba5213c6d850d2a01f50b1"
+  },
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "geometry": {
+    "rate": 48000,
+    "block": 256,
+    "frames": 262144,
+    "note_on": 65536,
+    "note_off": 196608,
+    "notes": [
+      48,
+      55,
+      60
+    ],
+    "velocity": 100,
+    "events_text": "65536 note_on 48 100\n65536 note_on 55 100\n65536 note_on 60 100\n196608 note_off 48 0\n196608 note_off 55 0\n196608 note_off 60 0\n",
+    "events_sha256": "6973223f3d05626c9b1e1319d643eecdd30e4c4cea82a6fc978335445f4d6ba3",
+    "regions": {
+      "full": [
+        0,
+        262144
+      ],
+      "first": [
+        65536,
+        69632
+      ],
+      "held": [
+        98304,
+        196608
+      ],
+      "tail": [
+        196608,
+        262144
+      ]
+    }
+  },
+  "normalization": "none",
+  "offset_frames": 0,
+  "resource_sha256": {
+    "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "ti2-envelope.tables": "e17a9ab9083d61e807bdb625440bf5bcca0485fce771e7bdd8bd0ec08a276acb",
+    "ti2-filter.tables": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc",
+    "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "ti2-effect-presets.tables": "b0467d437d7439241c8153dd25f5942a7a256f77177723499926e913f8205ef2",
+    "ti2-phaser.bin": "229a1cb621341fcb94b3498e796673f8a29aa7bce7b1de1b3c60130be4dde87b",
+    "ti2-equalizer.bin": "a65b4c60c4867f9a29fabf63fb85ac0d5003f053434a14c4df0402bcfdba6391",
+    "ti2-analog-boost-word.bin": "543232ac1d3119b1668ac28bced8e37fea18d402bb9e394438a889a269b1a3ca",
+    "ti2-distortion-primary.bin": "dd34750db0115d7d228fe50d5632b7c47dd6a27a42971dda5fa93275a10977e7",
+    "ti2-distortion-legacy-rate.bin": "cdb0cf043c9bf7f88efb75d50c37ef941c042b3cac3d1a4fd95faea5a795dc70",
+    "ti2-distortion-legacy-common.bin": "08d8fabe712321cd5dc9067414f7d30a6257fabaf1cd1bf8b25e044a5734a5cb",
+    "ti2-distortion-rate.bin": "64458c01c1f93cef7deb03ffd64bca630f2bd2ef15e92204cd8ea7d0dcc62227",
+    "ti2-distortion-common.bin": "12e57fa5a2eeff5e5b571b99e312c329b2e1fd29e5ddca58c9c669e5ab3fc50f",
+    "ti2-distortion-spice.bin": "bef4a0b63a717c7ed3b1dfada85e69fd54803b48849746014af8829f7fbba24a",
+    "ti2-character.bin": "4ee48217c3731a43ba843e864ac1c36bfa05e28e1610afd86e71c49145b151be"
+  },
+  "component_exact_audio_words_per_build": 655360,
+  "checks": {
+    "repair4-static-component": {
+      "receipt_sha256": "6974500d2fc97aebabd6174357f97e89535a2dc8585ffde326024a1b3c4d1479",
+      "runs": [
+        {
+          "sanitized": false,
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS fixed Classic shared-ring interleaving: 655360 exact audio words, complete ring/history, copies, guards and no allocations\n",
+          "stderr": ""
+        },
+        {
+          "sanitized": true,
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS fixed Classic shared-ring interleaving: 655360 exact audio words, complete ring/history, copies, guards and no allocations\n",
+          "stderr": ""
+        }
+      ]
+    },
+    "repair4-static-runtime": {
+      "receipt_sha256": "83263cae35fa63862552f3a92dac497d2e29dc1dfc4c5d43400b048e88a0e3d1",
+      "runs": [
+        {
+          "sanitized": false,
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS static Classic ordinary/Expanded integration, 17 modes, tails, free-time null, odd copies, reset/resources/retune guards, no allocations\n",
+          "stderr": ""
+        },
+        {
+          "sanitized": true,
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS static Classic ordinary/Expanded integration, 17 modes, tails, free-time null, odd copies, reset/resources/retune guards, no allocations\n",
+          "stderr": ""
+        }
+      ]
+    },
+    "repair4-static-workers": {
+      "receipt_sha256": "973d1f5e0c8a97232d7ce14534bc8e1580eaf471a9732fa1cfa9410f23d23cab",
+      "runs": [
+        {
+          "sanitized": false,
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS four VoiceWorkers vs direct PCM with active shared Classic delay, mixed32/128/512 callbacks and tails, ordinary/Expanded\n",
+          "stderr": ""
+        },
+        {
+          "sanitized": true,
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS four VoiceWorkers vs direct PCM with active shared Classic delay, mixed32/128/512 callbacks and tails, ordinary/Expanded\n",
+          "stderr": ""
+        }
+      ]
+    },
+    "repair4-native-checks": {
+      "receipt_sha256": "13abfe0ef590d2668a22eaa766e58ff67d5bbab5824425377edea9551f9f082a",
+      "runs": [
+        {
+          "name": "engine",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs\n",
+          "stderr": ""
+        },
+        {
+          "name": "patch_update",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS: 1070 serialized field comparisons, allocation-free no-op updates and live edit controls\n",
+          "stderr": ""
+        },
+        {
+          "name": "effects",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "effect_bypass",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, neutral imported Fold, Classic Chorus, research routing and persistence\n",
+          "stderr": ""
+        },
+        {
+          "name": "imported_expanded_fx_chain",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS 16 imported Expanded Phaser/Classic Chorus/post-Chorus compositions\nPASS 8 late Cabinet public compositions\n",
+          "stderr": ""
+        },
+        {
+          "name": "rhythm_delay_stability",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "{\"rate\":44100,\"resources\":false,\"mode\":7,\"edits\":false,\"peak\":0.00023964954549981167,\"early_tail\":0.00023964954549981167,\"last_tail\":3.4939571240934518e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":10,\"edits\":false,\"peak\":0.00053696799548888009,\"early_tail\":0.00053696799548888009,\"last_tail\":3.7456537691821423e-16,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":14,\"edits\":false,\"peak\":0.00026013193405858702,\"early_tail\":0.00026013193405858702,\"last_tail\":1.2653053306948024e-11,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":22,\"edits\":false,\"peak\":0.00036565242086057708,\"early_tail\":0.00036565242086057708,\"last_tail\":2.8319687898833677e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":22,\"edits\":true,\"peak\":0.00036565242086057729,\"early_tail\":0.00036565242086057729,\"last_tail\":9.7033161761432433e-13,\"reset_null\":true,\"pass\":true}\n{\"legacy_bridge\":true,\"rate\":44100,\"resources\":false,\"peak\":0.00036571309697869329,\"early_tail\":0.00036571309697869329,\"last_tail\":2.8324387248899325e-12,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":7,\"edits\":false,\"peak\":0.00024996470927023308,\"early_tail\":0.00024996470927023308,\"last_tail\":3.4939574150170002e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":10,\"edits\":false,\"peak\":0.00054149017125349787,\"early_tail\":0.00054149017125349787,\"last_tail\":3.7456537691821063e-16,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":14,\"edits\":false,\"peak\":0.00026604252914541241,\"early_tail\":0.00026604252914541241,\"last_tail\":1.2653053306948157e-11,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":22,\"edits\":false,\"peak\":0.00037113606077471913,\"early_tail\":0.00037113606077471913,\"last_tail\":2.8319687898833875e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":22,\"edits\":true,\"peak\":0.00037113606077471978,\"early_tail\":0.00037113606077471978,\"last_tail\":9.7033161761432877e-13,\"reset_null\":true,\"pass\":true}\n{\"legacy_bridge\":true,\"rate\":48000,\"resources\":false,\"peak\":0.00037119764684437443,\"early_tail\":0.00037119764684437443,\"last_tail\":2.8324387248899422e-12,\"pass\":true}\n",
+          "stderr": "cases=12 failures=0\n"
+        },
+        {
+          "name": "ti2_classic_delay",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_routed_delay",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS: imported selective Classic bandwidth nulls; rates, modulation, reset, allocations and Tape/native-authored/research exclusions\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_classic_delay_word",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n",
+          "stderr": ""
+        },
+        {
+          "name": "ti2_room_reverb",
+          "build_exit": 0,
+          "exit": 0,
+          "stdout": "PASS missing room resource contract; actual-resource lifecycle requires effects/filter/envelope arguments\n",
+          "stderr": ""
+        }
+      ]
+    }
+  },
+  "full_bank": {
+    "baseline_candidate_calls": 600,
+    "valid_presets": 300,
+    "changed": [
+      {
+        "occurrence": 75,
+        "name": "Yesman"
+      },
+      {
+        "occurrence": 141,
+        "name": "BsDo3Notes"
+      },
+      {
+        "occurrence": 154,
+        "name": "Frippz  MH"
+      },
+      {
+        "occurrence": 163,
+        "name": "ES Emotion"
+      },
+      {
+        "occurrence": 287,
+        "name": "Omnipeg SV"
+      },
+      {
+        "occurrence": 295,
+        "name": "Boingy HS"
+      }
+    ],
+    "outside_scope_exact": 294,
+    "baseline_rails": 84388,
+    "corrected_rails": 84388,
+    "new_rail_increases": 0,
+    "silent_outputs": 0,
+    "final_source_replay_calls": 300,
+    "final_source_replay_exact": 300,
+    "final_source_binary": {
+      "scope": "Rebuild final source at the SAME executable pathname/name used for the300preset replay; unlike the earlier different-name executable comparison, this also preserves Mach-O linker/signature identity.",
+      "expected_sha256": "11e59067b1340cc82c32c3ba0f4717dfe407dd20f2d7d3c620591dee91b4e7d4",
+      "actual_sha256": "11e59067b1340cc82c32c3ba0f4717dfe407dd20f2d7d3c620591dee91b4e7d4",
+      "exact": true,
+      "engine_sha256": "fc1f06ad895928134397e4173c97c0ab23186fdb86f384f286652cb8f868280f"
+    },
+    "results_sha256": "1d3a1dec54bf2aae0e0826998bdffe7b1674a2bf83b55e3cde40c7013c13ded2",
+    "final_replay_sha256": "3e3d94f537d6e923d12bb35371ad499d48cf73536d6356b1e35cf899fedd94e9"
+  },
+  "original_controls": {
+    "admitted_reference_calls": 24,
+    "admitted_native_calls": 36,
+    "initial_expanded_only_null_reference_calls_retained": 11,
+    "initial_expanded_only_null_native_calls_retained": 18,
+    "all512_initial_final_readbacks": true,
+    "genuine_mmu_mappings_per_capture": 2,
+    "emulator_faults": 0,
+    "stock_golden_and_endpoint_calibration": true,
+    "evidence": {
+      "repair4-static-presets": {
+        "result_sha256": "375a85f1e8bd6f150751139fcfe435162067e075bc879bb5feabdc40958c93dc",
+        "plan_sha256": "b71e88a30d78a53294883d220ebae32dd61d717c3b04b29cfc4f55235afddd06"
+      },
+      "repair4-emotion-cascade": {
+        "result_sha256": "18549770f1cebb085035278984f23a6e00dd94aae02666084e281cdf1f6727e2",
+        "plan_sha256": "466a9e09f1d89f2d9f793f39e542ead69dae72d8f4a05ce9327b1565b5b1dba2"
+      },
+      "repair4-emotion-upstream": {
+        "result_sha256": "02df4fd3031c014a4d05257a0408a98e0eaf953efa022b82a1ab42a0924eb1c8",
+        "plan_sha256": "f45fe303f35690635653f9b7d418d0af872d8194d974bed9b9ceb1ec699991c2"
+      }
+    }
+  },
+  "MPC_Engine_Thread": {
+    "full_program_pass": false,
+    "baseline_exit": 1,
+    "candidate_exit": 1,
+    "same_failure_diagnostic": "First Matrix difference at 48000 Hz, channel 0, frame 105: 0.00380931 vs 0.00380931\nFAIL: two-bank Matrix playback matches direct PCM at the reported latency\n",
+    "frozen_main_control_receipt_sha256": "324277d1a2bda7acde4e8f8fea3f0c737d5de2f34f0d5c889343d04e85c2e290",
+    "candidate_receipt_sha256": "61f01af676ee40d946b159bd305fc930d5a7465110a5450df841a42e187d0743",
+    "assertion_or_threshold_changed": false,
+    "focused_four_bank_active_delay_PCM": "PASS optimized and ASan/UBSan; distinct from full-program failure"
+  },
+  "regressions": {
+    "ES_Emotion_full_error_before_db": -0.51827,
+    "ES_Emotion_full_error_after_db": 4.64513,
+    "ES_Emotion_delay_off_preexisting_error_db": 4.673,
+    "ES_Emotion_room_character_off_error_db": 3.914,
+    "all_six_full_spectral_magnitude_rmse_improve": true,
+    "affected_stock_full_SNR_worsens": 5,
+    "remaining_clipping_total_unchanged": true
+  },
+  "failures_retained": [
+    "missing allocation-probe linker input",
+    "zero-age interpolation head correctly declined; fixture initially expected admission",
+    "initial Expanded-only hook was an ordinary-profile null",
+    "missing audit/counter build defines in new worker fixture",
+    "incomplete synthetic full-filter fixture rejected by Engine",
+    "bank note released through public MIDI API instead of matching bank-owned API; fixed fixture with exact assertion retained",
+    "full existing MPC Matrix direct/worker PCM failure reproduced by frozen main",
+    "different-output-name Mach-O byte comparison was inappropriate; same-output-name final rebuild exactly reproduces bank-replayed executable"
+  ],
+  "csv_sha256": {
+    "static-classic-delay-bank300.csv": "136642087ba7bbac98c5e55016d286fdbcb7f68cb07219faf559c30115001a7b",
+    "static-classic-delay-controls.csv": "bad24004ca8ac07a0bd0a65a58021fa78d86a4876fa4ef872ed66bfa3871dfaf"
+  },
+  "recipe_sha256": {
+    "repair4_static_component.py": "903468c71d555cb23b7237682d39ec6c0e38f8f6bb9c6166cb66514718ecc16c",
+    "repair4_static_presets.py": "bf3b8f991dd7f5bffdb6a48460940193af174c3309ee63792c02e37e9c39878d",
+    "repair4_final_replay.py": "64128d891cfe7be2236607904ed2e3bf55f06e30a9fc12ce05ae68e601f24d49",
+    "repair4_static_runtime.py": "0349765f4229bdbfcc98afb363801dbed0bb9b76d73f1ab163f806a79488cd5b",
+    "repair4_bank300.py": "d0cdc3be3765a14744a93000f9cd526519444536325f50be391273c7f91e9e04",
+    "repair4_emotion_cascade.py": "7c11f0751933d8f097e447cc1922e88ef25256f776b8c11fc44565a5e93fdff6",
+    "repair4_emotion_upstream.py": "44bb6991a89aa571ad693ac823f3aa46262cbc3d113ef3bc0b7674276fbedbdf",
+    "repair4_static_workers.py": "59fc4b32eb6860265a4179a3d277094bb95148402ae049b918e0a71fcd7bbd6e",
+    "repair4_build.py": "9ce5fb4208bf6ad971ebc673abc5d1e9e59ff630c921e37145d558ce8fca10e8",
+    "repair4_publish_evidence.py": "4a6df87b26fc77eb8d61e8499a5ffe10d0ffb372e4d17682a7c75b5c121dbeb7",
+    "repair4_mpc_thread.py": "8b6ec096efd81b8d5f1f44e7a30055e408344db253830be9958fbb6a3548b66a",
+    "repair4_native_checks.py": "328fe67aa4f9098376125f12b68bb08d59b2e8e057ec933fbe207c8fe52e1075",
+    "repair4_mpc_baseline.py": "0be4082f9cde3ae3d8fb08aec8a9c55c5c538757cf313d15aeeb8bf9983a812b"
+  },
+  "device_calls": 0,
+  "CPU_or_deadline_claim": false,
+  "ARM_or_hardware_qualified": false,
+  "push_or_install": false,
+  "cleanup": "All completed DSP Lab capture/build workspaces and exact-owned repair4 binaries/environment removed; native source, private recipes, scalar evidence and provenance remain.",
+  "cleanup_receipt": "static-classic-delay-cleanup.json"
+}

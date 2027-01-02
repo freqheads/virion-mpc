@@ -1,0 +1,59 @@
+{
+  "owned_roots": [
+    "private/repair5-env",
+    "private/repair4-binaries"
+  ],
+  "dependency": {
+    "url": "https://github.com/freqheads/dsp-lab.git",
+    "vcs_info": {
+      "commit_id": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+      "requested_revision": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+      "vcs": "git"
+    }
+  },
+  "removed_files": [
+    {
+      "path": "private/repair5-env",
+      "files": 4926,
+      "bytes": 147044894
+    },
+    {
+      "path": "private/repair4-binaries",
+      "files": 3,
+      "bytes": 5189304,
+      "artifacts": {
+        "repair5-after": "faa8ee705992ea622ece6e1c1fa7f4cec2e8db7733f5a6d7d4c4bf655f2c6de4",
+        "repair5-before": "001678b6d62a856418907a78dc0b4f8fa7a34a893b27d62c469cdcd65963210b",
+        "reference": "e7b867e616170b1396f7ed65198a12d65b88112673fa716298cdb4187811a344"
+      }
+    }
+  ],
+  "input_validation_sha256": "d9318d2137edfec90800776ce19f627e7a37da4f596d2d7486e546fb432dba95",
+  "environment_packages_sha256": "87a7fc93343e78ffdb16ac5508f9aa128327aaab3a6c573ef7e4798de251a50e",
+  "source_candidate_patch_sha256": "6e632ca8a54a51d2b776463732287678aa228fec3de08290d9c69614083b02f1",
+  "final_binary_identity": {
+    "binary_sha256": "001678b6d62a856418907a78dc0b4f8fa7a34a893b27d62c469cdcd65963210b",
+    "frozen_bank_baseline_sha256": "001678b6d62a856418907a78dc0b4f8fa7a34a893b27d62c469cdcd65963210b",
+    "exact": true,
+    "meaning": "Restored production source rebuild at same output name exactly equals before-candidate binary; all300beforePCM matched prior qualified static-rhythm-delay source. No candidate default promotion."
+  },
+  "media": "Each completed case/phase candidate uses DSP Lab audio_workspace and confirms removal. Shelltimeout orphan verified by exact events+WAV hashes and removed separately. No shared temporary-root cleanup.",
+  "interrupted_case_cleanup": {
+    "owner": "repair5 bank300 first attempt occurrence105 baseline, shellhardtimeout before paircompletion",
+    "workspace": "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-88jm_pt9",
+    "files": {
+      "events.tsv": {
+        "sha256": "6973223f3d05626c9b1e1319d643eecdd30e4c4cea82a6fc978335445f4d6ba3",
+        "bytes": 126
+      },
+      "capture.wav": {
+        "sha256": "9e6890b494bb50bd772bb43dfffb84b36ee7813e59bc57e4e061c77e19fb80f3",
+        "bytes": 1572908
+      }
+    },
+    "removed": true
+  },
+  "all_owned_roots_removed": true,
+  "removed_bytes": 152234198,
+  "preserved": "Maintained code, failed-candidate patches, scalar receipts, private recipes, original18resources/300presets/firmware/libraries, releases/rollback packages and other tasks/worktrees."
+}

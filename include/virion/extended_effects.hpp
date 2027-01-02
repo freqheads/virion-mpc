@@ -435,6 +435,15 @@ public:
     Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
                    bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage,
                    ChorusStage chorusStage,bool phaserBeforeChorus,ReverbStage reverbStage,bool filterBankBeforeInserts=false){
+        return process(input,inserts,postInsert,phaserStage,imported,importedSend,characterStage,
+                       postChorusStage,chorusStage,phaserBeforeChorus,reverbStage,filterBankBeforeInserts,
+                       [](Stereo)->std::optional<Stereo>{return std::nullopt;});
+    }
+    template<class InsertStage,class PostInsertStage,class PhaserStage,class CharacterStage,class PostChorusStage,class ChorusStage,class ReverbStage,class DelayStage>
+    Stereo process(Stereo input,InsertStage inserts,PostInsertStage postInsert,PhaserStage phaserStage,
+                   bool imported,bool importedSend,CharacterStage characterStage,PostChorusStage postChorusStage,
+                   ChorusStage chorusStage,bool phaserBeforeChorus,ReverbStage reverbStage,bool filterBankBeforeInserts,
+                   DelayStage delayStage){
         // Native and portable inserts share the expanded time effects.
         delayStateDirty_=true;
         const auto& s=settings_;std::array<double,2> x{{input.left,input.right}};
@@ -476,7 +485,10 @@ public:
         const bool classicSendFamily=s.delayType==0&&s.delayMode>=1&&s.delayMode<=22;
         const bool classicDelaySend=sendCurve_||(importedSend&&classicSendFamily);
         const bool expandedTapeDrySend=imported&&s.delayType==1;
-        x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,expandedTapeDrySend);
+        if(const auto recoveredDelay=delayStage({x[0],x[1]})) {
+            if(active(EffectModule::delay))resetModule(EffectModule::delay);
+            x={recoveredDelay->left,recoveredDelay->right};
+        } else x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,expandedTapeDrySend);
         if(const auto room=reverbStage({x[0],x[1]})) {
             // Replace only the reverb wet owner; do not revive its portable
             // history after a later native-to-portable transition.

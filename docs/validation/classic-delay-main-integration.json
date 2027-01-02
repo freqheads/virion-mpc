@@ -1,0 +1,267 @@
+{
+  "status": "complete",
+  "main_base": "5a43562ff6bf03344acf4c36e856cc69b9caea55",
+  "qualified_change": "fixed Classic rhythm-delay6..22, zero modulation, nativecold lifetime",
+  "scope": "main source integration; no new device/ARM/deadline/whole-preset parity claim",
+  "merged_headers": {
+    "include/virion/engine.hpp": "874fd1fbf60d5fdebd4d25127b76d41a93437505a9d31a7ac082c0874377b07b",
+    "include/virion/effects.hpp": "a8f7a9f3453b4b5b41d1db678129100afd5e45235cac32944bd9badb0de7b6c9",
+    "include/virion/extended_effects.hpp": "95bb2c5d1c9ec3903debc28644cee6b82d2ffc09c40702f2a04e7e9503f2a9fe",
+    "include/virion/ti2_classic_delay_static.hpp": "58d5266dd72a7db6a02769e3d39b94503a208bf17c73e1cdb93d3f6cb6cd9ff7",
+    "include/virion/ti2_classic_delay_static_runtime.hpp": "f0493136e659169a7be16c1be3de1d92adc47b91bcce891f1536f6ebd531473f"
+  },
+  "geometry": {
+    "rate": 48000,
+    "block": 256,
+    "frames": 262144,
+    "note_on": 65536,
+    "note_off": 196608,
+    "notes": [
+      48,
+      55,
+      60
+    ],
+    "velocity": 100,
+    "events_text": "65536 note_on 48 100\n65536 note_on 55 100\n65536 note_on 60 100\n196608 note_off 48 0\n196608 note_off 55 0\n196608 note_off 60 0\n",
+    "events_sha256": "6973223f3d05626c9b1e1319d643eecdd30e4c4cea82a6fc978335445f4d6ba3",
+    "regions": {
+      "full": [
+        0,
+        262144
+      ],
+      "first": [
+        65536,
+        69632
+      ],
+      "held": [
+        98304,
+        196608
+      ],
+      "tail": [
+        196608,
+        262144
+      ]
+    }
+  },
+  "resource_hashes": {
+    "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+    "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796",
+    "ti2-envelope.tables": "e17a9ab9083d61e807bdb625440bf5bcca0485fce771e7bdd8bd0ec08a276acb",
+    "ti2-filter.tables": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc",
+    "ti2-arpeggiator.patterns": "b9ebe7da6ebdfc1fab9b510c22d8a43c00c7e6f2cccdb897abc11c388e5bf28d",
+    "classic-waveforms.vcw": "a7af26906e4a62207f8fcaa9929a121953477414bf71bf48fb5c312ced1ce582",
+    "ti-wavetables.vwt": "80a08859c8904eab2dddca9a70cac9963b5652bf189799536880f9fc646b5756",
+    "ti2-effect-presets.tables": "b0467d437d7439241c8153dd25f5942a7a256f77177723499926e913f8205ef2",
+    "ti2-phaser.bin": "229a1cb621341fcb94b3498e796673f8a29aa7bce7b1de1b3c60130be4dde87b",
+    "ti2-equalizer.bin": "a65b4c60c4867f9a29fabf63fb85ac0d5003f053434a14c4df0402bcfdba6391",
+    "ti2-analog-boost-word.bin": "543232ac1d3119b1668ac28bced8e37fea18d402bb9e394438a889a269b1a3ca",
+    "ti2-distortion-primary.bin": "dd34750db0115d7d228fe50d5632b7c47dd6a27a42971dda5fa93275a10977e7",
+    "ti2-distortion-legacy-rate.bin": "cdb0cf043c9bf7f88efb75d50c37ef941c042b3cac3d1a4fd95faea5a795dc70",
+    "ti2-distortion-legacy-common.bin": "08d8fabe712321cd5dc9067414f7d30a6257fabaf1cd1bf8b25e044a5734a5cb",
+    "ti2-distortion-rate.bin": "64458c01c1f93cef7deb03ffd64bca630f2bd2ef15e92204cd8ea7d0dcc62227",
+    "ti2-distortion-common.bin": "12e57fa5a2eeff5e5b571b99e312c329b2e1fd29e5ddca58c9c669e5ab3fc50f",
+    "ti2-distortion-spice.bin": "bef4a0b63a717c7ed3b1dfada85e69fd54803b48849746014af8829f7fbba24a",
+    "ti2-character.bin": "4ee48217c3731a43ba843e864ac1c36bfa05e28e1610afd86e71c49145b151be"
+  },
+  "input_presets": 300,
+  "native_calls": 600,
+  "changed_occurrences": [
+    75,
+    141,
+    154,
+    163,
+    287,
+    295
+  ],
+  "unchanged_byte_exact": 294,
+  "near_rails": {
+    "public-main": 84471,
+    "qualified-delay": 84471
+  },
+  "no_regional_rail_increase": true,
+  "builds": {
+    "public-main": {
+      "argv": [
+        "c++",
+        "-O2",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-5bnlq58o/source/include",
+        "-I/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-5bnlq58o/source/include/virion",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-level-repair-main/private/repair6-env/lib/python3.13/site-packages/dsp_lab/include",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-5bnlq58o/source/scripts/render_sequence.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-5bnlq58o/public-main"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "binary_sha256": "d94de6d9045c8f9c785169f42f359b756cfdac9e4f1e80050fc44f9cb6743556"
+    },
+    "qualified-delay": {
+      "argv": [
+        "c++",
+        "-O2",
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pedantic",
+        "-isystem",
+        "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-level-repair-main/include",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-level-repair-main/include/virion",
+        "-I/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-level-repair-main/private/repair6-env/lib/python3.13/site-packages/dsp_lab/include",
+        "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-level-repair-main/scripts/render_sequence.cpp",
+        "-o",
+        "/private/var/folders/9c/br0hh9tn2wx7drvspng5pv5r0000gp/T/plugin-audio-test-5bnlq58o/qualified-delay"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "binary_sha256": "f62ad425c7fc268ab781ea2bf8a0e41adcf595f318f42095faa32569c75367bb"
+    }
+  },
+  "native_regressions": [
+    {
+      "name": "engine",
+      "source_sha256": "f092e1cc5bd207793642fcf2a43cd4140d51139ad731674213689d0a9cb22989",
+      "exit": 0,
+      "stdout": "PASS: tuning, envelopes, sustain, voices, blocks, filter, rates, invalid inputs\n"
+    },
+    {
+      "name": "patch_update",
+      "source_sha256": "8a2cb7ae72b030bbed15cf45bbc2c72cd7af7980c691523cae3a004f1e719f33",
+      "exit": 0,
+      "stdout": "PASS: 1070 serialized field comparisons, allocation-free no-op updates and live edit controls\n"
+    },
+    {
+      "name": "effects",
+      "source_sha256": "5108ff769f5faa5622ecb5deb73aa7374cf59b0a71d4830a11e242846d2f7753",
+      "exit": 0,
+      "stdout": "PASS: 173 native effect variants/reset, shelf isolation, resource/selector validation, Atomizer controls, legacy persistence and realtime allocations\n"
+    },
+    {
+      "name": "effect_bypass",
+      "source_sha256": "3182e608770b625098b696193e175919436791aead303bcc47ef83144eaf21c1",
+      "exit": 0,
+      "stdout": "PASS: validated default admission, nine FX bypass/zero-wet counters, cold wake, Off, smoothing, neutral imported Fold, Classic Chorus, research routing and persistence\n"
+    },
+    {
+      "name": "imported_expanded_fx_chain",
+      "source_sha256": "6ec533f112ca84ad1fee4c3f11e0468a872f93b2ac52dc2b013954475f0ac850",
+      "exit": 0,
+      "stdout": "PASS 16 imported Expanded Phaser/Classic Chorus/post-Chorus compositions\nPASS 8 late Cabinet public compositions\n"
+    },
+    {
+      "name": "rhythm_delay_stability",
+      "source_sha256": "6176bcd1dfc2a2c34277931a5569d158959b5e878e9e8f77431a6408b81a76a5",
+      "exit": 0,
+      "stdout": "{\"rate\":44100,\"resources\":false,\"mode\":7,\"edits\":false,\"peak\":0.00023964954549981167,\"early_tail\":0.00023964954549981167,\"last_tail\":3.4939571240934518e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":10,\"edits\":false,\"peak\":0.00053696799548888009,\"early_tail\":0.00053696799548888009,\"last_tail\":3.7456537691821423e-16,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":14,\"edits\":false,\"peak\":0.00026013193405858702,\"early_tail\":0.00026013193405858702,\"last_tail\":1.2653053306948024e-11,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":22,\"edits\":false,\"peak\":0.00036565242086057708,\"early_tail\":0.00036565242086057708,\"last_tail\":2.8319687898833677e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":44100,\"resources\":false,\"mode\":22,\"edits\":true,\"peak\":0.00036565242086057729,\"early_tail\":0.00036565242086057729,\"last_tail\":9.7033161761432433e-13,\"reset_null\":true,\"pass\":true}\n{\"legacy_bridge\":true,\"rate\":44100,\"resources\":false,\"peak\":0.00036571309697869329,\"early_tail\":0.00036571309697869329,\"last_tail\":2.8324387248899325e-12,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":7,\"edits\":false,\"peak\":0.00024996470927023308,\"early_tail\":0.00024996470927023308,\"last_tail\":3.4939574150170002e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":10,\"edits\":false,\"peak\":0.00054149017125349787,\"early_tail\":0.00054149017125349787,\"last_tail\":3.7456537691821063e-16,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":14,\"edits\":false,\"peak\":0.00026604252914541241,\"early_tail\":0.00026604252914541241,\"last_tail\":1.2653053306948157e-11,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":22,\"edits\":false,\"peak\":0.00037113606077471913,\"early_tail\":0.00037113606077471913,\"last_tail\":2.8319687898833875e-12,\"reset_null\":true,\"pass\":true}\n{\"rate\":48000,\"resources\":false,\"mode\":22,\"edits\":true,\"peak\":0.00037113606077471978,\"early_tail\":0.00037113606077471978,\"last_tail\":9.7033161761432877e-13,\"reset_null\":true,\"pass\":true}\n{\"legacy_bridge\":true,\"rate\":48000,\"resources\":false,\"peak\":0.00037119764684437443,\"early_tail\":0.00037119764684437443,\"last_tail\":2.8324387248899422e-12,\"pass\":true}\n"
+    },
+    {
+      "name": "ti2_classic_delay",
+      "source_sha256": "9437a23b83862ca9c8213948565d18b6127ed4fd3416fce3025b6774ac039310",
+      "exit": 0,
+      "stdout": "PASS: imported Classic timing and feedback, shared Classic and Tape dry sends, profile nulls and allocation-free held edits\n"
+    },
+    {
+      "name": "ti2_routed_delay",
+      "source_sha256": "0f27f46c10803e3462c488b4e27ea038f4c6f7b7706eb0962616cf506aedfc5a",
+      "exit": 0,
+      "stdout": "PASS: imported selective Classic bandwidth nulls; rates, modulation, reset, allocations and Tape/native-authored/research exclusions\n"
+    },
+    {
+      "name": "ti2_classic_delay_word",
+      "source_sha256": "a7e0a8322ca16d2c1d6a988f9c3af3cfc0df9b5af0ddbf585390dac8021dc83f",
+      "exit": 0,
+      "stdout": "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations\n"
+    },
+    {
+      "name": "ti2_room_reverb",
+      "source_sha256": "1d2acd7b15bd619e73bae4bd3bc755ad9d932cb7c3c63d166477ce330caade87",
+      "exit": 0,
+      "stdout": "PASS missing room resource contract; actual-resource lifecycle requires effects/filter/envelope arguments\n"
+    },
+    {
+      "name": "classic_keyfollow",
+      "source_sha256": "56d1232bfa3068d7ec8374f82413e13a960149feaeea7993ed159254bfee7600",
+      "exit": 0,
+      "stdout": "PASS: primary source keyfollow isolation, physical pitch, guards, serialization and allocation-free partitions\n"
+    },
+    {
+      "name": "ti2_fine_state",
+      "source_sha256": "1958ad5964e1d26777de9c5731aabd8678f1b3095259b0b144f00fe38135d6dc",
+      "exit": 0,
+      "stdout": "fine-state/base component checks passed\n"
+    },
+    {
+      "name": "ti2_oscillator_engine",
+      "source_sha256": "55448e3f35d198d86e9d50cd69b77f255e468f11bdc9ce426c1de447a9511680",
+      "exit": 0,
+      "stdout": "PASS: native decoded-wave/HyperSaw audio, ownership, blocks, allocations, import, presets and rate guards\n"
+    }
+  ],
+  "component_and_worker": {
+    "component": [
+      {
+        "sanitized": false,
+        "exit": 0,
+        "stdout": "PASS fixed Classic shared-ring interleaving: 655360 exact audio words, complete ring/history, copies, guards and no allocations\n"
+      },
+      {
+        "sanitized": true,
+        "exit": 0,
+        "stdout": "PASS fixed Classic shared-ring interleaving: 655360 exact audio words, complete ring/history, copies, guards and no allocations\n"
+      }
+    ],
+    "runtime": [
+      {
+        "sanitized": false,
+        "exit": 0,
+        "stdout": "PASS static Classic ordinary/Expanded integration, 17 modes, tails, free-time null, odd copies, reset/resources/retune guards, no allocations\n"
+      },
+      {
+        "sanitized": true,
+        "exit": 0,
+        "stdout": "PASS static Classic ordinary/Expanded integration, 17 modes, tails, free-time null, odd copies, reset/resources/retune guards, no allocations\n"
+      }
+    ],
+    "workers": [
+      {
+        "sanitized": false,
+        "exit": 0,
+        "stdout": "PASS four VoiceWorkers vs direct PCM with active shared Classic delay, mixed32/128/512 callbacks and tails, ordinary/Expanded\n"
+      },
+      {
+        "sanitized": true,
+        "exit": 0,
+        "stdout": "PASS four VoiceWorkers vs direct PCM with active shared Classic delay, mixed32/128/512 callbacks and tails, ordinary/Expanded\n"
+      }
+    ]
+  },
+  "excluded_candidates": [
+    "fixed-classic-free-delay-candidate.patch",
+    "phase-cycle-startup-candidate.patch"
+  ],
+  "merge_resolutions": "Keep new Tape drySend guard in the existing fallback; combine all currentmain Tape tests with fixedClassic unit targets. No oscillator/keyfollow defaults overwritten.",
+  "retained_setup_failures": "Two invalid run_case cwd keywords and one incomplete source archive. No renders in failed setups. All workspace scopes unwound before corrected invocation.",
+  "cleanup": {
+    "bank_workspace_removed": true,
+    "all_cases_removed": true,
+    "native_test_workspaces_removed": true
+  },
+  "known_limitations": [
+    "ES Emotion fulllevel regression remains traced upstream and no added nearrails",
+    "FullMPC EngineThread Matrix failure reproduced on previous unchangedmain is not waived or claimedpassing",
+    "Remaining clipping/quiet-preset causes remain open"
+  ],
+  "table": {
+    "path": "docs/validation/classic-delay-main-integration.csv",
+    "sha256": "0e70372048e20ae912dc7ead2a0e778a977c18d1895ee4ffbfe0716bd515c33c",
+    "rows": 1200
+  }
+}

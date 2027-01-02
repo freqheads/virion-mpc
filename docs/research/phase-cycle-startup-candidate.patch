@@ -1,0 +1,20 @@
+--- a/include/virion/engine.hpp
++++ b/include/virion/engine.hpp
+@@ -1252,7 +1252,7 @@
+                 ? 113.0 / 128.0 : std::fmod(lane * 0.6180339887498948, 1.0) * patch_.unisonPhaseSpread;
+             const bool freeClassic=!patch_.ti2PitchControls && patch_.ti2OscInitPhase==0;
+             const auto initial=[&](Waveform wave,size_t osc){return freeClassic&&wave==Waveform::classic?phase+classicFreePhase_[osc]:phase;};
+-            state.osc1.reset(initial(patch_.oscillator1,0));state.osc2.reset(initial(patch_.oscillator2,1)+phaseOffset);
++            state.osc1.reset(initial(patch_.oscillator1,0));state.osc2.reset(initial(patch_.oscillator2,1)+(patch_.ti2PitchControls && patch_.ti2ClassicSourceGain && !patch_.ti2HyperSaw[0] && !patch_.ti2HyperSaw[1] && !ti2WavetableOscillator(patch_,0) && !ti2WavetableOscillator(patch_,1) && patch_.ti2OscInitPhase ? patch_.ti2OscInitPhase/128. : phaseOffset));
+             state.osc3.reset(initial(patch_.oscillator3,2)-phaseOffset);state.sub.reset(phase);
+         }
+         selected->envelope.configureTI2(ti2TablesLoaded_ && patch_.ti2Amplitude?&ti2Amplitude_:nullptr);
+@@ -5971,7 +5971,7 @@
+                        patch_.oscillator2==Waveform::sine&&!patch_.ti2HyperSaw[1]&&patch_.classicShapes[1]==0&&
+                        patch_.classicWaveIds[1]==0&&patch_.ti2FineRaw==0&&
+                        patch_.fmMode==FmMode::off&&!tiClassicFm_&&!hardSync&&
+-                       zero(c[fmDepth])&&zero(c[oscMix])&&zero(mod.oscillatorMix)&&
++                       zero(c[fmDepth])&&zero(mod.oscillatorMix)&&
+                        zero(c[subLevel])&&zero(c[noiseLevel])&&zero(c[osc3Level])&&zero(c[ringLevel])&&
+                        zero(c[bend])&&zero(mod.pitch)&&zero(mod.glide)&&zero(pitchOffsets[0])&&zero(c[classicShape1]-shape)&&zero(mod.classic[0])&&
+                        zero(c[classicPosition1]-patch_.classicWaveIds[0])&&
