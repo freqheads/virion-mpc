@@ -89,7 +89,10 @@ public:
     }
     bool ti2ModernReducersStarted()const noexcept{return nativeModernReducers_.started();}
     bool setTI2LegacyReducerTables(const ti2::distortion_rate_word::LegacyTables* tables) {
-        return nativeLegacyReducers_.setTables(tables);
+        if(!nativeLegacyReducers_.setTables(tables))return false;
+        // The resource also owns the original shared live48kHz X484B5 word.
+        // Classic Delay's moving reader must not substitute a static rate.
+        return staticDelay_.setRetuneRate(tables?std::optional<std::int32_t>{tables->rateScale}:std::nullopt);
     }
     const ti2::distortion_rate_word::LegacyTables* ti2LegacyReducerTables()const noexcept {
         return nativeLegacyReducers_.tables();

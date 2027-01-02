@@ -16,16 +16,19 @@ def main():
  p.add_argument('--dsp-include',type=Path);p.add_argument('--ubsan',action='store_true')
  p.add_argument('--force-interpreter',action='store_true',help='Require matching qualified FORCE_INTERPRETER source and libraries')
  p.add_argument('--live-static-controls',action='store_true',help='Original live Send/feedback/Color receivers and retained native fixed-delay stream')
+ p.add_argument('--moving-static-controls',action='store_true',help='Original moving time/ramp with explicit caller clock words, retained native sample stream')
  p.add_argument('--fractional-effect-tempo',action='store_true',help='Original settled Q16 tempo, Tape targets and native fixed Classic/Room target projection')
  a=p.parse_args()
- if a.live_static_controls and a.fractional_effect_tempo:p.error('Select one comparison cohort')
- if (a.live_static_controls or a.fractional_effect_tempo) and not a.force_interpreter:p.error('The selected cohort requires --force-interpreter')
+ if sum((a.live_static_controls,a.moving_static_controls,a.fractional_effect_tempo))>1:p.error('Select one comparison cohort')
+ if (a.live_static_controls or a.moving_static_controls or a.fractional_effect_tempo) and not a.force_interpreter:p.error('The selected cohort requires --force-interpreter')
  require(not a.output.exists(),'Use a fresh receipt');root=Path(__file__).resolve().parents[1]
  require(sha256(a.firmware)==FIRMWARE_SHA256,'Unexpected firmware');_,_,memory,origin=extract(a.firmware.read_bytes())
  report=dict(**origin,scope='Classic Delay0 positive allocated64-word branch, actual part/control/LFO/single-wrap memory semantics; not Tape1..3 or distinct Reverb subregion, normal MIDI or hardware parity',runs=[],dsp_lab=json.loads(importlib.metadata.distribution('freqheads-dsp-lab').read_text('direct_url.json')))
  report['live_static_controls']=a.live_static_controls
+ report['moving_static_controls']=a.moving_static_controls
  report['fractional_effect_tempo']=a.fractional_effect_tempo
  if a.live_static_controls:report['scope']='Original live Classic Send/feedback/Color receivers and retained native fixed sample stream, independent original/native ring and histories; explicit64-word caller, no retuned-reader, bootstrap or full-preset claim'
+ if a.moving_static_controls:report['scope']='Original Classic time smoothing/ramp plus live Send/feedback/Color receivers against native sample projection. Explicit rate, ramp clock, initialization/event flags, time and stereo-ratio carrier words; independent original/native retained ring and histories. Not ordinary host activation, full bootstrap or full-preset parity.'
  if a.fractional_effect_tempo:report['scope']='Original P53F50 settled Q16 tempo and Tape targets at44.1/48kHz, original P50E06/P50E47 to native fixed Classic cold targets and Room targets at48kHz. Appended original warm target/null policy with native ring/history invariance; explicit caller/rate/resource inputs, no original boot, moving-reader or complete audio/host claim. Native Room no-argument gate does not qualify actual-resource lifecycle.'
  def run(name,cmd,original=False):
   r=subprocess.run([str(x) for x in cmd],capture_output=True,text=True,timeout=240);report['runs'].append(dict(name=name,exit=r.returncode,stdout=r.stdout,stderr=r.stderr,command=[str(x) for x in cmd]));print(name,r.returncode,r.stdout,r.stderr,flush=True)
@@ -53,17 +56,18 @@ def main():
    report['reference_backend']='matching_FORCE_INTERPRETER' if a.force_interpreter else 'historical_manual_interpreter'
    flags=['-std=c++17','-Wall','-Wextra','-Werror','-pedantic','-I'+str(root/'include'),'-I'+str(a.dsp_include or get_include()),'-isystem','/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']
    if a.force_interpreter:flags+=['-DDSP56K_FORCE_INTERPRETER']
-   extra=['-O1','-fsanitize=undefined','-fno-sanitize-recover=all'] if a.ubsan else ['-O2'];source=root/('comparison/reference/effect_tempo_check.cpp' if a.fractional_effect_tempo else 'comparison/reference/classic_delay_live_controls_check.cpp' if a.live_static_controls else 'comparison/reference/classic_delay_check.cpp');binary=scratch/'check'
+   extra=['-O1','-fsanitize=undefined','-fno-sanitize-recover=all'] if a.ubsan else ['-O2'];source=root/('comparison/reference/effect_tempo_check.cpp' if a.fractional_effect_tempo else 'comparison/reference/classic_delay_live_controls_check.cpp' if a.live_static_controls or a.moving_static_controls else 'comparison/reference/classic_delay_check.cpp');binary=scratch/'check'
    maintained=[*sorted((root/'include/virion').glob('*.hpp')),source,root/'research/check_classic_delay.py',root/'research/extract_classic_delay.py',root/'comparison/reference_diagnostics.py',root/'tests/allocation_probe.cpp',root/'tests/allocation_probe.hpp']
-   maintained+=[root/'tests'/n for n in ('ti2_classic_delay_static_test.cpp','ti2_classic_delay_static_runtime_test.cpp','ti2_classic_delay_static_fixture.hpp')] if a.live_static_controls or a.fractional_effect_tempo else [root/'tests/ti2_classic_delay_test.cpp']
+   maintained+=[root/'tests'/n for n in ('ti2_classic_delay_static_test.cpp','ti2_classic_delay_static_runtime_test.cpp','ti2_classic_delay_static_fixture.hpp')] if a.live_static_controls or a.moving_static_controls or a.fractional_effect_tempo else [root/'tests/ti2_classic_delay_test.cpp']
+   if a.moving_static_controls:maintained+=[root/'tests'/n for n in ('ti2_classic_delay_retune_stream_test.cpp','ti2_classic_delay_retune_runtime_test.cpp','ti2_distortion_legacy_rate_fixture.hpp')]+[root/'Makefile']
    if a.fractional_effect_tempo:maintained+=[root/'tests'/n for n in ('ti2_effect_tempo_test.cpp','ti2_control_tape_delay_test.cpp','ti2_room_reverb_test.cpp')]
    report['maintained_sha256']={str(q.relative_to(root)):sha256(q) for q in maintained}
    run('original-build',['c++',*flags,*extra,'-DDSP56300_DEBUGGER=0','-DASMJIT_STATIC','-isystem',cpu,'-isystem',cpu/'asmjit/src',source,libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a','-lpthread','-o',binary])
    report['source_sha256']=sha256(source);report['binary_sha256']=sha256(binary)
    include=a.dsp_include or get_include();report['cpp_include']=str(include);report['shared_headers_sha256']={n:sha256(include/'dsp_lab'/n) for n in ('runtime_addressing.hpp','runtime_memory.hpp','runtime_integer.hpp','runtime_fixed_interpolation.hpp')}
    report['libraries_sha256']={str(q.relative_to(a.original_build)):sha256(q) for q in (libs/'dsp56kEmu/libdsp56kEmu.a',libs/'dsp56kBase/libdsp56kBase.a',libs/'asmjit/libasmjit.a')}
-   run('original-test',[binary,seed,lfo,controls],original=True)
-   native_stems=('ti2_effect_tempo','ti2_classic_delay_static_runtime','ti2_control_tape_delay','ti2_room_reverb') if a.fractional_effect_tempo else ('ti2_classic_delay_static','ti2_classic_delay_static_runtime') if a.live_static_controls else ('ti2_classic_delay_word','ti2_word_output','ti2_lfo_remaining_wave','ti2_lfo_word_source')
+   run('original-test',[binary,seed,lfo,controls,*(['moving'] if a.moving_static_controls else [])],original=True)
+   native_stems=('ti2_classic_delay_retune_stream','ti2_classic_delay_retune_runtime','ti2_classic_delay_static','ti2_classic_delay_static_runtime') if a.moving_static_controls else ('ti2_effect_tempo','ti2_classic_delay_static_runtime','ti2_control_tape_delay','ti2_room_reverb') if a.fractional_effect_tempo else ('ti2_classic_delay_static','ti2_classic_delay_static_runtime') if a.live_static_controls else ('ti2_classic_delay_word','ti2_word_output','ti2_lfo_remaining_wave','ti2_lfo_word_source')
    for stem in native_stems:
     native=scratch/stem;run(stem+'-build',['c++',*flags,*extra,root/'tests'/(stem+'_test.cpp'),root/'tests/allocation_probe.cpp','-o',native]);run(stem+'-test',[native,*([controls] if stem=='ti2_classic_delay_word' else [])])
    require(report['maintained_sha256']=={str(q.relative_to(root)):sha256(q) for q in maintained},'Maintained source changed during qualification')

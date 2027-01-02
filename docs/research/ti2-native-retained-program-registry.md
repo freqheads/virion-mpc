@@ -72,8 +72,8 @@ resources and shared tools were preserved. See the
 [scalar validation receipt](../validation/ti2-native-retained-program-registry.json).
 
 Replay the native contracts with the existing Make targets
-`build/ti2-canonical-program-publication-test` and
-`build/ti2-canonical-source-voice-init-test`, using the pinned DSP Lab headers.
+`build/ti2_canonical_program_publication-test` and
+`build/ti2_canonical_source_voice_init-test`, using the pinned DSP Lab headers.
 The original comparison recipe is:
 
 ```sh

@@ -4,6 +4,7 @@
 #include <iostream>
 #include <memory>
 #include <random>
+#include <string_view>
 #include <vector>
 using namespace dsp56k;
 namespace c=virion::ti2::classic_delay;
@@ -11,7 +12,9 @@ namespace c=virion::ti2::classic_delay;
 static_assert(!g_useJIT,"Use matching FORCE_INTERPRETER libraries");
 #endif
 int main(int argc,char** argv) {
- if(argc!=4)return 2;
+ if(argc!=4&&argc!=5)return 2;
+ const bool moving=argc==5;
+ if(moving&&std::string_view(argv[4])!="moving")return 2;
  DefaultMemoryValidator validator;PeripheralsNop px,py;Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
  std::ifstream seed(argv[1]);unsigned area,address,value;
  while(seed>>std::hex>>area>>address>>value)memory.set(EMemArea(area),address,value);
@@ -30,7 +33,7 @@ int main(int argc,char** argv) {
  };
  const auto setRaw=[&](int q){wr(Reg_R1,0x1000);wr(Reg_R4,0x1000);wr(Reg_Y0,unsigned(q));wr(Reg_A1,unsigned(q));wr(Reg_A0,0);dsp.writeReg(Reg_A2,TReg8(0));};
  dsp.memWriteP(0x1ff10,0x0d01bd);dsp.memWriteP(0x1ff11,0x0af080);dsp.memWriteP(0x1ff12,0x50de5);
- std::mt19937 random(680071);std::uint64_t checks=0,visits=0,zeroSendTail=0,rails=0;
+ std::mt19937 random(680071);std::uint64_t checks=0,visits=0,zeroSendTail=0,rails=0,timeChanges=0;
  constexpr int mixRaw[]{95,0,127,31,64,1,126,100};
  constexpr int feedbackRaw[]{64,127,0,1,100,32,126,95};
  constexpr int colorRaw[]{64,0,127,31,96,1,126,80};
@@ -55,7 +58,18 @@ int main(int argc,char** argv) {
    const unsigned ordinal=(vector+test)%8;const int mix=mixRaw[ordinal]*65536,feedback=feedbackRaw[ordinal]*65536,color=colorRaw[ordinal]*65536;
    auto nativeControls=stream->state();
    if(!c::mix(nativeControls,*controls,mix)||!c::feedback(nativeControls,feedback)||!c::color(nativeControls,*controls,color,colorRate)||
-      !stream->setControls(nativeControls.wetX63,nativeControls.dryY63,nativeControls.feedbackY6A,nativeControls.filter))return 2;
+      (!moving&&!stream->setControls(nativeControls.wetX63,nativeControls.dryY63,nativeControls.feedbackY6A,nativeControls.filter)))return 2;
+   if(moving) {
+    constexpr int rates[]{0x3e8000,0x400000,0x4406f7},clocks[]{0,512,1024};
+    const c::StaticStream::TimeClock clock{0,rates[(test+vector/16)%3],vector%64==0?1:0,
+                                          vector%17==0?1:0,clocks[(test+vector/8)%3]};
+    nativeControls.timeX65=0x180000+int((vector+test)%32)*0x18000;
+    nativeControls.rightY6B=ratios[(test+vector/32)%6];
+    if(!stream->setTimeControls(nativeControls,clock)){std::cerr<<"moving admission test="<<test<<" vector="<<vector<<'\n';return 2;}
+    put(MemArea_X,0x1065,nativeControls.timeX65);put(MemArea_Y,0x106b,nativeControls.rightY6B);
+    put(MemArea_X,0x484b5,clock.rate484B5);put(MemArea_X,0x46d93,clock.initial46D93);
+    put(MemArea_X,0x46d94,clock.event46D94);put(MemArea_Y,0xb48,clock.rampYB48);
+   }
    setRaw(mix);if(!run(0x1ff10))return 2;
    setRaw(feedback);if(!run(0x50ea4))return 2;
    setRaw(color);if(!run(0x50ecb))return 2;
@@ -65,9 +79,16 @@ int main(int argc,char** argv) {
    for(unsigned i=0;i<want.size();++i){++checks;if(want[i]!=actual[i]){std::cerr<<"control test="<<test<<" vector="<<vector<<" field="<<i<<'\n';return 1;}}
    c::Stereo input{};for(unsigned ch=0;ch<2;++ch)for(unsigned i=0;i<64;++i){input[ch][i]=vector<16?int(random()&0x3ffffu)-0x20000:0;put(MemArea_X,(ch?0x74000:0x72000)+i,input[ch][i]);}
    wr(Reg_R1,0x1000);wr(Reg_R4,0x1000);if(!run(0x50c93))return 2;
+   const auto previousTime=stream->state().currentY66;
    for(unsigned i=0;i<64;++i) {
     const auto out=stream->step({input[0][i],input[1][i]});if(!out)return 2;
     for(unsigned ch=0;ch<2;++ch){++checks;const auto original=get(MemArea_X,(ch?0x74000:0x72000)+i);if((*out)[ch]!=original){std::cerr<<"audio test="<<test<<" vector="<<vector<<" channel="<<ch<<" sample="<<i<<" native="<<(*out)[ch]<<" original="<<original<<'\n';return 1;}if(vector>=16&&!mix)zeroSendTail+=original!=0;rails+=original==0x7fffff||original==-0x800000;}
+   }
+   if(moving) {
+    const auto& s=stream->state();timeChanges+=s.currentY66!=previousTime;
+    const std::array<int,4> wanted{{s.targetX66,s.currentY66,s.depthY69,s.stampY6F}},
+      observed{{get(MemArea_X,0x1066),get(MemArea_Y,0x1066),get(MemArea_Y,0x1069),get(MemArea_Y,0x106f)}};
+    for(unsigned k=0;k<wanted.size();++k){++checks;if(wanted[k]!=observed[k]){std::cerr<<"moving time test="<<test<<" vector="<<vector<<" field="<<k<<'\n';return 1;}}
    }
    for(unsigned i=0;i<c::Ring::count;++i){++checks;if(stream->ring().words[i]!=get(MemArea_Y,0x80000+i)){std::cerr<<"ring test="<<test<<" vector="<<vector<<" at="<<i<<'\n';return 1;}}
    ++checks;if(0x80000+stream->ring().cursor!=unsigned(memory.get(MemArea_Y,0x1064)))return 1;
@@ -76,5 +97,9 @@ int main(int argc,char** argv) {
   }
  }
  if(!zeroSendTail){std::cerr<<"No zero-Send positive tail\n";return 1;}
- std::cout<<"PASS original live Classic Send/feedback/Color receivers and retained native sample stream visits="<<visits<<" checks="<<checks<<" zero_send_tail_words="<<zeroSendTail<<" output_rails="<<rails<<" max_error=0\n";
+ if(moving&&!timeChanges)return 1;
+ std::cout<<(moving?"PASS original moving Classic time/ramp and live receiver sample stream":"PASS original live Classic Send/feedback/Color receivers and retained native sample stream")
+          <<" visits="<<visits<<" checks="<<checks<<" zero_send_tail_words="<<zeroSendTail<<" output_rails="<<rails;
+ if(moving)std::cout<<" moving_time_visits="<<timeChanges;
+ std::cout<<" max_error=0\n";
 }

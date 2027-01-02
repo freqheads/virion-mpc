@@ -1,0 +1,247 @@
+{
+  "scope": "Remove native Classic mode/tempo retune substitution for the admitted48kHz unmodulated clocked domain with the existing qualified shared live-rate binding. Original smoothing, interpolation ramp and sample ordering retain ring/current/filter histories; missing clock and unsafe physical-read domains remain explicit guards.",
+  "main_base": "0b1d017de483a8096f8a6140a56094b1edef1411",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "Makefile": "12a9a95b1670292f6fa49cd76d613c42c4c50ab33ebff1742f52576eb037da0c",
+    "include/virion/ti2_classic_delay.hpp": "014db7c21f012ba13e3413b068a4ec70219763fc6d26207dd78a7e8e47105585",
+    "include/virion/ti2_classic_delay_static.hpp": "5b963c59e88b17d2d2544ed6e94310c7ad494363e5aa7df271c2811c7e98ad07",
+    "include/virion/ti2_classic_delay_static_runtime.hpp": "9947bb22978906a85db7bb3fb272eae4133e1f2315b6c1340bc09700211583c9",
+    "include/virion/effects.hpp": "6e5927b42004cb097eb9470a8483cf42281d4efc50121817c3afb91dcd3be875",
+    "comparison/reference/classic_delay_live_controls_check.cpp": "4d8324a30d2d2da019701f531f45bc6780bb14367074cdb22e9b0e86aefe7f7b",
+    "research/check_classic_delay.py": "685621633e5ced6e6d8cb24922e97ec91d9892b5f5c08161ae78810018f4afee",
+    "tests/ti2_classic_delay_retune_stream_test.cpp": "8e954318fb957f2e66c25dd1fe0193d7ef4ee05e21748125947263eb706de840",
+    "tests/ti2_classic_delay_retune_runtime_test.cpp": "5962cbe1fa976137750d258c236868494c5e32ffbda1c7214be2fd4e160418e8",
+    "tests/ti2_distortion_legacy_rate_fixture.hpp": "1052ce689d3d52f3684af7666773d3bff5e8e14348c3b6db40244200242dc609"
+  },
+  "original_moving_comparisons": [
+    {
+      "receipt": "final-original-o2-02.json",
+      "sha256": "212954e74668655916efe01c48c860eee4ee46e1899a6b2456363cdb5e704532",
+      "source_stable": true,
+      "scratch_removed": true,
+      "all_passed": true,
+      "mode": "O2",
+      "scope": "Original Classic time smoothing/ramp plus live Send/feedback/Color receivers against native sample projection. Explicit rate, ramp clock, initialization/event flags, time and stereo-ratio carrier words; independent original/native retained ring and histories. Not ordinary host activation, full bootstrap or full-preset parity.",
+      "metrics": {
+        "visits": 1536,
+        "checks": 50554368,
+        "zero_send_tail_words": 12307,
+        "output_rails": 0,
+        "moving_time_visits": 1535,
+        "max_error": 0
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "reference_diagnostics": {
+        "sha256": "d58466fdeea5df419adb2f5e03e78b48ffe31aaa27137558c7a5466b7b04a221",
+        "emulator_faults": 0
+      },
+      "backend_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+      "native_driver_gates": 4,
+      "original_ordinary_host_or_allocation_bootstrap_qualification": false
+    },
+    {
+      "receipt": "final-original-ubsan-02.json",
+      "sha256": "2dec9d96a991b0326c6c2c6376a83c6b00679b9dd861108283bab20aeea64677",
+      "source_stable": true,
+      "scratch_removed": true,
+      "all_passed": true,
+      "mode": "UBSan",
+      "scope": "Original Classic time smoothing/ramp plus live Send/feedback/Color receivers against native sample projection. Explicit rate, ramp clock, initialization/event flags, time and stereo-ratio carrier words; independent original/native retained ring and histories. Not ordinary host activation, full bootstrap or full-preset parity.",
+      "metrics": {
+        "visits": 1536,
+        "checks": 50554368,
+        "zero_send_tail_words": 12307,
+        "output_rails": 0,
+        "moving_time_visits": 1535,
+        "max_error": 0
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "reference_diagnostics": {
+        "sha256": "d58466fdeea5df419adb2f5e03e78b48ffe31aaa27137558c7a5466b7b04a221",
+        "emulator_faults": 0
+      },
+      "backend_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+      "native_driver_gates": 4,
+      "original_ordinary_host_or_allocation_bootstrap_qualification": false
+    }
+  ],
+  "prior_original_cohorts": [
+    {
+      "receipt": "original-fixed-o2-01.json",
+      "sha256": "51b2dbdea5a8bf64d3d5642179b8b42c5ec798ecad7e2e028979e0d70fe345a1",
+      "source_stable": true,
+      "scratch_removed": true,
+      "all_passed": true,
+      "mode": "O2",
+      "metrics": {
+        "visits": 1536,
+        "checks": 50548224,
+        "zero_send_tail_words": 12330,
+        "output_rails": 0,
+        "max_error": 0
+      },
+      "scope": "Original live Classic Send/feedback/Color receivers and retained native fixed sample stream, independent original/native ring and histories; explicit64-word caller, no retuned-reader, bootstrap or full-preset claim",
+      "reference_diagnostics": {
+        "sha256": "cbb74502a9a38b7fa375613324369373876b223ef66be8f6bf623a2eed940968",
+        "emulator_faults": 0
+      }
+    },
+    {
+      "receipt": "original-fractional-o2-01.json",
+      "sha256": "fba21878d3ddebd7368f1b5da27b9e44e14e4e39419d887fdb0054f579547736",
+      "source_stable": true,
+      "scratch_removed": true,
+      "all_passed": true,
+      "mode": "O2",
+      "metrics": {
+        "whole": 260,
+        "fractional": 2304,
+        "tape_words": 46152,
+        "caps": 660,
+        "classic_targets": 21794,
+        "room_targets": 20512,
+        "checks": 141020,
+        "max_error": 0,
+        "warm_cases": 136,
+        "warm_nulls": 49,
+        "warm_clock_nulls": 34,
+        "warm_halving_nulls": 15,
+        "warm_moves": 87,
+        "warm_checks": 1618845,
+        "warm_max_error": 0
+      },
+      "scope": "Original P53F50 settled Q16 tempo and Tape targets at44.1/48kHz, original P50E06/P50E47 to native fixed Classic cold targets and Room targets at48kHz. Appended original warm target/null policy with native ring/history invariance; explicit caller/rate/resource inputs, no original boot, moving-reader or complete audio/host claim. Native Room no-argument gate does not qualify actual-resource lifecycle.",
+      "reference_diagnostics": {
+        "sha256": "2af8a3b7ca541f5aa513759133039f5a348b4f4181b5fd949435e80396ce3472",
+        "emulator_faults": 0
+      }
+    }
+  ],
+  "native_sanitizers": {
+    "receipt": "native-asan-01.json",
+    "sha256": "7d434bc5e13f12a23d5d4b842797a8373d8d5242d1601564cccbd7e3d7e1bf39",
+    "source_stable": true,
+    "scratch_removed": true,
+    "all_passed": true,
+    "scope": "ASan/UBSan explicit-clock moving stream and ordinary/Expanded actual shared-rate wiring with synthetic control resources, complete ring/history, tails, pending copies/removal and allocation contracts",
+    "modes": [
+      "ASan+UBSan"
+    ],
+    "stream": {
+      "visits": 3072,
+      "audio_words": 393216,
+      "moving_right_ramps": 3024
+    },
+    "ordinary_expanded": {
+      "cases": 6,
+      "frames": 589824,
+      "vectors": 9216,
+      "smoothed_time_visits": 9204,
+      "all17_modes": true
+    },
+    "processing_allocations": 0,
+    "full_ring_and_histories": true,
+    "nonzero_send_zero_tails": true
+  },
+  "actual_effect_filter_envelope_resources": {
+    "receipt": "actual-resources-01.json",
+    "sha256": "9d1583c860268e36afd8436f0c988c6235357ac1062b04793ad8f6846b210618",
+    "source_stable": true,
+    "scratch_removed": true,
+    "all_passed": true,
+    "scope": "Actual V3 effects/V8 filters/V6 envelopes through native moving Classic ordinary/Expanded Effects integration. Explicit qualified live48kHz rate4096000 carried in an unused synthetic Legacy transfer fixture; not actual Legacy transfer import or full-preset/host parity.",
+    "resource_sha256": {
+      "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-level-cascade-main/private/level-cascade-next/resources-room-v3/Content/ti2-effect-presets.tables": "b0467d437d7439241c8153dd25f5942a7a256f77177723499926e913f8205ef2",
+      "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-ti2-filter-signal-chain/private/filter-signal-chain/ti2-filter-v8.tables": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc",
+      "/Users/cnolet/Documents/ChatGPT/Virion Plugin/virion-level-cascade-r11/private/level-cascade-r12/treble-triangle-domain/assigned22-context12/amendment-v2/treble-saturation-source-audit/root-fractional-helper/current-coordinate-medium-port/latest2d-source-only/admission-factorial/beam-index73-v5-private/ed209-118-cutoff-private/ed-live-observer-source16/v2-build-proposal/execution16-source/analysis-existing16/private-envelope-rate/effective-triangle-v3/joint-current-root/funky-source-audit/filter-gain-source9-source/candidate-source/resources/ti2-envelope-v6.tables": "e17a9ab9083d61e807bdb625440bf5bcca0485fce771e7bdd8bd0ec08a276acb"
+    },
+    "resources_stable": true,
+    "modes": [
+      "O2",
+      "ASan+UBSan"
+    ],
+    "cases": 6,
+    "frames_per_run": 589824,
+    "vectors_per_run": 9216,
+    "smoothed_time_visits_per_run": 9204,
+    "processing_allocations": 0,
+    "shared_rate_scalar": 4096000,
+    "actual_legacy_transfer_resource_import": false,
+    "original_full_audio_comparison": false
+  },
+  "shared_rate_provenance": {
+    "report": "docs/validation/ti2-native-legacy-reducer-playback.json",
+    "sha256": "d5f5229a63069eb2f42ff7bc728459201965c02e709831073c169881763d7db2",
+    "resource": "ti2-distortion-legacy-rate.bin",
+    "source_address": "X484B5",
+    "rate_word": 4096000,
+    "existing_two_dsp_golden_qualified_context": true,
+    "existing_parser_48khz_tag": true,
+    "static_filter_rate_not_substituted": true,
+    "interpolation_clock": {
+      "value": 1024,
+      "original_producer": "P50C89..P50C8C"
+    }
+  },
+  "regressions_and_make_targets": {
+    "receipt": "regressions-01.json",
+    "sha256": "62cc90ee4ccabdc5bc30e258df30144633918e45120cc8c77e0901b5485dcff3",
+    "source_stable": true,
+    "scratch_removed": true,
+    "all_passed": true,
+    "scope": "Effects lifecycle, bypass, rhythm/Classic delay, patch updates, engine and feature regressions after native moving Classic mode/tempo admission",
+    "native_targets": 10,
+    "new_make_targets": [
+      "build/ti2_classic_delay_retune_stream-test",
+      "build/ti2_classic_delay_retune_runtime-test"
+    ],
+    "legacy_resource_runtime_regression": true
+  },
+  "desktop": {
+    "receipt": "desktop-01.json",
+    "sha256": "6ef93af099a072f90697fb5fbf4200642786a2601f4c275ad5b2a8a30bb4ee56",
+    "source_stable": true,
+    "scratch_removed": true,
+    "all_passed": true,
+    "scope": "Real arm64 generic-editor VST3 and native wrapper CTests/Steinberg validator after native Classic moving-reader admission. Uses existing shared CMake read-only; no installation. No TI2 Content, external Pedalboard host smoke, audible original parity, device or CPU claim.",
+    "architecture": "arm64",
+    "ctests": 9,
+    "binary_sha256": "fac0bbfcfdf00f0f9a63fb8e2b273eb6701c79eb61373d41ecd8c7bd8e76c120",
+    "ti2_content_packaged": false,
+    "plugin_installed": false,
+    "external_pedalboard_host_smoke": false,
+    "audible_original_parity": false
+  },
+  "preliminary_replays": [
+    {
+      "receipts": [
+        "original-o2-01.json"
+      ],
+      "patch_sha256": "5fda86e36c483034a498386902363081bf18d2d00cf1bfb03404344960502b8e",
+      "metadata_sha256": "3a9fd770eb43bea4d199fe186fd2b3f81e30f3f723ff0c88ba7919f3dea0393f",
+      "scope": "Exact preliminary module source before ordinary runtime wiring; final combined proof is separate"
+    },
+    {
+      "receipts": [
+        "final-original-o2-01.json",
+        "final-original-ubsan-01.json"
+      ],
+      "patch_sha256": "5f7fa31198e31ff554a4812762c2b944bbc8c7aff799427132783fd77dba5f77",
+      "metadata_sha256": "5620a17c9671fb98e6946cfeb5323be64e15ffacf13a000df701302608f86800",
+      "scope": "Exact earlier test source before optional actual-resource CLI; production headers unchanged"
+    }
+  ],
+  "all_fallback_removal_complete": false,
+  "limits": [
+    "48kHz imported Classic clocked modes6..22, zero modulation and existing matrix guards",
+    "Missing shared live-rate resource retains fixed/cold and target-null support; genuine retunes still reject without that binding",
+    "Every upcoming vector read must avoid the current shared64-word write interval; unsafe footprints preserve state and leave the runtime domain",
+    "Ordinary adapter retains its existing cold-clear/continuation policy, not original allocation/IRQ/DMA/bootstrap ownership",
+    "Original moving comparison supplies explicit time/ratio/rate/event words; ordinary host parameter mapping and resource integration are separate native contracts",
+    "Actual V3/V8/V6 native integration supplies the original rate scalar using an unused synthetic Legacy transfer fixture; actual Legacy byte import is not newly claimed",
+    "Generic VST3 build has no TI2Content and no separate Pedalboard host smoke or audible retune parity claim",
+    "Wider Classic/Room shared-program behavior, modulation, ordinary Tape wet/Hard4, source/phase/cache/output ownership, external clock and unsupported-rate work remain",
+    "No full-preset, MPC/device, CPU or listening qualification"
+  ]
+}

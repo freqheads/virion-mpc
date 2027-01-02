@@ -53,8 +53,8 @@ production guard or acceptance threshold was relaxed.
 Replay with `research/check_classic_delay.py --fractional-effect-tempo
 --force-interpreter`, the authorized firmware/source/build arguments and a
 fresh receipt. Add `--ubsan` for the sanitized run. The ordinary native targets
-are `build/ti2-effect-tempo-test` and
-`build/ti2-classic-delay-static-runtime-test`. See the
+are `build/ti2_effect_tempo-test` and
+`build/ti2_classic_delay_static_runtime-test`. See the
 [validation report](../validation/ti2-native-classic-delay-warm-nulls.json)
 for source hashes, broader regressions, wrapper qualification and cleanup.
 
@@ -63,3 +63,7 @@ modes with zero delay modulation and the existing matrix guards. Actual moving
 retunes, ordinary Tape wet/Hard4 activation, guarded Room footprints and
 source/cache/output scheduling remain unfinished. Complete fallback removal
 and full-preset TI2 parity are not established.
+
+The later [moving-reader continuation](ti2-native-classic-delay-retunes.md)
+adds genuine mode/tempo retunes when the qualified shared live-rate word is
+available. The target-null behavior above remains valid without that binding.

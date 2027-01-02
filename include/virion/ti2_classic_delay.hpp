@@ -212,6 +212,11 @@ inline bool lfoWaveFromY0(State& s,Word actualY0,const std::array<Word,6>& actua
  return true;
 }
 // Common P50CAB..P50D0B prefix, shared with the negative Reverb owner.
+inline void smoothTime(State& s,Word rate484B5)noexcept {
+ const auto coefficient=transfer(shift(2*I(rate484B5)*0x3800,4));
+ const auto difference=transfer((I(s.targetX66)-s.currentY66)*unit);
+ s.currentY66=transfer(I(s.currentY66)*unit+2*I(difference)*coefficient);
+}
 inline bool preamble(State& s,Context& context,Stereo& audio,std::array<Word,64>& mono)noexcept {
  if(!s.valid()||!context.valid())return false;
  for(const auto& lane:audio)for(auto w:lane)if(!word(w))return false;
@@ -220,9 +225,7 @@ inline bool preamble(State& s,Context& context,Stereo& audio,std::array<Word,64>
   if(s.dryY63<=0x7ff000)for(auto& lane:audio)for(auto& sample:lane)sample=transfer(2*I(sample)*s.dryY63);
   if(!updateTime(s,context))return false;
   context.activity1F48=std::max(context.activity1F48,transfer(rt::detail::floorShiftI64<8>(I(s.currentY66)*unit)+0x89d*unit));
-  const auto coefficient=transfer(shift(2*I(context.rate484B5)*0x3800,4));
-  const auto difference=transfer((I(s.targetX66)-s.currentY66)*unit);
-  s.currentY66=transfer(I(s.currentY66)*unit+2*I(difference)*coefficient);
+  smoothTime(s,context.rate484B5);
  return true;
 }
 class Graph final {

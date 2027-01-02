@@ -95,3 +95,6 @@ The later [warm Classic tempo-null qualification](ti2-native-classic-delay-warm-
 keeps an already sounding native reader active when distinct tempo controls
 produce the same original time target. Actual moving-reader retunes still
 require their separate owner.
+
+The [moving-reader continuation](ti2-native-classic-delay-retunes.md) now
+provides that owner with the explicitly bound shared live-rate resource.

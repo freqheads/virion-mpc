@@ -9,12 +9,16 @@ The [native Classic Delay live-control change](ti2-native-classic-delay-live-con
 keeps the existing fixed native stream active during Send, feedback and Color
 edits, including a retained tail at Send zero. It uses the recovered receivers
 and publishes carriers at native vector boundaries without rebuilding the ring.
-Mode/tempo retunes and the wider delay domains remain separate work.
+The wider shared-program delay domains remain separate work.
 
 The subsequent [fractional effect-tempo change](ti2-native-fractional-effect-tempo.md)
 extends native Room targets and cold fixed Classic activation to fractional
 63–190 BPM, and reuses the recovered fractional Clocked Tape target receiver.
-Actual mode/tempo retunes of the running fixed Classic stream remain guarded.
+The [native Classic moving-reader continuation](ti2-native-classic-delay-retunes.md)
+now admits mode/tempo retunes with the qualified shared live-rate resource,
+preserving the ring and both channel histories. Missing-rate and unsafe-read
+footprints retain their guards; delay modulation and the wider shared-program
+domains remain unfinished.
 
 The [native source-clock/MIDI frame](ti2-native-source-midi-frame.md) joins
 retained queue and controller processing to the pre-serial global-frame
