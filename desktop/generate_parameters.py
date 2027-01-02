@@ -97,6 +97,8 @@ def generate():
             write += " virion::ti2::setEnvelopeParameter(patch,false,3,unsigned(plain));"
         elif index in (6518, 6519):
             write += f" virion::ti2::setModulationEnvelopeSlope(patch,{index - 6518},unsigned(plain));"
+        if parameter.get("expression")=="filterRouting":
+            write += " patch.ti2Serial6=patch.filterRouting==FilterRouting::serial6; const auto shape=ti2ClassicFilterShape(patch.filter1Mode); if(!(patch.filterSlopeOverrides&1) && (shape==FilterMode::lowpass12 || shape==FilterMode::highpass12)) patch.filter1Mode=FilterMode(unsigned(shape)+unsigned(patch.ti2Serial6));"
         if index in (198,206):
             write += f" patch.tiModulation.lfos[{0 if index==198 else 1}].extraWave=0;"
         if index in (163,164):

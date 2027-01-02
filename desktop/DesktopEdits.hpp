@@ -23,6 +23,12 @@ inline bool applyDesktopEdit(Patch& patch, unsigned& sourceMask, std::uint32_t i
                 if (waves->has(table) && waves->waves[table].frames>1) {patch.wavetableIds[index]=std::uint8_t(table);break;}
         }
     }
+    for(unsigned index=0;index<3;++index) {
+        if(id==10017+index*5 && sound_actions::algorithm(patch,index)<2)
+            sound_actions::selectAlgorithm(patch,index,2);
+        if((id==14190+index*12 || (index==1 && id==14185)) && sound_actions::algorithm(patch,index)>=2)
+            sourceMask |= 1u<<index;
+    }
     for(unsigned index=0;index<3;++index)
         if (id==14332+index*3 || id==14333+index*3 || id==14341+index)
             sourceMask &= ~(1u<<index);

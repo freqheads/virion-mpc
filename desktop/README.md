@@ -57,8 +57,9 @@ and its settings when you reopen it.
 
 ## Optional TI2 resources and EDM presets
 
-The six built-in sounds are ready to play without extra files. The EDM banks
-appear in **Preset** when Virion has the matching TI2 resources. For a bundle
+The factory list includes six native sounds. **Init** plays without extra
+files; some factory effects require their matching native resources. The EDM
+banks appear in **Preset** when Virion has the matching TI2 resources. For a bundle
 with those resources included, open Virion and choose an EDM preset.
 
 To use a separate content folder, place the
@@ -100,8 +101,10 @@ User-native patches can load without installing the EDM banks. Imported Virus
 sounds still need their matching resources.
 
 **Load Patch** opens an individual `.virion` file immediately. **Save Patch**
-writes the complete edited sound as a `.virion` file that can also be used in
-the MPC user library. Use the patch folder to import complete Virus banks.
+writes the edited patch fields as a `.virion` file that can also be used in
+the MPC user library. Save the DAW project or a VST3 preset to retain instance
+settings, including explicit per-source native routing, custom Soft Knob
+captions, Favorites and browser settings. Use the patch folder to import complete Virus banks.
 
 Set `VIRION_VST3_PRESET_DIR` before launching the DAW to choose a different
 patch folder. Project and VST3 preset recall saves the full edited patch,

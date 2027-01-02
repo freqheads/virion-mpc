@@ -53,6 +53,18 @@ int main() {
     require(!content.canPlay(patch,mask),"Explicit native mode rejects missing resources");
     require(applyDesktopEdit(patch,mask,14351,0.,content) && mask==0 && patch.oscillator1==Waveform::classic,
             "Returning to Classic clears the per-source native requirement");
+    patch=presets::make("init"); mask=0;
+    require(applyDesktopEdit(patch,mask,10017,2./99.,content) && patch.oscillator1==Waveform::wavetable,
+            "Choosing a table activates the MPC wavetable source workflow");
+    require(applyDesktopEdit(patch,mask,14190,.5,content) && mask==1,
+            "Interpolation edits opt only the selected wavetable source into native routing");
+    sound_actions::selectAlgorithm(patch,1,2);mask=0;
+    require(applyDesktopEdit(patch,mask,14185,.5,content) && mask==2,
+            "Wavetable FM edits select the oscillator 2 native source path");
+    patch=presets::make("init"); mask=0;
+    patch.filter1Mode=FilterMode::lowpass12;patch.filterSlopeOverrides=0;
+    require(applyDesktopEdit(patch,mask,10167,2./3.,content) && patch.ti2Serial6 && patch.filter1Mode==FilterMode::lowpass24,
+            "Serial 6 routing applies the maintained default filter slope and retained serial owner");
     patch.arpeggiator.pattern=17;
     require(applyDesktopEdit(patch,mask,10052,.5,content) && patch.arpeggiator.pattern==0,
             "Arp step edits select User without changing the host's other steps");

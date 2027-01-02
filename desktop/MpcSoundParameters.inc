@@ -883,7 +883,7 @@ inline constexpr std::array<Parameter, 1084> mpcParameters{{
     Parameter{10167, "MPC Filter Routing", "",
         3, 0.0, 3.0, Mapping::linear, mpcChoices167,
         [](const Patch& patch) noexcept { return double(float(double(patch.filterRouting)/1)); },
-        [](Patch& patch,double plain) noexcept { patch.filterRouting=static_cast<std::decay_t<decltype(patch.filterRouting)>>(plain*1); if(const auto* binding=virion::ti2::live_controls::parameterBinding("filterRouting")) if(const auto byte=virion::ti2::live_controls::parameterByte(*binding,plain)) patch.ti2OriginalParameters.write(binding->ordinal,*byte); },
+        [](Patch& patch,double plain) noexcept { patch.filterRouting=static_cast<std::decay_t<decltype(patch.filterRouting)>>(plain*1); patch.ti2Serial6=patch.filterRouting==FilterRouting::serial6; const auto shape=ti2ClassicFilterShape(patch.filter1Mode); if(!(patch.filterSlopeOverrides&1) && (shape==FilterMode::lowpass12 || shape==FilterMode::highpass12)) patch.filter1Mode=FilterMode(unsigned(shape)+unsigned(patch.ti2Serial6)); if(const auto* binding=virion::ti2::live_controls::parameterBinding("filterRouting")) if(const auto byte=virion::ti2::live_controls::parameterByte(*binding,plain)) patch.ti2OriginalParameters.write(binding->ordinal,*byte); },
         -1,-1,false},
     Parameter{10168, "MPC Filter Balance", "",
         0, 0.0, 100.0, Mapping::linear, nullptr,
