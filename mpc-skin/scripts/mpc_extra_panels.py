@@ -107,7 +107,7 @@ for _stage in FX_STAGES:
     for _title,_keys in _stage:
         _keys[:0]=({'REVERB':['reverbEnabled'],'DELAY':['delayEnabled'],
                    'CHORUS':['chorusEnabled'],
-                   'DISTORTION & ANALOG COLORATION':['distortionEnabled'],
+                   'DISTORTION & ANALOG COLORATION':[],
                    'ATOMIZER':['atomizerEnabled'],'EQ':[]}[_title])
 
 FX_FILTER_BANK=('FILTER BANK', ['filterBankEnabled','filterBankType',*mpc_effects.FILTER_BANK_CONTROLS])

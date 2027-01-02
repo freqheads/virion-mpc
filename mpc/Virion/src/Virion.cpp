@@ -736,9 +736,13 @@ public:
         // Live editors mirror raw aliases immediately. Bulk replay owns its
         // saved metadata; queued choices have a separate save-time projection.
         if(numParams()==kParamCount && !loadingBrowser_ && !choiceRestoreInProgress()) {
+            if(virion_ti_matrix::rawInputs[size_t(index)])
+                projectOriginalTIMatrixInput(index,plain,
+                    [this](int parameter){return get(parameter);},
+                    [this](int parameter,float value){publishParameter(parameter,value);});
             if(index==kDistortionTypeIndex) {
                 migrateDistortionEditors([this](int parameter){return get(parameter);},
-                    [this](int parameter,float value){writeChoiceUI(parameter,value);});
+                    [this](int parameter,float value){writeChoiceUI(parameter,value);},-1,true);
                 publishParameter(kTI2DistortionRawValidIndex,1);publishParameter(kTI2DistortionQualityValidIndex,1);
                 if(getBool(kTIOriginalCharacterPresentIndex))
                     publishParameter(kTIOriginalDistortionTypeIndex,float(std::round(plain)));
@@ -1298,6 +1302,13 @@ public:
                     publishParameter(index,byte);snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
                 }
             }
+            if(snapshot_[size_t(kTI2DistortionRawValidIndex)]<.5f)
+                migrateDistortionEditors([this](int parameter){return snapshot_[size_t(parameter)];},
+                    [this](int parameter,float value){
+                        writeChoiceUI(parameter,value);
+                        snapshot_[size_t(parameter)]=get(parameter);
+                        normalized_[size_t(parameter)]=getNormalised(parameter);
+                    });
             for(size_t axis=0;axis<kDistortionParameters.size();++axis) {
                 const int normal=kDistortionParameters[axis],raw=kRawDistortionParameters[axis];
                 const bool restored=!std::isfinite(last_[size_t(raw)]);
@@ -1313,6 +1324,24 @@ public:
                 }
             }
             const auto patch=makePatch(snapshot_);
+            if(patch.ti2OriginalParameters.present) {
+                const auto update=[this,&patch](int index,unsigned ordinal) {
+                    const float byte=patch.ti2OriginalParameters.values[ordinal];
+                    if(snapshot_[size_t(index)]!=byte) {
+                        publishParameter(index,byte);
+                        snapshot_[size_t(index)]=get(index);normalized_[size_t(index)]=getNormalised(index);
+                    }
+                };
+                for(size_t row=0;row<kTIOriginalMatrixSlots.size();++row) {
+                    const auto& indices=kTIOriginalMatrixSlots[row];
+                    const auto& ordinals=virion::ti2::matrix_parameters::slots[row];
+                    update(indices.source,ordinals.source);
+                    for(size_t leg=0;leg<3;++leg) {
+                        update(indices.destinations[leg],ordinals.destinations[leg]);
+                        update(indices.amounts[leg],ordinals.destinations[leg]+1);
+                    }
+                }
+            }
             if(patch.oscillator3Routing==virion::Oscillator3Routing::legacy) {
                 const int mode=oscillator3ModeForPatch(patch);
                 if(getInt(kOscillator3ModeIndex)!=mode) {
@@ -2642,13 +2671,17 @@ private:
         return false;
     }
     template<class Read,class Write>
-    static void migrateDistortionEditors(Read read,Write write,int editedAxis=-1) {
+    static void migrateDistortionEditors(Read read,Write write,int editedAxis=-1,bool selectorGesture=false) {
         if(read(kTI2DistortionRawValidIndex)>=.5f)return;
         // Old chunks can reach an editor before their first audio callback.
         // Read the retained coordinates before changing any aliases; a new
         // gesture owns only its axis, not the other legacy display carriers.
         std::array<float,6> coordinates{};
         const bool original=read(kTIOriginalCharacterPresentIndex)>=.5f;
+        if(!selectorGesture && read(kLegacyDistortionEnabledIndex)<.5f) {
+            write(kDistortionTypeIndex,0);
+            if(original)write(kTIOriginalDistortionTypeIndex,0);
+        }
         for(size_t axis=0;axis<coordinates.size();++axis) {
             const int source=int(axis)==editedAxis ? kDistortionParameters[axis] :
                 axis==5 && read(kTI2DistortionQualityValidIndex)>=.5f ? kRawDistortionParameters[axis] :
@@ -3644,13 +3677,22 @@ private:
         const auto& raw=kTIRawMatrixSlots[index];
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_acq_rel);
         std::atomic_thread_fence(std::memory_order_release);
-        if(getInt(raw.source)!=0) {
-            publishParameter(raw.source,0);
+        const auto write=[this](int parameter,float plain) {
+            publishParameter(parameter,plain);
+            // An explicit clear also replaces unsupported original source
+            // state when its sanitized playback source is already Off.
+            projectOriginalTIMatrixInput(parameter,plain,
+                [this](int value){return get(value);},
+                [this](int value,float byte){publishParameter(value,byte);});
+        };
+        if(getInt(raw.source)!=0 || (getBool(kTIOriginalCharacterPresentIndex) &&
+                                     getInt(kTIOriginalMatrixSlots[index].source)!=0)) {
+            write(raw.source,0);
             tiMatrixSourceEvents_[index].fetch_add(1,std::memory_order_release);
         }
         for(size_t leg=0;leg<raw.destinations.size();++leg) {
-            publishParameter(raw.destinations[leg],0);
-            publishParameter(raw.amounts[leg],0);
+            write(raw.destinations[leg],0);
+            write(raw.amounts[leg],0);
         }
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
         refreshTIMatrix();
@@ -3745,19 +3787,44 @@ private:
         tiMatrixEditSequence_.fetch_add(1,std::memory_order_release);
     }
     template<class Read,class Write>
+    static void projectOriginalTIMatrixInput(int index,float plain,Read read,Write write) {
+        if(read(kTIOriginalCharacterPresentIndex)<.5f || !std::isfinite(plain) || plain!=std::round(plain))return;
+        for(size_t row=0;row<kTIRawMatrixSlots.size();++row) {
+            const auto& raw=kTIRawMatrixSlots[row];const auto& original=kTIOriginalMatrixSlots[row];
+            if(index==raw.source) {
+                if(plain>=0 && plain<=39)write(original.source,plain);
+                return;
+            }
+            for(size_t leg=0;leg<3;++leg) {
+                if(index==raw.destinations[leg]) {
+                    if(plain>=0 && plain<=127)write(original.destinations[leg],plain);
+                    return;
+                }
+                if(index==raw.amounts[leg]) {
+                    if(plain>=-64 && plain<=63)write(original.amounts[leg],plain+64);
+                    return;
+                }
+            }
+        }
+    }
+    template<class Read,class Write>
     static void projectTIMatrixRouteEdit(virion_ti_matrix::Address target,Read read,Write write) {
         const auto& slot=kTIMatrixSlots[target.slot];
         const auto& raw=kTIRawMatrixSlots[target.slot];
         // The other receiver's UI mirror may still await publication.
+        const auto writeRaw=[&](int index,float plain) {
+            write(index,plain);
+            projectOriginalTIMatrixInput(index,plain,read,write);
+        };
         if(target.field==virion_ti_matrix::Field::source) {
             const auto selected=size_t(std::lround(read(slot.source.input)));
-            write(raw.source,float(kTIMatrixSourceCodes[selected]));
+            writeRaw(raw.source,float(kTIMatrixSourceCodes[selected]));
         } else if(target.field==virion_ti_matrix::Field::destination) {
             const auto leg=target.leg;
             const auto selected=size_t(std::lround(read(slot.destinations[leg].input)));
-            write(raw.destinations[leg],float(kTIMatrixDestinationCodes[selected]));
+            writeRaw(raw.destinations[leg],float(kTIMatrixDestinationCodes[selected]));
         } else if(target.field==virion_ti_matrix::Field::amount)
-            write(raw.amounts[target.leg],read(slot.amounts[target.leg]));
+            writeRaw(raw.amounts[target.leg],read(slot.amounts[target.leg]));
     }
     static_assert(kChoicePanelBindings.size()<256,"shared picker row tokens must fit in sixteen bits");
     static_assert([] {
@@ -4234,6 +4301,11 @@ private:
         for(const auto* group:{&kRawEqualizerParameters,&kTIOriginalEqualizerParameters})
             if(std::find(group->begin(),group->end(),index)!=group->end())return true;
         if(virion_ti_matrix::rawInputs[size_t(index)])return true;
+        for(const auto& slot:kTIOriginalMatrixSlots) {
+            if(index==slot.source)return true;
+            for(size_t leg=0;leg<3;++leg)
+                if(index==slot.destinations[leg] || index==slot.amounts[leg])return true;
+        }
         for(const auto& binding:kChoicePanelBindings)if(index==binding.target || index==binding.open)return true;
         for(const auto* group:{&kOscillatorModeParameters,&kClassicShapeParameters,&kClassicWaveParameters,&kClassicBlendParameters,
             &kClassicWidthParameters,&kHyperEnabledParameters,&kWavePWMEnabledParameters,&kGrainModeParameters,&kWavetableChosenParameters,
@@ -5283,7 +5355,8 @@ private:
                 assign(target,selected);
                 const int raw=matrix.field==virion_ti_matrix::Field::destination?
                     kTIRawMatrixSlots[matrix.slot].destinations[matrix.leg]:-1;
-                if(changed || (raw>=0 && !virion::hasTIMatrixDestination(unsigned(integer(raw)))))projectTIMatrixRouteEdit(matrix,
+                if(matrix.field==virion_ti_matrix::Field::source || changed ||
+                   (raw>=0 && !virion::hasTIMatrixDestination(unsigned(integer(raw)))))projectTIMatrixRouteEdit(matrix,
                     [&](int index){return values[size_t(index)];},assign);
                 continue;
             }
@@ -5293,7 +5366,7 @@ private:
             if(target==kCharacterTypeIndex && values[size_t(kTIOriginalCharacterPresentIndex)]>=.5f)
                 assign(kTIOriginalCharacterTypeIndex,float(integer(target)));
             if(target==kDistortionTypeIndex) {
-                migrateDistortionEditors([&](int parameter){return values[size_t(parameter)];},assign);
+                migrateDistortionEditors([&](int parameter){return values[size_t(parameter)];},assign,-1,true);
                 assign(kTI2DistortionRawValidIndex,1);assign(kTI2DistortionQualityValidIndex,1);
                 if(values[size_t(kTIOriginalCharacterPresentIndex)]>=.5f)
                     assign(kTIOriginalDistortionTypeIndex,float(integer(target)));

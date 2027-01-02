@@ -79824,6 +79824,9 @@
     "scale": 1,
     "unit": "",
     "hostName": "FX Distortion Enabled",
+    "readonly": true,
+    "hostHidden": true,
+    "reserveHostSlot": true,
     "nativeMpcAlias": 3963
   },
   {

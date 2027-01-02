@@ -121,6 +121,7 @@ int main(int argc,char** argv) {
         std::ifstream file(argv[2]);assert(virion::ti2::loadFilterTables(file,atlas));
     }
     const auto bound=r::WaveShaperTables::bind(primary,atlas);assert(bound);const auto tables=*bound;
+    distortion_native_fixture::nativeBypass<r::WaveShaperRuntime>(tables);
     controls(tables);processors(tables);effects(tables,primary,atlas);engine(primary,atlas);
     r::WaveShaperRuntime runtime;runtime.prepare(48000);assert(runtime.setTables(&tables));auto fx=settings(6);runtime.setBase(fx,false);
     assert(runtime.supports(fx,false)&&!runtime.supports(fx,true));runtime.prepare(44100);assert(!runtime.supports(fx,false));

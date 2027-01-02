@@ -134,6 +134,15 @@ strict mode intentionally fails while this coverage is incomplete.
 
 Following the native EQ, Phaser and Character bypass cleanup, the inventory contains529 reachable MPC parameter identities, including editor commands, navigation and dispatchers; this is not a count of sound knobs. 28 have reviewed native coordinates and processor guards,24 have exact-coordinate bindings without qualified backend integration,15 have identified legacy or Virion behavior, and462 remain unverified. Of82 visible desktop descriptors,12 have reviewed native coordinates and guards,8 have exact-coordinate bindings without qualified complete backends,6 have identified legacy or Virion behavior, and56 remain unverified. Desktop IDs92/95 remain separate hidden legacy storage. Unverified does not mean nonnative.
 
+The subsequent distortion bypass retirement leaves528 reachable MPC identities
+(28 guarded,24 exact-coordinate-only,14 legacy/Virion and462 unverified) and81
+visible desktop descriptors (12 guarded,8 exact-coordinate-only,5 legacy/Virion
+and56 unverified). Desktop IDs90/92/95 are retained hidden storage. The refreshed
+strict audit still reports7 unresolved local UI handles and0 unknown aliases;
+its unreviewed callback/dynamic surfaces remain blockers. Registering the42
+matrix byte bindings below does not automatically qualify their UI callbacks
+or complete source/destination processors.
+
 The refreshed strict audit has0 unknown compact aliases and7 unresolved local handles. Callback semantics, dynamic Soft Knob destinations and unlisted interactive SDK types remain unqualified. The audit still fails. The preceding runtime integration is recorded in [the integration report](../validation/ti2-native-pitch-distortion-runtime-main-integration.json); the EQ follow-up records the refreshed surface separately.
 
 ## Phaser controls and admission
@@ -197,7 +206,7 @@ including the host ingress that previously blocked gain/frequency gestures.
 The four existing MPC slots are reserved holes in full/compact host layouts,
 and desktop ID95 is hidden. Their saved bits remain readable for explicit
 legacy state; older native bypass automation needs remapping to original gains.
-The remaining distortion, chorus, delay, reverb, filter-bank and Atomizer
+The remaining chorus, delay, reverb, filter-bank and Atomizer
 software bypass controls remain unfinished.
 
 Final optimized/UBSan checks pass, as do actual original-instruction comparisons,
@@ -268,9 +277,49 @@ state retains its explicit migration. Invalid native words and unsupported
 original selectors reject admission without replacing the audible Patch.
 
 See [the distortion coordinate checkpoint](ti2-native-distortion-coordinates.md)
-for the mapping and remaining processor limits. Hard4 and the software bypass
-are still unqualified. That distortion checkpoint had535 MPC identities
+for the mapping and remaining processor limits. Hard4 remains unqualified;
+native distortion no longer uses the retained software bypass. That earlier
+distortion checkpoint had535 MPC identities
 and84 desktop identities; it still fails the strict completion gate.
+
+## Matrix editor and original bytes
+
+The six TI matrix rows retain their original source, three destination and
+three signed amount coordinates. The shared byte-binding registry now includes
+all42 fields. Amount is byte minus64; the editor admits the40 documented source
+ordinals and all128 registered destination identities. A registered identity
+does not establish that its complete destination processor is qualified.
+
+The prior MPC projection could play amount-24 while leaving its original byte
+at64 instead of40. The corrected projection synchronizes supported source
+coordinates and all18 destination/amount pairs, without manufacturing a Single
+block when original provenance is absent. Unsupported original source bytes
+survive sanitized Off playback until an explicit source gesture replaces them.
+
+Live edits mirror original storage immediately. An amount gesture writes only
+its depth and preserves the source and destination identities.
+Queued selector projection includes the corresponding original byte in a
+save-before-audio, including explicit source Off when the sanitized source is
+already Off. Row clear explicitly writes original source/destination Off and
+neutral amount64. Existing canonical IDs, aliases and host slots are unchanged.
+
+The component gate passes4,848 coordinate, synchronization and allocation cases
+in optimized and UBSan builds. The complete binding inverse sweep passes17,989
+cases. These are coordinate/state contracts, not complete qualification of the
+matrix source producers, receiver events, destination processors or original
+streaming owner. The actual full and compact MPC cohorts now also pass4,848
+gestures each, immediate original-byte mirroring, all18 active route readbacks,
+endpoint and queued recall, explicit Off over an unsupported source, row clear,
+absent provenance and allocation checks. Compact menu/search, Undo/Redo and
+stale-confirmation guards pass. The257-program factory state/Patch/audio
+compatibility prefix passes on unchanged production sources. The optimized SDK
+host passes19 checks with seven expected reserved-slot empty-label warnings.
+The initial impossible unsupported-destination fixture and the attempted row
+clear behind a restored modal are retained as corrected test failures, not
+native DSP failures. All128 destination identities are registered; their
+complete backend qualification remains a separate question.
+
+See the [scoped distortion/matrix validation receipt](../validation/ti2-native-distortion-matrix-authority.json).
 
 ## Remaining implementation blockers
 

@@ -20,7 +20,7 @@ public:
     void prepare(double rate)noexcept {rate_=rate;reset();}
     void reset()noexcept {stream_={};current_=0;started_=false;}
     static bool selected(const EffectsSettings& settings)noexcept {
-        return settings.distortionEnabled&&CommonStream::supports(settings.distortionType);
+        return distortion_parameters::enabled(settings)&&CommonStream::supports(settings.distortionType);
     }
     bool supports(const EffectsSettings& settings,bool research)const noexcept {
         return distortion_parameters::coordinatesSupported(settings)&&(!selected(settings)||(rate_==48000.&&!research&&tables_));

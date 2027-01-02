@@ -146,7 +146,8 @@ int main(int argc,char** argv) {
         auto damaged=bytes;damaged[4]=2;
         assert(!r::LegacyTables::parse(reinterpret_cast<const std::uint8_t*>(damaged.data()),damaged.size()));
     }
-    assert(tables.valid());controls(tables);processors(tables);lifecycle(tables);effects(tables);engine(tables);
+    assert(tables.valid());distortion_native_fixture::nativeBypass<r::LegacyRuntime>(tables);
+    controls(tables);processors(tables);lifecycle(tables);effects(tables);engine(tables);
     if(argc==3)desktop(argv[2]);
     std::cout<<"PASS legacy reducer/filter runtime: exact legacy Drive/Mix/PART carriers, matrix endpoints, 1024 retained vectors, mid-vector controls/selector, Effects ordering, Engine guards/bank, reset/copy/admission and zero processing allocations; "
              <<(argc==1?"synthetic contract resources":"explicit original resources")<<'\n';

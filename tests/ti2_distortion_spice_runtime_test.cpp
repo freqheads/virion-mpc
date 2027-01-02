@@ -140,7 +140,8 @@ int main(int argc,char** argv) {
         auto damaged=bytes;damaged[4]=2;
         assert(!s::Tables::parse(reinterpret_cast<const std::uint8_t*>(damaged.data()),damaged.size()));
     }
-    assert(tables.valid());controls(tables);processors(tables);lifecycle(tables);effects(tables);engine(tables);
+    assert(tables.valid());distortion_native_fixture::nativeBypass<s::Runtime>(tables);
+    controls(tables);processors(tables);lifecycle(tables);effects(tables);engine(tables);
     if(argc==3)desktop(argv[2]);
     std::cout<<"PASS spice runtime20..25: exact Drive/Mix/Tone/HighCut carriers, matrix endpoints,1536 retained vectors, mid-vector controls/selector, Effects ordering, Engine guards/bank, reset/copy/admission and zero allocations; "
              <<(argc==1?"synthetic contract resources":"explicit original resources")<<'\n';

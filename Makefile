@@ -102,6 +102,7 @@ TI2_COMPLETION_SOURCES += tests/ti2_distortion_spice_stream_test.cpp tests/ti2_d
 TI2_COMPLETION_SOURCES += tests/ti2_ordinary_envelope_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_pitch_parameters_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_parameters_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_matrix_parameters_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_analog_boost_runtime_test.cpp tests/ti2_equalizer_stream_test.cpp tests/ti2_equalizer_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_source_midi_frame_test.cpp tests/ti2_canonical_source_midi_pre_serial_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_delay_construction_test.cpp tests/ti2_canonical_tape_scalars_test.cpp tests/ti2_canonical_tape_arithmetic_test.cpp tests/ti2_canonical_tape_gates_test.cpp tests/ti2_canonical_tape_color_test.cpp tests/ti2_canonical_tape_saturation_audio_test.cpp tests/ti2_canonical_tape_switch_test.cpp tests/ti2_canonical_tape_saturation_controls_test.cpp

@@ -13,7 +13,8 @@ LEGACY_EQ_BYPASS_KEYS = ('effects.eqEnabled', 'effects.eqLowEnabled',
 # These native insert processors also ignore their old software switches.
 # Keep only their serialized bits and published host reservations.
 LEGACY_INSERT_BYPASS_KEYS = (*LEGACY_EQ_BYPASS_KEYS,
-                             'effects.phaserEnabled', 'effects.characterEnabled')
+                             'effects.phaserEnabled', 'effects.characterEnabled',
+                             'effects.distortionEnabled')
 
 CHOICES={
 'chorusType':['Off','Classic','Vintage','Hyper Chorus','Air Chorus','Vibrato','Rotary Speaker'],
@@ -70,7 +71,7 @@ FILTER_BANK_MODE_CONTROLS={
 
 
 def distortion_mode_controls(mode):
-    controls=['distortionEnabled','drive','distortionMix']
+    controls=['drive','distortionMix']
     # Shaper and modern reducer modes may use the portable transfer. Its
     # High Cut, Treble, Tone and Quality are editable on that path.
     if mode in (6,18,19):
@@ -115,7 +116,7 @@ def panel_cases(title, *, separate=False):
         if separate:
             return 'distortionType',{n:distortion_mode_controls(max(1,n))
                                      for n in range(len(CHOICES['distortionType']))}
-        keys=['distortionEnabled','drive','distortionMix','distortionHighCutHz',
+        keys=['drive','distortionMix','distortionHighCutHz',
               'distortionTreble','distortionTone','distortionQuality']
         return 'distortionType',{n:keys+color for n in range(len(CHOICES['distortionType']))}
     if title=='ATOMIZER':

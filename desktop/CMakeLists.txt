@@ -120,6 +120,19 @@ if(MSVC)
     # default COFF section count. Preserve explicit floating-point grouping.
     target_compile_options(Virion PRIVATE /bigobj /utf-8 /permissive- /fp:precise /constexpr:steps1000000)
 endif()
+option(VIRION_BUILD_NATIVE_CONTROL_FIXTURES "Build Virion native-control preset fixtures" OFF)
+if(VIRION_BUILD_NATIVE_CONTROL_FIXTURES)
+    add_executable(VirionNativeDistortionFixtures
+        tests/native_distortion_fixtures.cpp
+        "${VST3_SDK_DIR}/public.sdk/source/common/memorystream.cpp"
+    )
+    target_compile_features(VirionNativeDistortionFixtures PRIVATE cxx_std_17)
+    target_include_directories(VirionNativeDistortionFixtures PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../include")
+    target_link_libraries(VirionNativeDistortionFixtures PRIVATE sdk DSPLab::runtime)
+    if(APPLE)
+        target_link_libraries(VirionNativeDistortionFixtures PRIVATE "-framework CoreFoundation")
+    endif()
+endif()
 smtg_target_configure_version_file(Virion)
 if(APPLE)
     smtg_target_set_bundle(Virion BUNDLE_IDENTIFIER "com.freqheads.virion" COMPANY_NAME "FreqHeads")
