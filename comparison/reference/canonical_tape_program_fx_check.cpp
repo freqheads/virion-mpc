@@ -4,6 +4,7 @@
 #include <iostream>
 #include <memory>
 #include <random>
+#include <type_traits>
 #include <vector>
 using namespace dsp56k;
 #ifdef DSP56K_FORCE_INTERPRETER
@@ -22,6 +23,15 @@ inline constexpr bool wetTail=true;
 #else
 inline constexpr bool wetTail=false;
 #endif
+#ifdef VIRION_TAPE_LARGE_TAIL
+inline constexpr bool largeTail=true;
+#else
+inline constexpr bool largeTail=false;
+#endif
+// The 512-word cohort can publish more than 8,192 ordered stores in one
+// transaction. The caller owns the journal; DSP arithmetic does not change.
+using FrameJournal=std::conditional_t<largeTail,
+ dsp_lab::runtime::IndexedWriteJournal<std::int32_t,unsigned,16384>,virion::ti2::program_context::Journal>;
 int main(int argc,char**argv){auto engine=std::make_unique<virion::Engine>();try{
  if(argc!=3)return 2;std::ifstream resourceFile(argv[2],std::ios::binary);std::vector<unsigned char> resourceBytes{std::istreambuf_iterator<char>(resourceFile),{}};const auto sources=b::Resources::parse(resourceBytes.data(),resourceBytes.size());if(!sources)return 2;
  DefaultMemoryValidator validator;PeripheralsNop px,py;Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
@@ -31,7 +41,7 @@ int main(int argc,char**argv){auto engine=std::make_unique<virion::Engine>();try
  const auto wr=[&](EReg reg,unsigned value){dsp.writeReg(reg,TReg24(value&0xffffffu));};const auto reg=[&](EReg reg){TReg24 value;dsp.readReg(reg,value);return unsigned(value.var);};
  std::vector<int> initialX(0xc0000),initialP(0x20000),beforeX(0xc0000),beforeY(0x20000),beforeP(0x20000),expectedX(0xc0000),expectedY(0x20000),expectedP(0x20000);
  for(unsigned at=0;at<initialX.size();++at)initialX[at]=get(MemArea_X,at);for(unsigned at=0;at<initialP.size();++at)initialP[at]=get(MemArea_P,at);
- std::mt19937 random(985513);const auto word=[&](){return int(dsp_lab::sign_extend(random()&0xffffffu,24));};std::uint64_t checks=0,scenarios=0,hotStores=0,cacheMissCases=0,fxVisits=0;std::array<unsigned,3> preparedGraphs{};std::array<std::uint64_t,4> kernelVisits{};std::uint64_t nonzeroOutput=0,zeroInputTail=0;
+ std::mt19937 random(985513);const auto word=[&](){return int(dsp_lab::sign_extend(random()&0xffffffu,24));};std::uint64_t checks=0,scenarios=0,hotStores=0,cacheMissCases=0,fxVisits=0;std::array<unsigned,3> preparedGraphs{};std::array<std::uint64_t,4> kernelVisits{};std::uint64_t nonzeroOutput=0,zeroInputTail=0,maximumFrameWrites=0;
  auto plan=std::make_unique<g::Plan>();auto journal=std::make_unique<virion::ti2::wave_cache::Writes>();
  const auto writable=[](unsigned at){return at<0xc0000;};
  for(unsigned test=0;test<(wetTail?12u:6u);++test){
@@ -106,14 +116,16 @@ int main(int argc,char**argv){auto engine=std::make_unique<virion::Engine>();try
    const auto y=[&](unsigned at,int value){author(g::Space::y,at,value);};
    x(0x54147,test&8?1:0);x(0x1f3b,std::array<int,4>{{0x10000,0x40000,0x50000,-1}}[test%4]);y(0x53eba,test&2?1:0);
    for(unsigned at=0x1f72;at<=0x1f75;++at)x(at,word());for(unsigned at:std::array<unsigned,4>{{0x53eb7,0x53eb8,0x53ec0,0x53ec4}})y(at,word());
-   x(0x1f6e,word());x(0x1f6d,test&4?1:0);x(0x5412d,int(test*77));y(0x16,1);y(0x29,int(6+(test%6)/3));y(0x48,6);
-   if(test>=6){x(0x1f75,0x1000);if(frameGroup)for(unsigned i=0;i<512;++i){x(0x72000+i,0);x(0x72200+i,0);}}
+   x(0x1f6e,word());x(0x1f6d,test&4?1:0);x(0x5412d,int(test*77));y(0x16,1);y(0x29,int(6+(largeTail?test:test%6)/3));y(0x48,6);
+   // E04's phase prefix can replace X1F75 from Y53EC4. The larger cohort
+   // authors that actual upstream clock, preserving every prior RNG draw.
+   if(test>=6){x(0x1f75,0x1000);if(largeTail)y(0x53ec4,0x1000);if(frameGroup)for(unsigned i=0;i<512;++i){x(0x72000+i,0);x(0x72200+i,0);}}
    x(0x1f4f,word());x(0x55c5e,0x10000);x(0x53c5d,0);x(0x1f55,word());x(0x1f57,word());x(0x548de,int(test*43));
    for(unsigned frameVisit=0;frameVisit<(interleaved?1u:4u);++frameVisit){
    const unsigned retainedFrame=interleaved?frameGroup:frameVisit;
 #endif
    constexpr std::array<unsigned,3> continuations{{0xe1e,0xf60,0xe85}};const unsigned continuation=continuations[graph];
-   virion::ti2::canonical_fx_code::Bindings bindings;unsigned fxEntry=0;virion::ti2::program_context::Journal frame;
+   virion::ti2::canonical_fx_code::Bindings bindings;unsigned fxEntry=0;FrameJournal frame;
    const auto admitted=engine->prepareTI2CanonicalFXBindings(*plan,graph,continuation,readNative,codeNative,authentic,frame,bindings,fxEntry);
    if(!admitted||!bindings.size()){std::cerr<<"admission test="<<test<<" graph="<<graph<<" status="<<unsigned(admitted.status)<<" endpoint="<<std::hex<<admitted.endpoint<<" entry="<<fxEntry<<" owner="<<expectedX[0x54132]<<" identity="<<expectedX[0x1f3a]<<" nodes="<<std::dec<<plan->graphs[graph].nodeCount<<"\n";for(unsigned j=0;j<plan->graphs[graph].nodeCount;++j){const auto& n=plan->graphs[graph].nodes[j];std::cerr<<std::hex<<"node desc="<<n.descriptor<<" ctor="<<n.constructor<<" record="<<n.record<<" args="<<n.arguments<<" count="<<n.count<<" runtime="<<n.runtime<<" stop="<<n.stop<<"\n";}if(admitted.endpoint<0xc0000)std::cerr<<"actual code="<<codeNative(admitted.endpoint).value_or(0)<<" source first="<<authentic(gainSpec->source).value_or(0)<<"\n";throw std::runtime_error("compiled FX admission");}
 #ifdef VIRION_TAPE_ADMISSION_ONLY
@@ -132,6 +144,7 @@ int main(int argc,char**argv){auto engine=std::make_unique<virion::Engine>();try
    const auto processed=engine->processTI2CanonicalFXGraph(fxEntry,continuation,0,fx,readNative,frame,&stack,0x13579,1024,&bindings);
    if(!processed||!processed.nodes)throw std::runtime_error("compiled FX processing");
 #endif
+   maximumFrameWrites=std::max<std::uint64_t>(maximumFrameWrites,frame.size());
    for(std::size_t i=0;i<frame.size();++i){const auto& e=*frame.at(i);const unsigned area=e.address>>24,address=e.address&0xffffffu;if(area==2)expectedP.at(address)=e.value;else if(area==1)expectedY.at(address)=e.value;else expectedX.at(address)=e.value;}
    // Independent reference RAM retains the actual constructor output. Only
    // authored entry registers/trampoline are set; no native result is copied.
@@ -168,6 +181,7 @@ int main(int argc,char**argv){auto engine=std::make_unique<virion::Engine>();try
  for(auto visits:kernelVisits)if(!visits)throw std::runtime_error("missing actual full-graph kernel entry");if(!nonzeroOutput)throw std::runtime_error("no original output signal");
  std::cout<<"TAPE_KERNEL_VISITS saturation="<<kernelVisits[0]<<" resonance="<<kernelVisits[1]<<" coefficients="<<kernelVisits[2]<<" filter="<<kernelVisits[3]<<" original_nonzero_output_words="<<nonzeroOutput<<'\n';
 #endif
+ if(largeTail)std::cout<<"TAPE_JOURNAL capacity=16384 max_frame_writes="<<maximumFrameWrites<<"\n";
  if(wetTail&&!zeroInputTail)throw std::runtime_error("no original zero-input Tape tail");
  if(wetTail)std::cout<<"TAPE_WET_WITNESS zero_input_tail_words="<<zeroInputTail<<"\n";
  if(!hotStores||!cacheMissCases||!fxVisits||!preparedGraphs[0]||!preparedGraphs[2])throw std::runtime_error("missing construction/FX controls");

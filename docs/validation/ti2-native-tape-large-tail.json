@@ -1,0 +1,221 @@
+{
+  "scope": "Declared retained Tape256/512-word tail reference with genuine upstream-clock input and explicit larger caller journal; fixture/driver changes only, no production DSP change",
+  "maintained_source_base": "eb34b33c7e70d0d5e8c1aee1fc3b018a8a15ce42",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "comparison/reference/canonical_tape_program_fx_check.cpp": "6dd15fe2a22abb2146e8c14bd346e98345943d74bf9f610874839e8e84f94131",
+    "research/check_canonical_compiled_fx.py": "5fd8ee2d270d0ef7fb90046229f8106e7554a8cc248ca8376cc4b9b0d8cbfeb8",
+    "include/virion/ti2_canonical_program_fx.hpp": "ee5137059a6ea5f04798926fa0f2207b8d333f4ae2200188633980b38265ea3c",
+    "include/virion/ti2_canonical_program_supervisor.hpp": "e703e1c53753c75dfb43dcc1f8064680f6abe35f781369bae6ea006c39017400",
+    "include/virion/ti2_canonical_fractional_delay.hpp": "e121436f76a8ef754c68b9343e81c6a3278a53c1ab89faaa1d097d788aee4b32",
+    "include/virion/ti2_canonical_fx_code.hpp": "5488e17669b9da5e6acecc9553556ca46f55186da701d45dec4454fe441c35bd",
+    "include/virion/ti2_canonical_wave_source.hpp": "de69083bb88a6cbcaefda6b3d8febec2f296d25351a0f6836697fa6126dc6a59",
+    "tests/ti2_canonical_program_fx_test.cpp": "0691ef231aa13139855a116fd1b40ae8379e10eacf4eaa04bf06c08dd6adb8ee"
+  },
+  "qualified_cohorts": [
+    {
+      "receipt": "maintained-large-o2-01.json",
+      "sha256": "19a187812c680f2cf54734149cd642fb09ca1f54e45b98e61c6fab157618aeac",
+      "mode": "wet-tail-large",
+      "ubsan": false,
+      "metrics": {
+        "saturation": 216,
+        "resonance": 432,
+        "coefficients": 432,
+        "filter": 432,
+        "original_nonzero_output_words": 133955,
+        "capacity": 16384,
+        "max_frame_writes": 8298,
+        "zero_input_tail_words": 125314,
+        "wet_tail": 1,
+        "construction_calls": 12,
+        "fx_visits": 432,
+        "checks": 465581064,
+        "code_stores": 14652,
+        "no_cache_cases": 4,
+        "max_error": 0
+      },
+      "genuine_mmu": true,
+      "reference_faults": 0,
+      "source_stable": true,
+      "scratch_removed": true,
+      "native_program_fx_contract_passed": true,
+      "caller": {
+        "appended_frames": [
+          256,
+          512
+        ],
+        "upstream_clock_y53ec4": 4096,
+        "frame_journal_capacity": 16384,
+        "first_six_scenes_and_rng_draws_preserved": true
+      }
+    },
+    {
+      "receipt": "maintained-large-ubsan-01.json",
+      "sha256": "d977d8c67db2331ab29fb2eee08cbf182c92673cb1456f01b18e716339f6582a",
+      "mode": "wet-tail-large",
+      "ubsan": true,
+      "metrics": {
+        "saturation": 216,
+        "resonance": 432,
+        "coefficients": 432,
+        "filter": 432,
+        "original_nonzero_output_words": 133955,
+        "capacity": 16384,
+        "max_frame_writes": 8298,
+        "zero_input_tail_words": 125314,
+        "wet_tail": 1,
+        "construction_calls": 12,
+        "fx_visits": 432,
+        "checks": 465581064,
+        "code_stores": 14652,
+        "no_cache_cases": 4,
+        "max_error": 0
+      },
+      "genuine_mmu": true,
+      "reference_faults": 0,
+      "source_stable": true,
+      "scratch_removed": true,
+      "native_program_fx_contract_passed": true,
+      "caller": {
+        "appended_frames": [
+          256,
+          512
+        ],
+        "upstream_clock_y53ec4": 4096,
+        "frame_journal_capacity": 16384,
+        "first_six_scenes_and_rng_draws_preserved": true
+      }
+    },
+    {
+      "receipt": "maintained-existing-wet-o2-01.json",
+      "sha256": "26a1519a3e4ba7645d0c0b7784309aa362cc95f210c9652827430fe756e0d2c8",
+      "mode": "wet-tail",
+      "ubsan": false,
+      "metrics": {
+        "saturation": 216,
+        "resonance": 432,
+        "coefficients": 432,
+        "filter": 432,
+        "original_nonzero_output_words": 38004,
+        "zero_input_tail_words": 32720,
+        "wet_tail": 1,
+        "construction_calls": 12,
+        "fx_visits": 432,
+        "checks": 465581064,
+        "code_stores": 14652,
+        "no_cache_cases": 4,
+        "max_error": 0
+      },
+      "genuine_mmu": true,
+      "reference_faults": 0,
+      "source_stable": true,
+      "scratch_removed": true,
+      "native_program_fx_contract_passed": true,
+      "caller": {
+        "appended_frames": [
+          64,
+          128
+        ],
+        "frame_journal_capacity": 8192
+      }
+    }
+  ],
+  "retained_failures": [
+    {
+      "receipt": "trace-o2-02.json",
+      "sha256": "6dfe33e894b794ce87d4ccf73d52deefb9e5bee24e1c52dbe8ccd3601cb04382",
+      "comparison_passed": false,
+      "exit": 1,
+      "scratch_removed": true,
+      "reference_faults": 174,
+      "diagnostic_rejected": true,
+      "diagnostic_summary": "Original reported174 memory faults; prior reference remains invalid",
+      "scope": "Copied-reader pointer escape after randomized upstream clock replaces intended tempo"
+    },
+    {
+      "receipt": "clock-o2-01.json",
+      "sha256": "83c44827d6a951e32be97a0399e3a0432ae412e3549f8c2a39b48925d4ca400a",
+      "comparison_passed": false,
+      "exit": 1,
+      "scratch_removed": true,
+      "reference_diagnostics": {
+        "sha256": "c6a5ef1af74f1a7ee2f4137fbb25cc58055386f63544988df1c9039a7bcdabb3",
+        "emulator_faults": 0
+      },
+      "scope": "Corrected upstream clock reaches case10/control1; native8192-entry journal rejects capacity atomically while original completes"
+    }
+  ],
+  "failed_diagnostic_workspace_removed": true,
+  "maximum_observed_transaction_stores": 8298,
+  "previous_journal_capacity": 8192,
+  "larger_caller_journal_capacity": 16384,
+  "production_dsp_changed": false,
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "setup_failure": {
+    "receipt": "trace-o2-01.json",
+    "sha256": "a7bd345dbfd1168e01f7f7ff99395f6e8f84a063ff9bc70239f9b93f47325139",
+    "scope": "Local research-module import failed before firmware extraction, no comparison executed",
+    "scratch_removed": true
+  },
+  "interpreter_negative_control": {
+    "receipt": "interpreter-negative-control.json",
+    "sha256": "917bbb860db03cc2474005806045afc7bdcee2f24979b8ed028ce52928895869",
+    "passed": true,
+    "no_output_created": true
+  },
+  "private_candidate_proof": {
+    "receipt": "capacity-o2-01.json",
+    "sha256": "d03a5bf71d2aaa2bcdc62994e6e76e71d8c44dcc1ff24bc96dcb6fd4457ec3da",
+    "scope": "Initial private proof; final maintained qualifications above are separate"
+  },
+  "source_cleanup": {
+    "receipt": "source-cleanup.json",
+    "sha256": "130ed707aaa7faf1d2920fd8560024691ba9224f4c1c390e8044828a4b09beda",
+    "scope": "Remove completed private diagnostic source copies after exact replay from immutable maintained Git source plus retained patches",
+    "sources": [
+      {
+        "removed": "tape_geometry_trace.cpp",
+        "sha256": "e41f76a2494c660122b3e974de0c8b9d69ce223b69c25ae78d97cbba5fcdd90d",
+        "replay": "trace-source-replay.json",
+        "verified_absent": true
+      },
+      {
+        "removed": "tape_geometry_clock.cpp",
+        "sha256": "489f7bc9639bad5681f94a6b96454c1be0654f168f9339adf9959d21791ef5ba",
+        "replay": "clock-source-replay.json",
+        "verified_absent": true
+      },
+      {
+        "removed": "tape_geometry_capacity.cpp",
+        "sha256": "d82fd619d8cc9fcc84259005dee4df9754417541a4b2e5542a3f65a51f1ea770",
+        "replay": "capacity-source-replay.json",
+        "verified_absent": true
+      }
+    ],
+    "scratch_removed": true,
+    "preserved": "All scalar reports, rejected attempts, recipes, user firmware/resources and shared reference libraries/environments"
+  },
+  "limits": [
+    "Explicit caller/clock and initialized graph fixture, not original cold/program bootstrap or arbitrary larger geometries",
+    "Old randomized-clock fixture remains invalid; no DSP change justified by that failure",
+    "Full RAM/register counts include unchanged cells and are not independent audio samples",
+    "Ordinary Tape wet activation still needs live controls,heap/global/program lifetime and continuous signed-word source/output scheduling",
+    "Hard4 and wider source/phase/cache/output approximations remain unfinished",
+    "No new desktop/MPC/ARM/device,CPU,listening or full-preset qualification; production source remains eb34b33c"
+  ],
+  "final_cleanup": {
+    "receipt": "final-cleanup.json",
+    "sha256": "c1e062f2fd3165f42ca7595e4737c7cd2e07b2f2e564996529f5497b6be7456b",
+    "removed_python_caches": [
+      "research/__pycache__",
+      "comparison/__pycache__"
+    ],
+    "verified_absent": true,
+    "build_link_absent": true,
+    "all_maintained_source_hashes_verified": true,
+    "completed_workspaces_removed": true
+  }
+}

@@ -18,10 +18,12 @@ def main():
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--ubsan', action='store_true')
     parser.add_argument('--program-frame', action='store_true', help='Join original E04/E65 supervisor prefix and return around the compiled native FX graph')
-    parser.add_argument('--tape-program', choices=('grouped', 'interleaved', 'wet-tail'),
+    parser.add_argument('--tape-program', choices=('grouped', 'interleaved', 'wet-tail', 'wet-tail-large'),
                         help='Use the actual Tape workspace, constructors, storage and retained E04/E65 graph; implies --program-frame')
     parser.add_argument('--force-interpreter', action='store_true', help='Use the qualified matching FORCE_INTERPRETER archives')
     args = parser.parse_args()
+    if args.tape_program == 'wet-tail-large' and not args.force_interpreter:
+        parser.error('--tape-program wet-tail-large requires --force-interpreter')
     if args.tape_program:
         args.program_frame = True
     if args.output.exists():
@@ -60,6 +62,10 @@ def main():
                            'physical storage551AA/551C2 and retained E04/E65 native graphs; '
                            + args.tape_program + ' visits on independent physical banks with explicit caller inputs; '
                            'not continuous startup, ordinary playback activation or full-preset parity')
+        if args.tape_program == 'wet-tail-large':
+            report['large_tail_caller'] = dict(appended_frames=[256, 512],
+                upstream_clock_y53ec4=0x1000, frame_journal_capacity=16384,
+                first_six_scenes_and_rng_draws_preserved=True)
     try:
         with audio_workspace() as scratch:
             from extract_effect_presets import extract
@@ -101,10 +107,12 @@ def main():
             if args.force_interpreter: flags += ['-DDSP56K_FORCE_INTERPRETER']
             flags += ['-O1', '-fsanitize=undefined', '-fno-sanitize-recover=all'] if args.ubsan else ['-O2']
             if args.program_frame: flags += ['-DVIRION_COMPILED_FX_PROGRAM_FRAME']
-            if args.tape_program in ('interleaved', 'wet-tail'):
+            if args.tape_program in ('interleaved', 'wet-tail', 'wet-tail-large'):
                 flags += ['-DVIRION_TAPE_INTERLEAVED']
-            if args.tape_program == 'wet-tail':
+            if args.tape_program in ('wet-tail', 'wet-tail-large'):
                 flags += ['-DVIRION_TAPE_WET_TAIL']
+            if args.tape_program == 'wet-tail-large':
+                flags += ['-DVIRION_TAPE_LARGE_TAIL']
             native_test = 'ti2_canonical_program_fx' if args.program_frame else 'ti2_canonical_compiled_fx'
             original, native = scratch / 'original', scratch / 'native'
             commands = [

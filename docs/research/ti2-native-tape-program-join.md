@@ -141,3 +141,9 @@ complete/focused/grouped/ASan checks. It does not recast those earlier gates as
 new complete-suite or wrapper qualification. Ordinary Tape activation, Hard4,
 remaining source/output approximations and the larger-geometry failure remain
 unfinished.
+
+The subsequent [larger-tail investigation](ti2-native-tape-large-tail.md)
+identifies a caller-clock defect in that exploratory fixture, then a separate
+8,192-entry journal limit. A new declared upstream-clock cohort with an explicit
+larger caller journal passes 256/512-word tails. The old randomized-clock
+failure remains rejected; this does not activate ordinary Tape processing.
