@@ -228,7 +228,101 @@ The ordinary retained-work control after the N3 change also passes, with
 2,097,152 exact physical image checks, four work returns, eight compiled source
 contributions and no Alternate code stores.
 
+## Native wavetable resource generation
+
+The [bank converter](../../research/decode_ti2_wave_bank.cpp) builds the
+ordinary `ti2-waves.t2w` content from local packed spectra. For each streamed
+identity it uses the recovered P5FC2A selector, P5FDB1 spectral decoder,
+P5FC4F band layout and P5FCA2 frame and band IFFT. Identity zero reads the
+original fixed ROM definition. The same bank format serves MPC and VST3.
+
+The complete local capture comparison matched all 100 identities, 817 pitch
+bands and 928,776 signed sample words in optimized and UBSan builds. The bank
+matches the captured 0.1.46 rollback bank byte for byte. The converter rejects
+truncated and overlong inputs before writing an output. The MPC and desktop
+builds can call the same converter using the options in
+[Build Virion from source](../build.md#generate-the-ti2-wavetable-bank).
+
+The generated Apple Silicon VST3 bundle passes the Steinberg validator and
+the host playback, MIDI, EDM catalogue and state checks. Reconfiguring that
+build with an invalid spectral input rejects generation and preserves the
+previous bundle's bank. The MPC native adapter passes its 257-program
+factory-resource comparison and its held and live wavetable readout checks.
+The MPC SDK builds native, ARM32 and ARM64 libraries and validates the
+assembled bundle with zero errors or warnings using the generated bank.
+The native MPC candidate and baseline produce byte-identical Init audio in
+the generic SDK host. That host reports the same existing full-view preset
+picker and browser-state failures in both builds.
+
+The converter generates the finished payload in an offline arena. Playback
+still needs the live budget, partially published frames and cache retirement
+schedule described below.
+
+The original sampler reads the live cache payload during a budget pause.
+At the verified partial-table boundary, sampling the decoded frame and its
+blend yields nonzero output while the later frame still reads its current RAM
+value. Changing one unpublished word changes one sample and restoring the
+word restores the output. Resuming the same table then reproduces the
+uninterrupted payload and output.
+[Partial cache visibility](ti2-native-cache-frontiers.md)
+
+## OSC3 Slave mute and resume
+
+P4F946 skips the Slave recurrence when the recovered source ingress is
+exactly zero. The ordinary Engine now retains OSC3 phase at that boundary for
+imported TI2 Slave routing with an active recovered mix. Both the ordinary and
+voice-bank render paths apply the same gate. Genuine-MMU optimized and UBSan
+checks each matched 1,864,704 comparisons, including 1,024 muted and 512
+resumed visits. The playback regression covers block partitioning, allocation
+and compatibility controls.
+
+An imported Slave program also requires the TI2 Classic atlas even when both
+primary oscillators are Saw. The separate Slave recurrence can read that atlas
+using OSC2's shape and spectral selector. Engine, MPC and VST3 resource
+admission share this requirement. Regression tests cover loading with the
+original atlas, rejecting older or sampled substitutes, and preserving the
+current patch if a resource replacement fails.
+
+The Classic spectral selector 64 has a separate dependency. The original
+receiver selects it, and its sampler can read live external RAM below the
+immutable atlas. Changing one observed word in that range changed the
+original source in 133 of 134 paired interventions. Restoring the word
+restored every output. The canonical source comparison matched 1,005,416
+checks. Removing the ordinary selector fallback requires that live RAM and
+the retained phase/receiver state.
+
+## Retained physical RAM
+
+One canonical physical RAM owner now carries the native Classic/Wavetable
+comparison across eight source and four gain visits. The same owner retains
+phase and random state after a late missing-sample rejection and retry.
+[Classic/Wavetable owner replay](ti2-retained-physical-source.md)
+
+The separate OSC3 Slave comparison retains one owner across four visits in
+each of 32 scenes. Alias edits change the sampled waveform while keeping the
+native and original images exact, and restoring the word through another
+memory alias preserves the continuation.
+[OSC3 owner replay](ti2-retained-physical-selector64.md)
+
+These experiments begin from a prepared original graph. The production owner
+still needs to construct and retain its own state between MIDI and audio
+callbacks. In the retained replay, the same board state now passes the ring
+and MIDI services, LFO controls, serial return, program service and load
+governor before reentering the voice scheduler. Stock boot and two ordinary
+Note On captures separately verify the native receiver and onset journals
+with the observed serial events. The current playback caller still needs
+to drive that event sequence and retain the graph state.
+[Source frame boundaries](ti2-native-source-frame-boundaries.md) ·
+[Cold calibration](ti2-native-cold-calibration.md)
+
 ## Remaining fallback removal
+
+The ordinary Engine uses the decoded bank for imported TI2 wave identities.
+The build-time decoder reproduces all 100 identities, 817 bands and 928,776
+sample words. Both hosts require the recovered oscillator mixer and output
+high-pass tables when the imported program requests those stages. In both
+render loops, an imported OSC3 Slave with zero OSC2 ingress preserves its
+expanded phase history. Slave requires the Classic atlas even when OSC2 is Saw.
 
 | Source | Normal playback | Remaining integration |
 | --- | --- | --- |
@@ -250,19 +344,60 @@ mixers and binds the copied P563D6/P5641A nodes to their native voice stages.
 The [retained-work comparison](ti2-native-compiled-work.md) exercises a
 continuous Classic/Wavetable segment with original-generated controls and
 the real next node. The separate 256-shape compiler inventory covers all 64
-source pairs under four compiler-flag combinations. It identifies every
-non-source work constructor but does not run audio for all those pairs.
+source pairs under four compiler-flag combinations. Its scope is the
+constructor inventory.
+
+The optimized `--engine --voice-schedule all` comparison passes all 26
+retained-work schedules in this checkpoint, including the ordinary,
+alternate, HyperSaw, Wavetable, Wave PWM, Grain and Formant cases. It matches
+342,884,352 physical image words from the tested original work records.
+These cases begin from prepared programs and cover the source work and its
+retained successors.
 
 Normal MIDI-to-output playback still needs a shared retained owner for startup,
 program construction, note allocation, graph and code lifetime, quality and
-Unison scheduling, and source-to-filter/output publication. The existing
-canonical endpoints alone do not establish end-to-end source or patch parity.
+Unison scheduling, and source-to-filter/output publication. The tests above
+establish individual boundaries of that path.
 
-The retained source now reaches the physical output after an original cache
-miss and through a complete reader cycle with 65 original wait returns. Both
-DSP roles also reach the first cold patch-setup call with live serial clocks
-and IRQs. Continuous playback requires these lifecycles to share the same
-board state. In particular, the next producer must run with the clock and
-pending interrupts retained at P53840, and cold program setup must service
-its actual HDI register writes. The ordinary MPC and VST3 render entry points
-still call the paths listed above. [Retained output verification](ti2-native-compiled-work.md) · [Cold-start verification](ti2-native-cold-calibration.md).
+The retained source reaches the physical output after an original cache
+miss and through a complete reader cycle with 65 original wait returns.
+The timed transform publishes the first four bands in the live cache
+fixture, including the first band's X-sync interrupt and the 64-point
+transforms and copy pauses for the following bands. The fifth descriptor
+selects a 32-point transform.
+
+The timed MIDI receive path now stores deferred bytes and returns through
+the receive loop, including ring wrap. For immediate traffic it parses
+channel and running-status messages up to the original channel dispatcher
+or the system and echo continuations. The deferred and immediate probes
+match 266,592 and 427,872 checks respectively against the original with
+optimized and UBSan builds. The channel dispatcher still needs the live
+caller stack and LA, the MIDI word and serial events on the board timeline,
+and the same voice owner that performs allocation and source rendering.
+
+The original cache returns wave identity zero directly from ROM. An
+independent six-case transport check confirmed the reference export carries
+a 255-sample MIDI-to-output delay, with the first substantive PCM between
+samples 255 and 257. After accounting for that transport in the comparison,
+immediate reads improved the onset spectrum in six naturally fixed-phase
+source cases. In four other presets, changing only the retained initial
+phase from 0 to 43 failed to reproduce those improvements. The two streamed
+controls were exact nulls. The immediate-read profile therefore stays
+diagnostic while the first source vector and its consumers are traced.
+Prepared workers inherit the explicit profile so that their startup can be
+compared under the same setting as the primary Engine.
+
+Live note captures confirm both Chippy7 and VeloRing select ROM on the first
+64-frame source visit. The ordinary Engine matches VeloRing's first phase
+vector. Chippy7's native increment is 1,811,846 with Fine 89, compared with
+TI2's 1,743,607. Setting Fine to zero gives the original 1,723,373 increment
+and all 64 phase words match, yet the onset spectral error still rises with
+immediate reads. This locates an independent pitch-preparation difference and
+shows the onset regression persists with a correct first phase vector.
+
+Normal MPC and VST3 playback still needs note admission, asynchronous cache
+service, cold boot and the physical voice histories on one retained timeline.
+The MIDI and cache comparisons keep their prepared schedules until that
+ordinary callback integration is verified.
+[Retained output verification](ti2-native-compiled-work.md) ·
+[Cold-start verification](ti2-native-cold-calibration.md)

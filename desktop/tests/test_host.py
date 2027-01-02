@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 from dsp_lab.hosts import load_plugin
+from dsp_lab.messages import pump_messages
 from mido import Message
 from pedalboard import VST3Plugin
 
@@ -70,14 +71,23 @@ def check_rate(bundle, rate):
 
     lower_volume = 8.0
     setattr(synth, volume, lower_volume)
+    # Bulk alias notifications are serviced on the host's message thread.
+    pump_messages(.05)
     require(math.isclose(float(getattr(synth, volume)), lower_volume, abs_tol=0.15),
             "Patch Volume host write failed its readback")
     quiet = render(synth, rate)
     quiet_held = rms(quiet, rate, 0.20, 0.34)
     require(0.0 < quiet_held < held * 0.65, "Patch Volume edit did not reduce the rendered level")
+    mpc_volume = hosted_parameter(synth, "MPC Patch")
+    require(math.isclose(float(getattr(synth, mpc_volume)), lower_volume, abs_tol=0.15),
+            "The MPC volume alias did not refresh after a legacy desktop edit")
     setattr(synth, cutoff, 640.0)
+    pump_messages(.05)
     require(math.isclose(float(getattr(synth, cutoff)), 640.0, abs_tol=3.0),
             "Filter 1 Cutoff host write failed its readback")
+    mpc_cutoff = hosted_parameter(synth, "MPC Filter 1 Cutoff")
+    require(math.isclose(float(getattr(synth, mpc_cutoff)), 640.0, abs_tol=3.0),
+            "The MPC cutoff alias did not refresh after a legacy desktop edit")
     filtered = render(synth, rate)
     difference = rms(filtered - quiet, rate, 0.20, 0.34)
     require(difference > quiet_held * 0.02, "Filter 1 Cutoff edit did not alter the rendered waveform")
@@ -94,6 +104,7 @@ def check_rate(bundle, rate):
         state = synth.raw_state
         require(isinstance(state, bytes) and bool(state), "Host returned no VST3 state")
         independent.raw_state = state
+        pump_messages(.05)
         require(math.isclose(float(getattr(independent, volume)), float(getattr(synth, volume)), abs_tol=0.15),
                 "Patch Volume did not restore in the independent instance")
         require(math.isclose(float(getattr(independent, cutoff)), float(getattr(synth, cutoff)), abs_tol=3.0),
@@ -123,6 +134,15 @@ def check_midi_controllers(bundle):
     ])
     require(rms(sustained, rate, 0.55, 0.65) > 1e-3, "MIDI sustain did not keep the released note sounding")
     require(rms(sustained, rate, 1.10, 1.20) < 1e-5, "MIDI sustain release left a hanging note")
+    original_reset = render(synth, rate, controllers=[
+        Message("control_change", control=64, value=127, time=0.30),
+        Message("control_change", control=121, value=0, time=0.45),
+        Message("control_change", control=64, value=0, time=0.68),
+    ])
+    require(rms(original_reset, rate, 0.55, 0.65) > 1e-3,
+            "CC121 must preserve the shared TI2/MPC no-op rule and the held sustain")
+    killed = render(synth, rate, controllers=[Message("control_change", control=120, value=0, time=0.30)])
+    require(rms(killed, rate, 0.55, 0.65) < 1e-5, "CC120 did not reach shared all-sound-off handling")
 
 
 def check_edm(bundle):

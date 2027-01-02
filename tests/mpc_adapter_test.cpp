@@ -6742,6 +6742,38 @@ void testPartialNativeSelection() {
     check(plugin->formatValue(kResourceStatusIndex,plugin->get(kResourceStatusIndex),description) && description=="MISSING NATIVE WAVETABLE","a retained TI wavetable reports the missing identity");
 }
 
+void testOscillatorOutputAdmission(bool ready) {
+    using namespace virion;
+    auto plugin=std::make_unique<Virion>(false,false);
+    Patch patch;
+    patch.oscillator1=Waveform::saw;
+    patch.oscillator2=Waveform::pulse;
+    patch.oscillator3Routing=Oscillator3Routing::off;
+    patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+    patch.amplitude={0,0,1,0};
+    patch.gain=.05;
+    patch.ti2OscillatorMix=patch.ti2OutputHighpass=true;
+    patch.ti2OriginalParameters.present=true;
+    patch.ti2OriginalParameters.values[0]=12;
+    loadPatchFixture(*plugin,valuesForPatch(patch));
+    plugin->set(kEngineThreadIndex,0);
+    plugin->prepare(48000,128);
+    std::array<float,128> left{},right{};float* output[]{left.data(),right.data()};
+    const auto note=mpc::MidiEvent::noteOn(0,69,100);
+    mpc::ProcessContext ctx;ctx.outputs=output;ctx.numOutputs=2;ctx.numFrames=128;ctx.sampleRate=48000;
+    plugin->process(ctx);
+    ctx.midi=&note;ctx.numMidiEvents=1;
+    plugin->process(ctx);
+    std::string status;
+    check(plugin->formatValue(kResourceStatusIndex,plugin->get(kResourceStatusIndex),status),"MPC formats the oscillator output resource status");
+    if(plugin->ready()!=ready)std::cerr<<"Expected MPC ready="<<ready<<", status="<<status<<'\n';
+    check(plugin->ready()==ready,"retained TI2 output resource admission reaches ordinary MPC processing");
+    check(status==(ready?"READY":"MISSING NATIVE OSCILLATOR TABLES"),"MPC identifies missing oscillator output resources");
+    ctx.midi=nullptr;ctx.numMidiEvents=0;
+    plugin->process(ctx);
+    check((energy(left.data(),left.size())>0)==ready,"MPC only renders the retained patch when its resources are complete");
+}
+
 void testCompactChoicePicker(AEffect& effect,Virion& plugin) {
     const auto write=[&](int index,float plain) {
         const int physical=plugin.hostParameter(index);
@@ -9522,6 +9554,8 @@ void testNativePitchCoordinates() {
 }
 
 int main(int argc,char** argv) {
+    if(argc==2 && std::string(argv[1])=="--oscillator-output-admission-ready"){testOscillatorOutputAdmission(true);return 0;}
+    if(argc==2 && std::string(argv[1])=="--oscillator-output-admission-unready"){testOscillatorOutputAdmission(false);return 0;}
     if(argc==2 && std::string(argv[1])=="--native-distortion-coordinate-test"){testNativeDistortionCoordinates();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-pitch-coordinate-test"){testNativePitchCoordinates();return 0;}
     if(argc==2 && std::string(argv[1])=="--wavetable-control-state-test"){testWavetableControls();return 0;}
@@ -9754,7 +9788,13 @@ int main(int argc,char** argv) {
         plugin->set(kSourceTypeParameters[osc],0);plugin->process(ctx);
         check(plugin->getInt(kOscillatorModeParameters[osc])==5,"leaving grain restores the chosen oscillator waveform");
     }
-    init(*plugin);plugin->process(ctx);plugin->set(kTI2FilterEnvelopeIndex,1);plugin->process(ctx);
+    init(*plugin);
+    // This fixture only installs the TI2 envelope resources. Remove any
+    // oscillator settings inherited from the factory patch and selector sweep.
+    plugin->set(kOscillator3RoutingIndex,float(virion::Oscillator3Routing::off));
+    plugin->set(indexOf(*plugin,"ti2OscillatorMix"),0);
+    plugin->set(indexOf(*plugin,"ti2OutputHighpass"),0);
+    plugin->process(ctx);plugin->set(kTI2FilterEnvelopeIndex,1);plugin->process(ctx);
     plugin->set(kFilterEnvParameters[0],90);plugin->process(ctx);
     check(plugin->getInt(kRawFilterEnvParameters[0])==90,"filter envelope knob edits original attack coordinate directly");
     plugin->set(kRawFilterEnvParameters[2],77);plugin->process(ctx);
@@ -9762,6 +9802,7 @@ int main(int argc,char** argv) {
     plugin->set(kTI2AmplitudeIndex,1);plugin->process(ctx);
     plugin->set(indexOf(*plugin,"ti2OriginalPresent"),1);
     plugin->set(indexOf(*plugin,"ti2OriginalRaw0"),12);plugin->process(ctx);
+    check(plugin->ready(),"isolated native envelope fixture reaches the renderer");
     for(const bool filter:{false,true})for(size_t stage=0;stage<4;++stage) {
         const int normal=filter?kFilterEnvParameters[stage]:kAmpParameters[stage];
         const int raw=filter?kRawFilterEnvParameters[stage]:kRawAmpParameters[stage];

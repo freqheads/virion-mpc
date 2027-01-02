@@ -1424,6 +1424,7 @@ public:
             else if(waveStatus==WaveResourceStatus::waveIdentity)status=7;
             else if(waveStatus==WaveResourceStatus::grainKernel)status=8;
             else if(!virion::Engine::supportsTI2ClassicAtlas(patch,oscillatorVisualTables_.get()))status=9;
+            else if(!virion::Engine::supportsTI2OscillatorOutputResources(patch,oscillatorVisualTables_.get()))status=6;
             else if(((patch.ti2Amplitude || patch.ti2FilterEnvelope) && !envelopeReady_) ||
                 (patch.ti2AmplitudeVelocity && !engine_.hasTI2AmplitudeVelocityResource()))status=1;
             else if(!engine_.supportsTI2WaveShaperDistortion(patch) || !engine_.supportsTI2SpiceDistortion(patch) || !engine_.supportsTI2PrimaryDistortion(patch) || !engine_.supportsTI2LegacyCommonDistortion(patch) || !engine_.supportsTI2LegacyReducers(patch) || !engine_.supportsTI2ModernReducers(patch) || !engine_.supportsTI2CommonDistortion(patch) || !engine_.supportsTI2Phaser(patch) || !engine_.supportsTI2Equalizer(patch) || !engine_.supportsTI2AnalogBoost(patch) || !engine_.supportsTI2Character(patch))status=5;

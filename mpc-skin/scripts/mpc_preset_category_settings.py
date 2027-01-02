@@ -23,7 +23,7 @@ def _fields():
 
 def build(c):
     x, y, width, height = BAND
-    c.draw.rectangle((x, y, x+width-1, y+height-1), fill='#212225')
+    c.draw.panel((x, y, x+width-1, y+height-1), radius=0)
     middle = x + width // 2
     c.draw.line((middle, y+8, middle, y+height-9), fill='#494b51', width=1)
     for slot, caption, value in _fields():

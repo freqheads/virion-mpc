@@ -21,8 +21,9 @@ def build(c):
     c.draw.text((42,361),'SOFT KNOBS',font=c.font(20,True),fill='#f4f3ef')
     for slot in range(3):
         left=24+416*slot;center=left+200
-        c.draw.rounded_rectangle((left,386,left+400,624),radius=8,fill='#212225')
-        c.draw.rounded_rectangle((left+16,398,left+384,440),radius=5,fill='#141517',outline='#62666e')
+        c.draw.panel((left,386,left+400,624),radius=8)
+        # The rename button already draws the field's outline.
+        c.draw.rounded_rectangle((left+16,398,left+384,440),radius=5,fill='#141517')
         name_bounds=f'{left+16} 398 368 42'
         c.children.append(ui.entry(f'Soft Knob {slot+1} name','Label',
             ui.label_data('Value','fff4f3ef',26,'horizontallyCentred verticallyCentred'),
@@ -72,6 +73,7 @@ def render(c):
         left=24+416*slot;center=left+200
         snapshots=c.actual.get('soft_knobs',[])
         current=snapshots[slot] if slot<len(snapshots) else {}
+        c.paste(c.image,NAME_BUTTON_FACE,left+16,398)
         c.draw.text((center,419),current.get('label',f'Soft Knob {slot+1}'),
                     font=c.font(26),fill='#f4f3ef',anchor='mm')
         c.paste(c.image,'knob-64-uni.png',center-32,450,

@@ -248,7 +248,7 @@ def build_native_fx(c, custom, add, mapq):
     align = 'horizontallyCentred verticallyCentred'
     for group, title in enumerate(c.page['fx_groups']):
         x, width = 24+628*group, 604
-        d.rounded_rectangle((x,88,x+width,608),radius=8,fill=PANEL,outline=EDGE)
+        d.panel((x,88,x+width,608),radius=8)
         d.line((x+12,148,x+width-12,148),fill='#5b5d5f')
         heading_font = c.font(23,True)
         d.text((x+14,116),title,font=heading_font,fill=WHITE,anchor='lm')
@@ -352,7 +352,7 @@ def build_arp_header(c, custom, add, mapq, *, define_here):
                 kids.append(ui.entry('fader','Knob',ui.knob_filmstrip_data('fader-128.png',127,'Horizontal'),
                     f'{(width-128)//2} {ARP_HEADER_FADER_Y} 128 40','No','Show','Always'))
             actions = ui.control_actions('knob overlay')
-        c.draw.rounded_rectangle((x,y,x+width-1,y+ARP_HEADER_HEIGHT-1),radius=6,fill=PANEL,outline=EDGE)
+        c.draw.panel((x,y,x+width-1,y+ARP_HEADER_HEIGHT-1),radius=6)
         custom(index,'Arp setting',kids,f'{x} {y} {width} {ARP_HEADER_HEIGHT}',actions,define_here=define_here)
         add(index,x,y,width,ARP_HEADER_HEIGHT,'arpSetting')
         mapq(13+position%4-4*(position//4),index)
@@ -450,8 +450,8 @@ def browser(c):
         else:
             c.children.append(picker.command_button(ui,name,command,bounds,search_command,face))
     for x,w in [(24,280),(456,736)]:
-        c.draw.rounded_rectangle((x,PRESET_HEADER_Y,x+w,PRESET_HEADER_Y+PRESET_HEADER_HEIGHT),
-                                 radius=7,fill=PANEL,outline=EDGE)
+        c.draw.panel((x,PRESET_HEADER_Y,x+w,PRESET_HEADER_Y+PRESET_HEADER_HEIGHT),
+                                 radius=7)
     c.slots.append(dict(index=category,x=24,y=PRESET_HEADER_Y,w=280,h=PRESET_HEADER_HEIGHT,style='browser'))
 
     search=entry(b['browser.searchText'],'PresetSearchBox',[
@@ -673,7 +673,7 @@ def build(c):
         c.children.append(ui.entry(name,key,ui.obj(('version',1),('handleName','Data')),bounds,'Yes','Hide','Always',remap=[('Data',f'Parameter {index}')]))
     if kind=='lfopanels':
         for channel in range(2):
-            x=24+628*channel;d.rounded_rectangle((x,88,x+604,584),radius=8,fill=PANEL,outline=EDGE)
+            x=24+628*channel;d.panel((x,88,x+604,584),radius=8)
             shape=byid[f'ui.lfo{channel}.waveform'];rate=byid[f'lfo{channel}.rateHz'];sync=byid[f'lfo{channel}.tempoSync'];cycle=byid[f'lfo{channel}.beatsPerCycle']
             custom(shape,'LFO shape',[
                 c.label('name',f'LFO {channel+1}','12 0 140 48',30,'fff4f3ef',align='left verticallyCentred'),
@@ -704,7 +704,7 @@ def build(c):
         serial=0;effect_definitions=set()
         for group,(title,_) in enumerate(groups):
             x=24+(panel_width+16)*group
-            d.rounded_rectangle((x,88,x+panel_width,584),radius=8,fill=PANEL,outline=EDGE)
+            d.panel((x,88,x+panel_width,584),radius=8)
             selector,cases=mpc_effects.panel_cases(title)
             if title=='DISTORTION & ANALOG COLORATION':
                 d.text((x+12,98),'DISTORTION &',font=c.font(12,True),fill=WHITE)
@@ -789,8 +789,9 @@ def build(c):
             actions=[ui.action('Mouse Down','Show Overlay','Data','menu overlay')] if p['kind']=='choice' or p.get('menuChoices') else ui.control_actions(overlay)
             custom(index,'Arp setting',kids,f'{x} {y} 112 72',actions,define_here=start==0)
             add(index,x,y,112,72,'chip');mapq(13+n%4-4*(n//4),index)
-            d.rounded_rectangle((x-2,y-2,x+114,y+74),radius=5,fill=PANEL,outline=EDGE)
+            d.panel((x-2,y-2,x+114,y+74),radius=5)
         if banked:
+            d.panel((24,226,1256,624),fill=None)
             hint=f'STEPS {start+1}-{stop}   /   TAP A STEP: ON/OFF   /   DRAG RIGHT: LENGTH   /   DRAG UP: VELOCITY'
             d.text((30,242),hint,font=c.font(15),fill=MUTED,anchor='lm')
             d.text((1250,242),'TEMPO: HOST',font=c.font(17,True),fill=MUTED,anchor='rm')

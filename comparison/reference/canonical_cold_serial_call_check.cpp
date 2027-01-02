@@ -7,6 +7,8 @@
 #include "virion/ti2_canonical_cold_part_defaults.hpp"
 #include "virion/ti2_canonical_cold_catalog_entry.hpp"
 #include "virion/ti2_canonical_cold_prototype.hpp"
+#include "virion/ti2_canonical_cold_receiver_catalog.hpp"
+#include "virion/ti2_canonical_ordinary32_controls.hpp"
 #include "virion/ti2_canonical_board_prelude.hpp"
 #include "virion/ti2_canonical_hdi_interrupt.hpp"
 #include "dsp56kEmu/dsp.h"
@@ -30,6 +32,7 @@ namespace defaults=ti::canonical_cold_control_defaults;
 namespace partDefaults=ti::canonical_cold_part_defaults;
 namespace catalog=ti::canonical_cold_catalog_entry;
 namespace prototype=ti::canonical_cold_prototype;
+namespace receivers=ti::canonical_cold_receiver_catalog;
 namespace hdi=ti::canonical_hdi08;
 namespace hostIRQ=ti::canonical_hdi_interrupt;
 namespace boardPrelude=ti::canonical_board_prelude;
@@ -63,8 +66,12 @@ std::uint64_t readAccumulator(DSP& dsp,EReg high,EReg middle,EReg low){
     return (std::uint64_t(unsigned(extension.var)&255u)<<48)|(std::uint64_t(readReg(dsp,middle))<<24)|readReg(dsp,low);
 }
 
+enum class ReceiverRun {off,actualPrefix,shortTables,firstWave,oscillators,oscillatorControls,mixer,mixerControls,amplitude,amplitudeAuthored,amplitudeReturn,amplitudeMatched,sectionVolume,sectionLinked,noise,noiseAuthored};
+
 void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool queueHost=false,bool runClear=false,bool runMatrix=false,bool runDefaults=false,bool runParts=false,
-           bool runCatalog=false,bool retainCatalog=false,bool runPrototype=false,bool stampDestinations=false){
+           bool runCatalog=false,bool retainCatalog=false,bool runPrototype=false,bool stampDestinations=false,
+           ReceiverRun receiverRun=ReceiverRun::off,unsigned authoredBalance=64,
+           const std::array<unsigned,5>& sectionBytes={},const std::array<unsigned,2>& noiseBytes={}){
     DefaultMemoryValidator validator;
     Peripherals56367 y;
     Peripherals56362 x(&y);
@@ -179,7 +186,7 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
         actual.setWriteTxCallback([&,bank](std::uint64_t&,const Esai::TxFrame&){originalFrames.push_back(bank);});
         // Explicit cold-silent peer frames keep the stock input FIFO
         // supplying each real slot without replacing its receive callback.
-        actual.writeEmptyAudioIn(32);
+        actual.writeEmptyAudioIn(receiverRun==ReceiverRun::off?32:1024);
         actual.writeTransmitClockControlRegister(geometry);
         actual.writeReceiveClockControlRegister(geometry);
         actual.writeReceiveControlRegister(bank?0x517903:0x007d01);
@@ -260,6 +267,12 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
     bool enteredPrototype=false;
     prototype::Context prototypeContext;
     unsigned prototypeInterrupts=0;
+    bool enteredReceivers=false,enteredLastPrototype=false;
+    receivers::Context receiverContext;
+    unsigned receiverInterrupts=0,receiverSteps=0,receiverCalls=0,sentinelReturns=0;
+    constexpr unsigned shortenedFirstRows=10,shortenedSecondRows=12;
+    const unsigned firstReceiverBoundary=0x504ed;
+    const auto insidePrototype=[&]{return enteredPrototype&&(!enteredReceivers||enteredLastPrototype);};
     using PrototypePoint=std::array<std::uint64_t,15>;
     using PrototypeWords=std::array<unsigned,2*prototype::voiceWords*prototype::voices+prototype::scalarWords*prototype::voices>;
     struct PrototypeObservation {PrototypePoint point;PrototypeWords words;};
@@ -340,7 +353,29 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
     };
     Word queuedWord=0;
     unsigned pointerBefore=0,ringPointer=slave?0x27:0x25;
-    const auto stop=runPrototype?prototype::terminal:runCatalog?(retainCatalog?catalog::afterCatalog:catalog::catalogEntry):runParts?partDefaults::terminal:runDefaults?defaults::terminal:runMatrix?matrix::terminal:runClear?controlClear::terminal:runHost?hostSetup::terminal:call::terminal;
+    const bool matchedVoice=receiverRun==ReceiverRun::amplitudeMatched;
+    const bool amplitudeReturn=receiverRun==ReceiverRun::amplitudeReturn||matchedVoice;
+    const bool linkedSection=receiverRun==ReceiverRun::sectionLinked;
+    const bool directedNoise=receiverRun==ReceiverRun::noiseAuthored;
+    const bool noiseRun=directedNoise||receiverRun==ReceiverRun::noise;
+    const bool sectionRun=noiseRun||linkedSection||receiverRun==ReceiverRun::sectionVolume;
+    const bool amplitudeRun=sectionRun||amplitudeReturn||receiverRun==ReceiverRun::amplitude||receiverRun==ReceiverRun::amplitudeAuthored;
+    const bool authoredAmplitude=receiverRun==ReceiverRun::amplitudeAuthored||matchedVoice;
+    const bool mixerRun=amplitudeRun||receiverRun==ReceiverRun::mixer||receiverRun==ReceiverRun::mixerControls;
+    const bool oscillatorRun=mixerRun||receiverRun==ReceiverRun::oscillators||receiverRun==ReceiverRun::oscillatorControls;
+    const bool directedOsc=receiverRun==ReceiverRun::oscillatorControls||receiverRun==ReceiverRun::mixerControls;
+    const auto stop=noiseRun?0x4fec3:
+        sectionRun?0x4fe8d:
+        amplitudeReturn?0x4fcc1:
+        amplitudeRun?receivers::voiceUpdateLoop:
+        mixerRun?0x4fca2:
+        oscillatorRun?0x4fb9b:
+        receiverRun==ReceiverRun::firstWave?0x4fbea:
+        receiverRun==ReceiverRun::actualPrefix?firstReceiverBoundary:
+        receiverRun==ReceiverRun::shortTables?catalog::afterCatalog:
+        runPrototype?prototype::terminal:runCatalog?(retainCatalog?catalog::afterCatalog:catalog::catalogEntry):
+        runParts?partDefaults::terminal:runDefaults?defaults::terminal:runMatrix?matrix::terminal:
+        runClear?controlClear::terminal:runHost?hostSetup::terminal:call::terminal;
     unsigned longReturns=0,fastReturns=0,ordinary=0,ticks=0;
     std::vector<unsigned> nativeFrames;
     const auto ensure=[&](std::uint64_t native,std::uint64_t expected,const char* message){
@@ -363,6 +398,78 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
                 if(at>=first)publish(area,at,Word(0x321000+(at&0xfff)+unsigned(area)));
             });
         }
+        if(receiverRun!=ReceiverRun::off&&oldPC==receivers::entry&&!enteredReceivers){
+            enteredReceivers=true;
+            receiverContext.inheritedLA=prototypeContext.loopAddress();
+            receiverContext.inheritedLC=prototypeContext.loopCount();
+            if(receiverRun==ReceiverRun::shortTables){
+                // Directed controls use the authentic sentinel on each table.
+                // The unmodified catalog prefix runs separately with its own data.
+                publish(mem::Area::x,receivers::firstTable+2*shortenedFirstRows+1,receivers::sentinel);
+                publish(mem::Area::x,receivers::secondTable+2*shortenedSecondRows+1,receivers::sentinel);
+                publish(mem::Area::x,receivers::firstTable+2,0x260000);
+                publish(mem::Area::x,receivers::firstTable+2*5,0x218000);
+                publish(mem::Area::x,receivers::secondTable+1,0x101);
+                publish(mem::Area::x,0xc6e,0x400000);
+            }
+            if(authoredAmplitude){
+                const auto sourceRow=receivers::firstTable+33*2;
+                ensure(unsigned(ram.read(mem::Area::x,sourceRow+1).value()),0x4fca2,
+                       "Authored balance receiver descriptor");
+                publish(mem::Area::x,sourceRow,Word(authoredBalance<<16));
+            }
+            if(linkedSection){
+                for(unsigned row=0;row<4;++row)
+                    publish(mem::Area::x,receivers::firstTable+2*(33+row),Word(sectionBytes[row]<<16));
+                // P5040F reads this four-word descriptor. Supply the original
+                // link and curve from its actual table for the directed case.
+                const auto descriptor=0x453e0+4*sectionBytes[4];
+                const auto link=ram.read(mem::Area::y,descriptor);
+                const auto curve=ram.read(mem::Area::y,descriptor+3);
+                if(!link||!*link||!curve||*curve<0x4541c)
+                    throw std::runtime_error("Missing active section filter descriptor");
+                const auto part=ti::canonical_cold_part_address::singlePart;
+                publish(mem::Area::x,part+0x25,*link);
+                publish(mem::Area::y,part+0x24,*curve);
+            }
+            if(directedNoise){
+                constexpr std::array<unsigned,2> indices{{37,39}};
+                constexpr std::array<unsigned,2> targets{{0x4fe8d,0x4fe92}};
+                for(unsigned i=0;i<indices.size();++i){
+                    const auto row=receivers::firstTable+2*indices[i];
+                    ensure(unsigned(ram.read(mem::Area::x,row+1).value()),targets[i],"Authored noise receiver descriptor");
+                    publish(mem::Area::x,row,Word(noiseBytes[i]<<16));
+                }
+            }
+            if(directedOsc){
+                const auto setValue=[&](unsigned row,Word value){
+                    publish(mem::Area::x,receivers::firstTable+row*2,value);
+                };
+                // Preserve the live descriptors. Exercise a flagged pan word,
+                // both pitch normalization directions and a fractional wave selector.
+                publish(mem::Area::y,0xc6b,1);
+                setValue(10,0x7f0000);
+                setValue(19,0x7f0000);
+                setValue(20,0x68aaaa);
+                setValue(21,0x7f0000);
+                setValue(24,0x028000);
+                setValue(25,0x187777);
+                if(mixerRun){
+                    setValue(26,0x455500);
+                    setValue(27,0x401234);
+                    setValue(28,0x125400);
+                    setValue(29,0x500001);
+                    setValue(30,0x3ac000);
+                    setValue(31,0x280000);
+                }
+            }
+        }
+        if(matchedVoice&&oldPC==receivers::voiceUpdateLoop&&
+           cursor.cpu.registers.r[2]==0x7c&&
+           ram.read(mem::Area::x,0x7c)!=cursor.cpu.registers.x0){
+            publish(mem::Area::x,0x7c,cursor.cpu.registers.x0);
+        }
+        if(enteredReceivers&&oldPC==prototype::lastCall)enteredLastPrototype=true;
         if(runDefaults&&oldPC==defaults::entry)enteredDefaults=true;
         if(runParts&&oldPC==partDefaults::entry&&!enteredParts){
             partContext.loop=matrixContext.loop;
@@ -395,7 +502,8 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
         if(decision.status==irq::Status::admit&&enteredDefaults&&!enteredParts)++defaultsInterrupts;
         if(decision.status==irq::Status::admit&&enteredParts&&!enteredCatalog)++partInterrupts;
         if(decision.status==irq::Status::admit&&enteredCatalog&&!enteredPrototype)++catalogInterrupts;
-        if(decision.status==irq::Status::admit&&enteredPrototype)++prototypeInterrupts;
+        if(decision.status==irq::Status::admit&&insidePrototype())++prototypeInterrupts;
+        if(decision.status==irq::Status::admit&&enteredReceivers&&!enteredLastPrototype)++receiverInterrupts;
         if(decision.status==irq::Status::admit&&
            (decision.vector==hdi::rxVector||decision.vector==hdi::txVector)){
             if(!enteredHost||inSync)throw std::runtime_error("HDI IRQ outside the declared host setup");
@@ -495,11 +603,23 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
                 if(fast&&board.interrupts.completeFastOrdinary({cursor.cpu.counters.instructions,mode,true,true})!=irq::Status::ready)
                     throw std::runtime_error("Native BSR after fast IRQ");
             }else{
-                if(enteredPrototype){
+                if(enteredLastPrototype&&oldPC==catalog::catalogReturn){
+                    ensure(unsigned(catalog::returnFromCatalog(cursor,catalogSavedStatus,true)),
+                           unsigned(catalog::Status::applied),"Cold catalog final return");
+                }else if(insidePrototype()){
                     ensure(unsigned(prototype::step(cursor,prototypeContext,ram,false)),
                            unsigned(prototype::Status::unavailable),"Cold prototype prelude rejection");
                     ensure(unsigned(prototype::step(cursor,prototypeContext,ram,true)),
                            unsigned(prototype::Status::applied),"Cold prototype continuation");
+                }else if(enteredReceivers){
+                    ensure(unsigned(receivers::step(cursor,receiverContext,ram,false)),
+                           unsigned(receivers::Status::unavailable),"Cold receiver prelude rejection");
+                    ensure(unsigned(receivers::step(cursor,receiverContext,ram,true)),
+                           unsigned(receivers::Status::applied),"Cold receiver continuation");
+                    ++receiverSteps;
+                    receiverCalls+=oldPC==receivers::rowDispatch;
+                    sentinelReturns+=oldPC==0x101&&
+                        (cursor.pc==0x52f3f||cursor.pc==prototype::lastCall);
                 }else if(enteredCatalog){
                     ensure(unsigned(catalog::step(cursor,catalogSavedStatus,ram,false)),
                            unsigned(catalog::Status::unavailable),"Cold catalog prelude rejection");
@@ -540,11 +660,28 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
         }
     };
 
-    for(unsigned boundary=0;cursor.pc!=stop&&boundary<1700;++boundary){
+    const unsigned maxBoundaries=receiverRun==ReceiverRun::firstWave||oscillatorRun?3000u:1700u;
+    const auto reachedStop=[&]{return cursor.pc==stop&&(!amplitudeReturn||receiverCalls==35);};
+    ti::program_context::Journal sectionAggregate;
+    bool sectionAggregatePending=false;
+    unsigned sectionAggregateCalls=0,sectionAggregateWords=0;
+    for(unsigned boundary=0;!reachedStop()&&boundary<maxBoundaries;++boundary){
+        const bool noiseReceiver=noiseRun&&(cursor.pc==0x4fe8d||cursor.pc==0x4fe92);
+        if(sectionRun&&!sectionAggregatePending&&
+           (cursor.pc==0x4fcb8||cursor.pc==0x4fc9a||noiseReceiver)&&cursor.stack.top[0]==receivers::rowReturn){
+            auto state=cursor.cpu.registers;
+            const auto read=[&](ti::wave_cache::Space area,unsigned at){return ram.read(area,at);};
+            sectionAggregate={};
+            const auto candidate=ti::canonical_ordinary32_controls::process(cursor.pc,state,read,sectionAggregate);
+            if(candidate!=ti::canonical_ordinary32_controls::Status::applied||!sectionAggregate.size())
+                throw std::runtime_error("Native section aggregate did not produce writes");
+            sectionAggregatePending=true;
+        }
         const bool originalCountedLoop=(runClear&&cursor.pc==controlClear::loopEntry)||
             (enteredMatrix&&matrix::detail::loopStartingAt(cursor.pc))||
             (enteredParts&&cursor.pc==partDefaults::partLoopStart-2)||
-            (enteredPrototype&&prototype::beginsOuterLoop(cursor.pc));
+            (insidePrototype()&&prototype::beginsOuterLoop(cursor.pc))||
+            (enteredReceivers&&cursor.pc==receivers::voiceUpdateLoop);
         const auto before=cursor.cpu.counters;
         advanceNative();
         for(unsigned retired=0;dsp.getInstructionCounter()<cursor.cpu.counters.instructions;++retired){
@@ -562,6 +699,20 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
             }
         }
         ensure(cursor.pc,pc(),"Cold serial PC");
+        if(sectionAggregatePending&&cursor.pc==receivers::rowReturn){
+            for(std::size_t i=0;i<sectionAggregate.size();++i){
+                const auto& word=*sectionAggregate.at(i);
+                const auto latest=*sectionAggregate.latest(word.address);
+                const auto bank=word.address>>24?MemArea_Y:MemArea_X;
+                const auto original=memory.get(bank,word.address&0xffffffu);
+                ensure(unsigned(latest)&0xffffffu,original,"Section aggregate original final word");
+                ensure(unsigned(ram.readKey(word.address).value())&0xffffffu,original,
+                       "Section timed original final word");
+                ++sectionAggregateWords;
+            }
+            ++sectionAggregateCalls;
+            sectionAggregatePending=false;
+        }
         ensure(cursor.cpu.counters.instructions,dsp.getInstructionCounter(),"Cold serial instruction count");
         ensure(cursor.cpu.counters.cycles,dsp.getCycles(),"Cold serial cycle count");
         ensure(cursor.cpu.status,readReg(dsp,Reg_SR),"Cold serial SR");
@@ -580,8 +731,8 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
         }
         if(enteredClear){
             const auto& loop=enteredParts?partContext.loop:enteredMatrix?matrixContext.loop:clearContext.loop;
-            ensure(enteredPrototype?prototypeContext.loopAddress():loop.address,readReg(dsp,Reg_LA),"Cold live loop LA");
-            ensure(enteredPrototype?prototypeContext.loopCount():loop.count,readReg(dsp,Reg_LC),"Cold live loop LC");
+            ensure(enteredReceivers&&!enteredLastPrototype?receiverContext.loopAddress():enteredPrototype?prototypeContext.loopAddress():loop.address,readReg(dsp,Reg_LA),"Cold live loop LA");
+            ensure(enteredReceivers&&!enteredLastPrototype?receiverContext.loopCount():enteredPrototype?prototypeContext.loopCount():loop.count,readReg(dsp,Reg_LC),"Cold live loop LC");
             ensure(cursor.cpu.registers.r[5],readReg(dsp,Reg_R5),"Cold control clear R5");
         }
         if(enteredMatrix){
@@ -616,6 +767,63 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
             for(unsigned reg=0;reg<3;++reg)
                 ensure(cursor.cpu.registers.n[reg],readReg(dsp,EReg(Reg_N0+reg)),"Cold prototype N");
         }
+        if(enteredReceivers&&!enteredLastPrototype){
+            const auto& r=cursor.cpu.registers;
+            for(unsigned reg=0;reg<8;++reg){
+                ensure(r.r[reg],readReg(dsp,EReg(Reg_R0+reg)),"Cold receiver R");
+                ensure(r.n[reg],readReg(dsp,EReg(Reg_N0+reg)),"Cold receiver N");
+                ensure(r.m[reg],readReg(dsp,EReg(Reg_M0+reg)),"Cold receiver M");
+            }
+            ensure(unsigned(r.x1)&0xffffffu,readReg(dsp,Reg_X1),"Cold receiver X1");
+            ensure(unsigned(r.y0)&0xffffffu,readReg(dsp,Reg_Y0),"Cold receiver Y0");
+            ensure(unsigned(r.y1)&0xffffffu,readReg(dsp,Reg_Y1),"Cold receiver Y1");
+            ensure(std::uint64_t(r.a)&0xffffffffffffffULL,readAccumulator(dsp,Reg_A2,Reg_A1,Reg_A0),"Cold receiver A");
+            ensure(std::uint64_t(r.b)&0xffffffffffffffULL,readAccumulator(dsp,Reg_B2,Reg_B1,Reg_B0),"Cold receiver B");
+            const auto liveWord=[&](mem::Area area,unsigned address){
+                const auto originalArea=area==mem::Area::x?MemArea_X:MemArea_Y;
+                ensure(unsigned(ram.read(area,address).value_or(0))&0xffffffu,
+                       memory.get(originalArea,address),"Cold receiver live store");
+            };
+            for(unsigned address:{0x48479u,0x4847au,0x482e6u,0x481a6u,0x481a8u,0xc69u})
+                liveWord(mem::Area::y,address);
+            for(unsigned address:{0x482c6u,0xc34u,0xc68u,0xc6bu,0xc74u})liveWord(mem::Area::x,address);
+            if(receiverRun==ReceiverRun::firstWave||oscillatorRun){
+                for(unsigned offset:{1u,4u,5u,6u,0x11u,0x29u})
+                    liveWord(mem::Area::x,0xc40+offset);
+                liveWord(mem::Area::y,0xc6b);
+            }
+            if(oscillatorRun){
+                for(unsigned offset:{1u,4u,5u,6u,0x11u})liveWord(mem::Area::y,0xc40+offset);
+                for(unsigned address:{0xc3cu,0xc3du}){
+                    liveWord(mem::Area::x,address);
+                    liveWord(mem::Area::y,address);
+                }
+            }
+            if(mixerRun){
+                for(unsigned address:{0xc3eu,0xc34u,0xc36u,0xc42u,0xc4au})liveWord(mem::Area::y,address);
+                for(unsigned address:{0xc4au,0xc50u})liveWord(mem::Area::x,address);
+            }
+            if(amplitudeRun){
+                for(unsigned address:{0xc3fu,0xc40u,0xc4cu}){
+                    liveWord(mem::Area::x,address);
+                    liveWord(mem::Area::y,address);
+                }
+            }
+            if(sectionRun){
+                for(unsigned offset:{0x25u,0x26u,0x27u})liveWord(mem::Area::x,0xc40+offset);
+                for(unsigned offset:{0xdu,0x24u,0x26u})liveWord(mem::Area::y,0xc40+offset);
+            }
+            if(noiseRun){
+                liveWord(mem::Area::x,0xc53);
+                liveWord(mem::Area::y,0xc53);
+            }
+            if(amplitudeReturn||sectionRun){
+                liveWord(mem::Area::x,0x55fe4);
+                liveWord(mem::Area::x,0x7c);
+                liveWord(mem::Area::y,0x73);
+            }
+            for(unsigned row=0;row<shortenedFirstRows;++row)liveWord(mem::Area::x,receivers::firstTable+row*2);
+        }
         if(enteredCatalog&&!enteredPrototype)for(const auto& store:ti::boot_ram::lateControlDefaultStores){
             const auto native=unsigned(ram.read(store.area,store.address).value())&0xffffffu;
             ensure(native,memory.get(MemArea_X,store.address),"Cold late default store boundary");
@@ -645,6 +853,10 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
         if(nativeFrames!=originalFrames)throw std::runtime_error("Cold serial transmit callback order");
     }
     ensure(cursor.pc,stop,"Cold serial returned to real setup boundary");
+    const bool finishedCatalog=receiverRun==ReceiverRun::shortTables;
+    const auto outerFrame=[&]{
+        return receiverRun==ReceiverRun::off?unsigned(runCatalog&&!retainCatalog):cursor.stack.size-1;
+    };
     ensure(unsigned(ram.read(mem::Area::x,0x52033).value()),memory.get(MemArea_X,0x52033),"Cold setup vector publication");
     if(!longReturns||!fastReturns||!ticks||nativeFrames.empty())throw std::runtime_error("Vacant live serial control");
     if(runHost){
@@ -668,7 +880,7 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
             ensure(unsigned(ram.read(mem::Area::y,address).value()),expected,"Cold native Y clear footprint");
             ensure(memory.get(MemArea_Y,address),expected,"Cold original Y clear footprint");
         }
-            const auto outer=runCatalog&&!retainCatalog?1u:0u;
+        const auto outer=outerFrame();
         ensure(cursor.stack.size,outer+1,"Cold clear outer frame retained");
         ensure(cursor.stack.top[outer],0x51ffe,"Cold clear outer return address");
     }
@@ -698,22 +910,26 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
             const auto observed=word(area,0xcf2+i);
             if(i==0||i==95)ensure(observed,0x300+i,"Cold matrix adjacent guard");
         }
-        const auto outer=runCatalog&&!retainCatalog?1u:0u;
+        const auto outer=outerFrame();
         ensure(cursor.stack.size,outer+1,"Cold matrix outer frame retained");
         ensure(cursor.stack.top[outer],0x51ffe,"Cold matrix outer return address");
     }
     if(runDefaults){
         ensure(defaultsInterrupts,slave?0u:3u,"Cold defaults IRQ coverage");
-        const auto outer=runCatalog&&!retainCatalog?1u:0u;
+        const auto outer=outerFrame();
         ensure(cursor.stack.size,outer+1,"Cold defaults outer frame retained");
         ensure(cursor.stack.top[outer],0x51ffe,"Cold defaults outer return address");
         for(const auto& store:ti::boot_ram::controlDefaultStores){
             const auto got=unsigned(ram.read(store.area,store.address).value())&0xffffffu;
-            ensure(got,unsigned(store.value)&0xffffffu,"Cold default final value");
+            // The directed matching-owner control replaces only the first
+            // voice's sentinel after the real cold seed was installed.
+            const auto expected=matchedVoice&&store.area==mem::Area::x&&store.address==0x7c?
+                ti::canonical_cold_part_address::singlePart:unsigned(store.value)&0xffffffu;
+            ensure(got,expected,"Cold default final value");
         }
     }
     if(runParts){
-        const auto outer=runCatalog&&!retainCatalog?1u:0u;
+        const auto outer=outerFrame();
         ensure(cursor.stack.size,outer+1,"Cold part outer frame retained");
         ensure(cursor.stack.top[outer],0x51ffe,"Cold part outer return address");
         for(const auto& word:partWords){
@@ -724,7 +940,8 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
     if(runCatalog){
         ensure(unsigned(ram.read(mem::Area::y,catalog::catalogPointer).value()),
                retainCatalog?installedCatalog:0u,"Cold catalog pointer retained");
-        if(!retainCatalog)ensure(cursor.stack.top[0],catalog::afterCatalog,"Cold catalog caller return");
+        if(!retainCatalog&&!finishedCatalog)
+            ensure(cursor.stack.top[outerFrame()-1],catalog::afterCatalog,"Cold catalog caller return");
         for(const auto& store:ti::boot_ram::lateControlDefaultStores){
             const auto native=unsigned(ram.read(store.area,store.address).value())&0xffffffu;
             ensure(native,unsigned(store.value)&0xffffffu,"Cold late default final value");
@@ -748,9 +965,42 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
             const auto original=memory.get(area==mem::Area::x?MemArea_X:MemArea_Y,at);
             ensure(unsigned(ram.read(area,at).value())&0xffffffu,original,"Cold prototype final RAM");
         });
-        ensure(cursor.stack.size,2,"Cold prototype catalog caller and outer frames");
-        ensure(cursor.stack.top[0],0x4f110,"Cold prototype catalog return address");
-        ensure(cursor.stack.top[1],0x51ffe,"Cold prototype outer return address");
+        if(receiverRun==ReceiverRun::off)ensure(cursor.stack.size,2,"Cold prototype catalog caller and outer frames");
+        if(!finishedCatalog)ensure(cursor.stack.top[outerFrame()-1],0x4f110,"Cold prototype catalog return address");
+        ensure(cursor.stack.top[outerFrame()],0x51ffe,"Cold prototype outer return address");
+    }
+    if(receiverRun!=ReceiverRun::off){
+        if(!receiverSteps||!receiverInterrupts)throw std::runtime_error("Vacant live receiver coverage");
+        if(finishedCatalog){
+            ensure(cursor.stack.size,1,"Cold catalog dispatcher frame");
+            ensure(receiverCalls,shortenedFirstRows+shortenedSecondRows,"Directed native receiver call count");
+            ensure(sentinelReturns,2,"Directed native sentinel returns");
+            ensure(unsigned(ram.read(mem::Area::x,receivers::firstTable+2).value()),0x260000,
+                   "Nonzero live receiver value retained");
+        }else{
+            ensure(cursor.stack.size,4,"First unsupported receiver reached with actual frames");
+            ensure(cursor.stack.top[0],receivers::rowReturn,"First unsupported receiver caller");
+            ensure(receiverCalls,noiseRun?41u:sectionRun?38u:amplitudeReturn?35u:mixerRun?34u:oscillatorRun?27u:receiverRun==ReceiverRun::firstWave?21u:11u,"Actual first catalog receiver selection count");
+            if(sectionRun){
+                ensure(sectionAggregateCalls,noiseRun?4u:2u,"Aggregate source-control calls");
+                if(!sectionAggregateWords||sectionAggregatePending)
+                    throw std::runtime_error("Incomplete section aggregate comparison");
+                const auto first=unsigned(ram.read(mem::Area::x,0xc66).value());
+                const auto second=unsigned(ram.read(mem::Area::x,0xc67).value());
+                ensure(first==0x7fffff&&second==0x7fffff,!linkedSection,"Section filter link coefficient control");
+                ensure(unsigned(ram.read(mem::Area::x,0x55fe4).value()),0x804,"Four source update markers");
+            }
+            if(noiseRun){
+                const auto color=unsigned(ram.read(mem::Area::y,0xc53).value())&0xffffffu;
+                const auto level=unsigned(ram.read(mem::Area::x,0xc53).value())&0xffffffu;
+                ensure(color,directedNoise?noiseBytes[1]<<16:0x400000u,"Noise color receiver word");
+                ensure(level!=0,directedNoise,"Noise level receiver non-neutrality");
+            }
+            if(amplitudeReturn){
+                ensure(unsigned(ram.read(mem::Area::x,0x55fe4).value()),0x201,"Closed amplitude loop update marker");
+                ensure(unsigned(ram.read(mem::Area::y,0x73).value()),matchedVoice?1u:0u,"Closed amplitude loop match control");
+            }
+        }
     }
     std::cout<<"PASS cold role "<<(slave?"slave":"master")<<" ordinary="<<ordinary
              <<" long="<<longReturns<<" fast="<<fastReturns<<" ticks="<<ticks
@@ -767,6 +1017,24 @@ void check(const std::vector<mem::Seed>& seed,bool slave,bool runHost=false,bool
                             <<" prototype_irqs="<<prototypeInterrupts
                             <<" prototype_words="<<PrototypeWords{}.size()*(1+nativePrototype.size())
                             <<" prototype_canary="<<stampDestinations;
+    if(receiverRun!=ReceiverRun::off)
+        std::cout<<" receiver_steps="<<receiverSteps<<" receiver_irqs="<<receiverInterrupts
+                 <<" receiver_calls="<<receiverCalls<<" receiver_sentinels="<<sentinelReturns
+                 <<" receiver_short_tables="<<finishedCatalog
+                 <<" receiver_directed_osc="<<directedOsc
+                 <<" receiver_authored_balance="<<(authoredAmplitude?int(authoredBalance):-1)
+                 <<" receiver_matched_voice="<<matchedVoice;
+    if(sectionRun)
+        std::cout<<" section_linked="<<linkedSection
+                 <<" section_aggregate_calls="<<sectionAggregateCalls
+                 <<" section_aggregate_words="<<sectionAggregateWords
+                 <<" section_filter_1="<<std::hex<<(unsigned(ram.read(mem::Area::x,0xc66).value())&0xffffffu)
+                 <<" section_filter_2="<<(unsigned(ram.read(mem::Area::x,0xc67).value())&0xffffffu)
+                 <<" section_sub="<<(unsigned(ram.read(mem::Area::y,0xc4c).value())&0xffffffu)<<std::dec;
+    if(noiseRun)
+        std::cout<<" noise_authored="<<directedNoise
+                 <<" noise_level="<<std::hex<<(unsigned(ram.read(mem::Area::x,0xc53).value())&0xffffffu)
+                 <<" noise_color="<<(unsigned(ram.read(mem::Area::y,0xc53).value())&0xffffffu)<<std::dec;
     std::cout<<'\n';
 }
 }
@@ -780,7 +1048,33 @@ int main(int argc,char** argv) try {
     const bool partSetup=argc==3&&std::string(argv[2])=="--cold-part-defaults";
     const bool catalogSetup=argc==3&&std::string(argv[2])=="--cold-catalog-entry";
     const bool prototypeSetup=argc==3&&std::string(argv[2])=="--cold-prototype";
-    if((argc!=2&&!hostSetup&&!controlClear&&!matrixSetup&&!controlDefaults&&!partSetup&&!catalogSetup&&!prototypeSetup)||g_useJIT)throw std::runtime_error("Use authenticated loader and matching interpreter");
+    const bool receiverSetup=argc==3&&std::string(argv[2])=="--cold-receiver-dispatch";
+    const bool receiverWave=argc==3&&std::string(argv[2])=="--cold-receiver-first-wave";
+    const bool receiverOsc=argc==3&&std::string(argv[2])=="--cold-receiver-oscillators";
+    const bool receiverMixer=argc==3&&std::string(argv[2])=="--cold-receiver-source-mixer";
+    const bool receiverAmplitude=argc==4&&std::string(argv[2])=="--cold-receiver-amplitude";
+    const bool receiverAmplitudeReturn=argc==4&&std::string(argv[2])=="--cold-receiver-amplitude-return";
+    const bool receiverSection=argc==8&&std::string(argv[2])=="--cold-receiver-section-volume";
+    const bool receiverNoise=argc==5&&std::string(argv[2])=="--cold-receiver-noise";
+    std::array<unsigned,2> noiseBytes{};
+    if(receiverNoise){
+        for(unsigned i=0;i<noiseBytes.size();++i){
+            const auto byte=std::stoul(argv[i+3]);
+            if(byte>127)throw std::runtime_error("Authored noise byte");
+            noiseBytes[i]=unsigned(byte);
+        }
+    }
+    const auto authoredBalance=receiverAmplitude||receiverAmplitudeReturn?std::stoul(argv[3]):64ul;
+    std::array<unsigned,5> sectionBytes{};
+    if(receiverSection){
+        for(unsigned i=0;i<sectionBytes.size();++i){
+            const auto byte=std::stoul(argv[i+3]);
+            if(byte>(i==4?14u:127u))throw std::runtime_error("Authored section byte");
+            sectionBytes[i]=unsigned(byte);
+        }
+    }
+    if(authoredBalance>127)throw std::runtime_error("Authored balance byte");
+    if((argc!=2&&!hostSetup&&!controlClear&&!matrixSetup&&!controlDefaults&&!partSetup&&!catalogSetup&&!prototypeSetup&&!receiverSetup&&!receiverWave&&!receiverOsc&&!receiverMixer&&!receiverAmplitude&&!receiverAmplitudeReturn&&!receiverSection&&!receiverNoise)||g_useJIT)throw std::runtime_error("Use authenticated loader and matching interpreter");
     std::ifstream in(argv[1]);
     std::vector<mem::Seed> seed;
     for(unsigned area,at,value;in>>std::hex>>area>>at>>value;){
@@ -790,13 +1084,25 @@ int main(int argc,char** argv) try {
     }
     if(!in.eof()||seed.empty())throw std::runtime_error("Original loader contents");
     for(bool slave:{false,true}){
-        const bool catalogRun=catalogSetup||prototypeSetup;
+        const bool catalogRun=catalogSetup||prototypeSetup||receiverSetup||receiverWave||receiverOsc||receiverMixer||receiverAmplitude||receiverAmplitudeReturn||receiverSection||receiverNoise;
         const bool extended=controlClear||matrixSetup||controlDefaults||partSetup||catalogRun;
         check(seed,slave,hostSetup||extended,extended&&slave,extended,
               matrixSetup||controlDefaults||partSetup||catalogRun,controlDefaults||partSetup||catalogRun,
-              partSetup||catalogRun,catalogRun,false,prototypeSetup);
+              partSetup||catalogRun,catalogRun,false,prototypeSetup||receiverSetup||receiverWave||receiverOsc||receiverMixer||receiverAmplitude||receiverAmplitudeReturn||receiverSection||receiverNoise,false,
+              receiverNoise?ReceiverRun::noise:receiverSection?ReceiverRun::sectionVolume:receiverAmplitudeReturn?ReceiverRun::amplitudeReturn:receiverAmplitude?ReceiverRun::amplitude:receiverMixer?ReceiverRun::mixer:receiverOsc?ReceiverRun::oscillators:receiverWave?ReceiverRun::firstWave:receiverSetup?ReceiverRun::actualPrefix:ReceiverRun::off);
         if(catalogSetup)check(seed,slave,true,slave,true,true,true,true,true,true);
         if(prototypeSetup)check(seed,slave,true,slave,true,true,true,true,true,false,true,true);
+        if(receiverSetup)check(seed,slave,true,slave,true,true,true,true,true,false,true,true,ReceiverRun::shortTables);
+        if(receiverOsc)check(seed,slave,true,slave,true,true,true,true,true,false,true,false,ReceiverRun::oscillatorControls);
+        if(receiverMixer)check(seed,slave,true,slave,true,true,true,true,true,false,true,false,ReceiverRun::mixerControls);
+        if(receiverAmplitude)check(seed,slave,true,slave,true,true,true,true,true,false,true,false,
+                                   ReceiverRun::amplitudeAuthored,unsigned(authoredBalance));
+        if(receiverAmplitudeReturn)check(seed,slave,true,slave,true,true,true,true,true,false,true,false,
+                                         ReceiverRun::amplitudeMatched,unsigned(authoredBalance));
+        if(receiverSection)check(seed,slave,true,slave,true,true,true,true,true,false,true,false,
+                                 ReceiverRun::sectionLinked,64,sectionBytes);
+        if(receiverNoise)check(seed,slave,true,slave,true,true,true,true,true,false,true,false,
+                               ReceiverRun::noiseAuthored,64,{},noiseBytes);
         if(hostSetup)check(seed,slave,true,true);
     }
     return 0;

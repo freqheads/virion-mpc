@@ -4,6 +4,9 @@ from functools import lru_cache
 from PIL import Image, ImageDraw
 
 
+PANEL_OUTLINE = "#515966"
+
+
 def gradient(size, top, bottom):
     w,h=size
     a=tuple(int(top[i:i+2],16) for i in (1,3,5))
@@ -67,6 +70,10 @@ class PanelDraw:
                 raise ValueError('Native panel Separator lines must be horizontal or vertical')
             self.native_shapes.append(dict(kind='line',points=points,colour=self._native_colour(fill),width=max(1,width)))
         return self.draw.line(xy,fill=fill,width=width,joint=joint)
+    def panel(self, xy, *, radius=7, fill='#212225', outline=PANEL_OUTLINE):
+        """Use the OSC frame for a structural panel at its existing bounds."""
+        return self.rounded_rectangle(xy, radius=radius, fill=fill, outline=outline)
+
     def rounded_rectangle(self,xy,radius=0,fill=None,outline=None,width=1,**kwargs):
         self._capture_rectangle(xy,fill,outline,width,radius)
         if fill not in ('#212225','#18191d','#16171a'):

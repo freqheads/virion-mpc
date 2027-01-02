@@ -151,6 +151,70 @@ InputCompletion stepInputReturn(InputTail& actual,canonical_audio_peripherals::S
     return result;
 }
 
+struct RingMarkerPrefix {
+    canonical_wait_epoch::BridgeResult timing;
+    canonical_registers::ReturnStack returns;
+    unsigned status=0;
+    std::optional<unsigned> savedStatus;
+    explicit operator bool() const noexcept {return bool(timing);}
+};
+
+// P53844 enters the board-ring alignment call after the tempo owner returns.
+// With an unaligned peer marker, publish the master marker and either return
+// immediately or transfer the retained call frame to the live scan at P53E91.
+// The scan's hardware loop, or the already-aligned peer path, has its own
+// timed continuation. No RAM or stack changes cross a deferred board event.
+template<class Read,class Writes=Journal>
+RingMarkerPrefix stepQuietRingMarker(Registers& registers,const Read& read,Writes& writes,
+                                     unsigned status,const canonical_registers::ReturnStack& outerStack,
+                                     const canonical_wait_epoch::BridgeInterval& interval) noexcept {
+    using Timing=canonical_wait_epoch::BridgeStatus;
+    if(!outerStack.valid()||outerStack.size>=63||status>0xffffffu||(status&0x326c00u))return {};
+    if(!interval.interruptsComplete||interval.interruptPending||!interval.instructionsBeforePrelude)
+        return {{Timing::eventBoundary},{},0,{}};
+
+    const auto get=[&](Space space,unsigned address){
+        const auto key=canonical_bus::key(space,address);
+        const auto staged=writes.latest(*key);
+        return staged?staged:read(space,address);
+    };
+    const auto marker=canonical_clock::detail::raw(0xedc987);
+    const auto peer=get(Space::y,0x4a00b);
+    if(!peer||!wave_cache::word(*peer))return {{Timing::body},{},0,{}};
+    if(*peer==marker)return {{Timing::unknownTiming},{},0,{}};
+    const auto receive=get(Space::x,0x48293);
+    if(!receive||!wave_cache::word(*receive))return {{Timing::body},{},0,{}};
+
+    const bool scan=*receive!=0;
+    const unsigned instructions=scan?13u:11u;
+    const unsigned cycles=scan?35u:33u;
+    if(interval.instructionsBeforePrelude<instructions)return {{Timing::eventBoundary},{},0,{}};
+    namespace dsp=dsp_lab::runtime;
+    constexpr std::int64_t unit=0x1000000;
+    constexpr std::uint64_t mask=0xffffffffffffffULL;
+    const auto fixed=[](auto sample){return std::uint64_t(std::int64_t(sample)*unit)&mask;};
+    const auto compared=dsp::subtractDsp56300Accumulator56({fixed(*peer),status},fixed(marker));
+    if(!compared)return {};
+    const auto tested=dsp::testDsp56300Accumulator56({fixed(*receive),compared->status});
+    if(!tested)return {};
+
+    const auto key=canonical_bus::key(Space::y,0x4a005);
+    if(!writes.stage(*key,marker))return {{Timing::body},{},0,{}};
+    auto returns=outerStack;
+    registers.x1=marker;
+    registers.a=std::int64_t(*receive)*unit;
+    if(scan){
+        registers.r[0]=0x4a00b;
+        registers.n[0]=16;
+        registers.y1=0x4a00b;
+        for(auto i=returns.size;i>0;--i)returns.top[i]=returns.top[i-1];
+        ++returns.size;
+        returns.top[0]=0x53846;
+    }
+    return {{Timing::applied,instructions,cycles,scan?0x53e91u:0x53846u},returns,
+            tested->status,scan?std::optional<unsigned>(status):std::nullopt};
+}
+
 // Native frame prefix P53840 through the boundary before JSR P5630A at
 // P5384B. P53842 invokes the actual P53105 clock service. Its last operation
 // publishes the shared oscillator/FX random pair to Y4A/Y4B in this journal.

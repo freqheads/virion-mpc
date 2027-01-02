@@ -10,13 +10,32 @@
 #include <memory>
 #include <stdexcept>
 #include <string_view>
+#include <type_traits>
 #include <vector>
+
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+#include "../../tests/allocation_probe.hpp"
+#endif
 
 #ifdef VIRION_COMPILED_WORK_ENGINE
 #include "virion/engine.hpp"
+#include "virion/ti2_canonical_board_prelude.hpp"
+#include "virion/ti2_canonical_control_service.hpp"
+#include "virion/ti2_canonical_frame_service.hpp"
+#include "virion/ti2_canonical_frame_utilities.hpp"
+#include "virion/ti2_canonical_global_input.hpp"
+#include "virion/ti2_canonical_global_input_mixer.hpp"
+#include "virion/ti2_canonical_global_reset.hpp"
+#include "virion/ti2_canonical_load_governor.hpp"
+#include "virion/ti2_canonical_part_context.hpp"
+#include "virion/ti2_canonical_pending_release.hpp"
 #include "virion/ti2_canonical_post_cache_frame.hpp"
 #include "virion/ti2_canonical_pre_output_frame.hpp"
+#include "virion/ti2_canonical_selected_lfo_timing.hpp"
+#include "virion/ti2_canonical_serial_sync.hpp"
 #include "virion/ti2_canonical_source_clock_frame.hpp"
+#include "virion/ti2_canonical_ring_marker_scan.hpp"
+#include "virion/ti2_canonical_retained_midi_queue.hpp"
 #include "virion/ti2_canonical_tempo_frame.hpp"
 #include "virion/ti2_canonical_tempo_publication.hpp"
 #include "virion/ti2_canonical_wait_esai.hpp"
@@ -44,6 +63,15 @@ constexpr unsigned workBodyPc = 0xf59;
 struct PrimarySites {
     unsigned frontend = 0, advanced = 0, ordinary = 0;
 };
+
+#ifdef VIRION_COMPILED_WORK_ENGINE
+struct RejectResetCall {
+    template<class Read,class Writes>
+    auto operator()(unsigned,ti2::canonical_registers::State&,const Read&,Writes&) const noexcept {
+        return ti2::canonical_global_reset::Status::unsupportedCall;
+    }
+};
+#endif
 
 void require(bool condition, const char* problem) {
     if (!condition) throw std::runtime_error(problem);
@@ -344,6 +372,14 @@ struct NativeMemory {
         (bank == source::Space::x || address >= 0x20000 ? x : y).at(address) = word;
     }
 
+    std::size_t comparedWords() const noexcept {
+#ifdef VIRION_COMPILED_WORK_ENGINE
+        return x.size() + y.size() + p.size();
+#else
+        return x.size() + y.size();
+#endif
+    }
+
     template<class Journal>
     void publish(const Journal& writes) {
         for (std::size_t i = 0; i < writes.size(); ++i) {
@@ -376,6 +412,72 @@ struct NativeMemory {
     }
 };
 
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+// Comparison-only admission of the declared reference fixture. Run the
+// source and gain visits against one retained physical image after this copy.
+// No subsequent original reads are supplied to either native kernel.
+namespace physical = ti2::canonical_memory;
+struct RetainedPhysicalMemory {
+    explicit RetainedPhysicalMemory(Reference& ref) {
+        require(owner.prepare(nullptr, 0) == physical::Status::applied, "physical owner setup");
+        for (const auto area : {physical::Area::x, physical::Area::y, physical::Area::p}) {
+            const auto limit = area == physical::Area::x ?
+                physical::Owner::end : physical::Owner::externalBegin;
+            for (unsigned at = 0; at < limit; ++at)
+                require(owner.write(area, at, ref.get(referenceArea(area), at)) ==
+                            physical::Status::applied, "physical owner fixture word");
+        }
+    }
+
+    std::optional<int> read(source::Space bank, unsigned address) const noexcept {
+        return owner.read(bank, address);
+    }
+
+    void put(source::Space bank, unsigned address, int word) {
+        require(owner.write(physical::Area(unsigned(bank)), address, word) ==
+                    physical::Status::applied, "physical owner control edit");
+    }
+
+    template<class Journal>
+    void publish(const Journal& writes) {
+        require(owner.publish(writes) == physical::Status::applied, "physical owner publication");
+    }
+
+    std::size_t comparedWords() const noexcept { return physical::Owner::physicalWords; }
+
+    void compare(Reference& ref) const {
+        for (const auto area : {physical::Area::x, physical::Area::y, physical::Area::p}) {
+            const auto limit = area == physical::Area::x ?
+                physical::Owner::end : physical::Owner::externalBegin;
+            for (unsigned at = 0; at < limit; ++at) {
+                if (owner.read(area, at) == ref.get(referenceArea(area), at)) continue;
+                std::cerr << "physical image mismatch area=" << unsigned(area)
+                          << " address=" << std::hex << at << std::dec << '\n';
+                throw std::runtime_error("retained physical image mismatch");
+            }
+        }
+    }
+
+private:
+    static EMemArea referenceArea(physical::Area area) noexcept {
+        return area == physical::Area::p ? MemArea_P :
+               area == physical::Area::y ? MemArea_Y : MemArea_X;
+    }
+    physical::Owner owner;
+};
+
+template<class Call>
+auto withNoAllocations(const Call& call) {
+    allocation_probe::allocations = 0;
+    allocation_probe::trackAllocations = true;
+    const auto result = call();
+    allocation_probe::trackAllocations = false;
+    require(allocation_probe::allocations == 0, "retained source or publication allocated");
+    return result;
+}
+#endif
+
+template<class Memory = NativeMemory>
 void qualifyRetainedSources(Reference& ref, const compiler::Emission& manifest,
                             source::LiveRecords records) {
     constexpr unsigned frames = 64;
@@ -409,10 +511,21 @@ void qualifyRetainedSources(Reference& ref, const compiler::Emission& manifest,
               << std::dec << std::endl;
     const auto& phase = manifest.nodes[manifest.sources[1].firstNode + 2];
     require(phase.constructor == 0x58f42, "Wavetable retained phase node missing");
+    const auto initWord = live(phase.arguments);
     const auto phaseWord = live(phase.arguments + 7);
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+    constexpr bool physicalOwner = std::is_same_v<Memory, RetainedPhysicalMemory>;
+    if constexpr (physicalOwner) {
+        require(ref.get(MemArea_X, ref.bits(MemArea_X, initWord + 1)) == 0,
+                "retained physical cohort needs the original random-phase selector");
+        x(initWord, 0x10000);
+    }
+#else
+    static_cast<void>(initWord);
+#endif
     for (unsigned i = 0; i < frames + 2; ++i)
         y(classicInput + i, int((i * 61) % 193) * 2048 - 0x30000);
-    auto native = std::make_unique<NativeMemory>(ref);
+    auto native = std::make_unique<Memory>(ref);
     const auto read = [&](source::Space bank, unsigned address) -> std::optional<int> {
         if (address >= 0xc0000) return {};
         return native->read(bank, address);
@@ -425,6 +538,12 @@ void qualifyRetainedSources(Reference& ref, const compiler::Emission& manifest,
     const auto masterGainHistory = ref.get(MemArea_X, gain.arguments + 3);
     unsigned visits = 0, movingPhase = 0, classicNonzero = 0, waveNonzero = 0;
     unsigned mixerVisits = 0, mixerNonzero = 0, gainChanges = 0;
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+    unsigned randomAdvances = 0, randomHolds = 0, rollbackChecks = 0;
+    const auto randomPair = [&]() {
+        return std::array<int, 2>{{ref.get(MemArea_Y, 0x4a), ref.get(MemArea_Y, 0x4b)}};
+    };
+#endif
     for (unsigned turn = 0; turn < 4; ++turn) {
         const int pitch = 0x200000 + int(turn * 0x60000);
         const int target = std::array<int, 4>{{0x200000, 0x200000, 0, -0x200000}}[turn];
@@ -432,6 +551,16 @@ void qualifyRetainedSources(Reference& ref, const compiler::Emission& manifest,
         native->put(source::Space::x, 0x566b9, pitch);
         x(gainControl, target);
         native->put(source::Space::x, gainControl, target);
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+        if constexpr (physicalOwner) {
+            if (turn == 2) {
+                // Author a graph re-arm only. The same RAM graph consumes the
+                // existing random pair. This is not a cold boot or MIDI event.
+                x(initWord, 0x10000);
+                native->put(source::Space::x, initWord, 0x10000);
+            }
+        }
+#endif
         for (unsigned i = 0; i < manifest.sourceCount; ++i) {
             const auto& invocation = manifest.sources[i];
             const auto entryRecord = live(invocation.firstRecord);
@@ -449,8 +578,45 @@ void qualifyRetainedSources(Reference& ref, const compiler::Emission& manifest,
             ref.dsp.setPC(entryPc);
             writes->clear();
             source::Result output;
-            const auto status = source::processLive(manifest, records, entryPc, ref.reg(Reg_R3),
-                                                    read, *writes, output);
+            const auto render = [&]() {
+                return source::processLive(manifest, records, entryPc, entryRecord + 1,
+                                           read, *writes, output);
+            };
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+            const auto randomBefore = randomPair();
+            if constexpr (physicalOwner) {
+                if (turn == 1 && invocation.model == 2) {
+                    // Remove one of the resident samples at the render node,
+                    // after the preceding phase and selection stores staged.
+                    unsigned omittedSample = 0;
+                    const auto missingSample = [&](source::Space area, unsigned at) -> std::optional<int> {
+                        if (!omittedSample && area == source::Space::x &&
+                            at >= 0x5f786 && at < 0x5fb87) {
+                            omittedSample = at;
+                            return {};
+                        }
+                        return read(area, at);
+                    };
+                    constexpr unsigned retainedWord = 0x566b9;
+                    require(writes->stage(retainedWord, pitch), "rollback prefix journal");
+                    output.r5 = successorPc;
+                    const auto rejected = withNoAllocations([&]() {
+                        return source::processLive(manifest, records, entryPc, entryRecord + 1,
+                                                   missingSample, *writes, output);
+                    });
+                    require(rejected == source::Status::missingWord && omittedSample &&
+                                writes->size() == 1 && writes->latest(retainedWord) == pitch &&
+                                output.r5 == successorPc && output.nodes == 0,
+                            "late sample rejection changed the journal or result");
+                    native->compare(ref);
+                    writes->clear();
+                    ++rollbackChecks;
+                }
+            }
+            const auto status = physicalOwner ? withNoAllocations(render) : render();
+#else
+            const auto status = render();
+#endif
             ref.runTo(successorPc);
             std::cout << "source turn=" << turn << " model=" << invocation.model
                       << " next_R3=" << std::hex << ref.reg(Reg_R3)
@@ -484,12 +650,31 @@ void qualifyRetainedSources(Reference& ref, const compiler::Emission& manifest,
                           << ',' << *read(source::Space::y, 0x27) << '\n';
                 throw std::runtime_error("native controlled source rejected");
             }
-            native->publish(*writes);
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+            if constexpr (physicalOwner) {
+                withNoAllocations([&]() {
+                    native->publish(*writes);
+                    return true;
+                });
+            } else
+#endif
+                native->publish(*writes);
             require(ref.reg(Reg_R3) == output.r3 && ref.reg(Reg_R5) == output.r5 &&
                         output.successorRecord == successor && output.r3 == successor + 1 &&
                         output.r5 == successorPc,
                     "original/native successor PC, live R3 or R5 differs");
             native->compare(ref);
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+            if constexpr (physicalOwner) {
+                if (invocation.model == 2) {
+                    const bool advanced = randomPair() != randomBefore;
+                    require(advanced == (turn == 0 || turn == 2),
+                            "Wavetable did not use the retained random pair at source re-arm");
+                    randomAdvances += advanced;
+                    randomHolds += !advanced;
+                }
+            }
+#endif
             auto& nonzero = invocation.model == 0 ? classicNonzero : waveNonzero;
             for (unsigned frame = 0; frame < output.frames; ++frame)
                 if (ref.get(MemArea_X, output.output + output.offset + frame)) ++nonzero;
@@ -534,11 +719,22 @@ void qualifyRetainedSources(Reference& ref, const compiler::Emission& manifest,
     std::cout << "PASS actual relocated controlled sources, real successor boundary and independent "
               << "retained X/Y state: visits=" << visits << " moving_phase=" << movingPhase
               << " classic_nonzero=" << classicNonzero << " wave_nonzero=" << waveNonzero
-              << " image_words_per_visit=" << native->x.size() + native->y.size() << '\n';
+              << " image_words_per_visit=" << native->comparedWords() << '\n';
     require(mixerVisits == 4 && mixerNonzero && gainChanges == 3,
             "actual Wavetable gain witness is vacuous");
     std::cout << "PASS direct Wavetable-to-gain continuation: mixer_visits=" << mixerVisits
               << " nonzero=" << mixerNonzero << " history_changes=" << gainChanges << '\n';
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+    if constexpr (physicalOwner) {
+        require(randomAdvances == 2 && randomHolds == 2 && rollbackChecks == 1,
+                "retained physical owner witness is vacuous");
+        std::cout << "PASS persistent physical source and gain image: source_visits=" << visits
+                  << " gain_visits=" << mixerVisits << " random_advances=" << randomAdvances
+                  << " random_holds=" << randomHolds << " late_missing_sample_rollbacks=" << rollbackChecks
+                  << " exact_image_words=" << (visits + mixerVisits + rollbackChecks) * native->comparedWords()
+                  << " source_and_publication_allocations=0\n";
+    }
+#endif
 }
 
 constexpr unsigned voicePart = 0x70040, voiceExpanded = 0x45c80;
@@ -904,8 +1100,9 @@ struct PrimaryTransmit {
 
 PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
                                       ti2::canonical_wait_epoch::Cursor output,unsigned readPosition,
-                                      unsigned requestedWaits,bool finishEpoch,bool inspectNextInput) {
+                                      unsigned requestedWaits,bool finishEpoch,bool inspectNextInput,bool authoredRingMarker) {
     namespace wait=ti2::canonical_wait_esai;
+    namespace fullBoard=ti2::canonical_board_prelude;
     using Port=wait::audio::port::Status;
     using Frame=wait::audio::port::TxFrame;
     using Journal=dsp_lab::runtime::FixedWriteJournal<int,unsigned,512>;
@@ -1004,7 +1201,15 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
     boardReference.setExecCallback([](){return IPeripherals::MaxDelayCycles;});
     boardReference.resetDelayCycles(initial.instructions,period/2);
 
+    std::unique_ptr<fullBoard::State<>> clockBoard;
+    std::optional<fullBoard::timers::Owner> disabledTimerRegisters;
     const auto read=[&](source::Space space,unsigned address)->std::optional<int>{
+        if(clockBoard&&space==source::Space::x&&address==fullBoard::hdi::hcr)
+            return clockBoard->host.snapshot().control;
+        if(disabledTimerRegisters&&space==source::Space::x){
+            const auto value=disabledTimerRegisters->read(address);
+            if(value)return ti2::source_bindings::stored(*value);
+        }
         if(address>=native.x.size())return {};
         return native.read(space,address);
     };
@@ -1031,17 +1236,31 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
     };
     auto nativeCount=initial;
     auto nativeDeadline=initial.instructions+period/2;
-    const auto compareRegisters=[&](){
+    const auto compareRegisters=[&](unsigned activePc=0){
         const auto actual=readCallerRegisters(ref);
         const auto& expected=output.registers;
-        require(expected.r==actual.r&&expected.n==actual.n&&expected.m==actual.m&&
+        const bool exact=expected.r==actual.r&&expected.n==actual.n&&expected.m==actual.m&&
                 expected.x0==actual.x0&&expected.x1==actual.x1&&expected.y0==actual.y0&&expected.y1==actual.y1&&
-                expected.a==actual.a&&expected.b==actual.b,"primary wait bridge registers differ");
+                expected.a==actual.a&&expected.b==actual.b;
+        if(!exact&&activePc){
+            std::cerr<<"tempo register mismatch pc="<<std::hex<<activePc
+                     <<" A="<<expected.a<<'/'<<actual.a<<" B="<<expected.b<<'/'<<actual.b
+                     <<" X0="<<expected.x0<<'/'<<actual.x0<<" X1="<<expected.x1<<'/'<<actual.x1
+                     <<" Y0="<<expected.y0<<'/'<<actual.y0<<" Y1="<<expected.y1<<'/'<<actual.y1<<'\n';
+            for(unsigned i=0;i<8;++i){
+                if(expected.r[i]!=actual.r[i])std::cerr<<"R"<<i<<'='<<expected.r[i]<<'/'<<actual.r[i]<<'\n';
+                if(expected.m[i]!=actual.m[i])std::cerr<<"M"<<i<<'='<<expected.m[i]<<'/'<<actual.m[i]<<'\n';
+                if(expected.n[i]!=actual.n[i])std::cerr<<"N"<<i<<'='<<expected.n[i]<<'/'<<actual.n[i]<<'\n';
+            }
+            std::cerr<<std::dec;
+        }
+        require(exact,"primary wait bridge registers differ");
     };
     const auto publish=[&](){
         for(unsigned i=0;i<writes.size();++i){
             const auto& entry=*writes.at(i);
             const unsigned address=entry.address&0xffffffu;
+            if(entry.address>>24==2){native.p.at(address)=entry.value;continue;}
             if(address<native.x.size())native.put(entry.address>>24?source::Space::y:source::Space::x,address,entry.value);
         }
         writes.clear();
@@ -1295,16 +1514,48 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
                 cursor.returns.top[0]=ref.reg(Reg_SSH);
                 cursor.counters=nativeCount;
                 cursor.status=ref.reg(Reg_SR);
+                const auto callerSavedStatus=ref.reg(Reg_SSL);
                 unsigned preludes=0,tempoInterrupts=0;
-                const auto runTempoSpan=[&](unsigned terminal){
+                unsigned hostWakes=0;
+                namespace midi=ti2::canonical_retained_midi_queue;
+                const auto runTempoSpan=[&](unsigned terminal,tempo::End end=tempo::End::pulse,bool midiQueue=false){
+                    const auto advance=[&](bool admitted){
+                        const auto now=cursor.counters.instructions;
+                        const auto quiet=nativeDeadline>now?nativeDeadline-now:0;
+                        return midiQueue?midi::step(cursor,read,writes,admitted):
+                                         tempo::step(cursor,read,writes,admitted,end,quiet,code);
+                    };
+                    const auto atEnd=[&](){
+                        return cursor.pc==terminal||(end==tempo::End::globalControl&&cursor.pc==tempo::arpeggiatorService)||
+                               (end==tempo::End::retainedProgram&&cursor.pc==tempo::outputPrepare)||
+                               (end==tempo::End::schedule&&tempo::scheduleDispatch(cursor.pc));
+                    };
                     unsigned retirements=0;
-                    for(unsigned visit=0;cursor.pc!=terminal&&visit<100;++visit){
+                    for(unsigned visit=0;!atEnd()&&visit<220;++visit){
                         const auto pc=cursor.pc;
                         const auto now=cursor.counters;
                         require(pc==unsigned(ref.dsp.getPC().var),"tempo boundary PC differs from original");
                         const wait::irq::Context context{now.instructions,mode,true,true};
                         const auto decision=board.interrupts.before(context);
                         bool fast=false;
+                        const auto executeOrdinary=[&](){
+                            if(pc==tempo::pendingReleaseGroup||pc==tempo::globalControllerLoop){
+                                const auto groupInstructions=pc==tempo::pendingReleaseGroup?
+                                    tempo::pendingReleaseGroupInstructions:tempo::globalControllerIdleInstructions;
+                                require(!fast&&!board.interrupts.pendingCount()&&nativeDeadline>=cursor.counters.instructions&&
+                                        nativeDeadline-cursor.counters.instructions>=groupInstructions,
+                                        "counted tempo group crosses a board event");
+                                const auto before=cursor.counters;
+                                const auto writeCount=writes.size();
+                                require(tempo::step(cursor,read,writes,true,end,groupInstructions-1)
+                                        ==tempo::Status::eventBoundary&&cursor.pc==pc&&writes.size()==writeCount&&
+                                        cursor.counters.instructions==before.instructions&&cursor.counters.cycles==before.cycles,
+                                        "short board interval changed the retained counted group");
+                                output.registers=cursor.registers;
+                                compareRegisters();
+                            }
+                            ref.dsp.execInterpreter();
+                        };
                         transmitted={};
                         if(decision.status==wait::irq::Status::admit){
                             require(ref.dsp.hasPendingInterrupt(decision.vector),"tempo pending vector differs from original");
@@ -1320,6 +1571,8 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
                             mode=irq.context.mode;
                             fast=irq.handler.fast;
                             ++tempoInterrupts;
+                            require(!fast||(pc!=tempo::pendingReleaseGroup&&pc!=tempo::globalControllerLoop),
+                                    "counted tempo group requires the original fast IRQ continuation");
                             ref.dsp.execInterpreter();
                             if(!fast){
                                 for(unsigned i=0;unsigned(ref.dsp.getPC().var)!=pc;++i){
@@ -1340,30 +1593,67 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
                             publish();
                         }else if(decision.executePeripherals&&now.instructions>=nativeDeadline){
                             const auto beforeWrites=writes.size();
-                            require(tempo::step(cursor,read,writes,false)==tempo::Status::eventBoundary&&
+                            require(advance(false)==tempo::Status::eventBoundary&&
                                     cursor.pc==pc&&cursor.counters.instructions==now.instructions&&
                                     writes.size()==beforeWrites,"unadmitted tempo step changed state");
                             if(!preludes)require(pc==0x53f34&&now.instructions-tempoStart.instructions==83&&
                                                  now.cycles-tempoStart.cycles==154,"tempo repeat split at the device deadline");
-                            else std::cout<<"retained pulse prelude pc="<<std::hex<<pc<<std::dec
-                                          <<" instructions="<<now.instructions-tempoStart.instructions
-                                          <<" cycles="<<now.cycles-tempoStart.cycles<<'\n';
-                            const auto prelude=wait::audio::service(board,now,context,input);
-                            require(bool(prelude),"tempo audio prelude rejected");
-                            nativeDeadline=now.instructions+prelude.audioDelayInstructions;
-                            ref.dsp.execInterpreter();
-                            compareTransmitted(prelude);
+                            if(clockBoard){
+                                clockBoard->audio=board;
+                                const auto prelude=fullBoard::service(*clockBoard,now,context,input,writes);
+                                if(!prelude)std::cerr<<"tempo peripheral failure at "<<std::hex<<pc<<std::dec
+                                    <<" board="<<unsigned(prelude.status)<<" audio="<<unsigned(prelude.audio.status)
+                                    <<" HDI="<<unsigned(prelude.host.status)<<" counters="<<now.instructions
+                                    <<" deadline="<<nativeDeadline<<'\n';
+                                require(bool(prelude),"tempo board/HDI prelude rejected");
+                                require(!prelude.host.vector,"unqualified HDI interrupt in retained clock fixture");
+                                board=clockBoard->audio;
+                                nativeDeadline=prelude.nextVisitAt;
+                                executeOrdinary();
+                                compareTransmitted(prelude.audio);
+                            }else{
+                                const auto prelude=wait::audio::service(board,now,context,input);
+                                require(bool(prelude),"tempo audio prelude rejected");
+                                nativeDeadline=now.instructions+prelude.audioDelayInstructions;
+                                executeOrdinary();
+                                compareTransmitted(prelude);
+                            }
                             ++preludes;
                         }else{
                             require(decision.executePeripherals||decision.status==wait::irq::Status::prevented,
                                     "tempo board prelude rejected");
-                            ref.dsp.execInterpreter();
+                            executeOrdinary();
                         }
-                        const auto step=tempo::step(cursor,read,writes,true);
+                        const auto step=advance(true);
                         if(step!=tempo::Status::applied&&step!=tempo::Status::complete)
                             std::cerr<<"tempo step rejected at "<<std::hex<<pc<<std::dec
                                      <<" status="<<unsigned(step)<<'\n';
                         require(step==tempo::Status::applied||step==tempo::Status::complete,"native tempo step rejected");
+                        for(unsigned i=0;i<writes.size();++i){
+                            const auto& word=*writes.at(i);
+                            if(word.address==fullBoard::hdi::hcr){
+                                require(bool(clockBoard),"tempo HCR write without host owner");
+                                const auto access=clockBoard->host.write(source::Space::x,word.address,word.value,
+                                                                         now.instructions);
+                                require(access.status==fullBoard::hdi::Status::applied&&access.wakeAt&&
+                                        *access.wakeAt==now.instructions&&
+                                        unsigned(word.value)==boardReference.getHDI08().readControlRegister(),
+                                        "tempo HCR write differs from original");
+                                nativeDeadline=std::min(nativeDeadline,*access.wakeAt);
+                                ++hostWakes;
+                            }else if(word.address==tempo::lfoTimerControl){
+                                require(disabledTimerRegisters&&disabledTimerRegisters->write(word.address,
+                                        unsigned(word.value)&0xffffffu,now.instructions)==fullBoard::timers::Status::applied&&
+                                        disabledTimerRegisters->read(word.address)==boardReference.read(word.address,Nop),
+                                        "LFO timer register write differs from original");
+                            }else{
+                                const auto bank=word.address>>24;
+                                const auto area=bank==2?MemArea_P:bank==1?MemArea_Y:MemArea_X;
+                                require(ref.get(area,word.address&0xffffffu)==word.value,"tempo RAM store differs");
+                            }
+                        }
+                        mode.mask=(cursor.status>>8)&3u;
+                        mode.arithmetic=cursor.status&0x326c00u;
                         if(fast){
                             require(board.interrupts.completeFastOrdinary({cursor.counters.instructions,mode,true,true})
                                     ==wait::irq::Status::ready,"tempo fast IRQ did not complete its ordinary instruction");
@@ -1381,18 +1671,13 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
                                 cursor.counters.instructions==actual.instructions&&cursor.counters.cycles==actual.cycles&&
                                 boardReference.getTargetClock()==nativeDeadline&&
                                 cursor.returns.size==ref.reg(Reg_SP)&&cursor.returns.top[0]==ref.reg(Reg_SSH)&&
-                                cursor.tempoStatus.value_or(cursor.outerStatus.value_or(0))==ref.reg(Reg_SSL),
+                                cursor.savedStatus().value_or(callerSavedStatus)==ref.reg(Reg_SSL),
                                 "tempo retirement differs from original");
                         output.registers=cursor.registers;
-                        compareRegisters();
-                        for(unsigned i=0;i<writes.size();++i){
-                            const auto& word=*writes.at(i);
-                            const auto area=word.address==0xb54?MemArea_X:MemArea_Y;
-                            require(ref.get(area,word.address&0xffffffu)==word.value,"tempo RAM store differs");
-                        }
+                        compareRegisters(pc);
                         publish();
                     }
-                    require(cursor.pc==terminal&&
+                    require(atEnd()&&
                             !ref.dsp.hasPendingInterrupts()&&!board.interrupts.pendingCount(),
                             "tempo return requires a different board or IRQ owner");
                     nativeCount=cursor.counters;
@@ -1434,6 +1719,934 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
                 std::cout<<"PASS retained pulse service pc=5310b retirements="<<pulseRetired
                          <<" pulse="<<native.read(source::Space::x,0xb54)
                          <<" admitted_irqs="<<tempoInterrupts<<'\n';
+                clockBoard=std::make_unique<fullBoard::State<>>();
+                fullBoard::hdi::Snapshot host;
+                host.prepared=true;
+                host.control=ti2::source_bindings::stored(boardReference.read(fullBoard::hdi::hcr,Nop));
+                host.status=ti2::source_bindings::stored(boardReference.read(fullBoard::hdi::hsr,Nop));
+                host.portControl=ti2::source_bindings::stored(boardReference.read(fullBoard::hdi::hpcr,Nop));
+                host.direction=ti2::source_bindings::stored(boardReference.read(fullBoard::hdi::hddr,Nop));
+                host.data=ti2::source_bindings::stored(boardReference.read(fullBoard::hdi::hdr,Nop));
+                const auto peripheralWord=[&](unsigned address){
+                    return ti2::source_bindings::stored(boardReference.read(address,Nop));
+                };
+                require(host.control==0&&host.status==2&&host.portControl==0&&
+                        clockBoard->host.prepareActual(host,nullptr,0,nullptr,0)==fullBoard::hdi::Status::applied&&
+                        clockBoard->dmaClock.reset(nativeCount.instructions)&&
+                        clockBoard->dma0.prepareActualDisabled(input.serialInput.dma.control[0],peripheralWord(0xffffef),
+                                                             peripheralWord(0xffffee),peripheralWord(0xffffed),false),
+                        "retained clock requires a different initial HDI/DMA owner");
+                const auto beforeTail=nativeCount;
+                const auto beforeA=native.read(source::Space::y,0x4a);
+                const auto beforeB=native.read(source::Space::y,0x4b);
+                const auto tailRetired=runTempoSpan(tempo::clockTerminal,tempo::End::clock);
+                require(hostWakes==3,"musical clock indicator did not use all three real host wakes");
+                std::cout<<"PASS retained clock frame pc=53844 tail_retirements="<<tailRetired
+                         <<" instructions="<<nativeCount.instructions-beforeTail.instructions
+                         <<" cycles="<<nativeCount.cycles-beforeTail.cycles
+                         <<" host_wakes="<<hostWakes<<" preludes="<<preludes
+                         <<" irqs="<<tempoInterrupts<<" y4a_before="<<beforeA<<" y4b_before="<<beforeB
+                         <<" y4a_after="<<native.read(source::Space::y,0x4a)
+                         <<" y4b_after="<<native.read(source::Space::y,0x4b)<<'\n';
+                const auto beforeMarker=nativeCount;
+                const auto markerStartStatus=cursor.status;
+                const auto markerStartLoop=ref.reg(Reg_LA);
+                auto shortMarkerInterval=knownInterval();
+                shortMarkerInterval.instructionsBeforePrelude=12;
+                const auto deferred=sourceClock::stepQuietRingMarker(output.registers,read,writes,markerStartStatus,
+                                                                      cursor.returns,shortMarkerInterval);
+                require(!deferred&&deferred.timing.status==wait::wait::BridgeStatus::eventBoundary&&!writes.size(),
+                        "short board interval changed the ring marker");
+                compareRegisters();
+                const auto marker=sourceClock::stepQuietRingMarker(output.registers,read,writes,markerStartStatus,
+                                                                    cursor.returns,knownInterval());
+                require(marker&&marker.timing.continuation==0x53e91&&writes.size()==1,
+                        "native ring marker scan entry rejected the live history");
+                runOrdinary({{0x53844,4},{0x53c6f,3},{0x53c71,3},{0x53c73,1},{0x53c74,5},
+                             {0x53e85,3},{0x53e87,3},{0x53e89,3},{0x53e8b,1},{0x53e8c,4},
+                             {0x53e8d,3},{0x53e8f,1},{0x53e90,1}});
+                compareClockedSpan(marker.timing,beforeMarker);
+                require(ref.reg(Reg_SR)==marker.status&&ref.reg(Reg_SP)==marker.returns.size&&
+                        ref.reg(Reg_SSH)==marker.returns.top[0]&&marker.savedStatus==ref.reg(Reg_SSL)&&
+                        ref.reg(Reg_LA)==markerStartLoop&&ref.reg(Reg_LC)==0&&
+                        native.read(source::Space::y,0x4a)==ref.get(MemArea_Y,0x4a)&&
+                        native.read(source::Space::y,0x4b)==ref.get(MemArea_Y,0x4b),
+                        "ring marker scan entry changed the clock return frame or phase");
+                compareRegisters();
+                publish();
+                native.compare(ref);
+                ++summary.images;
+                std::cout<<"PASS retained ring marker entry pc=53e91 instructions="<<marker.timing.instructions
+                         <<" cycles="<<marker.timing.cycles
+                         <<" prelude_in="<<nativeDeadline-nativeCount.instructions
+                         <<" continuation="<<std::hex<<marker.returns.top[0]<<std::dec<<'\n';
+
+                namespace scan=ti2::canonical_ring_marker_scan;
+                scan::Cursor search{output.registers,nativeCount,marker.returns,
+                                    {ref.reg(Reg_LA),ref.reg(Reg_LC),{}},marker.status,
+                                    scan::entry,marker.savedStatus};
+                constexpr unsigned controlSlot=23;
+                if(authoredRingMarker){
+                    // Directed peer sync evidence. Preserve the stock DO bound,
+                    // all clocks and the random state from the same prefix.
+                    const auto address=scan::firstSlot+controlSlot*scan::slotStride;
+                    const auto value=ti2::source_bindings::stored(0xedc987);
+                    native.put(source::Space::y,address,value);
+                    ref.put(MemArea_Y,address,value);
+                }
+                struct CountedEvidence {unsigned preludes,interrupts,tx;};
+                const auto runCounted=[&](auto& search,unsigned terminal,unsigned nativeBudget,unsigned originalBudget,
+                                          auto trackedRegister,unsigned trackedIndex,auto savedStatus,
+                                          auto terminalSavedStatus,auto retire){
+                    struct TxObservation {
+                        unsigned port=0;
+                        std::uint64_t instructions=0;
+                        Frame frame{};
+                    };
+                    using Prelude=std::array<std::uint64_t,11>;
+                    auto tx=std::make_unique<std::array<TxObservation,128>>();
+                    auto preludesSeen=std::make_unique<std::array<Prelude,512>>();
+                    unsigned txCount=0,preludeCount=0;
+                    bool overflow=false;
+                    const auto collect=[&](unsigned port,std::uint64_t& index,const Esai::TxFrame& words){
+                        if(txCount==tx->size()||words.size()>Frame{}.slots.size())overflow=true;
+                        else {
+                            auto& observation=(*tx)[txCount++];
+                            observation.port=port;
+                            observation.instructions=ref.dsp.getInstructionCounter();
+                            observation.frame.count=unsigned(words.size());
+                            for(unsigned slot=0;slot<observation.frame.count;++slot)
+                                for(unsigned lane=0;lane<6;++lane)
+                                    observation.frame.slots[slot][lane]=ti2::source_bindings::stored(words[slot][lane]);
+                        }
+                        ++index;
+                    };
+                    originalX.setWriteTxCallback([&](auto& index,const auto& words){collect(0,index,words);});
+                    originalY.setWriteTxCallback([&](auto& index,const auto& words){collect(1,index,words);});
+                    boardReference.setExecCallback([&](){
+                        if(preludeCount==preludesSeen->size())overflow=true;
+                        else (*preludesSeen)[preludeCount++]={ref.dsp.getInstructionCounter(),ref.dsp.getCycles(),
+                            unsigned(ref.dsp.getPC().var),ref.reg(Reg_SR),ref.reg(trackedRegister),ref.reg(Reg_LA),ref.reg(Reg_LC),
+                            ref.reg(Reg_SP),ref.reg(Reg_SSH),ref.reg(Reg_SSL),boardReference.getTargetClock()};
+                        return IPeripherals::MaxDelayCycles;
+                    });
+                    for(unsigned visit=0;visit<originalBudget&&unsigned(ref.dsp.getPC().var)!=terminal;++visit)
+                        ref.dsp.execInterpreter();
+                    originalX.setWriteTxCallback([&](auto& index,const auto& words){capture(0,index,words);});
+                    originalY.setWriteTxCallback([&](auto& index,const auto& words){capture(1,index,words);});
+                    boardReference.setExecCallback([](){return IPeripherals::MaxDelayCycles;});
+                    require(!overflow&&unsigned(ref.dsp.getPC().var)==terminal,
+                            "original counted span did not return within the frozen bounds");
+                    unsigned scannedTx=0,scannedPreludes=0,scannedInterrupts=0;
+                    for(unsigned visit=0;visit<nativeBudget&&search.pc!=terminal;++visit){
+                        const auto now=search.counters;
+                        const wait::irq::Context context{now.instructions,mode,true,true};
+                        const auto decision=board.interrupts.before(context);
+                        bool fast=false;
+                        if(decision.status==wait::irq::Status::admit){
+                            const wait::dispatch::Caller scanCaller{search.pc,search.status,true,true,true,true};
+                            const auto irq=wait::audio::interrupt(board,search.registers,now,context,scanCaller,read,code,writes,64);
+                            require(irq.status==wait::dispatch::Status::applied,"counted span IRQ rejected");
+                            search.counters=irq.counters;
+                            search.status=irq.handler.returnedStatus;
+                            mode=irq.context.mode;
+                            fast=irq.handler.fast;
+                            ++scannedInterrupts;
+                            publish();
+                            if(!fast)continue;
+                        }else if(decision.executePeripherals&&now.instructions>=nativeDeadline){
+                            const auto saved=savedStatus(search);
+                            const Prelude observed{now.instructions,now.cycles,search.pc,search.status,search.registers.r[trackedIndex],
+                                search.loop.address,search.loop.count,search.returns.size,search.returns.top[0],saved,nativeDeadline};
+                            if(scannedPreludes>=preludeCount||observed!=(*preludesSeen)[scannedPreludes]){
+                                std::cerr<<"counted-span prelude "<<scannedPreludes<<" mismatched observed/original";
+                                for(unsigned i=0;scannedPreludes<preludeCount&&i<observed.size();++i)
+                                    std::cerr<<' '<<std::hex<<observed[i]<<'/'<<(*preludesSeen)[scannedPreludes][i];
+                                std::cerr<<std::dec<<'\n';
+                            }
+                            require(scannedPreludes<preludeCount&&observed==(*preludesSeen)[scannedPreludes++],
+                                    "counted span reached a different original board prelude");
+                            clockBoard->audio=board;
+                            const auto serviced=fullBoard::service(*clockBoard,now,context,input,writes);
+                            require(serviced&&!serviced.host.vector,"counted span board prelude rejected");
+                            board=clockBoard->audio;
+                            nativeDeadline=serviced.nextVisitAt;
+                            for(unsigned port=0;port<2;++port){
+                                const auto& lane=serviced.audio.serialResult.tx[port];
+                                if(!lane.transmitFramePublished)continue;
+                                require(scannedTx<txCount,"unexpected native counted span TX frame");
+                                const auto& original=(*tx)[scannedTx++];
+                                require(port==original.port&&now.instructions==original.instructions&&
+                                        lane.frame.count==original.frame.count,"counted span TX chronology differs");
+                                for(unsigned slot=0;slot<lane.frame.count;++slot)
+                                    require(lane.frame.slots[slot]==original.frame.slots[slot],"counted span TX content differs");
+                            }
+                            publish();
+                        }else{
+                            require(decision.executePeripherals||decision.status==wait::irq::Status::prevented,
+                                    "counted span ordinary instruction lacks board admission");
+                        }
+                        require(retire(search),"counted-span ordinary instruction rejected");
+                        mode.mask=(search.status>>8)&3u;
+                        mode.arithmetic=search.status&0x326c00u;
+                        if(fast){
+                            require(board.interrupts.completeFastOrdinary({search.counters.instructions,mode,true,true})
+                                    ==wait::irq::Status::ready,"counted span fast IRQ left its instruction unretired");
+                        }else mode.prevented=false;
+                        publish();
+                    }
+                    const auto actual=counters();
+                    if(search.counters.instructions!=actual.instructions||search.counters.cycles!=actual.cycles)
+                        std::cerr<<"counted-span terminal "<<std::hex<<terminal<<std::dec
+                                 <<" counters "<<search.counters.instructions<<'/'<<actual.instructions<<" instructions, "
+                                 <<search.counters.cycles<<'/'<<actual.cycles<<" cycles\n";
+                    require(search.pc==terminal&&search.counters.instructions==actual.instructions&&
+                            search.counters.cycles==actual.cycles&&scannedPreludes==preludeCount&&scannedTx==txCount&&
+                            nativeDeadline==boardReference.getTargetClock()&&search.status==ref.reg(Reg_SR)&&
+                            search.returns.size==ref.reg(Reg_SP)&&search.returns.top[0]==ref.reg(Reg_SSH)&&
+                            terminalSavedStatus(search)==ref.reg(Reg_SSL)&&search.loop.address==ref.reg(Reg_LA)&&search.loop.count==ref.reg(Reg_LC),
+                            "counted span returned with different CPU, register stack or timeline state");
+                    unsigned pending=0;
+                    for(unsigned vector=0;vector<0x80;++vector)pending+=ref.dsp.hasPendingInterrupt(vector);
+                    require(pending==board.interrupts.pendingCount(),"counted span returned with different pending interrupts");
+                    for(unsigned i=0;i<pending;++i)
+                        require(ref.dsp.hasPendingInterrupt(board.interrupts.pendingAt(i)->vector),"counted span pending vector differs");
+                    return CountedEvidence{scannedPreludes,scannedInterrupts,scannedTx};
+                };
+                const auto scanBegan=nativeCount;
+                const auto phaseA=native.read(source::Space::y,0x4a);
+                const auto phaseB=native.read(source::Space::y,0x4b);
+                const auto ringEvidence=runCounted(search,scan::terminal,4096,32,Reg_R0,0,
+                    [](const auto& state){return state.loop.saved?state.loop.saved->status:*state.callStatus;},
+                    [&](const auto&){return callerSavedStatus;},[&](auto& state){
+                        const auto status=scan::step(state,read,writes,true);
+                        return status==scan::Status::applied||status==scan::Status::complete;
+                    });
+                const auto scannedPreludes=ringEvidence.preludes;
+                const auto scannedInterrupts=ringEvidence.interrupts;
+                const auto scannedTx=ringEvidence.tx;
+                require((authoredRingMarker?search.found&&search.iterations==controlSlot+1:search.iterations==scan::slotCount)&&
+                        scannedPreludes&&scannedTx&&scannedInterrupts,"ring scan did not exercise its declared control");
+                output.registers=search.registers;
+                nativeCount=search.counters;
+                compareRegisters(scan::terminal);
+                native.compare(ref);
+                require(native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                        "ring scan changed the retained source random history");
+                ++summary.images;
+                std::cout<<"PASS retained ring marker scan pc=53846 authored="<<authoredRingMarker
+                         <<" iterations="<<search.iterations<<" found="<<search.found
+                         <<" preludes="<<scannedPreludes<<" interrupts="<<scannedInterrupts<<" TX="<<scannedTx
+                         <<" instructions="<<nativeCount.instructions-scanBegan.instructions
+                         <<" cycles="<<nativeCount.cycles-scanBegan.cycles
+                         <<" next_midi_service="<<std::hex<<ref.bits(MemArea_X,0x5595e)<<std::dec<<'\n';
+
+                if(!authoredRingMarker){
+                    const auto midiBegan=nativeCount;
+                    const auto midiPreludes=preludes;
+                    const auto midiInterrupts=tempoInterrupts;
+                    require(ref.bits(MemArea_X,0x5595e)==midi::returnBody&&
+                            ref.bits(MemArea_X,0x482c2)==0x522be,
+                            "untouched MIDI receiver entries do not match the declared idle contract");
+                    cursor={search.registers,search.returns,search.counters,search.status,search.pc,{},{},{},0};
+                    const auto midiRetirements=runTempoSpan(midi::globalEntry,tempo::End::clock,true);
+                    require(native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "retained MIDI services changed the random phase history");
+                    require(cursor.returns.size==search.returns.size+1&&cursor.returns.top[0]==0x5384d,
+                            "retained global caller did not publish its authentic return frame");
+                    std::cout<<"PASS retained MIDI queue/panel receive pc=5630a retirements="<<midiRetirements
+                             <<" instructions="<<nativeCount.instructions-midiBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-midiBegan.cycles
+                             <<" preludes="<<preludes-midiPreludes
+                             <<" interrupts="<<tempoInterrupts-midiInterrupts<<'\n';
+                    const auto globalBegan=nativeCount;
+                    const auto globalPreludes=preludes;
+                    const auto globalInterrupts=tempoInterrupts;
+                    const auto globalRetirements=runTempoSpan(tempo::arpeggiatorPartEntry,tempo::End::globalControl);
+                    require(native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "retained global program selection changed shared phase history");
+                    require(cursor.returns.size==search.returns.size+3&&cursor.returns.top[0]==0x560ce&&
+                            cursor.returns.top[1]==0x56330&&cursor.returns.top[2]==0x5384d,
+                            "retained arpeggiator part caller did not publish its original return frames");
+                    std::cout<<"PASS retained selected-program callback and program walk pc=257 retirements="<<globalRetirements
+                             <<" instructions="<<nativeCount.instructions-globalBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-globalBegan.cycles
+                             <<" preludes="<<preludes-globalPreludes
+                             <<" interrupts="<<tempoInterrupts-globalInterrupts<<'\n';
+                    const auto partBegan=nativeCount;
+                    namespace part=ti2::canonical_part_context;
+                    auto aggregatePart=cursor.registers;
+                    Journal aggregateWrites;
+                    require(part::process(part::Entry::part257,aggregatePart,read,aggregateWrites)==part::Status::applied,
+                            "existing part resolver rejected the live entry");
+                    const auto partRetirements=runTempoSpan(tempo::arpeggiatorPartReturn,tempo::End::globalControl);
+                    require(cursor.registers.r[1]==aggregatePart.r[1]&&cursor.registers.r[4]==aggregatePart.r[4]&&
+                            cursor.registers.n[4]==aggregatePart.n[4]&&cursor.registers.b==aggregatePart.b&&
+                            aggregateWrites.size()==2,"timed and aggregate part resolution differ");
+                    for(unsigned i=0;i<aggregateWrites.size();++i){
+                        const auto& record=*aggregateWrites.at(i);
+                        require(record.address==i*0x1000000u&&
+                                native.read(i?source::Space::y:source::Space::x,0)==record.value,
+                                "timed and aggregate part resolution publish different scratch words");
+                    }
+                    const auto partInstructions=nativeCount.instructions-partBegan.instructions;
+                    const auto partCycles=nativeCount.cycles-partBegan.cycles;
+                    const auto callbackBegan=nativeCount;
+                    const auto callbackPreludes=preludes;
+                    const auto callbackInterrupts=tempoInterrupts;
+                    const auto callbackRetirements=runTempoSpan(tempo::pendingReleaseEntry,tempo::End::globalControl);
+                    const bool activeArpeggio=cursor.pc==tempo::arpeggiatorService;
+                    require(cursor.returns.size==search.returns.size+(activeArpeggio?3u:2u)&&
+                            cursor.returns.top[0]==(activeArpeggio?0x560d5u:0x56332u)&&
+                            cursor.returns.top[1]==(activeArpeggio?0x56330u:0x5384du)&&
+                            (!activeArpeggio||cursor.returns.top[2]==0x5384d)&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "timed part dispatch lost its live frames or random phase");
+                    std::cout<<"PASS retained part resolution callback="<<std::hex<<cursor.pc<<std::dec
+                             <<" part_retirements="<<partRetirements<<" part_instructions="<<partInstructions
+                             <<" part_cycles="<<partCycles<<" callback_retirements="<<callbackRetirements
+                             <<" callback_instructions="<<nativeCount.instructions-callbackBegan.instructions
+                             <<" callback_cycles="<<nativeCount.cycles-callbackBegan.cycles
+                             <<" preludes="<<preludes-callbackPreludes<<" interrupts="<<tempoInterrupts-callbackInterrupts<<'\n';
+                    require(!activeArpeggio,"untouched stream selected the active ARP continuation");
+                    const auto highWater=ref.get(MemArea_X,0x49236);
+                    const auto deferredPart=ref.get(MemArea_X,0x4923c);
+                    const auto slotAddress=dsp_lab::runtime::advanceDsp56300Address24(
+                        0x50,0x2c,cursor.registers.m[0],dsp_lab::runtime::AddressDirection::add);
+                    require(slotAddress.has_value(),"missing retained release slot addressing");
+                    const auto slotTag=ref.get(MemArea_Y,*slotAddress);
+                    std::cout<<"retained pending release high_water="<<highWater<<" deferred_part="<<deferredPart
+                             <<" slot_address="<<std::hex<<*slotAddress<<" slot_tag="<<(unsigned(slotTag)&0xffffffu)
+                             <<std::dec<<'\n';
+                    require(highWater==1&&deferredPart==0&&slotTag!=-0x10000,
+                            "actual retained pending release requires a different timed owner");
+                    namespace release=ti2::canonical_pending_release;
+                    auto aggregateRelease=cursor.registers;
+                    Journal releaseWrites;
+                    release::Result releaseResult;
+                    require(release::process(release::Entry::service53632,aggregateRelease,read,releaseWrites,releaseResult)
+                            ==release::Status::applied&&!releaseResult.releases&&!releaseWrites.size(),
+                            "existing pending release helper disagrees with the untouched queue state");
+                    const auto releaseBegan=nativeCount;
+                    const auto releasePreludes=preludes;
+                    const auto releaseInterrupts=tempoInterrupts;
+                    const auto releaseRetirements=runTempoSpan(tempo::pendingReleaseReturn,tempo::End::globalControl);
+                    require(cursor.registers.r[0]==aggregateRelease.r[0]&&cursor.registers.n[0]==aggregateRelease.n[0]&&
+                            cursor.registers.a==aggregateRelease.a&&cursor.registers.b==aggregateRelease.b&&
+                            cursor.registers.x0==aggregateRelease.x0&&cursor.registers.y0==aggregateRelease.y0&&
+                            cursor.registers.y1==aggregateRelease.y1,"timed and aggregate pending release differ");
+                    const auto nextGlobalBegan=nativeCount;
+                    require(ref.bits(MemArea_X,0x482e3)==0,"retained MIDI dump requires an active queue owner");
+                    const auto nextGlobalRetirements=runTempoSpan(tempo::globalScratchEntry,tempo::End::globalControl);
+                    require(cursor.returns.size==search.returns.size+2&&cursor.returns.top[0]==0x56336&&
+                            cursor.returns.top[1]==0x5384d&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "next global input call lost its live frames or random phase");
+                    std::cout<<"PASS retained pending release and MIDI dump pc=530b6 release_groups="<<releaseRetirements
+                             <<" release_instructions="<<nextGlobalBegan.instructions-releaseBegan.instructions
+                             <<" release_cycles="<<nextGlobalBegan.cycles-releaseBegan.cycles
+                             <<" dump_retirements="<<nextGlobalRetirements
+                             <<" dump_instructions="<<nativeCount.instructions-nextGlobalBegan.instructions
+                             <<" dump_cycles="<<nativeCount.cycles-nextGlobalBegan.cycles
+                             <<" preludes="<<preludes-releasePreludes<<" interrupts="<<tempoInterrupts-releaseInterrupts<<'\n';
+                    namespace globalInput=ti2::canonical_global_input;
+                    auto aggregateScratch=cursor.registers;
+                    Journal scratchWrites;
+                    require(globalInput::process(globalInput::Entry::scratch530B6,aggregateScratch,read,scratchWrites)
+                            ==globalInput::Status::applied&&scratchWrites.size()==6,
+                            "existing scratch producer rejected the live input");
+                    const auto scratchBegan=nativeCount;
+                    const auto scratchPreludes=preludes;
+                    const auto scratchInterrupts=tempoInterrupts;
+                    const auto scratchRetirements=runTempoSpan(tempo::globalScratchReturn,tempo::End::globalControl);
+                    require(cursor.registers.a==aggregateScratch.a,"timed and aggregate scratch accumulators differ");
+                    for(unsigned i=0;i<scratchWrites.size();++i){
+                        const auto& record=*scratchWrites.at(i);
+                        require(native.read(record.address>>24?source::Space::y:source::Space::x,
+                                            record.address&0xffffffu)==record.value,
+                                "timed and aggregate global scratch publications differ");
+                    }
+                    const auto controlBegan=nativeCount;
+                    const auto controlRetirements=runTempoSpan(tempo::globalControllerLoop,tempo::End::globalControl);
+                    require(cursor.returns.size==search.returns.size+2&&cursor.returns.top[0]==0x56338&&
+                            cursor.returns.top[1]==0x5384d&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "global controller loop lost its live frames or random phase");
+                    unsigned activeRecords=0;
+                    for(unsigned i=0;i<16;++i)
+                        activeRecords+=ref.get(MemArea_X,0x49951+i*7)!=0;
+                    std::cout<<"PASS retained scratch and controller setup pc=c1c scratch_retirements="<<scratchRetirements
+                             <<" scratch_instructions="<<controlBegan.instructions-scratchBegan.instructions
+                             <<" scratch_cycles="<<controlBegan.cycles-scratchBegan.cycles
+                             <<" setup_retirements="<<controlRetirements
+                             <<" setup_instructions="<<nativeCount.instructions-controlBegan.instructions
+                             <<" setup_cycles="<<nativeCount.cycles-controlBegan.cycles
+                             <<" preludes="<<preludes-scratchPreludes<<" interrupts="<<tempoInterrupts-scratchInterrupts
+                             <<" active_records="<<activeRecords
+                             <<" prelude_in="<<nativeDeadline-nativeCount.instructions<<'\n';
+                    require(!activeRecords,"retained controller scan requires an active-record clock owner");
+                    namespace control=ti2::canonical_control_service;
+                    auto aggregateControls=cursor.registers;
+                    Journal controlWrites;
+                    control::Result controlResult;
+                    require(control::process(control::Entry::ordinaryC1C,aggregateControls,read,controlWrites,controlResult)
+                            ==control::Status::applied&&!controlResult.callbacks&&!controlWrites.size(),
+                            "existing control service disagrees with the untouched descriptors");
+                    const auto controllerBegan=nativeCount;
+                    const auto controllerDeadline=nativeDeadline;
+                    const auto previousLoopAddress=ref.reg(Reg_LA);
+                    const auto previousLoopCount=ref.reg(Reg_LC);
+                    const auto controllerRetirements=runTempoSpan(tempo::globalControlServiceReturn,tempo::End::globalControl);
+                    require(cursor.registers.r[5]==aggregateControls.r[5]&&cursor.registers.a==aggregateControls.a&&
+                            cursor.registers.x0==aggregateControls.x0&&cursor.returns.size==search.returns.size+1&&
+                            cursor.returns.top[0]==0x5384d&&ref.reg(Reg_LA)==previousLoopAddress&&
+                            ref.reg(Reg_LC)==previousLoopCount&&nativeDeadline==controllerDeadline&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "retained idle controller scan lost its registers, live deadline or phase history");
+                    std::cout<<"PASS retained idle controller scan pc=56338 retirements="<<controllerRetirements
+                             <<" instructions="<<nativeCount.instructions-controllerBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-controllerBegan.cycles
+                             <<" prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" reset_count="<<ref.get(MemArea_X,0x484a0)<<" reset_hold="<<ref.get(MemArea_X,0x484b3)<<'\n';
+                    namespace reset=ti2::canonical_global_reset;
+                    auto aggregateReset=cursor.registers;
+                    Journal resetWrites;
+                    reset::Result resetResult;
+                    RejectResetCall unsupportedResetCall;
+                    require(reset::process(reset::Entry::service52F9D,aggregateReset,read,resetWrites,
+                                           unsupportedResetCall,resetResult)==reset::Status::applied&&
+                            resetWrites.size()==2&&!resetResult.resetMessages&&!resetResult.outputMessages,
+                            "existing reset service disagrees with the retained countdown");
+                    const auto resetBegan=nativeCount;
+                    const auto resetRetirements=runTempoSpan(tempo::globalResetReturn,tempo::End::globalControl);
+                    require(cursor.registers.a==aggregateReset.a&&cursor.registers.x0==aggregateReset.x0,
+                            "timed and aggregate reset countdown registers differ");
+                    for(unsigned i=0;i<resetWrites.size();++i){
+                        const auto& word=*resetWrites.at(i);
+                        require(native.read(source::Space::x,word.address)==word.value,
+                                "timed and aggregate reset countdown stores differ");
+                    }
+                    const auto seedBegan=nativeCount;
+                    auto aggregateSeed=cursor.registers;
+                    Journal seedWrites;
+                    ti2::canonical_voice_initialization::Reject seedCalls;
+                    require(bool(ti2::canonical_voice_initialization::process(tempo::seedEntry,aggregateSeed,read,
+                                                                             seedWrites,seedCalls))&&seedWrites.size()==6,
+                            "existing seed producer rejected the live cells");
+                    const auto seedRetirements=runTempoSpan(tempo::seedLoop,tempo::End::globalControl);
+                    require(cursor.returns.size==search.returns.size+2&&cursor.returns.top[0]==tempo::seedReturn&&
+                            cursor.returns.top[1]==0x5384d&&native.read(source::Space::y,0x4a)==phaseA&&
+                            native.read(source::Space::y,0x4b)==phaseB,
+                            "retained seed preparation lost its live frames or phase history");
+                    std::cout<<"PASS retained reset and seed setup pc=92a reset_retirements="<<resetRetirements
+                             <<" reset_instructions="<<seedBegan.instructions-resetBegan.instructions
+                             <<" reset_cycles="<<seedBegan.cycles-resetBegan.cycles
+                             <<" seed_retirements="<<seedRetirements
+                             <<" seed_instructions="<<nativeCount.instructions-seedBegan.instructions
+                             <<" seed_cycles="<<nativeCount.cycles-seedBegan.cycles
+                             <<" prelude_in="<<nativeDeadline-nativeCount.instructions<<'\n';
+                    const auto seedLoopBegan=nativeCount;
+                    cursor.loop={ref.reg(Reg_LA),ref.reg(Reg_LC),{}};
+                    const auto seedEvidence=runCounted(cursor,tempo::seedLoopReturn,64,1,Reg_R2,2,
+                        [](const auto& state){return *state.savedStatus();},
+                        [](const auto& state){return *state.savedStatus();},[&](auto& state){
+                            const auto status=tempo::step(state,read,writes,true,tempo::End::globalControl);
+                            return status==tempo::Status::applied||status==tempo::Status::complete;
+                        });
+                    output.registers=cursor.registers;
+                    nativeCount=cursor.counters;
+                    compareRegisters(tempo::seedLoopReturn);
+                    native.compare(ref);
+                    ++summary.images;
+                    const auto seedFinishBegan=nativeCount;
+                    const auto seedFinishRetirements=runTempoSpan(tempo::seedReturn,tempo::End::globalControl);
+                    require(seedEvidence.preludes&&cursor.registers.a==aggregateSeed.a&&cursor.registers.b==aggregateSeed.b&&
+                            cursor.registers.r[2]==aggregateSeed.r[2]&&cursor.registers.m[2]==aggregateSeed.m[2]&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "timed seed return differs from the existing seed owner");
+                    for(unsigned i=0;i<seedWrites.size();++i){
+                        const auto& word=*seedWrites.at(i);
+                        const auto last=seedWrites.latest(word.address);
+                        require(last&&native.read(word.address>>24?source::Space::y:source::Space::x,
+                                                  word.address&0xffffffu)==*last,"seed history differs from the existing owner");
+                    }
+                    std::cout<<"PASS retained timed seed pc=5633b loop_instructions="
+                             <<seedFinishBegan.instructions-seedLoopBegan.instructions
+                             <<" loop_cycles="<<seedFinishBegan.cycles-seedLoopBegan.cycles
+                             <<" preludes="<<seedEvidence.preludes<<" interrupts="<<seedEvidence.interrupts
+                             <<" TX="<<seedEvidence.tx<<" finish_retirements="<<seedFinishRetirements
+                             <<" prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" input_scratch="<<ref.get(MemArea_Y,0xb52)
+                             <<" input_filter="<<ref.get(MemArea_X,0x48298)
+                             <<" input_attenuate="<<ref.get(MemArea_X,0x48297)
+                             <<" lfo_callback="<<std::hex<<ref.bits(MemArea_Y,0xb11)<<std::dec<<'\n';
+                    namespace inputMixer=ti2::canonical_global_input_mixer;
+                    auto aggregateMixer=cursor.registers;
+                    Journal inputWrites;
+                    inputMixer::Reject noInputHandler;
+                    require(bool(inputMixer::process(inputMixer::Entry::service50565,aggregateMixer,read,
+                                                     inputWrites,noInputHandler))&&!inputWrites.size(),
+                            "existing input mixer rejected the untouched input cues");
+                    const auto mixerBegan=nativeCount;
+                    const auto mixerRetirements=runTempoSpan(tempo::inputMixerReturn,tempo::End::globalControl);
+                    require(cursor.registers.a==aggregateMixer.a,"timed and aggregate input mixer accumulators differ");
+                    auto aggregateConditioner=cursor.registers;
+                    require(globalInput::process(globalInput::Entry::serviceD84,aggregateConditioner,read,inputWrites)
+                            ==globalInput::Status::applied&&!inputWrites.size(),
+                            "existing input conditioner rejected the untouched input flags");
+                    const auto conditionerBegan=nativeCount;
+                    const auto conditionerRetirements=runTempoSpan(tempo::inputConditionerReturn,tempo::End::globalControl);
+                    require(cursor.registers.a==aggregateConditioner.a,
+                            "timed and aggregate input conditioner accumulators differ");
+                    const auto selectorBegan=nativeCount;
+                    const auto selectorRetirements=runTempoSpan(tempo::selectedLfoEntry,tempo::End::globalControl);
+                    require(cursor.returns.size==search.returns.size+2&&cursor.returns.top[0]==tempo::lfoSelectorReturn&&
+                            cursor.returns.top[1]==0x5384d&&native.read(source::Space::y,0x4a)==phaseA&&
+                            native.read(source::Space::y,0x4b)==phaseB,
+                            "selected LFO timing entry lost its original frame or phase history");
+                    std::cout<<"PASS retained input and LFO selection pc=4f1dc mixer_retirements="<<mixerRetirements
+                             <<" mixer_instructions="<<conditionerBegan.instructions-mixerBegan.instructions
+                             <<" mixer_cycles="<<conditionerBegan.cycles-mixerBegan.cycles
+                             <<" conditioning_retirements="<<conditionerRetirements
+                             <<" conditioning_instructions="<<selectorBegan.instructions-conditionerBegan.instructions
+                             <<" conditioning_cycles="<<selectorBegan.cycles-conditionerBegan.cycles
+                             <<" selection_retirements="<<selectorRetirements
+                             <<" selection_instructions="<<nativeCount.instructions-selectorBegan.instructions
+                             <<" selection_cycles="<<nativeCount.cycles-selectorBegan.cycles
+                             <<" prelude_in="<<nativeDeadline-nativeCount.instructions<<'\n';
+                    const auto checkCurve=[&](const char* label,unsigned continuation){
+                        const auto lfoBegan=nativeCount;
+                        const auto preludesBegan=preludes;
+                        const auto interruptsBegan=tempoInterrupts;
+                        const auto lfoPartRetirements=runTempoSpan(tempo::lfoCurveEntry,tempo::End::globalControl);
+                        auto aggregateCurve=cursor.registers;
+                        Journal curveWrites;
+                        namespace curve=ti2::canonical_budget;
+                        require(curve::process(curve::Entry::interpolate1A8,aggregateCurve,read,curveWrites)
+                                ==curve::Status::applied&&curveWrites.size()==1,
+                                "existing interpolation rejected the original LFO coordinates");
+                        const auto curveBegan=nativeCount;
+                        const auto lfoCurveRetirements=runTempoSpan(continuation,tempo::End::globalControl);
+                        require(cursor.registers.a==aggregateCurve.a&&cursor.registers.r[4]==aggregateCurve.r[4]&&
+                                cursor.registers.x0==aggregateCurve.x0&&cursor.registers.x1==aggregateCurve.x1&&
+                                native.read(source::Space::y,0x4847a)==curveWrites.at(0)->value&&
+                                cursor.returns.size==search.returns.size+2&&cursor.returns.top[0]==tempo::lfoSelectorReturn&&
+                                cursor.returns.top[1]==0x5384d&&native.read(source::Space::y,0x4a)==phaseA&&
+                                native.read(source::Space::y,0x4b)==phaseB,
+                                "timed LFO interpolation differs from its aggregate routine or lost the original state");
+                        std::cout<<"PASS retained "<<label<<" LFO curve pc="<<std::hex<<continuation<<std::dec
+                                 <<" setup_retirements="<<lfoPartRetirements
+                                 <<" setup_instructions="<<curveBegan.instructions-lfoBegan.instructions
+                                 <<" setup_cycles="<<curveBegan.cycles-lfoBegan.cycles
+                                 <<" curve_retirements="<<lfoCurveRetirements
+                                 <<" curve_instructions="<<nativeCount.instructions-curveBegan.instructions
+                                 <<" curve_cycles="<<nativeCount.cycles-curveBegan.cycles
+                                 <<" prelude_in="<<nativeDeadline-nativeCount.instructions
+                                 <<" preludes="<<preludes-preludesBegan<<" interrupts="<<tempoInterrupts-interruptsBegan
+                                 <<" role="<<ref.get(MemArea_Y,0x48293)<<" lfo_clock="<<ref.get(MemArea_X,0x4806d)<<'\n';
+                    };
+                    namespace lfoTiming=ti2::canonical_selected_lfo_timing;
+                    const auto checkRate=[&](const char* label,lfoTiming::Entry entry,unsigned continuation){
+                        auto aggregateRate=cursor.registers;
+                        Journal rateWrites;
+                        require(lfoTiming::process(entry,aggregateRate,read,code,rateWrites)
+                                ==lfoTiming::Status::applied&&rateWrites.size()>=1&&rateWrites.size()<=2,
+                                "existing LFO rate owner rejected the observed role and controls");
+                        const auto rateBegan=nativeCount;
+                        const auto rateRetirements=runTempoSpan(continuation,tempo::End::globalControl);
+                        require(cursor.registers.b==aggregateRate.b&&cursor.registers.x0==aggregateRate.x0&&
+                                cursor.registers.y0==aggregateRate.y0&&cursor.returns.size==search.returns.size+2&&
+                                cursor.returns.top[0]==tempo::lfoSelectorReturn&&cursor.returns.top[1]==0x5384d&&
+                                native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                                "timed LFO rate differs from its aggregate routine or lost the original state");
+                        for(unsigned i=0;i<rateWrites.size();++i){
+                            const auto& word=*rateWrites.at(i);
+                            const auto bank=word.address>>24;
+                            const auto address=word.address&0xffffffu;
+                            const auto value=bank==2?code(address):read(source::Space(bank),address);
+                            require(value&&*value==word.value,"timed and aggregate LFO rate stores differ");
+                        }
+                        std::cout<<"PASS retained "<<label<<" LFO rate pc="<<std::hex<<continuation<<std::dec
+                                 <<" retirements="<<rateRetirements
+                                 <<" instructions="<<nativeCount.instructions-rateBegan.instructions
+                                 <<" cycles="<<nativeCount.cycles-rateBegan.cycles<<" stores="<<rateWrites.size()
+                                 <<" prelude_in="<<nativeDeadline-nativeCount.instructions<<'\n';
+                    };
+                    checkCurve("first",tempo::firstLfoCurveReturn);
+                    checkRate("first",lfoTiming::Entry::first4F13B,tempo::firstLfoRateReturn);
+                    checkCurve("second",tempo::secondLfoCurveReturn);
+                    checkRate("second",lfoTiming::Entry::second4F154,tempo::secondLfoRateReturn);
+                    checkCurve("third",tempo::thirdLfoCurveReturn);
+                    constexpr unsigned timerControl=0xffff8f;
+                    const auto timerAtEntry=ti2::source_bindings::stored(boardReference.read(timerControl,Nop));
+                    const auto transportRead=[&](source::Space area,unsigned address)->std::optional<int>{
+                        if(area==source::Space::x&&address==timerControl)return timerAtEntry;
+                        return read(area,address);
+                    };
+                    auto aggregateTransport=cursor.registers;
+                    Journal transportWrites;
+                    require(lfoTiming::process(lfoTiming::Entry::third4F165,aggregateTransport,transportRead,code,transportWrites)
+                            ==lfoTiming::Status::applied&&transportWrites.size()==4,
+                            "aggregate LFO transport did not reach the original timer path");
+                    const auto transportBegan=nativeCount;
+                    const auto transportRetirements=runTempoSpan(tempo::lfoTimerEnable,tempo::End::globalControl);
+                    require(cursor.registers.a==aggregateTransport.a&&cursor.registers.b==aggregateTransport.b&&
+                            cursor.registers.y0==aggregateTransport.y0&&cursor.registers.y1==aggregateTransport.y1&&
+                            cursor.registers.x1==aggregateTransport.x1&&cursor.returns.size==search.returns.size+2&&
+                            cursor.returns.top[0]==tempo::lfoSelectorReturn&&cursor.returns.top[1]==0x5384d&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "timed LFO transport differs from its aggregate routine or lost the original state");
+                    for(unsigned i=0;i<2;++i){
+                        const auto& word=*transportWrites.at(i);
+                        const auto value=read(source::Space(word.address>>24),word.address&0xffffffu);
+                        require(value&&*value==word.value,"timed and aggregate LFO transport stores differ");
+                    }
+                    std::cout<<"PASS retained LFO transport pc=4f175 retirements="<<transportRetirements
+                             <<" instructions="<<nativeCount.instructions-transportBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-transportBegan.cycles
+                             <<" prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" timer="<<std::hex<<boardReference.read(timerControl,Nop)<<std::dec<<'\n';
+                    // The retained ESAI fixture disables timer ticks in both
+                    // arms. Their register writes are still live.
+                    fullBoard::timers::Snapshot timers;
+                    timers.observed=timers.nextService=timers.lastUpdate=nativeCount.instructions;
+                    timers.interval=2048;
+                    for(unsigned i=0;i<timers.timers.size();++i){
+                        const auto control=timerControl-4*i;
+                        timers.timers[i]={boardReference.read(control,Nop),boardReference.read(control-1,Nop),
+                                         boardReference.read(control-2,Nop),boardReference.read(control-3,Nop)};
+                    }
+                    require(!(timers.timers[0].control&1u)&&
+                            disabledTimerRegisters.emplace().prepareActual(timers)==fullBoard::timers::Status::applied,
+                            "original LFO timer register state needs another timer policy");
+                    const auto timerBegan=nativeCount;
+                    const auto timerRetirements=runTempoSpan(tempo::lfoSelectorReturn,tempo::End::globalControl);
+                    for(unsigned i=2;i<transportWrites.size();++i){
+                        const auto& word=*transportWrites.at(i);
+                        const auto bank=word.address>>24;
+                        const auto address=word.address&0xffffffu;
+                        const auto value=bank==2?code(address):read(source::Space(bank),address);
+                        require(value&&*value==word.value,"timed and aggregate LFO timer/vector publications differ");
+                    }
+                    require(cursor.returns.size==search.returns.size+1&&cursor.returns.top[0]==0x5384d&&
+                            cursor.registers.x0==aggregateTransport.x0&&native.read(source::Space::y,0x4a)==phaseA&&
+                            native.read(source::Space::y,0x4b)==phaseB,"LFO timer return lost its caller context");
+                    std::cout<<"PASS retained LFO timer and vector pc=5633f retirements="<<timerRetirements
+                             <<" instructions="<<nativeCount.instructions-timerBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-timerBegan.cycles
+                             <<" prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" serial_first="<<ref.get(MemArea_X,0x482be)
+                             <<" serial_second="<<ref.get(MemArea_X,0x482bf)
+                             <<" serial_count="<<ref.get(MemArea_Y,0x52059)<<'\n';
+                    const auto serialCallerBegan=nativeCount;
+                    const auto serialCallerRetirements=runTempoSpan(tempo::serialEntry,tempo::End::globalControl);
+                    require(cursor.returns.size==search.returns.size+2&&cursor.returns.top[0]==tempo::serialReturn&&
+                            cursor.returns.top[1]==0x5384d&&!mode.prevented,"serial gate has an unqualified caller");
+                    namespace serial=ti2::canonical_serial_sync;
+                    serial::Session<Journal,1> serialBody;
+                    auto aggregateSerial=cursor.registers;
+                    Journal serialWrites;
+                    const auto serialBegan=nativeCount;
+                    const auto quiet=nativeDeadline-serialBegan.instructions;
+                    require(quiet&&serialBody.begin(tempo::serialEntry,aggregateSerial,serialWrites,
+                                   {mode.arithmetic,mode.mask,serial::Processing::ordinary,mode.prevented})
+                                ==serial::Status::ready&&serialBody.certifyThrough(quiet-1)&&
+                            serialBody.resume(aggregateSerial,serialWrites,read,quiet)==serial::Status::applied,
+                            "native serial session requires the active serial handoff");
+                    const auto serialRetirements=runTempoSpan(tempo::serialReturn,tempo::End::globalControl);
+                    require(cursor.registers.a==aggregateSerial.a&&cursor.registers.b==aggregateSerial.b&&
+                            cursor.registers.x0==aggregateSerial.x0&&!serialWrites.size(),
+                            "timed serial return differs from the native serial session");
+                    const auto serialFinishBegan=nativeCount;
+                    const auto serialFinishRetirements=runTempoSpan(tempo::globalControlReturn,tempo::End::globalControl);
+                    require(cursor.returns.size==search.returns.size&&cursor.returns.top[0]==search.returns.top[0]&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "serial gate changed the original frame or phase history");
+                    std::cout<<"PASS retained serial gate pc=5384d caller_retirements="<<serialCallerRetirements
+                             <<" caller_instructions="<<serialBegan.instructions-serialCallerBegan.instructions
+                             <<" serial_retirements="<<serialRetirements
+                             <<" serial_instructions="<<serialFinishBegan.instructions-serialBegan.instructions
+                             <<" serial_cycles="<<serialFinishBegan.cycles-serialBegan.cycles
+                             <<" finish_retirements="<<serialFinishRetirements
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" frame_count="<<ref.get(MemArea_X,0x1fae)
+                             <<" frame_activity="<<ref.get(MemArea_X,0x1fab)
+                             <<" program_service="<<ref.get(MemArea_X,0x559fa)<<'\n';
+                    auto aggregateCounter=cursor.registers;
+                    Journal counterWrites;
+                    namespace frame=ti2::canonical_frame_utilities;
+                    frame::Reject noFrameCall;
+                    require(bool(frame::process(tempo::frameCounterEntry,aggregateCounter,read,counterWrites,noFrameCall))&&
+                            counterWrites.size()==1,"native frame counter rejected the live idle flags");
+                    const auto counterBegan=nativeCount;
+                    const auto counterRetirements=runTempoSpan(tempo::frameCounterReturn,tempo::End::postSerial);
+                    require(cursor.registers.a==aggregateCounter.a&&cursor.registers.b==aggregateCounter.b&&
+                            native.read(source::Space::x,0x1fae)==counterWrites.at(0)->value,
+                            "timed frame counter differs from the aggregate counter");
+                    const auto retiredBegan=nativeCount;
+                    const auto retiredRetirements=runTempoSpan(tempo::frameRetiredReturn,tempo::End::postSerial);
+                    auto aggregateProgram=cursor.registers;
+                    Journal programWrites;
+                    namespace frameService=ti2::canonical_frame_service;
+                    ti2::canonical_clock::detail::IO<decltype(read),Journal> programIO{read,programWrites};
+                    require(frameService::detail::execute(tempo::frameProgramService,aggregateProgram,programIO,
+                                                          frameService::RejectCalls{})&&
+                            programIO.status==frameService::Status::applied,
+                            "native program service needs a different callback owner");
+                    const auto programBegan=nativeCount;
+                    const auto programPreludes=preludes;
+                    const auto programInterrupts=tempoInterrupts;
+                    const auto programRetirements=runTempoSpan(tempo::frameProgramReturn,tempo::End::postSerial);
+                    require(cursor.registers.a==aggregateProgram.a&&cursor.registers.r[1]==aggregateProgram.r[1]&&
+                            cursor.registers.r[4]==aggregateProgram.r[4]&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB&&
+                            cursor.returns.size==search.returns.size&&cursor.returns.top[0]==search.returns.top[0],
+                            "timed program service differs or lost the original frame or phase history");
+                    for(unsigned i=0;i<programWrites.size();++i)
+                        require(programWrites.at(i)->address==0x54132,"timed program service unexpectedly used an authored target");
+                    if(const auto latest=programWrites.latest(0x54132))
+                        require(native.read(source::Space::x,0x54132)==*latest,"timed program service cursor store differs");
+                    std::cout<<"PASS retained post-serial program service pc=53853 counter_retirements="<<counterRetirements
+                             <<" counter_instructions="<<retiredBegan.instructions-counterBegan.instructions
+                             <<" counter_cycles="<<retiredBegan.cycles-counterBegan.cycles
+                             <<" retired_graph_retirements="<<retiredRetirements
+                             <<" program_retirements="<<programRetirements
+                             <<" program_instructions="<<nativeCount.instructions-programBegan.instructions
+                             <<" program_cycles="<<nativeCount.cycles-programBegan.cycles
+                             <<" program_preludes="<<preludes-programPreludes<<" program_interrupts="<<tempoInterrupts-programInterrupts
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" load="<<ref.get(MemArea_X,0x55248)<<" work="<<ref.get(MemArea_X,0x548d8)<<'\n';
+                    auto aggregateGovernor=cursor.registers;
+                    Journal governorWrites;
+                    namespace governor=ti2::canonical_load_governor;
+                    governor::Frontier frontier;
+                    require(governor::process(governor::Entry::prefix548EA,aggregateGovernor,read,governorWrites,frontier)
+                            ==governor::Status::applied&&governorWrites.size()==1&&frontier.delayNops&&
+                            frontier.nextEntry==tempo::governorMeterCall,"native governor prefix rejected the live idle flags");
+                    const auto governorBegan=nativeCount;
+                    const auto governorSetupRetirements=runTempoSpan(tempo::governorDelay,tempo::End::postSerial);
+                    require(unsigned(ti2::wave_cache::transfer(cursor.registers.a))==frontier.delayNops,
+                            "governor idle loop count disagrees with the native prefix");
+                    const auto governorDelayBegan=nativeCount;
+                    cursor.loop={ref.reg(Reg_LA),ref.reg(Reg_LC),{}};
+                    const auto governorEvidence=runCounted(cursor,tempo::governorDelayReturn,frontier.delayNops+64,1,Reg_R7,7,
+                        [](const auto& state){return *state.savedStatus();},
+                        [](const auto& state){return *state.savedStatus();},[&](auto& state){
+                            const auto status=tempo::step(state,read,writes,true,tempo::End::postSerial,1,code);
+                            return status==tempo::Status::applied||status==tempo::Status::complete;
+                        });
+                    output.registers=cursor.registers;
+                    nativeCount=cursor.counters;
+                    compareRegisters(tempo::governorDelayReturn);
+                    native.compare(ref);
+                    ++summary.images;
+                    const auto governorFinishBegan=nativeCount;
+                    const auto governorFinishRetirements=runTempoSpan(tempo::governorMeterCall,tempo::End::postSerial);
+                    require(cursor.registers.a==aggregateGovernor.a&&cursor.registers.x0==aggregateGovernor.x0&&
+                            native.read(source::Space::x,0x548ce)==governorWrites.at(0)->value&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB&&
+                            cursor.returns.size==search.returns.size+1&&cursor.returns.top[0]==tempo::governorReturn,
+                            "governor prefix disagrees with its native aggregate or lost the live phase history");
+                    std::cout<<"PASS retained governor prefix pc=54902 setup_retirements="<<governorSetupRetirements
+                             <<" setup_instructions="<<governorDelayBegan.instructions-governorBegan.instructions
+                             <<" setup_cycles="<<governorDelayBegan.cycles-governorBegan.cycles
+                             <<" idle_nops="<<frontier.delayNops
+                             <<" loop_instructions="<<governorFinishBegan.instructions-governorDelayBegan.instructions
+                             <<" loop_cycles="<<governorFinishBegan.cycles-governorDelayBegan.cycles
+                             <<" loop_preludes="<<governorEvidence.preludes<<" loop_interrupts="<<governorEvidence.interrupts
+                             <<" loop_TX="<<governorEvidence.tx<<" finish_retirements="<<governorFinishRetirements
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions<<'\n';
+                    auto aggregateMeter=cursor.registers;
+                    auto aggregateGovernorTail=cursor.registers;
+                    Journal meterWrites;
+                    Journal governorTailWrites;
+                    namespace budget=ti2::canonical_budget;
+                    require(budget::process(budget::Entry::ringMeter55267,aggregateMeter,read,meterWrites)
+                            ==budget::Status::applied&&meterWrites.size()==1,
+                            "native ring meter rejected the live ring inputs");
+                    governor::Frontier tailFrontier;
+                    require(governor::process(governor::Entry::resume54902,aggregateGovernorTail,read,governorTailWrites,tailFrontier)
+                            ==governor::Status::applied&&tailFrontier.loads==1&&!tailFrontier.steals&&
+                            !tailFrontier.qualityRequests,"native governor continuation rejected the live load state");
+                    const auto meterBegan=nativeCount;
+                    const auto meterRetirements=runTempoSpan(tempo::governorMeterReturn,tempo::End::postSerial);
+                    require(cursor.registers.a==aggregateMeter.a&&cursor.registers.b==aggregateMeter.b&&
+                            cursor.registers.x0==aggregateMeter.x0&&cursor.registers.x1==aggregateMeter.x1&&
+                            cursor.registers.y0==aggregateMeter.y0&&cursor.registers.y1==aggregateMeter.y1&&
+                            native.read(source::Space::x,0x55249)==meterWrites.at(0)->value&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "timed ring meter differs from its native aggregate or changed the live phase history");
+                    std::cout<<"PASS retained governor ring meter pc=54904 retirements="<<meterRetirements
+                             <<" instructions="<<nativeCount.instructions-meterBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-meterBegan.cycles
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" load_d0="<<ref.get(MemArea_X,0x548d0)<<" load_d4="<<ref.get(MemArea_X,0x548d4)
+                             <<" quality_current="<<ref.get(MemArea_X,0x54a2d)
+                             <<" quality_override="<<ref.get(MemArea_X,0x54a2f)<<'\n';
+                    const auto loadBegan=nativeCount;
+                    const auto loadRetirements=runTempoSpan(tempo::governorQualityEntry,tempo::End::postSerial);
+                    auto aggregateQuality=cursor.registers;
+                    Journal qualityWrites;
+                    require(bool(ti2::canonical_quality::process(tempo::governorQualityEntry,aggregateQuality,read,qualityWrites))&&
+                            qualityWrites.size()>1,"native quality tables rejected the live selector request");
+                    const auto qualityBegan=nativeCount;
+                    const auto qualityRetirements=runTempoSpan(tempo::governorQualitySelectors,tempo::End::postSerial);
+                    require(cursor.returns.size==search.returns.size+2&&cursor.returns.top[0]==tempo::governorQualityReturn&&
+                            cursor.returns.top[1]==tempo::governorReturn&&native.read(source::Space::y,0x4a)==phaseA&&
+                            native.read(source::Space::y,0x4b)==phaseB,
+                            "governor quality request lost the live governor frame or source phase state");
+                    std::cout<<"PASS retained low-load quality request pc=54a3e load_retirements="<<loadRetirements
+                             <<" load_instructions="<<qualityBegan.instructions-loadBegan.instructions
+                             <<" load_cycles="<<qualityBegan.cycles-loadBegan.cycles
+                             <<" quality_retirements="<<qualityRetirements
+                             <<" quality_instructions="<<nativeCount.instructions-qualityBegan.instructions
+                             <<" quality_cycles="<<nativeCount.cycles-qualityBegan.cycles
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" requested="<<ref.get(MemArea_X,0x54a2c)
+                             <<" previous="<<ref.get(MemArea_X,0x54a2d)<<'\n';
+                    const auto qualityTablesBegan=nativeCount;
+                    const auto qualityTableRetirements=runTempoSpan(tempo::governorQualityReturn,tempo::End::postSerial);
+                    require(cursor.registers.a==aggregateQuality.a&&cursor.registers.b==aggregateQuality.b&&
+                            cursor.registers.r[0]==aggregateQuality.r[0]&&cursor.registers.r[5]==aggregateQuality.r[5]&&
+                            cursor.registers.x0==aggregateQuality.x0&&cursor.registers.x1==aggregateQuality.x1&&
+                            cursor.registers.y0==aggregateQuality.y0&&cursor.registers.y1==aggregateQuality.y1&&
+                            cursor.returns.size==search.returns.size+1&&cursor.returns.top[0]==tempo::governorReturn&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "timed quality tables differ from the aggregate owner or lost the live context");
+                    for(unsigned i=0;i<qualityWrites.size();++i){
+                        const auto& word=*qualityWrites.at(i);
+                        const auto value=read(source::Space(word.address>>24),word.address&0xffffffu);
+                        require(value==qualityWrites.latest(word.address),"timed quality table store differs");
+                    }
+                    std::cout<<"PASS retained quality tables pc=5494e retirements="<<qualityTableRetirements
+                             <<" instructions="<<nativeCount.instructions-qualityTablesBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-qualityTablesBegan.cycles
+                             <<" stores="<<qualityWrites.size()
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" quality="<<ref.get(MemArea_X,0x54a2d)
+                             <<" target="<<ref.get(MemArea_X,0x5413b)
+                             <<" pending="<<ref.get(MemArea_X,0x54144)<<'\n';
+                    const auto governorTailBegan=nativeCount;
+                    const auto governorTailRetirements=runTempoSpan(tempo::governorReturn,tempo::End::postSerial);
+                    require(cursor.registers.r==aggregateGovernorTail.r&&cursor.registers.n==aggregateGovernorTail.n&&
+                            cursor.registers.m==aggregateGovernorTail.m&&cursor.registers.x0==aggregateGovernorTail.x0&&
+                            cursor.registers.x1==aggregateGovernorTail.x1&&cursor.registers.y0==aggregateGovernorTail.y0&&
+                            cursor.registers.y1==aggregateGovernorTail.y1&&cursor.registers.a==aggregateGovernorTail.a&&
+                            cursor.registers.b==aggregateGovernorTail.b,"timed governor tail disagrees with aggregate registers");
+                    for(unsigned i=0;i<governorTailWrites.size();++i){
+                        const auto& word=*governorTailWrites.at(i);
+                        const auto value=read(source::Space(word.address>>24),word.address&0xffffffu);
+                        require(value==governorTailWrites.latest(word.address),"timed governor tail store differs");
+                    }
+                    auto aggregateQualityFinish=cursor.registers;
+                    Journal qualityFinishWrites;
+                    require(bool(ti2::canonical_quality::process(0x54ae2,aggregateQualityFinish,read,qualityFinishWrites))&&
+                            !qualityFinishWrites.size(),"native frame finish rejected the live quality state");
+                    const auto governorTailFinished=nativeCount;
+                    const auto voiceEntryRetirements=runTempoSpan(tempo::frameVoiceEntry,tempo::End::postSerial);
+                    require(cursor.registers.a==aggregateQualityFinish.a&&cursor.returns.size==search.returns.size&&
+                            cursor.returns.top[0]==search.returns.top[0]&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "voice reentry lost the retained phase, quality state or old return frame");
+                    std::cout<<"PASS retained voice reentry pc=de0 tail_retirements="<<governorTailRetirements
+                             <<" tail_instructions="<<governorTailFinished.instructions-governorTailBegan.instructions
+                             <<" tail_cycles="<<governorTailFinished.cycles-governorTailBegan.cycles
+                             <<" entry_retirements="<<voiceEntryRetirements
+                             <<" entry_instructions="<<nativeCount.instructions-governorTailFinished.instructions
+                             <<" entry_cycles="<<nativeCount.cycles-governorTailFinished.cycles
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" physical_voice_count="<<ref.get(MemArea_X,0x49236)
+                             <<" cached_descriptor="<<std::hex<<ref.bits(MemArea_X,0x548d6)<<std::dec<<'\n';
+                    const auto dispatchBegan=nativeCount;
+                    const auto dispatchRetirements=runTempoSpan(tempo::scheduleOtherProgram,tempo::End::schedule);
+                    require(native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "next program scan changed the shared oscillator phase history");
+                    std::cout<<"PASS retained voice scheduler dispatch pc="<<std::hex<<cursor.pc<<std::dec
+                             <<" retirements="<<dispatchRetirements
+                             <<" instructions="<<nativeCount.instructions-dispatchBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-dispatchBegan.cycles
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" program_type="<<ref.get(MemArea_X,ref.reg(Reg_R1)+3)
+                             <<" selected="<<std::hex<<ref.bits(MemArea_X,0x54132)
+                             <<" previous="<<ref.bits(MemArea_X,0x545fb)<<std::dec<<'\n';
+                    require(cursor.pc==tempo::scheduleOtherProgram,"fixture selected a different program type on reentry");
+                    const auto scheduleCacheBegan=nativeCount;
+                    const auto cachedRetirements=runTempoSpan(tempo::scheduleCacheEntry,tempo::End::schedule);
+                    require(cursor.pc==tempo::scheduleCacheEntry&&cursor.returns.size==search.returns.size&&
+                            cursor.returns.top[0]==search.returns.top[0]&&native.read(source::Space::y,0x4a)==phaseA&&
+                            native.read(source::Space::y,0x4b)==phaseB,"next cached visit lost the live phase or caller state");
+                    std::cout<<"PASS retained next cache caller pc=53859 retirements="<<cachedRetirements
+                             <<" instructions="<<nativeCount.instructions-scheduleCacheBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-scheduleCacheBegan.cycles
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions
+                             <<" cache_pending_flag="<<ref.get(MemArea_Y,0x5fba9)
+                             <<" cache_generator="<<ref.get(MemArea_Y,0x5fba8)<<'\n';
+                    namespace cache=ti2::canonical_cache_workspace;
+                    const auto idleBegan=nativeCount;
+                    const auto idlePreludes=preludes,idleInterrupts=tempoInterrupts;
+                    const auto idleCaller=runTempoSpan(tempo::cacheService,tempo::End::cacheIdle);
+                    auto preparedAge=cursor.registers;
+                    unsigned cacheTarget=0;
+                    Journal cacheAgeWrites;
+                    require(cache::age(cache::AgeEntry::begin5FBD2,preparedAge,read,cacheAgeWrites,cacheTarget)
+                            ==cache::Status::applied&&cacheTarget==0x101&&cacheAgeWrites.size()==1,
+                            "native cache age did not select the original short path");
+                    const auto idleAge=runTempoSpan(tempo::cacheAgeReturn,tempo::End::cacheIdle);
+                    const auto ageKey=ti2::wave_cache::key(source::Space::y,0x5fbd1);
+                    require(cursor.registers.a==preparedAge.a&&cursor.registers.x0==preparedAge.x0&&
+                            cacheAgeWrites.latest(ageKey)==read(source::Space::y,0x5fbd1),
+                            "timed cache age differs from its existing native owner");
+                    const auto idleMeter=runTempoSpan(tempo::cacheReturn,tempo::End::cacheIdle);
+                    require(cursor.returns.size==search.returns.size&&cursor.returns.top[0]==search.returns.top[0]&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "next cache return lost the retained phase or caller state");
+                    std::cout<<"PASS retained idle cache service pc=5385b caller_retirements="<<idleCaller
+                             <<" age_retirements="<<idleAge<<" meter_retirements="<<idleMeter
+                             <<" instructions="<<nativeCount.instructions-idleBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-idleBegan.cycles
+                             <<" preludes="<<preludes-idlePreludes<<" interrupts="<<tempoInterrupts-idleInterrupts
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions<<'\n';
+                    namespace buffers=ti2::canonical_buffer_owner;
+                    auto aggregateBuffer=cursor.registers;
+                    Journal bufferWrites;
+                    require(buffers::process(buffers::Entry::service5CC42,aggregateBuffer,read,bufferWrites)
+                            ==buffers::Status::applied&&!bufferWrites.latest(0x5cc40)&&!bufferWrites.latest(0x5cc41),
+                            "retained selector did not take the expected no-swap path");
+                    const auto bufferBegan=nativeCount;
+                    const auto bufferPreludes=preludes,bufferInterrupts=tempoInterrupts;
+                    const auto bufferRetirements=runTempoSpan(tempo::retainedProgramEntry,tempo::End::postCache);
+                    output.registers=aggregateBuffer;
+                    compareRegisters(tempo::retainedProgramEntry);
+                    for(unsigned i=0;i<bufferWrites.size();++i){
+                        const auto& word=*bufferWrites.at(i);
+                        const auto value=read(source::Space(word.address>>24),word.address&0xffffffu);
+                        require(value==bufferWrites.latest(word.address),"timed buffer selector store differs");
+                    }
+                    require(cursor.returns.size==search.returns.size&&cursor.returns.top[0]==search.returns.top[0]&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "post-cache buffer selector lost the retained phase or caller state");
+                    std::cout<<"PASS retained buffer selector pc=545fe retirements="<<bufferRetirements
+                             <<" instructions="<<nativeCount.instructions-bufferBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-bufferBegan.cycles
+                             <<" preludes="<<preludes-bufferPreludes<<" interrupts="<<tempoInterrupts-bufferInterrupts
+                             <<" stores="<<bufferWrites.size()<<" next_prelude_in="<<nativeDeadline-nativeCount.instructions<<'\n';
+                    const auto programGateBegan=nativeCount;
+                    const auto gatePreludes=preludes,gateInterrupts=tempoInterrupts;
+                    const auto previousProgram=read(source::Space::x,0x545fb);
+                    const auto gateRetirements=runTempoSpan(tempo::scheduleWorkEntry,tempo::End::retainedProgram);
+                    require(cursor.pc==tempo::scheduleWorkEntry&&cursor.returns.size==search.returns.size+1&&
+                            cursor.returns.top[0]==tempo::retainedContextReturn&&cursor.returns.top[1]==search.returns.top[0]&&
+                            previousProgram&&cursor.registers.r[1]==(unsigned(*previousProgram)&0xffffffu)&&
+                            read(source::Space::x,0x545fb)==previousProgram&&read(source::Space::x,0x545fc)==0&&
+                            native.read(source::Space::y,0x4a)==phaseA&&native.read(source::Space::y,0x4b)==phaseB,
+                            "retained program gate changed the selected program or caller state");
+                    std::cout<<"PASS retained program context call pc=5430b retirements="<<gateRetirements
+                             <<" instructions="<<nativeCount.instructions-programGateBegan.instructions
+                             <<" cycles="<<nativeCount.cycles-programGateBegan.cycles
+                             <<" preludes="<<preludes-gatePreludes<<" interrupts="<<tempoInterrupts-gateInterrupts
+                             <<" next_prelude_in="<<nativeDeadline-nativeCount.instructions<<'\n';
+                }
+
             }
         }
         break;
@@ -1453,7 +2666,7 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
 }
 
 enum class MainBus {none, postmix, insertAndPostmix, full, raw511, primaryTransmit,
-                    primaryWaits, primaryRetire, primaryCycle, primaryCycleInput};
+                    primaryWaits, primaryRetire, primaryCycle, primaryCycleInput, primaryCycleInputMarker};
 
 void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
                           unsigned master, unsigned words, char** files, unsigned entry,
@@ -1524,7 +2737,15 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
     constexpr unsigned waveId=1, cacheRow=0x5ff2c+2*waveId, pendingDefinition=0x5fb90;
     constexpr unsigned ringBegin=0x4a000,ringEnd=0x4c000;
     const bool verifyRing=physicalRing||mainBus!=MainBus::none;
-    const bool nextInput=mainBus==MainBus::primaryCycleInput;
+    const bool authoredRingMarker=mainBus==MainBus::primaryCycleInputMarker;
+    const bool nextInput=mainBus==MainBus::primaryCycleInput||authoredRingMarker;
+    if(nextInput){
+        // The indicator continuation consults the selected UI part and its
+        // selected-program cell. Bind them to this already installed program
+        // before either side begins the retained note and clock history.
+        y(0x48468,voicePart);
+        x(voicePart+0x126,int(plan.program));
+    }
     const bool cycle=mainBus==MainBus::primaryCycle||nextInput;
     const bool primary=mainBus==MainBus::primaryTransmit||mainBus==MainBus::primaryWaits||mainBus==MainBus::primaryRetire||cycle;
     const bool fullMain=mainBus==MainBus::full||mainBus==MainBus::raw511||primary;
@@ -2082,7 +3303,7 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
                 const bool repeated=mainBus==MainBus::primaryWaits||cycle;
                 primaryOutput=comparePrimaryTransmit(ref,*native,next,
                     first-ringOffset+(repeated?63u*step:0),cycle?256u:repeated?4u:1u,
-                    mainBus==MainBus::primaryRetire||cycle,nextInput);
+                    mainBus==MainBus::primaryRetire||cycle,nextInput,authoredRingMarker);
                 require(!cycle||primaryOutput.waits>4,"primary cycle did not exercise a sustained wait span");
             }
         }
@@ -2135,13 +3356,16 @@ int main(int argc, char** argv) {
         const bool primaryWaits = argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-waits-program";
         const bool primaryRetire = argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-retire-program";
         const bool primaryCycle = argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-cycle-program";
+        const bool authoredRingMarker = argc == 10 && std::string_view(argv[9]) ==
+                                        "schedule-cache-primary-cycle-input-marker-program";
         const bool primaryCycleInput = argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-cycle-input-program";
-        const bool cachePrimary = primaryWaits || primaryRetire || primaryCycle || primaryCycleInput ||
+        const bool cachePrimary = primaryWaits || primaryRetire || primaryCycle || primaryCycleInput || authoredRingMarker ||
             (argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-program");
         const bool primaryTX = cachePrimary || (argc == 10 && std::string_view(argv[9]) == "schedule-main-primary-program");
         const bool mainDelay = argc == 10 && std::string_view(argv[9]) == "schedule-main-raw511-program";
         const bool fullMain = primaryTX || mainDelay || (argc == 10 && std::string_view(argv[9]) == "schedule-main-bus-program");
-        const MainBus mainBus=primaryCycleInput?MainBus::primaryCycleInput:primaryCycle?MainBus::primaryCycle:
+        const MainBus mainBus=authoredRingMarker?MainBus::primaryCycleInputMarker:
+                              primaryCycleInput?MainBus::primaryCycleInput:primaryCycle?MainBus::primaryCycle:
                               primaryRetire?MainBus::primaryRetire:primaryWaits?MainBus::primaryWaits:primaryTX?MainBus::primaryTransmit:
                               mainDelay?MainBus::raw511:fullMain?MainBus::full:mainInsert?MainBus::insertAndPostmix:
                               mainTail?MainBus::postmix:MainBus::none;
@@ -2164,8 +3388,15 @@ int main(int argc, char** argv) {
 #else
         constexpr bool dualWavetable = false;
         constexpr bool activeCache = false;
+        constexpr bool primaryTX = false;
         constexpr unsigned advancedFirst=0;
-        require(argc == 3, "usage: check LOADER_SEED SOURCE_BINDINGS");
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+        const bool physicalSourceOwner = argc == 4 && std::string_view(argv[3]) == "physical-source-owner";
+#else
+        constexpr bool physicalSourceOwner = false;
+#endif
+        require(argc == 3 || physicalSourceOwner,
+                "usage: check LOADER_SEED SOURCE_BINDINGS [physical-source-owner]");
 #endif
         auto ref = std::make_unique<Reference>(activeCache,primaryTX);
         ref->seed(argv[1]);
@@ -2344,6 +3575,12 @@ int main(int argc, char** argv) {
                   << " length=" << length << " oscillator_invocations=" << manifest.sourceCount
                   << " copy_exact=" << length << std::endl;
         qualifyPrefix(*ref, manifest, live);
+#ifdef VIRION_PHYSICAL_SOURCE_OWNER_CHECK
+        if (physicalSourceOwner) {
+            qualifyRetainedSources<RetainedPhysicalMemory>(*ref, manifest, {master, live, length});
+            return 0;
+        }
+#endif
         if (!dualWavetable) qualifyRetainedSources(*ref, manifest, {master, live, length});
         prepareVoiceVisit(*ref,firstModel);
         ref->resetRegisters();

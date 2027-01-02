@@ -655,9 +655,12 @@ public:
     }
     static bool requiresTI2ClassicAtlas(const Patch& patch,unsigned source) noexcept {
         const std::array<Waveform,3> waves{patch.oscillator1,patch.oscillator2,patch.oscillator3};
+        if(!patch.ti2OriginalParameters.present || !patch.ti2ClassicSourceGain)return false;
+        // Slave renders a separate Classic path from OSC2's controls, and
+        // that path can visit the atlas even when OSC2 is not a Classic source.
+        if(source==2 && patch.oscillator3Routing==Oscillator3Routing::slave)return true;
         if(source>=waves.size() || (source==2 && !independentOscillator3(patch)))return false;
-        return patch.ti2OriginalParameters.present && patch.ti2ClassicSourceGain &&
-            (waves[source]==Waveform::sine || waves[source]==Waveform::classic);
+        return waves[source]==Waveform::sine || waves[source]==Waveform::classic;
     }
     static bool supportsTI2ClassicAtlas(const Patch& patch,const ti2::OscillatorTables* tables) noexcept {
         return (tables && tables->hasClassic) || (!requiresTI2ClassicAtlas(patch,0) &&
@@ -665,6 +668,14 @@ public:
     }
     bool supportsTI2ClassicAtlas(const Patch& patch) const noexcept {
         return supportsTI2ClassicAtlas(patch,ti2OscillatorsLoaded_?&ti2Oscillators_:nullptr);
+    }
+    static bool supportsTI2OscillatorOutputResources(const Patch& patch,const ti2::OscillatorTables* tables) noexcept {
+        const bool imported=patch.ti2OriginalParameters.present;
+        // An imported patch that requests either recovered stage must keep
+        // using it. Native-authored patches keep their existing optional path.
+        const bool mixerReady=!patch.ti2OscillatorMix || (tables?tables->hasMix:!imported);
+        const bool highpassReady=!patch.ti2OutputHighpass || !imported || (tables && tables->hasOutputHighpass);
+        return mixerReady && highpassReady;
     }
     // Setup only. Copy the resource so host lifetime cannot affect rendering.
     bool setTI2OscillatorTables(const ti2::OscillatorTables& tables) {
@@ -2132,7 +2143,8 @@ public:
            (ti2FiltersLoaded_ && !bank->setTI2FilterTables(ti2FilterTables_)) ||
            (ti2TablesLoaded_ && !bank->setTI2EnvelopeTables(ti2Tables_)) ||
            (ti2WavesLoaded_ && !bank->setTI2Waves(ti2Waves_)) ||
-           (ti2OscillatorsLoaded_ && !bank->setTI2OscillatorTables(ti2Oscillators_)))return {};
+           (ti2OscillatorsLoaded_ && !bank->setTI2OscillatorTables(ti2Oscillators_)) ||
+           !bank->setTI2ResidentWave(ti2ResidentWave_))return {};
         bank->setAdaptivePolyphony(adaptive);
         bank->setSharedUnisonFilter(sharedFilter);
         bank->setNeonVoiceBatching(neon);
@@ -2926,7 +2938,7 @@ private:
                             (preparedShape[1]?oscillatorClassicLevelPrepared(b,carrierPhase,carrierStep,width2,classicBPtr,preparedGain[1],*preparedShape[1]):oscillatorLevel(1,wave2,b,carrierPhase,carrierStep,width2,c,&mod,classicBPtr,preparedGain[1])):scalarSourceLevel(sourceLevels[1],b);
                         const auto audibleThird=thirdVoice>0.0?(wave3!=patch_.oscillator3 || sourceLevels[2]==SourceLevelKind::classicMorph?
                             (preparedShape[2]?oscillatorClassicLevelPrepared(third,thirdPhase,lane.dt3,thirdWidth,classicThirdPtr,preparedGain[2],*preparedShape[2]):oscillatorLevel(2,wave3,third,thirdPhase,lane.dt3,thirdWidth,c,&mod,classicThirdPtr,preparedGain[2])):scalarSourceLevel(sourceLevels[2],third)):0.0;
-                        const auto slave=slaveThird?oscillatorSlaveSample(lane,carrierStep,width2,weights[1],slaveShape):0.;
+                        const auto slave=slaveThird?oscillatorSlaveSample(lane,carrierStep,width2,weights[1],slaveShape,originalMix):0.;
                         if (splitFilters) {
                             consumeTI2WordSource(voice,lane,0,false);
                             // Split keeps the OSC1/Sub and OSC2/OSC3/Noise buses
@@ -3380,7 +3392,7 @@ private:
                         const auto audibleThird=thirdVoice>0.0?(wave3!=patch_.oscillator3 || sourceLevels[2]==SourceLevelKind::classicMorph?
                             (preparedShape[2]?oscillatorClassicLevelPrepared(third,thirdPhase,lane.dt3,thirdWidth,classicThirdPtr,preparedGain[2],*preparedShape[2]):oscillatorLevel(2,wave3,third,thirdPhase,lane.dt3,thirdWidth,c,&mod,classicThirdPtr,preparedGain[2])):scalarSourceLevel(sourceLevels[2],third)):0.0;
                         const auto oscillatorInput=originalMix?weights[0]*audibleA+weights[1]*audibleB:audibleA+mix*(audibleB-audibleA);
-                        const auto slave=slaveThird?oscillatorSlaveSample(lane,carrierStep,width2,weights[1],slaveShape):0.;
+                        const auto slave=slaveThird?oscillatorSlaveSample(lane,carrierStep,width2,weights[1],slaveShape,originalMix):0.;
                         const auto oscillatorBus=slaveThird ? oscillatorInput+weights[1]*slave : oscillatorInput;
                         double mixed;
                         if (independentRing || (recoveredRingMix && ringVoice != 0.)) {
@@ -3858,13 +3870,13 @@ private:
         std::array<double,8> ratios{};
     };
     static bool oscillatorResourcesReady(const Patch& patch,const ti2::OscillatorTables* resource) {
-        if(!supportsTI2HyperSawResources(patch,resource) || !supportsTI2ClassicAtlas(patch,resource))return false;
+        if(!supportsTI2HyperSawResources(patch,resource) || !supportsTI2ClassicAtlas(patch,resource) ||
+           !supportsTI2OscillatorOutputResources(patch,resource))return false;
         if(!resource)return true;
         const auto& tables=*resource;
         if(patch.ti2ClassicCoupled&&(patch.classicKeyFollowOverride[0]||patch.classicKeyFollowOverride[1]||!tables.hasClassicPitch||std::any_of(patch.classicWaveBlends.begin(),patch.classicWaveBlends.end(),[](double v){return v!=0;})))return false;
         if(patch.ti2UnisonMix&&!patch.ti2PitchControls)return false;
         if(tables.hasRawPitch&&patch.ti2PitchControls&&(!ti2::rawPitchProfileSupports(tables,0)||!ti2::rawPitchProfileSupports(tables,127)))return false;
-        if(patch.ti2OscillatorMix&&!tables.hasMix)return false;
         return true;
     }
     const ti2::OscillatorTables* ti2WaveOscillators() const noexcept {
@@ -3921,14 +3933,18 @@ private:
         return prepareClassicShape(1,c,mod);
     }
     double oscillatorSlaveSample(Lane& lane,double increment,double width,double balance,
-                                 const ClassicShapeFrame& shape) {
+                                 const ClassicShapeFrame& shape,bool originalMix) {
         // Original Slave uses a separate Classic recurrence at OSC2's balance.
-        const auto phase=lane.osc3.phase();
         if(balance==0.) {
+            // P4F92B exits at zero ingress, leaving the expanded OSC3
+            // history at its last audible visit. Apply the same rule
+            // when the imported patch uses the recovered balance law.
+            if(originalMix && patch_.ti2OriginalParameters.present)return 0.;
             if(ti2OscillatorsLoaded_ && ti2Oscillators_.hasClassic)lane.osc3.advance24(increment);
             else lane.osc3.advance(increment);
             return 0.;
         }
+        const auto phase=lane.osc3.phase();
         ClassicComponents components;
         const auto sample=oscillatorClassicSamplePrepared(lane.osc3,lane.grain[2],increment,width,&components,false,shape);
         return oscillatorClassicLevelPrepared(sample,phase,increment,width,&components,nullptr,shape);

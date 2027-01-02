@@ -506,6 +506,9 @@ build/ti2-oscillator-engine-test: tests/ti2_oscillator_engine_test.cpp tests/all
 build/verify-wavetable-samples: research/verify_wavetable_samples.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 
+build/decode-ti2-wave-bank: research/decode_ti2_wave_bank.cpp $(HEADERS) | build
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
+
 build/ti2-classic-test: tests/ti2_classic_test.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $< -o $@
 

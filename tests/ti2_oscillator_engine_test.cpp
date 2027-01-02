@@ -29,6 +29,42 @@ virion::ti2::OscillatorTables oscillators(){
  for(unsigned i=0;i<128;++i)t.impulse[i]=0x7fffff;
  return t;
 }
+void oscillatorOutputAdmission(const virion::ti2::OscillatorTables& tables) {
+ using namespace virion;
+ auto engine=std::make_unique<Engine>();
+ Patch portable;
+ portable.oscillator1=Waveform::saw;
+ portable.oscillator2=Waveform::pulse;
+ portable.oscillator3Routing=Oscillator3Routing::off;
+ portable.ti2OscillatorMix=portable.ti2OutputHighpass=true;
+ check(engine->setPatch(portable),"native optional oscillator profiles remain portable without a table file");
+ const auto before=engine->patch();
+ auto imported=portable;
+ imported.ti2OriginalParameters.present=true;
+ imported.ti2OriginalParameters.values[0]=12;
+ check(!engine->loadSingleProgram(imported) && samePatch(engine->patch(),before),
+       "TI2 Single cannot substitute analytic oscillator mixing when its tables are absent");
+ auto mixerOnly=tables;
+ mixerOnly.hasOutputHighpass=false;
+ check(engine->setTI2OscillatorTables(mixerOnly) && engine->setPatch(portable),
+       "old mixer-only tables retain native optional high-pass behavior");
+ check(!engine->setPatch(imported) && samePatch(engine->patch(),before),
+       "TI2 Single cannot bypass its requested output high-pass with older tables");
+ auto highpassOnly=tables;
+ highpassOnly.hasMix=false;
+ auto importedHighpass=imported;
+ importedHighpass.ti2OscillatorMix=false;
+ check(!Engine::supportsTI2OscillatorOutputResources(imported,&highpassOnly) &&
+       Engine::supportsTI2OscillatorOutputResources(importedHighpass,&highpassOnly) &&
+       !Engine::supportsTI2OscillatorOutputResources(importedHighpass,nullptr),
+       "mixer and output high-pass are independently required when selected");
+ check(engine->setTI2OscillatorTables(tables) && engine->loadSingleProgram(imported),
+       "complete oscillator resources admit a retained TI2 Single");
+ check(!engine->setTI2OscillatorTables(mixerOnly) && !engine->setTI2OscillatorTables(highpassOnly),
+       "a current TI2 Single prevents either required resource from being removed");
+ auto bank=engine->prepareVoiceBank(48000,false,false,false);
+ check(bank && bank->setPatch(imported),"prepared voice banks inherit both required resource sections");
+}
 void wavetableAdmission() {
  using namespace virion;
  using ti2::WaveResourceStatus;
@@ -131,6 +167,85 @@ void wavetableAdmission() {
  check(b->ti2WaveResourceStatus(stale,4)==WaveResourceStatus::grainKernel && !b->setPatch(stale,4),
        "the Grain/Formant resource requirement covers independent OSC3");
  check(a->setPatch(stale,4),"independent OSC3 binds when both native resources are ready");
+}
+void slaveMuteHistory(const virion::ti2::OscillatorTables& tables) {
+ using namespace virion;
+ constexpr unsigned mutedFrames=479,openFrames=701;
+ using Capture=std::array<Stereo,openFrames>;
+ VirusSingle original;
+ original.parameterCount=512;
+ original.parameters[0]=12;
+ original.parameters[163]=64;
+ original.parameters[169]=1;
+ const auto retained=importVirusSingle(original).patch.ti2OriginalParameters;
+ check(retained.present,"Slave fixture retains TI2 Single provenance");
+
+ const auto capture=[&](bool imported,bool bindResource,Oscillator3Routing mutedRoute,
+                        bool bank,unsigned block) {
+  auto e=std::make_unique<Engine>(48000);
+  if(bindResource)check(e->setTI2OscillatorTables(tables),"Slave mix resource installs");
+  Patch patch;
+  if(imported)patch.ti2OriginalParameters=retained;
+  patch.oscillator1=Waveform::sine;
+  patch.oscillator2=Waveform::classic;
+  patch.oscillator3Routing=mutedRoute;
+  patch.oscillatorMix=0.;
+  patch.ti2OscillatorMix=true;
+  patch.ti2PitchControls=true;
+  patch.ti2OscInitPhase=64;
+  patch.gain=.025;
+  patch.detuneCents=0.;
+  patch.amplitude={0.,0.,1.,.02};
+  patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+  check(e->setPatch(patch),"muted Slave patch installs");
+  e->prepare(48000);
+
+  const auto render=[&](Stereo* output,unsigned count) {
+   std::array<float,256> left{},right{};
+   for(unsigned offset=0;offset<count;offset+=block){
+    const unsigned n=std::min(block,count-offset);
+    if(bank)e->renderVoiceBank(output+offset,n);
+    else{
+     e->render(left.data(),right.data(),n);
+     for(unsigned i=0;i<n;++i)output[offset+i]={left[i],right[i]};
+    }
+   }
+  };
+  std::array<Stereo,mutedFrames> muted{};
+  Capture reopened{};
+  allocation_probe::allocations=0;
+  allocation_probe::trackAllocations=true;
+  e->noteOn(60,100);
+  render(muted.data(),muted.size());
+  allocation_probe::trackAllocations=false;
+  check(!allocation_probe::allocations,"muted Slave phase processing allocates nothing");
+  patch.oscillator3Routing=Oscillator3Routing::slave;
+  patch.oscillatorMix=1.;
+  check(e->setPatch(patch)&&e->activeVoices()==1,"reopening Slave preserves the held voice");
+  allocation_probe::allocations=0;
+  allocation_probe::trackAllocations=true;
+  render(reopened.data(),reopened.size());
+  allocation_probe::trackAllocations=false;
+  check(!allocation_probe::allocations,"reopened Slave processing allocates nothing");
+  return reopened;
+ };
+ const auto equal=[](const Capture& a,const Capture& b) {
+  return std::equal(a.begin(),a.end(),b.begin(),[](Stereo x,Stereo y){
+   return x.left==y.left&&x.right==y.right;
+  });
+ };
+ for(const bool bank:{false,true}){
+  const auto stopped=capture(true,true,Oscillator3Routing::off,bank,37);
+  check(std::any_of(stopped.begin(),stopped.end(),[](Stereo x){return std::abs(x.left)>1e-5;}),
+        "reopening the oscillator emits audible samples");
+  const auto inaudible=capture(true,true,Oscillator3Routing::slave,bank,37);
+  check(equal(inaudible,stopped)&&equal(inaudible,capture(true,true,Oscillator3Routing::slave,bank,251)),
+        "imported Slave reopens with the same saved phase as the disabled source");
+  for(const bool bindResource:{false,true})
+   check(!equal(capture(false,bindResource,Oscillator3Routing::slave,bank,37),
+                capture(false,bindResource,Oscillator3Routing::off,bank,37)),
+         "native authored Slave keeps its existing muted phase clock");
+ }
 }
 void hyperSyncControls(const virion::ti2::OscillatorTables& tables) {
  using namespace virion::ti2;
@@ -420,6 +535,28 @@ void classicAtlasAdmission(const virion::ti2::OscillatorTables& tables) {
  ClassicWaveLibrary portableAtlas;
  check(portableAtlas.tables[2].prepare({std::vector<float>(64,.5f)}) && noOriginal->setClassicWaveforms(&portableAtlas) &&
        !noOriginal->setPatch(imported),"Sampled Classic data cannot stand in for an imported TI spectral atlas");
+
+ auto slave=portable;
+ slave.oscillator1=Waveform::saw;
+ slave.oscillator2=Waveform::saw;
+ slave.oscillator3Routing=Oscillator3Routing::slave;
+ slave.classicShapes[1]=0.25;
+ slave.classicWaveIds[1]=2;
+ check(noOriginal->setPatch(slave),"Native-authored Slave retains its portable Classic source");
+ auto importedSlave=slave;
+ importedSlave.ti2OriginalParameters.present=true;
+ importedSlave.ti2ClassicSourceGain=true;
+ check(!noOriginal->setPatch(importedSlave) && samePatch(noOriginal->patch(),slave),
+       "Imported OSC3 Slave requires the TI atlas even when OSC1 and OSC2 are Saw");
+ check(noOriginal->setTI2OscillatorTables(noAtlas) && !noOriginal->setPatch(importedSlave),
+       "An older TI resource and a sampled Classic atlas cannot substitute for the imported Slave source");
+ check(noOriginal->setTI2OscillatorTables(tables) && noOriginal->setPatch(importedSlave),
+       "The original TI atlas admits the imported Slave source");
+ check(!noOriginal->setTI2OscillatorTables(noAtlas) && samePatch(noOriginal->patch(),importedSlave),
+       "An admitted imported Slave retains its atlas when a resource downgrade is rejected");
+ importedSlave.oscillator3Routing=Oscillator3Routing::off;
+ check(noOriginal->setPatch(importedSlave) && noOriginal->setTI2OscillatorTables(noAtlas),
+       "Disabling the imported Slave permits the atlas downgrade for standalone Saw endpoints");
 }
 
 void ti2SubRouting(const virion::ti2::OscillatorTables& tables) {
@@ -633,6 +770,32 @@ void residentBootstrap(const virion::ti2::WaveLibrary& library,const virion::ti2
   check(coldAudible,"bootstrap null/negative control has audible cold source");
  }
 }
+void residentBankProfile(const virion::ti2::WaveLibrary& library,const virion::ti2::OscillatorTables& tables,unsigned streamed) {
+ using namespace virion;
+ const auto audibleFirstVector=[&](unsigned identity,bool immediate) {
+  auto primary=std::make_unique<Engine>();
+  check(primary->setTI2OscillatorTables(tables)&&primary->setTI2Waves(library),"worker resident-wave resources install");
+  check(primary->setTI2ResidentWave(immediate),"worker resident-wave profile configures before creation");
+  auto worker=primary->prepareVoiceBank(48000,false,false,false);
+  Patch patch;
+  patch.oscillator1=patch.oscillator2=Waveform::wavetable;
+  patch.wavetableIds={uint8_t(identity),uint8_t(identity),0};
+  patch.ti2WavePhase=patch.ti2WaveBootstrap=true;
+  patch.ti2OscInitPhase=43;
+  patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
+  patch.amplitude={0.,0.,1.,0.};patch.gain=.01;
+  check(worker && worker->loadSingleProgram(patch),"worker recalls resident-wave comparison patch");
+  worker->noteOn(57,100);
+  std::array<Stereo,128> result{};
+  worker->renderVoiceBank(result.data(),37);
+  worker->renderVoiceBank(result.data()+37,result.size()-37);
+  const auto audible=[](Stereo x){return x.left!=0.||x.right!=0.;};
+  check(std::any_of(result.begin()+64,result.end(),audible),"worker source is audible after its first vector");
+  return std::any_of(result.begin(),result.begin()+64,audible);
+ };
+ check(audibleFirstVector(0,true) && !audibleFirstVector(0,false),"worker inherits the explicit resident-wave comparison profile");
+ check(!audibleFirstVector(streamed,true) && !audibleFirstVector(streamed,false),"streamed waves keep the same first-vector behavior on a worker");
+}
 }
 int main(int argc,char** argv){
  using namespace virion;
@@ -646,6 +809,11 @@ int main(int argc,char** argv){
  check(badFrames&&shortPhase.phase==savedPhase,"oversized phase vectors fail before modifying state");
  auto library=waves();check(library.valid(),"synthetic two-frame original wave is valid");
  wavetableAdmission();
+ auto outputResources=oscillators();
+ outputResources.hasOutputHighpass=true;
+ outputResources.outputHighpassProfile={0x3ff000,0x1000};
+ oscillatorOutputAdmission(outputResources);
+ slaveMuteHistory(oscillators());
  hyperSawResourceAdmission(oscillators());
  classicAtlasAdmission(oscillators());
  classicAuxiliaryMixer(oscillators());
@@ -744,6 +912,7 @@ int main(int argc,char** argv){
  // Readiness is shared by identity, not by voice or number of table reads.
  auto bootLibrary=waves();bootLibrary.waves[2]=bootLibrary.waves[1];auto bootOwner=std::make_unique<Engine>();auto& boot=*bootOwner;auto immediateOwner=std::make_unique<Engine>();auto& immediate=*immediateOwner;
  bootLibrary.waves[0]=bootLibrary.waves[1];residentBootstrap(bootLibrary,oscillators(),2);
+ residentBankProfile(bootLibrary,oscillators(),2);
  {
   auto lifecycle=std::make_unique<Engine>();
   check(lifecycle->setTI2ResidentWave(false)&&!lifecycle->setTI2ResidentWave(true),"resident profile rejects missing resources atomically");
@@ -804,8 +973,11 @@ int main(int argc,char** argv){
   ti2::WaveLibrary original;ti2::OscillatorTables originalOscillators;
   std::ifstream waveInput(argv[1]),oscInput(argv[2]);
   check(ti2::loadWaveLibrary(waveInput,original)&&ti2::loadOscillatorTables(oscInput,originalOscillators),"optional private original resources load");
+  if(originalOscillators.hasMix&&originalOscillators.hasClassic)slaveMuteHistory(originalOscillators);
+  if(originalOscillators.hasMix&&originalOscillators.hasOutputHighpass)oscillatorOutputAdmission(originalOscillators);
   check(original.has(0)&&original.has(52),"real resident and streamed bootstrap controls are present");
   residentBootstrap(original,originalOscillators,52);
+  residentBankProfile(original,originalOscillators,52);
   if(originalOscillators.hasClassicPitch) {
    auto kernelA=std::make_unique<Engine>(),kernelB=std::make_unique<Engine>();
    for(auto* engine:{kernelA.get(),kernelB.get()})check(engine->setTI2Waves(original)&&engine->setTI2OscillatorTables(originalOscillators),"coupled native resources install");

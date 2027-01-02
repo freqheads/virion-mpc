@@ -45,7 +45,7 @@ def build(c,*,native_tables=False):
     for osc in range(3):
         osc3=native_tables and osc==2
         x=24+416*osc
-        d.rounded_rectangle((x,card_top,x+400,card_bottom),radius=6,fill='#212225')
+        d.panel((x,card_top,x+400,card_bottom),radius=6)
         d.text((x+12,mode_top+(mode_height/2 if main else 4)),f'OSC {osc+1}',font=c.font(22 if main else 20,True),
                fill='#f4f3ef',anchor='lm' if main else None)
         mode=b[mpc_source_grid.mode_id(osc) if native_tables else f'source{osc}.algorithm']
@@ -59,7 +59,8 @@ def build(c,*,native_tables=False):
             c.children.append(caption)
             value_label(f'Overview source {osc+1} wavetable',b[f'wavetable{osc}.id'],
                         f'{x+table_value_x} {table_top} {388-table_value_x} {table_height}',20 if main else 16,table_gate)
-        d.rounded_rectangle((x+4,plot_top-4,x+396,plot_top+height+4),radius=4,fill='#111317')
+        d.rounded_rectangle((x+4,plot_top-4,x+396,min(plot_top+height+4,card_bottom-1)),
+                            radius=4,fill='#111317')
         for yy in (plot_top,plot_top+height//2,plot_top+height):d.line((x+8,yy,x+392,yy),fill='#2f3337')
         wave_nodes=[]
         for point in range(96):
@@ -101,14 +102,14 @@ def build_mixer(c,*,compact=False,section_gain=False,mode_links=None):
     ui=c.ui;b=c.byid;d=c.draw
     mode_links=mode_links or {}
     if section_gain:
-        d.rounded_rectangle((24,424,1256,624),radius=6,fill='#292e36',outline='#626a77')
+        d.panel((24,424,1256,624),radius=6,fill='#292e36',outline='#626a77')
         d.text((40,437),'OSCILLATOR MIXER',font=c.font(22,True),fill='#f4f3ef')
     elif compact:
-        d.rounded_rectangle((24,530,1256,622),radius=6,fill='#292e36',outline='#626a77')
+        d.panel((24,530,1256,622),radius=6,fill='#292e36',outline='#626a77')
         d.text((74,574),'OSC MIX',font=c.font(15,True),fill='#f4f3ef',anchor='mm')
         d.line((118,544,118,608),fill='#505865')
     else:
-        d.rounded_rectangle((24,488,1256,616),radius=6,fill='#212225')
+        d.panel((24,488,1256,616),radius=6)
     controls=[(0,'oscillatorMix','OSC 1/2 BAL'),(1,'oscillator12Level','OSC 1+2 VOL'),
               (2,'oscillator3Level','OSC 3'),(3,'subLevel','SUB')]
     if section_gain:

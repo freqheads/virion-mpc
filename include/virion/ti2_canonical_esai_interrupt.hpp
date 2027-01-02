@@ -32,6 +32,25 @@ inline std::optional<Kind> identify(unsigned vector,Word first,std::optional<Wor
  }
  return {};
 }
+template<class ReadP>
+Status readVector(unsigned vector,const ReadP& readP,Kind& kind)noexcept {
+ const auto first=readP(vector);
+ if(!first||!wave_cache::word(*first))return Status::missingWord;
+ std::optional<Word> second;
+ if(vector!=0x38&&vector!=0x7e){
+  second=readP(vector+1);
+  if(!second||!wave_cache::word(*second))return Status::missingWord;
+ }
+ const auto decoded=identify(vector,*first,second);
+ if(!decoded)return Status::unknownCode;
+ kind=*decoded;
+ return Status::applied;
+}
+inline std::optional<unsigned> frameEnd(unsigned head,unsigned increment,unsigned modifier)noexcept {
+ const auto displacement=dsp_lab::sign_extend(increment,24);
+ return dsp_lab::runtime::advanceDsp56300Address24(head,displacement<0?-displacement:displacement,
+     modifier,displacement<0?dsp_lab::runtime::AddressDirection::subtract:dsp_lab::runtime::AddressDirection::add);
+}
 inline Result trace(Kind kind)noexcept {
  Result result;result.status=Status::applied;result.kind=kind;result.prevented=true;
  switch(kind){case Kind::xData:result.instructions=19;result.cycles=32;break;case Kind::xException:result.instructions=34;result.cycles=58;break;case Kind::xSync:result.instructions=6;result.cycles=16;break;case Kind::yReceiveFast:case Kind::yTransmitFast:result.instructions=2;result.cycles=4;result.fast=result.ordinaryInsideSamePreludeRequired=true;break;case Kind::yReceiveException:result.instructions=10;result.cycles=19;break;case Kind::yTransmitException:result.instructions=11;result.cycles=20;break;case Kind::yFrameMaster:result.instructions=32;result.cycles=52;break;case Kind::yFrameSlave:result.instructions=31;result.cycles=51;break;}
@@ -61,7 +80,11 @@ template<class Read,class Writes>class Machine {
   r_.x0=memory(Space::y,address(13));transmit(false,slave?4:2,wave_cache::transfer(r_.a));if(!slave)dax(wave_cache::transfer(r_.a),daxOffset);
   r_.a=I(memory(Space::y,address(7)))*q;r_.a=canonical_clock::detail::wrap(r_.a+I(r_.x0)*q);r_.x0=memory(Space::y,address(14));transmit(false,slave?2:3,wave_cache::transfer(r_.a));
   r_.a=I(memory(Space::y,address(2)))*q;r_.a=canonical_clock::detail::wrap(r_.a+I(r_.x0)*q);r_.x0=receive(false,0);transmit(false,slave?3:4,wave_cache::transfer(r_.a));
-  store(Space::y,address(slave?25:32),r_.x0);step(int(dsp_lab::sign_extend(r_.n[7],24)));store(Space::x,0x17,raw(r_.r[7]));restoreAudio();
+  store(Space::y,address(slave?25:32),r_.x0);
+  if(status!=Status::applied)return;
+  const auto returned=frameEnd(r_.r[7],r_.n[7],r_.m[7]);
+  if(!returned){status=Status::address;return;}
+  r_.r[7]=*returned;store(Space::x,0x17,raw(r_.r[7]));restoreAudio();
  }
 public:
  Status status=Status::applied;
@@ -95,12 +118,14 @@ namespace detail {
 template<class Read,class ReadP,class Writes>Result executeAdmitted(Registers&r,interface::Interface&x,interface::Interface&y,canonical_dax::Transmitter&dax,unsigned vector,std::uint64_t instructions,bool knownFixedBodies,bool clockEnabled,bool unsupportedLongMode,const Read&read,const ReadP&readP,Writes&w,std::uint64_t maximumInstructions)noexcept {
  if(!knownFixedBodies)return {Status::unknownCode};
  switch(vector){case 0x38:case 0x3c:case 0x3e:case 0x70:case 0x74:case 0x78:case 0x7c:case 0x7e:break;default:return {Status::unsupportedSource};}
- const auto first=readP(vector);if(!first||!wave_cache::word(*first))return {Status::missingWord};std::optional<Word> second;if(vector!=0x38&&vector!=0x7e){second=readP(vector+1);if(!second||!wave_cache::word(*second))return {Status::missingWord};}
- const auto kind=detail::identify(vector,*first,second);if(!kind)return {Status::unknownCode};auto result=detail::trace(*kind);
+ auto kind=Kind::xSync;
+ const auto vectorStatus=readVector(vector,readP,kind);
+ if(vectorStatus!=Status::applied)return {vectorStatus};
+ auto result=trace(kind);
  if(!result.fast&&unsupportedLongMode)return {Status::unsupportedMode};if(result.instructions>std::uint64_t(-1)-instructions)return {Status::invalidInput};if(result.instructions>maximumInstructions)return {Status::budget};
  for(unsigned i=0;i<8;++i)if(r.r[i]>0xffffffu||r.m[i]>0xffffffu||r.n[i]>0xffffffu)return {};
  if(!wave_cache::word(r.x0)||!wave_cache::word(r.x1)||!wave_cache::word(r.y0)||!wave_cache::word(r.y1)||r.a<-(I(1)<<55)||r.a>=(I(1)<<55)||r.b<-(I(1)<<55)||r.b>=(I(1)<<55))return {};
- auto next=r;auto pending=w;auto nextX=x;auto nextY=y;auto nextDax=dax;detail::Machine<Read,Writes>machine{read,pending,next,nextX,nextY,nextDax,instructions};machine.execute(*kind,clockEnabled);
+ auto next=r;auto pending=w;auto nextX=x;auto nextY=y;auto nextDax=dax;detail::Machine<Read,Writes>machine{read,pending,next,nextX,nextY,nextDax,instructions};machine.execute(kind,clockEnabled);
  if(machine.status!=Status::applied)return {machine.status};r=next;w=pending;x=nextX;y=nextY;dax=nextDax;return result;
 }
 }
@@ -108,6 +133,39 @@ template<class Read,class ReadP,class Writes>Result process(Registers&r,interfac
  if(!actual.prepared||!actual.ordinary||actual.prevented||actual.savedStatus>0xffffffu||actual.callerPC>0xffffffu||!x.snapshot().valid()||!y.snapshot().valid()||x.snapshot().bank!=interface::Bank::x||y.snapshot().bank!=interface::Bank::y)return {};
  if(((actual.savedStatus>>8)&3u)==3)return {Status::masked};auto result=detail::executeAdmitted(r,x,y,dax,actual.vector,actual.instructions,actual.knownFixedBodies,actual.clockEnabled,(actual.savedStatus&~0x038c00u)&0x326c00u,read,readP,w,maximumInstructions);if(result.status==Status::applied){result.returnedStatus=actual.savedStatus;result.returnedPC=actual.callerPC;}return result;
 }
+// Stock TI2 Y-ESAI ring coordinates at an already admitted note boundary.
+// The caller snapshots R7, X17, N7 and M7 once. The same cursor carries
+// both addresses across independently admitted serial interrupts.
+struct YRingCursor {
+ unsigned producer=0,frameHead=0,increment=0,modifier=0;
+ bool valid()const noexcept {
+  return producer>=0x4a000&&producer<0x4c000&&frameHead>=0x4a000&&frameHead<0x4c000&&
+         !(frameHead&15u)&&increment==16&&modifier==0x1fff;
+ }
+};
+
+// This is the address effect of an authenticated Y serial handler. The
+// board still owns admission, port/ring transfers and their time. A frame
+// restart uses the independently carried X17, even when R7 has advanced
+// ahead of it. Missing code or an unsupported event leaves the cursor intact.
+template<class ReadP>
+Status advanceAdmittedYRing(YRingCursor& cursor,unsigned vector,bool knownFixedBodies,const ReadP& readP)noexcept {
+ if(!cursor.valid())return Status::invalidInput;
+ if(vector!=0x70&&vector!=0x78&&vector!=0x7e)return Status::unsupportedSource;
+ if(!knownFixedBodies)return Status::unknownCode;
+ auto kind=Kind::xSync;
+ const auto vectorStatus=detail::readVector(vector,readP,kind);
+ if(vectorStatus!=Status::applied)return vectorStatus;
+ const bool frame=kind==Kind::yFrameMaster||kind==Kind::yFrameSlave;
+ const auto advanced=frame?detail::frameEnd(cursor.frameHead,cursor.increment,cursor.modifier):
+     dsp_lab::runtime::advanceDsp56300Address24(cursor.producer,2,cursor.modifier,
+                                              dsp_lab::runtime::AddressDirection::add);
+ if(!advanced)return Status::address;
+ cursor.producer=*advanced;
+ if(frame)cursor.frameHead=*advanced;
+ return Status::applied;
+}
+
 struct OpaqueAdmission {unsigned vector=0,actualMask=3,actualArithmetic=0;std::uint64_t instructions=0;bool prepared=false,ordinary=false,prevented=false,safeStack=false,knownFixedBodies=false,clockEnabled=false;};
 struct OpaqueResult {Status status=Status::invalidInput;Kind kind=Kind::xSync;std::uint64_t instructions=0,cycles=0;bool fast=false,returnedRTI=false,prevented=false,ordinaryInsideSamePreludeRequired=false,continuationPreserved=false,statusPreserved=false;};
 // Actual safe caller stack and zero arithmetic projection are explicit. There

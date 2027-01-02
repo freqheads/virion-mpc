@@ -1,4 +1,5 @@
 #include <virion/ti2_canonical_source_clock_frame.hpp>
+#include <virion/ti2_canonical_retained_midi_queue.hpp>
 #include <virion/ti2_canonical_tempo_frame.hpp>
 #include "allocation_probe.hpp"
 
@@ -64,10 +65,158 @@ static void checkTempoRetirement(){
     assert(tempo::step(cursor,read,writes,true)==Status::complete);
     assert(cursor.returns.size==2&&cursor.returns.top[0]==0x53844&&cursor.outerStatus==0x15&&
            !cursor.tempoStatus&&cursor.counters.instructions==186&&cursor.counters.cycles==361);
+
+    // The dual-space transport phase store either retires both words or
+    // neither. A short journal and a deferred peripheral cut must leave the
+    // exact retry state, even though this instruction also tests B.
+    cursor.pc=0x53156;
+    cursor.tempoStatus=cursor.status;
+    cursor.returns.size=3;
+    cursor.returns.top[0]=0x5310d;
+    cursor.returns.top[1]=0x53844;
+    cursor.returns.top[2]=0x1ef2;
+    cursor.registers.a=3*0x1000000LL;
+    cursor.registers.b=-0x1000000LL;
+    const auto phase=cursor;
+    writes.clear();
+    assert(tempo::step(cursor,read,writes,false,tempo::End::clock)==Status::eventBoundary);
+    assert(tempo::step(cursor,read,writes,true,tempo::End::clock)==Status::capacity);
+    assert(!writes.size()&&cursor.pc==phase.pc&&cursor.status==phase.status&&
+           cursor.counters.instructions==phase.counters.instructions&&same(cursor.registers,phase.registers));
+    dsp_lab::runtime::FixedWriteJournal<int,unsigned,2> phaseWrites;
+    allocation_probe::allocations=0;
+    allocation_probe::trackAllocations=true;
+    const auto phaseStore=tempo::step(cursor,read,phaseWrites,true,tempo::End::clock);
+    allocation_probe::trackAllocations=false;
+    assert(phaseStore==Status::applied&&!allocation_probe::allocations);
+    assert(cursor.pc==0x53158&&cursor.counters.instructions==phase.counters.instructions+1&&
+           cursor.counters.cycles==phase.counters.cycles+2&&phaseWrites.size()==2&&
+           phaseWrites.latest(v::wave_cache::key(tempo::Space::x,0xb57))==3&&
+           phaseWrites.latest(v::wave_cache::key(tempo::Space::y,0xb57))==-1);
+}
+
+static void checkPopulatedShortReceive(){
+    namespace queue=v::canonical_retained_midi_queue;
+    using Status=queue::Status;
+    dsp_lab::runtime::FixedWriteJournal<int,unsigned,32> writes;
+    const std::map<unsigned,int> state{
+        {0x25,0x82},{0x26,0xff},{0xff,-0x6e0001},{0x80,60<<16},{0x81,100<<16},
+        {0x482c2,0x522be},{0x482c9,0},{0x482c8,0x1234},
+        {0x5586a,0},{0x482be,1},{0x55866,0},
+        {0x482c0,0x101},{0x48157,0}
+    };
+    const auto read=[&](queue::Space area,unsigned at)->std::optional<int> {
+        if(area!=queue::Space::x)return {};
+        const auto found=state.find(at);
+        return found==state.end()?std::nullopt:std::optional<int>(found->second);
+    };
+    queue::Cursor cursor;
+    cursor.pc=queue::panelTerminal;
+    cursor.counters={100,200,true,false};
+    cursor.status=0x391;
+    cursor.registers.m.fill(0xffffff);
+    for(unsigned i=0;i<24 && cursor.pc!=queue::shortByteEntry;++i)
+        assert(queue::step(cursor,read,writes,true)==Status::applied);
+    assert(cursor.pc==queue::shortByteEntry && cursor.registers.y0==-0x6f0000);
+    assert(cursor.registers.m[0]==0xffffff && cursor.returns.size==2);
+    assert(cursor.returns.top[0]==queue::shortByteReturn && cursor.returns.top[1]==queue::receiveTerminal);
+    assert(writes.size()==2 && writes.latest(0x482c8)==0 && writes.latest(0x26)==0x80);
+    const auto before=cursor.counters;
+    assert(queue::step(cursor,read,writes,false)==Status::eventBoundary);
+    assert(cursor.counters.instructions==before.instructions && cursor.counters.cycles==before.cycles && writes.size()==2);
+    for(unsigned i=0;i<4;++i)
+        assert(queue::step(cursor,read,writes,true)==Status::applied);
+    assert(cursor.pc==queue::shortImmediateEntry && writes.size()==2);
+    const auto missing=[](queue::Space,unsigned)->std::optional<int>{return {};};
+    const auto immediate=cursor;
+    assert(queue::step(cursor,missing,writes,true)==Status::missingWord);
+    assert(cursor.pc==immediate.pc&&same(cursor.registers,immediate.registers)&&writes.size()==2);
+    assert(queue::step(cursor,read,writes,true)==Status::applied&&cursor.pc==0x522e0);
+    dsp_lab::runtime::FixedWriteJournal<int,unsigned,1> full;
+    assert(full.stage(1,7));
+    const auto store=cursor;
+    assert(queue::step(cursor,read,full,true)==Status::capacity&&full.latest(1)==7);
+    assert(cursor.pc==store.pc&&cursor.status==store.status&&same(cursor.registers,store.registers)&&
+           cursor.counters.instructions==store.counters.instructions);
+    allocation_probe::allocations=0;
+    allocation_probe::trackAllocations=true;
+    for(unsigned i=0;i<120&&cursor.pc!=queue::channelMessageEntry;++i)
+        assert(queue::step(cursor,read,writes,true)==Status::applied);
+    allocation_probe::trackAllocations=false;
+    assert(!allocation_probe::allocations&&cursor.pc==queue::channelMessageEntry&&
+           cursor.nestedCount==1&&cursor.returns.top[0]==0x522e3&&
+           cursor.registers.y0==100<<16&&cursor.registers.y1==60<<16&&
+           cursor.registers.b==-0x6f0000LL*0x1000000&&writes.latest(0x482c0)==0x52303);
+    const auto dispatch=cursor;
+    assert(queue::step(cursor,read,writes,true)==Status::eventBoundary);
+    assert(cursor.counters.instructions==dispatch.counters.instructions&&
+           cursor.counters.cycles==dispatch.counters.cycles&&same(cursor.registers,dispatch.registers));
+}
+
+static void checkDeferredShortReceive(){
+    namespace queue=v::canonical_retained_midi_queue;
+    using Status=queue::Status;
+    constexpr unsigned start=0x5a000,end=start+0x7fd;
+    dsp_lab::runtime::FixedWriteJournal<int,unsigned,1> writes;
+    bool hasPointer=false;
+    const auto read=[&](queue::Space space,unsigned at)->std::optional<int>{
+        if(hasPointer&&space==queue::Space::x&&at==0x55863)return end;
+        return {};
+    };
+    queue::Cursor cursor;
+    cursor.pc=queue::shortDeferredEntry;
+    cursor.counters={100,200,true,false};
+    cursor.status=0x391;
+    cursor.outerStatus=0x380;
+    cursor.tempoStatus=0x390;
+    cursor.returns.size=2;
+    cursor.returns.top[0]=queue::shortByteReturn;
+    cursor.returns.top[1]=queue::receiveTerminal;
+    cursor.registers.m.fill(0xffffff);
+    cursor.registers.m[1]=0x7f;
+    cursor.registers.y0=-0x700000;
+    const auto checkUnchanged=[&](const queue::Cursor& before,unsigned writeCount){
+        assert(cursor.pc==before.pc&&cursor.status==before.status&&
+               cursor.outerStatus==before.outerStatus&&cursor.tempoStatus==before.tempoStatus&&
+               cursor.returns.size==before.returns.size&&cursor.returns.top==before.returns.top&&
+               cursor.counters.instructions==before.counters.instructions&&
+               cursor.counters.cycles==before.counters.cycles&&
+               same(cursor.registers,before.registers)&&writes.size()==writeCount);
+    };
+    auto before=cursor;
+    assert(queue::step(cursor,read,writes,true)==Status::missingWord);
+    checkUnchanged(before,0);
+    hasPointer=true;
+    for(unsigned step=0;step<5;++step)
+        assert(queue::step(cursor,read,writes,true)==Status::applied);
+    assert(cursor.pc==0x55934&&cursor.registers.r[0]==end&&cursor.registers.m[0]==0x7fd);
+
+    before=cursor;
+    assert(queue::step(cursor,read,writes,false)==Status::eventBoundary);
+    checkUnchanged(before,0);
+    allocation_probe::allocations=0;
+    allocation_probe::trackAllocations=true;
+    const auto stored=queue::step(cursor,read,writes,true);
+    allocation_probe::trackAllocations=false;
+    assert(stored==Status::applied&&!allocation_probe::allocations&&cursor.pc==0x55935&&
+           cursor.registers.r[0]==start&&writes.latest(end)==-0x700000);
+    before=cursor;
+    assert(queue::step(cursor,read,writes,true)==Status::capacity);
+    checkUnchanged(before,1);
+    assert(writes.latest(end)==-0x700000&&!writes.latest(0x55863));
+    writes.clear(); // The board has consumed the first store before resuming.
+    assert(queue::step(cursor,read,writes,true)==Status::applied&&writes.latest(0x55863)==start);
+    assert(queue::step(cursor,read,writes,true)==Status::applied&&cursor.registers.m[0]==0x7f);
+    assert(queue::step(cursor,read,writes,true)==Status::applied&&cursor.pc==queue::shortByteReturn&&
+           cursor.returns.size==1&&cursor.returns.top[0]==queue::receiveTerminal&&
+           cursor.outerStatus==0x380&&!cursor.tempoStatus);
+    assert(queue::step(cursor,read,writes,true)==Status::applied&&cursor.pc==0x522be);
 }
 
 int main(){
     checkTempoRetirement();
+    checkPopulatedShortReceive();
+    checkDeferredShortReceive();
     std::map<unsigned,int> memory;
     const auto x=[&](unsigned at,int word){memory[*v::canonical_bus::key(frame::Space::x,at)]=word;};
     const auto y=[&](unsigned at,int word){memory[*v::canonical_bus::key(frame::Space::y,at)]=word;};

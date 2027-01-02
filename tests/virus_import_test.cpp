@@ -732,6 +732,7 @@ int main() {
         calibrationPatch.ti2Amplitude=calibrationPatch.ti2FilterEnvelope=false;
         calibrationPatch.ti2AmplitudeVelocity=false;
         calibrationPatch.ti2ClassicSourceGain=false;
+        calibrationPatch.ti2OscillatorMix=calibrationPatch.ti2OutputHighpass=false;
         double first=0;
         for(int velocity:{64,100,127}) {
             Engine synth;check(synth.setPatch(calibrationPatch),"legacy volume calibration probe loads");synth.prepare(48000);synth.noteOn(69,velocity);
@@ -861,6 +862,8 @@ int main() {
     ti2::OscillatorTables oscillators;oscillators.rateOffset=0x18b4ec;
     oscillators.hasSubMix=oscillators.hasClassic=oscillators.hasPitchWarp=oscillators.hasGrain=oscillators.hasMix=true;
     oscillators.mixProfile={0x600000,0x600000,-0x200000,0x600000,-0x600000,0x200000};
+    oscillators.hasOutputHighpass=true;
+    oscillators.outputHighpassProfile={0x3ff000,0x1000};
     oscillators.grainProfile={-0x220000,-0x40000,0x80000,0x300000};
     for(unsigned i=0;i<129;++i)oscillators.grainWindow[i]=int32_t(std::min(8388607u,std::min(i,128-i)*131072u));
     for(unsigned i=0;i<65;++i)

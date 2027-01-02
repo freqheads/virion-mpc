@@ -183,7 +183,7 @@ def native_q_link_routes():
 
 def build_common(draw,font,byid,control,children,slots,mapping):
     x,y,width,height=COMMON_PANEL
-    draw.rounded_rectangle((x,y,x+width,y+height),radius=8,fill='#212225',outline='#393b40')
+    draw.panel((x,y,x+width,y+height),radius=8)
     draw.text((x+width//2,111),'COMMON',font=font(21,True),fill='#f4f3ef',anchor='mm')
     for identity,title,top,style,qlink in COMMON_CONTROLS:
         index=byid[identity]
@@ -198,7 +198,7 @@ def build_common(draw,font,byid,control,children,slots,mapping):
 def build(c):
     if c.page['kind']!='filterdetails':return False
     ui=c.ui;handle=f"Parameter {c.byid['ui.filter.settings']}"
-    c.draw.rounded_rectangle((24,150,1256,580),radius=7,fill='#212225',outline='#393b40')
+    c.draw.panel((24,150,1256,580),radius=7)
     for state,title in enumerate(SETTINGS_LABELS):
         c.children.append(ui.entry(title.upper(),'Button',ui.button_data(f'filter-settings-{state}-on.png',f'filter-settings-{state}-off.png',state,len(SETTINGS_LABELS)),f'{32+416*state} 90 380 48','Yes','Show','Always',remap=[('Data',handle)]))
     for state,group in enumerate(GROUPS):

@@ -17,7 +17,11 @@ def main():
     for name in ('firmware', 'original-source', 'original-build', 'output'):
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--ubsan', action='store_true')
+    parser.add_argument('--retained-selector64', action='store_true',
+                        help='Also compare four selector-64 visits on one retained native RAM owner')
     args = parser.parse_args()
+    args.original_build = args.original_build.resolve(strict=True)
+    args.original_source = args.original_source.resolve(strict=True)
     if args.output.exists():
         raise RuntimeError('Use a fresh receipt')
     root = Path(__file__).resolve().parents[1]
@@ -30,6 +34,11 @@ def main():
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
     report = dict(scope='P4F946/P4F92B canonical third oscillator, current source-add vector and state; no normal renderer activation claim',
                   source_sha256=before, runs=[], ubsan=args.ubsan)
+    if args.retained_selector64:
+        report['retained_fixture'] = (
+            'Four consecutive Slave visits, one comparison-only physical RAM initialization per scene, '
+            'and directed alias edits at actual interpolation reads'
+        )
     scratch = None
     try:
         with audio_workspace() as scratch:
@@ -51,13 +60,26 @@ def main():
             report['libraries_sha256'] = {str(p.relative_to(args.original_build)): sha256(p) for p in libraries}
             report['dependency_install'] = json.loads(importlib.metadata
                 .distribution('freqheads-dsp-lab').read_text('direct_url.json'))
+            interpreter = []
+            if args.retained_selector64:
+                provenance = args.original_build / 'provenance.json'
+                backend = json.loads(provenance.read_text())
+                if (not backend.get('source_stable')
+                        or backend['mode_probe']['stdout'] != 'PASS g_useJIT=false FORCE_INTERPRETER\n'
+                        or backend['libraries_sha256'] != report['libraries_sha256']
+                        or any(sha256(cpu / name) != digest for name, digest in backend['source_sha256'].items())):
+                    raise RuntimeError('Use matching authenticated FORCE_INTERPRETER archives')
+                if report['dependency_install'].get('vcs_info', {}).get('commit_id') != 'a5805e7b7645f9d62a6ecd4030991bab52bf9edf':
+                    raise RuntimeError('Use the pinned DSP Lab package')
+                report['reference_provenance_sha256'] = sha256(provenance)
+                interpreter.append('-DDSP56K_FORCE_INTERPRETER')
             flags = ['-std=c++17', '-Wall', '-Wextra', '-Werror', '-pedantic',
                      '-I' + str(root / 'include'), '-I' + str(get_include()),
                      '-isystem', '/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1']
             flags += ['-O1', '-fsanitize=undefined', '-fno-sanitize-recover=all'] if args.ubsan else ['-O2']
             original, native = scratch / 'original', scratch / 'native'
             commands = [
-                ('original-build', ['c++', *flags, '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
+                ('original-build', ['c++', *flags, *interpreter, '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     root / 'comparison/reference/canonical_third_source_check.cpp',
                                     *libraries, '-lpthread', '-o', original]),
@@ -65,6 +87,8 @@ def main():
                 ('native-build', ['c++', *flags, root / 'tests/ti2_canonical_third_source_test.cpp',
                                   root / 'tests/allocation_probe.cpp', '-o', native]),
                 ('native', [native])]
+            if args.retained_selector64:
+                commands.insert(2, ('original-retained-selector64', [original, seed, '--retained-selector64']))
             for name, command in commands:
                 try:
                     result = subprocess.run(list(map(str, command)), capture_output=True, text=True, timeout=600)
@@ -82,12 +106,16 @@ def main():
                 print(name, result.returncode, result.stdout[-2000:], result.stderr[-2000:], flush=True)
                 if result.returncode or result.stderr:
                     raise RuntimeError(name + ' failed')
-                if name == 'original':
+                if name.startswith('original') and not name.endswith('-build'):
                     log = scratch / 'reference.log'
                     log.write_text(result.stdout + result.stderr)
-                    report['reference_diagnostics'] = check_reference_log(log)
+                    diagnostics = check_reference_log(log)
                     if result.stdout.count('MMU based DSP memory setup successful') != 1 or 'fallback' in result.stdout.lower():
                         raise RuntimeError('Genuine MMU mapping required')
+                    if name == 'original':
+                        report['reference_diagnostics'] = diagnostics
+                    else:
+                        report['retained_reference_diagnostics'] = diagnostics
             report['source_stable'] = before == {str(p.relative_to(root)): sha256(p) for p in frozen}
             if not report['source_stable']:
                 raise RuntimeError('Source changed')

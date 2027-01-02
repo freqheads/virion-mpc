@@ -32,6 +32,8 @@ def main():
     target.add_argument('--gates', action='store_true', help='Qualify individual P565BA threaded work gates')
     target.add_argument('--engine', action='store_true', help='Also compare the joined Engine work call')
     target.add_argument('--tempo', action='store_true', help='Check live tempo selector arithmetic and retirement')
+    target.add_argument('--physical-source-owner', action='store_true',
+                        help='Compare retained source and gain through the canonical physical RAM owner')
     engine_cohort = parser.add_mutually_exclusive_group()
     engine_cohort.add_argument('--transition', action='store_true',
                                help='Begin the Engine check before original P543D0')
@@ -42,7 +44,7 @@ def main():
                                         'main-tail-program', 'main-insert-program', 'main-bus-program',
                                         'main-primary-program', 'cache-primary-program', 'cache-primary-waits-program',
                                         'cache-primary-retire-program', 'cache-primary-cycle-program',
-                                        'cache-primary-cycle-input-program',
+                                        'cache-primary-cycle-input-program', 'ring-marker-scan',
                                         'main-raw511-program',
                                         'hypersaw-program',
                                         'cache-program', 'ring-program', 'alternate-source-program', 'split-source-program', 'advanced',
@@ -62,7 +64,8 @@ def main():
         'canonical_work_gates_check.cpp' if args.gates else
         'canonical_tempo_frame_check.cpp' if args.tempo else 'canonical_compiled_work_check.cpp'
     )
-    support = [root / 'tests/allocation_probe.cpp'] if args.gates else []
+    allocation_probe = args.gates or args.physical_source_owner
+    support = [root / 'tests/allocation_probe.cpp'] if allocation_probe else []
     includes = Path(get_include())
     python_sources = [Path(__file__), root / 'research/extract_effect_presets.py',
                       root / 'research/extract_source_bindings.py',
@@ -73,7 +76,7 @@ def main():
             'extract_part_control.py', 'extract_noise_color.py', 'extract_matrix_word_resources.py'
         ))
     cpp_sources = [source, *support]
-    if args.gates:
+    if allocation_probe:
         cpp_sources.append(root / 'tests/allocation_probe.hpp')
     hashes = {str(path.relative_to(root)): sha256(path) for path in python_sources}
     scope = ('Actual P54DF3/P54E0B/P54E6E/P54EAC gate bodies' if args.gates else
@@ -87,6 +90,9 @@ def main():
     if args.tempo:
         scope = 'Actual P53842 call through live tempo selector return at P53107'
         fixture = 'Authored phase and rate controls, three internal selectors, quiet board'
+    if args.physical_source_owner:
+        scope = 'Relocated Classic/Wavetable and gain through one retained physical RAM image'
+        fixture = 'Standard reference control plus comparison-only RAM owner, two authored graph arms and a late absent ROM sample'
     report = dict(scope=scope, fixture=fixture, source_sha256=hashes, runs=[], ubsan=args.ubsan,
                   unoptimized=args.unoptimized)
     report['joined_engine'] = args.engine
@@ -179,16 +185,22 @@ def main():
                              'main-bus-program', 'main-raw511-program', *primary, 'retained', 'retained-extra', *advanced)
             elif args.voice_schedule == 'advanced':
                 schedules = advanced
+            elif args.voice_schedule == 'ring-marker-scan':
+                schedules = ('cache-primary-cycle-input-marker-program', 'cache-primary-cycle-input-program')
             elif args.voice_schedule == 'primary':
                 schedules = primary
             variants = [[f'schedule-{mode}'] for mode in schedules] if schedules else [
                 [f'schedule-{args.voice_schedule}'] if args.voice_schedule else []
             ]
+            if args.physical_source_owner:
+                variants.append(['physical-source-owner'])
             flags = ['-O0' if args.unoptimized else '-O2']
             if args.ubsan:
                 flags = ['-O1', '-fsanitize=undefined', '-fno-sanitize-recover=all']
             if args.engine:
                 flags.append('-DVIRION_COMPILED_WORK_ENGINE')
+            if args.physical_source_owner:
+                flags.append('-DVIRION_PHYSICAL_SOURCE_OWNER_CHECK')
             binary = scratch / 'check'
             commands = [
                 ('build', ['c++', *flags, '-std=c++17', '-Wall', '-Wextra', '-Werror', '-pedantic',
@@ -201,7 +213,7 @@ def main():
                            *libraries, '-lpthread', '-o', binary])
             ]
             for variant in variants:
-                name = f'original-{variant[0]}' if schedules else 'original'
+                name = f'original-{variant[0]}' if variant else 'original'
                 commands.append((name, [binary, seed, *extra, *variant]))
             for name, command in commands:
                 command = list(map(str, command))
@@ -224,7 +236,9 @@ def main():
                     require(result.stdout.count('MMU based DSP memory setup successful') == 1
                             and 'fallback' not in result.stdout.lower(), 'Genuine MMU required')
                     diagnostics['mmu_mappings'] = 1
-                    if schedules:
+                    if args.physical_source_owner:
+                        report.setdefault('physical_source_diagnostics', {})[name] = diagnostics
+                    elif schedules:
                         report.setdefault('schedule_diagnostics', {})[name] = diagnostics
                     else:
                         report['diagnostics'] = diagnostics

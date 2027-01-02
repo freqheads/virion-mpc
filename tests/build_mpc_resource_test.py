@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import unittest
 from unittest import mock
@@ -19,6 +20,93 @@ build=importlib.util.module_from_spec(spec);spec.loader.exec_module(build)
 
 
 class ResourcePreflightTests(unittest.TestCase):
+    def test_failed_packed_wave_decode_preserves_retained_resource_pair(self):
+        with audio_workspace() as tmp:
+            root=tmp/'source';project=root/'mpc/Virion';content=project/'Content';content.mkdir(parents=True)
+            sdk=tmp/'sdk';(sdk/'framework').mkdir(parents=True);(sdk/'framework/mpc_plugin.h').touch()
+            packed,oscillators=tmp/'input.bin',tmp/'candidate.tables'
+            packed.write_bytes(b'invalid packed data');oscillators.write_bytes(b'candidate oscillator tables')
+            retained={'ti2-oscillators.tables':b'retained oscillators','ti2-waves.t2w':b'retained waves'}
+            for name,data in retained.items():(content/name).write_bytes(data)
+            args=['build_mpc.py','--sdk',str(sdk),'--target','native',
+                  '--ti2-oscillators',str(oscillators),'--ti2-wave-spectra',str(packed)]
+            def run(command,**kwargs):
+                if command[0]=='c++':return subprocess.CompletedProcess(command,0,stdout='')
+                self.assertEqual(Path(command[0]).name,'decode-ti2-wave-bank')
+                self.assertEqual(Path(command[1]),packed)
+                self.assertEqual(command[3:],['--oscillator-tables',str(oscillators)])
+                return subprocess.CompletedProcess(command,1,stdout='Invalid packed data\n')
+            with mock.patch.object(build,'ROOT',root),mock.patch.object(build,'PROJECT',project),\
+                 mock.patch.object(sys,'argv',args),mock.patch.object(build.shutil,'which',return_value='c++'),\
+                 mock.patch.object(build.platform,'system',return_value='Linux'),\
+                 mock.patch.object(build.subprocess,'run',side_effect=run),contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(subprocess.CalledProcessError):build.main()
+            for name,data in retained.items():self.assertEqual((content/name).read_bytes(),data)
+
+    def test_packed_wave_reuses_retained_tables_after_validation(self):
+        for valid in (True,False):
+            with self.subTest(valid=valid),audio_workspace() as tmp:
+                root=tmp/'source';project=root/'mpc/Virion';content=project/'Content';content.mkdir(parents=True)
+                sdk=tmp/'sdk';(sdk/'framework').mkdir(parents=True);(sdk/'framework/mpc_plugin.h').touch()
+                packed=tmp/'spectra.bin';packed.write_bytes(b'packed input')
+                tables=content/'ti2-oscillators.tables';tables.write_bytes(b'retained tables')
+                waves=content/'ti2-waves.t2w';waves.write_bytes(b'retained waves')
+                args=['build_mpc.py','--sdk',str(sdk),'--target','native','--ti2-wave-spectra',str(packed)]
+                class AfterBank(Exception):pass
+                calls=[]
+                def run(command,**kwargs):
+                    calls.append(command)
+                    if command[0]=='c++':
+                        return subprocess.CompletedProcess(command,0,stdout='')
+                    if Path(command[0]).name=='decode-ti2-wave-bank':
+                        self.assertEqual(command[1],str(packed))
+                        self.assertEqual(command[3:],['--oscillator-tables',str(tables)])
+                        if not valid:
+                            return subprocess.CompletedProcess(command,1,stdout='Invalid TI2 oscillator tables\n')
+                        Path(command[2]).write_bytes(b'decoded waves')
+                        return subprocess.CompletedProcess(command,0,stdout='')
+                    self.assertEqual(command[1],str(root/'tests/build_mpc_resource_test.py'))
+                    raise AfterBank()
+                output=io.StringIO()
+                with mock.patch.object(build,'ROOT',root),mock.patch.object(build,'PROJECT',project),\
+                     mock.patch.object(sys,'argv',args),mock.patch.object(build.shutil,'which',return_value='c++'),\
+                     mock.patch.object(build.platform,'system',return_value='Linux'),\
+                     mock.patch.object(build.subprocess,'run',side_effect=run),contextlib.redirect_stdout(output):
+                    with self.assertRaises(AfterBank if valid else subprocess.CalledProcessError):build.main()
+                self.assertEqual(len(calls),3 if valid else 2)
+                self.assertEqual(tables.read_bytes(),b'retained tables')
+                self.assertEqual(waves.read_bytes(),b'decoded waves' if valid else b'retained waves')
+                self.assertEqual(list(content.glob('*.bin')),[])
+                if not valid:self.assertIn('Invalid TI2 oscillator tables',output.getvalue())
+
+    def test_packed_wave_preflight_rejects_missing_tables_and_content_paths(self):
+        with audio_workspace() as tmp:
+            root=tmp/'source';project=root/'mpc/Virion';content=project/'Content';content.mkdir(parents=True)
+            sdk=tmp/'sdk';(sdk/'framework').mkdir(parents=True);(sdk/'framework/mpc_plugin.h').touch()
+            external=tmp/'external.bin';external.touch()
+            inside=content/'inside.bin';inside.touch()
+            alias=tmp/'alias.bin';alias.symlink_to(inside)
+            outward=content/'outward.bin';outward.symlink_to(external)
+            content_alias=tmp/'content_alias';content_alias.symlink_to(content,target_is_directory=True)
+            nested=content/'nested';nested.mkdir()
+            nested_outward=nested/'outward.bin';nested_outward.symlink_to(external)
+            nested_alias=tmp/'nested_alias';nested_alias.symlink_to(nested,target_is_directory=True)
+            cases=[(external,'needs --ti2-oscillators or'),
+                   *[(path,'must be outside MPC Content') for path in
+                     (inside,alias,outward,content_alias/outward.name,nested_alias/nested_outward.name)]]
+            for packed,message in cases:
+                with self.subTest(packed=packed):
+                    args=['build_mpc.py','--sdk',str(sdk),'--target','native','--ti2-wave-spectra',str(packed)]
+                    error=io.StringIO()
+                    with mock.patch.object(build,'ROOT',root),mock.patch.object(build,'PROJECT',project),\
+                         mock.patch.object(sys,'argv',args),contextlib.redirect_stderr(error):
+                        with self.assertRaises(SystemExit) as stopped:build.main()
+                    self.assertEqual(stopped.exception.code,2)
+                    self.assertIn(message,error.getvalue())
+                    self.assertFalse((root/'build').exists())
+                    self.assertFalse((project/'build').exists())
+                    self.assertFalse((content/'ti2-waves.t2w').exists())
+
     def test_compact_host_diagnostics_require_exact_chunk_and_one_known_transient(self):
         reset='FAIL  param 3 "Soft Knob 1": saved 0.32623 but after effSetChunk it is 0.00000 ("0")'
         search='FAIL  param 1783 "Soft Knob Destination Search": saved 0.32623 but after effSetChunk it is 0.83280 ("Search destinations...")'

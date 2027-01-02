@@ -128,6 +128,27 @@ class StaticPanelTests(unittest.TestCase):
                              ((100,100),(33,34,37)),((24,88),(57,59,64)),((100,223),(98,102,110))]:
             self.assertEqual(image.getpixel(point),colour)
 
+    def test_editor_panels_share_the_oscillator_outline(self):
+        layout=json.loads((PROJECT/'skin-layout.json').read_text())
+        frame='ff'+theme.PANEL_OUTLINE.lstrip('#')
+        panel_fills={'ff212225','ff1f2329','ff292e36'}
+        for page in (page for page in layout if not page.get('native_hidden')):
+            with self.subTest(page=page['title']):
+                surfaces=[shape for shape in page['static_shapes'] if shape['kind']=='rectangle'
+                          and (shape['fill'] in panel_fills or shape['outline']==frame)]
+                self.assertTrue(surfaces)
+                allowed={frame,'ff626a77'} if page['section']=='OSC' else {frame}
+                self.assertTrue(all(shape['outline'] in allowed and shape['width']==1
+                                    for shape in surfaces))
+
+        main=next(page for page in layout if page.get('main_overview'))
+        artwork=panels.render_native_panel(main['static_shapes'])
+        for shape in main['static_shapes']:
+            if shape['kind']=='rectangle' and shape['outline']==frame:
+                left,top,right,bottom=shape['xy']
+                for y in (top,bottom):
+                    self.assertEqual(artwork.getpixel(((left+right)//2,y)),(81,89,102))
+
     def test_generated_native_pages_use_shapes_and_full_size_labels(self):
         layout=json.loads((PROJECT/'skin-layout.json').read_text())
         self.assertTrue(layout)

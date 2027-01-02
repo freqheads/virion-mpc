@@ -27,6 +27,15 @@ def main():
                                  help='Check joined cache preparation, restore, budget and aging frontiers')
     component_group.add_argument('--cache-service', action='store_true',
                                  help='Check staged cache CPU/resource/FFT composition and genuine DMA events')
+    cache_cohort = parser.add_mutually_exclusive_group()
+    cache_cohort.add_argument('--partial-cache-reads', action='store_true',
+                              help='Run the bounded native/original sampler comparison after an authored cache pause')
+    cache_cohort.add_argument('--active-fft-esai', action='store_true',
+                              help='Observe a real original ESAI interrupt during a cache FFT using debugger-on archives')
+    cache_cohort.add_argument('--entry-fft-esai', action='store_true',
+                              help='Check live cache continuity through the first change from 64-point geometry')
+    cache_cohort.add_argument('--cache-first-band', action='store_true',
+                              help='Compare first-band entry, timing and stores for authored cache geometries')
     component_group.add_argument('--quality', action='store_true',
                                  help='Check native quality/profile bodies and supervisor dispatch with actual code cells')
     component_group.add_argument('--retained-tail', action='store_true',
@@ -56,6 +65,15 @@ def main():
     args = parser.parse_args()
     if (args.esai_irq or args.audio_peripherals) and not args.force_interpreter:
         parser.error('--esai-irq/--audio-peripherals require the provenance-verified --force-interpreter build')
+    if args.partial_cache_reads and (not args.cache_service or not args.force_interpreter):
+        parser.error('--partial-cache-reads requires --cache-service and --force-interpreter')
+    if args.active_fft_esai and (not args.cache_service or not args.force_interpreter):
+        parser.error('--active-fft-esai requires --cache-service and --force-interpreter')
+    if args.entry_fft_esai and (not args.cache_service or not args.force_interpreter):
+        parser.error('--entry-fft-esai requires --cache-service and --force-interpreter')
+    if args.cache_first_band and (not args.cache_service or not args.force_interpreter):
+        parser.error('--cache-first-band requires --cache-service and --force-interpreter')
+    debugger = args.active_fft_esai or args.entry_fft_esai or args.cache_first_band
     if args.output.exists():
         raise RuntimeError('Use a fresh receipt')
     root = Path(__file__).resolve().parents[1]
@@ -73,6 +91,7 @@ def main():
         'include/virion/ti2_canonical_cache_workspace.hpp',
         'include/virion/ti2_canonical_cache_resources.hpp',
         'include/virion/ti2_canonical_cache_service.hpp',
+        'include/virion/ti2_canonical_cache_frame_timing.hpp',
         'include/virion/ti2_canonical_quality.hpp',
         'include/virion/ti2_canonical_resources.hpp',
         'include/virion/ti2_wave_cache_service.hpp',
@@ -109,6 +128,8 @@ def main():
     if component != 'program_supervisor':
         frozen += [root / ('comparison/reference/canonical_' + component + '_check.cpp'),
                    root / ('tests/ti2_canonical_' + native_component + '_test.cpp')]
+    if args.cache_first_band:
+        frozen += [root / 'comparison/reference/wave_cache_frame_check.cpp']
     frozen += sorted((root / 'include/virion').glob('*.hpp'))
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
     scope = ('Native joined ESAI/DAX audio section versus concrete original peripherals with explicit component counter histories, real frame words/callback/request order and one actual retained X-sync IRQ through RTI; not ordinary CPU timing, complete main loop, two-DSP board or automatic Engine streaming'
@@ -131,6 +152,19 @@ def main():
              if args.cache_workspace else 'Uncut supervisor helpers including work transitions, linked graph allocation, alternate voice scheduling, pending activation and actual empty graphs; DE0body declared stop at53859 before tail, no full frame/dynamic node or async timing claim')
     report = dict(scope=scope, compiler_version=subprocess.check_output(['c++', '--version'], text=True),
                   source_sha256=before, runs=[], ubsan=args.ubsan)
+    if args.partial_cache_reads:
+        report['scope'] = ('Original and native cache and sampler on retained RAM after an authored one-frame budget '
+                           'pause and resume, compared with uninterrupted decoding. No hardware deadline claim.')
+    if args.active_fft_esai:
+        report['scope'] = ('Real original ESAI deadline and X-sync IRQ during a prepared cache FFT, with a declared '
+                           'component clock restart and independent clock-disabled content control.')
+    if args.entry_fft_esai:
+        report['scope'] = ('Original and native cache from frame entry through the last contiguous 64-point band. '
+                           'Uses actual ESAI preludes and one X-sync IRQ, a declared '
+                           'frame-entry restart and a separate clock-disabled control.')
+    if args.cache_first_band:
+        report['scope'] = ('Exact first-band cache RAM/register boundaries and interval timing on all four authored '
+                           'geometries, followed by the full-frame comparison with audio clock disabled.')
     try:
         with audio_workspace() as scratch:
             from extract_effect_presets import extract
@@ -145,6 +179,12 @@ def main():
                         stream.write(f'{area:x} {address:x} {value:x}\n')
             report['seed_sha256'] = sha256(seed)
             original_args = [seed]
+            if args.partial_cache_reads:
+                original_args.append('partial-cache-reads')
+            if args.active_fft_esai:
+                original_args.append('active-fft-esai')
+            if args.entry_fft_esai:
+                original_args.append('entry-fft-esai')
             if args.program_builder:
                 from extract_source_bindings import recover
                 resource, metadata = recover(memory)
@@ -163,6 +203,8 @@ def main():
                 backend = json.loads(provenance.read_text())
                 if not backend['source_stable']:
                     raise RuntimeError('Reference source changed during its build')
+                if debugger and 'FORCE_INTERPRETER DSP56300_DEBUGGER=1' not in backend['mode_probe']['stdout']:
+                    raise RuntimeError('Active FFT observer requires qualified debugger-on FORCE_INTERPRETER archives')
                 for name, wanted in backend['source_sha256'].items():
                     if sha256(cpu / name) != wanted:
                         raise RuntimeError('Reference source/header differs from build provenance')
@@ -181,10 +223,12 @@ def main():
                 flags += ['-DDSP56K_FORCE_INTERPRETER']
             original, native = scratch / 'original', scratch / 'native'
             original_sources = [root / ('comparison/reference/canonical_' + component + '_check.cpp')]
+            if args.cache_first_band:
+                original_sources = [root / 'comparison/reference/wave_cache_frame_check.cpp']
             if args.cache_service or args.retained_tail or args.builder_release or args.graph_storage or args.program_builder or args.output_frame or args.wait_epoch or args.esai_irq:
                 original_sources.append(root / 'tests/allocation_probe.cpp')
             commands = [
-                ('original-build', ['c++', *flags, '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
+                ('original-build', ['c++', *flags, '-DDSP56300_DEBUGGER=' + str(int(debugger)), '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     *original_sources,
                                     *libraries, '-lpthread', '-o', original]),

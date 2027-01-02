@@ -67,7 +67,10 @@ def main():
     parser.add_argument('--legacy-host-order',action='store_true',
                         help='retain the previous numeric ordering in the compact MPC package')
     parser.add_argument('--ti2-oscillators',type=Path,help='private extracted 48 kHz oscillator tables')
-    parser.add_argument('--ti2-waves',type=Path,help='private extracted original wave library')
+    wave_input=parser.add_mutually_exclusive_group()
+    wave_input.add_argument('--ti2-waves',type=Path,help='private decoded TI2 wave library')
+    wave_input.add_argument('--ti2-wave-spectra',type=Path,
+                            help='private packed TI2 spectra outside MPC Content; decode using supplied or retained oscillator tables')
     parser.add_argument('--ti2-envelopes',type=Path,help='private extracted envelope tables')
     parser.add_argument('--ti2-effects',type=Path,help='private extracted effect presets and qualified room runtime/clock data')
     parser.add_argument('--ti2-filters',type=Path,help='private extracted filter tables')
@@ -96,6 +99,27 @@ def main():
     if args.compact_editor_paths and (args.full_host_parameters or args.legacy_host_order):
         parser.error('--compact-editor-paths requires the standard grouped host mapping')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
+    content=PROJECT/'Content'
+    oscillator_tables=content/'ti2-oscillators.tables'
+    packed_spectra=None
+    packed_oscillators=None
+    if args.ti2_wave_spectra:
+        source=args.ti2_wave_spectra
+        if not source.is_file():
+            parser.error(f'resource not found: {source}')
+        packed_spectra=source.resolve()
+        resolved_content=content.resolve()
+        # The SDK copies Content and follows symlinks. Check the spelling
+        # and the destination, including a Content link pointing outward.
+        if (packed_spectra.is_relative_to(resolved_content) or
+                any(parent.resolve().is_relative_to(resolved_content) for parent in source.absolute().parents)):
+            parser.error('--ti2-wave-spectra must be outside MPC Content')
+        packed_oscillators=(args.ti2_oscillators or oscillator_tables).resolve()
+        if not packed_oscillators.is_file():
+            parser.error(f'--ti2-wave-spectra needs --ti2-oscillators or {oscillator_tables}: '
+                         f'resource not found: {packed_oscillators}')
+    elif bool(args.ti2_oscillators)!=bool(args.ti2_waves):
+        parser.error('--ti2-oscillators and --ti2-waves must be supplied together')
     sys.path.insert(0,str(ROOT/'mpc-skin/scripts'))
     from mpc_dense_table_paths import DEFAULT_DEPTH_COUNT, HIGH_DEPTH_COUNT
     (ROOT/'build').mkdir(exist_ok=True)
@@ -111,7 +135,6 @@ def main():
     effect_resource=ROOT/'private/ti2-effect-presets/extracted/ti2-effect-presets.tables'
     if not args.ti2_effects and not (PROJECT/'Content/ti2-effect-presets.tables').exists() and effect_resource.exists():
         shutil.copy2(effect_resource,PROJECT/'Content/ti2-effect-presets.tables')
-    if bool(args.ti2_oscillators)!=bool(args.ti2_waves):parser.error('--ti2-oscillators and --ti2-waves must be supplied together')
     resources=[(args.ti2_oscillators,'ti2-oscillators.tables'),(args.ti2_waves,'ti2-waves.t2w'),
                (args.ti2_envelopes,'ti2-envelope.tables'),(args.ti2_effects,'ti2-effect-presets.tables'),
                (args.ti2_filters,'ti2-filter.tables'),(args.ti2_arp,'ti2-arpeggiator.patterns'),
@@ -120,7 +143,7 @@ def main():
     for source,_ in resources:
         if source and not source.is_file():parser.error(f'resource not found: {source}')
     for source,name in resources:
-        if source:
+        if source and not (args.ti2_wave_spectra and name=='ti2-oscillators.tables'):
             destination=PROJECT/'Content'/name
             if source.resolve()!=destination.resolve():shutil.copy2(source,destination)
     if args.package and not args.allow_legacy_filter_tables:
@@ -164,6 +187,16 @@ def main():
             with log.open('a') as output:output.write(message)
         return result.stdout
     log.write_text('Virion MPC build and validation\n')
+    if packed_spectra:
+        from dsp_lab.workspace import audio_workspace
+        with audio_workspace() as workspace:
+            decoder=workspace/'decode-ti2-wave-bank'
+            decoded=workspace/'ti2-waves.t2w'
+            run([compiler,*flags,ROOT/'research/decode_ti2_wave_bank.cpp','-o',decoder])
+            run([decoder,packed_spectra,decoded,'--oscillator-tables',packed_oscillators])
+            if packed_oscillators!=oscillator_tables.resolve():
+                shutil.copy2(packed_oscillators,oscillator_tables)
+            shutil.copy2(decoded,content/decoded.name)
     run([sys.executable,ROOT/'tests/build_mpc_resource_test.py'])
     run([compiler,*flags,ROOT/'scripts/dump_mpc_fields.cpp','-o',ROOT/'build/dump-mpc-fields'])
     fields=subprocess.check_output([str(ROOT/'build/dump-mpc-fields')],text=True)
@@ -281,6 +314,7 @@ def main():
     run([ROOT/'build/mpc-common-distortion-test'],environment=testenv)
     run([ROOT/'build/mpc-common-distortion-test','--modern-reducers'],environment=testenv)
     run([ROOT/'build/mpc-common-distortion-test','--spice'],environment=testenv)
+    run([ROOT/'build/mpc-adapter-test','--oscillator-output-admission-unready'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--native-pitch-coordinate-test'],environment=testenv)
     run([ROOT/'build/mpc-adapter-test','--native-distortion-coordinate-test'],environment=testenv)
@@ -342,6 +376,7 @@ def main():
         if native_fixture.exists():shutil.rmtree(native_fixture)
         shutil.copytree(PROJECT/'Content',native_fixture/'Content')
         native_env=env.copy();native_env['MPC_PLUGIN_FOLDER']=str(native_fixture)
+        run([ROOT/'build/mpc-adapter-test','--oscillator-output-admission-ready'],environment=native_env)
         run([ROOT/'build/mpc-native-resources-test'],environment=native_env)
         run([ROOT/'build/mpc-engine-thread-test','--actual-resources'],environment=native_env)
         run([ROOT/'build/mpc-adapter-test','--factory-preset-resources-test'],environment=native_env)

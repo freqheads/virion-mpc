@@ -119,7 +119,7 @@ def build(c, *, native_tabs):
     mpc_osc_overview.build(c, native_tables=True)
 
     def panel(x, width, title):
-        d.rounded_rectangle((x, PANEL_Y, x + width, PANEL_BOTTOM), radius=6, fill='#212225')
+        d.panel((x, PANEL_Y, x + width, PANEL_BOTTOM), radius=6)
         d.text((x + 12, PANEL_Y + 16), title, font=c.font(22, True), fill='#f4f3ef', anchor='lm')
 
     panel(SOFT_X, SOFT_WIDTH, 'SOFT KNOBS')
@@ -209,8 +209,7 @@ def build(c, *, native_tabs):
 
     for row, (prefix, title) in enumerate((('amplitude', 'AMP ENVELOPE'), ('filterEnvelope', 'FILTER ENVELOPE'))):
         top = PANEL_Y + ENV_PANEL_STEP * row
-        d.rounded_rectangle((ENV_X, top, ENV_X + ENV_WIDTH, top + ENV_PANEL_STEP - 6),
-                            radius=6, fill='#212225')
+        d.panel((ENV_X, top, ENV_X + ENV_WIDTH, top + ENV_PANEL_STEP - 6), radius=6)
         d.text((ENV_X + 12, top + 16), title, font=c.font(21, True), fill='#f4f3ef', anchor='lm')
         bounds = f'{ENV_X + 10} {top + ENV_PLOT_INSET} {ENV_WIDTH - 20} {ENV_PLOT_HEIGHT}'
         c.children.append(envelope_component(ui,c.definitions,b,prefix,title,bounds,read_only=True))

@@ -826,7 +826,7 @@ def build(sdk, *, native_tabs=False):
             *([label('apply timing',hint,f'12 {height-23} {width-24} 18',12 if compact else 14)] if hint else []),
             ui.entry('focus','Focus',ui.focus_data('ffed2443'),f'0 0 {width} {height}','No','Show','WhenFocussed'),
         ],[ui.action(event,'Toggle Switch','Data') for event in ('Mouse Down','Enter Pressed')],
-            background='ff212225')
+            background='ff212225' if compact else '00000000')
         return ui.entry(params[byid[identity]]['name'],key,
             ui.obj(('version',1),('handleName','Data')),f'{x} {y} {width} {height}','Yes','Hide','Always',
             remap=[('Data',f'Parameter {byid[identity]}')])
@@ -887,7 +887,7 @@ def build(sdk, *, native_tabs=False):
                 handle=f'Parameter {byid["visual.settings.health"]}'
                 width,top,bottom=SETTINGS_HEALTH_PANEL
                 for title,x,(first,last),name,identity in SETTINGS_HEALTH_LIGHTS:
-                    d.rounded_rectangle((x,top,x+width,bottom),radius=8,fill=PANEL,outline=EDGE)
+                    d.panel((x,top,x+width,bottom),radius=8)
                     children.append(label(title+' status',title,f'{x+54} 96 {width-74} 40',28,'fff4f3ef',
                                           align='left verticallyCentred'))
                     for state,colour in SETTINGS_HEALTH_COLOURS:
@@ -905,7 +905,7 @@ def build(sdk, *, native_tabs=False):
                     children.append(status)
             if page['kind']=='settings':
                 body_start=len(children)
-                d.rounded_rectangle((24,92,512,310),radius=8,fill=PANEL,outline=EDGE)
+                d.panel((24,92,512,310),radius=8)
                 voice=byid['keyMode']
                 children.append(control(voice,40,104,456,72,'voice','KEY MODE / LEGATO'))
                 slots.append(dict(index=voice,x=40,y=104,w=456,h=72,style='voice',caption='KEY MODE / LEGATO'))
@@ -917,7 +917,7 @@ def build(sdk, *, native_tabs=False):
                     children.append(control(index,x,180,width,124,'mixerMain',title))
                     slots.append(dict(index=index,x=x,y=180,w=width,h=124,style='mixerMain',caption=title))
                     mapping[f'Q-Link {q}']=index
-                d.rounded_rectangle((536,92,1256,310),radius=8,fill=PANEL,outline=EDGE)
+                d.panel((536,92,1256,310),radius=8)
                 mpc_pitch_bend_settings.build(SimpleNamespace(ui=ui,byid=byid,control=control,
                     define=define,label=label,children=children,slots=slots,mapping=mapping))
                 settings=SimpleNamespace(ui=ui,byid=byid,params=params,draw=d,font=font,
@@ -931,7 +931,7 @@ def build(sdk, *, native_tabs=False):
             else:
                 y,height,width=SETTINGS_ENGINE_ROW
                 for x in (24,440,856):
-                    d.rounded_rectangle((x,y,x+width,y+height),radius=8,fill=PANEL,outline=EDGE)
+                    d.panel((x,y,x+width,y+height),radius=8)
                 for n,(identity,key,title,hint,_,_) in enumerate(ENGINE_SETTINGS):
                     x=440+416*n
                     children.append(engine_control(identity,key,title,'',x,y,width,height))
@@ -940,7 +940,7 @@ def build(sdk, *, native_tabs=False):
                 children.append(control(index,24,y,width,height,'settingsWorkers','ENGINE WORKERS'))
                 slots.append(dict(index=index,x=24,y=y,w=width,h=height,style='settingsWorkers',caption='ENGINE WORKERS'))
                 mapping['Q-Link 12']=index
-                d.rounded_rectangle((24,348,1256,608),radius=8,fill=PANEL,outline=EDGE)
+                d.panel((24,348,1256,608),radius=8)
                 children.append(label('Patch complexity title','PATCH COMPLEXITY (EST.)',
                                       '44 356 940 42',30,'fff4f3ef',align='left verticallyCentred'))
                 for identity,name,area in SETTINGS_COMPLEXITY_READOUTS:
@@ -960,7 +960,7 @@ def build(sdk, *, native_tabs=False):
                 children.append(mpc_native_curves.shield(ui,definitions,'Read-only patch complexity',bar))
         elif page['kind']=='legacyPerformance':
             mpc_extra_panels.browser(SimpleNamespace(ui=ui,byid=byid,page=page,draw=d,params=params,font=font,children=children,slots=slots,mapping=mapping,define=define,label=label,definitions=definitions))
-            d.rounded_rectangle((24,156,1256,274),radius=8,fill=PANEL,outline=EDGE)
+            d.panel((24,156,1256,274),radius=8)
             for n,index in enumerate(page['params']):
                 x=24+310*n
                 caption=['FILTER 1 CUTOFF','FILTER 1 RES','FILTER 2 CUTOFF','FILTER 2 RES'][n]
@@ -980,7 +980,7 @@ def build(sdk, *, native_tabs=False):
                 title,prefix=ENVELOPES[envelope]
                 panel_x,y,panel_width,height,plot_height=envelope_panel_geometry(row,native_tabs)
                 plot_width=panel_width-28
-                d.rounded_rectangle((panel_x,y,panel_x+panel_width,y+height),radius=8,fill=PANEL,outline=EDGE)
+                d.panel((panel_x,y,panel_x+panel_width,y+height),radius=8)
                 if native_tabs:
                     d.text((panel_x+14,y+18),title+' ENVELOPE',font=font_at_size(22,True),fill=WHITE,anchor='lm')
                 else:
@@ -1029,7 +1029,7 @@ def build(sdk, *, native_tabs=False):
             if page['kind']=='oscillators':
                 for osc in range(3):
                     x=24+420*osc;wave=byid[f'oscillator{osc+1}'];tune=byid[f'oscillator{osc+1}Semitones']
-                    d.rounded_rectangle((x,88,x+392,584),radius=8,fill=PANEL,outline=EDGE)
+                    d.panel((x,88,x+392,584),radius=8)
                     d.rounded_rectangle((x+4,140,x+388,256),radius=5,fill='#18191d')
                     d.rounded_rectangle((x+4,92,x+388,138),radius=4,fill='#18191d')
                     d.line((x+8,198,x+384,198),fill='#383a3b')
@@ -1100,7 +1100,7 @@ def build(sdk, *, native_tabs=False):
                     slots.append(slot)
                 for f in range(2):
                     x=mpc_filter_panels.filter_panel_x(f,native_tabs=native_tabs)
-                    d.rounded_rectangle((x,88,x+panel_width,616),radius=8,fill=PANEL,outline=EDGE)
+                    d.panel((x,88,x+panel_width,616),radius=8)
                     plot_x,plot_y,plot_width,plot_height=mpc_filter_panels.detail_plot_bounds(f,native_tabs=native_tabs)
                     visible_height=mpc_filter_panels.response_viewport_height(plot_height,plot_line_width)
                     mode=byid[f'filter{f+1}Mode'];selector=f'FilterMode{f}'
@@ -1197,7 +1197,7 @@ def build(sdk, *, native_tabs=False):
                 if index is None:
                     continue
                 height=70 if compact else 110
-                d.rounded_rectangle((x-3,y-3,x+291,y+height+3),radius=8,fill=PANEL,outline=EDGE)
+                d.panel((x-3,y-3,x+291,y+height+3),radius=8)
                 children.append(control(index,x,y,288,height,'compact' if compact else 'normal'));slots.append(dict(index=index,x=x,y=y,w=288,h=height,style='compact' if compact else 'normal'))
                 mapping[f'Q-Link {13+col-row*4}']=index
             for row in range(math.ceil(len(page['params'])/4) if page['kind'] not in ('oscillators','filterpanels') else 0):

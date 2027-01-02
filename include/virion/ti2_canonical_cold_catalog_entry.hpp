@@ -12,6 +12,7 @@ using canonical_cold_x_serial::Status;
 inline constexpr unsigned entry=canonical_cold_part_defaults::terminal;
 inline constexpr unsigned secondCall=0x4f109,catalogPointerRead=0x4f10b;
 inline constexpr unsigned catalogEntry=0x52f34,afterCatalog=0x4f110;
+inline constexpr unsigned catalogReturn=0x52f45;
 inline constexpr unsigned catalogPointer=0x55fd7;
 
 // P50BAC and P5147E complete the cold control defaults. The P52F34
@@ -79,6 +80,7 @@ inline Status step(Cursor& cursor,std::optional<unsigned>& outerSavedStatus,mem:
         if(bool(sr&4u)!=(r.a==0))return Status::invalidEntry;
         next.pc=afterCatalog;cycles=4;
         if(!r.a){
+            nextSaved=cursor.callSavedStatus;
             stack::detail::push(next.stack,afterCatalog);
             next.callSavedStatus=sr;
             next.pc=catalogEntry;
@@ -92,6 +94,25 @@ inline Status step(Cursor& cursor,std::optional<unsigned>& outerSavedStatus,mem:
         return Status::portRejected;
     cursor=next;
     outerSavedStatus=nextSaved;
+    return Status::applied;
+}
+
+// The final prototype leaves the catalog's return frame intact. Return to
+// the cold dispatcher with the older frame's own saved status word.
+inline Status returnFromCatalog(Cursor& cursor,std::optional<unsigned>& outerSavedStatus,
+                                bool ordinaryAdmitted) noexcept {
+    if(!canonical_cold_serial_call::entered(cursor)||cursor.pc!=catalogReturn||
+       cursor.stack.size!=2||cursor.stack.top[0]!=afterCatalog||cursor.stack.top[1]!=0x51ffe||
+       !outerSavedStatus||*outerSavedStatus>0xffffffu)
+        return Status::invalidEntry;
+    if(!ordinaryAdmitted)return Status::unavailable;
+    auto next=cursor;
+    if(!role::detail::advance(next.cpu.counters,1,3))return Status::clockOverflow;
+    stack::detail::pop(next.stack);
+    next.callSavedStatus=outerSavedStatus;
+    next.pc=afterCatalog;
+    cursor=next;
+    outerSavedStatus.reset();
     return Status::applied;
 }
 } // namespace virion::ti2::canonical_cold_catalog_entry

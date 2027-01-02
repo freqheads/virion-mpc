@@ -84,7 +84,7 @@ def build(c):
     d = c.draw
     ui = c.ui
     neutral = '#303338'
-    d.rounded_rectangle((24, 88, 1256, BAND_PANEL_Y - 6), radius=8, fill=PANEL, outline=EDGE)
+    d.panel((24, 88, 1256, BAND_PANEL_Y - 6), radius=8)
     d.rounded_rectangle((GRAPH_X, GRAPH_Y, GRAPH_X + GRAPH_W - 1, GRAPH_Y + GRAPH_H - 1),
                         radius=4, fill='#18191d', outline=EDGE)
     for hz in (20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000):
@@ -147,7 +147,7 @@ def build(c):
                                   f'{left} {top} {right - left + 1} {bottom - top + 1}',
                                   'No', 'Hide', 'Always', invalidating=gates))
 
-        d.rounded_rectangle((x, BAND_PANEL_Y, x + width, 624), radius=8, fill=PANEL, outline=EDGE)
+        d.panel((x, BAND_PANEL_Y, x + width, 624), radius=8)
         d.text((x + width // 2, BAND_PANEL_Y + 16), title,
                font=c.font(BAND_CAPTION_SIZE, True), fill=WHITE, anchor='mm')
         keys = (freq_key, gain_key, 'effects.eqMidQ') if band == 'Mid' else (freq_key, gain_key)

@@ -126,7 +126,7 @@ def build(c):
     for row in range(6):
         top=ROW_TOP+ROW_SPACING*row
         y=top+CELL_INSET
-        c.draw.rectangle((24,top,1256,top+ROW_HEIGHT-1),fill=PANEL)
+        c.draw.panel((24,top,1256,top+ROW_HEIGHT-1),radius=0)
         c.draw.text((38,top+ROW_HEIGHT/2),str(row+1),font=c.font(30,True),fill=WHITE,anchor='mm')
         prefix=f'ui.tiMatrix.{row}.'
         selector(prefix+'source', (source_x,y,source_width,CELL_HEIGHT), matrix_link(row,0))

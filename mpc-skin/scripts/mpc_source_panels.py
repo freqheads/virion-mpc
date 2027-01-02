@@ -321,20 +321,20 @@ def build(c,*,native_tabs=False):
         waveform_gate=f'RangedEnabling/{waveform_min}/{waveform_max}/{mode_count}/Parameter {family}'
         table_gate=None if osc3 else f'RangedEnabling/2/7/8/Parameter {family}'
         if combined:
-            d.rounded_rectangle((24,80,824,OSC3_PANEL_BOTTOM),radius=7,fill=OSC3_PANEL_COLOUR,outline='#515966')
+            d.panel((24,80,824,OSC3_PANEL_BOTTOM),fill=OSC3_PANEL_COLOUR)
             plot_left,plot_top,plot_width,plot_height=OSC3_PLOT
             scope_top,scope_height=plot_top,plot_height
             grid_rows=(4,plot_height//2,plot_height-5)
             layouts={0:dict(width=plot_width,wave_step=OSC3_WAVE_STEP)}
         elif paired:
             panel_left=paired_panel_left(osc)
-            d.rounded_rectangle((panel_left,80,panel_left+604,620),radius=7,fill=OSC_PANEL_COLOUR,outline='#515966')
+            d.panel((panel_left,80,panel_left+604,620),fill=OSC_PANEL_COLOUR)
             plot_left,plot_top,plot_width,plot_height=paired_plot(osc)
             scope_top,scope_height=plot_top,plot_height
             grid_rows=(4,plot_height//2,plot_height-5)
             layouts={0:dict(width=plot_width,wave_step=PAIRED_WAVE_STEP)}
         else:
-            d.rounded_rectangle((24,88,1256,616),radius=7,fill=OSC_PANEL_COLOUR)
+            d.panel((24,88,1256,616),fill=OSC_PANEL_COLOUR)
             plot_left,plot_top,plot_height=PLOT_LEFT,PLOT_TOP,PLOT_HEIGHT
             scope_top,scope_height=SCOPE_TOP,SCOPE_HEIGHT
             grid_rows=(12,220,428)
@@ -486,8 +486,8 @@ def panel_control(c,key,title,link,x,y,w,h,*,style='sourceRow',osc2_modes=None,l
 
 
 def build_common(c):
-    c.draw.rounded_rectangle((24,90,704,412),radius=7,fill='#212225',outline='#515966')
-    c.draw.rounded_rectangle((720,90,1256,412),radius=7,fill='#212225',outline='#515966')
+    c.draw.panel((24,90,704,412),radius=7)
+    c.draw.panel((720,90,1256,412),radius=7)
     for left,title in ((24,'OSCILLATOR COMMON'),(720,'FM')):
         c.draw.text((left+16,105),title,font=c.font(22,True),fill='#f4f3ef')
     positions=row_bounds(36,656,144,130,2)+row_bounds(36,656,277,130,2)
@@ -512,7 +512,7 @@ def build_common(c):
 
 
 def build_unison(c):
-    c.draw.rounded_rectangle((840,80,1256,486),radius=7,fill='#212225',outline='#515966')
+    c.draw.panel((840,80,1256,486),radius=7)
     c.draw.text((856,93),'UNISON',font=c.font(20,True),fill='#f4f3ef')
     positions=(row_bounds(852,392,124,116,2)+row_bounds(852,392,244,116,2)+
                row_bounds(852,392,364,116,1))
@@ -522,7 +522,7 @@ def build_unison(c):
 
 def build_noise_and_punch(c):
     for left,right,title in ((24,824,'NOISE'),(840,1256,'PUNCH')):
-        c.draw.rounded_rectangle((left,496,right,624),radius=6,fill='#292e36',outline='#626a77')
+        c.draw.panel((left,496,right,624),radius=6,fill='#292e36',outline='#626a77')
         c.draw.text((left+16,502),title,font=c.font(18,True),fill='#f4f3ef')
     for control,bounds in zip(NOISE_CONTROLS,row_bounds(36,776,522,100,2),strict=True):
         panel_control(c,*control,*bounds)

@@ -10,6 +10,7 @@ using canonical_cold_x_serial::Cursor;
 using canonical_cold_x_serial::Status;
 
 inline constexpr unsigned entry=canonical_cold_catalog_entry::catalogEntry,terminal=0x52f36;
+inline constexpr unsigned firstCall=0x52f35,lastCall=0x52f44;
 inline constexpr unsigned voiceBase=0x50,voiceWords=50,scalarBase=0x45c80,scalarWords=59,voices=55;
 
 struct LoopShape {unsigned control,begin,end,count,depth;};
@@ -51,14 +52,15 @@ inline Status step(Cursor& cursor,Context& context,mem::Owner& ram,bool ordinary
             return Status::invalidEntry;
     }
     const auto at=cursor.pc;
-    const bool inCaller=at==entry||at==0x52f35;
+    const bool inCaller=at==entry||at==firstCall||at==lastCall;
     const unsigned frame=2*context.depth;
     if(inCaller){
         if(context.depth||context.catalogSavedStatus||cursor.stack.size!=2||
            cursor.stack.top[0]!=0x4f110||cursor.stack.top[1]!=0x51ffe)
             return Status::invalidEntry;
     }else if(!context.catalogSavedStatus||cursor.stack.size!=frame+3||
-             cursor.stack.top[frame]!=terminal||cursor.stack.top[frame+1]!=0x4f110||
+             (cursor.stack.top[frame]!=terminal&&cursor.stack.top[frame]!=canonical_cold_catalog_entry::catalogReturn)||
+             cursor.stack.top[frame+1]!=0x4f110||
              cursor.stack.top[frame+2]!=0x51ffe||at<0x52f46||at>0x52f6e)
         return Status::invalidEntry;
     if(!ordinaryAdmitted)return Status::unavailable;
@@ -89,9 +91,9 @@ inline Status step(Cursor& cursor,Context& context,mem::Owner& ram,bool ordinary
 
     switch(at){
     case entry:break;
-    case 0x52f35:
+    case firstCall:case lastCall:
         updated.catalogSavedStatus=cursor.callSavedStatus;
-        stack::detail::push(next.stack,terminal);
+        stack::detail::push(next.stack,at+1);
         next.callSavedStatus=sr;
         next.pc=0x52f46;cycles=4;break;
     case 0x52f46:r.r[1]=voiceBase;break;
@@ -152,10 +154,11 @@ inline Status step(Cursor& cursor,Context& context,mem::Owner& ram,bool ordinary
     }
     case 0x52f6e:
         if(context.depth)return Status::invalidEntry;
+        next.pc=next.stack.top[0];
         stack::detail::pop(next.stack);
         next.callSavedStatus=updated.catalogSavedStatus;
         updated.catalogSavedStatus.reset();
-        next.pc=terminal;cycles=3;break;
+        cycles=3;break;
     default:return Status::invalidEntry;
     }
 
