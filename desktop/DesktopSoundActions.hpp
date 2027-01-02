@@ -20,7 +20,7 @@ inline unsigned algorithm(const Patch& patch, unsigned index) noexcept {
 inline void selectAlgorithm(Patch& patch, unsigned index, unsigned type) noexcept {
     if (index >= 3 || type > 7) return;
     const auto previous = wave(patch, index);
-    if (type == 0 && previous != Waveform::classic) {
+    if (type == 0 && previous <= Waveform::triangle) {
         patch.classicShapes[index] = previous == Waveform::saw ? 64. / 127. : previous == Waveform::pulse ? 1. : 0.;
         if (previous == Waveform::sine || previous == Waveform::triangle) {
             patch.classicWaveIds[index] = previous == Waveform::triangle ? 1 : 0;
@@ -52,8 +52,11 @@ inline void setClassicShape(Patch& patch, unsigned index, double shape) noexcept
     patch.classicShapes[index] = (shape <= 50. ? shape * 64. / 50. : 64. + (shape - 50.) * 63. / 50.) / 127.;
 }
 inline double classicDual(const Patch& patch, unsigned index) noexcept {
-    return classicRaw(patch, index) < 64. - 1e-5 ?
-        (patch.classicWaveIds[index] + patch.classicWaveBlends[index]) / 63. : 1. - 2. * width(patch, index);
+    if (classicRaw(patch,index)>=64.-1e-5) return 1.-2.*width(patch,index);
+    const auto current=wave(patch,index);
+    if (current==Waveform::sine) return 0.;
+    if (current==Waveform::triangle) return 1./63.;
+    return (patch.classicWaveIds[index]+patch.classicWaveBlends[index])/63.;
 }
 inline void setClassicDual(Patch& patch, unsigned index, double value) noexcept {
     const bool spectral = classicRaw(patch, index) < 64. - 1e-5;

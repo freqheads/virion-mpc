@@ -32,6 +32,17 @@ int main() {
     patch.wavetableIds[0]=127;
     require(!makePlot(patch,content,*preview,PlotKind::source,0).available,"Missing waveform data never invents a display");
     patch=presets::make("init");
+    auto remembered=patch;
+    remembered.oscillator1=Waveform::classic;remembered.classicShapes[0]=.73;
+    remembered.classicWaveIds[0]=13;remembered.classicWaveBlends[0]=.25;
+    sound_actions::selectAlgorithm(remembered,0,2);
+    sound_actions::selectAlgorithm(remembered,0,0);
+    require(remembered.classicShapes[0]==.73 && remembered.classicWaveIds[0]==13 && remembered.classicWaveBlends[0]==.25,
+            "Returning from a wavetable restores retained Classic controls as on MPC");
+    remembered.oscillator1=Waveform::triangle;
+    require(sound_actions::classicDual(remembered,0)==1./63.,"Legacy Triangle displays its audible spectral index before the first Classic edit");
+    remembered.oscillator1=Waveform::sine;
+    require(sound_actions::classicDual(remembered,0)==0.,"Legacy Sine displays its audible spectral index before the first Classic edit");
     patch.tiModulation.softDestinations[0]=14;
     require(soft_controls::Context{patch,content}.softSoundTarget(0)==0,"Patch Volume soft target");
     patch.tiModulation.softDestinations[0]=1;
