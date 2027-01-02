@@ -39,10 +39,23 @@ public:
         }
         const std::array<unsigned,5> controls{{mode,mixRaw,feedbackRaw,colorRaw,*tempoControl}};
         if(configured_ && controls==controls_)return true;
-        // A retuned reader still needs its separate original ramp owner.
-        // Send/feedback/Color receivers leave that fixed read geometry intact.
-        if(started_ && (mode!=controls_[0] || *tempoControl!=controls_[4])) {
-            rejected_=true;return false;
+        // Compare the recovered word-domain time producer before leaving the
+        // fixed reader. Distinct host/Q16 tempos can be exact firmware nulls
+        // after clock quantization and maximum-time halving. No moving reader
+        // or interpolation history is needed when its actual target is equal.
+        if(started_) {
+            if(mode!=controls_[0]){rejected_=true;return false;}
+            if(*tempoControl!=controls_[4]) {
+                const auto tempoWord=effect_tempo::word48k(tempo_,*tempoControl);
+                Context context;if(tempoWord)context.tempo1F75=*tempoWord;
+                auto state=stream_[0].state();
+                if(!tempoWord||!updateTime(state,context)||
+                   state.targetX66!=stream_[0].state().targetX66||
+                   state.currentY66!=stream_[0].state().currentY66||
+                   state.depthY69!=stream_[0].state().depthY69) {
+                    rejected_=true;return false;
+                }
+            }
         }
         if(started_) {
             auto state=stream_[0].state();

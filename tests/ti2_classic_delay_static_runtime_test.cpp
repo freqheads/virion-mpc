@@ -40,7 +40,15 @@ int main() {
             const virion::Stereo in{.01*std::sin(i),-.03};
             const auto a=expected->process(in),b=copy->process(in);assert(a && b && a->left==b->left && a->right==b->right);
         }
-        assert(!expected->configure(mode,95,64,64,143.));
+        // These two authored integer rows are identical. A host tempo edit
+        // that leaves the real target unchanged must preserve the native ring.
+        assert(expected->configure(mode,95,64,64,143.));
+        for(unsigned i=0;i<73;++i) {
+            const auto a=expected->process({.01,-.02}),b=copy->process({.01,-.02});
+            assert(a&&b&&a->left==b->left&&a->right==b->right);
+        }
+        assert(expected->stream()->ring().words==copy->stream()->ring().words);
+        assert(!expected->configure(mode,95,64,64,142.5));
         assert(!expected->configure(mode,95,64,64,142.)); // no reentry after a live retune
         expected->reset();assert(expected->configure(mode,95,64,64,143.));
         assert(expected->process({.1,.2}));expected->leaveFixedDomain();

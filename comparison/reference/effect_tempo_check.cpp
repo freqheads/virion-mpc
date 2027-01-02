@@ -108,4 +108,66 @@ int main(int argc,char** argv) {try {
  }
  if(whole<256||fractional<2000||tape!=46152||!capped||classic!=21794||rooms!=20512)throw std::runtime_error("incomplete tempo cohort");
  std::cout<<"PASS original fractional effect tempo whole="<<whole<<" fractional="<<fractional<<" tape_words="<<tape<<" caps="<<capped<<" classic_targets="<<classic<<" room_targets="<<rooms<<" checks="<<checks<<" max_error=0\n";
+ // Append to the frozen original cohort and RNG order. These are warm target
+ // receiver/null-policy checks, not a moving-reader or complete audio proof.
+ constexpr std::array<std::array<unsigned,2>,8> warmPairs{{{{1,2}},{{0x398000,0x398001}},
+     {{0,63*65536}},{{10*65536,83*65536}},{{32*65536,127*65536}},
+     {{0x398000,0x398100}},{{0x398000,0x39c000}},{{1,0x7effff}}}};
+ std::uint64_t warmChecks=0,warmCases=0,warmNulls=0,warmClockNulls=0,warmHalvingNulls=0,warmMoves=0;
+ const auto warmCheck=[&](c::I actual,c::I expected,const char* label){
+  ++warmChecks;if(actual!=expected)throw std::runtime_error(label);
+ };
+ const auto originalTempoAt=[&](unsigned raw){
+  put(MemArea_Y,0x44,get(MemArea_X,0x4f05e));put(MemArea_Y,0x16,1);
+  put(MemArea_Y,0x53eba,0);put(MemArea_Y,0x53f82,0x400000);
+  wr(Reg_Y0,raw);run(0x53f50);return get(MemArea_Y,0x53ec4);
+ };
+ for(const auto& pair:warmPairs) {
+  const auto before=originalTempoAt(pair[0]),after=originalTempoAt(pair[1]);
+  warmCheck(*e::word48k(presets.roomTempo48k,pair[0]),before,"warm old clock");
+  warmCheck(*e::word48k(presets.roomTempo48k,pair[1]),after,"warm new clock");
+  for(unsigned mode=6;mode<=22;++mode) {
+   wr(Reg_R1,0x1000);wr(Reg_R4,0x1000);setRaw(int(mode*65536));run(0x50e06);
+   put(MemArea_X,0x1065,0);put(MemArea_X,0x1069,0);put(MemArea_X,0x106a,0);
+   put(MemArea_Y,0x1069,0);put(MemArea_Y,0x106f,1);put(MemArea_Y,0x1066,0);
+   put(MemArea_X,0x46d93,0);put(MemArea_X,0x46d94,0);put(MemArea_X,0x1f75,before);
+   wr(Reg_R1,0x1000);wr(Reg_R4,0x1000);run(0x50e47);
+   const auto previous=get(MemArea_X,0x1066);
+   fixed->reset();if(!fixed->configure(mode,95,64,64,63.+pair[0]/65536.))throw std::runtime_error("warm cold configure");
+   warmCheck(fixed->stream()->state().targetX66,previous,"warm old target");
+   if(!fixed->process({.125,-.0625}))throw std::runtime_error("warm start");
+   auto baseline=*fixed;
+   put(MemArea_Y,0x106f,0);put(MemArea_X,0x1f75,after);
+   wr(Reg_R1,0x1000);wr(Reg_R4,0x1000);run(0x50e47);
+   const bool same=get(MemArea_X,0x1066)==previous;
+   warmCheck(get(MemArea_Y,0x1066),previous,"warm retained current");
+   const bool admitted=fixed->configure(mode,95,64,64,63.+pair[1]/65536.);
+   warmCheck(admitted,same,"warm target-null admission");++warmCases;
+   if(same) {
+    ++warmNulls;if(before==after)++warmClockNulls;else ++warmHalvingNulls;
+    for(unsigned frame=0;frame<127;++frame) {
+     const virion::Stereo input{frame%2?.125:-.0625,frame%3?-.03125:.0625};
+     const auto actual=fixed->process(input),expected=baseline.process(input);
+     if(!actual||!expected)throw std::runtime_error("warm null stream");
+     warmCheck(std::llround(actual->left*8388608.),std::llround(expected->left*8388608.),"warm left word");
+     warmCheck(std::llround(actual->right*8388608.),std::llround(expected->right*8388608.),"warm right word");
+    }
+    const auto& actual=*fixed->stream();const auto& expected=*baseline.stream();
+    for(unsigned i=0;i<c::Ring::count;++i)warmCheck(actual.ring().words[i],expected.ring().words[i],"warm null ring");
+    warmCheck(actual.ring().cursor,expected.ring().cursor,"warm null cursor");
+    for(unsigned ch=0;ch<2;++ch) {
+     const auto& a=actual.state().history[ch];const auto& b=expected.state().history[ch];
+     warmCheck(a.delayHigh,b.delayHigh,"warm delay high");warmCheck(a.delayLow,b.delayLow,"warm delay low");
+     warmCheck(a.input,b.input,"warm input history");warmCheck(a.output,b.output,"warm output history");
+    }
+   } else {
+    ++warmMoves;
+    if(fixed->process({})||fixed->configure(mode,95,64,64,63.+pair[0]/65536.))throw std::runtime_error("moving-reader no-reentry guard");
+   }
+  }
+ }
+ if(warmCases!=136||!warmClockNulls||!warmHalvingNulls||!warmMoves)throw std::runtime_error("incomplete warm null cohort");
+ std::cout<<"PASS original warm Classic target policy warm_cases="<<warmCases<<" warm_nulls="<<warmNulls
+          <<" warm_clock_nulls="<<warmClockNulls<<" warm_halving_nulls="<<warmHalvingNulls
+          <<" warm_moves="<<warmMoves<<" warm_checks="<<warmChecks<<" warm_max_error=0\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

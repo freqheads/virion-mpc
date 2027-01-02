@@ -26,7 +26,7 @@ def main():
  report['live_static_controls']=a.live_static_controls
  report['fractional_effect_tempo']=a.fractional_effect_tempo
  if a.live_static_controls:report['scope']='Original live Classic Send/feedback/Color receivers and retained native fixed sample stream, independent original/native ring and histories; explicit64-word caller, no retuned-reader, bootstrap or full-preset claim'
- if a.fractional_effect_tempo:report['scope']='Original P53F50 settled Q16 tempo and Tape targets at44.1/48kHz, original P50E06/P50E47 to native fixed Classic cold targets and Room target projection at48kHz; explicit caller/rate/resource inputs, no original boot, warm Classic retune or complete audio/host claim. Native Room no-argument gate does not qualify actual-resource lifecycle.'
+ if a.fractional_effect_tempo:report['scope']='Original P53F50 settled Q16 tempo and Tape targets at44.1/48kHz, original P50E06/P50E47 to native fixed Classic cold targets and Room targets at48kHz. Appended original warm target/null policy with native ring/history invariance; explicit caller/rate/resource inputs, no original boot, moving-reader or complete audio/host claim. Native Room no-argument gate does not qualify actual-resource lifecycle.'
  def run(name,cmd,original=False):
   r=subprocess.run([str(x) for x in cmd],capture_output=True,text=True,timeout=240);report['runs'].append(dict(name=name,exit=r.returncode,stdout=r.stdout,stderr=r.stderr,command=[str(x) for x in cmd]));print(name,r.returncode,r.stdout,r.stderr,flush=True)
   if r.returncode:raise RuntimeError(name)

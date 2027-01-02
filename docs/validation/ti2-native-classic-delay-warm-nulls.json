@@ -1,0 +1,164 @@
+{
+  "scope": "Remove portable substitution for already sounding fixed Classic Delay when changed host/Q16 tempo has an identical original time target. Reuse original settled clock/time processing, retain all ring/interpolation/filter history; moving targets and changed modes remain guarded.",
+  "main_base": "8c7e1cee38e27e74720f2761861bc2d03b61bb39",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "include/virion/ti2_classic_delay_static_runtime.hpp": "c3c7248d93fc9ae9566e79ba6645b1b87801aa116b089f44104c9477cc3db364",
+    "tests/ti2_effect_tempo_test.cpp": "ead6758aa35b41e2d9d95e6bf29957b706e77db1e3e4216b711994ab2d9c04e5",
+    "tests/ti2_classic_delay_static_runtime_test.cpp": "9ac524fbbfcf623e3fb0748071c90d767a6146f8b0c83f3484c2e1a718cbbbca",
+    "comparison/reference/effect_tempo_check.cpp": "06fbb3cfb1356aac8dc0fdc8454272eebf747dfbbc19ec80b3fad12f17ed574b",
+    "research/check_classic_delay.py": "8bd69e25c174aaed6f0a730a085359873708840176d6178c143657bb864af20c"
+  },
+  "original_comparisons": [
+    {
+      "receipt": "original-o2-01.json",
+      "sha256": "6dd4b85ab91bd8d689299d429df1a622461d326f734f20e1944374b5c4bb57c9",
+      "source_stable": true,
+      "scratch_removed": true,
+      "all_passed": true,
+      "mode": "O2",
+      "metrics": {
+        "whole": 260,
+        "fractional": 2304,
+        "tape_words": 46152,
+        "caps": 660,
+        "classic_targets": 21794,
+        "room_targets": 20512,
+        "checks": 141020,
+        "max_error": 0,
+        "warm_cases": 136,
+        "warm_nulls": 49,
+        "warm_clock_nulls": 34,
+        "warm_halving_nulls": 15,
+        "warm_moves": 87,
+        "warm_checks": 1618845,
+        "warm_max_error": 0
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "reference_diagnostics": {
+        "sha256": "2af8a3b7ca541f5aa513759133039f5a348b4f4181b5fd949435e80396ce3472",
+        "emulator_faults": 0
+      },
+      "backend_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+      "scope": "Unchanged earlier141020 original clock/target checks; appended original warm target/null policy plus native unchanged-tempo output/ring/history equality. Appended cohort is not original full-audio processing.",
+      "native_driver_gates": [
+        "effect_tempo",
+        "classic_delay_static_runtime",
+        "control_tape_delay",
+        "room_reverb"
+      ],
+      "native_room_gate_has_actual_resources": false
+    },
+    {
+      "receipt": "original-ubsan-01.json",
+      "sha256": "b9f113e235fd9184b17266ab17fad8efaba6955c48bd684d66d7d18b1da240d8",
+      "source_stable": true,
+      "scratch_removed": true,
+      "all_passed": true,
+      "mode": "UBSan",
+      "metrics": {
+        "whole": 260,
+        "fractional": 2304,
+        "tape_words": 46152,
+        "caps": 660,
+        "classic_targets": 21794,
+        "room_targets": 20512,
+        "checks": 141020,
+        "max_error": 0,
+        "warm_cases": 136,
+        "warm_nulls": 49,
+        "warm_clock_nulls": 34,
+        "warm_halving_nulls": 15,
+        "warm_moves": 87,
+        "warm_checks": 1618845,
+        "warm_max_error": 0
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "reference_diagnostics": {
+        "sha256": "2af8a3b7ca541f5aa513759133039f5a348b4f4181b5fd949435e80396ce3472",
+        "emulator_faults": 0
+      },
+      "backend_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+      "scope": "Unchanged earlier141020 original clock/target checks; appended original warm target/null policy plus native unchanged-tempo output/ring/history equality. Appended cohort is not original full-audio processing.",
+      "native_driver_gates": [
+        "effect_tempo",
+        "classic_delay_static_runtime",
+        "control_tape_delay",
+        "room_reverb"
+      ],
+      "native_room_gate_has_actual_resources": false
+    }
+  ],
+  "native_sanitizers": {
+    "receipt": "native-asan-01.json",
+    "sha256": "8346ef2ae4a23e589ad7404eb35c1d59a118d3a5990cab8e3d4d5bb52bdcb6cd",
+    "source_stable": true,
+    "scratch_removed": true,
+    "all_passed": true,
+    "scope": "ASan/UBSan warm Classic tempo-null ordinary/Expanded Effects integration, original scalar witnesses, full output/ring/history equality, nonzero Send-zero tails and processing allocation checks",
+    "tests": [
+      "ti2_effect_tempo",
+      "ti2_classic_delay_static_runtime"
+    ],
+    "modes": [
+      "ASan+UBSan"
+    ],
+    "warm_integration_cases": 18,
+    "frames_per_case": 41216,
+    "processing_allocations": 0,
+    "complete_ring_and_histories_equal": true,
+    "nonzero_send_zero_tails": true
+  },
+  "regressions": {
+    "receipt": "regressions-01.json",
+    "sha256": "34a18dafd3c2ef1e1459a5888ced3d1a0f9c6599c0a6141e83b9073f011e90f5",
+    "source_stable": true,
+    "scratch_removed": true,
+    "all_passed": true,
+    "scope": "Effects lifecycle, bypass, rhythm/Classic delay, patch updates, engine and feature regressions after native warm target-null tempo admission",
+    "tests": [
+      "effects",
+      "effect-bypass",
+      "rhythm-delay-stability",
+      "patch-update",
+      "features",
+      "engine",
+      "ti2-classic-delay"
+    ]
+  },
+  "desktop": {
+    "receipt": "desktop-01.json",
+    "sha256": "115e8c19528e5c69a3c7dd7c7a8c9da9cf3493390d411060367fa1e8d7dc83fc",
+    "source_stable": true,
+    "scratch_removed": true,
+    "all_passed": true,
+    "scope": "Real arm64 generic-editor VST3 and native wrapper CTests/Steinberg validator after native warm Classic target-null tempo admission. Uses existing shared CMake read-only; no installation. No TI2 Content, external Pedalboard host smoke, audible original parity, device or CPU claim.",
+    "architecture": "arm64",
+    "ctests": 9,
+    "binary_sha256": "821cf36625e8605327d6cf5d93fd0327a58340b4529379fd5183cfbf3b6b8141",
+    "ti2_content_packaged": false,
+    "plugin_installed": false,
+    "external_pedalboard_host_smoke": false,
+    "audible_original_parity": false
+  },
+  "retained_failure": {
+    "receipt": "native-o2-01.json",
+    "sha256": "904fb116749de27170a01f2ad149a8e2c8a1c59f43c4908491a5bb132a27087c",
+    "replay_patch_sha256": "bd06906e5abfbcd367eb303aeccdcaa11229e101ed40678f44c4080b87de6f72",
+    "replay_metadata_sha256": "0c85b3f2d6c38e27b6c70f980024946bb250e3ab45e6b2eee42909cca2635a9b",
+    "correction_receipt_sha256": "8e66f4b8ce030859b80a1e4a633bfebb134ef4aeb34218a2af70bb11c547e139",
+    "production_source_unchanged_since_failure": true,
+    "scope": "Authored coefficient24 makes63->126BPM a genuine target change; correct production rejection atframe73. Fixture changed to declared48 to exercise a halving null; no production guard/threshold change.",
+    "scratch_removed": true
+  },
+  "all_fallback_removal_complete": false,
+  "limits": [
+    "48kHz imported Classic fixed clocked modes6..22, zero delay modulation and existing matrix guards",
+    "Different actual target or mode still needs the original moving-reader owner and retains no-reentry guard until reset",
+    "Original warm comparison proves clock/time targets and admission; retained audio/ring/history equality is a separate native invariance check",
+    "Other effects still receive the authored new host tempo; no full-preset null claim",
+    "Actual-resource Room lifecycle was not rerun or newly claimed by the no-argument Room gate",
+    "Ordinary Tape wet/Hard4 activation, Room guarded domains, source/phase/cache/output ownership and unsupported-rate/external-clock work remain",
+    "No full-preset, external Pedalboard host, MPC/device, CPU or listening qualification"
+  ]
+}

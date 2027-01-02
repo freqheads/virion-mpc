@@ -90,3 +90,8 @@ full TI2 sonic parity are not claimed.
 [The scalar receipt](../validation/ti2-native-fractional-effect-tempo.json)
 separates the firmware, native resource, regression and wrapper cohorts,
 source/resource hashes, failed fixture and cleanup evidence.
+
+The later [warm Classic tempo-null qualification](ti2-native-classic-delay-warm-nulls.md)
+keeps an already sounding native reader active when distinct tempo controls
+produce the same original time target. Actual moving-reader retunes still
+require their separate owner.

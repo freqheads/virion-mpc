@@ -587,6 +587,13 @@ retirement together, and retains metadata until actual free-table coverage
 permits reclamation. This supplies the missing lookup/publication connection;
 it does not yet activate the ordinary Tape or Hard4 native playback paths.
 
+Classic Delay now preserves its native stream for
+[warm tempo edits with an unchanged original target](ti2-native-classic-delay-warm-nulls.md).
+The original clock/time producers decide admission, including clock-word
+quantization and maximum-time-halving nulls. Actual moving targets and changed
+modes retain their guard; this is a bounded fallback removal, not complete
+warm-retune support.
+
 The combined MAIN comparison lowers XFade 5 and Tape Free through the
 original graph builder and runs eight scheduled visits at 48 kHz with the
 retained Classic and Wavetable voices. Both Tape banks keep their physical
