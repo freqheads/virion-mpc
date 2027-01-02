@@ -154,11 +154,6 @@ inline double storedClassicWave(const StoredWavePlots& samples,const virion::Pat
     const double blend=patch.classicWaveBlends[osc];
     const double spectral=a+blend*(samples.classic(std::min(id+1,63u),point)-a);
     const double shape=patch.classicShapes[osc];
-    if(audibleWeights && patch.ti2ClassicSourceGain) {
-        const auto raw=int32_t(std::clamp(std::llround(shape*127*65536),0LL,8388607LL));
-        const auto weights=ti2::classicAudibleWeights(raw);
-        return (raw<0x400000?weights[0]*spectral:weights[0]*pulse)-weights[1]*saw;
-    }
-    return classicShapeSample(shape,spectral,saw,pulse);
+    return virion_visual::classicScopeSample(shape,spectral,saw,pulse,audibleWeights&&patch.ti2ClassicSourceGain);
 }
 } // namespace virion_native_graph

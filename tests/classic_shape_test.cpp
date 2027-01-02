@@ -112,6 +112,18 @@ int main(int argc,char** argv){
     if(argc==2) {
         std::ifstream input(argv[1]);auto recovered=std::make_unique<virion::ti2::OscillatorTables>();
         check(virion::ti2::loadOscillatorTables(input,*recovered)&&recovered->hasClassic,"Actual recovered 64-wave resource loads");
+        auto endpoint=base();
+        endpoint.classicShapes[0]=1;
+        endpoint.ti2ClassicPulseWidth=endpoint.ti2ClassicSourceGain=true;
+        for(const double width:{0.,.25,.5,1.}) {
+            endpoint.pulseWidth=width;
+            for(unsigned n=0;n<24;++n) {
+                const double phase=n/24.;
+                check(virion_visual::wave(endpoint,0,phase,tables,classics,recovered.get())==
+                      virion::Oscillator::raw(virion::Waveform::pulse,phase,width),
+                      "Maximum Classic Shape displays only the selected pulse, including zero duty");
+            }
+        }
         for(unsigned id=0;id<64;++id)for(double shape:{0.,.12345,64./127,.87654,1.})for(double width:{.5,.125,0.})for(double blend:{0.,.25,.5,.75})for(unsigned n=0;n<257;++n) {
             const double phase=n/257.;p.classicWaveIds[0]=uint8_t(id);p.classicShapes[0]=shape;p.pulseWidth=width;p.classicWaveBlends[0]=blend;p.ti2ClassicSourceGain=false;
             const double first=virion::ti2::classicSpectralSample(*recovered,id,virion::ti2::oscillatorPhaseWord(phase))/8388608.0;

@@ -69,7 +69,7 @@ def install(ui,definitions,tabs,layout,params,out,label):
         top=max(max(above),vy-2) if above else 0
         # Inline headings sit on the panel, with a shaded value area to their right.
         source_heading=key.startswith(('SourceMode','SourceTableSelector'))
-        inline_heading=source_heading or '-sourceFMMode' in key
+        inline_heading=source_heading or key.startswith('FilterMode') or '-sourceFMMode' in key
         left=max(rect(title)[0]+rect(title)[2] for title in titles) if inline_heading else 0
         body=(left,top,w-left,h-top)
         for title in titles:

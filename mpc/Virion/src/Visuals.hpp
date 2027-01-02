@@ -124,6 +124,16 @@ inline double classicSawEndpoint(const virion::Patch& patch,unsigned osc,double 
         return -saw*virion::ti2::classicAudibleWeights(0x400000)[1];
     return saw;
 }
+inline double classicScopeSample(double shape,double spectral,double saw,double pulse,bool useOriginalGain) {
+    // Shape at maximum selects the pulse endpoint. With zero duty the pulse
+    // vanishes, so fitting the residual saw from the playback gain law would
+    // draw a full-height saw instead of a centered line.
+    if(shape>=1.)return pulse;
+    if(!useOriginalGain)return virion::classicShapeSample(shape,spectral,saw,pulse);
+    const auto raw=int32_t(std::clamp(std::llround(shape*127*65536),0LL,8388607LL));
+    const auto weights=virion::ti2::classicAudibleWeights(raw);
+    return (raw<0x400000?weights[0]*spectral:weights[0]*pulse)-weights[1]*saw;
+}
 inline double wave(const virion::Patch& patch,int oscillator,double phase,
                    const virion::WavetableLibrary& tables,const virion::ClassicWaveLibrary& classics,
                    const virion::ti2::OscillatorTables* recovered=nullptr) {
@@ -146,12 +156,7 @@ inline double wave(const virion::Patch& patch,int oscillator,double phase,
         const double shape=patch.classicShapes[size_t(oscillator)];
         const double saw=Oscillator::raw(Waveform::saw,phase,width);
         const double pulse=Oscillator::raw(Waveform::pulse,phase,width);
-        if(recoveredClassic && patch.ti2ClassicSourceGain) {
-            const auto raw=int32_t(std::clamp(std::llround(shape*127*65536),0LL,8388607LL));
-            const auto weights=ti2::classicAudibleWeights(raw);
-            return raw<0x400000?weights[0]*spectral-weights[1]*saw:weights[0]*pulse-weights[1]*saw;
-        }
-        return classicShapeSample(shape,spectral,saw,pulse);
+        return classicScopeSample(shape,spectral,saw,pulse,recoveredClassic && patch.ti2ClassicSourceGain);
     }
     if(kind==Waveform::saw)
         return classicSawEndpoint(patch,unsigned(oscillator),Oscillator::raw(kind,phase,width),recoveredClassic);

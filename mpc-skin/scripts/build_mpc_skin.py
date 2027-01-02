@@ -619,13 +619,9 @@ def build(sdk, *, native_tabs=False):
             elif style=='sourceTune':
                 children=[label('name',title,'76 2 100 24',15,'ffaeb0b7'),ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-64-{"bi" if bipolar else "uni"}.png',127),'0 6 64 64','No','Show','Always'),readout('76 28 100 40',20)]
             elif style=='classicShape':
-                filmstrip_size,dial_y,value_y,value_size=(48,18,66,14) if h<100 else (64,22,82,16)
-                value_height=22 if native_tabs else 18
-                value_y=min(value_y,h-value_height)
-                diameter=min(filmstrip_size,value_y-dial_y-2) if native_tabs else filmstrip_size
-                if oscillator_dial:
-                    dial_y,diameter,value_y,value_height=mpc_source_panels.oscillator_dial_geometry(w,h)
-                    filmstrip_size,value_size=80,mpc_source_panels.OSC_VALUE_SIZE
+                dial_y,diameter,value_y,value_height,filmstrip_size=mpc_source_panels.classic_shape_geometry(
+                    w,h,oscillator_dial=oscillator_dial,native_tabs=native_tabs)
+                value_size=mpc_source_panels.OSC_VALUE_SIZE if oscillator_dial else 14 if h<100 else 16
                 children=[ui.entry('dial','Knob',ui.knob_filmstrip_data(f'knob-{filmstrip_size}-uni.png',127),
                                    f'{(w-diameter)//2} {dial_y} {diameter} {diameter}','No','Show','Always'),
                           readout(f'0 {value_y} {w} {value_height}',value_size,align='horizontallyCentred verticallyCentred')]
@@ -1115,7 +1111,6 @@ def build(sdk, *, native_tabs=False):
                         kind='Value',align='right verticallyCentred',value_parameter=byid[f'visual.filter{f}.response']))
                     slots.append(dict(index=mode,x=x+6,y=92,w=header_width,h=48,style='mode'));mapping[f'Q-Link {15+f}']=mode_link
                     d.rounded_rectangle((plot_x-2,plot_y-2,plot_x+plot_width,plot_y+plot_height+2),radius=4,fill='#18191d')
-                    d.rounded_rectangle((x+6,92,x+panel_width-6,140),radius=4,fill='#18191d')
                     available=byid[f'visual.filter{f}.available']
                     for layer,(bank,suffix,caption,points) in enumerate(filter_layers):
                         curves=[]
@@ -1506,9 +1501,10 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                 paste(im,f'knob-64-{"bi" if "component_index" not in slot and p["min"]<0 else "uni"}.png',x+(w-64)//2,y+22,norm(p))
                 d.text((x+w/2,y+99),value(p),font=font(14),fill=WHITE,anchor='mm')
             elif style=='classicShape':
-                diameter,dial_y,value_mid,value_size=(48,18,75,14) if slot['h']<100 else (64,22,91,16)
+                dial_y,diameter,value_y,value_height,_=mpc_source_panels.classic_shape_geometry(w,slot['h'],native_tabs=native_tabs)
+                value_size=14 if slot['h']<100 else 16
                 paste(im,f'knob-{diameter}-uni.png',x+(w-diameter)//2,y+dial_y,norm(p))
-                d.text((x+w/2,y+value_mid),value(p),font=font(value_size),fill=WHITE,anchor='mm')
+                d.text((x+w/2,y+value_y+value_height/2),value(p),font=font(value_size),fill=WHITE,anchor='mm')
             elif style in ('source','sourceWide','classicDual'):
                 caption=slot['caption']
                 if style=='classicDual':caption='PULSE WIDTH' if params[byid[f"source{slot['source']}.classic.pulseRegion"]]['default']>=.5 else 'WAVE TYPE'
@@ -1645,8 +1641,9 @@ def render_previews(skins,out,pages,params,sections,*,native_tabs,branding,inact
                 held=points[2:4]
                 peak=points[1]
                 floor=points[-1][1]
-                d.polygon(points+[(points[-1][0],floor+2),(points[0][0],floor+2)],fill='#45202b')
-                d.line(points,fill=RED,width=3,joint="curve")
+                trace=mpc_main_panel.envelope_preview_trace(points)
+                d.polygon(trace+[(points[-1][0],floor+2),(points[0][0],floor+2)],fill='#45202b')
+                d.line(trace,fill=RED,width=3,joint="curve")
                 if prefix in mpc_main_panel.ENVELOPE_SLOPES:
                     d.line(held,fill=mpc_main_panel.SUSTAIN_PREVIEW_COLOUR,width=3)
                 for xx,yy in (peak,held[0],held[-1]):d.ellipse((xx-5,yy-5,xx+5,yy+5),fill=RED,outline=WHITE)

@@ -21,6 +21,10 @@ from package_mpc_factory_xpl import FACTORY_PROGRAMS, PROFILE_FILE, PROFILE_MARK
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'mpc/Virion'
+ALL_PLOT_PROFILE='virion-all-plot-paths.profile'
+ALL_PLOT_MARKER=b'VIRION_ALL_PLOT_PATHS_2\n'
+ADAPTIVE_PLOT_PROFILE='virion-adaptive-plot-paths.profile'
+ADAPTIVE_PLOT_MARKER=b'VIRION_ADAPTIVE_PLOT_PATHS_4\n'
 
 
 def runtime_skin_images(tui, walk):
@@ -63,6 +67,10 @@ def main():
     parser.add_argument('--scope-paths',action='store_true',help='opt-in OSC-only Path renderer experiment; requires --dense-wavetable-paths')
     parser.add_argument('--compact-editor-paths',action='store_true',
                         help='opt-in compact OSC and FILTER Path renderer; requires --dense-wavetable-paths')
+    parser.add_argument('--adaptive-plot-paths',action='store_true',
+                        help='opt-in native oscillator and adaptive filter Paths with cached LFO outlines')
+    parser.add_argument('--all-plot-paths',action=argparse.BooleanOptionalAction,default=False,
+                        help='opt-in closed native plot Paths with 50 wavetable references')
     parser.add_argument('--full-host-parameters',action='store_true',help='retain the legacy VST parameter list in the standalone MPC package')
     parser.add_argument('--legacy-host-order',action='store_true',
                         help='retain the previous numeric ordering in the compact MPC package')
@@ -98,6 +106,13 @@ def main():
         parser.error('use one editor Path experiment at a time')
     if args.compact_editor_paths and (args.full_host_parameters or args.legacy_host_order):
         parser.error('--compact-editor-paths requires the standard grouped host mapping')
+    grouped_paths_supported=(args.target=='all' and not (args.scope_paths or args.compact_editor_paths
+                             or args.full_host_parameters or args.legacy_host_order))
+    if args.adaptive_plot_paths and (not grouped_paths_supported or args.all_plot_paths):
+        parser.error('--adaptive-plot-paths requires grouped all-target builds with no other editor Path experiment')
+    closed_paths_supported=grouped_paths_supported and not args.adaptive_plot_paths
+    if args.all_plot_paths and not closed_paths_supported:
+        parser.error('--all-plot-paths requires all targets and standard grouped host parameters with no other editor Path experiment')
     if not (sdk/'framework/mpc_plugin.h').exists():parser.error('SDK framework not found')
     content=PROJECT/'Content'
     oscillator_tables=content/'ti2-oscillators.tables'
@@ -223,18 +238,24 @@ def main():
     runtime_skins=PROJECT/'build/FreqHeads - VST - Virion/Plugin Skins'
     compact_runtime=args.target=='all' and not args.full_host_parameters
     table_paths=False
+    all_plot_paths=False
     if args.target=='all' and runtime_skins.is_dir():
         content=runtime_skins.parent/'Content'
         runtime_order_profile=content/'virion-parameter-order.profile'
         runtime_order_profile.unlink(missing_ok=True)
         profile=content/'virion-wavetable-paths.profile'
         profile.unlink(missing_ok=True)
-        table_paths=(content/'ti-wavetables.vwt').is_file() or all(
-            (content/name).is_file() for name in ('ti2-oscillators.tables','ti2-waves.t2w'))
+        native_table_resources=all((content/name).is_file()
+                                   for name in ('ti2-oscillators.tables','ti2-waves.t2w'))
+        table_paths=(content/'ti-wavetables.vwt').is_file() or native_table_resources
         if args.dense_wavetable_paths and not table_paths:
             raise ValueError('Wavetable Path generation needs packaged wavetable resources')
+        if (args.all_plot_paths or args.adaptive_plot_paths) and not native_table_resources:
+            raise ValueError('Closed Path rendering needs the packaged native oscillator and wave resources')
+        all_plot_paths=args.all_plot_paths
         if table_paths:
-            slices=str(HIGH_DEPTH_COUNT if args.dense_wavetable_paths else DEFAULT_DEPTH_COUNT)
+            slices=str(HIGH_DEPTH_COUNT if (args.dense_wavetable_paths or all_plot_paths or
+                                           args.adaptive_plot_paths) else DEFAULT_DEPTH_COUNT)
             samples=ROOT/'build/dense-wavetable-samples.json'
             table_env=dict(env,MPC_PLUGIN_FOLDER=str(runtime_skins.parent))
             with samples.open('w') as file:
@@ -258,10 +279,36 @@ def main():
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_editor_path_skin.py','--sdk',sdk,
                  '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json'])
             editor_profile.write_text('VIRION_EDITOR_PATHS_1\n')
+        all_plot_profile=content/ALL_PLOT_PROFILE
+        all_plot_profile.unlink(missing_ok=True)
+        if all_plot_paths:
+            baseline_tui=ROOT/'build/all-plot-baseline.json'
+            shutil.copy2(runtime_skins/'TUI.json',baseline_tui)
+            run([sys.executable,ROOT/'mpc-skin/scripts/mpc_all_plot_path_skin.py','--sdk',sdk,
+                 '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json'])
+            all_plot_profile.write_bytes(ALL_PLOT_MARKER)
+        adaptive_profile=content/ADAPTIVE_PLOT_PROFILE
+        adaptive_profile.unlink(missing_ok=True)
+        if args.adaptive_plot_paths:
+            baseline_tui=ROOT/'build/adaptive-plot-baseline.json'
+            scalar_oscillator_tui=ROOT/'build/adaptive-scalar-oscillators.json'
+            shutil.copy2(runtime_skins/'TUI.json',baseline_tui)
+            lfo_samples=ROOT/'build/lfo-plot-samples.json'
+            with lfo_samples.open('w') as file:
+                subprocess.run([str(ROOT/'build/render-mpc-preview'),'--lfo-plot-samples'],
+                               env=table_env,stdout=file,check=True)
+            run([sys.executable,ROOT/'mpc-skin/scripts/mpc_adaptive_plot_skin.py','--sdk',sdk,
+                 '--tui',runtime_skins/'TUI.json','--parameters',PROJECT/'parameters.json',
+                 '--lfo-samples',lfo_samples,'--scalar-oscillator-baseline-out',scalar_oscillator_tui])
+            adaptive_profile.write_bytes(ADAPTIVE_PLOT_MARKER)
         if compact_runtime:
             order_args=[] if args.legacy_host_order else ['--group-by-prefix']
-            if args.compact_editor_paths:
+            if args.compact_editor_paths or all_plot_paths or args.adaptive_plot_paths:
                 order_args.extend(('--preserve-grouped-slots-from',baseline_tui))
+            if args.adaptive_plot_paths:
+                scalar_profile=ROOT/'build/adaptive-plot-baseline.profile'
+                order_args.extend(('--retire-unused-plots','--baseline-profile-out',scalar_profile,
+                                   '--preserve-adaptive-oscillator-slots-from',scalar_oscillator_tui))
             run([sys.executable,ROOT/'mpc-skin/scripts/mpc_host_parameters.py','--sdk',sdk,
                  '--plugin',runtime_skins.parent,'--parameters',PROJECT/'parameters.json',*order_args])
         spec=importlib.util.spec_from_file_location('virion_sdk_validation',sdk/'tools/validate.py')
@@ -387,7 +434,7 @@ def main():
             run([ROOT/'build/mpc-adapter-test','--stored-plots-test'],environment=native_env)
         for test in ('--held-wavetable-position-test','--native-wavetable-surface-test'):
             run([ROOT/'build/mpc-adapter-test',test],environment=native_env)
-        if table_paths and not args.compact_editor_paths:
+        if table_paths and not (args.compact_editor_paths or all_plot_paths or args.adaptive_plot_paths):
             dense_env=env.copy();dense_env['MPC_PLUGIN_FOLDER']=str(runtime_skins.parent)
             run([ROOT/'build/mpc-adapter-test','--native-wavetable-path-test'],environment=dense_env)
         if args.scope_paths:
@@ -400,8 +447,8 @@ def main():
             with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-editor-path-fixture-') as path:
                 shutil.copytree(native_fixture/'Content',Path(path)/'Content')
                 run([executable,runtime_skins.parent,path])
-    elif args.scope_paths or args.compact_editor_paths:
-        raise ValueError('The OSC Path experiment requires the actual oscillator and wave resources')
+    elif args.scope_paths or args.compact_editor_paths or all_plot_paths or args.adaptive_plot_paths:
+        raise ValueError('Native plot Path validation requires the actual oscillator and wave resources')
 
     run([compiler,*flags,ROOT/'tests/mpc_filter_visual_test.cpp','-o',ROOT/'build/mpc-filter-visual-test'])
     run([ROOT/'build/mpc-filter-visual-test'])
@@ -415,6 +462,10 @@ def main():
     run([sys.executable,ROOT/'mpc-skin/tests/mpc_alias_allocation_test.py'])
     if args.scope_paths:
         run([sys.executable,ROOT/'mpc-skin/tests/scope_path_skin_test.py','--sdk',sdk])
+    if all_plot_paths:
+        run([sys.executable,ROOT/'mpc-skin/tests/mpc_all_plot_path_skin_test.py','--sdk',sdk])
+    if args.adaptive_plot_paths:
+        run([sys.executable,ROOT/'mpc-skin/tests/mpc_adaptive_plot_skin_test.py','--sdk',sdk])
     if args.compact_editor_paths:
         run([compiler,*flags,ROOT/'tests/mpc_editor_plot_geometry_test.cpp','-o',ROOT/'build/mpc-editor-plot-geometry-test'])
         run([ROOT/'build/mpc-editor-plot-geometry-test'])
@@ -446,9 +497,34 @@ def main():
             raise ValueError('The default MPC bundle must use the built-in factory catalogue')
         if compact_runtime:
             compact_env=dict(env,MPC_PLUGIN_FOLDER=str(folder))
-            run([ROOT/'build/mpc-adapter-test','--compact-host-parameter-test'],environment=compact_env)
+            if args.adaptive_plot_paths:
+                executable=ROOT/'build/mpc-adaptive-plot-profile-test'
+                run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_adaptive_plot_profile_test.cpp','-o',executable])
+                with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-adaptive-plot-control-') as path:
+                    control=Path(path)
+                    shutil.copytree(folder/'Content',control/'Content',
+                                    ignore=shutil.ignore_patterns(ADAPTIVE_PLOT_PROFILE,'virion-mpc-parameters.profile'))
+                    shutil.copy2(scalar_profile,control/'Content/virion-mpc-parameters.profile')
+                    control_env=dict(compact_env,MPC_PLUGIN_FOLDER=path)
+                    run([ROOT/'build/mpc-adapter-test','--compact-host-parameter-test'],environment=control_env)
+                    run([executable,adaptive_profile,folder/'Content/virion-mpc-parameters.profile',control])
+                run([ROOT/'build/mpc-adapter-test','--compact-host-surface-test'],environment=compact_env)
+                run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=compact_env)
+            elif all_plot_paths:
+                executable=ROOT/'build/mpc-all-plot-path-profile-test'
+                run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_all_plot_path_profile_test.cpp','-o',executable])
+                with tempfile.TemporaryDirectory(dir=ROOT/'build',prefix='mpc-all-plot-control-') as path:
+                    control=Path(path)
+                    shutil.copytree(folder/'Content',control/'Content',
+                                    ignore=shutil.ignore_patterns(ALL_PLOT_PROFILE))
+                    control_env=dict(compact_env,MPC_PLUGIN_FOLDER=path)
+                    run([ROOT/'build/mpc-adapter-test','--compact-host-parameter-test'],environment=control_env)
+                    run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=control_env)
+                    run([executable,folder,control])
+            else:
+                run([ROOT/'build/mpc-adapter-test','--compact-host-parameter-test'],environment=compact_env)
+                run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=compact_env)
             run([ROOT/'build/mpc-adapter-test','--picker-undo-test'],environment=compact_env)
-            run([ROOT/'build/mpc-adapter-test','--cold-oscillator-plots-test'],environment=compact_env)
             compact_params=ROOT/'build/mpc-compact-params.json'
             with compact_params.open('w') as file:
                 subprocess.run([host,native,'dump'],env=compact_env,stdout=file,check=True)
@@ -472,6 +548,20 @@ def main():
             archive=Path(staging)/f'virion-{version}-mpc.zip'
             verify_packaged_skin(archive,folder.name,sdk_validation.walk)
             with ZipFile(archive) as package:
+                marker=f'{folder.name}/Content/{ALL_PLOT_PROFILE}'
+                if all_plot_paths:
+                    if (package.read(marker)!=ALL_PLOT_MARKER or
+                            package.read(f'{folder.name}/Plugin Skins/TUI.json')!=(runtime_skins/'TUI.json').read_bytes()):
+                        raise ValueError('The MPC archive does not contain the validated closed Path skin and profile')
+                elif marker in package.namelist():
+                    raise ValueError('The MPC archive unexpectedly enables the closed Path profile')
+                adaptive_marker=f'{folder.name}/Content/{ADAPTIVE_PLOT_PROFILE}'
+                if args.adaptive_plot_paths:
+                    if (package.read(adaptive_marker)!=ADAPTIVE_PLOT_MARKER or
+                            package.read(f'{folder.name}/Plugin Skins/TUI.json')!=(runtime_skins/'TUI.json').read_bytes()):
+                        raise ValueError('The MPC archive does not contain the validated adaptive skin and profile')
+                elif adaptive_marker in package.namelist():
+                    raise ValueError('The MPC archive unexpectedly enables the adaptive profile')
                 if package.read(f'{folder.name}/Content/{stored_wave_plots.name}')!=stored_wave_plots.read_bytes():
                     raise ValueError('The MPC archive does not contain the generated waveform samples')
                 if init.is_file() and package.read(f'{folder.name}/Content/Presets/Init.syx')!=init.read_bytes():
