@@ -4,8 +4,12 @@
 #include "virion/presets.hpp"
 #include "virion/ti2_phaser_resource.hpp"
 #include "virion/virus_import.hpp"
+#include "virion/preset_io.hpp"
 
 #include <cstddef>
+#include <array>
+#include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <fstream>
 #include <istream>
@@ -21,31 +25,33 @@ namespace virion::desktop {
 struct Program {
     std::string name;
     Patch patch;
+    std::array<unsigned, 2> categories{};
+    std::string favoriteKey;
+    bool user = false;
 };
 
 // Owns resources borrowed by Engine. Create, bind, and destroy only outside
 // the audio callback. Content must outlive any Engine that it has prepared.
 class Content {
 public:
-    explicit Content(const std::filesystem::path& contentFolder) {
+    explicit Content(const std::filesystem::path& contentFolder,
+                     const std::filesystem::path& userFolder = {}) {
         programs_.reserve(presets::names.size());
         for (const auto name : presets::names) {
             std::string title(name);
             title.front() = static_cast<char>(title.front() - 'a' + 'A');
-            programs_.push_back({std::move(title), presets::make(name)});
+            programs_.push_back({std::move(title), presets::make(name), {}, "native:" + std::string(name), false});
         }
-        if (contentFolder.empty()) return;
-
-        resources_ = loadResources(contentFolder);
-        if (!resources_.any()) return;
+        if (!contentFolder.empty()) resources_ = loadResources(contentFolder);
         auto probe = std::make_unique<Engine>(48000.0);
         if (!resources_.bind(*probe)) {
             // Destroy the probe before releasing any resources it borrowed.
             probe.reset();
             resources_ = {};
-            return;
+            probe = std::make_unique<Engine>(48000.0);
         }
         if (resources_.readyForEdm()) loadEdm(contentFolder / "Presets", *probe);
+        if (!userFolder.empty()) loadUserPresets(userFolder, *probe);
     }
 
     Content(const Content&) = delete;
@@ -67,14 +73,31 @@ public:
             throw std::runtime_error("Could not bind Virion desktop resources");
     }
 
-    bool supportsSource(const Patch& patch) const noexcept {
-        return ti2::waveResourceStatus(patch, resources_.oscillators.get(), resources_.nativeWaves.get()) ==
+    bool supportsSource(const Patch& patch, unsigned sourceMask=0) const noexcept {
+        return ti2::waveResourceStatus(patch, resources_.oscillators.get(), resources_.nativeWaves.get(), sourceMask) ==
                    ti2::WaveResourceStatus::ready &&
                Engine::supportsTI2HyperSawResources(patch, resources_.oscillators.get()) &&
                Engine::supportsTI2ClassicAtlas(patch, resources_.oscillators.get());
     }
 
     const std::vector<Program>& programs() const noexcept { return programs_; }
+    std::size_t rejectedUserFiles() const noexcept { return rejectedUserFiles_; }
+    const ti2::OscillatorTables* oscillatorTables() const noexcept { return resources_.oscillators.get(); }
+    const ti2::WaveLibrary* nativeWaves() const noexcept { return resources_.nativeWaves.get(); }
+    const ti2::EnvelopeTables* envelopeTables() const noexcept { return resources_.envelopes.get(); }
+    const ti2::equalizer::Tables* equalizerTables() const noexcept { return resources_.equalizer ? &*resources_.equalizer : nullptr; }
+    const WavetableLibrary& sampledWaves() const {
+        static const WavetableLibrary empty;
+        return resources_.wavetables ? *resources_.wavetables : empty;
+    }
+    const ClassicWaveLibrary& classicWaves() const {
+        static const ClassicWaveLibrary empty;
+        return resources_.classic ? *resources_.classic : empty;
+    }
+    bool canPlay(const Patch& patch, unsigned sourceMask=0) const {
+        auto probe = std::make_unique<Engine>(48000.0);
+        return supportsSource(patch,sourceMask) && resources_.bind(*probe) && probe->setPatch(patch,sourceMask);
+    }
 
 private:
     struct Resources {
@@ -210,7 +233,66 @@ private:
                 if (probe.setPatch(imported.patch)) {
                     auto title = "EDM " + std::to_string(bank) + "/" +
                                  std::to_string(slot + 1) + " " + name;
-                    programs_.push_back({std::move(title), std::move(imported.patch)});
+                    programs_.push_back({std::move(title), std::move(imported.patch),
+                        {{source.parameters[251], source.parameters[252]}},
+                        "edm:" + std::to_string(bank) + ':' + std::to_string(slot), false});
+                }
+            }
+        }
+    }
+
+    void loadUserPresets(const std::filesystem::path& folder, Engine& probe) {
+        namespace fs = std::filesystem;
+        constexpr std::uintmax_t maximumFileBytes = 8 * 1024 * 1024;
+        constexpr std::size_t maximumFiles = 8192;
+        std::error_code error;
+        if (!fs::is_directory(folder, error)) return;
+        const auto directory = fs::canonical(folder, error);
+        if (error) return;
+        std::vector<fs::path> files;
+        fs::recursive_directory_iterator entry(directory, fs::directory_options::skip_permission_denied, error), end;
+        for (; entry != end && files.size() < maximumFiles; entry.increment(error)) {
+            if (error) { error.clear(); continue; }
+            if (entry->is_symlink(error) || !entry->is_regular_file(error)) continue;
+            auto extension = entry->path().extension().string();
+            for (auto& character : extension)
+                character = char(std::tolower(static_cast<unsigned char>(character)));
+            if (extension == ".virion" || extension == ".syx" || extension == ".sysex" ||
+                extension == ".mid" || extension == ".midi") files.push_back(entry->path());
+        }
+        std::sort(files.begin(), files.end());
+        for (const auto& file : files) {
+            const auto size = fs::file_size(file, error);
+            if (error || size > maximumFileBytes) { ++rejectedUserFiles_; continue; }
+            std::ifstream input(file, std::ios::binary);
+            auto extension = file.extension().string();
+            for (auto& character : extension)
+                character = char(std::tolower(static_cast<unsigned char>(character)));
+            if (extension == ".virion") {
+                Patch patch;
+                if (!input || !loadPreset(input, patch) || !supportsSource(patch) || !probe.setPatch(patch)) {
+                    ++rejectedUserFiles_; continue;
+                }
+                if (programs_.size() < maximumFiles) {
+                    const auto categories = patch.ti2OriginalParameters.present ?
+                        std::array<unsigned, 2>{{patch.ti2OriginalParameters.values[251], patch.ti2OriginalParameters.values[252]}} :
+                        std::array<unsigned, 2>{};
+                    programs_.push_back({"USER " + file.stem().u8string(), std::move(patch), categories,
+                                         "user:" + file.generic_u8string(), true});
+                }
+            } else {
+                VirusBank bank;
+                if (!input || !loadVirusBank(input, bank)) { ++rejectedUserFiles_; continue; }
+                std::size_t slot = 0;
+                for (const auto& single : bank.patches) {
+                    const auto identity = "user:" + file.generic_u8string() + ':' + std::to_string(slot++);
+                    if (usesExternalAudio(single) || programs_.size() >= maximumFiles) continue;
+                    auto imported = importVirusSingle(single);
+                    restrictClassicOscillator3(imported.patch);
+                    if (supportsSource(imported.patch) && probe.setPatch(imported.patch))
+                        programs_.push_back({"USER " + file.stem().u8string() + ": " + single.name(),
+                                             std::move(imported.patch),
+                                             {{single.parameters[251], single.parameters[252]}}, identity, true});
                 }
             }
         }
@@ -218,6 +300,7 @@ private:
 
     Resources resources_;
     std::vector<Program> programs_;
+    std::size_t rejectedUserFiles_ = 0;
 };
 
 } // namespace virion::desktop

@@ -1,5 +1,9 @@
 #include "DesktopContent.hpp"
 #include "DesktopParameters.hpp"
+#include "DesktopEdits.hpp"
+#include "DesktopPaths.hpp"
+#include "DesktopBrowser.hpp"
+#include "SoftControlRouting.inc"
 #include "virion/native_output_rate.hpp"
 #include "virion/preset_io.hpp"
 #include "pluginterfaces/base/futils.h"
@@ -12,6 +16,14 @@
 #include "public.sdk/source/main/pluginfactory.h"
 #include "public.sdk/source/vst/vstaudioeffect.h"
 #include "public.sdk/source/vst/vsteditcontroller.h"
+#include "base/source/fstreamer.h"
+#include "public.sdk/source/vst/utility/stringconvert.h"
+#if VIRION_DESKTOP_EDITOR
+#include "vstgui/plugin-bindings/vst3editor.h"
+#include "EditorBrowser.hpp"
+#include "EditorPlot.hpp"
+#include "EditorSoftControls.hpp"
+#endif
 
 #include <algorithm>
 #include <array>
@@ -19,6 +31,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
+#include <iomanip>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -50,8 +63,7 @@ constexpr std::size_t maxStateBytes = 256 * 1024;
 constexpr int moduleAnchor = 0;
 
 std::filesystem::path contentPath() {
-    if (const char* folder = std::getenv("VIRION_VST3_CONTENT_DIR"); folder && *folder)
-        return std::filesystem::u8path(folder);
+    if (const auto folder = contentOverride(); !folder.empty()) return folder;
 #if SMTG_OS_WINDOWS
     std::array<wchar_t, 32768> path{};
     const auto size = GetModuleFileNameW(getPlatformModuleHandle(), path.data(), DWORD(path.size()));
@@ -68,16 +80,13 @@ std::filesystem::path contentPath() {
 }
 
 const Content& desktopContent() {
-    static const Content content(contentPath());
+    static const Content content(contentPath(), userPresetFolder());
     return content;
 }
 
 bool supportedMidiController(int controller) noexcept {
-    if (controller == kAfterTouch || controller == kPitchBend ||
-        controller == 7 || controller == 120 || controller == 121 || controller == 123)
-        return true;
-    return controller >= 0 && std::find(tiMatrixControllers.begin(), tiMatrixControllers.end(),
-                                         unsigned(controller)) != tiMatrixControllers.end();
+    return (controller >= 0 && controller <= 127) ||
+           controller == kAfterTouch || controller == kPitchBend;
 }
 
 bool isMidiParameter(ParamID id) noexcept {
@@ -97,6 +106,7 @@ std::size_t programIndex(ParamValue value) {
 struct State {
     Patch patch;
     std::size_t program = 0;
+    unsigned sourceMask = 0;
 };
 
 std::optional<State> readState(IBStream* input) {
@@ -113,10 +123,16 @@ std::optional<State> readState(IBStream* input) {
     }
     std::istringstream stream(bytes);
     std::string tag, program;
-    if (!std::getline(stream, tag) || tag != "VirionVST3State 1" || !std::getline(stream, program))
+    if (!std::getline(stream, tag) || (tag != "VirionVST3State 1" && tag != "VirionVST3State 2") || !std::getline(stream, program))
         return {};
     State state;
     const auto parsed = std::from_chars(program.data(), program.data() + program.size(), state.program);
+    if (tag == "VirionVST3State 2") {
+        std::string mask;
+        if (!std::getline(stream,mask)) return {};
+        const auto read=std::from_chars(mask.data(),mask.data()+mask.size(),state.sourceMask);
+        if (read.ec!=std::errc{} || read.ptr!=mask.data()+mask.size() || state.sourceMask>7) return {};
+    }
     if (parsed.ec != std::errc{} || parsed.ptr != program.data() + program.size() ||
         !loadPreset(stream, state.patch)) return {};
     return state;
@@ -125,7 +141,7 @@ std::optional<State> readState(IBStream* input) {
 tresult writeState(IBStream* output, const State& state) {
     if (!output) return kInvalidArgument;
     std::ostringstream stream;
-    stream << "VirionVST3State 1\n" << state.program << '\n';
+    stream << "VirionVST3State 2\n" << state.program << '\n' << state.sourceMask << '\n';
     if (!saveSparsePreset(stream, state.patch)) return kResultFalse;
     auto bytes = stream.str();
     if (bytes.size() > maxStateBytes) return kResultFalse;
@@ -211,7 +227,7 @@ public:
                 }
             }
             tempo_ = 120.;
-            renderable_ = engine_->setPatch(state_.patch);
+            renderable_ = engine_->setPatch(state_.patch,state_.sourceMask);
         } catch (...) {
             engine_.reset();
             return kResultFalse;
@@ -233,10 +249,29 @@ public:
     tresult PLUGIN_API setState(IBStream* input) override {
         try {
             auto restored = readState(input);
-            if (!restored || !desktopContent().supportsSource(restored->patch)) return kResultFalse;
+            if (!restored || !desktopContent().supportsSource(restored->patch,restored->sourceMask)) return kResultFalse;
             const std::lock_guard<std::mutex> lock(stateMutex_);
             pending_ = *restored;
             snapshot_ = *restored;
+            return kResultOk;
+        } catch (...) { return kResultFalse; }
+    }
+
+    tresult PLUGIN_API notify(IMessage* message) override {
+        if (!message || !message->getMessageID() || std::strcmp(message->getMessageID(), "VirionLoadPatch") != 0)
+            return AudioEffect::notify(message);
+        try {
+            const void* data = nullptr;
+            uint32 size = 0;
+            auto* attributes = message->getAttributes();
+            if (!attributes || attributes->getBinary("patch", data, size) != kResultOk ||
+                !data || size == 0 || size > maxStateBytes) return kInvalidArgument;
+            std::istringstream input(std::string(static_cast<const char*>(data), size));
+            State state;
+            if (!loadPreset(input, state.patch) || !desktopContent().supportsSource(state.patch)) return kResultFalse;
+            const std::lock_guard<std::mutex> lock(stateMutex_);
+            pending_ = state;
+            snapshot_ = state;
             return kResultOk;
         } catch (...) { return kResultFalse; }
     }
@@ -332,11 +367,11 @@ public:
                 if (isMidiParameter(id)) continue;
                 while (i->active && i->offset <= position) {
                     if (!edited) edited = state_;
-                    setParameter(edited->patch, id, normalized(i->value));
+                    applyDesktopEdit(edited->patch, edited->sourceMask, id, normalized(i->value), desktopContent());
                     i->advance(frameCount);
                 }
             }
-            if (edited && (!engine_ || engine_->setPatch(edited->patch))) {
+            if (edited && (!engine_ || engine_->setPatch(edited->patch,edited->sourceMask))) {
                 state_ = *edited;
                 renderable_ = engine_ != nullptr;
                 stateDirty_ = true;
@@ -382,7 +417,7 @@ private:
         if (engine_) {
             engine_->panic();
             converter_.clearHistory();
-            renderable_ = engine_->setPatch(state_.patch);
+            renderable_ = engine_->setPatch(state_.patch,state_.sourceMask);
         }
     }
 
@@ -493,7 +528,11 @@ private:
     const virion::desktop::Parameter& descriptor_;
 };
 
-class Controller final : public EditControllerEx1, public IMidiMapping {
+class Controller final : public EditControllerEx1, public IMidiMapping
+#if VIRION_DESKTOP_EDITOR
+    , public VSTGUI::VST3EditorDelegate
+#endif
+{
 public:
     static FUnknown* create(void*) { return static_cast<IEditController*>(new Controller); }
 
@@ -507,12 +546,20 @@ public:
             addProgramList(list);
             for (const auto& program : programs) {
                 String128 name{};
-                UString(name, 128).fromAscii(program.name.c_str());
+                StringConvert::convert(program.name, name);
                 list->addProgram(name);
             }
             auto* programParameter = list->getParameter();
             programParameter->addRef();
             EditControllerEx1::parameters.addParameter(programParameter);
+            auto* page = new StringListParameter(STR16("Editor Page"), 2000, nullptr, ParameterInfo::kIsHidden);
+            for (const auto* name : {"Synth", "Filters", "Envelopes", "LFOs", "Matrix", "Arpeggiator", "Effects", "Settings"}) {
+                String128 title{};
+                UString(title, 128).fromAscii(name);
+                page->appendString(title);
+            }
+            EditControllerEx1::parameters.addParameter(page);
+            patch_ = programs.front().patch;
             for (const auto& descriptor : virion::desktop::parameters) {
                 ParameterInfo info{};
                 info.id = descriptor.id;
@@ -545,27 +592,206 @@ public:
     tresult PLUGIN_API setComponentState(IBStream* stream) override {
         try {
             const auto state = readState(stream);
-            if (!state || !desktopContent().supportsSource(state->patch)) return kResultFalse;
+            if (!state || !desktopContent().supportsSource(state->patch,state->sourceMask)) return kResultFalse;
             const auto count = desktopContent().programs().size();
             EditControllerEx1::setParamNormalized(programParameterId,
                 state->program < count ? double(state->program) / double(count - 1) : 0.);
+            sourceMask_=state->sourceMask;
             updateParameters(state->patch);
+            return kResultOk;
+        } catch (...) { return kResultFalse; }
+    }
+
+    tresult PLUGIN_API getState(IBStream* output) override {
+        if (!output) return kInvalidArgument;
+        try {
+            const auto bytes = encodeBrowserState(browser_, getParamNormalized(2000));
+            if (bytes.empty()) return kResultFalse;
+            IBStreamer writer(output, kLittleEndian);
+            return writer.writeInt32(int32(bytes.size())) && writer.writeRaw(bytes.data(), int32(bytes.size())) == int32(bytes.size()) ?
+                kResultOk : kResultFalse;
+        } catch (...) { return kResultFalse; }
+    }
+
+    tresult PLUGIN_API setState(IBStream* input) override {
+        if (!input) return kInvalidArgument;
+        try {
+            IBStreamer reader(input, kLittleEndian);
+            int32 size = 0;
+            if (!reader.readInt32(size) || size <= 0 || std::size_t(size) > maximumBrowserStateBytes) return kResultFalse;
+            std::string bytes(std::size_t(size), '\0');
+            if (reader.readRaw(bytes.data(), size) != size) return kResultFalse;
+            auto restored = decodeBrowserState(bytes);
+            if (!restored) return kResultFalse;
+            browser_ = std::move(restored->settings);
+            EditControllerEx1::setParamNormalized(2000, restored->page);
             return kResultOk;
         } catch (...) { return kResultFalse; }
     }
 
     tresult PLUGIN_API setParamNormalized(ParamID id, ParamValue value) override {
         if (!std::isfinite(value)) return kInvalidArgument;
+        const auto previous = getParamNormalized(id);
         const auto result = EditControllerEx1::setParamNormalized(id, normalized(value));
-        if (result == kResultOk && id == programParameterId)
+        if (result == kResultOk && id == programParameterId && previous != normalized(value)) {
+            sourceMask_=0;
             updateParameters(desktopContent().programs()[programIndex(value)].patch);
+        }
+        else if (result == kResultOk && virion::desktop::findParameter(id)) {
+            applyDesktopEdit(patch_, sourceMask_, id, normalized(value), desktopContent());
+            updateParameters(patch_);
+        }
+        if (result == kResultOk && isMidiParameter(id)) ++plotRevision_;
         return result;
+    }
+
+#if VIRION_DESKTOP_EDITOR
+    IPlugView* PLUGIN_API createView(FIDString name) override {
+        if (!name || std::strcmp(name, ViewType::kEditor) != 0) return nullptr;
+        auto* editor = new VSTGUI::VST3Editor(this, "view", "virion.uidesc");
+        editor->setAllowedZoomFactors({.75, 1., 1.25, 1.5, 2.});
+        return editor;
+    }
+
+    bool isPrivateParameter(const ParamID id) override { return id == 2000; }
+
+    VSTGUI::IController* createSubController(VSTGUI::UTF8StringPtr name, const VSTGUI::IUIDescription*,
+                                             VSTGUI::VST3Editor*) override {
+        if (!name) return nullptr;
+        if (std::strcmp(name,"PresetBrowser")==0) return new EditorBrowser<Controller>(*this);
+        if (std::strcmp(name,"SoftControls")==0) return new EditorSoftControls<Controller>(*this);
+        return nullptr;
+    }
+
+    VSTGUI::CView* createCustomView(VSTGUI::UTF8StringPtr name, const VSTGUI::UIAttributes&,
+                                     const VSTGUI::IUIDescription*, VSTGUI::VST3Editor*) override {
+        if (!name) return nullptr;
+        for (unsigned index = 0; index < 3; ++index)
+            if (std::string(name) == "PlotSource" + std::to_string(index)) return new EditorPlot<Controller>(*this, PlotKind::source, index);
+        for (unsigned index = 0; index < 2; ++index) {
+            if (std::string(name) == "PlotFilter" + std::to_string(index)) return new EditorPlot<Controller>(*this, PlotKind::filter, index);
+            if (std::string(name) == "PlotLfo" + std::to_string(index)) return new EditorPlot<Controller>(*this, PlotKind::lfo, index);
+        }
+        for (unsigned index = 0; index < 4; ++index)
+            if (std::string(name) == "PlotEnvelope" + std::to_string(index)) return new EditorPlot<Controller>(*this, PlotKind::envelope, index);
+        return std::strcmp(name, "PlotEqualizer") == 0 ? new EditorPlot<Controller>(*this, PlotKind::equalizer, 0) : nullptr;
+    }
+#endif
+
+    int softParameter(unsigned slot) const {
+        if (slot >= 3) return -1;
+        const soft_controls::Context context{patch_, desktopContent(),sourceMask_};
+        const auto target = context.softSoundTarget(int(slot));
+        if (target <= -2) {
+            const auto controller = unsigned(-2-target);
+            const auto cc = controller == 13 ? unsigned(kAfterTouch) : controller == 14 ? 7u : tiMatrixControllers[controller];
+            return int(midiParameterBase + cc);
+        }
+        return target >= 0 && virion::desktop::findParameter(unsigned(10000+target)) ? 10000+target : -1;
+    }
+    std::string softCaption(unsigned slot) const {
+        if (!browser_.softNames[slot].empty()) return browser_.softNames[slot];
+        const soft_controls::Context context{patch_, desktopContent(),sourceMask_};
+        const auto caption = context.resolveSoftKnobCaption(context.softAssignment(int(slot)));
+        return std::string(caption.name ? caption.name : "") + caption.suffix;
+    }
+    std::string softReadout(unsigned slot) {
+        const auto target = softParameter(slot);
+        if (target < 0) return patch_.tiModulation.softDestinations[slot] ? "Unavailable" : "Off";
+        if (isMidiParameter(unsigned(target))) return std::to_string(std::lround(getParamNormalized(unsigned(target))*127.));
+        String128 text{};
+        if (getParamStringByValue(unsigned(target),getParamNormalized(unsigned(target)),text)!=kResultOk) return {};
+        return StringConvert::convert(text);
+    }
+    void editSoftParameter(unsigned slot, unsigned target, double value) {
+        if (target != unsigned(softParameter(slot))) return;
+        // Classic Wave Select has 64 discrete original single-cycle indices.
+        const auto code=patch_.tiModulation.softDestinations[slot];
+        if ((code==32 || code==36) && (target==14341 || target==14342)) value=std::round(value*63.)/63.;
+        if (setParamNormalized(target,value)==kResultOk) performEdit(target,getParamNormalized(target));
+    }
+
+    std::uint64_t plotRevision() const noexcept { return plotRevision_; }
+    unsigned plotSourceMask() const noexcept {return sourceMask_;}
+    const Patch& plotPatch() const noexcept { return patch_; }
+    const Content& plotContent() const { return desktopContent(); }
+    Engine& plotEngine() {
+        if (!plotEngine_) {
+            auto preview = std::make_unique<Engine>(48000.);
+            desktopContent().prepare(*preview, 48000.);
+            plotEngine_ = std::move(preview);
+        }
+        return *plotEngine_;
+    }
+
+    BrowserSettings& browserSettings() noexcept { return browser_; }
+    const std::vector<Program>& programs() const noexcept { return desktopContent().programs(); }
+    const Program& currentProgramEntry() { return programs()[programIndex(getParamNormalized(programParameterId))]; }
+
+    void clearMatrixRow(unsigned row) {
+        if (row>=6) return;
+        const auto& slot=soft_controls::kTIRawMatrixSlots[row];
+        std::array<int,7> fields{{slot.source,slot.destinations[0],slot.amounts[0],slot.destinations[1],slot.amounts[1],slot.destinations[2],slot.amounts[2]}};
+        for(const auto field:fields) {
+            const auto id=unsigned(10000+field);
+            const auto* descriptor=virion::desktop::findParameter(id);
+            if (!descriptor) continue;
+            const auto value=descriptor->toNormalized(0.);
+            beginEdit(id); setParamNormalized(id,value); performEdit(id,value); endEdit(id);
+        }
+    }
+
+    void selectProgram(std::size_t index) {
+        if (index >= programs().size()) return;
+        const auto value = double(index) / double(programs().size() - 1);
+        sourceMask_=0;
+        beginEdit(programParameterId);
+        setParamNormalized(programParameterId, value);
+        updateParameters(programs()[index].patch);
+        performEdit(programParameterId, value);
+        endEdit(programParameterId);
+    }
+
+    bool savePatchFile(const std::filesystem::path& path) const {
+        std::ofstream output(path, std::ios::binary);
+        return output && saveSparsePreset(output, patch_);
+    }
+
+    bool loadPatchFile(const std::filesystem::path& path) {
+        try {
+            std::error_code error;
+            const auto size = std::filesystem::file_size(path, error);
+            if (error || size > maxStateBytes) return false;
+            std::ifstream input(path, std::ios::binary);
+            Patch patch;
+            if (!input || !loadPreset(input, patch) || !desktopContent().canPlay(patch)) return false;
+            std::ostringstream output;
+            if (!saveSparsePreset(output, patch)) return false;
+            const auto bytes = output.str();
+            auto message = owned(allocateMessage());
+            if (!message) return false;
+            message->setMessageID("VirionLoadPatch");
+            if (message->getAttributes()->setBinary("patch", bytes.data(), uint32(bytes.size())) != kResultOk ||
+                sendMessage(message) != kResultOk) return false;
+            EditControllerEx1::setParamNormalized(programParameterId, 0.);
+            sourceMask_=0;
+            updateParameters(patch);
+            return true;
+        } catch (...) { return false; }
     }
 
     tresult PLUGIN_API getMidiControllerAssignment(int32 bus, int16 channel, CtrlNumber cc,
                                                     ParamID& id) override {
         if (bus != 0 || channel < 0 || channel >= 16 || !supportedMidiController(cc)) return kResultFalse;
         id = midiParameterBase + ParamID(cc);
+        return kResultOk;
+    }
+
+    tresult PLUGIN_API getUnitByBus(MediaType type, BusDirection direction, int32 bus,
+                                     int32 channel, UnitID& unit) override {
+        if (type != kEvent || direction != kInput || bus != 0 || channel < 0 || channel >= 16)
+            return kResultFalse;
+        unit = kRootUnitId;
         return kResultOk;
     }
 
@@ -577,9 +803,21 @@ public:
 
 private:
     void updateParameters(const Patch& patch) {
+        patch_ = patch;
         for (const auto& descriptor : virion::desktop::parameters)
             EditControllerEx1::setParamNormalized(descriptor.id, getParameter(patch, descriptor.id));
+        ++plotRevision_;
+        // Legacy and MPC controls can address the same sound field. Tell the
+        // host to invalidate its value caches after publishing the complete
+        // projection; otherwise a saved stale alias can overwrite a restored
+        // edit even though the controller's own values are already correct.
+        if (componentHandler) componentHandler->restartComponent(kParamValuesChanged);
     }
+    Patch patch_;
+    unsigned sourceMask_=0;
+    BrowserSettings browser_;
+    std::uint64_t plotRevision_ = 0;
+    std::unique_ptr<Engine> plotEngine_;
 };
 } // namespace
 } // namespace virion::desktop

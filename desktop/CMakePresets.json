@@ -1,0 +1,51 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {"major": 3, "minor": 25, "patch": 0},
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/../build/desktop-${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_TESTING": "ON",
+        "VST3_SDK_DIR": "$env{VST3_SDK_DIR}"
+      }
+    },
+    {
+      "name": "macos-universal",
+      "displayName": "macOS Apple Silicon and Intel",
+      "inherits": "base",
+      "generator": "Ninja",
+      "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin"},
+      "cacheVariables": {
+        "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "11.0"
+      }
+    },
+    {
+      "name": "windows-x64",
+      "displayName": "Windows Intel and AMD 64-bit",
+      "inherits": "base",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows"}
+    },
+    {
+      "name": "windows-arm64",
+      "displayName": "Windows ARM64",
+      "inherits": "windows-x64",
+      "architecture": "ARM64"
+    }
+  ],
+  "buildPresets": [
+    {"name": "macos-universal", "configurePreset": "macos-universal", "configuration": "Release", "jobs": 2},
+    {"name": "windows-x64", "configurePreset": "windows-x64", "configuration": "Release", "jobs": 2},
+    {"name": "windows-arm64", "configurePreset": "windows-arm64", "configuration": "Release", "jobs": 2}
+  ],
+  "testPresets": [
+    {"name": "macos-universal", "configurePreset": "macos-universal", "configuration": "Release", "output": {"outputOnFailure": true}},
+    {"name": "windows-x64", "configurePreset": "windows-x64", "configuration": "Release", "output": {"outputOnFailure": true}},
+    {"name": "windows-arm64", "configurePreset": "windows-arm64", "configuration": "Release", "output": {"outputOnFailure": true}}
+  ]
+}

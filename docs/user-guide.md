@@ -1,6 +1,6 @@
 # Virion user guide
 
-Virion is a stereo instrument for Akai MPC Standalone and macOS VST3 hosts. This guide covers the current Virion editor, the desktop DAW parameters, and how to work with Access Virus single patches.
+Virion is a stereo instrument for Akai MPC Standalone and macOS/Windows VST3 hosts. This guide covers the current Virion editor, the desktop DAW parameters, and how to work with Access Virus single patches.
 
 | To do this | Go to |
 | --- | --- |
@@ -66,11 +66,15 @@ The category list comes from the patches in the library. **SETTINGS** shows the 
 
 ### Install and play in a DAW
 
-1. On macOS, copy the complete `Virion.vst3` bundle to `~/Library/Audio/Plug-Ins/VST3/`. Choose a build for your Mac or a universal build for Apple silicon and Intel.
+1. On **macOS 11 or later**, copy the complete `Virion.vst3` bundle to `~/Library/Audio/Plug-Ins/VST3/`. The universal bundle contains Apple Silicon ARM64 and Intel x86-64 code. On **Windows**, copy the complete bundle to `C:\Program Files\Common Files\VST3\`. Choose x64 for an Intel/AMD DAW or an x64 DAW under emulation; choose ARM64 for a native Windows ARM64 DAW. Match the DAW process architecture. Virion VST3 is 64-bit.
 2. Rescan your DAW’s VST3 plugins. Add **Virion** to an instrument track, route a keyboard or MIDI clip to the track, and open the plugin.
 3. Use the DAW’s **Preset** selector or the **Preset** parameter in its generic editor. Start with **Init** to check routing. The standard bundle includes **Init**, **Pluck**, **Pad**, **Bass**, **Brass**, and **Motion**.
 
-The desktop instrument has a stereo output and uses your DAW’s generic parameter editor and automation lanes. Find a control by its parameter name in the DAW’s plugin panel. Use automation lanes to record repeatable moves, or map a hardware controller using your DAW’s MIDI mapping. Virion responds to notes and velocity, pitch bend, mod wheel, sustain, channel pressure, and supported MIDI CCs. Set the song tempo in the DAW for the arpeggiator and synchronized effects. Load a separate instance on each track when arranging several patches. [Desktop setup guide](../desktop/README.md#install-and-play)
+The desktop instrument has a stereo output and a tabbed editor. Open **Synth**, **Filters**, **Envelopes**, **LFOs**, **Matrix**, **Arpeggiator**, **Effects**, or **Settings**, and scroll to reach the remaining controls. Discrete settings have menus; numeric settings accept typed values. **Synth** includes three assignable Soft Knobs with contextual captions and editable names. Assign their destinations in **Settings**; blank custom names restore automatic captions. Source, filter, envelope, LFO and EQ plots follow the sound controls. Choose the oscillator **Type** menus to change algorithms in one action. Editing an arpeggiator step selects the **User** pattern. In **Matrix**, click a row’s **Clear row** button twice to confirm clearing its source, destinations and amounts. The same sound controls are available in the DAW’s generic editor under the **MPC** prefix, alongside the original desktop controls. Existing desktop automation keeps its original IDs.
+
+Type in **Search presets** and select a matching sound. The adjacent menu toggles **User**, **Favorites**, and category filters. Sounds match any selected category and the search text; **All** clears the category selection. Use **<** and **>** to step through the matches. **Star** toggles the current library sound as a favorite. Favorites, custom Soft Knob captions, the browser query/filter, and the selected tab are stored with the instance's DAW state. Use **Load Patch** to open an individual `.virion` file and **Save Patch** to save the full edited sound for desktop or MPC use. Add complete Virus banks through the personal patch folder below.
+
+Use automation lanes to record repeatable moves, or map a hardware controller using your DAW’s MIDI mapping. Virion responds to notes and velocity, pitch bend, mod wheel, sustain, channel pressure, and MIDI CCs handled by the shared engine. Set the song tempo in the DAW for the arpeggiator and synchronized effects. Load a separate instance on each track when arranging several patches. [Desktop setup guide](../desktop/README.md#install-and-play)
 
 ### Add the optional EDM factory library
 
@@ -80,7 +84,14 @@ A bundle with the complete **Content** folder included adds compatible EDM sound
 open -a "Your DAW" --env "VIRION_VST3_CONTENT_DIR=/path/to/Content"
 ```
 
-The desktop preset list reads those two EDM bank files. For personal Virus banks, use the MPC user library or the offline conversion workflow below. Keep the same resources available when you reopen a session. [Desktop content setup](../desktop/README.md#optional-ti2-resources-and-edm-presets) · [EDM factory banks](../presets/README.md)
+On Windows, set the same variable in PowerShell before starting the DAW:
+
+```powershell
+$env:VIRION_VST3_CONTENT_DIR = 'C:\Virion\Content'
+& 'C:\Path\To\Your DAW.exe'
+```
+
+For personal banks, put `.virion`, `.syx`, `.sysex`, `.mid`, or `.midi` files in **Documents/Virion/Patches**. Subfolders are included. Restart the DAW to rescan; accepted sounds appear as **USER** entries in **Preset**. Set `VIRION_VST3_PRESET_DIR` before launching the DAW to select another patch folder. A corrupt bank is skipped while other files remain available. Keep the same resources available when you reopen a session. [Desktop content setup](../desktop/README.md#optional-ti2-resources-and-edm-presets) · [EDM factory banks](../presets/README.md)
 
 ## Load and save Virus patches
 
@@ -124,7 +135,7 @@ make build/preset-tool
 
 ## How the engine works
 
-Virion is a native stereo synthesizer based on the Access Virus TI2 sound engine. Each instance plays one patch. Add instances on separate instrument tracks to play several patches together. The MPC and VST3 versions share the engine. The MPC touchscreen exposes more sound-design controls than the desktop editor.
+Virion is a native stereo synthesizer based on the Access Virus TI2 sound engine. Each instance plays one patch. Add instances on separate instrument tracks to play several patches together. The MPC and VST3 versions share the engine. Both expose the maintained MPC sound controls through layouts suited to their hosts.
 
 ```mermaid
 flowchart LR
@@ -328,7 +339,7 @@ The type and mode menus choose the algorithm independently of the remaining swit
 
 The **FILTER** tab's filters shape individual voices. The **FX Filter Bank** processes the combined patch signal. Delay feeds Reverb, so you can add a reverb tail to echoes by raising both sends.
 
-On MPC, factory presets and newly imported Virus presets use the expanded effects chain by default. Saved Virion presets keep their effect settings. The FX panels show the controls for the selected algorithm and sync mode. Use a heading switch where available to bypass an effect while keeping its controls available. Where an effect has a **Mix** or **Send** control, raise it to hear the wet effect and lower it to hear more of the dry patch. The desktop editor exposes a subset of these controls under **FX** names. Imported effect settings can still contribute to the desktop sound.
+On MPC, factory presets and newly imported Virus presets use the expanded effects chain by default. Saved Virion presets keep their effect settings. The FX panels show the controls for the selected algorithm and sync mode. Use a heading switch where available to bypass an effect while keeping its controls available. Where an effect has a **Mix** or **Send** control, raise it to hear the wet effect and lower it to hear more of the dry patch. On desktop, open **Effects** for the detailed **MPC** effect controls; the original **FX** automation parameters remain available.
 
 ### Reverb, delay, chorus and phaser
 
@@ -428,7 +439,9 @@ If notes disappear early, check **Active notes / voices** and **Voice Steal**. T
 
 ## Desktop VST3 parameter reference
 
-These are the sound parameters in the DAW’s generic editor. Values below are in the desktop editor’s units. The **Preset** list also appears in the DAW’s program selector when the host exposes it. Imported sounds can carry additional settings, including Matrix routes, effects types, and modulation controls. Use the MPC editor for direct access to its broader set of controls.
+The original desktop parameters below retain their published names and automation IDs. The **Preset** list also appears in the DAW’s program selector when the host exposes it.
+
+The desktop also exposes **436 MPC sound controls**, generated from the same maintained patch bindings as Standalone. Look for the **MPC** prefix in the DAW’s generic editor, or use the corresponding Virion editor tab. This includes oscillator 3, native source controls, sustain slopes, both modulation envelopes, LFO 3, all six TI matrix slots and their three destinations, all 32 user arpeggiator steps, and the detailed controls for each effect type. Patch state preserves all 1,070 maintained patch bindings plus contextual oscillator and LFO selectors, including hidden original parameter data. Controls that need TI2 resources retain the same resource requirements as MPC. The desktop editor has its own layout; MPC Screen Q-Links and device status indicators belong to the MPC host.
 
 ### Levels, key mode, and oscillators
 
@@ -581,4 +594,4 @@ A saved project or preset carries patch settings. Keep the needed Content files 
 | A MAIN Q-Link has the wrong name | Select Screen Q-Link mode and the correct bank. For a project with saved custom mappings, inspect the track’s MPC Q-Link assignments. |
 | Notes fade abruptly or new notes disappear | Check **Usable notes** and **Voice Steal** on MPC. Reduce Unison or shorten long amp release tails if you need more simultaneous notes. |
 | The MPC audio cuts out | Check the **Audio Engine** light and missed count in **Global Settings**. A larger buffer where available, fewer held notes, or lower Unison can reduce the load. |
-| A control is missing on desktop | Use the [desktop parameter list](#desktop-vst3-parameter-reference) to see the available DAW controls. The full touchscreen editor is on MPC. |
+| A control is missing on desktop | Open its Virion tab and scroll, or find its **MPC** name in the DAW’s generic editor. Check [desktop controls](#desktop-vst3-parameter-reference). |

@@ -1,10 +1,24 @@
 cmake_minimum_required(VERSION 3.25)
 
+# A universal macOS bundle contains both supported desktop instruction sets.
+# A caller may select either slice explicitly for a development build.
+if(CMAKE_HOST_APPLE AND NOT DEFINED CMAKE_OSX_ARCHITECTURES)
+    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Virion macOS architectures")
+endif()
+if(CMAKE_HOST_APPLE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Oldest supported macOS version")
+endif()
+
 set(_virion_plugin_manifest "${CMAKE_CURRENT_LIST_DIR}/../mpc/Virion/plugin.json")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_virion_plugin_manifest}")
 file(READ "${_virion_plugin_manifest}" _virion_plugin_metadata)
 string(JSON _virion_version GET "${_virion_plugin_metadata}" version)
 project(VirionDesktop VERSION ${_virion_version} LANGUAGES C CXX)
+
+if(CMAKE_SIZEOF_VOID_P LESS 8)
+    message(FATAL_ERROR "Virion VST3 requires x86-64 or ARM64; select x64 or ARM64 in your toolchain")
+endif()
+find_package(Threads REQUIRED)
 
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build configuration" FORCE)
@@ -39,7 +53,11 @@ endif()
 # The normal build produces a local bundle without changing the host plugin folders.
 set(SMTG_ENABLE_VST3_PLUGIN_EXAMPLES OFF)
 set(SMTG_ENABLE_VST3_HOSTING_EXAMPLES OFF)
-set(SMTG_ENABLE_VSTGUI_SUPPORT OFF)
+option(VIRION_DESKTOP_EDITOR "Build the cross-platform Virion graphical editor" ON)
+if(VIRION_DESKTOP_EDITOR AND NOT EXISTS "${VST3_SDK_DIR}/vstgui4/vstgui/lib/vstguibase.h")
+    message(FATAL_ERROR "Virion's editor requires the VSTGUI submodule; update the VST3 SDK submodules recursively")
+endif()
+set(SMTG_ENABLE_VSTGUI_SUPPORT ${VIRION_DESKTOP_EDITOR})
 set(SMTG_CREATE_PLUGIN_LINK OFF)
 # Run the validator from CTest after copying resources and signing the bundle.
 set(SMTG_RUN_VST_VALIDATOR OFF)
@@ -69,11 +87,38 @@ smtg_add_vst3plugin(Virion
     VirionVST3.cpp
     DesktopContent.hpp
     DesktopParameters.hpp
+    MpcSoundParameters.inc
+    DesktopPaths.hpp
+    DesktopBrowser.hpp
+    EditorBrowser.hpp
+    DesktopPlots.hpp
+    EditorPlot.hpp
+    SourcePlotKernels.inc
+    DesktopSoundActions.hpp
+    DesktopEdits.hpp
+    SoftControlRouting.inc
+    EditorSoftControls.hpp
 )
 target_compile_features(Virion PRIVATE cxx_std_17)
 target_compile_definitions(Virion PRIVATE VIRION_VST3_VERSION="${PROJECT_VERSION}")
 target_include_directories(Virion PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../include")
-target_link_libraries(Virion PRIVATE sdk DSPLab::runtime ${CMAKE_DL_LIBS})
+target_link_libraries(Virion PRIVATE sdk DSPLab::runtime Threads::Threads ${CMAKE_DL_LIBS})
+if(VIRION_DESKTOP_EDITOR)
+    target_link_libraries(Virion PRIVATE vstgui_support)
+    target_compile_definitions(Virion PRIVATE VIRION_DESKTOP_EDITOR=1)
+    smtg_target_add_plugin_resources(Virion RESOURCES
+        "${CMAKE_CURRENT_LIST_DIR}/virion.uidesc"
+        "${CMAKE_CURRENT_LIST_DIR}/../mpc-skin/assets/virion-ui-logo.png")
+endif()
+if(WIN32)
+    target_compile_definitions(Virion PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(Virion PRIVATE shell32 ole32)
+endif()
+if(MSVC)
+    # The complete maintained native graph and parameter schema exceed the
+    # default COFF section count. Preserve explicit floating-point grouping.
+    target_compile_options(Virion PRIVATE /bigobj /utf-8 /permissive- /fp:precise /constexpr:steps1000000)
+endif()
 smtg_target_configure_version_file(Virion)
 if(APPLE)
     smtg_target_set_bundle(Virion BUNDLE_IDENTIFIER "com.freqheads.virion" COMPANY_NAME "FreqHeads")
@@ -89,6 +134,16 @@ get_target_property(_virion_resources_dir Virion SMTG_PLUGIN_PACKAGE_RESOURCES)
 set(_virion_resources "${_virion_bundle}/${_virion_resources_dir}")
 
 configure_file("${VST3_SDK_DIR}/LICENSE.txt" "${CMAKE_CURRENT_BINARY_DIR}/Steinberg-VST3-SDK-LICENSE.txt" COPYONLY)
+if(VIRION_DESKTOP_EDITOR)
+    configure_file("${VST3_SDK_DIR}/vstgui4/LICENSE" "${CMAKE_CURRENT_BINARY_DIR}/Steinberg-VSTGUI-LICENSE.txt" COPYONLY)
+    configure_file("${VST3_SDK_DIR}/vstgui4/vstgui/thirdparty/miniz/LICENSE" "${CMAKE_CURRENT_BINARY_DIR}/VSTGUI-miniz-LICENSE.txt" COPYONLY)
+    configure_file("${VST3_SDK_DIR}/vstgui4/vstgui/thirdparty/rapidjson/license.txt" "${CMAKE_CURRENT_BINARY_DIR}/VSTGUI-rapidjson-LICENSE.txt" COPYONLY)
+    smtg_target_add_plugin_resources(Virion RESOURCES
+        "${CMAKE_CURRENT_BINARY_DIR}/Steinberg-VSTGUI-LICENSE.txt"
+        "${CMAKE_CURRENT_BINARY_DIR}/VSTGUI-miniz-LICENSE.txt"
+        "${CMAKE_CURRENT_BINARY_DIR}/VSTGUI-rapidjson-LICENSE.txt"
+        OUTPUT_SUBDIRECTORY Licenses)
+endif()
 smtg_target_add_plugin_resources(Virion
     RESOURCES
         "${CMAKE_CURRENT_BINARY_DIR}/Steinberg-VST3-SDK-LICENSE.txt"
@@ -128,6 +183,7 @@ if(VIRION_CONTENT_DIR)
         ti2-equalizer.bin
         Presets/EDM-Soundbank-1.mid
         Presets/EDM-Soundbank-2.mid
+        Presets/Init.syx
     )
     foreach(_virion_resource IN LISTS _virion_content_allowlist)
         set(_virion_source "${VIRION_CONTENT_DIR}/${_virion_resource}")
@@ -170,6 +226,66 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
     add_dependencies(Virion validator)
     add_test(NAME VirionVST3Validator COMMAND validator "${_virion_bundle}")
+    add_executable(VirionDesktopParametersTest tests/parameters_test.cpp)
+    target_compile_features(VirionDesktopParametersTest PRIVATE cxx_std_17)
+    target_include_directories(VirionDesktopParametersTest PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../include")
+    target_link_libraries(VirionDesktopParametersTest PRIVATE DSPLab::runtime)
+    if(MSVC)
+        target_compile_options(VirionDesktopParametersTest PRIVATE /bigobj /utf-8 /fp:precise /constexpr:steps1000000)
+    endif()
+    add_test(NAME VirionDesktopParameters COMMAND VirionDesktopParametersTest)
+    add_executable(VirionDesktopContentTest tests/content_test.cpp)
+    target_compile_features(VirionDesktopContentTest PRIVATE cxx_std_17)
+    target_include_directories(VirionDesktopContentTest PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../include")
+    target_link_libraries(VirionDesktopContentTest PRIVATE DSPLab::runtime Threads::Threads ${CMAKE_DL_LIBS})
+    if(WIN32)
+        target_compile_definitions(VirionDesktopContentTest PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+        target_link_libraries(VirionDesktopContentTest PRIVATE shell32 ole32)
+    endif()
+    if(MSVC)
+        target_compile_options(VirionDesktopContentTest PRIVATE /bigobj /utf-8 /fp:precise /constexpr:steps1000000)
+    endif()
+    add_test(NAME VirionDesktopContent
+        COMMAND "${Python3_EXECUTABLE}" -m dsp_lab run -- $<TARGET_FILE:VirionDesktopContentTest> "{audio_dir}")
+    add_executable(VirionDesktopBrowserTest tests/browser_test.cpp)
+    target_compile_features(VirionDesktopBrowserTest PRIVATE cxx_std_17)
+    target_include_directories(VirionDesktopBrowserTest PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../include")
+    target_link_libraries(VirionDesktopBrowserTest PRIVATE DSPLab::runtime Threads::Threads ${CMAKE_DL_LIBS})
+    if(MSVC)
+        target_compile_options(VirionDesktopBrowserTest PRIVATE /bigobj /utf-8 /fp:precise /constexpr:steps1000000)
+    endif()
+    add_test(NAME VirionDesktopBrowser COMMAND VirionDesktopBrowserTest)
+    add_executable(VirionEditorSoundTest tests/editor_sound_test.cpp)
+    target_compile_features(VirionEditorSoundTest PRIVATE cxx_std_17)
+    target_include_directories(VirionEditorSoundTest PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../include")
+    target_link_libraries(VirionEditorSoundTest PRIVATE DSPLab::runtime Threads::Threads ${CMAKE_DL_LIBS})
+    if(MSVC)
+        target_compile_options(VirionEditorSoundTest PRIVATE /bigobj /utf-8 /fp:precise /constexpr:steps1000000)
+    endif()
+    add_test(NAME VirionEditorSound COMMAND VirionEditorSoundTest)
+    if(VIRION_DESKTOP_EDITOR)
+        add_executable(VirionEditorBrowserTest tests/editor_browser_test.cpp)
+        target_compile_features(VirionEditorBrowserTest PRIVATE cxx_std_17)
+        target_include_directories(VirionEditorBrowserTest PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../include" "${VST3_SDK_DIR}/vstgui4")
+        target_link_libraries(VirionEditorBrowserTest PRIVATE vstgui vstgui_uidescription DSPLab::runtime Threads::Threads ${CMAKE_DL_LIBS})
+        if(WIN32)
+            target_compile_definitions(VirionEditorBrowserTest PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+            target_link_libraries(VirionEditorBrowserTest PRIVATE shell32 ole32)
+        endif()
+        if(MSVC)
+            target_compile_options(VirionEditorBrowserTest PRIVATE /bigobj /utf-8 /fp:precise /constexpr:steps1000000)
+        endif()
+        add_test(NAME VirionEditorBrowser COMMAND VirionEditorBrowserTest)
+    endif()
+    add_test(NAME VirionDesktopParameterSchema
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/generate_parameters.py" --check)
+    add_test(NAME VirionDesktopEditorSchema
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/generate_editor.py" --check)
+    add_test(NAME VirionDesktopSoftRouting
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/generate_soft_controls.py" --check)
+    add_test(NAME VirionDesktopPlotKernels
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/generate_plots.py" --check)
 endif()
