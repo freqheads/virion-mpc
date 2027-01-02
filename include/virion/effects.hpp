@@ -18,6 +18,7 @@
 #include "ti2_phaser_runtime.hpp"
 #include "ti2_equalizer_runtime.hpp"
 #include "ti2_room_reverb.hpp"
+#include "ti2_classic_delay_static_runtime.hpp"
 
 namespace virion {
 // Shared native effect bus, including recovered TI2 and legacy processors.
@@ -28,6 +29,7 @@ class Effects : public EffectWork {
     }};
 public:
     using TIMatrixValues = std::array<double, matrixDestinations_.size()>;
+    const ti2::classic_delay::StaticRuntime& ti2StaticClassicDelayRuntime()const noexcept {return staticDelay_;}
     static std::array<ExtendedEffects::EqualizerSection,3> baseEqualizerCoefficients(
         const Patch& patch,double rate,const ti2::equalizer::Tables* tables=nullptr) {
         const auto settings=sanitized(patch.effects);
@@ -442,7 +444,7 @@ private:
         applyMatrixModulation(false);
     }
 public:
-    void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value);room_.setPresets(value); }
+    void setPresets(const ti2::EffectPresets& value) { extended_.setPresets(value);room_.setPresets(value);staticDelay_.setPresets(value); }
     bool setTI2WaveShaperTables(const ti2::FilterTables& tables) {
         std::optional<ti2::distortion_classic_word::WaveShaperTables> wave;
         if(const auto* primary=nativePrimaryDistortion_.tables();primary&&tables.hasParallelShaper) {
@@ -454,6 +456,7 @@ public:
         waveAtlas_=std::move(atlas);
         extended_.setClassicDelayColorTables(tables);
         room_.setFilterTables(tables);
+        staticDelay_.setFilterTables(tables);
         return true;
     }
     void setTI2ClassicChorusRateCurve(const std::array<std::int32_t, 37>& decay) {
@@ -465,6 +468,7 @@ public:
                          bool legacy = true, bool expanded = true){
         extended_.setTI2SendCurve(sustain,expanded);
         legacySendCurve_=sustain!=nullptr && legacy;
+        staticDelay_.setSendCurve(sustain);
         legacyDelayMix_=legacyFeedbackReverbMix_=-1.;
     }
     // clearDelayBuffers may be false only while every ring retains its
@@ -491,6 +495,7 @@ public:
         phaser_.reset();
         equalizer_.reset();
         room_.reset();
+        staticDelay_.reset();
         if(clearDelayBuffers) {
             for (auto& line : chorus_) line.reset();
             for (auto& line : delay_) line.reset();
@@ -707,7 +712,8 @@ private:
                 [this,&classicControls](Stereo signal)->std::optional<Stereo>{
                     return processExpandedClassicChorusStage(signal,classicControls);
                 },originalInserts&&recoveredClassicChorus_,
-                [this,roomMix](Stereo signal)->std::optional<Stereo>{return processExpandedRoom(signal,roomMix);},nativeDistortionSelected());
+                [this,roomMix](Stereo signal)->std::optional<Stereo>{return processExpandedRoom(signal,roomMix);},nativeDistortionSelected(),
+                [this](Stereo signal)->std::optional<Stereo>{return processStaticClassicDelay(signal);});
         }
 
         std::array<double, controlCount> c{};
@@ -806,7 +812,9 @@ private:
             importedTI_ && !expanded_ && !researchModels_ && baseSettings_.delayType == 0 &&
             baseSettings_.delayMode >= 1 && baseSettings_.delayMode <= 2 &&
             legacySendCurve_ && extended_.hasClassicDelayColor();
-        if (delay && (researchModels_ || ((legacyModules_ & (delayModule | delayColorRoute)) && !ordinaryColorRoute))) {
+        if(const auto recoveredFixedDelay=processStaticClassicDelay(result)) {
+            result=*recoveredFixedDelay;
+        } else if (delay && (researchModels_ || ((legacyModules_ & (delayModule | delayColorRoute)) && !ordinaryColorRoute))) {
             // A selective modulation route must not replace the measured
             // Classic Simple/Ping Pong Send law with a linear crossfade.
             const bool ordinaryClassic=baseSettings_.delayMode>=1 && baseSettings_.delayMode<=5;
@@ -946,6 +954,23 @@ private:
     }
     bool nativeDistortionSelected()const noexcept {
         return nativeWaveShaper_.selected()||nativePrimaryDistortion_.selected()||nativeLegacyCommonDistortion_.selected()||nativeLegacyReducers_.selected()||nativeCommonDistortion_.selected()||nativeModernReducers_.selected()||nativeSpiceDistortion_.selected();
+    }
+    std::optional<Stereo> processStaticClassicDelay(Stereo input) {
+        const auto& s=extended_.settings();
+        if(!importedTI_ || researchModels_ || rate_!=48000. || !legacySendCurve_ ||
+           s.delayType!=0 || s.delayMode<6 || s.delayMode>22 ||
+           baseSettings_.delayModDepthMs!=0. || s.delayModDepthMs!=0. ||
+           matrixOffsets_[67]!=0. || matrixOffsets_[69]!=0. || matrixOffsets_[70]!=0. ||
+           matrixOffsets_[71]!=0. || matrixOffsets_[92]!=0.) {
+            staticDelay_.leaveFixedDomain();return {};
+        }
+        if(!s.delayEnabled || s.delayMix<=0.) {staticDelay_.reset();return input;}
+        const auto raw=[](double value){return unsigned(std::clamp(std::llround(value),0LL,127LL));};
+        if(!staticDelay_.configure(s.delayMode,raw(s.delayMix*127.),raw(s.delayFeedback*(127./.95)),
+                                   raw(s.delayColor*64.+64.),tempo_))return {};
+        const auto output=staticDelay_.process(input);
+        if(output)recordWetWork(EffectModule::delay);
+        return output;
     }
     std::optional<Stereo> processNativeDistortion(Stereo input) {
         if(nativeWaveShaper_.selected()) {
@@ -1160,6 +1185,7 @@ private:
     ti2_phaser::Runtime phaser_;
     ti2::equalizer::Runtime equalizer_;
     ti2::room::Runtime room_;
+    ti2::classic_delay::StaticRuntime staticDelay_;
     std::array<std::int32_t, 37> classicChorusRateCurve_{};
     double classicChorusDelay_ = 0.0, classicChorusFeedback_ = 0.0;
     bool classicChorusRateCurveLoaded_ = false, recoveredClassicChorus_ = false, classicChorusStarted_ = false;

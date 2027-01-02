@@ -101,7 +101,7 @@ inline Inputs scopeInputs(const virion::Patch& patch,int graph) {
         if(graph==2 && patch.oscillator3Routing==virion::Oscillator3Routing::off)return key;
         if(wave==virion::Waveform::saw && patch.ti2HyperSaw[osc]) {
             key[1]=1;key[2]=patch.hyperDensity[osc];key[3]=patch.hyperSpread[osc];key[4]=patch.hyperSync[osc];
-        }
+        } else if(wave==virion::Waveform::saw)key[5]=patch.ti2ClassicSourceGain;
         if(wave==virion::Waveform::pulse || wave==virion::Waveform::classic)key[1]=virion::classicWidthSource(patch,unsigned(osc))==1?patch.pulseWidth2:patch.pulseWidth;
         if(wave==virion::Waveform::classic) {
             key[2]=patch.classicWaveIds[osc];key[3]=patch.classicWaveBlends[osc];

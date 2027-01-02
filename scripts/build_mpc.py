@@ -346,6 +346,9 @@ def main():
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/poly_glide_bank_test.cpp',
          ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/poly-glide-bank-test'])
     run([ROOT/'build/poly-glide-bank-test'],environment=testenv)
+    run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/ti2_classic_delay_workers_test.cpp',
+         ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/ti2-classic-delay-workers-test'])
+    run([ROOT/'build/ti2-classic-delay-workers-test'],environment=testenv)
     run([compiler,*flags,'-I'+str(sdk/'framework'),ROOT/'tests/mpc_engine_thread_test.cpp',
          ROOT/'tests/allocation_probe.cpp','-o',ROOT/'build/mpc-engine-thread-test'])
     run([ROOT/'build/mpc-engine-thread-test'],environment=testenv)

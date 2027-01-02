@@ -1,0 +1,189 @@
+{
+  "status": "completed_bounded_investigation_remaining_level_defects_open",
+  "source_base": "5ea7bbd4fc147f83385203d9dddda166c57b9349",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "objective": "Trace remaining clipping/quietness without hiding cascades using gain or excluding unfavorable presets. Preserve qualified fixed-rhythm-delay source; do not activate unsupported whole-chain candidates.",
+  "geometry": {
+    "rate": 48000,
+    "block": 256,
+    "frames": 262144,
+    "notes": [
+      48,
+      55,
+      60
+    ],
+    "velocity": 100,
+    "on": 65536,
+    "off": 196608,
+    "offset": 0,
+    "normalization": "none"
+  },
+  "bank": {
+    "programs": 300,
+    "edm": 256,
+    "eligible_user": 44,
+    "counted_native_captures": 600,
+    "baseline_anchors_exact": 300,
+    "changed": 14,
+    "unchanged": 286,
+    "before_near_rails": 84388,
+    "candidate_near_rails": 84393,
+    "new_rail_programs": 0,
+    "sole_increased_rail_occurrence": 151,
+    "silent_programs_before": 0,
+    "silent_programs_candidate": 0,
+    "interruption": "Shell200secondtimeout after105completepairs. Additional unpaired baseline/attemptedcandidate not counted; exact baseline media cleaned. Continuation resumes at105, remaining195pairs. Failedattempt/scalars retained; not claimed uninterrupted or retryfree."
+  },
+  "fresh_reference": {
+    "calls": 36,
+    "calibrations": 6,
+    "preset_or_sine_conditions": 30,
+    "complete_readback_per_condition": 512,
+    "all_initial_final_exact": true,
+    "all_stock_goldens_exact": true,
+    "all_two_mmu_mappings": true,
+    "all_faults_zero": true,
+    "native_matched_calls": 74
+  },
+  "native_gates": {
+    "additional_time_component_exact_output_words_per_build": 5767168,
+    "fixed_shared_ring_component_exact_words_per_build": 655360,
+    "build_policies": [
+      "O2",
+      "ASan+UBSan"
+    ],
+    "all_time_modes": 22,
+    "four_worker_topologies": 2,
+    "four_worker_cases": 16,
+    "comparison": "exact PCM, full ring/filter/fractional state in component test; allocation0",
+    "ten_existing_native_programs_pass": true,
+    "tests": [
+      {
+        "name": "ti2_classic_delay_time",
+        "sanitized": false,
+        "source_sha256": "6818684bada5b1786e19d45298e941cd2abde022349a265a4b35b73bf5bb040d",
+        "exit": 0,
+        "stdout": "PASS Classic fixed free/synced times: 5767168 exact output words, complete shared-ring/history, both FX topologies, no allocations\n"
+      },
+      {
+        "name": "ti2_classic_delay_time",
+        "sanitized": true,
+        "source_sha256": "6818684bada5b1786e19d45298e941cd2abde022349a265a4b35b73bf5bb040d",
+        "exit": 0,
+        "stdout": "PASS Classic fixed free/synced times: 5767168 exact output words, complete shared-ring/history, both FX topologies, no allocations\n"
+      },
+      {
+        "name": "ti2_classic_delay_static_runtime",
+        "sanitized": false,
+        "source_sha256": "c14efaf7d655e41aa4856eec5dd399f3341f6921971d5ba145fe596fdff585b4",
+        "exit": 0,
+        "stdout": "PASS static Classic ordinary/Expanded integration, 17 modes, tails, free-time null, odd copies, reset/resources/retune guards, no allocations\n"
+      },
+      {
+        "name": "ti2_classic_delay_static_runtime",
+        "sanitized": true,
+        "source_sha256": "c14efaf7d655e41aa4856eec5dd399f3341f6921971d5ba145fe596fdff585b4",
+        "exit": 0,
+        "stdout": "PASS static Classic ordinary/Expanded integration, 17 modes, tails, free-time null, odd copies, reset/resources/retune guards, no allocations\n"
+      },
+      {
+        "name": "ti2_classic_delay_static",
+        "sanitized": false,
+        "source_sha256": "cba65d126439954abcf087d39f3b9b1282f217d599090fd8ad70c2dea5eb9c58",
+        "exit": 0,
+        "stdout": "PASS fixed Classic shared-ring interleaving: 655360 exact audio words, complete ring/history, copies, guards and no allocations\n"
+      },
+      {
+        "name": "ti2_classic_delay_static",
+        "sanitized": true,
+        "source_sha256": "cba65d126439954abcf087d39f3b9b1282f217d599090fd8ad70c2dea5eb9c58",
+        "exit": 0,
+        "stdout": "PASS fixed Classic shared-ring interleaving: 655360 exact audio words, complete ring/history, copies, guards and no allocations\n"
+      }
+    ],
+    "worker_tests": [
+      {
+        "sanitized": false,
+        "exit": 0,
+        "stdout": "PASS four VoiceWorkers vs direct PCM with active shared Classic delay, mixed32/128/512 callbacks and tails, ordinary/Expanded\n"
+      },
+      {
+        "sanitized": true,
+        "exit": 0,
+        "stdout": "PASS four VoiceWorkers vs direct PCM with active shared Classic delay, mixed32/128/512 callbacks and tails, ordinary/Expanded\n"
+      }
+    ],
+    "full_MPC_wrapper": "Not passing from earlier qualification: existing Matrix exact PCM failure also on unchanged main; not waived. New focus is synthetic VoiceWorkers only."
+  },
+  "activation": {
+    "qualified_rhythm_delay": "preserved in working source with earlier300preset evidence",
+    "additional_simple_free_delay": "preserved unactivated in maintained patch while connected input/crest/output defect remains open",
+    "phase_cycle_mean_candidate": "not activated; wrong mixedphase response despite repaired deep cancellation",
+    "no_new_gain_limiter_normalization_preset_exception": true,
+    "final_binary": {
+      "binary_sha256": "001678b6d62a856418907a78dc0b4f8fa7a34a893b27d62c469cdcd65963210b",
+      "frozen_bank_baseline_sha256": "001678b6d62a856418907a78dc0b4f8fa7a34a893b27d62c469cdcd65963210b",
+      "exact": true,
+      "meaning": "Restored production source rebuild at same output name exactly equals before-candidate binary; all300beforePCM matched prior qualified static-rhythm-delay source. No candidate default promotion."
+    },
+    "newer_main": "Inspected20b2a9d0highFine/ROMchanges; not merged into dirty source. Its default guards are disjoint from these static delay and sine probes; no currentmain parity claim.",
+    "push_install_device_or_CPU_measurement": false
+  },
+  "patches": [
+    {
+      "path": "docs/research/fixed-classic-free-delay-candidate.patch",
+      "sha256": "6e632ca8a54a51d2b776463732287678aa228fec3de08290d9c69614083b02f1",
+      "packaging": "Explicit test build; inactive Makefile registration omitted, algorithm/tests unchanged."
+    },
+    {
+      "path": "docs/research/phase-cycle-startup-candidate.patch",
+      "sha256": "5814de3f2fa655d7de8fcef543eb5d28592ce4052e71c38a359481dbc16ed478"
+    }
+  ],
+  "tables": [
+    {
+      "path": "docs/validation/fixed-classic-simple-bank300.csv",
+      "sha256": "27f9f498cc9652f662717185d0c80f83487812f4f88888f81a6b20076762f064",
+      "rows": 1200
+    },
+    {
+      "path": "docs/validation/fixed-classic-simple-controls.csv",
+      "sha256": "3a3f872784e5efd194fed8d3cacd58fb534ab8df79664855abb9a0485af58ac6",
+      "rows": 72
+    },
+    {
+      "path": "docs/validation/fixed-classic-simple-pvd-cascade.csv",
+      "sha256": "e15f8cb399a5e4e5c32006c539b90ca2c294187fc6f92fb937754ba5b7f25144",
+      "rows": 20
+    },
+    {
+      "path": "docs/validation/classic-source-phase-cycle.csv",
+      "sha256": "70ad2d5c3be88baf20a7c9f9e23c3669c4e8a578495e94d91c53dd1ebdb8da2a",
+      "rows": 56
+    }
+  ],
+  "retained_private_plans": {
+    "private/repair5-bank300-plan.json": "38267686339c48a949ca22a6bbcdaf20dffd3864caa078aaa5bb9152c625f40b",
+    "private/repair5-original-plan.json": "9ac95bb3f71add7842ac3f34838cbc7bd077720daa38f68ba9c0416c44f19515",
+    "private/repair5-pvd-cascade-plan.json": "af321fbc6bd11b2fc040da6827e9cec82facc141b91106a0775acd6f5db420cb",
+    "private/repair5-phase-cycle-plan.json": "34d2e62559a9fbebff9c5b793b36f55e1f7f1c6db4fd8aa451f81f08d039e383"
+  },
+  "phase_cycle": {
+    "notes": [
+      69
+    ],
+    "on": 65536,
+    "off": 196608,
+    "held_region": [
+      131072,
+      196608
+    ],
+    "full_region": [
+      0,
+      262144
+    ],
+    "conditions": 7,
+    "roles": 4,
+    "default_activation": false
+  }
+}

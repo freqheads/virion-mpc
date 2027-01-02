@@ -1,0 +1,18 @@
+{
+  "scope": "Exact-owned repair4 temporary binaries and environment only. DSP Lab case workspaces already removed. Original resources, firmware, fixtures, shared libraries, SDK, other worktrees and releases preserved.",
+  "removed": [
+    {
+      "path": "private/repair4-binaries",
+      "files": 6,
+      "bytes": 9459008,
+      "removed": true
+    },
+    {
+      "path": "private/repair4-env",
+      "files": 4926,
+      "bytes": 147044894,
+      "removed": true
+    }
+  ],
+  "original_resources_unchanged": true
+}

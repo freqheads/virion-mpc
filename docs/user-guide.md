@@ -362,6 +362,8 @@ On MPC, factory presets and newly imported Virus presets use the expanded effect
 
 **Delay rhythm patterns** include 1+1, 2+1, 3+1, 4+1, 5+1, 2+3, 2+5, 3+2, 3+3, 3+4, 3+5, 4+3, 4+5, 5+2, 5+3, 5+4, and 5+5. **Chorus and delay modulation waveforms** are Sine, Triangle, Saw, Square, Sample Hold, and Random Glide.
 
+Imported Classic rhythm patterns have a recovered fixed-delay path when **Mod Depth** is zero and tempo is a whole BPM from 63 to 190. Their pattern clock determines repeat spacing; changing free **Time** does not retime them. Live retiming or modulation leaves that fixed path until the effect is reset. Other delay conditions still use the existing approximate processing.
+
 ### Distortion, Analog Colorizer, and Atomizer
 
 | Effect | Choices and controls |

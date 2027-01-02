@@ -1916,6 +1916,40 @@ void testStoredPlots() {
     const auto& samples=plugin->previewStoredWavePlots();
     const auto* oscillators=plugin->previewOscillatorTables();
     check(samples.hasClassic(oscillators),"the wrapper built and loaded the Classic plot samples");
+    if(oscillators && oscillators->hasClassic) {
+        Patch sawPatch;
+        sawPatch.oscillator1=Waveform::classic;
+        sawPatch.oscillator2=Waveform::saw;
+        sawPatch.ti2ClassicSourceGain=true;
+        sawPatch.ti2ClassicPulseWidth=true;
+        sawPatch.classicShapes[0]=1.;
+        sawPatch.pulseWidth=0.; // The Classic editor's Pulse Width 100%.
+        const WavetableLibrary waves;
+        const ClassicWaveLibrary classics;
+        const auto sample=[&](unsigned osc,unsigned point,bool recovered=true) {
+            const double phase=double(point)/StoredWavePlots::phases;
+            const double analytic=virion_visual::wave(sawPatch,int(osc),phase,waves,classics,
+                                                     recovered?oscillators:nullptr);
+            check(analytic==storedClassicWave(samples,sawPatch,osc,point,recovered),
+                  "Stored and analytic Classic saw plots agree");
+            return analytic;
+        };
+        constexpr unsigned first=StoredWavePlots::phases/4,last=3*first;
+        check(sample(0,first)>sample(0,last),"TI2 Shape 100% and Width 100% leave a falling saw component");
+        check(sample(1,first)>sample(1,last),"Loaded TI2 saw uses the same falling polarity at Shape 50%");
+        sawPatch.classicShapes[0]=64./127;
+        for(unsigned point=0;point<StoredWavePlots::phases;++point)
+            check(sample(0,point)==sample(1,point),"Loaded and edited TI2 saw endpoints match over a cycle");
+
+        check(sample(1,first,false)<sample(1,last,false),"The portable saw keeps its rising preview without recovered tables");
+        const auto sawCacheKey=scopeInputs(sawPatch,1);
+        sawPatch.ti2HyperSaw[1]=true;
+        check(sample(1,first)<sample(1,last),"The Classic polarity rule excludes HyperSaw");
+        sawPatch.ti2HyperSaw[1]=false;
+        sawPatch.ti2ClassicSourceGain=false;
+        check(sample(1,first)<sample(1,last),"The portable saw keeps its rising preview without TI2 source gain");
+        check(sawCacheKey!=scopeInputs(sawPatch,1),"Loading a saw with a different polarity invalidates the scope cache");
+    }
 
     double waveError=0,pwmError=0;
     unsigned tables=0;
