@@ -1,0 +1,43 @@
+{
+  "scope": "Exact-owned repair3 scratch only; preserve reference libraries, firmware, resources, fixtures, other worktrees and releases. All captures completed before cleanup. Unique scripts/patches/manifests and scalar results retained.",
+  "removed": [
+    {
+      "path": "private/repair3-binaries",
+      "files": 4,
+      "bytes": 5574085,
+      "removed": true
+    },
+    {
+      "path": "private/repair3-output-probe/reference",
+      "files": 1,
+      "bytes": 2350216,
+      "sha256": "54626b8745908cc73ce650a5a6d74b2f42aa7aeace063cb6831891a63a02c652",
+      "removed": true
+    },
+    {
+      "path": "private/repair3-output-probe/overlay",
+      "files": 1,
+      "bytes": 4429,
+      "removed": true
+    },
+    {
+      "path": "private/repair3-legacy-probe/reference",
+      "files": 1,
+      "bytes": 2350216,
+      "sha256": "f9fd89a27b86e12b4015361167decfcb8ca04b8f714f4cba717b763176fcaa1a",
+      "removed": true
+    },
+    {
+      "path": "private/repair3-legacy-probe/overlay",
+      "files": 1,
+      "bytes": 4429,
+      "removed": true
+    },
+    {
+      "path": "private/repair3-env",
+      "files": 4926,
+      "bytes": 147044894,
+      "removed": true
+    }
+  ]
+}

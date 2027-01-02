@@ -1,0 +1,88 @@
+{
+  "scope": "Unfitted causal original/native continuation. No new production DSP correction is qualified. Prior Feedback fixes remain on main.",
+  "tested_native_source": "3b1fa2e9efbb7fca373bda2958c7f69869646d53",
+  "current_source_after_clean_fast_forward": "f097bbd1465fe440ac9cda13328d47d82a44facb",
+  "current_main_not_newly_audio_qualified": true,
+  "dsp_lab_tools_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "successful_original_calls": 24,
+  "successful_native_calls": 18,
+  "incomplete_attempt": {
+    "original_calibrations": 1,
+    "preset_calls": 0,
+    "cause": "Initial selected-preset inventory lacked occurrence0; stopped before first preset call. Separate full300 inventory used afterward; no failed preset audio discarded."
+  },
+  "reference_gates": {
+    "initial_and_final_512_program_bytes_equal": true,
+    "two_real_mmu_mappings": true,
+    "emulator_faults": 0,
+    "before_after_calibration_golden_equal": true,
+    "stock_golden_equal": true,
+    "read_only_observer_default_and_enabled_golden_equal": true
+  },
+  "evidence": {
+    "repair3-quiet-ablation": {
+      "result_sha256": "dbdfc4c7f02fce39b5a9912a444b86bc88bcc264e682498d4875cf3c9b1b21a4",
+      "plan_sha256": "59b2c8218a24947d9f656002e9150f22cfca13b4cb0ccfdb679bb0bc1976bb42"
+    },
+    "repair3-opener-effects": {
+      "result_sha256": "20e964d4e1a3170689a1606026dd19fc82a573763e5ae8f8da764bcd535d6935",
+      "plan_sha256": "e15f2b954338bd10f2cbfa557d5ffc1ec29e8f23c7ea3379317a0ab7077b332a"
+    },
+    "repair3-legacy-controls": {
+      "result_sha256": "cf01cc5ced6265717d1c92d39ef5dbe1d739e68d1e254fd44ff1b0215ab8f9b1",
+      "plan_sha256": "4ec6987a4e3d1abed135f9bea7f931b6039531fcd358dfc8217d7cea646a7983"
+    }
+  },
+  "recipes": {
+    "repair3_quiet_ablation.py": "c7f4d9e9b3b9ef1c0db32a34226204b4c98cc4a8fc7576f01b08f1fa8964e84b",
+    "repair3_opener_effects.py": "10ff231560f59ec36966ebdbc44e25e73b5edc2847224e60e0ed806cc8f105d2",
+    "repair3_legacy_controls.py": "2e2f53ec93db006811902c63629f55f106b482a8453bae124d90bb4c08926628",
+    "repair3_build_legacy_probe.py": "e7022ce21f85bbdf3373b949c986cb7f8b97f4e1296befe5feda95fce284b8de"
+  },
+  "native_and_reference_binaries": {
+    "reference": {
+      "sha256": "e7b867e616170b1396f7ed65198a12d65b88112673fa716298cdb4187811a344"
+    },
+    "baseline": {
+      "sha256": "257ac94226061146a043d4a9bee63981c4e7ab9615568a578c6297df208d6344"
+    },
+    "phase-candidate": {
+      "sha256": "137b44f4a3a9f84976b1eb4bf1b0ffa90351ff1dbe74cc78d941d3966863e240"
+    }
+  },
+  "legacy_control_observation": {
+    "preset_occurrence": 47,
+    "selector": 3,
+    "native_selector_and_x34_y34_match_observed_original": true,
+    "scope": "One owner-thread retained-control snapshot per original DSP at hostframe131072, not exact consumed vectors, output scaling, stage timing or a whole-bus replay. Raw snapshots stay private."
+  },
+  "fixed_phase_candidate": {
+    "status": "isolated_not_activated",
+    "all300_complete": true,
+    "native_rails_before": 84388,
+    "native_rails_after": 84668,
+    "fresh_tuning_probe_complete": true,
+    "reason_not_promoted": "Half-turn repairs Phase1/127 cancellation but creates near-silence atPhase64. Original source2 evolution differs from source1; no fitted pitch or arbitrary source history inserted. Cascading source-clock investigation remains open."
+  },
+  "metrics_csv_sha256": "05d985f1e461eb3c52c4fc31b121c60be1506b99f036d5e13c058c2c92042a2a",
+  "output_normalization": "none",
+  "offset_frames": 0,
+  "device_operations": 0,
+  "cpu_timing_claim": false,
+  "production_DSP_changed_in_this_continuation": false,
+  "push_or_install": false,
+  "cleanup": "All completed capture workspaces and exact-owned repair3 binaries, overlays and environment removed; see quiet-clipping-continuation-cleanup.json.",
+  "publication_integration": {
+    "base": "ae04eb0fd0a1cf5aa024690edf120edd3dc0fea7",
+    "scope": "Documentation and scalar evidence only; no runtime audio source changes. Historical measurements retain their original tested source.",
+    "validation": [
+      "JSON parses; 36 CSV rows preserve RMS differences and nonnegative near-rail counts",
+      "CSV SHA256 matches retained receipt",
+      "Referenced local evidence and recipe SHA256 values match",
+      "Research report relative links resolve",
+      "Owned cleanup paths remain absent",
+      "git diff --check"
+    ],
+    "audio_rerun": false
+  }
+}
