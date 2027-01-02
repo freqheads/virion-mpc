@@ -26,6 +26,11 @@ def choice_labels(parameter):
     return labels if labels and len(labels) == count else None
 
 
+def parameter_name(parameter, index):
+    name=parameter.get("hostName",parameter["name"])
+    return name + " (All Waves)" if index in (5574,5575) else name
+
+
 def contextual_bindings(schema):
     result = {}
     for index, parameter in enumerate(schema):
@@ -83,7 +88,7 @@ def generate():
         low, high = parameter["min"], parameter["max"]
         steps = int(high - low) if parameter["kind"] in ("int", "bool", "choice") else 0
         mapping = "logarithmic" if parameter["kind"] == "log" else "linear"
-        title = "MPC " + parameter.get("hostName", parameter["name"])
+        title = "MPC " + parameter_name(parameter,index)
         choices = choice_labels(parameter)
         labels = "nullptr"
         # Static local arrays are not permitted in C++17 constexpr lambdas.

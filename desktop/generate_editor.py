@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from generate_parameters import ROOT, choice_labels, visible, contextual_bindings
+from generate_parameters import ROOT, choice_labels, visible, contextual_bindings, parameter_name
 
 
 PAGES = ("Synth", "Filters", "Envelopes", "LFOs", "Matrix", "Arpeggiator", "Effects", "Settings")
@@ -116,7 +116,7 @@ def generate():
             view(scroll, "CView", f"{x}, 28", f"{width - 8}, 108", custom_view_name=name)
         for position, (index, parameter) in enumerate(groups[page]):
             x, y = 12 + 450 * (position % 2), plot_height + 8 + 62 * (position // 2)
-            title = parameter.get("hostName", parameter["name"])
+            title = parameter_name(parameter,index)
             if parameter.get("unit"): title += " (" + parameter["unit"] + ")"
             view(scroll, "CTextLabel", f"{x}, {y}", "426, 22", title=title, text_alignment="left",
                  style_no_frame="true", **common)

@@ -6,6 +6,7 @@
 #include <iostream>
 #include <limits>
 #include <sstream>
+#include <set>
 #include <stdexcept>
 
 namespace {
@@ -28,6 +29,9 @@ int main() {
             "Published desktop automation IDs are preserved");
     require(!findParameter(1000) && !findParameter(1100), "Program and MIDI ID namespaces remain reserved");
     unsigned failures = 0;
+    std::set<std::string_view> titles;
+    for(const auto& parameter:mpcParameters) if(!parameter.legacyStorageOnly)
+        require(titles.insert(parameter.title).second,"Visible desktop sound controls have unique host names");
     for (const auto& parameter : mpcParameters) {
         require(findParameter(parameter.id) == &parameter || findParameter(parameter.id)->id == parameter.id,
                 "Sound controls can be addressed by stable ID");
