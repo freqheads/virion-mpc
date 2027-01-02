@@ -7690,9 +7690,16 @@ void testSoftKnobBrowserRecall() {
         write(kBrowserSearchCommandIndex,127);
         for(const unsigned char letter:std::string_view(query))write(kBrowserSearchCommandIndex,letter);
         write(kBrowserSearchOpenIndex,0);
-        check(wait([&]{return plugin.getInt(kBrowserRows[0])==program+1 &&
-                             host.values[size_t(kBrowserRows[0])].load()==plugin.getNormalised(kBrowserRows[0]);}),
-              "the browser delivers the matching row before it is tapped");
+        const bool delivered=wait([&]{return plugin.getInt(kBrowserRows[0])==program+1 &&
+                             host.values[size_t(kBrowserRows[0])].load()==plugin.getNormalised(kBrowserRows[0]);});
+        if(!delivered)std::cerr<<"browser delivery query="<<query<<" target="<<program
+            <<" row="<<plugin.getInt(kBrowserRows[0])
+            <<" host="<<host.values[size_t(kBrowserRows[0])].load()
+            <<" normal="<<plugin.getNormalised(kBrowserRows[0])
+            <<" text="<<plugin.displayText(kBrowserSearchTextIndex)
+            <<" open="<<plugin.getBool(kUIBrowserOpenIndex)
+            <<" keyboard="<<plugin.getBool(kBrowserSearchOpenIndex)<<'\n';
+        check(delivered,"the browser delivers the matching row before it is tapped");
         write(kBrowserSelectRows[0],1);
         check(wait([&]{return plugin.getInt(kBrowserSelectionRowIndex)==1;}),"the matching browser row is selected");
     };

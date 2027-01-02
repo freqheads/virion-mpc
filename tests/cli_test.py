@@ -59,6 +59,29 @@ def write_synthetic_envelope_tables(path):
                     ' '.join(str(i * 200000) for i in range(33)) + '\nvelocityGuard 0\n')
 
 
+
+def write_synthetic_oscillator_tables(path):
+    # Public format/routing fixture, containing no extracted firmware data.
+    def section(name, values):
+        return name + ' ' + ' '.join(map(str, values)) + '\n'
+    curve = [i * 0x7fffff // 32 for i in range(33)]
+    text = 'VirionOscillatorTables 7\nrate 48000 0\n'
+    text += section('exponential', [0x400000 + i * 0x3fffff // 64 for i in range(65)])
+    text += section('distribution', [0] * 28)
+    text += section('density', [i * 0x7fffff // 4 for i in range(5)])
+    text += section('spread', curve)
+    text += section('impulse', [0] * 1792)
+    text += section('subMix', curve) + section('pairedGain', curve)
+    text += 'classic 4\n' + '16 16\n' * 64
+    text += '-4194304 4194304 -4194304 4194304\n'
+    text += section('pitchWarp', [i * 0x10000 for i in range(13)])
+    text += section('grainProfile', [0] * 4)
+    text += section('grainWindow', [min(i, 128 - i) * 0x7fffff // 64 for i in range(129)])
+    text += section('mixProfile', [0x600000, 0x600000, -0x200000, 0x600000, -0x600000, 0x200000])
+    text += section('outputHighpass', [0x3ff000, 0x1000])
+    path.write_text(text)
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="virion-cli-") as folder:
         work = pathlib.Path(folder)
@@ -144,8 +167,13 @@ def main():
         equalizer = work / 'equalizer.bin'
         equalizer.write_bytes(equalizer_bytes)
 
+        oscillators = work / 'oscillators.tables'
+        write_synthetic_oscillator_tables(oscillators)
+        before_oscillators = oscillators.read_bytes()
+
         def render(*args, success=True):
-            return run(SEQUENCE, *args, '--ti2-equalizer', equalizer, success=success)
+            return run(SEQUENCE, *args, '--ti2-equalizer', equalizer,
+                       '--ti2-oscillators', oscillators, success=success)
 
         before_resource=resource.read_bytes()
         no_envelopes=work/'missing-envelopes.wav'
@@ -208,8 +236,20 @@ def main():
         render(eq_split, native, events, 48000, 24000, 37, '--ti2-envelopes', resource)
         assert eq_output.read_bytes() == eq_split.read_bytes()
         before_eq_output = eq_output.read_bytes()
+        rejected_oscillators = run(SEQUENCE, eq_output, native, events, 48000, 24000, 256,
+                                   '--ti2-envelopes', resource, '--ti2-equalizer', equalizer,
+                                   success=False)
+        assert 'missing or incompatible' in rejected_oscillators.stderr
+        assert eq_output.read_bytes() == before_eq_output
+        for target in (oscillators, work / 'oscillators-alias.tables'):
+            if target != oscillators:
+                target.symlink_to(oscillators)
+            render(target, native, events, 48000, 24000, 256,
+                   '--ti2-envelopes', resource, success=False)
+            assert oscillators.read_bytes() == before_oscillators
         rejected_eq = run(SEQUENCE, eq_output, native, events, 48000, 24000, 256,
-                          '--ti2-envelopes', resource, success=False)
+                          '--ti2-envelopes', resource, '--ti2-oscillators', oscillators,
+                          success=False)
         assert 'missing or incompatible' in rejected_eq.stderr
         assert eq_output.read_bytes() == before_eq_output
         for target in (equalizer, work / 'equalizer-alias.bin'):
@@ -239,7 +279,12 @@ def main():
                                   0x57cdf, 225, 226) + hp_bytes + b''.join(
             word.to_bytes(3, 'little') for word in [0] * 65 + [0x10000, 0x20000])
         boost_resource = work / 'analog-boost-word.bin';boost_resource.write_bytes(boost_bytes)
-        boost_text = preset_setting(native.read_text(), 'effects.ti2CharacterAmountRaw', 96)
+        # These independent two-rate effect format/routing probes isolate the
+        # input stages: oscillator resources support 48 kHz only. Preserve the
+        # fully imported patch above for resource admission/import equivalence.
+        effect_probe_text = preset_setting(native.read_text(), 'ti2OscillatorMix', 0)
+        effect_probe_text = preset_setting(effect_probe_text, 'ti2OutputHighpass', 0)
+        boost_text = preset_setting(effect_probe_text, 'effects.ti2CharacterAmountRaw', 96)
         for band in ('Low', 'Mid', 'High'):
             boost_text = preset_setting(boost_text, f'effects.ti2Eq{band}GainRaw', 64)
         boost_preset = work / 'analog-boost.virion';boost_preset.write_text(boost_text)
@@ -415,7 +460,10 @@ def main():
         assert recovered.read_bytes()==recovered_native.read_bytes()
         assert recovered.read_bytes()==sequence_direct.read_bytes()
         section_preset=work/'section.virion'
-        section_preset.write_text(preset_setting(native.read_text(),'oscillatorSectionGain',.5))
+        # The resource-backed imported mixer already applies recovered section
+        # gain. Isolate the legacy mixer to exercise this CLI opt-in separately.
+        section_text = preset_setting(native.read_text(), 'ti2OscillatorMix', 0)
+        section_preset.write_text(preset_setting(section_text,'oscillatorSectionGain',.5))
         section_default=work/'section-default.wav';section_enabled=work/'section-enabled.wav';section_other=work/'section-other.wav'
         render(section_default,section_preset,events,48000,24000,256,'--ti2-envelopes',resource)
         render(section_other,section_preset,events,48000,24000,37,'--ti2-envelopes',resource,'--ti2-section-gain',0)

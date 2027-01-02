@@ -96,3 +96,26 @@ The remaining Tape work includes its other scalar/filter/nested-selector nodes,
 uncut compiled-template execution, actual graph/global/control lifetime joins,
 and ordinary wrapper activation. Source, Hard4 and the broader continuous
 startup/cache/voice/output ownership remain part of the all-fallback request.
+
+## Combined integration checks
+
+The recovered delay stage is merged with main `f097bbd1`. The native gate
+completed in two stages on identical production headers: the first full
+`make all test` compiled 346 targets and completed C++ execution, then failed
+in the imported CLI resource fixture. The corrected fixtures explicitly
+provide public synthetic oscillator mixing/output-highpass tables. The
+independent two-rate Character routing and legacy section-gain opt-in probes
+keep their declared isolated input/mixer scope. A fresh CLI rebuild, complete
+CLI suite and all remaining Python recipes (73 unit tests) pass. The missing-EQ
+negative control includes oscillator resources so each admission guard is
+checked independently. The original failed make is retained as a failed run.
+
+The actual MPC SDK native library builds and passes host MIDI audio, finite
+output, parameter sweeps, exact state/chunk recall and no-clipping checks.
+Twenty-five combined SDK operations pass, including 49 skin tests. One preset
+browser matching-row delivery predicate failed. Three focused replays with
+the same predicate pass; failure-only diagnostics were added, with no UI
+runtime change. The first failure remains unresolved intermittent evidence,
+so the full SDK run is not represented as clean. All owned workspaces were
+removed after retaining scalar reports and replay provenance. ARM, hardware,
+desktop VST3 and full TI2 audio parity remain separate qualification.

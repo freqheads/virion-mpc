@@ -211,5 +211,85 @@
     "Controlled canonical RAM/register contexts and copied bodies, not a complete uncut Tape template or ordinary host activation.",
     "Counts are dominated by full RAM comparisons; no fitted audio comparison or aggregate sonic-parity claim.",
     "Complete SR/CCR, real IRQ/global/heap lifecycle, continuous full-preset streaming, ARM/device CPU and physical TI2 sound remain separate."
-  ]
+  ],
+  "combined_native_gate": {
+    "strategy": "Two-stage completion on identical production core. Full all/test run completed C++ execution and failed CLI; corrected only synthetic test resource/scope fixtures, rebuilt CLI tools, ran CLI and all subsequent Python recipes. Failed full make remains failed and retained.",
+    "merged_main": "f097bbd1465fe440ac9cda13328d47d82a44facb",
+    "initial_exit": 2,
+    "compiler_invocations": 346,
+    "cxx_stdout_pass_lines": 299,
+    "followup_exit": 0,
+    "followup_operations": 17,
+    "python_unit_tests": 73,
+    "production_core_unchanged": true,
+    "changed_sources": [
+      "tests/cli_test.py",
+      "tests/source_cli_test.py"
+    ],
+    "source_stable": true,
+    "scratch_removed": true,
+    "private_receipts": [
+      {
+        "name": "native-combined-01.json",
+        "sha256": "69cc0510d2cf5f688bb708e2d2484c73aa1bcfa65f08923e3e8bb89fdb3adfcb"
+      },
+      {
+        "name": "native-combined-02.json",
+        "sha256": "fdff2dc32126ada123609740029e8c94e33405a353c73fdb68ed281db371ad3a"
+      },
+      {
+        "name": "native-combined-03.json",
+        "sha256": "9ab10173ef97a308ef2c741c6da625911029e4c27c5151b786e03368675df2e1"
+      },
+      {
+        "name": "native-combined-04.json",
+        "sha256": "907a08c575387c2494b008f40cfb49fe6145d8563a5eda0195a2dcbf7ce6c072"
+      },
+      {
+        "name": "native-combined-05.json",
+        "sha256": "28bb217339d4537f516d11a7acd305d6feb9d55d5704cf4c211717fad4e59a76"
+      },
+      {
+        "name": "native-combined-06.json",
+        "sha256": "115617f49970b47db216e6dfbb37b2daad85f0ceee1c1ed36a45b1fb46c28104"
+      }
+    ],
+    "retained_fixture_failures": [
+      "Initial imported CLI fixture lacked requested oscillator mixing/output highpass resources. Production admission guards preserved.",
+      "Synthetic classic wave coordinates initially used incorrect units; fixture corrected.",
+      "Legacy section-gain opt-in probe used imported mixer that now already applies recovered gain. Explicit legacy mixer scope restored.",
+      "Source CLI imported pitch fixture also needed oscillator mix/output resources.",
+      "Final missing-EQ negative control supplies oscillator resources so its rejection is independent."
+    ],
+    "source_sha256": {
+      "tests/cli_test.py": "40b2df1e8d55018b6a9a929c985a6b59d76d8e4da195bd0090010c94c06603ac",
+      "tests/source_cli_test.py": "fc3e74ecdc24b14b964d831d21bb76f7a35ea54a860dfc8cdd796361057943f3"
+    }
+  },
+  "sdk_validation": {
+    "scope": "Actual SDK native build, host simulator and adapters; no ARM/device/desktop VST3 or TI2 sonic parity claim. Full SDK run failed one browser predicate, retained as unresolved intermittent evidence; three unchanged-predicate focused replays pass.",
+    "all_combined_checks_passed": false,
+    "unresolved": [
+      "Intermittent preset browser matching-row delivery predicate in initial combined run; no production UI change made."
+    ],
+    "successful_combined_operations": 25,
+    "failed_combined_operations": [
+      "adapter-browser"
+    ],
+    "focused_browser_replays_passed": 3,
+    "host_simulator_passed": true,
+    "native_binary_sha256": "7167713104d80a726354710494e2d520b2a8b7dccefa51bd19686e03fc7e9c82",
+    "source_stable": true,
+    "scratch_removed": true,
+    "private_receipts": [
+      {
+        "name": "sdk-combined-01.json",
+        "sha256": "952de52b5ffad497f838106a133b21e76cf662db4b6f71c9f6c9bc8024fae0b4"
+      },
+      {
+        "name": "sdk-browser-02.json",
+        "sha256": "cd0d06ba990e8ce61467d63f4c6ffebfd430b1e858e10414aee5d1b2c93cbca3"
+      }
+    ]
+  }
 }

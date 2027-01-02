@@ -7,7 +7,7 @@ from calibrate_reference import sine_patch
 from bank import decode_single
 from osc_filter_ablation import encode,ablate
 from compare import read_wav
-from cli_test import write_synthetic_envelope_tables
+from cli_test import write_synthetic_envelope_tables, write_synthetic_oscillator_tables
 
 class SourceCliTest(unittest.TestCase):
     def test_classic_cycle_shapes_validation(self):
@@ -100,8 +100,10 @@ class SourceCliTest(unittest.TestCase):
             events=base/'events.tsv';events.write_text('0 note_on 84 100\n39000 note_off 84 0\n')
             envelopes = base / 'envelopes.tables'
             write_synthetic_envelope_tables(envelopes)
+            oscillators = base / 'oscillators.tables'
+            write_synthetic_oscillator_tables(oscillators)
             geometry = [str(source), str(events), '48000', '40000', '256',
-                        '--ti2-envelopes', str(envelopes)]
+                        '--ti2-envelopes', str(envelopes), '--ti2-oscillators', str(oscillators)]
             outputs={}
             for mode in [None,0,1]:
                 output = base / f'profile-{mode}.wav'
