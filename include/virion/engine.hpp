@@ -439,8 +439,8 @@ public:
         ti2EffectSends_=enabled?EffectSendMode::all:EffectSendMode::off;
         refreshTI2EffectSends();return true;
     }
-    // Instance-only comparison profile. Isolated pitch is verified; complete
-    // preset gain/phase composition still has a known clipping regression.
+    // Override the automatic Classic-only scope for comparisons. True also
+    // enables the historical correction in generic advanced-source fallthrough.
     bool setTI2ClassicKeyfollow(bool enabled) noexcept {
         if(enabled==ti2ClassicKeyfollow_)return true;
         if(activeVoices()||(!enabled&&ti2ClassicPitch_))return false;
@@ -452,7 +452,7 @@ public:
     // The separate high-fine profile can replace a guarded source2 interval.
     bool setTI2ClassicPitch(bool enabled) noexcept {
         if(enabled==ti2ClassicPitch_)return true;
-        if(activeVoices()||(!enabled&&(ti2FineBase_||ti2ClassicCyclePitch_))||(enabled&&(!ti2ClassicKeyfollow_||!ti2OscillatorsLoaded_||
+        if(activeVoices()||(!enabled&&(ti2FineBase_||ti2ClassicCyclePitch_))||(enabled&&(ti2ClassicKeyfollow_!=true||!ti2OscillatorsLoaded_||
             !ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
         ti2ClassicPitch_=enabled;return true;
     }
@@ -461,7 +461,7 @@ public:
     // mean. It supplies no phase initialization, history or drift clock.
     bool setTI2ClassicCyclePitch(bool enabled) noexcept {
         if(enabled==ti2ClassicCyclePitch_)return true;
-        if(activeVoices()||(!enabled&&ti2ClassicCycleShapes_)||(enabled&&(!ti2ClassicPitch_||!ti2ClassicKeyfollow_||
+        if(activeVoices()||(!enabled&&ti2ClassicCycleShapes_)||(enabled&&(!ti2ClassicPitch_||ti2ClassicKeyfollow_!=true||
             !ti2OscillatorsLoaded_||!ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
         ti2ClassicCyclePitch_=enabled;return true;
     }
@@ -479,7 +479,7 @@ public:
     // random-phase lifecycle or drift clock is supplied by this profile.
     bool setTI2FineBase(bool enabled) noexcept {
         if(enabled==ti2FineBase_)return true;
-        if(activeVoices()||(!enabled&&ti2FineDrift_)||(enabled&&(!ti2ClassicPitch_||!ti2ClassicKeyfollow_||
+        if(activeVoices()||(!enabled&&ti2FineDrift_)||(enabled&&(!ti2ClassicPitch_||ti2ClassicKeyfollow_!=true||
             !ti2OscillatorsLoaded_||!ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
         ti2FineBase_=enabled;return true;
     }
@@ -502,7 +502,7 @@ public:
     // D-bypass branch is used for eligible imported OSC2 wavetables.
     bool setTI2HighFinePitch(bool enabled) noexcept {
         if(enabled==ti2HighFinePitch_)return true;
-        if(activeVoices()||(enabled&&(!ti2ClassicKeyfollow_||!ti2OscillatorsLoaded_||
+        if(activeVoices()||(enabled&&(ti2ClassicKeyfollow_!=true||!ti2OscillatorsLoaded_||
             !ti2Oscillators_.hasRawPitch||sampleRate_!=48000)))return false;
         ti2HighFinePitch_=enabled;return true;
     }
@@ -2148,7 +2148,7 @@ public:
            (ti2OscillatorsLoaded_ && !bank->setTI2OscillatorTables(ti2Oscillators_)))return {};
         bank->ti2ResidentWave_=ti2ResidentWave_;
         bank->ti2HighFinePitch_=ti2HighFinePitch_;
-        if(ti2HighFinePitch_==true)bank->ti2ClassicKeyfollow_=ti2ClassicKeyfollow_;
+        bank->ti2ClassicKeyfollow_=ti2ClassicKeyfollow_;
         bank->setAdaptivePolyphony(adaptive);
         bank->setSharedUnisonFilter(sharedFilter);
         bank->setNeonVoiceBatching(neon);
@@ -5841,17 +5841,30 @@ private:
         const std::array<bool,2> applyTemplates{{
             copyTemplates[0] || analogFilterMode(patch_.filter1Mode),
             copyTemplates[1] || analogFilterMode(patch_.filter2Mode)}};
-        // Prepared sources overwrite these generic increments below. Keep the
-        // relative correction here for fine/detune and resource fallthroughs.
+        const auto classicPitchWave=[](Waveform wave) noexcept {
+            return wave==Waveform::sine || wave==Waveform::saw ||
+                   wave==Waveform::pulse || wave==Waveform::classic;
+        };
+        // The recovered raw control is a relative pitch term. For ordinary
+        // playback limit its use to the verified uncoupled Classic pair. The
+        // historical explicit profile can still exercise advanced fallthrough.
+        const bool importedClassicKeyfollow=patch_.ti2OriginalParameters.present &&
+            !patch_.ti2ClassicCoupled && count==1 && voice.lanes[0].initialPhaseWord!=0 && !voice.initialPhaseRouted &&
+            patch_.tiModulation.portamento==0 && !tiPortamento_ && !patch_.oscillatorSync &&
+            patch_.fmMode==FmMode::off && !tiClassicFm_ &&
+            classicPitchWave(patch_.oscillator1) && classicPitchWave(patch_.oscillator2) &&
+            !(patch_.oscillator1==Waveform::saw && patch_.ti2HyperSaw[0]) &&
+            !(patch_.oscillator2==Waveform::saw && patch_.ti2HyperSaw[1]);
+        const bool useRawKeyfollow=patch_.ti2PitchControls && ti2ClassicKeyfollow_.value_or(importedClassicKeyfollow);
         const auto sourceKeyfollow=[&](unsigned source) {
-            if(!ti2ClassicKeyfollow_||!patch_.ti2PitchControls)return 0.0;
+            if(!useRawKeyfollow)return 0.0;
             return ti2::classicKeyfollowSemitones(patch_.ti2KeyfollowRaw[source],unsigned(voice.note));
         };
         const auto keyfollowGlide=[&](unsigned source) {
             return mod.glide * ti2::classicKeyfollowCorrection(patch_.ti2KeyfollowRaw[source]) / 524288.0;
         };
-        const double glideFollow1=ti2ClassicKeyfollow_&&patch_.ti2PitchControls ? keyfollowGlide(0) : 0.;
-        const double glideFollow2=ti2ClassicKeyfollow_&&patch_.ti2PitchControls ? keyfollowGlide(1) : 0.;
+        const double glideFollow1=useRawKeyfollow ? keyfollowGlide(0) : 0.;
+        const double glideFollow2=useRawKeyfollow ? keyfollowGlide(1) : 0.;
         // Source-local transpose/keyfollow factors are invariant across unison
         // lanes. Keep each original expression and multiply in the same order.
         const double sourcePitch1=sourcePitchRatio(0,(c[osc1Transpose]+sourceKeyfollow(0)+glideFollow1) / 12.0);
@@ -5879,8 +5892,7 @@ private:
             followFactor[source]=std::exp2(correction/12);
         }
         const auto secondWave=patch_.oscillator2;
-        const bool ordinarySecond=secondWave==Waveform::sine || secondWave==Waveform::saw ||
-            secondWave==Waveform::pulse || secondWave==Waveform::classic;
+        const bool ordinarySecond=classicPitchWave(secondWave);
         const bool hyperSaw2=patch_.ti2HyperSaw[1] && secondWave==Waveform::saw;
         const bool wavePhase2=nativeWavePhase(1,secondWave);
         const bool plainWave2=wavePhase2 && !patch_.ti2WavePWM[1] && !patch_.ti2GrainMode[1];
@@ -5892,7 +5904,7 @@ private:
             ti2OscillatorsLoaded_ && ti2Oscillators_.hasRawPitch &&
             ti2::fineDetuneCoefficientFromValidatedTables(ti2Oscillators_,patch_.ti2FineRaw)>0x300000;
         const bool nativeHyperFine=hyperSaw2 && patch_.ti2FineRaw;
-        const bool explicitFineProfile=ti2ClassicKeyfollow_ &&
+        const bool explicitFineProfile=ti2ClassicKeyfollow_==true &&
             ((highFineProfile && (plainWave2 || hyperSaw2)) || (ti2FineBase_ && (wavePhase2 || hyperSaw2)));
         const bool fineGeometry=sampleRate_==48000 &&
             count==1 && !patch_.ti2ClassicCoupled && !hardSync && patch_.fmMode==FmMode::off && c[fmDepth]==0;
@@ -5973,14 +5985,12 @@ private:
                         std::pow(ratio,c[staticFineBlend]) : ratio;
                 }
             }
-            if(ti2ClassicPitch_&&ti2ClassicKeyfollow_&&patch_.ti2PitchControls&&
+            if(ti2ClassicPitch_&&ti2ClassicKeyfollow_==true&&patch_.ti2PitchControls&&
                ti2OscillatorsLoaded_&&sampleRate_==48000&&count==1&&!patch_.ti2ClassicCoupled) {
                 ti2::ClassicBasePitchInputs input;input.note=unsigned(voice.note);
                 input.transpose=patch_.ti2TransposeRaw;input.allocationWord=lane.allocationPhase;
                 const auto corrected=[&](unsigned source,Waveform wave,double& increment) {
-                    const bool ordinary=wave==Waveform::sine||wave==Waveform::saw||
-                        wave==Waveform::pulse||wave==Waveform::classic;
-                    if(!ordinary||patch_.ti2HyperSaw[source])return;
+                    if(!classicPitchWave(wave)||patch_.ti2HyperSaw[source])return;
                     input.coarse=patch_.ti2CoarseRaw[source];input.keyfollow=patch_.ti2KeyfollowRaw[source];
                     double ratio=1;
                     bool cycleReady=false;
@@ -6144,7 +6154,7 @@ private:
         const bool ordinary=wave==Waveform::sine||wave==Waveform::saw||wave==Waveform::pulse||wave==Waveform::classic;
         const auto expected1=(int(patch_.ti2CoarseRaw[0])-64)+(int(patch_.ti2TransposeRaw)-64);
         const auto expected2=(int(patch_.ti2CoarseRaw[1])-64)+(int(patch_.ti2TransposeRaw)-64);
-        return sampleRate_==48000 && ti2OscillatorsLoaded_ && ti2ClassicPitch_ && ti2ClassicKeyfollow_ &&
+        return sampleRate_==48000 && ti2OscillatorsLoaded_ && ti2ClassicPitch_ && ti2ClassicKeyfollow_==true &&
             patch_.ti2PitchControls && ordinary && !patch_.ti2HyperSaw[1] && !patch_.ti2ClassicCoupled &&
             patch_.unison==UnisonCount::one && patch_.oscillatorMix==1 && patch_.subLevel==0 &&
             patch_.noiseLevel==0 && patch_.oscillator3Level==0 &&
@@ -6236,7 +6246,7 @@ private:
     enum class EffectSendMode { imported, off, all };
     EffectSendMode ti2EffectSends_=EffectSendMode::imported;
     std::array<double,3> classicFreePhase_{{0,.2718281828,.6180339887}},classicFreeFrequency_{{440,440,440}};
-    bool ti2ClassicKeyfollow_=false;
+    std::optional<bool> ti2ClassicKeyfollow_;
     bool ti2ClassicPitch_=false;
     bool ti2ClassicCyclePitch_=false;
     bool ti2ClassicCycleShapes_=false;

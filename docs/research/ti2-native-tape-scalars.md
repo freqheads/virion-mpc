@@ -58,8 +58,29 @@ patches and hashes are retained. The independent original RAM/register compariso
 passed before this fixture correction; its data and RNG order did not change.
 
 The [scalar receipt](../validation/ti2-native-tape-scalars.json) identifies the
-qualified source and build receipts. Ordinary Tape still uses its approximate
-wet path. Remaining filter/nested-selector nodes, full-template execution and
-live control/global/lifecycle joins still need recovery and qualification.
+qualified source and build receipts. Tape Clocked, Free and Doppler now use the
+same recovered dry gain in ordinary imported playback, including the selective
+routing path. The original graph reads that lookup before choosing the Tape
+mode. Focused playback checks cover seven raw Mix settings at 44.1 and 48 kHz,
+including bypass, endpoints and the existing native, research and Expanded
+profiles. The dry-gain change uses the existing host smoothing policy.
+
+The 256 shipped EDM programs were rendered with notes 57, 69 and 81 at
+48 kHz. Holding the Classic keyfollow change off, the Tape dry gain changes
+four full-program renders. None of the changed programs clips. The existing
+2,895 rail samples elsewhere in the bank are unaffected.
+
+Fresh Tape Free readbacks for Chippy7 BC and SW_HseChrd verify that setting
+Mix to zero changes only the Mix byte. The first 256 frames of the original
+wet-enabled renders match the recovered dry gain multiplied by each original
+Mix-zero signal within 1.5e-6 RMS. The native before/after difference matches
+the predicted dry change within 3.4e-7 RMS. Against the original, aligned
+spectral error falls by 4.39 and 1.68 dB respectively. Sample-by-sample attack
+error rises because the incoming dry sources already differ. The existing wet
+output is too quiet on Chippy7 and arrives later on SW_HseChrd.
+
+Ordinary Tape still uses its approximate wet path. Remaining filter and nested
+selector nodes, full-template execution and live control, global state and
+lifecycle joins still need recovery and qualification.
 Hard4 and wider continuous source/output ownership also remain open. This
 stage does not establish complete fallback removal or TI2 sonic parity.

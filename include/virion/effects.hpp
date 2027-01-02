@@ -847,8 +847,8 @@ private:
                 }
                 result={result.left*legacyDelaySend_[0]+left*legacyDelaySend_[1],
                         result.right*legacyDelaySend_[0]+right*legacyDelaySend_[1]};
-            } else if(importedTI_ && !expanded_ && baseSettings_.delayType==1) {
-                // Tape has a separate dry plateau/fade, not a linear crossfade.
+            } else if(importedTI_ && !expanded_ && baseSettings_.delayType!=0) {
+                // All three Tape graphs use the same dry plateau and fade.
                 // Preserve the existing approximate wet path while correcting
                 // this independently recovered contribution.
                 const auto dry=ti2::tapeDelayDryWeight(c[delayMix]);

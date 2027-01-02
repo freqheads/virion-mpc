@@ -77,14 +77,17 @@ void verifyClockedSimpleDelay() {
     }
 }
 
-double earlyDryGain(double rate, Case c, unsigned type, bool routed) {
+double earlyDryGain(double rate, Case c, unsigned type, bool routed,
+                    bool expanded=false, bool research=false) {
     Effects fx;
     fx.prepare(rate);
     std::array<std::int32_t,33> curve{};
     fx.setTI2SendCurve(c.curve ? &curve : nullptr);
+    fx.setTI2ResearchModels(research);
     fx.setTILegacyModules(routed ? Effects::tiLegacyModuleForMatrixDestination(70) : 0);
     auto s=settings(c);
     s.delayType=static_cast<std::uint8_t>(type);
+    s.expanded=expanded;
     fx.setSettings(s,120.,true,c.imported);
     return fx.process(c.input).left/c.input.left;
 }
@@ -105,16 +108,37 @@ void verifySelectiveClassicSend() {
         c.mode=6;
         check(near(earlyDryGain(rate,c,0,true),linearDry),"selective pattern keeps its dry gain");
         c.mode=1;
-        // R8's original receiver/lookup proof replaces the old linear Tape
-        // fallback with its dry plateau. Classic pattern/native fallbacks
-        // above and below still retain their existing gains.
-        check(near(earlyDryGain(rate,c,1,true),8388607./8388608.),
-              "selective Tape uses its original dry plateau");
         c.imported=false;
         check(near(earlyDryGain(rate,c,0,true),linearDry),"native-authored delay keeps its dry gain");
         c.imported=true;
         c.curve=false;
         check(near(earlyDryGain(rate,c,0,true),linearDry),"missing Send table keeps the fallback");
+    }
+}
+void verifyTapeDrySend() {
+    for (const double rate : {44100.,48000.}) {
+        for (unsigned type : {1u,2u,3u}) {
+            Case c;
+            c.mode=0; // Tape selectors are independent of the Classic Delay Mode.
+            for (unsigned raw : {0u,32u,90u,96u,112u,126u,127u}) {
+                c.mix=raw/127.;
+                const double expected=raw==0 ? 1. : ti2::tapeDelayDryWeight(c.mix);
+                check(near(earlyDryGain(rate,c,type,false),expected),
+                      "ordinary imported Tape uses the shared dry send");
+                check(near(earlyDryGain(rate,c,type,true),expected),
+                      "selectively routed imported Tape uses the shared dry send");
+            }
+            c.mix=90./127.;
+            const double linear=1.-c.mix;
+            check(near(earlyDryGain(rate,c,type,false,true),
+                       type==1 ? ti2::tapeDelayDryWeight(c.mix) : linear),
+                  "Expanded Tape retains its existing dry gain");
+            check(near(earlyDryGain(rate,c,type,false,false,true),linear),
+                  "research Tape retains its linear dry gain");
+            c.imported=false;
+            check(near(earlyDryGain(rate,c,type,false),linear),
+                  "native-authored Tape retains its linear dry gain");
+        }
     }
 }
 }
@@ -226,5 +250,6 @@ int main() {
     check(!allocation_probe::allocations,"held Classic mode edit allocates nothing");
     verifyClockedSimpleDelay();
     verifySelectiveClassicSend();
-    std::cout << "PASS: imported Classic mono send, 2:1 timing, Q7 feedback, shared send curve, profile nulls and allocation-free held edits\n";
+    verifyTapeDrySend();
+    std::cout << "PASS: imported Classic timing and feedback, shared Classic and Tape dry sends, profile nulls and allocation-free held edits\n";
 }
