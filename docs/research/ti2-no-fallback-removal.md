@@ -452,3 +452,15 @@ related native tests and actual CLI/source/effect extraction regressions pass.
 Activity/skip/switch/filter nodes, full Tape template/lifecycle integration,
 ordinary wet-path replacement and wider source/output work remain open.
 Complete fallback removal remains unfinished.
+
+The [Tape activity/skip/quiet stage](ti2-native-tape-gates.md) adds four concrete
+bodies (48 registry identities). Optimized and sanitizer original/copy gates pass
+1,024 visits and 1,073,775,616 exact RAM/register checks each, including copied
+native dispatch. Contracts cover 36 baseline missing reads, three taken-skip
+late reads, real DO-stack/frame bounds, capacity rollback and zero allocations.
+A quiet-node error-status defect was corrected: missing initial words must remain
+`missingWord` rather than being reclassified by frame validation. Failed gates
+and exact-source replay remain retained. Eleven related native tests and actual
+CLI/source/effect extraction regressions pass. Delay switching, saturation/filter
+and complete-template/live-lifetime joins remain open; ordinary Tape wet playback
+and the broader all-fallback target are still unfinished.

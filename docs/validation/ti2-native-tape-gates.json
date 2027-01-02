@@ -1,0 +1,85 @@
+{
+  "scope": "Four native Tape activity/skip/quiet bodies, original/copy firmware and native copied registry with transaction/loop-stack contracts. Ordinary Tape wet path remains approximate.",
+  "base_revision": "d3ace7f0",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "nodes": 4,
+  "registry_identities": 48,
+  "visits_per_build": 1024,
+  "exact_ram_register_checks_per_build": 1073775616,
+  "max_error": 0,
+  "baseline_missing_read_contracts": 36,
+  "additional_taken_skip_missing_read_contracts": 3,
+  "processing_allocations": 0,
+  "source_sha256": {
+    "Makefile": "25f4543118445d6e730a532766f1f705c71f84e258145d804e87ccdf61b2f440",
+    "include/virion/ti2_canonical_tape_gates.hpp": "0e9e1e6cf9dd0f8c9045f268b9c941e94347a7e12ad1232b14a4adffb81ee6fb",
+    "include/virion/ti2_canonical_fx_code.hpp": "0da3129a8bebae6360fe41f6514a8ec45869c27b1697a7d1403389270864c028",
+    "include/virion/ti2_canonical_threaded_fx_graph.hpp": "639199fd8c0dad36f70f6866d94bf2288d3b478f428421763885d7485fc20ce1",
+    "comparison/reference/canonical_tape_gates_check.cpp": "93b08cf0a0cacfcfbb583d08cad712b1e2c3ee25f36465fde2277a2df74a382d",
+    "tests/ti2_canonical_tape_gates_test.cpp": "1731f19a1911091e656ad95d7044c9e1039fa5939f8780d1dde837e6f056c118",
+    "research/check_canonical_global_frame.py": "e684a30e0df4836bf2120875b75760cfba2e0be25e2094d553792219836ba805"
+  },
+  "evidence": [
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-gates-03-o2.json",
+      "sha256": "66964ae350b1930f1fd2102c44bb7dae51cc8cfa35d6fdb55697c9da234f2379",
+      "passes": [
+        "PASS native Tape gate nodes visits=1024 checks=1073775616 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, activity/skip/quiet gates, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape activity/skip/quiet registry/rollback contracts all late reads=36 mode/entry/stack/capacity rollback and zero allocations"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-gates-04-sanitized.json",
+      "sha256": "ef8e81ae9a547505788253a41c43080017621950f8975ae17c160959e9ecdf5b",
+      "passes": [
+        "PASS native Tape gate nodes visits=1024 checks=1073775616 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, activity/skip/quiet gates, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape activity/skip/quiet registry/rollback contracts all late reads=36 mode/entry/stack/capacity rollback and zero allocations"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/gates-combined-02.json",
+      "sha256": "505131d3a80fae26f03e0c77def35d3de756a44c6292e1d1c31a833363c299cb",
+      "operations": 15,
+      "native_cases": 11,
+      "cli_passed": true,
+      "python_unit_tests": 10,
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "retained_failures": [
+    {
+      "name": "native-gates-01-o2.json",
+      "sha256": "cc51afad1be54688210b1a520f77f80d006dae3af4bf887aa3fd379eb68c30d2"
+    },
+    {
+      "name": "native-gates-02-sanitized.json",
+      "sha256": "07121d26f245219d2d846ea39d4a78d59c240092cf6144b6b9d5df64f5728634"
+    },
+    {
+      "name": "gates-combined-01.json",
+      "sha256": "00bc0805a92d678eb59da16e24b08d8287f2c27a641038b7a5450fc14143b6b7"
+    },
+    {
+      "name": "gate-contract-diagnostic-01.json",
+      "sha256": "9e18a682fc2d1897463a74eb8cbbe40c4950261172519c0a9d5c8850455512b8"
+    },
+    {
+      "name": "quiet-first-error-replay.json",
+      "sha256": "9bf72ebbeb62a99ea01a56e49cf3b5a1ee7fc9b3f0abc11174a5dcb28be52113"
+    }
+  ],
+  "limits": [
+    "Valid quiet-vector API frame counts are divisible by8, positive, and at most8192; original cohort qualifies8/16/32/64 words.",
+    "No complete SR/condition-flag reconstruction or ordinary Tape/full-template/lifecycle integration.",
+    "No SDK/ARM/device/desktop VST3 rebuild for this gate stage; earlier SDK evidence qualifies the earlier delay stage separately.",
+    "Prior SDK browser matching-row failure remains unresolved intermittent evidence; three unchanged-predicate focused replays passed."
+  ]
+}

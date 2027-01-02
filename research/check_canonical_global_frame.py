@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--asan', action='store_true', help='Also run the native contract with AddressSanitizer')
     parser.add_argument('--force-interpreter', action='store_true', required=True)
     boundary = parser.add_mutually_exclusive_group()
+    boundary.add_argument('--tape-gates', action='store_true', help='Check native Tape activity/skip/quiet nodes and copied-code registry contracts')
     boundary.add_argument('--tape-arithmetic', action='store_true', help='Check native Tape arithmetic/shift/bypass nodes and copied-code registry contracts')
     boundary.add_argument('--tape-scalars', action='store_true', help='Check native Tape scalar nodes, copied-code registry and native rollback/stack contracts')
     boundary.add_argument('--delay-construction', action='store_true', help='Check native delay allocation, clear, writer, fractional reader and capacity/clock/ratio nodes')
@@ -71,7 +72,8 @@ def main():
     spec = importlib.util.spec_from_file_location('virion_reference_diagnostics', root / 'comparison/reference_diagnostics.py')
     diagnostics = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(diagnostics)
-    comparison = ('tape_arithmetic' if args.tape_arithmetic else
+    comparison = ('tape_gates' if args.tape_gates else
+                  'tape_arithmetic' if args.tape_arithmetic else
                   'tape_scalars' if args.tape_scalars else
                   'delay_construction' if args.delay_construction else
                   'source_midi_frame' if args.source_midi_frame else
@@ -95,6 +97,7 @@ def main():
         native_source = Path('tests/ti2_canonical_source_midi_pre_serial_test.cpp')
     global_dependencies = Path('comparison/reference/canonical_global_reset_dependencies.hpp')
     scope = {
+        'tape_gates': 'Native Tape activity/skip/quiet nodes; original/copy independent RAM/registers and native registry contracts, not ordinary playback',
         'tape_arithmetic': 'Native Tape arithmetic/rounding/shift/bypass nodes; original/copy independent RAM/registers and native registry contracts, not ordinary playback',
         'tape_scalars': 'Native Tape lookup/coefficient/raw48 smoothing/phase RNG/oscillator/rate nodes; original/copy independent RAM/registers and native registry contracts, not ordinary playback',
         'delay_construction': 'Native delay allocation, clear, writer, fractional reader and capacity/clock/ratio nodes; original/copy RAM and register checks under controlled contexts, no ordinary playback claim',
@@ -212,7 +215,7 @@ def main():
             native_flags=[*flags,'-fsanitize=address'] if args.asan else flags
             original,native = scratch/'original',scratch/'native'
             commands = [
-                ('original-build', ['c++', *(native_flags if args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude else flags),
+                ('original-build', ['c++', *(native_flags if args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude else flags),
                                     '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     source_root/reference_source,
