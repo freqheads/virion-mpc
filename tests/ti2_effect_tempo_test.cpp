@@ -1,0 +1,68 @@
+#include "virion/ti2_effect_tempo.hpp"
+#include "virion/ti2_room_reverb.hpp"
+#include "ti2_classic_delay_static_fixture.hpp"
+#include "allocation_probe.hpp"
+#include <cassert>
+#include <iostream>
+#include <limits>
+#include <memory>
+
+namespace tempo=virion::ti2::effect_tempo;
+namespace delay=virion::ti2::classic_delay;
+int main() {
+    auto presets=classic_delay_static_fixture::presets();
+    const auto filters=classic_delay_static_fixture::filters();
+    const auto send=classic_delay_static_fixture::curve();
+    for(unsigned room=0;room<4;++room)presets.reverb[room].geometry[42]=1000+room*5000;
+    struct Witness {unsigned control;int word;};
+    // Independently executed original P53F50 -> Y53EC4 at48kHz.
+    constexpr Witness witnesses[]{{1,487620},{65535,480002},{32768,483783},
+        {0x7effff,161684},{0x398000,254938}};
+    assert(tempo::controlQ16(63.)==0u&&tempo::controlQ16(190.)==0x7f0000u);
+    assert(!tempo::controlQ16(63.-1./65536.)&&!tempo::controlQ16(190.+1./65536.));
+    assert(!tempo::controlQ16(std::numeric_limits<double>::quiet_NaN()));
+    assert(!tempo::controlQ16(std::numeric_limits<double>::infinity()));
+    assert(!tempo::word48k(presets.roomTempo48k,0x7f0001));
+    for(unsigned i=0;i<128;++i)assert(tempo::word48k(presets.roomTempo48k,i*65536)==presets.roomTempo48k[i]);
+    for(const auto& witness:witnesses) {
+        const double bpm=63.+witness.control/65536.;
+        assert(tempo::controlQ16(bpm)==witness.control);
+        assert(tempo::controlQ16(bpm+.25/65536.)==witness.control);
+        assert(tempo::word48k(presets.roomTempo48k,witness.control)==witness.word);
+        auto room=std::make_unique<virion::ti2::room::Runtime>();room->setPresets(presets);
+        for(unsigned profile=0;profile<4;++profile)for(double beats:{.125,.5,1.,4.}) {
+            delay::State expected;expected.maximumY65=presets.reverb[profile].geometry[42]*512;
+            expected.syncX6A=int(std::llround(beats*48.));expected.stampY6F=1;
+            delay::Context context;context.tempo1F75=witness.word;
+            assert(delay::updateTime(expected,context));
+            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+            const auto actual=room->target(profile,0,true,beats,bpm);
+            const auto repeated=room->target(profile,0,true,beats,bpm+.25/65536.);
+            allocation_probe::trackAllocations=false;
+            assert(!allocation_probe::allocations&&actual&&actual==repeated&&*actual==expected.targetX66);
+        }
+        for(unsigned mode:{6u,14u,22u})for(const bool expanded:{false,true}) {
+            auto fx=std::make_unique<virion::Effects>();fx->prepare(48000.);
+            fx->setPresets(presets);assert(fx->setTI2WaveShaperTables(filters));fx->setTI2SendCurve(&send);
+            auto settings=classic_delay_static_fixture::settings(mode,expanded);fx->setSettings(settings,bpm,true,true);
+            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+            const auto audio=fx->process({.1,-.05});
+            allocation_probe::trackAllocations=false;
+            assert(!allocation_probe::allocations&&std::isfinite(audio.left)&&std::isfinite(audio.right));
+            const auto& runtime=fx->ti2StaticClassicDelayRuntime();assert(runtime.started()&&runtime.stream());
+            const auto& state=runtime.stream()->state();auto expected=state;expected.currentY66=0;expected.stampY6F=1;
+            delay::Context context;context.tempo1F75=witness.word;assert(delay::updateTime(expected,context));
+            assert(state.targetX66==expected.targetX66&&state.currentY66==expected.currentY66);
+            // A sub-Q16 host change is a null, including after playback starts.
+            fx->setSettings(settings,bpm+.25/65536.,true,true);fx->process({});
+            assert(fx->ti2StaticClassicDelayRuntime().stream()->index()==2);
+        }
+    }
+    // Resource replacement invalidates an integer-word cache even at the same BPM.
+    auto room=std::make_unique<virion::ti2::room::Runtime>();room->setPresets(presets);
+    const auto first=room->target(3,0,true,.125,120.);assert(first&&*first==786432);
+    presets.roomTempo48k.fill(0x20000);room->setPresets(presets);
+    assert(room->target(3,0,true,.125,120.)==393216);
+    assert(!room->target(3,0,true,.125,62.5));
+    std::cout<<"PASS effect tempo Q16 endpoints/nulls, original fractional witnesses, Room targets/cache replacement, ordinary/Expanded fixed Classic activation and no allocations\n";
+}

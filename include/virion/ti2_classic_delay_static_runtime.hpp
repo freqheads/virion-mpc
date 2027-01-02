@@ -1,6 +1,7 @@
 #pragma once
 #include "ti2_classic_delay_static.hpp"
 #include "ti2_effect_presets.hpp"
+#include "ti2_effect_tempo.hpp"
 #include "ti2_filter.hpp"
 #include "effects_common.hpp"
 #include <vector>
@@ -30,16 +31,17 @@ public:
     bool started()const noexcept{return started_;}
     bool configure(unsigned mode,unsigned mixRaw,unsigned feedbackRaw,unsigned colorRaw,double tempo) noexcept {
         if(rejected_)return false;
+        const auto tempoControl=effect_tempo::controlQ16(tempo);
         if(!clockReady_ || !filterReady_ || !sendReady_ || stream_.empty() ||
            mode<6 || mode>22 || mixRaw>127 || feedbackRaw>127 || colorRaw>127 ||
-           !std::isfinite(tempo) || tempo!=std::floor(tempo) || tempo<63 || tempo>190) {
+           !tempoControl) {
             leaveFixedDomain();return false;
         }
-        const std::array<unsigned,5> controls{{mode,mixRaw,feedbackRaw,colorRaw,unsigned(tempo)}};
+        const std::array<unsigned,5> controls{{mode,mixRaw,feedbackRaw,colorRaw,*tempoControl}};
         if(configured_ && controls==controls_)return true;
         // A retuned reader still needs its separate original ramp owner.
         // Send/feedback/Color receivers leave that fixed read geometry intact.
-        if(started_ && (mode!=controls_[0] || unsigned(tempo)!=controls_[4])) {
+        if(started_ && (mode!=controls_[0] || *tempoControl!=controls_[4])) {
             rejected_=true;return false;
         }
         if(started_) {
@@ -56,7 +58,9 @@ public:
            !classic_delay::mix(state,resources_,Word(mixRaw*65536u)) ||
            !classic_delay::feedback(state,Word(feedbackRaw*65536u)) ||
            !classic_delay::color(state,resources_,Word(colorRaw*65536u),colorRate_))return false;
-        Context context;context.tempo1F75=tempo_[unsigned(tempo)-63];
+        const auto tempoWord=effect_tempo::word48k(tempo_,*tempoControl);
+        if(!tempoWord)return false;
+        Context context;context.tempo1F75=*tempoWord;
         // A newly cleared native ring starts at its authored fixed target.
         state.stampY6F=1;
         if(!updateTime(state,context))return false;

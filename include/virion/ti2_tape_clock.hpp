@@ -8,17 +8,17 @@
 namespace virion::ti2::tape_delay {
 // P53F50/P53F62, with the settled internal-clock unity ratio. The fixed
 // endpoint and rate expressions reproduce the authenticated 44.1/48 kHz
-// loader words. Fractional host tempos and other rates have no admitted
-// original control mapping here.
+// loader words. Quantize the host BPM to the nearest original Q16 control
+// value. This is the settled receiver, independent of MIDI clock tracking.
 inline std::optional<std::int32_t> settledTempoWord(double bpm,double sampleRate) noexcept {
-    if(!(bpm>=63. && bpm<=190.) || std::floor(bpm)!=bpm ||
+    if(!(bpm>=63. && bpm<=190.) ||
        (sampleRate!=44100. && sampleRate!=48000.))return {};
     const auto endpoint=[](std::int64_t value) {
         return std::int32_t(((std::int64_t{1}<<31)*value)/1000000);
     };
     const auto rate=std::int64_t(sampleRate);
     const auto rateWord=std::int32_t(((std::int64_t{1}<<17)*100000+rate/2)/rate);
-    const auto raw=(std::int32_t(bpm)-63)*65536;
+    const auto raw=std::int32_t(std::llround((bpm-63.)*65536.));
     const auto coordinate=ti2_control_smooth::singleTempoCoordinate(raw,endpoint(63),endpoint(191));
     if(!coordinate)return {};
     const auto nominal=ti2_control_smooth::internalMusicalRate(*coordinate,rateWord,0x400000);

@@ -1,3 +1,4 @@
+#include "virion/extended_effects.hpp"
 #include "virion/ti2_word_output_runtime.hpp"
 #include "virion/ti2_word_output_plan.hpp"
 #include "ti2_distortion_native_fixture.hpp"
@@ -160,7 +161,50 @@ static void checkSampleVisits(const t::Resources& table,
  }
 }
 
-int main(int argc,char**argv){assert(argc==1||argc==3);auto table=synthetic();auto controls=distortion_native_fixture::controls();if(argc==3){for(unsigned i=1;i<3;++i){std::ifstream f(argv[i],std::ios::binary);std::vector<std::uint8_t>b((std::istreambuf_iterator<char>(f)),{});if(i==1){const auto r=t::Resources::parse(b.data(),b.size());assert(r);table=*r;assert(!t::Resources::parse(nullptr,b.size()));assert(!t::Resources::parse(b.data(),b.size()-1));}else{const auto r=virion::ti2::distortion_classic_word::ControlResources::parse(b.data(),b.size());assert(r);controls=*r;}}}
+static void checkFractionalClockedTempo() {
+ struct Witness {
+  double rate,bpm;
+  t::Word tempo,left,right;
+ };
+ // Original Y53EC4 and P5C48D targets for selectors 0 and 8.
+ constexpr Witness witnesses[] {
+  {44100.,63.5,444477,666715,8388607},
+  {44100.,120.5,234225,351337,5621400},
+  {44100.,190.-1./65536.,148547,222820,3565128},
+  {48000.,63.5,483783,725674,8388607},
+  {48000.,120.5,254938,382407,6118512},
+  {48000.,190.-1./65536.,161684,242526,3880416},
+ };
+ for(const auto rate:{44100.,48000.}) {
+  auto delay=std::make_unique<virion::ExtendedEffects>();
+  delay->prepare(rate);
+  delay->setTITapeClockProfile(true);
+  virion::EffectsSettings settings;
+  settings.delayType=1;
+  settings.tapeLeftClock=0;
+  settings.tapeRightClock=8;
+  for(const auto& witness:witnesses) {
+   if(witness.rate!=rate)continue;
+   assert(t::settledTempoWord(witness.bpm,rate)==witness.tempo);
+   delay->setSettings(settings,witness.bpm);
+   const auto targets=delay->preparedDelayTimes();
+   assert(std::llround(targets[0]*128.*rate)==witness.left);
+   assert(std::llround(targets[1]*128.*rate)==witness.right);
+  }
+  assert(t::settledTempoWord(63.,rate)&&t::settledTempoWord(190.,rate));
+  assert(t::settledTempoWord(120.5+.25/65536.,rate)==t::settledTempoWord(120.5,rate));
+  assert(!t::settledTempoWord(63.-1./65536.,rate));
+  assert(!t::settledTempoWord(190.+1./65536.,rate));
+  assert(!t::settledTempoWord(std::numeric_limits<double>::quiet_NaN(),rate));
+  delay->setTITapeClockProfile(false);
+  delay->setSettings(settings,120.5);
+  const auto ordinary=delay->preparedDelayTimes();
+  assert(ordinary[0]==60.*.125/120.5&&ordinary[1]==60.*2./120.5);
+ }
+ assert(!t::settledTempoWord(120.5,96000.));
+}
+
+int main(int argc,char**argv){checkFractionalClockedTempo();assert(argc==1||argc==3);auto table=synthetic();auto controls=distortion_native_fixture::controls();if(argc==3){for(unsigned i=1;i<3;++i){std::ifstream f(argv[i],std::ios::binary);std::vector<std::uint8_t>b((std::istreambuf_iterator<char>(f)),{});if(i==1){const auto r=t::Resources::parse(b.data(),b.size());assert(r);table=*r;assert(!t::Resources::parse(nullptr,b.size()));assert(!t::Resources::parse(b.data(),b.size()-1));}else{const auto r=virion::ti2::distortion_classic_word::ControlResources::parse(b.data(),b.size());assert(r);controls=*r;}}}
  assert(table.valid()&&controls.valid());std::vector<int> heap(0x20000);for(unsigned i=0;i<heap.size();++i)heap[i]=int(i*977u%1000000)-500000;t::Memory memory{heap.data(),0x78000,heap.size()};t::Allocation allocation{0x68000,{0x80000,32765,0x80000,32766,0,0,0,0}};
  t::Context context;context.memory=memory;context.random={12345,-77777};context.rateY43=controls.firstOrder.rateWords[1];context.rateY45=0x400000;context.tempo1F75=16384;context.offsetY16=1;context.unityY17=context.unity1F04=0x7fffff;context.half1F05=0x400000;context.reload1FA7=128;context.driveOffset1FA8=0xc0000;context.cpu55248=0x200000;context.originalR1=0x1000;
  // Original P5C1EA replaces A(delta) with the absent second-bank pointer.

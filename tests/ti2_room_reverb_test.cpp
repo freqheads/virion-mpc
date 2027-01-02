@@ -374,7 +374,7 @@ int main(int argc,char**argv){
  check(runtime->target(0,127,false,1,120)==6039552,"original Room 0 free-time word at raw 127");
  check(runtime->target(2,2,true,.125,120)==768000,"clock target matches original VerbPad part readback");
  check(runtime->target(2,68,false,1,80)==resources.reverb[2].geometry[42]*512,"free target matches original SkyObserve part readback");
- check(!runtime->target(2,2,true,.125,120.5),"unqualified fractional host-tempo path stays unavailable");
+ check(runtime->target(2,2,true,.125,120.5)==764814,"fractional clock target uses the original Q16 tempo receiver");
  constexpr unsigned frames=65537;
  std::vector<std::array<double,2>> baseline(frames);
  const auto weights=effectSendWeights(envelopes.sustain,1.,false);
@@ -414,5 +414,37 @@ int main(int argc,char**argv){
   settings.reverbEnabled=true;settings.reverbMix=1.;effects.setSettings(settings,120,true,true);
   check(effects.process({0.,0.}).left==0.,"explicit bypass does not resurrect a stale room tail");
  }
- std::cout<<"PASS actual-resource room clocks, reset, odd-frame deep copies, independent edits, tails and zero process allocations\n";
+ // Actual-resource Effects dispatch with independently executed original tempo
+ // words and the maintained original time producer. Preserve the cohorts above.
+ for(const bool expanded:{false,true})for(unsigned selected=0;selected<4;++selected){
+  auto effects=std::make_unique<virion::Effects>();effects->prepare(48000.);
+  effects->setPresets(resources);check(effects->setTI2WaveShaperTables(filter),"fractional Room filter resources");effects->setTI2SendCurve(&envelopes.sustain);
+  auto expected=std::make_unique<room::Runtime>();expected->setPresets(resources);expected->setFilterTables(filter);
+  virion::EffectsSettings settings;settings.expanded=expanded;
+  settings.characterEnabled=settings.eqEnabled=settings.distortionEnabled=settings.filterBankEnabled=settings.chorusEnabled=settings.phaserEnabled=settings.delayEnabled=false;
+  settings.reverbEnabled=true;settings.reverbMode=1;settings.reverbType=selected;settings.reverbMix=1.;
+  settings.reverbSize=119./127.;settings.reverbDamping=.95*23./127.;settings.reverbColor=(45.-64.)/64.;
+  settings.reverbSync=true;settings.reverbBeats=.5;
+  double bpm=63.5;int clock=483783;
+  const auto target=[&](){
+   classic_delay::State state;state.maximumY65=resources.reverb[selected].geometry[42]*512;
+   state.syncX6A=24;state.stampY6F=1;classic_delay::Context context;context.tempo1F75=clock;
+   check(classic_delay::updateTime(state,context),"original fractional Room time producer");return state.targetX66;
+  };
+  effects->setSettings(settings,bpm,true,true);check(expected->configure(selected,119,23,45,target()),"fractional Room cold configuration");
+  double tail=0.;allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+  for(unsigned i=0;i<48000;++i){
+   if(i==5001||i==17003){bpm=i==5001?120.5:190.-1./65536.;clock=i==5001?254938:161684;effects->setSettings(settings,bpm,true,true);check(expected->configure(selected,119,23,45,target()),"fractional Room retained retune");}
+   if(i==7000)effects->setSettings(settings,bpm+.25/65536.,true,true); // same Q16 receiver word
+   if(i==32000){settings.reverbMix=0.;effects->setSettings(settings,bpm,true,true);}
+   const double signal=i<3000?.06*std::sin(.037*i):0.;
+   const auto actual=effects->process({signal,.7*signal});
+   const auto wanted=expected->process({signal,.7*signal},effectSendWeights(envelopes.sustain,i<32000?1.:0.,false));
+   check(actual.left==wanted[0]&&actual.right==wanted[1],"ordinary/Expanded fractional Room stays on the native history through tempo edits and Send zero");
+   if(i>32000)tail+=std::abs(actual.left)+std::abs(actual.right);
+  }
+  allocation_probe::trackAllocations=false;
+  check(!allocation_probe::allocations&&tail>0.,"fractional Room retains its audible tail without allocations");
+ }
+ std::cout<<"PASS actual-resource room clocks, reset, odd-frame deep copies, independent edits, fractional ordinary/Expanded tempo targets/retunes, tails and zero process allocations\n";
 }

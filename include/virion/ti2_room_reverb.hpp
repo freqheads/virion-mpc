@@ -1,6 +1,7 @@
 #pragma once
 #include "ti2_filter.hpp"
 #include "ti2_effect_presets.hpp"
+#include "ti2_effect_tempo.hpp"
 #include "ti2_effect_send.hpp"
 #include <dsp_lab/runtime_integer.hpp>
 #include <vector>
@@ -241,6 +242,7 @@ class Runtime {
 public:
  void setPresets(const EffectPresets& resources) {
   resources_=resources;
+  tempoControl_.reset();
   for(unsigned profile=0;profile<4;++profile)
    feedbackInsideReady_[profile]=resources.hasRoomRuntime && RoomCore::supportsDeferredIngress(resources.reverb[profile].geometry,resources.roomSeed);
   if(resources.hasRoomRuntime)stream_.resize(1);else stream_.clear();
@@ -259,10 +261,15 @@ public:
   const auto maximum=int64_t(resources_.reverb[std::min(selected,3u)].geometry[42])*512;
   int64_t a=0;
   if(sync) {
-   if(!resources_.hasRoomClock || !std::isfinite(tempo) || tempo!=std::floor(tempo) || tempo<63 || tempo>190 ||
+   if(!resources_.hasRoomClock ||
       !std::isfinite(beats) || beats<=0 || beats>4)return {};
+   const auto control=effect_tempo::controlQ16(tempo);if(!control)return {};
+   if(tempoControl_!=control) {
+    const auto value=effect_tempo::word48k(resources_.roomTempo48k,*control);if(!value)return {};
+    tempoControl_=control;tempoWord_=*value;
+   }
    const auto clock=std::llround(beats*48.);
-   a=int64_t(resources_.roomTempo48k[unsigned(tempo)-63])*clock*(int64_t{1}<<23);
+   a=int64_t(tempoWord_)*clock*(int64_t{1}<<23);
    while(a>maximum*(int64_t{1}<<24))a=filterFloor(a,2);
    a=filterFloor(a,int64_t{1}<<24);
   } else {
@@ -337,6 +344,7 @@ public:
  }
 private:
  EffectPresets resources_{};std::vector<RoomStream> stream_;
+ mutable std::optional<unsigned> tempoControl_{};mutable int32_t tempoWord_=0;
  int32_t colorRate_=0,controlRate_=0,firstMono_=0,time_=0,feedback_=0;std::array<int32_t,2> lastWet_{},wet_{};
  unsigned room_=0,decay_=0,damping_=0,color_=64;
  std::array<bool,4> feedbackInsideReady_{};

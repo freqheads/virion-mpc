@@ -459,7 +459,8 @@ void verifyRecoveredTapeClockTargets() {
     extended->setSettings(settings,120.);
     check(extended->preparedDelayTimes()==std::array<double,2>{.5,1.},"tempo change reads the new clock word");
     extended->setSettings(settings,63.5);
-    check(extended->preparedDelayTimes()==std::array<double,2>{60./63.5,120./63.5},"fractional tempo retains portable targets");
+    check(extended->preparedDelayTimes()==std::array<double,2>{5805396./(128.*rate),capped},
+          "fractional tempo uses the original Q16 receiver and stereo Q7 targets");
     extended->setSettings(settings,63.);
     extended->setTITapeClockProfile(false);
     extended->setSettings(settings,63.);
@@ -474,11 +475,14 @@ void verifyRecoveredTapeClockTargets() {
     extended->setSettings(settings,63.);
     check(extended->preparedDelayTimes()==portable,"unsupported rate retains portable targets");
 
-    for(bool routed:{false,true}) for(double sampleRate:{44100.,48000.}) {
+    struct ClockCase { double sampleRate,tempo;unsigned firstLeft; };
+    constexpr ClockCase cases[]{{44100.,63.,42000},{48000.,63.,45714},
+                                {44100.,63.5,41669},{48000.,63.5,45354}};
+    for(bool routed:{false,true}) for(const auto& clock:cases) {
         auto effects=std::make_unique<Effects>();
-        effects->prepare(sampleRate);
+        effects->prepare(clock.sampleRate);
         if(routed)effects->setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(70));
-        effects->setSettings(settings,63.,true,true);
+        effects->setSettings(settings,clock.tempo,true,true);
         std::array<unsigned,2> first{0,0};
         for(unsigned frame=0;frame<70000;++frame) {
             const double impulse=frame==0?.2:0.;
@@ -488,8 +492,8 @@ void verifyRecoveredTapeClockTargets() {
             if(!first[0]&&std::abs(output.left)>1e-6)first[0]=frame;
             if(!first[1]&&std::abs(output.right)>1e-6)first[1]=frame;
         }
-        const unsigned left=sampleRate==48000.?45714:42000;
-        check(first==std::array<unsigned,2>{left,65535},"ordinary and routed Clocked playback consume recovered stereo targets");
+        check(first==std::array<unsigned,2>{clock.firstLeft,65535},
+              "ordinary and routed Clocked playback consume recovered integer and fractional stereo targets");
     }
 }
 void verifyRecoveredFreeTapeTargets() {

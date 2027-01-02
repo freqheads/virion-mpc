@@ -46,7 +46,9 @@ int main() {
         assert(expected->process({.1,.2}));expected->leaveFixedDomain();
         assert(!expected->configure(mode,95,64,64,143.));
         expected->reset();assert(expected->configure(mode,95,64,64,143.));
-        assert(!expected->configure(mode,95,64,64,142.5));
+        assert(expected->configure(mode,95,64,64,142.5)); // native fractional cold start
+        assert(expected->process({.1,.2}));
+        assert(!expected->configure(mode,95,64,64,142.25)); // warm retune remains separate
         auto absent=p;absent.hasRoomClock=false;expected->setPresets(absent);
         assert(!expected->configure(mode,95,64,64,142.));
     }
