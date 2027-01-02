@@ -1,0 +1,143 @@
+{
+  "scope": "Native Tape retained delay switching and saturation controls with maintained P143 reuse, copied-registry and transaction contracts. Ordinary Tape wet path remains approximate.",
+  "base_revision": "3f884ac1",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "nodes": 2,
+  "registry_identities": 50,
+  "cohorts": [
+    {
+      "name": "switch",
+      "visits_per_build": 1040,
+      "exact_checks_per_build": 1090553360,
+      "missing_read_contracts": 98,
+      "initial_visits_preserved": 1024,
+      "appended_directed_visits": 16,
+      "branch_witnesses": {
+        "5c4ee": 485,
+        "5c4f6": 138,
+        "5c4fc": 2,
+        "5c506": 136,
+        "5c511": 417,
+        "5c526": 6,
+        "5c530": 270
+      }
+    },
+    {
+      "name": "saturation-controls",
+      "visits_per_build": 256,
+      "exact_checks_per_build": 268443904,
+      "missing_read_contracts": 56
+    }
+  ],
+  "max_error": 0,
+  "processing_allocations": 0,
+  "source_sha256": {
+    "Makefile": "89008261f04cef47434dbdfe6c83b03161cdeb5a2d11de94d4c7ae702c3432bc",
+    "include/virion/ti2_canonical_exponential.hpp": "474e50ef62adb4ebf4599f1cea61281b6100c0ce2418410e544efb8fd7ad3a58",
+    "include/virion/ti2_canonical_tape_controls.hpp": "2d0f4971a78cd8051d1c3f405eb52e6f9d0e6c6c8d2e012917e5405d39febd6d",
+    "include/virion/ti2_canonical_fx_code.hpp": "78ef385461516d18da7803e231b1a8a7b56e124a44c6471e3eff058214a34efa",
+    "include/virion/ti2_canonical_threaded_fx_graph.hpp": "88f51441260b8c6dc0e486d15ea959d73fd6f56340b2cd8d594764ede2f48ddd",
+    "comparison/reference/canonical_tape_switch_check.cpp": "e616e02e092338403c9f3341251353a17b4ebb5222c75098d1346d63fdaf96cd",
+    "comparison/reference/canonical_tape_saturation_controls_check.cpp": "181a9d34b162f749715cf86d9eebd0f9d58ee4280b6bf0338617af60600887a1",
+    "tests/ti2_canonical_tape_switch_test.cpp": "568f801b5c26b21d1277bb57024fccb5f28b3109164a21c3de27b0ce0ecb91bd",
+    "tests/ti2_canonical_tape_saturation_controls_test.cpp": "b112de1edbc8f27ce17503684c4e190fc490dd7676f8e97013ed655786206a87",
+    "research/check_canonical_global_frame.py": "2b15fabe334ff1ab957b0bd81e9c956682156fc509292d27a29d8fe284f9c465"
+  },
+  "evidence": [
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-switch-01-o2.json",
+      "sha256": "2cdb6325d4b28580c9131b62368163998b3130c105a61900715fbf876b3851bd",
+      "passes": [
+        "branchPC=5c4ee visits=485",
+        "branchPC=5c4f6 visits=138",
+        "branchPC=5c4fc visits=2",
+        "branchPC=5c506 visits=136",
+        "branchPC=5c511 visits=417",
+        "branchPC=5c526 visits=6",
+        "branchPC=5c530 visits=270",
+        "PASS native Tape switch nodes visits=1040 checks=1090553360 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, sentinel/stable/changing/completed switch branches, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape switch contracts all late reads=98 sentinel/stable/retune/progress/completion, mode/address/capacity rollback and zero allocations"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-switch-02-sanitized.json",
+      "sha256": "56dec67e5808691ed91bd043c1a8e5a06a8e5f71e48047ac5459f9292c891257",
+      "passes": [
+        "branchPC=5c4ee visits=485",
+        "branchPC=5c4f6 visits=138",
+        "branchPC=5c4fc visits=2",
+        "branchPC=5c506 visits=136",
+        "branchPC=5c511 visits=417",
+        "branchPC=5c526 visits=6",
+        "branchPC=5c530 visits=270",
+        "PASS native Tape switch nodes visits=1040 checks=1090553360 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, sentinel/stable/changing/completed switch branches, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape switch contracts all late reads=98 sentinel/stable/retune/progress/completion, mode/address/capacity rollback and zero allocations"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-saturation-controls-01-o2.json",
+      "sha256": "c7b26c11681ef09401f881c39140c51db681044d7e9f3e226ef16cc721d43142",
+      "passes": [
+        "PASS native Tape saturation controls nodes visits=256 checks=268443904 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, actual P143 reuse, saturation controls and scratch, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape saturation-control contracts all late reads=56 current P143 helper, mode/address/stack and last-store capacity rollback, zero allocations"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-saturation-controls-02-sanitized.json",
+      "sha256": "2d4adad4e5c1b1ce70b865f42a6c38c07935f6297e439006bd34c983d4b10821",
+      "passes": [
+        "PASS native Tape saturation controls nodes visits=256 checks=268443904 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, actual P143 reuse, saturation controls and scratch, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape saturation-control contracts all late reads=56 current P143 helper, mode/address/stack and last-store capacity rollback, zero allocations"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/tape-controls-combined-01.json",
+      "sha256": "aeebca51f3615fe8498b9e349cd2798fbf0677368416cf956bf481ae7c3da994",
+      "operations": 18,
+      "native_cases": 14,
+      "cli_passed": true,
+      "python_unit_tests": 10,
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "retained_failures": [
+    {
+      "name": "switch-candidate-02-branches.json",
+      "sha256": "b5ae9d8dc65475718dc7a083f96028293c49ab820e4a307bfee365fb71c75e9f"
+    },
+    {
+      "name": "switch-contract-candidate-04-sanitized.json",
+      "sha256": "95fef135428ffd0521bc8f1cce60695470bebf4314b97ecf18a98f77b6127595"
+    },
+    {
+      "name": "switch-address-fixture-failure-replay.json",
+      "sha256": "fa93c5b13345b053023fcf1943e412a54d0d5b410b55e3d3fec646c7eec58c50"
+    },
+    {
+      "name": "saturation-controls-candidate-01-o2.json",
+      "sha256": "1ed962474dc07f314a053b4a33f01fa952c12a5a01d619469b6a7cb8fd9d7c1e"
+    },
+    {
+      "name": "saturation-controls-build-failure-replay.json",
+      "sha256": "a04114ce178247d0f2478f6028e68c18834bf4e92062a5e3e0c5f8d6b94e6311"
+    }
+  ],
+  "limits": [
+    "Full SR/condition flags remain separately owned.",
+    "No saturation-audio/full-template/live-lifetime or ordinary Tape wet-path activation claim.",
+    "SDK/ARM/device/desktop VST3 were not rebuilt for this component stage.",
+    "Earlier SDK browser matching-row failure remains unresolved intermittent evidence; three focused unchanged-predicate replays passed."
+  ]
+}

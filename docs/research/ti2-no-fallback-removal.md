@@ -508,3 +508,40 @@ The native MPC adapter passes its resource-backed state and note-on review
 for all 257 programs, including Init. The initial MPC fixture lacked newer
 distortion and Character resources. The complete fixture passes with the
 same validation requirements. MPC callback timing remains unmeasured here.
+
+The [Tape switching/saturation-control stage](ti2-native-tape-controls.md) adds
+P5C4E2 and P5BD0E (50 registry identities), reusing the maintained P143 body
+through a native atomic leaf API. Original/copy optimized and sanitizer cohorts
+pass 1,040 switch visits/1,090,553,360 exact RAM/register checks and 256 saturation
+control visits/268,443,904 checks each. All seven switch branch witnesses, 154
+missing-read contracts, copied dispatch, stack/capacity/mode/address guards,
+pending-table forwarding and zero allocations pass. Fourteen related native
+regressions and actual CLI/source/effect extraction checks pass. Saturation audio,
+filters/nested nodes and real full-template/shared-state/lifecycle joins remain
+open; ordinary Tape wet playback and complete fallback removal remain unfinished.
+
+The [native Tape saturation audio stage](ti2-native-tape-saturation-audio.md)
+adds P5BD34 and its real conditional P5BD77 prescale to the copied-code registry
+(51 identities). Optimized and ASan/UBSan original/copy checks each pass3,456
+visits and3,623,992,704 exact RAM/register comparisons, including native copied
+graph dispatch. Contracts cover748 missing reads, geometry/stack/capacity and
+late-graph rollback with zero allocations. Fifteen related native cases and
+actual CLI/source/extraction checks pass; the ordinary-render probe remains
+byte-identical against ab56f2c6. Initial invalid-MMU and reversed synthetic curve
+fixtures, plus the inherited keyfollow CLI expectation, remain retained failures.
+Remaining color/filter and complete-template/control/global/lifecycle joins keep
+ordinary Tape wet playback approximate. Hard4 and wider continuous source/output
+ownership also remain open. Complete fallback removal is still unfinished.
+
+The [Tape color and relative-branch stage](ti2-native-tape-color.md) adds four
+concrete native bodies and a55-identity registry: P54DF3, P5ABDA, P595BD with
+Tape bandpass/direct continuation, and P596A1. Original/copy optimized and
+ASan/UBSan cohorts each pass2,440 visits/2,558,605,960 whole-RAM/register checks,
+including4..512-word filter vectors and native copied dispatch. Contracts pass
+133 missing reads, ordered/late rollback, stack/count/callback/mode guards and
+zero allocations. Full-template exploratory admission still rejects actual
+multiple copies of one source body; that binding/return-context defect is now
+identified, not hidden by a different processor. The complete native build also
+needs its explicit-include rerun after one auto-discovery invocation returned an
+empty include path. Ordinary Tape wet playback, Hard4 and wider source/output
+ownership remain open. Complete fallback removal is unfinished.

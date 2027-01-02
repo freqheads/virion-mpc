@@ -1,0 +1,310 @@
+{
+  "scope": "Native P5BD34 Tape saturation audio and conditional P5BD77 prescale; original/copied bodies and copied native graph dispatch, not ordinary wet-path activation",
+  "base_revision": "ab56f2c66f7e5beb61a021104a6e661859d0fe4f",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "registry_identities": 51,
+  "visits_per_reference_build": 3456,
+  "exact_ram_register_checks_per_reference_build": 3623992704,
+  "prescale_calls_per_reference_build": 1728,
+  "main_loop_entries_per_reference_build": 3456,
+  "requested_pairs_per_reference_build": 39352,
+  "max_error": 0,
+  "missing_read_contracts": 748,
+  "processing_allocations": 0,
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "source_sha256": {
+    "Makefile": "212fb31049653f1a642b2207bda643f514fddf8758be3e92f0c79d7316be32a3",
+    "include/virion/ti2_canonical_tape_saturation_audio.hpp": "60c5dfa307471fedce7abc89418d181fb459e4f6f717b7eda43ee6ddba9c0c18",
+    "include/virion/ti2_canonical_fx_code.hpp": "6364127fe0fa46f07d07c39fae86e06ee7f2e449408426a4e509899ba0a41cd9",
+    "include/virion/ti2_canonical_threaded_fx_graph.hpp": "375bbcf40e9af5f3f526e416695c661396fe3407f35a6132f50755f045a158dc",
+    "comparison/reference/canonical_tape_saturation_audio_check.cpp": "bf12ee6e244196ab947f5c7bd81485cba316e732d06ff40935346dd6ed0255a2",
+    "tests/ti2_canonical_tape_saturation_audio_test.cpp": "8ab223d5632374c020568719d86bf49478eb3a27fc0995a9d793e3aeb9bd06e4",
+    "tests/source_cli_test.py": "a968ae97af431cdb3470529ef87e8ee5cf4fce3de6810554a719ccc721214664",
+    "research/check_canonical_global_frame.py": "eb99dffe2deb3bd44ed0c19e68de60ee6ab4317c8cae7842689e7f5cfc7dc9ca",
+    "docs/RUNTIME_DSP.md": "b902f14883010223e2f2d1a13ba1467962b763d3e50ec85e0351f7b5dd0ac274",
+    "docs/research/ti2-native-tape-saturation-audio.md": "8b4caae2d49682e93422d754e29c562f3c024b81f22e3601f5ff07d6c18dcbd9",
+    "docs/research/ti2-no-fallback-removal.md": "1db153e58c82ed517cd3d958983766f651c4e97298bddb905ff6a794e80129c2"
+  },
+  "evidence": [
+    {
+      "private_receipt": "private/tape-saturation-audio/native-03-o2-mmu.json",
+      "sha256": "397ddfc344a5bd901b030c4b0cfeb7cedf9031c3869d7a9da77f8681309a6180",
+      "scope": "Original/copied O2 reference and registry passed; overall driver failed the old synthetic fixture. Not an overall passing gate.",
+      "checks": [
+        {
+          "name": "original",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape saturation audio visits=3456 checks=3623992704 preScaleCalls=1728 vectorLoopEntries=3456 requestedPairs=39352 maxError=0; original/copy bodies, current memory, independent RAM/registers, 4-64 word vectors, conditional prescale, signed prefixes, partial overlap, actual curve and physical long scratch, aliases and no allocation; initial256 samples/RNG order preserved, full5x10x4x8 factorial appended; loop bodies execute inside original counted-loop step, native copied registry dispatch; no per-instruction timing or ordinary playback qualification"
+          ]
+        },
+        {
+          "name": "native",
+          "exit": -6,
+          "passes": []
+        }
+      ],
+      "source_stable": null,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/native-04-sanitized.json",
+      "sha256": "38584211735d0e488745b4b4199fd57394ac2867cb314b1bf2b10df741b90bd2",
+      "scope": "Original/copied ASan/UBSan and native contract all pass on corrected fixture.",
+      "checks": [
+        {
+          "name": "original",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape saturation audio visits=3456 checks=3623992704 preScaleCalls=1728 vectorLoopEntries=3456 requestedPairs=39352 maxError=0; original/copy bodies, current memory, independent RAM/registers, 4-64 word vectors, conditional prescale, signed prefixes, partial overlap, actual curve and physical long scratch, aliases and no allocation; initial256 samples/RNG order preserved, full5x10x4x8 factorial appended; loop bodies execute inside original counted-loop step, native copied registry dispatch; no per-instruction timing or ordinary playback qualification"
+          ]
+        },
+        {
+          "name": "native",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape saturation audio registry/prescale/loop/stack/geometry contracts, all missing reads=748, ordered-store and late-graph rollback, pending forwarding and zero allocations"
+          ]
+        }
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/native-contract-01.json",
+      "sha256": "08805cb266d9e56f3c3b866c69450ce957b3fe87ad75de3e62cfa4e411b7427c",
+      "scope": "Corrected native contract passes at O2 and ASan/UBSan.",
+      "checks": [
+        {
+          "name": "o2",
+          "exit": 0,
+          "passes": []
+        },
+        {
+          "name": "o2",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape saturation audio registry/prescale/loop/stack/geometry contracts, all missing reads=748, ordered-store and late-graph rollback, pending forwarding and zero allocations"
+          ]
+        },
+        {
+          "name": "sanitized",
+          "exit": 0,
+          "passes": []
+        },
+        {
+          "name": "sanitized",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape saturation audio registry/prescale/loop/stack/geometry contracts, all missing reads=748, ordered-store and late-graph rollback, pending forwarding and zero allocations"
+          ]
+        }
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/combined-02.json",
+      "sha256": "d907971a18aad5da0e9fb73e6f7f6f0aa5aa6f941970642b4be49b8c39516be6",
+      "scope": "Fifteen related native cases and CLI pass; subsequent inherited source CLI expected old default and failed. Not an overall passing gate.",
+      "checks": [
+        {
+          "name": "make",
+          "exit": 0,
+          "passes": []
+        },
+        {
+          "name": "ti2_canonical_tape_saturation_audio-test",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape saturation audio registry/prescale/loop/stack/geometry contracts, all missing reads=748, ordered-store and late-graph rollback, pending forwarding and zero allocations"
+          ]
+        },
+        {
+          "name": "ti2_canonical_tape_switch-test",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape switch contracts all late reads=98 sentinel/stable/retune/progress/completion, mode/address/capacity rollback and zero allocations"
+          ]
+        },
+        {
+          "name": "ti2_canonical_tape_saturation_controls-test",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape saturation-control contracts all late reads=56 current P143 helper, mode/address/stack and last-store capacity rollback, zero allocations"
+          ]
+        },
+        {
+          "name": "ti2_canonical_filter_voice-test",
+          "exit": 0,
+          "passes": [
+            "PASS canonical Moog sparse reads, actual tap stores, noalloc, journal copy and late/capacity rollback"
+          ]
+        },
+        {
+          "name": "ti2_canonical_tape_gates-test",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape activity/skip/quiet registry/rollback contracts all late reads=36 mode/entry/stack/capacity rollback and zero allocations"
+          ]
+        },
+        {
+          "name": "ti2_canonical_tape_arithmetic-test",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape arithmetic registry/rollback contracts all late reads=44 mode/entry/two-store shift/capacity rollback and zero allocations"
+          ]
+        },
+        {
+          "name": "ti2_canonical_tape_scalars-test",
+          "exit": 0,
+          "passes": [
+            "PASS native Tape scalar registry/rollback contracts all late reads=57 mode/entry/stack/capacity rollback and zero allocations"
+          ]
+        },
+        {
+          "name": "ti2_canonical_fx_code-test",
+          "exit": 0,
+          "passes": [
+            "PASS copied-code native scalar graph, real signal forwarding/null endpoint, noalloc, mapped return PCs, binding admission and late epoch/capacity/budget rollback"
+          ]
+        },
+        {
+          "name": "ti2_canonical_threaded_fx_graph-test",
+          "exit": 0,
+          "passes": [
+            "PASS native joined graph cells=168 noalloc/five-nodes/missing/mode/context/capacity/budget/unknown-node+descriptor+receiver/late rollback maxWrites=3618"
+          ]
+        },
+        {
+          "name": "ti2_canonical_compiled_fx-test",
+          "exit": 0,
+          "passes": [
+            "PASS real construction-to-native gain binding, pending P/X publication, authenticated-body equality, owner/manifest/code rejection, atomic metadata and zero allocations"
+          ]
+        },
+        {
+          "name": "ti2_canonical_program_fx-test",
+          "exit": 0,
+          "passes": [
+            "PASS native E04/E65 supervisor prefix/geometry/compiled FX/return and special audio dispatch, forwarded actual input, late and epoch rollback, mode/stack/capacity admission and zero allocations"
+          ]
+        },
+        {
+          "name": "ti2_canonical_delay_construction-test",
+          "exit": 0,
+          "passes": [
+            "PASS shared native delay constructor, clear/writer/reader registry, capacity/clock/ratio contracts, untouched single-bank words, real MAIN dispatch, checked null, late rollback, mode/capacity rejection and zero allocations"
+          ]
+        },
+        {
+          "name": "ti2_program_code_relocation-test",
+          "exit": 0,
+          "passes": []
+        },
+        {
+          "name": "ti2_descriptor_compiler-test",
+          "exit": 0,
+          "passes": [
+            "PASS original descriptor constructor emission, reference census, scalar/vector lifetimes, global deduplication, preserved immediates, guarded relocation, transaction rollback and512 allocation-free visits"
+          ]
+        },
+        {
+          "name": "ti2_control_tape_delay-test",
+          "exit": 0,
+          "passes": []
+        },
+        {
+          "name": "python",
+          "exit": 0,
+          "passes": [
+            "PASS: sparse native CLI presets, SysEx/MIDI lossless extraction, conversion/render equivalence, output guards"
+          ]
+        },
+        {
+          "name": "python",
+          "exit": 1,
+          "passes": []
+        }
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/cli-corrected-03.json",
+      "sha256": "d884351808c89a048ae5e37031649d5f83bfd2450f477310f74428c71f3264cc",
+      "scope": "Actual CLI, all six source CLI and four extraction cases pass with corrected default equivalence assertion.",
+      "checks": [
+        {
+          "name": "make",
+          "exit": 0,
+          "passes": []
+        },
+        {
+          "name": "python",
+          "exit": 0,
+          "passes": [
+            "PASS: sparse native CLI presets, SysEx/MIDI lossless extraction, conversion/render equivalence, output guards"
+          ]
+        },
+        {
+          "name": "python",
+          "exit": 0,
+          "passes": [
+            "OK"
+          ]
+        },
+        {
+          "name": "python",
+          "exit": 0,
+          "passes": [
+            "OK"
+          ]
+        }
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/ordinary-render-compatibility.json",
+      "sha256": "9d64c9cc9c6b6d6394000af2c919b5ff6d2e49535f078d641f57b196551717d7",
+      "scope": "Same-platform default renderer byte-identical over15,360,480 bytes against ab56f2c6; compatibility, not original TI2 parity.",
+      "equal": true,
+      "bytes": 15360480
+    }
+  ],
+  "retained_failures": [
+    {
+      "name": "interrupted-launch.json",
+      "sha256": "604888392537e4a94483eca4c89868787d00561257deea8b80e14379f29ba11d"
+    },
+    {
+      "name": "native-02-o2.json",
+      "sha256": "1fb2c2e66a2572eafe7e460e172a863dcb2420c8b5e21ae31f38604554dd3f3d"
+    },
+    {
+      "name": "native-first-fixture-diagnostic.json",
+      "sha256": "a10d209efe1ea999281897c85498e04ba589e125c6014a106cd1468f28d56a62"
+    },
+    {
+      "name": "fixture-curve-correction.json",
+      "sha256": "00a7d2614f5f96c0972d135b41147f19222e2384852e03dd82182aa4f9f28cc1"
+    },
+    {
+      "name": "combined-01.json",
+      "sha256": "b1d37617f8b8ab33c14b755952b467f89049c31cc660d1947dc22d4efb2f1c3d"
+    },
+    {
+      "name": "source-cli-default-replay.json",
+      "sha256": "ef808f33b16c2b4f40090013cb406cf69524af7ec77ea69e636e83511e4e8ef6"
+    }
+  ],
+  "limits": [
+    "Whole-RAM comparison counts include unchanged cells; these are not independent audio samples.",
+    "Original qualification covers4..64 output words; bounded native API admits4..512. Complete SR/condition flags remain separately owned.",
+    "Fifteen related native cases passed in combined02 before its inherited source CLI expectation failed; corrected CLI/source CLI/extraction pass separately with unchanged production DSP.",
+    "No SDK/ARM/device/desktop rebuild or complete-template/global/control/lifecycle activation. Tape approximate wet path, Hard4 and wider source/output ownership remain open."
+  ]
+}
