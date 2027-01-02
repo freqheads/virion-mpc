@@ -1522,7 +1522,7 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
                     const auto advance=[&](bool admitted){
                         const auto now=cursor.counters.instructions;
                         const auto quiet=nativeDeadline>now?nativeDeadline-now:0;
-                        return midiQueue?midi::step(cursor,read,writes,admitted):
+                        return midiQueue?midi::step(cursor,read,writes,admitted,code):
                                          tempo::step(cursor,read,writes,admitted,end,quiet,code);
                     };
                     const auto atEnd=[&](){

@@ -329,7 +329,7 @@ expanded phase history. Slave requires the Classic atlas even when OSC2 is Saw.
 | Classic pair, Sync, FM and Sub | Eligible imported Classic pairs use the [recovered keyfollow slope](ti2-classic-keyfollow.md). `oscillatorSample`, `oscillatorAt` and the normal source mixer still use portable processing in some modes. | Use the recovered P430 owner and qualified mixed Split routing in normal playback. |
 | OSC3 and Slave | `oscillatorSlaveSample` and the ordinary OSC3 renderer still approximate the third-source path, including its shared waveform, pitch and phase history. | Reach P56421/P4F946 from normal note admission and retain the expanded voice owner through release and reuse. |
 | HyperSaw | Active HyperSaw uses the native Curve, Sub Mix and applicable Cross-Sync resources. | Route live descriptor and controller words, random state, pitch and quality changes through the original compiled graph schedule. |
-| Wavetable and Wave PWM | TI2 modes use the selected decoded identity and native word samplers. Eligible OSC2 notes use recovered high-Fine pitch and immediate ROM reads. Other starts still use the modeled cache wait. | Use the current TI2 cache descriptors and actual loader, cache service, partial-table and retirement events. Connect compiled source controls and history. |
+| Wavetable and Wave PWM | TI2 modes use the selected decoded identity and native word samplers. Eligible OSC1 and OSC2 notes read ROM immediately. Eligible OSC2 notes also use recovered high-Fine pitch. Other starts still use the modeled cache wait. | Use the current TI2 cache descriptors and actual loader, cache service, partial-table and retirement events. Connect compiled source controls and history. |
 | Grain and Formant | `grainSample` uses the decoded table and the native grain window, with work-pitch and frame adaptation in the ordinary Engine. | Execute the selected model in `compiled_source` with the live compiler records, native clocks, buffers and histories. |
 
 P565BA is the per-voice work graph. Its census and physical-binding stages
@@ -459,6 +459,105 @@ transmit-ring routine. Optimized and UBSan original comparisons each pass
 516,555 immediate-parser checks and 33 echo scenes, including wraparound and
 the expected transmit interrupt. The parser still needs the live note-dispatch
 caller.
+
+### OSC1 ROM startup
+
+Plain oscillator-1 wavetable notes using ROM identity zero now read the ROM
+from their first source vector when the imported note begins in fixed phase
+with a single lane, supports the verified raw pitch path, and has the tested
+neutral Fine and Detune settings. Sync, portamento, initial-phase routing,
+Classic FM and wavetable FM exclude the automatic route. A held note that
+already read ROM keeps that residency if an edit switches it to a two-tap mode.
+
+For the source-isolated Plugged KS derivative, the native pitch calculation
+produces the original increment of 76,937 without using the captured pitch as
+an input. All 64 first-vector phase words match on both ROM and streamed
+variants. The ROM note's native audio now matches the previous forced-resident
+comparison. The streamed source remains a null control. The original stream
+initially selects a pending descriptor with scale zero and publishes the
+allocated descriptor before its next source visit. That transition still needs
+the original cache owner in ordinary playback.
+
+The optimized and UBSan tests exercise the primary and worker paths, both FM
+exclusions, held edits and free-phase controls. Native audio for the six other
+paired source controls remains byte-identical. The focused MPC adapter,
+desktop VST3 validator and targeted VST3 host playback checks pass. Across
+all 256 presets from the shipped MIDI banks, audio is byte-identical to
+`de65f038` in the 48 kHz notes 57/69/81 test. Neither bank contains a plain
+OSC1 identity-zero preset, so this bank test checks collateral changes.
+
+The archived User corpus has 22 plain oscillator-1 identity-zero occurrences
+among 3,328 programs. Three also have fixed phase, neutral Fine, zero stored
+Sync and FM, and zero in the newer Unison field. Their readback-matched
+original-version and upgraded native render pairs are byte-identical across
+the change. Neutron@ upgrades its v9 Unison selector from the old location to
+selector 3 and is therefore outside the single-lane admission.
+
+The authored Teknoid BC program still uses its original admission because its
+matrix targets oscillator initial phase. The final matched full-preset replay
+is byte-identical to baseline. Neutralizing only the phase destination admits
+the ROM path. In this derivative, adding OSC1 to the existing OSC2 route
+improves aligned residual by 0.0023 dBFS and raises spectral RMSE by 0.0089 dB.
+The two original edit-buffer WAVs are byte-identical with this MIDI recipe,
+which sends no Data Entry (CC6) events. This establishes the routing null
+for that inactive controller.
+
+### Data Entry at note admission
+
+One imported Data Entry leg targeting Osc Initial Phase now uses the TI
+Q23 accumulator and expanded depth for a single-lane fixed-phase OSC2
+plain ROM-zero start. The phase is latched at note admission. A held CC6 edit
+changes the next note's phase and leaves the sounding note's phase intact.
+The two ROM admission guards are independent of this correction.
+
+The positive and negative endpoint, midpoint, upper saturation and
+held-to-retrigger controls match all 1,088 words from 17 fixed first vectors.
+The maximum-depth CC64 and CC126 controls reproduce the original phase
+carriers 4,259,839 and 8,323,071. The no-CC and disconnected-route Teknoid
+controls remain byte-identical to baseline.
+
+Two expanded-depth full-output comparisons regress in onset spectral error
+by 1.004 and 1.457 dB despite the exact phase vectors. Forcing the immediate
+ROM read in an analysis control reverses both spectral deltas, but a
+sample-residual regression remains. The existing admission guards stay in
+place. A zero publication stays a valid result and enters Virion's existing
+free-phase allocation. The half-word control with A163=64, amount −32 and
+CC6=127 catches the previous fixed-phase word of 1. The free-phase waveform
+still needs the retained random and voice owner.
+
+## Timed MIDI system and channel messages
+
+The retained receive worker runs the original system-message table lookup,
+reserved message returns, parser reset, Active Sense, Stop and two
+packet-initialization bodies. The Active Sense panel timer uses the retained
+counter and clears the activation word at expiry. Its subsequent receiver
+call and reset are a separate continuation.
+
+Start and Continue carry the nested return context through tempo publication,
+the live program-hook literal return and the shared secondary phase reset.
+Clock advances the live timebase, phase and selector words through both early
+routes and the late route, including the zero clamp. The next boundaries are
+phase reconciliation and the priming call.
+
+With genuine memory mappings, the optimized and UBSan reference runs each
+pass 282,267 instruction-state checks across 97 system-message scenes. These
+include all 16 status bytes and 6 Start/Continue phase resets. Seventy-five
+scenes return through the receive loop and 22 reach explicit continuations.
+The 16 panel cases add 10,733 exact checks and reach both timeout controls.
+Each retirement compares registers, stack, instruction count, cycles and
+resulting writes. Native checks cover absent and changed program words,
+invalid context, unknown targets, journal capacity and zero allocations.
+
+The same receive loop now enters P5231D and P54FA5 with its real stack,
+saves M6, and reads the original handler table. Note On, velocity-zero
+Note On, Note Off, Program Change and running status reach P54F3C with the
+original part-routing arguments and three nested frames. The optimized and
+UBSan comparisons each pass 43,368 register, write and timing checks across
+eight messages.
+
+Ordinary streaming still needs to advance and retain the same board epoch
+across MIDI, channel fan-out and packet continuations, scheduler and voice
+histories, and the source-to-output graph.
 
 Normal MPC and VST3 playback still needs note admission, asynchronous cache
 service, cold boot and the physical voice histories on one retained timeline.

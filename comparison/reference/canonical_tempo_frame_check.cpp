@@ -191,27 +191,36 @@ int main(int argc,char** argv){
         unsigned receiveChecks=0, deferred=0, wrapped=0, immediate=0;
         unsigned parserChecks=0,noteMessages=0,programMessages=0,systemMessages=0,echoes=0;
         unsigned returned=0,echoWrites=0,echoWakeups=0,txRequests=0,echoWraps=0;
-        for(unsigned scene=0;scene<273;++scene) {
+        unsigned systemChecks=0,systemReturned=0,systemBoundaries=0;
+        unsigned transportVisits=0,transportResetPublications=0;
+        unsigned panelChecks=0,panelReturned=0,panelTimeouts=0;
+        unsigned channelChecks=0,channelMessages=0;
+        constexpr unsigned firstSystem=273, extraClockScene=369, firstPanel=370, firstChannel=firstPanel+16;
+        for(unsigned scene=0;scene<firstChannel+8;++scene) {
             constexpr unsigned ring=0x5a000, wrapEnd=ring+0x7fd;
             const bool parser=scene>=128;
             const bool nestedEcho=scene>=256&&scene<272;
             const bool liveHdi=scene==272;
-            const auto family=nestedEcho?3u:liveHdi?5u:scene%8;
+            const bool channel=scene>=firstChannel;
+            const bool activePanel=scene>=firstPanel&&!channel;
+            const bool system=scene>=firstSystem&&scene<firstPanel;
+            const bool extraClock=scene==extraClockScene;
+            const auto family=channel?(scene-firstChannel)%4:system?4u:nestedEcho?3u:liveHdi?5u:scene%8;
             const bool echo=parser&&(nestedEcho||family==5);
             const bool direct=!parser&&scene%4==0;
             const auto destination=scene%2?wrapEnd:ring+0x31;
             constexpr unsigned txRing=0x4c800, txWrapEnd=txRing+0x27f;
             const unsigned txOffset=(scene/8)%2?txWrapEnd:txRing+0x31;
             const unsigned initialControl=liveHdi?0:(scene/16)%2?2:0;
-            if(liveHdi) {
-                // The isolated IRQ contrast starts with fresh peripheral FIFO
-                // and latch state on the same mapped firmware memory.
+            if(liveHdi||scene==firstSystem) {
+                // Start the IRQ contrast and the following independent system
+                // cohort with fresh peripheral FIFO and latch state.
                 original.reset();
                 px.reset();
                 py=std::make_unique<Peripherals56367>();
                 px=std::make_unique<Peripherals56362>(py.get());
                 original=std::make_unique<DSP>(memory,px.get(),py.get());
-                px->write(hdi::hpcr,0x40);
+                if(liveHdi)px->write(hdi::hpcr,0x40);
             }
             px->write(hdi::hcr,initialControl);
             hdi::Snapshot port;
@@ -228,6 +237,8 @@ int main(int argc,char** argv){
                 {0x5586a,1},{0x482be,1},{0x55866,scene%3+1},
                 {0x55863,destination},{destination,0x123456}
             };
+            std::map<unsigned,int> systemWords;
+            unsigned systemCode=0,systemTarget=0,transportEnabled=0,timingTarget=0;
             if(parser) {
                 const std::array<std::array<unsigned,3>,8> bytes{{
                     {0x90,60,100},{0x82,72,47},{0xc1,23,0},{64,96,0},
@@ -251,13 +262,60 @@ int main(int argc,char** argv){
                 inputWords[0x29]=txOffset;
                 inputWords[txOffset]=0x123456;
             }
+            if(system) {
+                const auto ordinal=extraClock?0x18u:scene-firstSystem;
+                systemCode=0xf0+(ordinal&15);
+                const auto tableAddress=0x482d1+(ordinal&15);
+                systemTarget=memory.get(MemArea_Y,tableAddress);
+                transportEnabled=(ordinal>>4)&1u;
+                const int clockNow=ordinal&32?0x56321:0x23654;
+                constexpr int clockReference=0x38000;
+                const int phaseContinuation=ordinal&64?0x54075:0x54011;
+                const auto phaseHistory=ordinal/32;
+                const int clockTolerance=extraClock?0:(systemCode==0xf8||(ordinal&32)?0x200000:0x10000);
+                timingTarget=clockNow<clockReference?unsigned(phaseContinuation):0x54056u;
+                systemWords={{tableAddress,int(systemTarget)},{0x53eb2,int(transportEnabled)},
+                             {0x53eb9,0x54321},{0x53eba,0x65432},{0x53ec6,clockTolerance},
+                             {0x53ec7,0x23456},{0x55868,clockNow},{0x55865,clockReference},
+                             {0x53ecf,phaseContinuation},{0x53eb7,ordinal&64?-0x34567:0x23456},
+                             {0x53eb8,0x654321},{0x53ec0,0x34567},{0x53ec1,ordinal&32?0x718000:0x45678},
+                             {0x53ebb,extraClock?0:0x158},{0x53ebf,0x3456},{0x53ecd,0x7f1000},{0x53ece,0x3357},
+                             {0x4a,0x1337},
+                             {0xb57,phaseHistory==0?0:phaseHistory==1?0x10000:-0x10000},{0x5586b,0x180}};
+                inputWords[0xff]=int(dsp_lab::sign_extend(systemCode<<16,24))|0x1234;
+                inputWords[0x27]=inputWords[0x28]=0x180;
+                inputWords[0xb57]=0;
+                inputWords[0x53eba]=systemWords.at(0x53eba);
+                for(const auto& word:systemWords)memory.set(MemArea_Y,word.first,unsigned(word.second)&0xffffffu);
+            }
+            if(activePanel) {
+                constexpr std::array<int,8> elapsed{0,1,0x2ec,0x2ed,0x2ee,0x2ef,0x7ffffe,0x7fffff};
+                inputWords[0x482c9]=0x10000;
+                inputWords[0x482c8]=elapsed[(scene-firstPanel)%elapsed.size()];
+                inputWords[0x482c2]=scene-firstPanel>=elapsed.size()?midi::returnBody:0x522be;
+                inputWords[0x482be]=0;
+                inputWords[0x25]=inputWords[0x26]=0xff;
+                inputWords[0x27]=inputWords[0x28]=0x180;
+            }
+            const bool zeroVelocity=channel&&scene==firstChannel+4;
+            if(channel) {
+                if(zeroVelocity)inputWords[0x81]=0x1234;
+                systemWords[0x16]=memory.get(MemArea_Y,0x16);
+                if(systemWords[0x16]!=1)return 2;
+                for(unsigned handler:{0x54f9eu,0x54f9fu,0x54fa2u})
+                    inputWords[handler]=int(memory.get(MemArea_X,handler));
+            }
             for(const auto& [where,word]:inputWords)
                 memory.set(MemArea_X,where,unsigned(word)&0xffffffu);
             const auto read=[&](midi::Space space,unsigned where)->std::optional<int>{
                 if(space==midi::Space::x&&where==hdi::hcr)return nativeHdi->snapshot().control;
-                const auto known=inputWords.find(where);
-                return space==midi::Space::x&&known!=inputWords.end()?
-                    std::optional<int>(known->second):std::nullopt;
+                const auto& words=space==midi::Space::y?systemWords:inputWords;
+                const auto known=words.find(where);
+                return known!=words.end()?std::optional<int>(known->second):std::nullopt;
+            };
+            const auto program=[&](unsigned where)->std::optional<int>{
+                if(where!=midi::tempoProgramReturn)return {};
+                return int(dsp_lab::sign_extend(memory.get(MemArea_P,where),24));
             };
             dsp_lab::runtime::FixedWriteJournal<int,unsigned,64> journal;
             midi::Cursor cursor;
@@ -266,7 +324,7 @@ int main(int argc,char** argv){
             cursor.counters={original->getInstructionCounter(),original->getCycles(),true,false};
             auto& r=cursor.registers;
             r.m.fill(0xffffffu);
-            r.m[1]=scene%2?0x7f:0xffffffu;
+            r.m[1]=scene%2&&!channel?0x7f:0xffffffu;
             for(unsigned i=0;i<8;++i) {
                 r.r[i]=rng()&0xffffffu;r.n[i]=rng()&0xffffffu;
                 wr(EReg(Reg_R0+i),r.r[i]);wr(EReg(Reg_M0+i),r.m[i]);wr(EReg(Reg_N0+i),r.n[i]);
@@ -278,30 +336,36 @@ int main(int argc,char** argv){
             original->setPC(cursor.pc);
             const auto boundary=[&]{
                 const auto pc=cursor.pc;
-                return pc==midi::receiveTerminal||pc==midi::channelMessageEntry||
-                       pc==midi::systemMessageEntry||
+                return pc==midi::receiveTerminal||
+                       pc==(channel?midi::channelFanout:midi::channelMessageEntry)||
+                       pc==midi::panelTimeoutCall||
+                       (!system&&pc==midi::systemMessageEntry)||midi::systemReceiverBoundary(pc)||
                        (!parser&&pc==midi::shortImmediateEntry);
             };
             for(unsigned visit=0;!boundary();++visit) {
                 const auto pc=cursor.pc;
+                transportVisits+=pc==tempo::secondaryPhaseEntry;
+                transportResetPublications+=pc==0x5314d;
                 const auto require=[&](const char* label,auto actual,auto expected){
                     if(actual!=expected) {
                         std::cerr<<"receive scene="<<scene<<" pc="<<std::hex<<pc<<' '<<label
                                  <<" native="<<actual<<" original="<<expected<<std::dec<<'\n';
                         throw std::runtime_error("short receive comparison mismatch");
                     }
-                    if(parser)++parserChecks;else ++receiveChecks;
+                    if(channel)++channelChecks;
+                    else if(activePanel)++panelChecks;
+                    else if(system)++systemChecks;else if(parser)++parserChecks;else ++receiveChecks;
                 };
                 require("visit bound",visit<(parser?240u:80u),true);
                 const auto before=journal.size();
                 const auto count=cursor.counters;
                 const auto deadline=px->getTargetClock();
-                require("event",unsigned(midi::step(cursor,read,journal,false)),unsigned(midi::Status::eventBoundary));
+                require("event",unsigned(midi::step(cursor,read,journal,false,program)),unsigned(midi::Status::eventBoundary));
                 require("held PC",cursor.pc,pc);
                 require("held retires",cursor.counters.instructions,count.instructions);
                 require("held cycles",cursor.counters.cycles,count.cycles);
                 require("held stores",journal.size(),before);
-                require("step",unsigned(midi::step(cursor,read,journal,true)),unsigned(midi::Status::applied));
+                require("step",unsigned(midi::step(cursor,read,journal,true,program)),unsigned(midi::Status::applied));
                 original->execInterpreter();
                 require("PC",cursor.pc,unsigned(original->getPC().var));
                 require("SR",cursor.status,reg(Reg_SR));
@@ -329,7 +393,10 @@ int main(int argc,char** argv){
                         require("HCR board deadline",px->getTargetClock(),std::min(deadline,count.instructions));
                         if(liveHdi)require("TX request not yet serviced",original->hasPendingInterrupts(),false);
                         ++echoWakeups;
-                    } else require("RAM",unsigned(word.value)&0xffffff,memory.get(MemArea_X,word.address));
+                    } else {
+                        const auto area=word.address>>24?MemArea_Y:MemArea_X;
+                        require("RAM",unsigned(word.value)&0xffffff,memory.get(area,word.address&0xffffffu));
+                    }
                 }
                 if(liveHdi&&pc==tempo::detail::transmitReturn) {
                     const auto tick=nativeHdi->exec(count.instructions,hdi::DMA{{},true});
@@ -339,8 +406,71 @@ int main(int argc,char** argv){
                     ++txRequests;
                 }
             }
-            if(original->hasPendingInterrupts()!=liveHdi)return 2;
-            if(parser) {
+            if(original->hasPendingInterrupts()!=liveHdi) {
+                std::cerr<<"unexpected pending interrupt in scene "<<scene<<'\n';
+                return 2;
+            }
+            if(channel) {
+                constexpr std::array<unsigned,4> encoded{0x90,0x82,0xc1,0x90};
+                constexpr std::array<unsigned,4> first{60,72,1,64},second{100,47,23,96};
+                const auto event=encoded[family];
+                const auto tableAt=0x54f96+(event>>4)-unsigned(zeroVelocity);
+                const auto value2=zeroVelocity?0:second[family];
+                if(cursor.pc!=midi::channelFanout||cursor.nestedCount!=3||
+                   cursor.returns.top[0]!=0x54fc4||cursor.returns.top[1]!=0x52325||
+                   r.r[2]!=tableAt||r.r[5]!=unsigned(inputWords.at(tableAt))||
+                   r.b!=tempo::I(event&15)*0x1000000||
+                   journal.latest(0x54ec5)!=int(first[family]<<16)||
+                   journal.latest(0x54ec6)!=int(value2<<16)||
+                   midi::step(cursor,read,journal,true,program)!=midi::Status::eventBoundary)return 2;
+                ++channelMessages;
+            } else if(activePanel) {
+                const int elapsed=inputWords.at(0x482c8);
+                const bool timeout=elapsed==0x2ed;
+                const int count=std::min(elapsed+1,0x7fffff);
+                if(journal.latest(0x482c8)!=count||
+                   journal.latest(0x482c9)!=(timeout?std::optional<int>(0):std::nullopt))return 2;
+                if(timeout) {
+                    if(cursor.pc!=midi::panelTimeoutCall||cursor.returns.size!=1||
+                       cursor.returns.top[0]!=midi::receiveTerminal||
+                       midi::step(cursor,read,journal,true,program)!=midi::Status::eventBoundary)return 2;
+                    ++panelTimeouts;
+                } else {
+                    if(cursor.pc!=midi::receiveTerminal||cursor.returns.size||cursor.outerStatus)return 2;
+                    ++panelReturned;
+                }
+            } else if(system) {
+                unsigned expected=midi::receiveTerminal;
+                if(midi::systemReceiverBoundary(systemTarget))expected=systemTarget;
+                if(transportEnabled&&systemCode==0xf8) {
+                    expected=timingTarget==0x54075?midi::clockPrimeCall:midi::clockPhaseReconcile;
+                    if(timingTarget==0x54075) {
+                        if(journal.latest(0x53ecf)!=0x54011||journal.latest(0x53ec6)!=0x10000)return 2;
+                    } else if(timingTarget==0x54056) {
+                        if(journal.latest(0x53ecf)!=0x54075||journal.latest(0x53ecc)!=0x53f00)return 2;
+                    } else if(journal.latest(0x53ecd)!=0x1337||
+                              journal.latest(0x53ecc)!=(extraClock?0x53f00:0x101)||
+                              (extraClock&&journal.latest(0x53ebc)!=0))return 2;
+                }
+                if(cursor.pc!=expected) {
+                    std::cerr<<"system scene "<<scene<<" continuation "<<std::hex<<cursor.pc
+                             <<" expected "<<expected<<std::dec<<'\n';
+                    return 2;
+                }
+                if(expected==midi::receiveTerminal) {
+                    if(cursor.returns.size||cursor.nestedCount||cursor.outerStatus||cursor.tempoStatus)return 2;
+                    ++systemReturned;
+                } else {
+                    if(midi::step(cursor,read,journal,true)!=midi::Status::eventBoundary)return 2;
+                    ++systemBoundaries;
+                }
+                if(systemCode==0xfe&&(journal.latest(0x482c9)!=0x10000||journal.latest(0x482c8)!=0))return 2;
+                if((systemCode==0xf1||systemCode==0xf3)&&
+                   (journal.latest(0x482c0)!=0x101||journal.latest(0x482be)!=0))return 2;
+                if((systemTarget==0x540a6||systemTarget==0x558e2)&&
+                   (journal.latest(0x482c0)!=int(systemTarget+7)||
+                    journal.latest(0x482be)!=int(systemTarget+7)))return 2;
+            } else if(parser) {
                 if(family<=3) {
                     constexpr std::array<unsigned,4> status{0x90,0x82,0xc1,0x90};
                     constexpr std::array<unsigned,4> first{60,72,1,64},second{100,47,23,96};
@@ -398,6 +528,20 @@ int main(int argc,char** argv){
         std::cout<<"PASS retained immediate MIDI parser per-instruction; note_messages="<<noteMessages
                  <<" program_messages="<<programMessages<<" system_boundaries="<<systemMessages
                  <<" returned="<<returned<<" exact_checks="<<parserChecks<<'\n';
+        std::cout<<"PASS retained MIDI system dispatch; returned="<<systemReturned
+                 <<" receiver_boundaries="<<systemBoundaries<<" exact_checks="<<systemChecks<<'\n';
+        std::cout<<"PASS retained MIDI Active Sense panel countdown; returned="<<panelReturned
+                 <<" timeout_boundaries="<<panelTimeouts<<" exact_checks="<<panelChecks<<'\n';
+        if(channelMessages!=8)return 2;
+        std::cout<<"PASS retained MIDI channel receiver to program fan-out; messages="<<channelMessages
+                 <<" exact_checks="<<channelChecks<<'\n';
+        if(transportVisits!=6||transportResetPublications!=6) {
+            std::cerr<<"Start/Continue coverage visits="<<transportVisits
+                     <<" reset_publications="<<transportResetPublications<<'\n';
+            return 2;
+        }
+        std::cout<<"PASS retained MIDI Start/Continue through secondary phase history; visits="<<transportVisits
+                 <<" reset_publications="<<transportResetPublications<<'\n';
         std::cout<<"PASS retained MIDI echo through native HDI event; scenes="<<echoes<<" words="<<echoWrites
                  <<" wraps="<<echoWraps<<" wakes="<<echoWakeups<<" tx_pending="<<txRequests<<'\n';
         return 0;

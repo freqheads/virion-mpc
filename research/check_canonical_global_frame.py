@@ -22,6 +22,10 @@ def main():
     parser.add_argument('--asan', action='store_true', help='Also run the native contract with AddressSanitizer')
     parser.add_argument('--force-interpreter', action='store_true', required=True)
     boundary = parser.add_mutually_exclusive_group()
+    boundary.add_argument('--tape-saturation', action='store_true', help='Check Tape saturation control and processing on original and copied bodies')
+    boundary.add_argument('--tape-color', action='store_true', help='Check Tape Color resonance on original and copied bodies')
+    boundary.add_argument('--tape-color-coefficients', action='store_true', help='Check Tape Color coefficient driver and exact P5960E callback')
+    boundary.add_argument('--tape-biquad', action='store_true', help='Check full-State ordinary biquad on original and copied bodies')
     boundary.add_argument('--tape-gates', action='store_true', help='Check native Tape activity/skip/quiet nodes and copied-code registry contracts')
     boundary.add_argument('--tape-arithmetic', action='store_true', help='Check native Tape arithmetic/shift/bypass nodes and copied-code registry contracts')
     boundary.add_argument('--tape-scalars', action='store_true', help='Check native Tape scalar nodes, copied-code registry and native rollback/stack contracts')
@@ -74,7 +78,7 @@ def main():
     spec.loader.exec_module(diagnostics)
     comparison = ('tape_gates' if args.tape_gates else
                   'tape_arithmetic' if args.tape_arithmetic else
-                  'tape_scalars' if args.tape_scalars else
+                  'tape_scalars' if args.tape_scalars or args.tape_saturation or args.tape_color or args.tape_color_coefficients or args.tape_biquad else
                   'delay_construction' if args.delay_construction else
                   'source_midi_frame' if args.source_midi_frame else
                   'source_midi_controls' if args.source_midi_controls else
@@ -115,6 +119,14 @@ def main():
         'post_cache_frame': 'Native post-cache frame P5385B through pre-output P5385F, no host playback',
         'wait_esai': 'Native P5200A wait using real serial prelude, IRQs and physical ring-to-TX words',
     }[comparison]
+    if args.tape_saturation:
+        scope = 'Native Tape saturation control/audio, original/copy registers, RAM, pre-pass and physical aliases'
+    if args.tape_color:
+        scope = 'Native Tape Color resonance, original/copy registers, RAM and control aliases'
+    if args.tape_color_coefficients:
+        scope = 'Native Tape Color coefficient driver and P5960E callback, original/copy registers and RAM'
+    if args.tape_biquad:
+        scope = 'Native full-State ordinary biquad using the existing audio kernel, original/copy registers and RAM'
     report=dict(scope=scope,runs=[],ubsan=args.ubsan,native_asan=args.asan,
                 driver_sha256=sha256(Path(__file__).resolve()))
     scratch=None
@@ -215,7 +227,7 @@ def main():
             native_flags=[*flags,'-fsanitize=address'] if args.asan else flags
             original,native = scratch/'original',scratch/'native'
             commands = [
-                ('original-build', ['c++', *(native_flags if args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude else flags),
+                ('original-build', ['c++', *(native_flags if args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.tape_saturation or args.tape_color or args.tape_color_coefficients or args.tape_biquad or args.delay_construction or args.wait_esai or args.board_prelude else flags),
                                     '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     source_root/reference_source,
@@ -224,6 +236,14 @@ def main():
             ]
             if not authored or args.host_packet_controls:
                 arguments = [] if args.hdi08 else [seed, *(['--joined-clock'] if args.joined_clock or args.joined_midi_clock else [])]
+                if args.tape_saturation:
+                    arguments.append('--saturation')
+                if args.tape_color:
+                    arguments.append('--color')
+                if args.tape_color_coefficients:
+                    arguments.append('--color-coefficients')
+                if args.tape_biquad:
+                    arguments.append('--biquad')
                 commands.append(('original', [original, *arguments]))
             forced_mode = ['--forced-edit-buffer'] if args.host_packet_forced else []
             commands += [('authored-original', [original, seed, program, *forced_mode]) for program in authored]

@@ -1,11 +1,13 @@
 #pragma once
 #include "ti2_canonical_clock.hpp"
+#include "ti2_canonical_retirement.hpp"
 #include "ti2_chorus_filter_buffer.hpp"
 namespace virion::ti2::canonical_fixed_filter_nodes {
 using Word=wave_cache::Word;using Space=wave_cache::Space;using Journal=program_context::Journal;
 enum class Entry:unsigned {firstOrder=0x59525,firstOrderAdd=0x59587,biquad=0x596a1,scaledBiquad=0x59725};
 enum class Status {applied,invalidInput,missingWord,invalidAddress,capacity,unsupportedAddressing,unsupportedOverlap};
 struct Context {unsigned r3=0;std::array<unsigned,4> modifiers{};};
+using BiquadTerminal=modern_chorus::filter_buffer::BiquadTerminal;
 struct Result {unsigned r3=0,nextEntry=0,frames=0,source=0,destination=0;std::array<Word,2> firstOrderTerminal{};};
 namespace detail {
 inline Status convert(canonical_clock::Status s)noexcept{using S=canonical_clock::Status;return s==S::applied?Status::applied:s==S::missingWord?Status::missingWord:s==S::invalidAddress?Status::invalidAddress:s==S::capacity?Status::capacity:Status::invalidInput;}
@@ -19,7 +21,7 @@ inline bool overlap(unsigned a,unsigned n,unsigned b,unsigned m)noexcept{return 
 // are explicit preconditions. Partial buffer overlap uses the maintained
 // original prefetch/re-read schedule, including first-order wet-add nodes.
 // Audio final images may coalesce here; outer control journals retain order.
-template<class Read,class Writes=Journal>Status process(Entry entry,const Context& context,const Read& read,Writes& writes,Result& result)noexcept{
+template<class Read,class Writes=Journal>Status process(Entry entry,const Context& context,const Read& read,Writes& writes,Result& result,BiquadTerminal* terminal=nullptr)noexcept{
  if(entry!=Entry::firstOrder&&entry!=Entry::firstOrderAdd&&entry!=Entry::biquad&&entry!=Entry::scaledBiquad)return Status::invalidInput;
  for(auto m:context.modifiers){if(m>0xffffffu)return Status::invalidInput;if((m&0xffffu)!=0xffffu)return Status::unsupportedAddressing;}
  const bool first=entry==Entry::firstOrder||entry==Entry::firstOrderAdd;
@@ -42,12 +44,35 @@ template<class Read,class Writes=Journal>Status process(Entry entry,const Contex
  // First-order kernels never read Y3B/Y3C; unused local slots remain neutral.
  const auto readX=[&](unsigned at){return io.read(Space::x,at);};
  const auto storeX=[&](unsigned at,Word value){io.put(Space::x,at,value);return io.status==canonical_clock::Status::applied;};
- modern_chorus::filter_buffer::Result node;
+ modern_chorus::filter_buffer::Result node;BiquadTerminal nextTerminal;
  const unsigned descriptor=entry==Entry::firstOrder?0x5951f:entry==Entry::firstOrderAdd?0x59581:entry==Entry::biquad?0x5969b:0x5971f;
- const bool applied=modern_chorus::filter_buffer::run(descriptor,context.r3,frames,offset,coefficients,readX,storeX,node);
+ const bool applied=modern_chorus::filter_buffer::run(descriptor,context.r3,frames,offset,coefficients,readX,storeX,node,terminal?&nextTerminal:nullptr);
  if(io.status!=canonical_clock::Status::applied)return detail::convert(io.status);
  if(!applied)return Status::invalidInput;
  auto pending=writes;for(unsigned i=0;i<image.size();++i){const auto&e=*image.at(i);if(!pending.stage(e.address,e.value))return Status::capacity;}
- writes=pending;result={node.recordEnd,node.continuation,frames,source,destination,node.firstOrderTerminal};return Status::applied;
+ writes=pending;result={node.recordEnd,node.continuation,frames,source,destination,node.firstOrderTerminal};
+ if(terminal)*terminal=nextTerminal;return Status::applied;
+}
+
+// Full represented P596A1 state for a real threaded visit. Reuse the same
+// paired audio, prefetch and overlap semantics as the register-free API.
+template<class Read,class Writes=Journal>
+Status processBiquad(unsigned mode,canonical_registers::State& registers,const Read& read,Writes& writes,
+                     const canonical_registers::ReturnStack* stack)noexcept {
+ if(mode>0xffffffu||(mode&0x326c00u)||!stack||!stack->valid()||stack->size>61)return Status::invalidInput;
+ canonical_retirement::detail::Visit<Read,Writes> entry{read,writes,registers};
+ if(!entry.valid())return Status::invalidInput;
+ const Context context{registers.r[3],{registers.m[0],registers.m[1],registers.m[2],registers.m[3]}};
+ Result result;BiquadTerminal terminal;
+ const auto status=process(Entry::biquad,context,read,writes,result,&terminal);
+ if(status!=Status::applied)return status;
+
+ registers.r[1]=result.source+result.frames-1;registers.r[2]=result.destination+result.frames;
+ registers.r[3]=result.r3;registers.r[5]=result.nextEntry;registers.r[6]=0x3b;
+ registers.n[0]=result.frames/2-1;registers.n[1]=registers.n[2]=unsigned(terminal.prefix)&0xffffffu;
+ registers.n[3]=4;registers.n[6]=2;registers.m[6]=registers.m[0];
+ registers.x0=terminal.lastSource;registers.x1=terminal.previousOutput;registers.y0=terminal.previousSource;
+ registers.a=terminal.a;registers.b=terminal.b;
+ return Status::applied;
 }
 }

@@ -464,3 +464,20 @@ and exact-source replay remain retained. Eleven related native tests and actual
 CLI/source/effect extraction regressions pass. Delay switching, saturation/filter
 and complete-template/live-lifetime joins remain open; ordinary Tape wet playback
 and the broader all-fallback target are still unfinished.
+
+## Current source and Tape continuation
+
+The [source pipeline](ti2-native-source-pipeline.md) tracks the ordinary OSC1
+ROM startup admission and the canonical MIDI and board timeline separately.
+The [Tape graph](ti2-native-tape-scalars.md#delay-switch) traces recovered
+switch, saturation and Color processing through the original compiled
+records. The ordinary host still needs one continuous owner for the MIDI
+and voice lifecycle, streamed table state, signed-word bus and effects
+scheduling before those graph paths can replace the remaining DSP.
+
+The live Filter Bank XFade probe identifies the original contiguous section
+chains on Pine and Diva UXS and confirms their in-place signed 24-bit input.
+The native kernel matches 1,185 identified visits, including 75,840 output
+samples, 4,740 history words and 5,925 coefficient words. The observer also
+preserves the complete original render and all 512 preset values. Host
+admission remains pending on the upstream signed-word bus and lifecycle.
