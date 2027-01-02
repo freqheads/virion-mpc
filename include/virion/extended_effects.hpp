@@ -7,6 +7,8 @@
 #include "ti2_effect_send.hpp"
 #include "ti2_equalizer_controls.hpp"
 #include "ti2_filterbank_carrier.hpp"
+#include "ti2_tape_clock.hpp"
+#include "ti2_tape_delay_word.hpp"
 #include "ti2_vari_slope.hpp"
 #include <complex>
 #include <optional>
@@ -126,6 +128,9 @@ public:
     bool usesTICabinet() const noexcept {return tiCabinetProfile_;}
     void setTIEqualizerProfile(bool enabled) {
         if(enabled!=tiEqualizerProfile_){tiEqualizerProfile_=enabled;settingsPrepared_=false;}
+    }
+    void setTITapeClockProfile(bool enabled) {
+        if(enabled!=tiTapeClockProfile_){tiTapeClockProfile_=enabled;settingsPrepared_=false;}
     }
     void setTIVariSlopeProfile(bool enabled) {
         if(enabled==tiVariSlopeProfile_)return;
@@ -723,7 +728,20 @@ private:
         static constexpr double clocks[]{.125,.25,.5,.75,1,1.25,1.5,1.75,2};
         static constexpr double ratios[]{.25,.5,.75,1,4./3,2,4};
         delayL_=delayR_=delayTime_;
-        if(s.delayType==1){delayL_=60*clocks[s.tapeLeftClock]/tempo_;delayR_=60*clocks[s.tapeRightClock]/tempo_;}
+        if(s.delayType==1) {
+            const auto tempoWord=tiTapeClockProfile_?ti2::tape_delay::settledTempoWord(tempo_,rate_):std::nullopt;
+            if(tempoWord) {
+                const auto seconds=[&](unsigned clock) {
+                    const auto coefficient=ti2::tape_delay::clockedTempoCoefficients[clock];
+                    return ti2::tape_delay::clockedTempoTarget(*tempoWord,coefficient)/(128.*rate_);
+                };
+                delayL_=seconds(s.tapeLeftClock);
+                delayR_=seconds(s.tapeRightClock);
+            } else {
+                delayL_=60*clocks[s.tapeLeftClock]/tempo_;
+                delayR_=60*clocks[s.tapeRightClock]/tempo_;
+            }
+        }
         else if(s.delayType>=2){const double ratio=ratios[s.tapeRatio];delayL_*=std::min(1.,ratio);delayR_*=std::min(1.,1/ratio);}
         else if(s.delayMode>=2&&s.delayMode<=5){static constexpr double ping[]{.5,.75,.25,.875};delayR_*=ping[s.delayMode-2];}
     }
@@ -883,7 +901,7 @@ private:
     double legacyClockedReverbSamples_=0.;
     unsigned activeModules_=0;
     unsigned activeEqualizerBands_=0;
-    EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false;
+    EffectsSettings settings_{};ti2::EffectPresets presets_{};bool hasPresets_=false,atomizerAnchored_=false,tiTapeClockProfile_=false;
     double rate_=48000,tempo_=120,phase_=0,delayPhase_=0,ringPhase_=0,phaserPhase_=0,delayTime_=.375,delayL_=.375,delayR_=.375,reverbGain_=.8,predelaySeconds_=.02;
     double characterPole_=0,chorusPole_=0,bankPoleCoefficient_=0,combAge_=0,combFeedback_=0,bankFeedback_=0;
     double atomizerLength_=0,atomizerStep_=1;

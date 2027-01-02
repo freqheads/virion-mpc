@@ -341,6 +341,7 @@ public:
                                      baseSettings_.characterType==8&&!baseSettings_.ti2CharacterRawValid);
         extended_.setTIVariSlopeProfile(importedTI_&&!researchModels_);
         extended_.setTICarrierFilterBankProfile(importedTI_&&!expanded_&&!researchModels_);
+        extended_.setTITapeClockProfile(importedTI_&&!expanded_&&!researchModels_);
         extended_.setSettings(equalizerSettings(effective,rate_,importedTI_&&!expanded_), tempo);
         configureAnalogBoost();
         character_.configure(!baseSettings_.ti2CharacterRawValid && !expanded_ && !researchModels_ && baseSettings_.characterEnabled,

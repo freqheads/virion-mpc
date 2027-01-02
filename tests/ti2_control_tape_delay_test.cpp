@@ -17,6 +17,78 @@ static t::Resources synthetic(){t::Resources r;r.exponential.fill(0x400000);r.co
 static wo::Resources resources(){wo::Resources r;r.volume.hasSustainSlope=true;for(unsigned i=0;i<33;++i){r.volume.sustain[i]=int(std::int64_t(i)*i*8388607/1024);r.postmix.master[i]=int(std::int64_t(i)*8388607/32);}r.postmix.descriptorCount=2;r.postmix.descriptor[0]={0x51ec4,0x55440,0x520b7,12};r.postmix.descriptor[1]={0x51ec9,0x55440,0x520b7,28};for(auto& route:r.postmix.route)route={0x451ec4,0,1};return r;}
 static wo::Setup setup(){wo::Setup s;s.sampleRate=48000;s.owner=75;s.generation=1;s.graph={wo::Branch::absent,wo::Branch::present,wo::Branch::absent,wo::Branch::present,wo::Branch::absent,wo::Branch::absent,wo::Branch::absent,0};s.highpass={4194304,0,0};s.single={{0x7f0000,0x500000,0x400000,0x7f0000,true},{false,true,true},0x451ec4,0,8388607,0,0x7f0000,0x741e5};return s;}
 static wo::Visit visit(){wo::Visit v;v.classicEqPhaserNull=virion::ti2::classic_eq_phaser::ImmediateNull{};v.owner=75;v.generation=1;v.commonGain=0x400000;v.silence.countdown=1;v.program.voices=1;v.program.deadline=v.program.reload=0x33ae;v.patchVolumeCoordinate=0x500000;v.decrement=64;v.coefficients.values[0]={0x520b7,0};v.classicReverbNull=virion::ti2::classic_reverb::ImmediateNull{0,0};return v;}
+
+static void checkSampleVisits(const t::Resources& table,
+    const virion::ti2::distortion_classic_word::ControlResources& controls,
+    const t::Allocation& allocation,const t::Context& context,const std::vector<int>& initial,
+    t::Sources source,const t::Audio& input) {
+ const auto earlier=[](unsigned)->std::optional<t::Word>{return {};};
+ for(unsigned selected=1;selected<=3;++selected) {
+  auto blockMemory=initial,sampleMemory=initial;
+  auto blockContext=context,sampleContext=context;
+  blockContext.memory.data=blockMemory.data();
+  sampleContext.memory.data=sampleMemory.data();
+  t::Graph block,sample,blockNext,sampleNext;
+  assert(block.construct(selected,allocation,{})&&sample.construct(selected,allocation,{}));
+  t::Graph::Vector vector;
+  assert(!vector.step({0,0}));
+  assert(sample.begin(sampleNext,vector,table,controls,source,sampleContext,earlier));
+  assert(vector.step({input[0][0],input[1][0]}));
+  assert(!t::Graph::finish(vector,sampleContext,earlier));
+  vector.discard();
+  assert(sampleMemory==initial&&sampleContext.random.y4a==context.random.y4a);
+  if(allocation.identity) {
+   auto clearContext=sampleContext;
+   clearContext.bypass1FAF=-131072;
+   assert(sample.begin(sampleNext,vector,table,controls,source,clearContext,earlier));
+   assert(sampleNext.memory().clears()[0].count>0);
+   vector.discard();
+   sampleNext.commit();
+   assert(sampleMemory==initial);
+  }
+  for(unsigned visit=0;visit<8;++visit) {
+   auto settings=source;
+   if(visit>=3) {
+    settings.time+=0x70000;
+    settings.rightClock=0x80000;
+    settings.sync=0x30000;
+   }
+   sampleContext.bypass1FAF=blockContext.bypass1FAF=visit==6&&allocation.identity?-131072:0;
+   const auto previousRandom=sampleContext.random;
+   t::Audio expected{};
+   assert(block.process(blockNext,table,controls,settings,blockContext,input,expected,earlier));
+   allocation_probe::allocations=0;
+   allocation_probe::trackAllocations=true;
+   assert(sample.begin(sampleNext,vector,table,controls,settings,sampleContext,earlier));
+   assert(!sample.begin(sampleNext,vector,table,controls,settings,sampleContext,earlier));
+   assert(!vector.step({8388608,0}));
+   for(unsigned i=0;i<64;++i) {
+    const auto frame=vector.step({input[0][i],input[1][i]});
+    assert(frame&&(*frame)[0]==expected[0][i]&&(*frame)[1]==expected[1][i]);
+   }
+   assert(!vector.step({0,0}));
+   assert(sampleContext.random.y4a==previousRandom.y4a&&sampleContext.random.y4b==previousRandom.y4b);
+   assert(t::Graph::finish(vector,sampleContext,earlier));
+   assert(!t::Graph::finish(vector,sampleContext,earlier));
+   sampleNext.commit();
+   allocation_probe::trackAllocations=false;
+   assert(allocation_probe::allocations==0);
+   blockNext.commit();
+   assert(sampleMemory==blockMemory&&sampleContext.activity1F48==blockContext.activity1F48);
+   assert(sampleContext.random.y4a==blockContext.random.y4a&&sampleContext.random.y4b==blockContext.random.y4b);
+   assert(sampleNext.memory().allocation().descriptor==blockNext.memory().allocation().descriptor);
+   if(allocation.descriptor[4] && visit==0) {
+    assert(sampleNext.memory().allocation().descriptor[4]!=allocation.descriptor[4]);
+    assert(sampleMemory[unsigned(allocation.descriptor[4])-context.memory.base]!=
+           initial[unsigned(allocation.descriptor[4])-context.memory.base]);
+   }
+   if(!allocation.identity)assert(sampleMemory==initial);
+   block=blockNext;
+   sample=sampleNext;
+  }
+ }
+}
+
 int main(int argc,char**argv){assert(argc==1||argc==3);auto table=synthetic();auto controls=distortion_native_fixture::controls();if(argc==3){for(unsigned i=1;i<3;++i){std::ifstream f(argv[i],std::ios::binary);std::vector<std::uint8_t>b((std::istreambuf_iterator<char>(f)),{});if(i==1){const auto r=t::Resources::parse(b.data(),b.size());assert(r);table=*r;assert(!t::Resources::parse(nullptr,b.size()));assert(!t::Resources::parse(b.data(),b.size()-1));}else{const auto r=virion::ti2::distortion_classic_word::ControlResources::parse(b.data(),b.size());assert(r);controls=*r;}}}
  assert(table.valid()&&controls.valid());std::vector<int> heap(0x20000);for(unsigned i=0;i<heap.size();++i)heap[i]=int(i*977u%1000000)-500000;t::Memory memory{heap.data(),0x78000,heap.size()};t::Allocation allocation{0x68000,{0x80000,32765,0x80000,32766,0,0,0,0}};
  t::Context context;context.memory=memory;context.random={12345,-77777};context.rateY43=controls.firstOrder.rateWords[1];context.rateY45=0x400000;context.tempo1F75=16384;context.offsetY16=1;context.unityY17=context.unity1F04=0x7fffff;context.half1F05=0x400000;context.reload1FA7=128;context.driveOffset1FA8=0xc0000;context.cpu55248=0x200000;context.originalR1=0x1000;
@@ -33,6 +105,65 @@ int main(int argc,char**argv){assert(argc==1||argc==3);auto table=synthetic();au
  }
  t::Sources source;source.mix=0x300000;source.time=0x180000;source.sync=0x20000;source.leftClock=0x20000;source.rightClock=0x40000;source.feedback=0x300000;source.color=0x200000;source.tuning=0x300000;source.wow=0x300000;
  t::Audio input{};for(unsigned i=0;i<64;++i){input[0][i]=int(i)*177-2300;input[1][i]=5000-int(i)*103;}
+ checkSampleVisits(table,controls,allocation,context,heap,source,input);
+ {
+  auto secondBank=allocation;
+  secondBank.descriptor[4]=secondBank.descriptor[6]=0x88000;
+  secondBank.descriptor[5]=253;
+  secondBank.descriptor[7]=254;
+  auto clockContext=context;
+  clockContext.tempo1F75=480000;
+  checkSampleVisits(table,controls,secondBank,clockContext,heap,source,input);
+  auto checkedNull=allocation;
+  checkedNull.identity=0;
+  checkSampleVisits(table,controls,checkedNull,context,heap,source,input);
+
+  t::Graph graph,pending;
+  t::Graph::Vector vector;
+  auto idleContext=context;
+  assert(graph.construct(1,checkedNull,input));
+  const auto earlier=[](unsigned)->std::optional<t::Word>{return {};};
+  assert(graph.begin(pending,vector,table,controls,{},idleContext,earlier));
+  for(unsigned i=0;i<64;++i) {
+   const auto out=vector.step({0,0});
+   assert(out&&(*out)[0]==input[0][i]&&(*out)[1]==input[1][i]);
+  }
+  assert(t::Graph::finish(vector,idleContext,earlier));
+  pending.commit();
+  assert(idleContext.random.y4a==context.random.y4a&&idleContext.random.y4b==context.random.y4b);
+  assert(graph.begin(pending,vector,table,controls,{},idleContext,earlier,t::Graph::Destination::inPlace));
+  for(unsigned i=0;i<64;++i) {
+   const auto out=vector.step({input[1][i],input[0][i]});
+   assert(out&&(*out)[0]==input[1][i]&&(*out)[1]==input[0][i]);
+  }
+  assert(t::Graph::finish(vector,idleContext,earlier));
+  pending.commit();
+  t::Audio shared=input;
+  assert(graph.process(pending,table,controls,{},idleContext,shared,shared));
+  assert(shared==input);
+  pending.commit();
+
+  auto rr=resources();
+  rr.tapeDelay=wo::TapeDelayResources{table,controls};
+  auto idleSetup=setup(),noTapeSetup=idleSetup;
+  idleSetup.graph.postWatchSelector=1;
+  idleSetup.tapeDelayAllocation=checkedNull;
+  idleSetup.tapeDelayOutput=t::Audio{};
+  noTapeSetup.graph.postWatch=wo::Branch::absent;
+  auto idleRuntime=std::make_unique<wo::Runtime>(),noTape=std::make_unique<wo::Runtime>();
+  auto idleOutput=std::make_unique<wo::SingleOutputOwner>(),noTapeOutput=std::make_unique<wo::SingleOutputOwner>();
+  assert(idleRuntime->construct(rr,idleSetup)==wo::Status::applied);
+  assert(noTape->construct(rr,noTapeSetup)==wo::Status::applied);
+  assert(idleOutput->construct(rr,idleSetup.single,{})==wo::Status::applied);
+  assert(noTapeOutput->construct(rr,noTapeSetup.single,{})==wo::Status::applied);
+  auto dryVisit=visit(),idleVisit=dryVisit;
+  idleVisit.tapeDelayContext=context;
+  idleVisit.tapeDelaySources=t::Sources{};
+  wo::Result dryResult,idleResult;
+  assert(noTape->process(input,dryVisit,*noTapeOutput,dryResult)==wo::Status::applied);
+  assert(idleRuntime->process(input,idleVisit,*idleOutput,idleResult)==wo::Status::applied);
+  assert(dryResult.words!=t::Audio{}&&idleResult.words==dryResult.words);
+ }
  for(unsigned selected=1;selected<=3;++selected){
   t::Graph graph,pending;assert(graph.construct(selected,allocation,{}));auto oldHeap=heap;auto c=context;t::Audio audio{};assert(graph.process(pending,table,controls,source,c,input,audio));assert(heap==oldHeap&&graph.memory().allocation().descriptor[0]==allocation.descriptor[0]);auto oldRandom=context.random;assert(c.random.y4a!=oldRandom.y4a);pending.commit();graph=pending;assert(heap!=oldHeap&&graph.memory().allocation().descriptor[0]!=allocation.descriptor[0]);
   auto rr=resources();rr.tapeDelay=wo::TapeDelayResources{table,controls};auto ss=setup();ss.graph.postWatchSelector=selected;ss.tapeDelayAllocation=allocation;ss.tapeDelayOutput=t::Audio{};auto runtime=std::make_unique<wo::Runtime>();auto output=std::make_unique<wo::SingleOutputOwner>();assert(runtime->construct(rr,ss)==wo::Status::applied);assert(output->construct(rr,ss.single,{})==wo::Status::applied);
@@ -58,5 +189,5 @@ int main(int argc,char**argv){assert(argc==1||argc==3);auto table=synthetic();au
   auto rr=resources();rr.tapeDelay=wo::TapeDelayResources{table,controls};auto ss=setup();ss.graph.postWatchSelector=2;ss.tapeDelayAllocation=referenceAllocation;ss.tapeDelayOutput=t::Audio{};auto runtime=std::make_unique<wo::Runtime>();auto output=std::make_unique<wo::SingleOutputOwner>();assert(runtime->construct(rr,ss)==wo::Status::applied);assert(output->construct(rr,ss.single,{})==wo::Status::applied);assert(output->restoreClassicReverb(reverbResources,*reverbRing,0x80000,ss.single.partYAddress+0x1b,reverbState)==wo::Status::applied);
   auto v=visit();v.classicReverbNull.reset();v.tapeDelayContext=actualContext;v.tapeDelaySources=source;v.classicReverbContext=reverbContext;v.classicReverbContext->common.memory=actualContext.memory;auto invalid=v;invalid.classicReverbContext->common.memory=expectedContext.memory;wo::Result result;assert(runtime->process(zero,invalid,*output,result)==wo::Status::missingMemory);const auto before=actualHeap;invalid=v;invalid.coefficients={};assert(runtime->process(zero,invalid,*output,result)==wo::Status::missingCoefficient&&actualHeap==before);assert(runtime->process(zero,v,*output,result)==wo::Status::applied);assert(actualHeap==expectedHeap);assert(result.classicReverbContext&&!result.classicReverbContext->common.earlierOwner&&!result.classicReverbContext->common.earlierWord);
  }
- std::cout<<(argc==1?"Synthetic contract fixture; ":"Original resource fixture; ")<<"PASS Tape1–3 typed admission, retained graphs, canonical heap staging, rollback/retry, copy isolation and zero allocations\n";
+ std::cout<<(argc==1?"Synthetic contract fixture; ":"Original resource fixture; ")<<"PASS Tape1–3 typed admission, retained graphs, sample visits, canonical heap staging, rollback/retry, copy isolation and zero allocations\n";
 }

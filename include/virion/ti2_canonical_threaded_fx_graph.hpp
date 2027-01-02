@@ -12,6 +12,7 @@
 #include "ti2_canonical_tape_gates.hpp"
 #include "ti2_canonical_tape_saturation.hpp"
 #include "ti2_canonical_fixed_filter_nodes.hpp"
+#include "ti2_canonical_filterbank_nodes.hpp"
 #include "ti2_canonical_default_graphs.hpp"
 #include "ti2_canonical_matrix_frame.hpp"
 #include "ti2_canonical_receiver_services.hpp"
@@ -113,6 +114,11 @@ template<class Read,class Writes,class Calls>Result processGraph(unsigned entry,
   }
   else if(node==0x5c3c1||node==0x5c48d||node==0x5c4b3){
    const auto status=canonical_delay_controls::process(static_cast<canonical_delay_controls::Entry>(node),actualArithmeticModeWord,returned,read,pending);
+   if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
+   next=returned.r[5];
+  }
+  else if(canonical_filterbank_nodes::supports(node)){
+   const auto status=canonical_filterbank_nodes::process(static_cast<canonical_filterbank_nodes::Entry>(node),actualArithmeticModeWord,returned,read,pending);
    if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
    next=returned.r[5];
   }

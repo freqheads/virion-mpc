@@ -481,3 +481,30 @@ The native kernel matches 1,185 identified visits, including 75,840 output
 samples, 4,740 history words and 5,925 coefficient words. The observer also
 preserves the complete original render and all 512 preset values. Host
 admission remains pending on the upstream signed-word bus and lifecycle.
+
+The canonical graph dispatcher now executes six more XFade control and
+coefficient routines through the same authenticated direct/copied dispatch.
+The optimized original-instruction comparisons cover both rates and all four
+XFade selectors, with 82,432 control contexts and 85,952 cascade sample words
+matching exactly. The genuine-memory ASan/UBSan cohort also passes. This
+qualifies the individual routines and their coefficient/section composition.
+The integrated dispatcher additionally matches the live signed-word graph on
+Pine and Diva UXS through the original continuation. All 144 node visits
+account for 1,024 audio samples, 128 retained history words and 40 coefficient
+words with no graph-state differences. The strict whole-CPU comparison
+retains 48 differences in register and scratch state owned by the intervening
+ESAI interrupts. The graph replay does not supply that interrupt scheduling.
+
+The [retained Tape visits](ti2-native-delay-memory.md) now provide original
+stereo words as signed samples arrive, with commit after the complete vector.
+An idle Tape graph preserves current words in the original aliased buffers.
+Ordinary Clocked Tape also consumes the recovered control target in its
+qualified profile, rate and tempo domain. The host still needs the exact insert
+bus producer and persistent scheduling to use the complete wet graph.
+
+The combined native effects and Tape sanitizer tests pass. The macOS arm64
+VST3 build passes all ten CTest checks, including Steinberg's validator.
+The native MPC adapter passes its resource-backed state and note-on review
+for all 257 programs, including Init. The initial MPC fixture lacked newer
+distortion and Character resources. The complete fixture passes with the
+same validation requirements. MPC callback timing remains unmeasured here.

@@ -3,8 +3,50 @@
 The native canonical graph can now execute the delay constructor, clear,
 writer, fractional reader and capacity/clock/ratio nodes against live canonical
 RAM. The typed Tape processor also preserves the original single-bank descriptor
-and high-delay reader behavior. **Ordinary Tape playback still selects its
-existing approximate wet path. This does not complete fallback removal.**
+and high-delay reader behavior. Ordinary imported Clocked Tape uses the
+recovered target calculation in the qualified clock domain. Its wet path still
+uses Virion's existing delay and feedback processors.
+
+## Clocked target in ordinary playback
+
+For ordinary imported Clocked Tape at 44.1 or 48 kHz and whole BPM 63–190,
+Virion computes the settled original tempo word using P53F50/P53F62 and the
+shared DSP Lab divider. Both stereo clock targets use the P5C48D fixed-point
+transfer, including signed 24-bit saturation. Both the ordinary and
+modulation-routed Delay paths read these targets. The qualified change concerns
+the Q7 coordinate before the original reader. Allocation, retune, feedback and
+return on the ordinary wet path remain open.
+
+The independent original witness compared 3,840 P5C48D targets at each sample
+rate, including the nine exposed choices, four additional internal rows and
+above-cap controls. The final native clock header matches all 256 original
+tempo words and all 2,304 original targets for the exposed choices. The released
+V3 resource's 48 kHz tempo words also agree across all 128 tempos. No preset
+fields or parameter ranges changed, and the clock calculation needs no extra
+resource. Native regressions exercise profile and rate transitions, tempo edits,
+and the first stereo arrivals in the ordinary and modulation-routed paths.
+Other rates, fractional/out-of-range tempo and native-authored or comparison
+profiles retain their original Virion time calculation.
+
+## Retained Tape sample visits
+
+The native Tape graph now exposes its 64-word original visit as begin, sample
+steps and finish. It reads the delayed vectors before consuming the current
+input vector, so each current stereo return is available on its sample. The
+visit accumulates the mono send, then applies the original activity and quiet
+gates, saturation, Color filter, and physical-ring writes. The caller must
+treat the returns and state as provisional until the visit finishes; discarding
+an incomplete visit cannot publish its ring writes or clear.
+
+The split visits matched the authentic compiled Clocked, Free and Doppler
+wrappers across 144 retuned vectors and 18,432 stereo output words. Both
+allocated banks, their cursors, activity and shared RNG matched on every visit.
+In 12 separate checked-null and zero-Mix visits, the original skipped the
+effects and preserved all 1,536 current stereo words in the aliased buffers.
+The native word-output path now preserves those current words as well.
+This qualifies the signed-word Tape boundary. Ordinary MIDI playback still
+requires a continuous producer for its signed insert words, original control
+cadence and allocation lifecycle before it can select the complete Tape graph.
 
 ## Native ownership
 
