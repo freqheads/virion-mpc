@@ -24,7 +24,7 @@ struct Owner {
         {"USER Bass", {}, {{2, 0}}, "user:bass", true}
     };
     std::size_t selected = 0;
-    unsigned selections = 0;
+    unsigned selections = 0,clears=0,cleared=9;
     unsigned edits=0,begins=0,ends=0;
     std::uint64_t revision=0;
     int target=10000;
@@ -42,7 +42,7 @@ struct Owner {
     const auto& programs() const { return library; }
     const auto& currentProgramEntry() const { return library[selected]; }
     void selectProgram(std::size_t index) { selected = index; ++selections; }
-    void clearMatrixRow(unsigned){}
+    void clearMatrixRow(unsigned row){++clears;cleared=row;}
     bool savePatchFile(const std::filesystem::path&) const { return false; }
     bool loadPatchFile(const std::filesystem::path&) { return false; }
 };
@@ -104,11 +104,26 @@ int main() {
     browser.valueChanged(search);
     require(owner.settings.search.size() == 48 && search->getText().getString().size() == 48,
             "Search input and persisted query use the same bounded text");
+    search->setText("");
+    browser.valueChanged(search);
+    auto next=owned(new CTextButton(CRect(0,0,40,28),nullptr,3021,">"));
+    next->setValue(1.f); browser.valueChanged(next);
+    require(owner.selected==1,"Next steps through filtered preset identities");
+    auto previous=owned(new CTextButton(CRect(0,0,40,28),nullptr,3020,"<"));
+    previous->setValue(1.f); browser.valueChanged(previous);
+    require(owner.selected==0,"Previous steps through filtered preset identities");
+    auto clear=owned(new CTextButton(CRect(0,0,160,28),nullptr,3052,"Clear row 3"));
+    browser.verifyView(clear,attributes,nullptr);
+    clear->setValue(1.f); browser.valueChanged(clear);
+    require(owner.clears==0,"Matrix row clearing requires confirmation");
+    browser.valueChanged(clear);
+    require(owner.clears==1 && owner.cleared==2,"Confirmed clearing targets the selected matrix row");
     virion::desktop::EditorSoftControls<Owner> soft(owner);
     auto knob=owned(new CKnob(CRect(0,0,50,50),nullptr,4000,nullptr,nullptr));
-    auto caption=owned(new CTextLabel(CRect(0,0,200,24),"",nullptr,4100));
+    auto caption=owned(new CTextLabel(CRect(0,0,200,24),"",nullptr));
     auto name=owned(new CTextEdit(CRect(0,0,200,24),nullptr,4300));
     soft.verifyView(knob,attributes,nullptr);
+    caption->setTag(4100);
     soft.verifyView(caption,attributes,nullptr);
     soft.verifyView(name,attributes,nullptr);
     require(knob->getMouseEnabled() && knob->getValueNormalized()==.25,"Soft Knob receives current target readback");
