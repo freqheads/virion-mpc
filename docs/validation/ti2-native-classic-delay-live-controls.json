@@ -1,0 +1,221 @@
+{
+  "scope": "Remove portable substitution on live fixed Classic Delay Send/feedback/Color edits and preserve the native zero-Send tail. Native production DSP; firmware only in reference.",
+  "implementation_commit": "84b6c8ad7c05932fe5b9a2bacc7062cf2e6394c6",
+  "combined_source_commit": "1c13126eb8774e02977d1cc37140d89ee37dedd3",
+  "main_base": "0ca1acc6",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "source_sha256": {
+    "include/virion/effects.hpp": "1d4365977aeeea2cd4b0769238ffad4de7bc182f061cd1c391a7f163e09e4aa3",
+    "include/virion/extended_effects.hpp": "11b4a04d936eb1027ca86e5115aca1b001bd6334f5a987ca1ce46b89df17bdb1",
+    "include/virion/ti2_classic_delay.hpp": "9b03c7304b66f7382e89739b142a4ec6310586023bbef09e7146f860ad464c43",
+    "include/virion/ti2_classic_delay_static.hpp": "49873c3dd6e2d17fd9204478c4ab43f953e98a76f1a67ff57f36182a7f566178",
+    "include/virion/ti2_classic_delay_static_runtime.hpp": "e17427b0969c659ae6c6c9a6622971251a50255003b1830dee0977c4a70fcdc3",
+    "comparison/reference/classic_delay_live_controls_check.cpp": "8e8ba598552ee5223b775aa5e60c00401a7ca5884efb74ab2c9bae3d6cea5abf",
+    "research/check_classic_delay.py": "bba42b1015f1fecb0bca9aa28fa74d18eaf559ed1201f4186d690d131ff9e8aa",
+    "tests/ti2_classic_delay_static_test.cpp": "a477ac08c1a4e5dbdaa5a709fb5f2da498be23c0b6d4cc3d56797fcd9f478d1e",
+    "tests/ti2_classic_delay_static_runtime_test.cpp": "715112edfeaa555d87ab763f32933261ae9a927e2e7292746c5e44e8d6d1cf1a",
+    "tests/ti2_classic_delay_static_fixture.hpp": "a927c2f22e0262894d6deeda3c1b754322855b41ffd058b878a0ed63cbc0c046"
+  },
+  "original_comparisons": [
+    {
+      "receipt": "merged-original-o2-01.json",
+      "sha256": "c44f3da5e212ccaeed918efe158d8f8aaa5f538456d6c36b51c934934d4e2f96",
+      "mode": "O2",
+      "visits": 1536,
+      "exact_checks": 50548224,
+      "zero_send_tail_words": 12330,
+      "output_rails": 0,
+      "max_error": 0,
+      "reference_faults": 0,
+      "genuine_mmu": true,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "receipt": "merged-original-ubsan-01.json",
+      "sha256": "40866105b2260e1142bd5573c22e6bb88f3793944ce836a0224e5a20ba265494",
+      "mode": "UBSan",
+      "visits": 1536,
+      "exact_checks": 50548224,
+      "zero_send_tail_words": 12330,
+      "output_rails": 0,
+      "max_error": 0,
+      "reference_faults": 0,
+      "genuine_mmu": true,
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "native": {
+    "receipt": "merged-native-01.json",
+    "sha256": "38f971b4ec2cef91a19a8e84c3bf1c73f1e166b2223e7c36484de56ba9c6d609",
+    "all_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "scope": "Original fixed-control native cohorts unchanged, appended live control carriers and actual ordinary/Expanded Effects integration versus independent vector-order arithmetic; native synthetic resources, not original firmware proof",
+    "modes": [
+      "O2",
+      "ASan+UBSan"
+    ],
+    "tests": [
+      "ti2_classic_delay_static",
+      "ti2_classic_delay_static_runtime"
+    ],
+    "ordinary_expanded_modes": 17,
+    "live_control_modes": [
+      6,
+      14,
+      22
+    ],
+    "frames_per_live_case": 41216,
+    "processing_allocations": 0
+  },
+  "regressions": {
+    "receipt": "merged-regressions-01.json",
+    "sha256": "96571f7fdd11632c093300e995064fcb33a7792a88b2af8f8cec75d77aae185a",
+    "all_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "scope": "Effects lifecycle, bypass, rhythm/Classic delay, patch updates, engine and feature regressions after removing fixed-delay live-control substitution",
+    "tests": [
+      "effects",
+      "effect-bypass",
+      "rhythm-delay-stability",
+      "patch-update",
+      "features",
+      "engine",
+      "ti2-classic-delay"
+    ]
+  },
+  "desktop": {
+    "receipt": "merged-desktop-01.json",
+    "sha256": "4b4e54ccc954ffb787997b2071950a57d681c09feb97d3c41557b6ad67d1ee97",
+    "all_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "scope": "Real arm64 generic-editor VST3 build, CTest/Steinberg validator and in-memory MIDI/automation/state smoke. No TI2 Content packaged or fixed-Classic audible host claim; firmware/full-Effects proofs are separate. No installation or hardware/CPU claim.",
+    "architecture": "arm64",
+    "ctest_checks": 9,
+    "tools": {
+      "cmake": "3.31.6",
+      "pedalboard": "0.9.19",
+      "numpy": "2.6.0",
+      "freqheads-dsp-lab": "1.2.0.dev18"
+    },
+    "host": {
+      "plugins": [
+        "Virion"
+      ],
+      "checks": [
+        {
+          "sample_rate": 44100,
+          "frames": 55125,
+          "held_rms": 0.04586419687198853,
+          "reduced_volume_rms": 0.02038408704812483,
+          "cutoff_difference_rms": 0.013766874239896459,
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 48000,
+          "frames": 60000,
+          "held_rms": 0.04587410685074478,
+          "reduced_volume_rms": 0.020388491483439016,
+          "cutoff_difference_rms": 0.013763438751586197,
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 96000,
+          "frames": 120000,
+          "held_rms": 0.04590341953579047,
+          "reduced_volume_rms": 0.02040151934593414,
+          "cutoff_difference_rms": 0.013747540917029446,
+          "state_round_trip": true
+        }
+      ],
+      "midi_pitch_bend_and_sustain": true,
+      "edm_catalog": false,
+      "native_equalizer": [],
+      "native_phaser": null
+    },
+    "ti2_content_packaged": false,
+    "audible_native_classic_host_qualification": false
+  },
+  "existing_original_cohort": {
+    "receipt": "merged-original-existing-01.json",
+    "sha256": "89d1ac170c18d094eeb96f59916b0e3e7bbb1ba61ecdfae0b785a08a545eb7df",
+    "scope": "Classic Delay0 positive allocated64-word branch, actual part/control/LFO/single-wrap memory semantics; not Tape1..3 or distinct Reverb subregion, normal MIDI or hardware parity",
+    "summary": "PASS channel words=33622016 graphWords=67393536 lfoAccumulators=65536 addressing=262144 namedMissingMemoryControls=3 controlWords=5406665 firstMissingVector=449 firstMissingAddress=506185 neighborReads=6 modeWords=160770 lfoControlWords=163840 timeWords=196608 replayedStores=262144 rampWords=131072 maxError=0",
+    "reference_faults": 0,
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "premerge_evidence": [
+    {
+      "receipt": "native-01.json",
+      "sha256": "f471b0aa9f1aa4ef01fd3bf0ff7ebcbf3d67303ce49938c675041e3c1c813187",
+      "scope": "Earlier frozen source; not recast as final combined-source evidence"
+    },
+    {
+      "receipt": "native-02.json",
+      "sha256": "52c4605315bba3646b27833d5d3cbc78cc982624c10aa7489a7e2f804481ac65",
+      "scope": "Earlier frozen source; not recast as final combined-source evidence"
+    },
+    {
+      "receipt": "regressions-01.json",
+      "sha256": "856c371609553f0738df267e086c5a8a8d22d7fcc57bce78c3a0c05f6ae0b4e8",
+      "scope": "Earlier frozen source; not recast as final combined-source evidence"
+    },
+    {
+      "receipt": "desktop-01.json",
+      "sha256": "4ae674e64d3ed775273970853d6181e03e157f578f3b0548b38d935ed6e2188f",
+      "scope": "Earlier frozen source; not recast as final combined-source evidence"
+    },
+    {
+      "receipt": "maintained-original-o2-01.json",
+      "sha256": "5b17fa3aba273346a40aa08b0fcdc2543eb1dc53fa9c61f5e61dd328cf4605ad",
+      "scope": "Earlier frozen source; not recast as final combined-source evidence"
+    },
+    {
+      "receipt": "maintained-original-ubsan-01.json",
+      "sha256": "81f7f78b2afbb1f36bc4b8204181abbf339ecdf05f491a3cf76c0a482d38b475",
+      "scope": "Earlier frozen source; not recast as final combined-source evidence"
+    }
+  ],
+  "retained_failed_attempts": [
+    {
+      "scope": "First broader-regression shell launch used a one-second timeout and returned exit124 with no output. No completed test was counted; the subsequent full-timeout runs passed.",
+      "exit": 124,
+      "build_symlink_absent_after_attempt": true
+    }
+  ],
+  "cleanup": {
+    "removed_duplicate": "private/classic-delay-live-controls/classic_delay_live_controls_check.cpp",
+    "maintained_replay": "comparison/reference/classic_delay_live_controls_check.cpp",
+    "sha256": "8e8ba598552ee5223b775aa5e60c00401a7ca5884efb74ab2c9bae3d6cea5abf",
+    "exact_replay_verified": true,
+    "removed": true
+  },
+  "all_fallback_removal_complete": false,
+  "limits": [
+    "Current fixed adapter domain: imported Classic,48kHz,modes6..22,integral tempo63..190,decoded resources,zero modulation,guarded matrix controls inactive",
+    "Live mode/tempo retunes retain fixed-reader rejection and no reentry until reset",
+    "Never-started Send0 retains dry bypass; explicit delay disable retains prior reset behavior",
+    "Ordinary Tape wet activation,Hard4 and continuous source/cache/output ownership remain unfinished",
+    "No MPC SDK/ARM/device,CPU,listening or full-preset fidelity qualification in this change",
+    "Desktop test uses a real arm64 generic-editor bundle without TI2 Content and does not establish audible native Classic host fidelity"
+  ],
+  "completed_run_cleanup": {
+    "receipt": "final-cleanup.json",
+    "sha256": "1c99c65ac55406de8ee7d6c5429a84369b9b93283c638b672ea1c74df77c6605",
+    "removed_caches": [
+      "research/__pycache__",
+      "comparison/__pycache__",
+      "desktop/__pycache__"
+    ],
+    "verified_absent": true,
+    "build_link_absent": true,
+    "completed_workspaces_removed": true,
+    "preserved": "Private user firmware/resources, scalar receipts, recipes and shared environments/reference archives."
+  }
+}

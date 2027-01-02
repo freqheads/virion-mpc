@@ -5,6 +5,12 @@ corresponding TI2 processing. **That target is not complete.** The normal plugin
 still runs approximate paths; this checkpoint must not be packaged or described
 as a fallback-free engine.
 
+The [native Classic Delay live-control change](ti2-native-classic-delay-live-controls.md)
+keeps the existing fixed native stream active during Send, feedback and Color
+edits, including a retained tail at Send zero. It uses the recovered receivers
+and publishes carriers at native vector boundaries without rebuilding the ring.
+Mode/tempo retunes and the wider delay domains remain separate work.
+
 The [native source-clock/MIDI frame](ti2-native-source-midi-frame.md) joins
 retained queue and controller processing to the pre-serial global-frame
 boundary through a caller-owned canonical State. Its maintained original/native
