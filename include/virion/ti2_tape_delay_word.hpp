@@ -47,6 +47,11 @@ inline constexpr std::array<Word,9> clockedTempoCoefficients{{3,6,12,18,24,30,36
 inline Word clockedTempoTarget(Word actualTempo,Word coefficient)noexcept {
  return transfer(shift(2*I(actualTempo)*coefficient,22));
 }
+// P57366 publishes the free Time control in Q7 samples before smoothing.
+inline Word freeTimeWord(Word coordinate,Word actualRateY45)noexcept {
+ const auto value=transfer(2*I(coordinate)*0x22220);
+ return transfer(shift(std::min(2*I(actualRateY45)*value,I(0x7fc0)*unit),7));
+}
 // P5BA4C; offsets are the real Y16 word, including the predecessor cell.
 inline std::optional<Word> lookup(const Resources& r,unsigned table,Word input,Word offset)noexcept {
  const auto slope=r.at(table);if(!slope||!word(input)||!word(offset))return {};

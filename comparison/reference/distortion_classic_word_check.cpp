@@ -15,7 +15,8 @@ int main(int argc,char** argv) {
   const bool primaryStream=argc==5&&std::string(argv[4])=="--primary-stream";
   const bool lightGraph=argc==5&&std::string(argv[4])=="--light-graph";
   const bool primaryDry=argc==5&&std::string(argv[4])=="--primary-dry";
-  if(argc==5&&!primaryStream&&!lightGraph&&!primaryDry)return 2;
+  const bool hardLive=argc==5&&std::string(argv[4])=="--hard-live";
+  if(argc==5&&!primaryStream&&!lightGraph&&!primaryDry&&!hardLive)return 2;
   DefaultMemoryValidator validator;Peripherals56362 px;Peripherals56367 py;Memory memory(validator,0x100000,0x100000,0x20000);DSP dsp(memory,&px,&py);
   std::ifstream f(argv[1]);unsigned area,at,w;while(f>>std::hex>>area>>at>>w)memory.set(EMemArea(area),at,w);if(!f.eof())return 2;
   const auto put=[&](EMemArea a,unsigned p,int x){memory.set(a,p,unsigned(x)&0xffffff);};
@@ -39,6 +40,55 @@ int main(int argc,char** argv) {
   }
   std::mt19937 rng(670067);const auto word=[&](){return int(rng()&0xffffff)-8388608;};
   const auto check=[&](const char* name,int actual,int expected,unsigned test,unsigned i){if(actual==expected)return;std::cerr<<"FAIL "<<name<<" test="<<test<<" i="<<i<<" actual="<<actual<<" expected="<<expected<<'\n';throw std::runtime_error(name);};
+  if(hardLive){
+   namespace cm=virion::ti2::canonical_memory;
+   constexpr unsigned first=0x45b61-512,last=first+1025,mutableBegin=0x45c63;
+   cm::Owner nativeMemory;
+   std::array<cm::Seed,1026> seed{};
+   for(unsigned i=0;i<seed.size();++i)seed[i]={cm::Area::x,first+i,get(MemArea_X,first+i)};
+   if(nativeMemory.prepare(seed.data(),seed.size())!=cm::Status::applied)return 2;
+   c::Graph graph;if(!graph.construct(4))return 2;
+   c::GraphVisit v;v.mix=0x7fffff;v.unity=0x7fffff;v.legacySelector=4;v.hardCurveOwner=&nativeMemory;
+   unsigned outerSamples=0,words=0;
+   for(unsigned test=0;test<4096;++test){
+    v.legacy={word(),test%2?0x7fffff:int(rng()&0x7fffff)};
+    v.rate=controlResources->firstOrder.rateWords[(test/2)%2];
+    const auto controls=c::controls(*resources,4,v.legacy);
+    if(!controls)return 2;
+    // Drive two independent owners with the same explicit changes to the
+    // mutable neighbor region. The original sample stores never seed native.
+    for(unsigned at=mutableBegin;at<=last;++at){
+     const auto value=word();
+     put(MemArea_X,at,value);
+     if(nativeMemory.write(test%2?cm::Area::y:cm::Area::p,at,value)!=cm::Status::applied)return 2;
+    }
+    std::array<std::array<int,64>,2> audio{};
+    for(unsigned ch=0;ch<2;++ch)for(unsigned i=0;i<66;++i){
+     const int value=i==0?0x7fffff:i==1?-0x800000:word();
+     put(MemArea_X,0x72000+ch*512+i,value);
+     if(i<64){
+      audio[ch][i]=value;
+      const auto index=c::rt::detail::floorShiftI64<24>(2*std::int64_t(controls->scale)*value);
+      outerSamples+=0x45b61+index+1>=mutableBegin;
+     }
+    }
+    put(MemArea_X,0,0x1000);put(MemArea_Y,0,0x1000);
+    put(MemArea_X,0x1f00,0x72000);put(MemArea_X,0x1f01,0x72200);
+    put(MemArea_X,0x1033,0x1453f0);put(MemArea_X,0x1034,v.legacy.x34);
+    put(MemArea_Y,0x1034,v.legacy.y34);put(MemArea_Y,0x4856e,32);
+    run(0x506de);
+    if(!graph.processOriginal(*resources,*controlResources,v,audio))return 2;
+    check("live Hard scale",get(MemArea_X,0xb31),controls->scale,test,0);
+    check("live Hard gain",get(MemArea_X,0xb33),controls->gain,test,0);
+    for(unsigned ch=0;ch<2;++ch)for(unsigned i=0;i<64;++i){
+     check("live Hard word",get(MemArea_X,0x72000+ch*512+i),audio[ch][i],test,i);
+     ++words;
+    }
+   }
+   if(!outerSamples)return 2;
+   std::cout<<"PASS Hard physical lookup vectors=4096 audioWords="<<words<<" liveNeighborSamples="<<outerSamples<<" maxError=0\n";
+   return 0;
+  }
   unsigned audio=0,control=0,histories=0,unavailable=0,nullWords=0;
   for(unsigned test=0;test<16384;++test){
    const unsigned selector=test%4+1;

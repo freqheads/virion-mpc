@@ -95,6 +95,7 @@ inline constexpr std::array<int,2> kTIOriginalCharacterParameters{6153,6154};
 constexpr int kCharacterTypeIndex=4241;
 constexpr int kTIOriginalCharacterTypeIndex=6210;
 constexpr int kTIOriginalCharacterPresentIndex=5927;
+inline constexpr std::array<std::array<int,2>,4> kTapeOriginalChoices{{{{4267,6194}},{{4269,6196}},{{4270,6197}},{{4271,6198}}}};
 constexpr int kTI2CharacterRawValidIndex=6500;
 struct TIPitchBinding {int editor,raw,original;unsigned axis;};
 inline constexpr std::array<TIPitchBinding,8> kTIPitchBindings{{{158,4174,5948,0},{159,4176,5953,1},{154,4172,5954,2},{4171,4171,6021,3},{148,4173,6433,4},{172,4167,5938,5},{149,4168,6434,6},{34,34,6099,7}}};

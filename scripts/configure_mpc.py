@@ -771,6 +771,9 @@ def generate_header(parameters):
            f'constexpr int kCharacterTypeIndex={byid["effects.characterType"]};',
            f'constexpr int kTIOriginalCharacterTypeIndex={byid["ti2OriginalRaw282"]};',
            f'constexpr int kTIOriginalCharacterPresentIndex={byid["ti2OriginalPresent"]};',
+           'inline constexpr std::array<std::array<int,2>,4> kTapeOriginalChoices{{'+','.join(
+               '{{'+str(byid[f'effects.{key}'])+','+str(byid[f'ti2OriginalRaw{ordinal}'])+'}}'
+               for key,ordinal in (('delayType',266),('tapeRatio',268),('tapeLeftClock',269),('tapeRightClock',270)))+'}};',
            f'constexpr int kTI2CharacterRawValidIndex={byid["effects.ti2CharacterRawValid"]};',
            'struct TIPitchBinding {int editor,raw,original;unsigned axis;};',
            'inline constexpr std::array<TIPitchBinding,8> kTIPitchBindings{{'+','.join(

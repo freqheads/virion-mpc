@@ -7,7 +7,12 @@ namespace virion::ti2::canonical_program_cleanup {
 using Registers=canonical_registers::State;using Word=wave_cache::Word;using I=wave_cache::I;using Space=wave_cache::Space;
 using Journal=program_context::Journal;
 enum class Status {applied,invalidInput,missingWord,invalidAddress,unsupportedAddressing,capacity,invalidChain,unsupportedEntry,unsupportedCall};
-struct Result {Status status=Status::applied;unsigned endpoint=0;explicit operator bool()const noexcept{return status==Status::applied;}};
+struct RetiredProgram {unsigned program=0;Word identity=0;};
+struct Result {
+ Status status=Status::applied;unsigned endpoint=0;
+ std::optional<RetiredProgram> retiredProgram=std::nullopt;
+ explicit operator bool()const noexcept{return status==Status::applied;}
+};
 namespace detail {
 template<class Read,class Writes>struct Machine:canonical_retirement::detail::Visit<Read,Writes> {
  using Base=canonical_retirement::detail::Visit<Read,Writes>;using Base::r;using Base::q;using Base::x;using Base::get;using Base::put;using Base::store;using Base::at;using Base::step;using Base::bits;using Base::word;using Base::transfer;
@@ -79,11 +84,16 @@ template<class Read,class Writes>struct Machine:canonical_retirement::detail::Vi
  }
  void cleanup()noexcept {
   if(!this->context(canonical_program_context::Entry::load5430B))return;
+  // The physical descriptor is now loaded even if R1 entered as X1F38.
+  const auto program=bits(x(0x54133));
   r.b=wrap(I(x(0x5412f))*q-q);r.x1=get(Space::y,0x16);put(0x5412f,transfer(r.b));r.b=I(x(0x1f3b))*q;r.x0=0x20000;r.a=I(x(0x54130))*q;
-  if(r.b==I(r.x0)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x54130,transfer(r.a));r.a=I(x(0x1f3a))*q;if(r.a>=I(0x100000)*q)physical();if(!good())return;
+  if(r.b==I(r.x0)*q)r.a=wrap(r.a-I(r.x1)*q);put(0x54130,transfer(r.a));const auto identity=x(0x1f3a);r.a=I(identity)*q;if(r.a>=I(0x100000)*q)physical();if(!good())return;
   recordsNine();if(!good())return;recordsThree();if(!good()||!this->retireAll())return;extra();if(!clearBuffer())return;grain();if(!good())return;control();if(!notify())return;
   // P54BFC is the authenticated literal RTS. P54BFD is a different body.
   unlink();if(!good())return;r.r[6]=0x1f4f;this->chain();if(!good())return;r.r[6]=0x1f4e;this->chain();
+  // This records graph retirement alongside the staged unlink, not reuse of
+  // the physical interval. The caller applies it only after publication.
+  if(good()&&program)issue.retiredProgram=RetiredProgram{program,identity};
  }
  void run(unsigned entry)noexcept {
   switch(entry){case 0x51acd:clearPart();return;case 0x56261:physical();return;case 0x55add:recordsNine();return;case 0x548be:recordsThree();return;case 0x54691:extra();return;case 0x5c85e:grain();return;case 0x5c867:grainStop();return;case 0x55132:control();return;case 0x542eb:unlink();return;case 0x54bfc:return;case 0x54bfd:owner();return;case 0x542b8:cleanup();return;default:issue={Status::unsupportedEntry,entry};return;}

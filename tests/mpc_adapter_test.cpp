@@ -3406,6 +3406,39 @@ void testSwitchedEffectModes() {
     check(plugin->internalLoadState(legacy.data(),legacy.size()) && plugin->getBool(delayEnabled) &&
           plugin->getInt(kTISoftDelayTypeIndex)==1 && plugin->getInt(kTIDelayModeIndex)==1,
           "an active old Tape preset with a latent Classic Off value stays active");
+    const auto [leftClock,originalLeftClock]=kTapeOriginalChoices[2];
+    {
+        Virion::ChoiceRestoreScope restoring(*plugin);
+        plugin->set(kTIOriginalCharacterPresentIndex,1);
+        plugin->set(leftClock,8);
+        plugin->set(originalLeftClock,12);
+        legacy=parameterPrefixState(*plugin,kParamCount);
+    }
+    check(plugin->internalLoadState(legacy.data(),legacy.size()) && plugin->getInt(originalLeftClock)==12,
+          "bulk recall preserves original Tape Clocked choices outside the editor range");
+    plugin->setNormalised(leftClock,plugin->getNormalised(leftClock));
+    check(plugin->getInt(originalLeftClock)==12,
+          "an unchanged Tape clock host write preserves the original out-of-range byte");
+    const auto& tapeClockPicker=kChoicePanelBindings[size_t(kChoicePanelForControl[size_t(kChoiceOpenForParameter[size_t(leftClock)])])];
+    plugin->set(tapeClockPicker.open,1);
+    plugin->set(tapeClockPicker.cursor,8);
+    plugin->set(tapeClockPicker.confirm,1);
+    const auto pendingTapeChoice=plugin->internalSaveState();
+    check(plugin->internalLoadState(pendingTapeChoice.data(),pendingTapeChoice.size()) &&
+          plugin->getInt(originalLeftClock)==8,
+          "saving an explicit Tape clock re-selection writes the selected byte");
+    constexpr std::array<float,4> editedTapeValues{{3,6,5,2}};
+    for(size_t axis=0;axis<kTapeOriginalChoices.size();++axis) {
+        const auto [editor,original]=kTapeOriginalChoices[axis];
+        const auto before=plugin->getInt(editor);
+        const int selected=before==int(editedTapeValues[axis])?0:int(editedTapeValues[axis]);
+        set(editor,float(selected));
+        if(plugin->getInt(original)!=selected)
+            std::cerr<<"Tape choice "<<axis<<" previous="<<before<<" selected="<<selected
+                     <<" editor="<<plugin->getInt(editor)<<" original="<<plugin->getInt(original)<<'\n';
+        check(plugin->getInt(editor)==selected && plugin->getInt(original)==selected,
+              "a changed Tape menu value updates the corresponding original parameter");
+    }
     std::cout<<"PASS: legacy FX bypass, active-only mode changes, switches, and Tape recall\n";
 }
 

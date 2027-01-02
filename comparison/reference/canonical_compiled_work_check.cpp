@@ -2665,7 +2665,7 @@ PrimaryTransmit comparePrimaryTransmit(Reference& ref, NativeMemory& native,
     return summary;
 }
 
-enum class MainBus {none, postmix, insertAndPostmix, full, raw511, primaryTransmit,
+enum class MainBus {none, postmix, insertAndPostmix, full, raw511, liveFx, primaryTransmit,
                     primaryWaits, primaryRetire, primaryCycle, primaryCycleInput, primaryCycleInputMarker};
 
 void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
@@ -2748,7 +2748,7 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
     }
     const bool cycle=mainBus==MainBus::primaryCycle||nextInput;
     const bool primary=mainBus==MainBus::primaryTransmit||mainBus==MainBus::primaryWaits||mainBus==MainBus::primaryRetire||cycle;
-    const bool fullMain=mainBus==MainBus::full||mainBus==MainBus::raw511||primary;
+    const bool fullMain=mainBus==MainBus::full||mainBus==MainBus::raw511||mainBus==MainBus::liveFx||primary;
     const bool drainsInsert=mainBus==MainBus::insertAndPostmix||fullMain;
     const unsigned ringOffset=physicalRing?4:12;
     const bool retained=entry==0x545fe;
@@ -2806,6 +2806,16 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
             x(0x46d2b,0);
             x(0x1f00,drainsInsert?0x1e80:0x90000);
             x(0x1f01,drainsInsert?0x1ec0:0x92000);
+            if(mainBus==MainBus::liveFx){
+                // Use the drain's original on-chip Y spans for voice
+                // output. The matching on-chip X spans retain the samples
+                // consumed by postmix after the Y ring is cleared.
+                x(0x1f50,ref.get(MemArea_X,0x1f00));x(0x1f51,ref.get(MemArea_X,0x1f01));
+                // Use the live gain constants from the original Tape
+                // comparison. Construction uses a separate loader fixture.
+                x(0x1f04,0x7fffff);x(0x1f05,0x400000);
+                x(0x1fa7,128);x(0x1fa8,0xc0000);
+            }
             x(0x1800,0x55440);x(0x1802,0x6c004);x(0x1803,1);
             x(0x1805,0x55440);x(0x1806,28);x(0x1807,0x6c004);x(0x1808,1);
             y(0x1805,0x55440);y(0x1808,1);y(0x1809,0);y(0x55252,2);
@@ -2863,6 +2873,8 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
     unsigned stages=0,stores=0,completed=0,compiled=0,cacheReturns=0,outputVisits=0;
     unsigned cacheFrames=0,dmaReturns=0,qualityStores=0;
     unsigned nonzeroRingWords=0,insertWords=0,liveDelayOwners=0;
+    unsigned tapeOwner=0,tapeVisits=0,nonzeroTapeReadHistories=0;
+    std::array<unsigned,2> tapeCursors{};
     PrimaryTransmit primaryOutput;
     std::array<unsigned,2> delayIdentities{},delayWriteCursors{};
     int decodedDefinition=0;
@@ -2870,7 +2882,8 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
     const auto cacheResult=std::make_unique<ti2::canonical_cache_service::Result>();
     const auto builderScratch=std::make_unique<ti2::canonical_program_builder::Scratch>();
     const auto built=std::make_unique<ti2::canonical_program_builder::Output>();
-    for(unsigned frame=0;frame<2;++frame){
+    const unsigned frames=mainBus==MainBus::liveFx?8:2;
+    for(unsigned frame=0;frame<frames;++frame){
         if(splitSource){
             // Change the quality receiver while preserving the selected
             // Split graph and retained physical records.
@@ -3008,7 +3021,68 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
                 require(voiceWords>0,"held source graph did not write the selected audio buffer spans");
                 if(drainsInsert)insertWords+=voiceWords;
             }
+            if(mainBus==MainBus::liveFx){
+                const auto& audio=plan.graphs[2];
+                const auto writer=std::find_if(audio.nodes.begin(),audio.nodes.begin()+audio.nodeCount,
+                    [](const auto& node){return node.constructor==0x5c301;});
+                require(writer!=audio.nodes.begin()+audio.nodeCount,"MAIN Tape writer was not compiled");
+                ref.runToDispatch(unsigned(writer->runtime),writer->arguments);
+                const auto source=ref.bits(MemArea_X,writer->arguments+1);
+                const auto stride=ref.bits(MemArea_Y,0x27);
+                require((source+stride)<0xc0000-64,"MAIN Tape writer source left RAM");
+                unsigned signal=0;
+                for(unsigned i=0;i<64;++i)signal+=ref.get(MemArea_X,source+stride+i)!=0;
+                require(signal>0,"held voices did not reach the original Tape writer input");
+            }
             ref.runTo(retained?0x5385f:0x53859);
+            if(mainBus==MainBus::liveFx){
+                const auto& audio=plan.graphs[2];
+                unsigned tapeAllocators=0;
+                for(unsigned i=0;i<audio.nodeCount;++i){
+                    const auto& node=audio.nodes[i];
+                    if(node.constructor!=0x5c3d0 ||
+                       ref.bits(MemArea_X,node.arguments+1)!=0x573a7)continue;
+                    const auto port=ref.bits(MemArea_X,node.arguments+2);
+                    require(port>0&&port<0xc0000,"missing bound MAIN Tape port");
+                    const auto identity=ref.bits(MemArea_X,port);
+                    if(identity<0x6f8bd||identity>=0xc0000-7)
+                        std::cerr<<"MAIN Tape frame="<<frame<<" inline="<<std::hex
+                                 <<ref.bits(MemArea_X,node.arguments)<<" port="<<port<<" descriptor="<<identity
+                                 <<" capacity="<<ref.bits(MemArea_X,0x573a7)<<" mix="<<ref.bits(MemArea_X,0x5668f)
+                                 <<" heap="<<ref.bits(MemArea_X,0x53b06)<<std::dec<<'\n';
+                    require(identity>=0x6f8bd&&identity<0xc0000-7,"missing active MAIN Tape descriptor");
+                    std::array<unsigned,2> cursors{};
+                    for(unsigned channel=0;channel<cursors.size();++channel){
+                        const auto offset=channel*4;
+                        const auto base=ref.bits(MemArea_X,identity+offset+2);
+                        const auto count=ref.bits(MemArea_X,identity+offset+3);
+                        cursors[channel]=ref.bits(MemArea_X,identity+offset);
+                        require(base>=0x6f8bd&&base<0xc0000&&count&&count<=0xc0000-base&&
+                                cursors[channel]>=base&&cursors[channel]-base<count,
+                                "MAIN Tape bank cursor left its physical allocation");
+                        if(frame)require(cursors[channel]!=tapeCursors[channel],"MAIN Tape stopped writing a retained bank");
+                    }
+                    if(frame)require(identity==tapeOwner,"MAIN Tape changed owners across sustained visits");
+                    tapeCursors=cursors;
+                    tapeOwner=identity;
+                    unsigned liveReads=0,written=0;
+                    const auto base=ref.bits(MemArea_X,identity+2);
+                    const auto count=ref.bits(MemArea_X,identity+3);
+                    for(unsigned i=1;i<=64;++i)
+                        written+=ref.bits(MemArea_X,base+(cursors[0]-base+count-i)%count)!=0;
+                    require(written>0,"MAIN Tape did not write the voice signal into the retained ring");
+                    for(unsigned readIndex=0;readIndex<audio.nodeCount;++readIndex){
+                        const auto& reader=audio.nodes[readIndex];
+                        if(reader.constructor==0x5c1c1&&ref.bits(MemArea_X,reader.arguments)==port)
+                            liveReads+=ref.get(MemArea_X,reader.arguments+4)!=0;
+                    }
+                    require(frame>=3||!liveReads,"MAIN Tape returned before its initial minimum delay");
+                    nonzeroTapeReadHistories+=liveReads;
+                    ++tapeAllocators;
+                }
+                require(tapeAllocators==1,"expected one active stereo MAIN Tape owner");
+                ++tapeVisits;
+            }
             if(mainBus==MainBus::raw511){
                 const auto& audio=plan.graphs[2];
                 unsigned channel=0;
@@ -3043,8 +3117,11 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
             if(verifyRing){
                 unsigned nonzero=0;
                 for(unsigned at=ringBegin;at<ringEnd;++at)nonzero+=ref.get(MemArea_Y,at)!=0;
-                require(nonzero>0,"direct output did not place any oscillator words into the Y ring");
-                if(mainBus!=MainBus::none){
+                // The active Tape cohort starts from cold delay memory.
+                // Require stereo output after the delay has had time to fill.
+                const bool requireSignal=mainBus!=MainBus::liveFx||frame+1==frames;
+                if(requireSignal)require(nonzero>0,"direct output did not place any oscillator words into the Y ring");
+                if(mainBus!=MainBus::none&&requireSignal){
                     for(unsigned lane:{12u,28u}){
                         unsigned signal=0;
                         for(unsigned at=ringBegin+lane;at<ringEnd;at+=32)signal+=ref.get(MemArea_Y,at)!=0;
@@ -3081,10 +3158,16 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
                 const int selected=frame?decodedDefinition:int(pendingDefinition);
                 require(ref.get(MemArea_X,cacheRow)==selected,"oscillator did not select the declared cache row");
             }
-            unsigned cacheStages=0;
+            unsigned cacheStages=0,ageRows=0;
+            const bool ageDue=mainBus==MainBus::liveFx&&ref.get(MemArea_Y,0x5fbd1)==1;
+            // P5FBDE visits the inclusive original table, then tests its
+            // first out-of-range address. Budget and DMA guards still apply.
+            constexpr unsigned ageVisits=(0x5fff3-0x5ff2c)/2+2;
+            const unsigned cacheLimit=activeCache?256u:ageDue?ageVisits+2:8u;
             std::optional<events::Transfer> transfer;
             while(cursor->phase!=cache::Phase::done){
-                require(++cacheStages<=(activeCache?256u:8u),"cache continuation exceeded its stage bound");
+                require(++cacheStages<=cacheLimit,"cache continuation exceeded its stage bound");
+                ageRows+=cursor->phase==cache::Phase::ageRow;
                 require(cache::step(read,manager,*cursor,registers.r[7],*cacheScratch,*cacheResult)
                             ==cache::Status::applied,
                         "native cache service rejected");
@@ -3096,6 +3179,7 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
                 manager=cacheResult->plan.manager;
                 cursor=cacheResult->cursor;
             }
+            require(mainBus!=MainBus::liveFx||ageRows==(ageDue?ageVisits:0u),"MAIN Tape cache age sweep did not match its table");
             require(cursor->completion==cache::Completion::idle,"cache did not finish within its declared budget");
             ref.runTo(0x5385b,nullptr,activeCache);
             require(ref.reg(Reg_SP)==1&&ref.reg(Reg_SSH)==returnPc,
@@ -3295,7 +3379,8 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
             bool changed=false;
             for(unsigned i=0;i<before.size();++i)
                 changed|=before[i]!=native->read(source::Space::y,first+i*step);
-            require(changed,"oscillator output scaling is silent or vacuous");
+            if(mainBus!=MainBus::liveFx||frame+1==frames)
+                require(changed,"oscillator output scaling is silent or vacuous");
             ++outputVisits;
             if(primary&&frame==1){
                 // Start the repeated-wait consumer at the last shaped frame.
@@ -3321,14 +3406,16 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
         for(unsigned i=0;i<words;++i)
             require(ref.get(MemArea_X,master+i)==masterBefore[i],"scheduler changed master graph");
     }
-    require(completed==(admitExtra?6u:4u)&&compiled==(admitExtra?12u:8u),
+    require(completed==frames*(admitExtra?3u:2u)&&compiled==frames*(admitExtra?6u:4u),
             "scheduled source work was vacuous");
     require(!activeCache||(cacheFrames&&dmaReturns&&cacheSampleReads),
             "active cache handoff did not supply nonzero decoded samples to the next voice visit");
     require(!(alternateSource||splitSource)||qualityStores>=3,"mixed P72F code-store witness was vacuous");
     require(mainBus!=MainBus::raw511||liveDelayOwners==4,"MAIN late delay did not keep both channel owners across visits");
+    require(mainBus!=MainBus::liveFx||(tapeVisits==frames&&nonzeroTapeReadHistories),
+            "MAIN Tape did not return a nonzero delayed signal");
     std::cout<<"PASS complete retained voice schedule entry="<<std::hex<<entry<<std::dec
-             <<" frames=2 work_returns="<<completed<<" compiled_sources="<<compiled
+             <<" frames="<<frames<<" work_returns="<<completed<<" compiled_sources="<<compiled
              <<" stages="<<stages<<" stores="<<stores<<" idle_cache_returns="<<cacheReturns
              <<" active_output_visits="<<outputVisits
              <<" decoded_cache_frames="<<cacheFrames<<" cache_dma_returns="<<dmaReturns
@@ -3337,6 +3424,7 @@ void compareVoiceSchedule(Reference& ref, const construction::Plan& plan,
              <<" nonzero_insert_words="<<insertWords
              <<" nonzero_primary_words="<<primaryOutput.signalWords
              <<" live_late_delay_owners="<<liveDelayOwners
+             <<" live_tape_visits="<<tapeVisits<<" nonzero_tape_read_histories="<<nonzeroTapeReadHistories
              <<" alternate_source_code_stores="<<qualityStores
              <<" exact_image_words="
              <<(2+2*cacheReturns+outputVisits+primaryOutput.images)*(native->p.size()+native->x.size()+native->y.size())<<'\n';
@@ -3363,11 +3451,14 @@ int main(int argc, char** argv) {
             (argc == 10 && std::string_view(argv[9]) == "schedule-cache-primary-program");
         const bool primaryTX = cachePrimary || (argc == 10 && std::string_view(argv[9]) == "schedule-main-primary-program");
         const bool mainDelay = argc == 10 && std::string_view(argv[9]) == "schedule-main-raw511-program";
-        const bool fullMain = primaryTX || mainDelay || (argc == 10 && std::string_view(argv[9]) == "schedule-main-bus-program");
+        const bool mainFx = argc == 10 && std::string_view(argv[9]) == "schedule-main-live-fx-program";
+        const bool fullMain = primaryTX || mainDelay || mainFx ||
+            (argc == 10 && std::string_view(argv[9]) == "schedule-main-bus-program");
         const MainBus mainBus=authoredRingMarker?MainBus::primaryCycleInputMarker:
                               primaryCycleInput?MainBus::primaryCycleInput:primaryCycle?MainBus::primaryCycle:
                               primaryRetire?MainBus::primaryRetire:primaryWaits?MainBus::primaryWaits:primaryTX?MainBus::primaryTransmit:
-                              mainDelay?MainBus::raw511:fullMain?MainBus::full:mainInsert?MainBus::insertAndPostmix:
+                              mainDelay?MainBus::raw511:mainFx?MainBus::liveFx:
+                              fullMain?MainBus::full:mainInsert?MainBus::insertAndPostmix:
                               mainTail?MainBus::postmix:MainBus::none;
         const bool originalMain = mainBus!=MainBus::none || (argc == 10 && std::string_view(argv[9]) == "schedule-main-program");
         const bool hypersawProgram = argc == 10 && std::string_view(argv[9]) == "schedule-hypersaw-program";
@@ -3417,6 +3508,32 @@ int main(int argc, char** argv) {
             const unsigned audioTemplate=fullMain?0x56525:mainTail?0x565a5:mainInsert?0x71200:
                                          originalMain?0x56523:0x71100;
             x(0x1f69,int(audioTemplate));
+            if(mainFx){
+                // Set the original 48-kHz words before lowering the active
+                // XFade insert and Tape Free return into this MAIN graph.
+                // The neutral MAIN fixture reserves only 0x6000 contiguous
+                // words. The original Tape request needs a 32,766-word bank.
+                x(0x53984,0x20000);
+                const auto rate=ref->get(MemArea_X,0x4f05f);
+                ref->put(MemArea_Y,0x45,rate);
+                ref->put(MemArea_Y,0x43,ref->get(MemArea_X,0x4f05d));
+                constexpr int byte=65536;
+                x(0x5668e,2*byte);
+                x(0x5668f,100*byte);
+                x(0x56690,ti2::tape_delay::freeTimeWord(0,rate));
+                x(0x56691,0);
+                x(0x56694,64*byte);
+                x(0x56695,64*byte);
+                x(0x56696,64*byte);
+                x(0x56697,0);
+                x(0x56698,5*byte);
+                x(0x56699,0); // XFade remains active at Mix zero.
+                x(0x5669a,64*byte);
+                x(0x5669b,24*byte);
+                x(0x5669c,85*byte);
+                x(0x5669d,64*byte);
+                x(0x5669e,64*byte);
+            }
             if(mainInsert){
                 // Compile the two original MAIN ring drains and the original
                 // postmix on a single continuation. The intervening full MAIN
@@ -3497,11 +3614,10 @@ int main(int argc, char** argv) {
             for(unsigned i=0;i<size;++i)
                 require(journal->latest(root+i)==ref->get(MemArea_X,root+i),
                         "actual audio graph record differs");
-            if(mainDelay){
+            if(mainDelay||mainFx){
                 namespace storage=ti2::canonical_graph_storage;
-                // MAIN's latent Raw511 branch uses real scalar ports and their
-                // references. Bind the whole retained graph in the builder's
-                // census-before-storage order before enabling that branch.
+                // Bind the physical ports for the retained graph in the
+                // original builder's census-before-storage order.
                 constexpr std::array phases{
                     std::pair{storage::Entry::controlCensus55196,0x55196u},
                     std::pair{storage::Entry::audioCensus551A2,0x551a2u},
@@ -3534,17 +3650,22 @@ int main(int argc, char** argv) {
                     held->compare(*ref);
                 }
                 const auto& audio=plan->graphs[2];
-                unsigned ports=0;
+                unsigned ports=0,tapePorts=0,xfadeCoefficients=0;
                 for(unsigned i=0;i<audio.nodeCount;++i){
                     const auto& node=audio.nodes[i];
+                    if(node.constructor==0x59666)++xfadeCoefficients;
                     if(node.constructor!=0x5c3d0)continue;
                     const auto output=ref->bits(MemArea_X,node.arguments+2);
-                    require(output&&output<0xc0000,"MAIN Raw511 output was not physically bound");
+                    require(output&&output<0xc0000,"MAIN Delay output was not physically bound");
                     ++ports;
+                    tapePorts+=ref->bits(MemArea_X,node.arguments+1)==0x573a7;
                 }
-                require(ports==2,"expected both MAIN Raw511 allocator ports");
+                require(ports-tapePorts==2&&tapePorts==(mainFx?1u:0u),
+                        "expected the original MAIN Raw511 and selected Tape ports");
+                require(!mainFx||xfadeCoefficients==1,"expected one active MAIN XFade coefficient node");
                 std::cout<<"PASS MAIN original retained storage cpu/memory phases="<<phases.size()
-                         <<" journal_stores="<<storageWrites<<" raw511_ports="<<ports
+                         <<" journal_stores="<<storageWrites<<" raw511_ports="<<ports-tapePorts
+                         <<" tape_ports="<<tapePorts<<" xfade_coefficients="<<xfadeCoefficients
                          <<" exact_image_words="<<phases.size()*(held->p.size()+held->x.size()+held->y.size())<<'\n';
             }
             compareVoiceSchedule(*ref,*plan,master,length,argv+3,retainedSchedule?0x545fe:0xde0,

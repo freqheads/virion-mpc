@@ -40,3 +40,34 @@ This is builder composition in declared caller/control fixtures. Full authored
 program construction, active event/voice ownership, main-loop clocks and
 ordinary Engine streaming remain separate requirements. Frontend qualification
 and the overall native-mapping gate remain incomplete.
+
+## Retained manifest publication
+
+The publication owner pairs a physical bank and program descriptor with the
+caller's allocation generation. It executes the seven graph construction,
+census, storage, and activation phases and commits their ordered P/X/Y stores
+before making a manifest visible to the scheduler. A stopped activation
+finishes the builder visit with the manifest unavailable. The caller retains
+the predecessor's slot through the real retirement event and supplies the
+intervening timing and peripheral events.
+
+The native test drives all seven phases on a prepared canonical heap. It
+covers ordered code relocation, distinct predecessor and successor plans,
+and nine rejections that preserve the physical and metadata state. Optimized
+and address/undefined-behavior-sanitized builds pass with zero measured
+allocations in the scoped publication calls. Ordinary MIDI playback still
+needs the registry that resolves active program identities to their current
+allocation generations, plus continuous signed-word output from the selected
+voice chain.
+
+The staged supervisor now reports the logical retirement from the full
+P542B8 cleanup. The result names the physical descriptor and identity loaded
+before cleanup changes the current part. Consumers can remove that generation
+from their lookup once the returned journal commits. The physical allocator
+may reclaim its blocks later, after the deferred RAM and DMA publications.
+
+The original CPU comparison verifies 64 retirement identities across the
+768 cleanup scenarios. The focused native test also covers both DE0 cleanup
+branches, a late failure, and the following visit. This preserves the
+distinction between a committed unlink and the later reuse of physical
+memory.

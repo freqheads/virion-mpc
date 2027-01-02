@@ -1,4 +1,5 @@
 #pragma once
+#include "ti2_canonical_memory.hpp"
 #include "ti2_distortion_common_word.hpp"
 
 namespace virion::ti2::distortion_classic_word {
@@ -22,6 +23,11 @@ struct GraphVisit {
     std::optional<CommonLegacyState> legacyHistory;
     std::optional<character::FirstOrderCoefficients> trebleCoefficients;
     std::optional<character::BiquadCoefficients> highcutCoefficients;
+    // On an actual Hard PART visit, borrow the executing DSP's physical
+    // memory at the legacy node. External X/Y/P aliases share this owner.
+    // The caller keeps the owner stable for the visit. A missing addressed
+    // word fails the transaction even if a snapshot contains an older copy.
+    const canonical_memory::Owner* hardCurveOwner=nullptr;
 };
 class Graph final {
 public:
@@ -70,6 +76,18 @@ public:
             if(visit.legacySelector==7&&!visit.legacyHistory)return false;
             if(visit.legacySelector>=5){
                 if(!common||!processCommonLegacy(resources,*common,visit.legacySelector,visit.legacy,visit.rectifierRateOffset,next.legacyHistory_,audio))return false;
+            }else if(visit.legacySelector==4&&visit.hardCurveOwner){
+                const auto control=controls(resources,4,visit.legacy);
+                if(!control)return false;
+                constexpr unsigned hardCenter=0x45b61;
+                const auto read=[&](unsigned at) {
+                    return visit.hardCurveOwner->read(canonical_memory::Area::x,hardCenter-512+at);
+                };
+                for(auto& channel:audio)for(auto& input:channel) {
+                    const auto value=processCurve(*control,input,read);
+                    if(!value)return false;
+                    input=*value;
+                }
             }else if(visit.legacySelector&&!processLegacy(resources,visit.legacySelector,visit.legacy,audio))return false;
         }else{
             bool active;

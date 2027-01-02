@@ -51,6 +51,16 @@ int main() {
     require(soft_controls::Context{patch,content}.softSoundTarget(0)==-15,"Aftertouch soft target");
     patch.tiModulation.softDestinations[0]=15;
     require(soft_controls::Context{patch,content}.softSoundTarget(0)==-16,"Channel Volume soft target");
+    auto tape=patch;
+    tape.tiModulation.enabled=true;
+    tape.tiModulation.softDestinations[0]=28;
+    tape.ti2OriginalParameters.present=true;
+    tape.effects.delaySync=true;
+    unsigned tapeMask=0;
+    require(applyDesktopEdit(tape,tapeMask,10000+soft_controls::kTISoftDelayTypeIndex,2./3.,content) &&
+            tape.ti2OriginalParameters.read(266)==2,"Tape Type edit updates its original parameter");
+    require(soft_controls::Context{tape,content}.softSoundTarget(0)==soft_controls::kTISoftSoundTargets[28],
+            "stored Classic clock leaves the imported Tape Free Time target available");
     patch.tiModulation.softDestinations[0]=32;
     sound_actions::setClassicShape(patch,0,20.);
     require(soft_controls::Context{patch,content}.softSoundTarget(0)==4341,"Classic spectral selection uses the shared Wave selector");

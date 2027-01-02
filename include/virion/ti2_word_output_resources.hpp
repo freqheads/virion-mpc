@@ -101,6 +101,9 @@ struct Setup {
     std::optional<Word> filterbankCombRateY45;
     std::optional<unsigned> filterbankCombMinimumShift;
     const ti2_filterbank::comb::canonical::Snapshot* filterbankCombMemory=nullptr;
+    // Bind the ten published X words belonging to this original Tape graph.
+    // A replacement program constructs its own Runtime and may use another bank.
+    std::optional<unsigned> tapeDelayControlAddress;
 };
 enum class Status {
     uninitialized,applied,invalidInput,missingResource,unsupportedRate,
@@ -129,7 +132,10 @@ inline Status admit(const Resources& resources,const Setup& setup)noexcept {
         if(setup.rateWord!=resources.classicDistortion->controls.firstOrder.rateWords[setup.sampleRate==48000]||
            setup.rateWord!=resources.classicDistortion->controls.denominator.rateWords[setup.sampleRate==48000])return Status::invalidInput;
     }
-    if(g.postWatch==Branch::present&&g.postWatchSelector!=0){
+    const bool tapeSelected=g.postWatch==Branch::present&&g.postWatchSelector!=0;
+    if(setup.tapeDelayControlAddress &&
+       (!tapeSelected||!tape_delay::validPublishedControlAddress(*setup.tapeDelayControlAddress)))return Status::invalidInput;
+    if(tapeSelected){
         if(!tape_delay::selector(g.postWatchSelector))return Status::unsupportedPostWatch;
         if(!resources.tapeDelay||!resources.tapeDelay->tables.valid()||!resources.tapeDelay->controls.valid())return Status::missingResource;
         if(!setup.tapeDelayAllocation||!setup.tapeDelayOutput)return Status::invalidInput;
@@ -185,6 +191,8 @@ inline Status admit(const Resources& resources,const Setup& setup)noexcept {
             if(!ti2_filterbank::xfadeSections(unsigned(setup.filterbank.type/65536)))return Status::unsupportedFilterBank;
             if(!resources.filterbank)return Status::missingResource;
             const auto& r=*resources.filterbank;
+            if(setup.rateWord!=r.denominator.rateWords[setup.sampleRate==48000])
+                return Status::invalidInput;
             for(auto word:r.denominator.resonance)if(!character::sampleWord(word))return Status::invalidInput;
             for(auto word:r.denominator.frequency)if(!character::sampleWord(word))return Status::invalidInput;
             if(!ti2_filterbank::XFadeProcessor::generate(setup.filterbank,setup.rateWord,r.controls,r.denominator))return Status::invalidInput;

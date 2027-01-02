@@ -553,3 +553,28 @@ identified, not hidden by a different processor. The complete native build also
 needs its explicit-include rerun after one auto-discovery invocation returned an
 empty include path. Ordinary Tape wet playback, Hard4 and wider source/output
 ownership remain open. Complete fallback removal is unfinished.
+
+## Tape Free/Doppler and retained MAIN continuation
+
+The ordinary imported renderer now uses the [original Tape stereo Time
+receiver](ti2-native-delay-memory.md#free-and-doppler-base-timing) at 44.1 and
+48 kHz. Authored, smoothed, and modulated Time values share that receiver.
+Pending MPC picker edits preserve the original choice byte through state
+save and reload. An unchanged host write preserves the existing raw choice.
+
+The [retained program publication owner](ti2-native-program-builder.md#retained-manifest-publication)
+commits graph records, RAM, and copied P code before exposing the activated
+manifest in the supplied allocation generation. The canonical Tape consumer
+uses the active program's ten published control words. Hard4 reads the current
+physical curve neighborhood, including mutable cells. The typed XFade path
+validates the denominator word for the selected native sample rate.
+
+The combined MAIN comparison lowers XFade 5 and Tape Free through the
+original graph builder and runs eight scheduled visits at 48 kHz with the
+retained Classic and Wavetable voices. Both Tape banks keep their physical
+owner and advance. The ring receives live voice audio, and the test observes
+nonzero delayed history after the cold interval. Stereo postmix and final
+output-scale state match the original through 27,262,976 exact memory-image
+word comparisons in both unoptimized and optimized builds. Simultaneous
+predecessor and successor output, ordinary plugin scheduling and host-rate
+conversion remain separate qualifications.

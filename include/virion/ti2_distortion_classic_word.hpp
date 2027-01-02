@@ -63,16 +63,23 @@ inline std::optional<Controls> controls(const Resources& r,unsigned selector,Raw
 // P0B62: table-address MAC, unsigned fractional interpolation, limiting move,
 // then output MPY. The interpolation fraction is floored to23 bits by ASR.
 // No histories, allocation, sample buffering or added latency belong here.
-inline std::optional<Word> process(const Resources& r,unsigned selector,Controls c,Word input)noexcept {
-    if(selector<1||selector>4||c.scale<0||c.scale>512||!character::sampleWord(c.gain)||!character::sampleWord(input))return {};
+template<class Read>
+inline std::optional<Word> processCurve(Controls c,Word input,const Read& read)noexcept {
+    if(c.scale<0||c.scale>512||!character::sampleWord(c.gain)||!character::sampleWord(input))return {};
     const auto phase=2*std::int64_t(c.scale)*input;
     const auto index=rt::detail::floorShiftI64<24>(phase);
     const auto fraction=Word((std::uint64_t(phase)&0xffffffu)>>1);
     const auto at=unsigned(index+512);if(at>=1025)return {};
-    if(!r.initialized[selector-1][at]||!r.initialized[selector-1][at+1])return {};
-    const auto& table=r.curve[selector-1];
-    const auto shaped=transfer(rt::interpolateSigned24Accumulator(table[at],table[at+1],fraction));
+    const auto first=read(at),second=read(at+1);
+    if(!first||!second||!character::sampleWord(*first)||!character::sampleWord(*second))return {};
+    const auto shaped=transfer(rt::interpolateSigned24Accumulator(*first,*second,fraction));
     return transfer(2*std::int64_t(shaped)*c.gain);
+}
+inline std::optional<Word> process(const Resources& r,unsigned selector,Controls c,Word input)noexcept {
+    if(selector<1||selector>4)return {};
+    return processCurve(c,input,[&](unsigned at)->std::optional<Word>{
+        return r.initialized[selector-1][at]?std::optional<Word>{r.curve[selector-1][at]}:std::nullopt;
+    });
 }
 template<std::size_t N>
 inline bool processLegacy(const Resources& r,unsigned selector,RawControls raw,

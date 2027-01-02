@@ -492,6 +492,58 @@ void verifyRecoveredTapeClockTargets() {
         check(first==std::array<unsigned,2>{left,65535},"ordinary and routed Clocked playback consume recovered stereo targets");
     }
 }
+void verifyRecoveredFreeTapeTargets() {
+    const double authored=.6936*(64./127.);
+    for(double rate:{44100.,48000.}) for(unsigned type:{2u,3u}) for(bool routed:{false,true}) {
+        auto settings=dry();
+        settings.expanded=false;
+        settings.delayType=type;
+        settings.delayMix=1.;
+        settings.delayFeedback=0.;
+        settings.delaySeconds=authored;
+        settings.delayModDepthMs=0.;
+        settings.tapeRatio=0;
+        const auto measure=[&](const EffectsSettings& source,double timeModulation) {
+            auto effect=std::make_unique<Effects>();
+            effect->prepare(rate);
+            if(routed)effect->setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(70));
+            std::array<double,128> offsets{};offsets[68]=timeModulation;
+            effect->setTIMatrixModulation(offsets);
+            effect->setSettings(source,120.,true,true);
+            std::array<unsigned,2> first{};
+            for(unsigned frame=0;frame<24000;++frame) {
+                const double impulse=frame==0?.2:0.;
+                const auto output=effect->process({impulse,impulse});
+                if(!first[0]&&std::abs(output.left)>1e-6)first[0]=frame;
+                if(!first[1]&&std::abs(output.right)>1e-6)first[1]=frame;
+            }
+            return first;
+        };
+        const std::array<unsigned,2> expected=rate==48000.
+            ? std::array<unsigned,2>{4194,16776} : std::array<unsigned,2>{3853,15413};
+        check(measure(settings,0.)==expected,"static Tape Free and Doppler read both original targets on first activation");
+        auto synced=settings;
+        synced.delaySync=true;synced.delayBeats=2.;
+        check(measure(synced,0.)==expected,"stored Classic clock leaves Tape Free/Doppler timing unchanged");
+        const auto tiny=measure(settings,.00001);
+        for(unsigned channel=0;channel<2;++channel)
+            check(tiny[channel]&&std::abs(int(tiny[channel])-int(expected[channel]))<=1,
+                  "a tiny live Time offset moves neither Tape tap by more than one sample");
+        const auto modulated=measure(settings,.125);
+        check(modulated[0]>expected[0]&&modulated[1]>expected[1]&&
+              std::abs(4*int(modulated[0])-int(modulated[1]))<=4,
+              "Time modulation moves both Tape taps without losing the authored 1:4 ratio");
+        check(measure(synced,.125)==modulated,"the Classic clock does not disable Tape Time modulation");
+    }
+    namespace tape=ti2::tape_delay;
+    auto time=tape::FreeTimeControl::prepare(.001,0,48000.);
+    check(time.has_value(),"Tape Time admits the raw-zero host carrier");
+    const auto minimum=time->targets(.001);
+    check(minimum==std::array<double,2>{196./48000.,196./48000.},"Tape enforces its minimum after scaling both taps");
+    const auto capped=time->targets(1.);
+    check(capped==std::array<double,2>{8176./48000.,32704./48000.},"Tape caps long Time before applying the stereo ratio");
+    check(!tape::FreeTimeControl::prepare(authored,0,96000.),"unverified rates retain their existing timing");
+}
 void verifyTIClassicClock17() {
     for (const double rate : {44100.,48000.}) {
         Effects effects;
@@ -1249,6 +1301,7 @@ void verifySelectiveTITailModules() {
 int main(){
     verifyTITapeClocks();
     verifyRecoveredTapeClockTargets();
+    verifyRecoveredFreeTapeTargets();
     verifyTIClassicClock17();
     verifyTIShifterBeforeOldRateReducer();
     using namespace virion;

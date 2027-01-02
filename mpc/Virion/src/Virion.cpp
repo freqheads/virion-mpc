@@ -791,6 +791,14 @@ public:
             }
             if(index==kCharacterTypeIndex && getBool(kTIOriginalCharacterPresentIndex))
                 publishParameter(kTIOriginalCharacterTypeIndex,float(std::round(plain)));
+            if(getBool(kTIOriginalCharacterPresentIndex))
+                for(const auto& [editor,original]:kTapeOriginalChoices)if(index==editor) {
+                    // A host echo of the clipped editor must preserve the original byte.
+                    const bool selected=applyingChoiceThread_.load(std::memory_order_acquire)==std::this_thread::get_id() &&
+                        applyingChoiceTarget_.load(std::memory_order_relaxed)==index;
+                    if(changed || selected)publishParameter(original,float(std::round(plain)));
+                    break;
+                }
             for(size_t axis=0;axis<kCharacterParameters.size();++axis)if(index==kCharacterParameters[axis]) {
                 if(!getBool(kTI2CharacterRawValidIndex)) {
                     for(size_t other=0;other<kCharacterParameters.size();++other)
@@ -3433,7 +3441,8 @@ private:
         if(expandedOnly(code) && !expanded && !hasSelectedModule)return unavailable;
         const int delayType=getInt(kTISoftDelayTypeIndex);
         const int reverbMode=getInt(kTIReverbModeIndex);
-        if(code==28 && (getBool(kTIDelaySyncIndex) || (expanded && delayType==1)))return unavailable;
+        const bool freeTape=!expanded && delayType>=2 && getBool(kTIRawMatrixEnabledIndex);
+        if(code==28 && ((getBool(kTIDelaySyncIndex) && !freeTape) || (expanded && delayType==1)))return unavailable;
         const bool delay=(code>=27 && code<=31) || code==84;
         const bool reverb=(code>=100 && code<=103) || code==118;
         if(expanded && ((delay && delayType==0 && getInt(kTIDelayModeIndex)==0) ||
@@ -4359,6 +4368,7 @@ private:
         if(index==kTI2CharacterRawValidIndex || index==kTIOriginalCharacterTypeIndex)return true;
         for(const auto* group:{&kRawCharacterParameters,&kTIOriginalCharacterParameters})
             if(std::find(group->begin(),group->end(),index)!=group->end())return true;
+        for(const auto& choice:kTapeOriginalChoices)if(index==choice[1])return true;
         if(index==kTI2EqualizerRawValidIndex)return true;
         for(const auto* group:{&kRawEqualizerParameters,&kTIOriginalEqualizerParameters})
             if(std::find(group->begin(),group->end(),index)!=group->end())return true;
@@ -5427,6 +5437,9 @@ private:
             assign(binding.open,0);
             if(target==kCharacterTypeIndex && values[size_t(kTIOriginalCharacterPresentIndex)]>=.5f)
                 assign(kTIOriginalCharacterTypeIndex,float(integer(target)));
+            if(values[size_t(kTIOriginalCharacterPresentIndex)]>=.5f)
+                for(const auto& [editor,original]:kTapeOriginalChoices)
+                    if(target==editor)assign(original,float(integer(target)));
             if(target==kDistortionTypeIndex) {
                 migrateDistortionEditors([&](int parameter){return values[size_t(parameter)];},assign,-1,true);
                 assign(kTI2DistortionRawValidIndex,1);assign(kTI2DistortionQualityValidIndex,1);

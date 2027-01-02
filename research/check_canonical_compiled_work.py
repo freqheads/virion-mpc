@@ -45,7 +45,7 @@ def main():
                                         'main-primary-program', 'cache-primary-program', 'cache-primary-waits-program',
                                         'cache-primary-retire-program', 'cache-primary-cycle-program',
                                         'cache-primary-cycle-input-program', 'ring-marker-scan',
-                                        'main-raw511-program',
+                                        'main-raw511-program', 'main-live-fx-program',
                                         'hypersaw-program',
                                         'cache-program', 'ring-program', 'alternate-source-program', 'split-source-program', 'advanced',
                                         'retained', 'retained-extra', 'primary', 'all'),
@@ -182,7 +182,8 @@ def main():
                 schedules = ('ordinary', 'alternate', 'program', 'main-program', 'hypersaw-program',
                              'cache-program', 'ring-program', 'alternate-source-program',
                              'split-source-program', 'main-tail-program', 'main-insert-program',
-                             'main-bus-program', 'main-raw511-program', *primary, 'retained', 'retained-extra', *advanced)
+                             'main-bus-program', 'main-raw511-program', 'main-live-fx-program',
+                             *primary, 'retained', 'retained-extra', *advanced)
             elif args.voice_schedule == 'advanced':
                 schedules = advanced
             elif args.voice_schedule == 'ring-marker-scan':

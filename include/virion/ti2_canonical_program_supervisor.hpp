@@ -47,6 +47,7 @@ public:
  using Base::r;using Base::get;using Base::put;using Base::y;using Base::sy;using Base::at;using Base::step;using Base::bits;using Base::stored;using Base::wrap;using Base::low;using Base::q;
  using ReturnStack=canonical_registers::ReturnStack;using LoopAddress=std::optional<unsigned>;
  Calls& calls;Boundary boundary=Boundary::complete;Result issue{};ReturnStack actualStack{};bool stackKnown=false;LoopAddress actualLoopAddress;
+ std::optional<canonical_program_cleanup::RetiredProgram> retiredProgram=std::nullopt;
  Machine(const Read& read,Writes& writes,Registers& registers,Calls& dependencies):Base{read,writes,registers},calls(dependencies){}
  void setContext(const ReturnStack* stack,LoopAddress la)noexcept {
   if((stack&&!stack->valid())||(la&&*la>0xffffffu)){issue={Status::invalidInput};return;}if(stack){actualStack=*stack;stackKnown=true;}actualLoopAddress=la;
@@ -69,7 +70,9 @@ public:
   switch(entry){
    case 0x51acd:case 0x56261:case 0x55add:case 0x548be:case 0x54691:case 0x5c85e:case 0x5c867:case 0x55132:case 0x542eb:case 0x54bfc:case 0x54bfd:case 0x542b8:{
     const auto result=canonical_program_cleanup::process(entry,r,read,this->writes);using S=canonical_program_cleanup::Status;
-    if(!result)issue={result.status==S::missingWord?Status::missingWord:result.status==S::capacity?Status::capacity:result.status==S::invalidAddress?Status::invalidAddress:result.status==S::unsupportedAddressing?Status::unsupportedAddressing:result.status==S::unsupportedCall?Status::unsupportedCall:result.status==S::invalidChain?Status::invalidSequence:Status::invalidInput,result.endpoint?result.endpoint:entry};return good();
+    if(!result)issue={result.status==S::missingWord?Status::missingWord:result.status==S::capacity?Status::capacity:result.status==S::invalidAddress?Status::invalidAddress:result.status==S::unsupportedAddressing?Status::unsupportedAddressing:result.status==S::unsupportedCall?Status::unsupportedCall:result.status==S::invalidChain?Status::invalidSequence:Status::invalidInput,result.endpoint?result.endpoint:entry};
+    if(result.retiredProgram)retiredProgram=result.retiredProgram;
+    return good();
    }
    default:break;
   }
