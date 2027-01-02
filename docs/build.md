@@ -27,6 +27,70 @@ standard headers, set `CPLUS_INCLUDE_PATH="$(xcrun --show-sdk-path)/usr/include/
 in the build environment. You can point CMake at an installed DSP Lab package
 with `-DDSPLab_DIR=/path/to/dsp_lab/cmake`.
 
+The default macOS configuration builds both `arm64` and `x86_64` with a macOS
+11.0 deployment target. Select one architecture explicitly for a local debug
+build. The graphical editor uses the SDK's VSTGUI submodule; keep all SDK
+submodules present. `-DVIRION_DESKTOP_EDITOR=OFF` builds the same synth with
+the DAW's generic parameter editor only.
+
+### Windows x64 and ARM64
+
+Install Visual Studio 2022 or 2026 with **Desktop development with C++**, a Windows SDK,
+CMake, and Python. Use CMake 3.25+ with VS 2022 or CMake 4.2+ with VS 2026.
+For ARM64, also install the MSVC ARM64 build tools.
+Use a developer shell for the chosen target. Install the pinned DSP Lab
+requirements in that shell's Python environment, and clone the same VST3 SDK
+tag with its submodules.
+
+From PowerShell in the repository root:
+
+```powershell
+$env:VST3_SDK_DIR = (Resolve-Path '..\vst3sdk').Path
+Set-Location desktop
+cmake --preset windows-x64
+cmake --build --preset windows-x64
+ctest --preset windows-x64
+```
+
+Substitute `windows-arm64` for all three preset names to build Windows ARM64.
+The presets select Visual Studio 2022. For Visual Studio 2026, add
+`-G "Visual Studio 18 2026"` to the configure command; the build and test
+commands stay the same. The Windows ARM64 CI runner uses that generator.
+The output is `build/desktop-windows-x64/VST3/Release/Virion.vst3` or
+`build/desktop-windows-arm64/VST3/Release/Virion.vst3`. The SDK places the binary
+under `Contents/x86_64-win` or `Contents/arm64-win`; distribute the entire
+bundle. Run the ARM64 preset on Windows ARM64 so the SDK’s module-info tool and
+validator execute natively. The documented presets qualify native builds;
+a separate host-tools configuration is needed for x64-to-ARM64 cross-builds.
+
+For the equivalent named macOS preset, set `VST3_SDK_DIR` and run
+`cmake --preset macos-universal`, then the matching build and test presets,
+from `desktop/`. Ninja must be installed.
+
+### Parameter coverage and platform checks
+
+`desktop/generate_parameters.py` projects all maintained MPC patch bindings
+into desktop controls with permanent IDs. It keeps the original desktop IDs
+and reserves a separate namespace for the added controls. After changing the
+MPC schema or generated MPC bindings, regenerate the desktop controls and display adapters:
+
+```sh
+python desktop/generate_parameters.py
+python desktop/generate_editor.py
+python desktop/generate_plots.py
+python desktop/generate_soft_controls.py
+```
+
+CTest checks the generated files, sound-control endpoints, patch recall,
+personal-library discovery, corrupt-file handling, search/category/favorite
+filtering, browser-state validation, contextual Soft Knob/editor actions, display
+kernels, and Steinberg's plugin
+validator. The **Desktop VST3** workflow builds and runs these checks on
+Apple Silicon, Intel macOS, Windows x64, and Windows ARM64. Windows builds use
+the selected native toolchain and preserve explicit floating-point grouping.
+CI packages each complete VST3 bundle as a ZIP after validation. These checks
+do not establish performance or compatibility with every DAW.
+
 Set `-DVIRION_CONTENT_DIR=/path/to/Content` to package the supported local
 TI2 resources. Use the host smoke test to check MIDI, automation, and state
 recall.

@@ -14,8 +14,9 @@ and the MPC and VST3 control reference.
 
 ## Plugin platforms
 
-- **Desktop VST3** runs in a macOS DAW on Apple Silicon or Intel. Use the
-  DAW's plugin editor and automation controls. [Desktop VST3 guide](desktop/README.md#install-and-play)
+- **Desktop VST3** targets macOS and Windows on Intel/AMD x86-64 and ARM64.
+  Use Virion's tabbed editor or the DAW's parameter and automation controls.
+  [Desktop VST3 guide](desktop/README.md#install-and-play)
 - **Akai MPC Standalone** runs on supported MPC hardware with a touchscreen
   editor, Q-Links, and a preset browser. [MPC Standalone guide](mpc/Virion/README.md#install)
 

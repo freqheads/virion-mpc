@@ -27,6 +27,7 @@ inline Complex halfDelay(double normalizedFrequency) {
     constexpr int end=int(quarterSine.size())-1;
     const double coordinate=std::clamp(normalizedFrequency*2,0.,1.)*end;
     const auto sine=[](double position) {
+        constexpr int end=int(quarterSine.size())-1;
         const int i=std::min(int(position),end-1);
         const double t=position-i;
         const double y0=quarterSine[size_t(i)],y1=quarterSine[size_t(i+1)];

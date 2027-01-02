@@ -1,0 +1,69 @@
+name: Desktop VST3
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            preset: macos-universal
+            artifact: macos-universal-arm-host
+          - os: macos-15-intel
+            preset: macos-universal
+            artifact: macos-universal-intel-host
+          - os: windows-2022
+            preset: windows-x64
+            artifact: windows-x64
+          - os: windows-11-arm
+            preset: windows-arm64
+            artifact: windows-arm64
+            configureArgs: '-G "Visual Studio 18 2026"'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned runtime headers
+        run: python -m pip install -r requirements-dsp-lab.txt
+      - name: Fetch Steinberg VST3 SDK
+        run: git clone --branch v3.8.1_build_84 --recurse-submodules --depth 1 https://github.com/steinbergmedia/vst3sdk.git vst3sdk
+      - name: Check maintained MPC sound bindings
+        run: python desktop/generate_parameters.py --check
+      - name: Check maintained editor controls
+        run: python desktop/generate_editor.py --check
+      - name: Check maintained graph and Soft Knob semantics
+        run: |
+          python desktop/generate_plots.py --check
+          python desktop/generate_soft_controls.py --check
+      - name: Configure desktop target
+        working-directory: desktop
+        env:
+          VST3_SDK_DIR: ${{ github.workspace }}/vst3sdk
+        run: cmake --preset ${{ matrix.preset }} ${{ matrix.configureArgs }}
+      - name: Compile
+        working-directory: desktop
+        run: cmake --build --preset ${{ matrix.preset }}
+      - name: Validate plugin and parameter/state behavior
+        working-directory: desktop
+        run: ctest --preset ${{ matrix.preset }}
+      - name: Install macOS audio host
+        if: runner.os == 'macOS'
+        run: python -m pip install pedalboard==0.9.26
+      - name: Check hosted MIDI, audio, automation and state
+        if: runner.os == 'macOS'
+        run: python desktop/tests/test_host.py build/desktop-${{ matrix.preset }}/VST3/Release/Virion.vst3
+      - name: Package the complete VST3 bundle
+        working-directory: build/desktop-${{ matrix.preset }}/VST3/Release
+        run: cmake -E tar cfv Virion-${{ matrix.artifact }}.zip --format=zip Virion.vst3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Virion-${{ matrix.artifact }}
+          path: build/desktop-${{ matrix.preset }}/VST3/Release/Virion-${{ matrix.artifact }}.zip
+          if-no-files-found: error

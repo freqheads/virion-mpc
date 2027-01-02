@@ -1,11 +1,14 @@
 #pragma once
 
 #include "virion/patch.hpp"
+#include "DesktopSoundActions.hpp"
 #include "virion/ti2_envelope_parameters.hpp"
 #include "virion/ti2_phaser_parameters.hpp"
 #include "virion/ti2_equalizer_parameters.hpp"
 #include "virion/ti2_pitch_parameters.hpp"
 #include "virion/ti2_distortion_parameters.hpp"
+#include "virion/ti2_character_parameters.hpp"
+#include "virion/ti2_live_parameter_bindings.hpp"
 
 #include <algorithm>
 #include <array>
@@ -155,9 +158,9 @@ template<auto Group, auto Member, std::size_t Stage>
 constexpr Parameter envelope(std::uint32_t id, const char* title) {
     constexpr bool amplitude = Group == &Patch::amplitude;
     return {id, title, "", 127, 0., 127., Mapping::linear, nullptr,
-            [](const Patch& patch) noexcept { return double(ti2::envelopeParameter(patch, amplitude, Stage)); },
+            [](const Patch& patch) noexcept { return double(ti2::envelopeParameter(patch, Group == &Patch::amplitude, Stage)); },
             [](Patch& patch, double plain) noexcept {
-                ti2::setEnvelopeParameter(patch, amplitude, Stage, unsigned(plain));
+                ti2::setEnvelopeParameter(patch, Group == &Patch::amplitude, Stage, unsigned(plain));
             }, std::int16_t((amplitude ? 59 : 54) + Stage)};
 }
 
@@ -244,7 +247,7 @@ constexpr Parameter phaserMix() {
 }
 } // namespace detail
 
-inline constexpr auto parameters = [] {
+inline constexpr auto legacyParameters = [] {
     using namespace detail;
     return std::array{
         field<&Patch::gain, 100>(1, "Patch Volume", "%", 0., 100.),
@@ -342,11 +345,21 @@ inline constexpr auto parameters = [] {
     };
 }();
 
+#include "MpcSoundParameters.inc"
+
+inline constexpr auto parameters = [] {
+    std::array<Parameter, legacyParameters.size() + mpcParameters.size()> result{};
+    std::size_t index = 0;
+    for (const auto& parameter : legacyParameters) result[index++] = parameter;
+    for (const auto& parameter : mpcParameters) result[index++] = parameter;
+    return result;
+}();
+
 static_assert([] {
     for (std::size_t i = 1; i < parameters.size(); ++i)
         if (parameters[i - 1].id >= parameters[i].id) return false;
-    return parameters.back().id < 1000;
-}(), "Desktop sound parameter IDs must be unique, ordered and below the program namespace");
+    return legacyParameters.back().id < 1000 && mpcParameters.front().id >= 10000;
+}(), "Desktop sound IDs must be ordered and avoid the program and MIDI namespaces");
 
 inline const Parameter* findParameter(std::uint32_t id) noexcept {
     const auto it = std::lower_bound(parameters.begin(), parameters.end(), id,
@@ -364,6 +377,18 @@ inline bool setParameter(Patch& patch, std::uint32_t id, double normalized) noex
     if (!parameter || !std::isfinite(normalized)) return false;
     parameter->write(patch, parameter->toPlain(normalized));
     return true;
+}
+
+inline bool applyHostParameter(Patch& patch, std::uint32_t id, double normalized) noexcept {
+    const auto* parameter = findParameter(id);
+    if (!parameter || !std::isfinite(normalized)) return false;
+    // Hosts replay unchanged values during activation and state restore. A
+    // replay must not opt a portable control into a native resource owner or
+    // rewrite the retained state behind one of its editor aliases.
+    const auto plain = parameter->read(patch);
+    const auto current = parameter->toNormalized(plain);
+    if (std::isfinite(plain) && current == parameter->toNormalized(parameter->toPlain(normalized))) return true;
+    return setParameter(patch, id, normalized);
 }
 
 } // namespace virion::desktop
