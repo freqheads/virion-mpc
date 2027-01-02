@@ -61,6 +61,10 @@ Hard4 or finish continuous source/cache/output scheduling. It does not establish
 full-preset, MPC hardware, CPU or listening parity. Complete fallback removal
 remains unfinished.
 
+The later [fractional effect-tempo stage](ti2-native-fractional-effect-tempo.md)
+extends cold activation beyond this checkpoint's integral-tempo restriction,
+using the original Q16 receiver. The warm-retune restriction remains separate.
+
 [The scalar validation receipt](../validation/ti2-native-classic-delay-live-controls.json)
 separates the firmware, synthetic integration, broader regression and desktop
 wrapper checks, including their source hashes and cleanup evidence.

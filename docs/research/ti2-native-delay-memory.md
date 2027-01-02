@@ -28,6 +28,12 @@ and the first stereo arrivals in the ordinary and modulation-routed paths.
 Other rates, fractional/out-of-range tempo and native-authored or comparison
 profiles retain their original Virion time calculation.
 
+The later [fractional effect-tempo stage](ti2-native-fractional-effect-tempo.md)
+extends this initial clocked target domain to fractional 63–190 BPM through
+the recovered Q16 receiver. It also removes fractional-tempo substitution from
+native Room targets and cold fixed Classic activation. Existing integer
+resource rows and the earlier frozen comparison cohorts remain preserved.
+
 ## Free and Doppler base timing
 
 Ordinary and modulation-routed imported Tape Free and Doppler use their

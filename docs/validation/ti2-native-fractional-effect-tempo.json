@@ -1,0 +1,263 @@
+{
+  "scope": "Remove fractional-tempo substitution from synchronized native Room targets and fixed Classic cold activation at48kHz, reuse qualified fractional Clocked Tape receiver at44.1/48kHz. Native production DSP, original firmware only for reference.",
+  "implementation_commit": "5798cfdb",
+  "main_base": "59fea5731e5b0e5764cdfd5ea87bb0db08b11074",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "Makefile": "56d5a4ce23c01fd105edd103731dc41a684f1d0a6f489b022f4161fa10066ada",
+    "include/virion/ti2_effect_tempo.hpp": "c5bf44550d6f5258f2b3cdcc6560301dc52301508f6f522682c46173dc284ecc",
+    "include/virion/ti2_classic_delay_static_runtime.hpp": "1fdb608f50563fdd37c5398839e69c6d9f1e2a36af6ca693c1229476e3f2e214",
+    "include/virion/ti2_room_reverb.hpp": "8f297c27f06e4b49741c65f1c3d23157e4ceebb946bc2a670d144eff213d5deb",
+    "include/virion/ti2_tape_clock.hpp": "fd195c4ea06564ed9343827badc859e56a72d8575f9b81def97956338d232e65",
+    "research/check_classic_delay.py": "9beb1f362eea018b53ac74d9a095c8eed8becf1393a648908498aeaa65fd29f1",
+    "comparison/reference/effect_tempo_check.cpp": "4a57ac5251d58e0f5907e575fc0db3e91980b869da781e2cde446160a7277230",
+    "tests/ti2_effect_tempo_test.cpp": "f2fb246bef32008adcde82995f15160a46acf60e173a2a966afee3b852569bc1",
+    "tests/ti2_classic_delay_static_runtime_test.cpp": "f735dd46616b06c9dfd729037ecaa424bc99317df1b4480c46e9da6f3d6c5e0f",
+    "tests/ti2_room_reverb_test.cpp": "1f9513a39d715a9a5721b2bba21cb5ad33ad71edebcddc286fc059684c65627c",
+    "tests/ti2_control_tape_delay_test.cpp": "14b9e328f0c0943386c396d8cc155b75e80824e81bbc728333318bd1baaad4d9",
+    "tests/effects_test.cpp": "81567e176043b3139ec51ef084f47b5866ac23239c211d87d62ff9c2a3620f7b"
+  },
+  "original_comparisons": [
+    {
+      "receipt": "final-original-o2-01.json",
+      "sha256": "8d8fbd888d16fb72f3c10cf273b4c8bb97a452d61484b03a74bdb1f89c1c8df7",
+      "all_passed": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "older_test_or_recipe_paths": [],
+      "mode": "O2",
+      "scope": "Original P53F50 settled Q16 tempo and Tape targets at44.1/48kHz, original P50E06/P50E47 to native fixed Classic cold targets and Room target projection at48kHz; explicit caller/rate/resource inputs, no original boot, warm Classic retune or complete audio/host claim. Native Room no-argument gate does not qualify actual-resource lifecycle.",
+      "metrics": {
+        "whole": 260,
+        "fractional": 2304,
+        "tape_words": 46152,
+        "caps": 660,
+        "classic_targets": 21794,
+        "room_targets": 20512,
+        "checks": 141020,
+        "max_error": 0
+      },
+      "reference_faults": 0,
+      "genuine_mmu": true,
+      "native_gates": 4
+    },
+    {
+      "receipt": "final-original-ubsan-01.json",
+      "sha256": "428c4432b215874fee6f88f1075b43f669c7127d5ccc49d3a5950df84ec773b6",
+      "all_passed": true,
+      "source_stable": true,
+      "scratch_removed": true,
+      "older_test_or_recipe_paths": [],
+      "mode": "UBSan",
+      "scope": "Original P53F50 settled Q16 tempo and Tape targets at44.1/48kHz, original P50E06/P50E47 to native fixed Classic cold targets and Room target projection at48kHz; explicit caller/rate/resource inputs, no original boot, warm Classic retune or complete audio/host claim. Native Room no-argument gate does not qualify actual-resource lifecycle.",
+      "metrics": {
+        "whole": 260,
+        "fractional": 2304,
+        "tape_words": 46152,
+        "caps": 660,
+        "classic_targets": 21794,
+        "room_targets": 20512,
+        "checks": 141020,
+        "max_error": 0
+      },
+      "reference_faults": 0,
+      "genuine_mmu": true,
+      "native_gates": 4
+    }
+  ],
+  "focused_native": {
+    "receipt": "native-01.json",
+    "sha256": "8fdc95e5109355b1f193cf413810406f066f36fd379d2f512138ec30b515c51a",
+    "all_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "older_test_or_recipe_paths": [
+      "tests/ti2_room_reverb_test.cpp",
+      "Makefile"
+    ],
+    "scope": "O2 and ASan/UBSan five focused native programs on final production headers, before appended actual-resource Room test and final Make dependency annotation; actual-resource final Room proof is separate",
+    "tests": [
+      "ti2_effect_tempo",
+      "ti2_classic_delay_static_runtime",
+      "ti2_control_tape_delay",
+      "effects",
+      "ti2_room_reverb"
+    ],
+    "modes": [
+      "O2",
+      "ASan+UBSan"
+    ],
+    "room_actual_resource_lifecycle_in_this_run": false
+  },
+  "actual_resource_room": {
+    "receipt": "room-resources-01.json",
+    "sha256": "faa0aea890b30b8b2f31522890eee9f1c9ab2cd2799ba3edcaa8a22466bc5763",
+    "all_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "older_test_or_recipe_paths": [],
+    "scope": "Actual retained V3 effect/V8 filter/V6 envelope resources through complete native Room lifecycle suite plus appended ordinary/Expanded fractional tempo edits, native dry/wet history and Send-zero tails. Given original tempo scalars + maintained original time producer; not full-preset original audio or hardware qualification.",
+    "resource_sha256": {
+      "ti2-effect-presets.tables": "b0467d437d7439241c8153dd25f5942a7a256f77177723499926e913f8205ef2",
+      "ti2-filter.tables": "d4cb94c7b97b1733798b8b44091b6e795ac453714e68085693275a2baad068bc",
+      "ti2-envelope.tables": "e17a9ab9083d61e807bdb625440bf5bcca0485fce771e7bdd8bd0ec08a276acb"
+    },
+    "resources_stable": true,
+    "modes": [
+      "O2",
+      "ASan+UBSan"
+    ],
+    "ordinary_expanded_cases": 8,
+    "frames_per_case": 48000,
+    "original_tempo_words": [
+      483783,
+      254938,
+      161684
+    ],
+    "processing_allocations": 0,
+    "nonzero_send_zero_tail_required": true,
+    "original_full_audio_comparison": false
+  },
+  "regressions": {
+    "receipt": "regressions-01.json",
+    "sha256": "d1d81703be64b929f96302068c92427a6b81a6908592ce0c0fbc866a98b468a1",
+    "all_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "older_test_or_recipe_paths": [
+      "Makefile"
+    ],
+    "scope": "Seven broader native targets on final DSP headers before the final new-test Make dependency annotation",
+    "tests": [
+      "effects",
+      "effect-bypass",
+      "rhythm-delay-stability",
+      "patch-update",
+      "features",
+      "engine",
+      "ti2-classic-delay"
+    ]
+  },
+  "make_target": {
+    "receipt": "make-target-01.json",
+    "sha256": "dc1c2c9f9ea6b5dafba042aa71151074ac30b3adc8970b113907a9871843f1bf",
+    "all_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "older_test_or_recipe_paths": [],
+    "scope": "Actual Make completion-gate target for fractional effect tempo, including explicit shared test-fixture dependency",
+    "binary_sha256": "73bc0a89b1900a1fa4e8d235c99594f2f1ca57d0564d6ca5465667571e22c3b3",
+    "final_makefile": true
+  },
+  "desktop": {
+    "receipt": "desktop-01.json",
+    "sha256": "45e3cd5f669c3dd2775284282eb98dea4f72b28ad502204dcb3ce4425b344282",
+    "all_passed": true,
+    "source_stable": true,
+    "scratch_removed": true,
+    "older_test_or_recipe_paths": [],
+    "scope": "Real arm64 generic-editor VST3 build, CTest/Steinberg validator and in-memory MIDI/automation/state smoke. Fractional effect tempo integration. No TI2 Content packaged or audible native Classic/Room host claim; firmware/control and actual-resource Effects proofs are separate. No installation or hardware/CPU claim.",
+    "architecture": "arm64",
+    "tools": {
+      "cmake": "3.31.6",
+      "pedalboard": "0.9.19",
+      "numpy": "2.6.0",
+      "freqheads-dsp-lab": "1.2.0.dev18"
+    },
+    "ctest_checks": 9,
+    "host": {
+      "plugins": [
+        "Virion"
+      ],
+      "checks": [
+        {
+          "sample_rate": 44100,
+          "frames": 55125,
+          "held_rms": 0.04586419687198853,
+          "reduced_volume_rms": 0.02038408704812483,
+          "cutoff_difference_rms": 0.013766874239896459,
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 48000,
+          "frames": 60000,
+          "held_rms": 0.04587410685074478,
+          "reduced_volume_rms": 0.020388491483439016,
+          "cutoff_difference_rms": 0.013763438751586197,
+          "state_round_trip": true
+        },
+        {
+          "sample_rate": 96000,
+          "frames": 120000,
+          "held_rms": 0.04590341953579047,
+          "reduced_volume_rms": 0.02040151934593414,
+          "cutoff_difference_rms": 0.013747540917029446,
+          "state_round_trip": true
+        }
+      ],
+      "midi_pitch_bend_and_sustain": true,
+      "edm_catalog": false,
+      "native_equalizer": [],
+      "native_phaser": null
+    },
+    "binary_sha256": "713c4e6758cdf8f3b9a6affedeff759b47e35fb3c6b3763efbdc196c545f51de",
+    "moduleinfo_sha256": "6dd65ab26b0b394f4d0907a1af897f7dcde0098bfe25e3b988038bd5c66cf40c",
+    "ti2_content_packaged": false,
+    "audible_native_classic_room_host_qualification": false,
+    "tested_bundle_removed": true,
+    "binary_provenance_receipt_sha256": "306f2224f66911c5b6b9c7f876a02e584fcf2d7d7ee616a12d5b301ed1dc4931"
+  },
+  "prior_receiver_reuse": {
+    "receipt": "prior-receiver-provenance.json",
+    "sha256": "6e49d86f849adc0db91dbcaa76a40d05a3bd75745a64523595724ae9e96ddde5",
+    "scope": "Focused existing receiver and two tests reused without editing the source worktree or importing unrelated source/serial work; fresh combined qualifications above"
+  },
+  "retained_failure": {
+    "receipt": "original-o2-01.json",
+    "sha256": "bfecc575b2621d3c0a3c38d4b23d7979cb40ae9f5a048d7790d5ab9322dc1995",
+    "scope": "Reference fixture used50E93 instead of actual mode receiver50E06; target differed byfactor2. Corrected fixture only, no production DSP change.",
+    "failed_source_replay_sha256": "720db1b494b3b198752d30d23f7ae2826156e35b5afafc38236a07ba07c39def",
+    "comparison_passed": false,
+    "scratch_removed": true
+  },
+  "earlier_corrected_reference_receipts": [
+    {
+      "receipt": "original-o2-02.json",
+      "sha256": "0a156b97fc2c27430a77c7173f7e7c2bb73d5eba49ac2ca8689823720e69bc2e",
+      "scope": "Same production headers and corrected reference, before final appended actual-resource Room tests; final maintained qualifications above are separate"
+    },
+    {
+      "receipt": "original-ubsan-01.json",
+      "sha256": "8db33ebcb3c6f795b7830ed6b868a65b3c0d4b0e14ca83bc30ed973dd8c6fa42",
+      "scope": "Same production headers and corrected reference, before final appended actual-resource Room tests; final maintained qualifications above are separate"
+    }
+  ],
+  "all_fallback_removal_complete": false,
+  "limits": [
+    "Nearest original Q16 tempo coordinate,63..190BPM; integer resource rows retained",
+    "Room and fixed Classic48kHz; Clocked Tape target44.1/48kHz only",
+    "Fixed Classic real warm mode/tempo retunes still reject and retain no-reentry guard until reset",
+    "Room Feedback2 footprint and time/profile-retune restrictions and guarded matrix routes remain",
+    "Reference compares original words/targets with explicit caller states, not complete audio or allocation bootstrap",
+    "Actual-resource Room proof is native Effects integration; generic VST3 host bundle has no TI2Content",
+    "External MIDI clock acquisition,ordinary Tape wet activation,Hard4 and source/phase/cache/output lifecycle remain unfinished",
+    "No MPC/ARM/device,CPU,listening or full-preset parity qualification in this change"
+  ],
+  "cleanup": {
+    "receipt": "final-cleanup.json",
+    "sha256": "dcdff9efcd2be0e8002a4e4ce2c8ea9a88fddbcf7affdd2e01bfcfe134409a10",
+    "failed_fixture_exact_replay_verified": true,
+    "replay_workspace_removed": true,
+    "removed_python_caches": [
+      "research/__pycache__",
+      "comparison/__pycache__",
+      "desktop/__pycache__"
+    ],
+    "cache_cleanup_verified": true,
+    "temporary_build_link_absent": true,
+    "final_source_and_resource_hashes_verified": true,
+    "completed_run_workspaces_removed": true,
+    "preserved": "All scalar failures/evidence/recipes, user resources and firmware, other worktrees, shared pinned environment and reference archives"
+  }
+}

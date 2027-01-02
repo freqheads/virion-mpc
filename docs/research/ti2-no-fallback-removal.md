@@ -11,6 +11,11 @@ edits, including a retained tail at Send zero. It uses the recovered receivers
 and publishes carriers at native vector boundaries without rebuilding the ring.
 Mode/tempo retunes and the wider delay domains remain separate work.
 
+The subsequent [fractional effect-tempo change](ti2-native-fractional-effect-tempo.md)
+extends native Room targets and cold fixed Classic activation to fractional
+63–190 BPM, and reuses the recovered fractional Clocked Tape target receiver.
+Actual mode/tempo retunes of the running fixed Classic stream remain guarded.
+
 The [native source-clock/MIDI frame](ti2-native-source-midi-frame.md) joins
 retained queue and controller processing to the pre-serial global-frame
 boundary through a caller-owned canonical State. Its maintained original/native
