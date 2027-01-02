@@ -99,6 +99,14 @@ The recovery code predates this checkpoint. Its source hashes are retained in
 installed plugins were not edited. The separately cached public main revision
 `d155566` is not merged into this snapshot.
 
+The [Tape program join](ti2-native-tape-program-join.md) closes repeated-copy
+code admission and per-instance nested returns, then composes the actual Tape
+workspace, constructors, census and physical-storage owners with retained native
+control/audio graphs. Full native regressions and bounded reference comparisons
+pass. A longer wet-tail probe exposed a separate larger-geometry boundary; the
+original's invalid memory reads remain retained and unqualified. Ordinary Tape
+activation and complete engine-wide fallback removal remain unfinished.
+
 ## Replaced restriction
 
 The canonical custom-LFO callback P4F579 previously passed live descriptor and

@@ -1459,3 +1459,30 @@ The coefficient API admits only direct continuation and Tape callback5960E;
 other callback shapes remain explicitly outside this contract. The relative
 branch requires no journal headroom. Full SR/hardware-stack ownership stays
 separate. [Cohorts and remaining integration](research/ti2-native-tape-color.md).
+
+### Copied native FX instances
+
+`canonical_fx_code::Bindings::add(source, actual, copiedWords)` records each
+actual native-code instance. Repeating an identical binding is idempotent;
+multiple actual entries may share a source only with the same copied length.
+Overlapping ranges, conflicting entries, wrong known ABI lengths and more than
+1,024 bindings reject without changing the existing registry. Unknown bodies
+remain reserved solely for collision detection; they do not become executable.
+Storage is fixed and binding/lookup performs no allocation or I/O.
+
+`source(sourceEntry, actualEntry=0)` returns the requested instance. With zero
+actual entry it succeeds only for a unique source. `actual(actualEntry)` remains
+an exact lookup. `returnPC(sourceEntry, originalReturnPC, actualEntry=0)` maps
+an in-body nested return through that same instance, excluding the shared
+prefetch slot. Missing, ambiguous and out-of-range inputs return no binding.
+Callers must reauthenticate their current code epoch through the existing
+compiled manifest admission; a registry does not retain program lifetime.
+
+Copied matrix and shared-LFO wrapper dispatch passes the actual executing
+entry to nested return mapping. Direct unique-instance wrapper callers remain
+compatible with the existing optional arguments. `canonical_default_graphs`
+also accepts the optional trailing actual-entry argument for explicit multiple
+copies. Registers, pending stores and callback state still publish atomically.
+The change adds no buffering or signal latency. See the
+[Tape program join](research/ti2-native-tape-program-join.md) for its declared
+reference cohorts and remaining ordinary-playback boundaries.

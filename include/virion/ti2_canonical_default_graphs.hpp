@@ -13,14 +13,14 @@ template<class Read,class Writes,class Calls>class Machine:public canonical_acti
  using Base=canonical_activation::Machine<Read,Writes>;
 public:
  using Base::r;using Base::get;using Base::put;using Base::y;using Base::sy;using Base::at;using Base::step;using Base::bits;using Base::stored;
- const canonical_fx_code::Bindings* code=nullptr;unsigned sourceEntry=0;Calls& calls;const ReturnStack* entryStack;std::optional<unsigned> entryLoopAddress;Result issue{};
+ const canonical_fx_code::Bindings* code=nullptr;unsigned sourceEntry=0,actualEntry=0;Calls& calls;const ReturnStack* entryStack;std::optional<unsigned> entryLoopAddress;Result issue{};
  Machine(const Read&read,Writes&w,Registers&r,Calls&calls,const ReturnStack*stack,std::optional<unsigned>loopAddress):Base{read,w,r},calls(calls),entryStack(stack),entryLoopAddress(loopAddress){}
  Result result()const noexcept{using S=linked_shrink::Status;const auto s=this->status;return s==S::applied?issue:Result{s==S::missingWord?Status::missingWord:s==S::capacity?Status::capacity:s==S::unsupportedAddressing?Status::invalidAddress:s==S::invalidAddress?Status::invalidAddress:Status::invalidInput};}
  bool good()const noexcept{return bool(result());}
  bool call(unsigned entry,unsigned actualReturnPC)noexcept{
   if(!good())return false;
   const auto read=[&](Space s,unsigned a)->std::optional<Word>{const auto key=canonical_bus::key(s,a);if(!key){this->status=linked_shrink::Status::invalidAddress;return {};}auto v=this->writes.latest(*key);if(!v)v=this->original(s,a);if(!v||!wave_cache::word(*v)){this->status=linked_shrink::Status::missingWord;return {};}return v;};
-  if(code){const auto mapped=code->returnPC(sourceEntry,actualReturnPC);if(!mapped){issue={Status::invalidInput,0,entry};return false;}actualReturnPC=*mapped;}
+  if(code){const auto mapped=code->returnPC(sourceEntry,actualReturnPC,actualEntry);if(!mapped){issue={Status::invalidInput,0,entry};return false;}actualReturnPC=*mapped;}
   ReturnStack reached;const ReturnStack* supplied=nullptr;if(entryStack){if(entryStack->size>=63){issue={Status::invalidInput,0,entry};return false;}reached=*entryStack;for(unsigned i=reached.size;i>0;--i)reached.top[i]=reached.top[i-1];reached.top[0]=actualReturnPC;++reached.size;supplied=&reached;}
   const auto s=canonical_registers::callReceiver(calls,entry,r,read,this->writes,supplied,entryLoopAddress);
   if(s!=Status::applied)issue={s,0,entry};return good();
@@ -52,9 +52,9 @@ public:
 // the actual node entry stack; only authenticated JSR return frames are added.
 // Optional LA is the actual node-entry loop address; these wrappers restore it
 // across native nested bodies. Missing LA stays unknown, never defaults to zero.
-template<class Read,class Writes,class Calls>Result process(unsigned entry,Registers&r,const Read&read,Writes&w,Calls&calls,const ReturnStack*actualEntryStack=nullptr,std::optional<unsigned>actualEntryLoopAddress=std::nullopt,const canonical_fx_code::Bindings*actualCode=nullptr)noexcept{
- if(!supports(entry))return {Status::unsupportedCall,0,entry};if(actualCode&&!actualCode->source(entry))return {Status::invalidInput};if((actualEntryStack&&!actualEntryStack->valid())||(actualEntryLoopAddress&&*actualEntryLoopAddress>0xffffffu))return {Status::invalidInput};
- auto returned=r;auto pending=w;const auto admitted=canonical_clock::process(0x101,returned,read,pending);if(admitted!=Status::applied)return {admitted};auto actual=calls;Machine<Read,Writes,Calls>machine{read,pending,returned,actual,actualEntryStack,actualEntryLoopAddress};machine.code=actualCode;machine.sourceEntry=entry;machine.execute(entry);const auto result=machine.result();if(!result)return result;r=returned;w=pending;calls=actual;return result;
+template<class Read,class Writes,class Calls>Result process(unsigned entry,Registers&r,const Read&read,Writes&w,Calls&calls,const ReturnStack*actualEntryStack=nullptr,std::optional<unsigned>actualEntryLoopAddress=std::nullopt,const canonical_fx_code::Bindings*actualCode=nullptr,unsigned actualEntry=0)noexcept{
+ if(!supports(entry))return {Status::unsupportedCall,0,entry};if(actualCode&&!actualCode->source(entry,actualEntry))return {Status::invalidInput};if((actualEntryStack&&!actualEntryStack->valid())||(actualEntryLoopAddress&&*actualEntryLoopAddress>0xffffffu))return {Status::invalidInput};
+ auto returned=r;auto pending=w;const auto admitted=canonical_clock::process(0x101,returned,read,pending);if(admitted!=Status::applied)return {admitted};auto actual=calls;Machine<Read,Writes,Calls>machine{read,pending,returned,actual,actualEntryStack,actualEntryLoopAddress};machine.code=actualCode;machine.sourceEntry=entry;machine.actualEntry=actualEntry;machine.execute(entry);const auto result=machine.result();if(!result)return result;r=returned;w=pending;calls=actual;return result;
 }
-template<class Read,class Writes>Result process(unsigned entry,Registers&r,const Read&read,Writes&w,const ReturnStack*actualEntryStack=nullptr,std::optional<unsigned>actualEntryLoopAddress=std::nullopt,const canonical_fx_code::Bindings*actualCode=nullptr)noexcept{Reject calls;return process(entry,r,read,w,calls,actualEntryStack,actualEntryLoopAddress,actualCode);}
+template<class Read,class Writes>Result process(unsigned entry,Registers&r,const Read&read,Writes&w,const ReturnStack*actualEntryStack=nullptr,std::optional<unsigned>actualEntryLoopAddress=std::nullopt,const canonical_fx_code::Bindings*actualCode=nullptr,unsigned actualEntry=0)noexcept{Reject calls;return process(entry,r,read,w,calls,actualEntryStack,actualEntryLoopAddress,actualCode,actualEntry);}
 } // namespace virion::ti2::canonical_default_graphs

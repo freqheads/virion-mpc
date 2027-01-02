@@ -82,9 +82,10 @@ received an empty auto-discovered DSP Lab include path. It did not complete its
 full native/comparison gates. The documented explicit include override is the
 next build recipe; no DSP was changed to address that infrastructure failure.
 
-An exploratory real Tape wrapper constructs matching native/original control
-and audio graphs, then fails native copied-code admission: original no-cache
-construction emits several distinct copies of P5BA4C, while `Bindings` currently
-requires one actual address per source identity. Its full failure/manifest is
-retained. Closing this actual runtime connection requires per-instance bindings
-and return-context mapping; these component passes do not close that boundary.
+The initial complete Tape wrapper comparison failed copied-code admission:
+original no-cache construction emits distinct copies of P5BA4C. The candidate
+now supports per-instance bindings and return-context mapping. Its current
+qualification and remaining playback boundaries are recorded in the
+[Tape construction and program join](ti2-native-tape-program-join.md). The
+original failed admission and invalid-memory fixture remain separate failures;
+neither is counted as a successful DSP comparison.

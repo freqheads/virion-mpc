@@ -40,10 +40,16 @@ public:
  bool reserveUnrecovered(unsigned source,unsigned actual,unsigned words)noexcept{
   return !spec(source)&&reserve(source,actual,words);
  }
- const Binding* source(unsigned at)const noexcept{for(unsigned i=0;i<count_;++i)if(items_[i].source==at)return &items_[i];return nullptr;}
+ // A no-cache constructor may emit several distinct instances of one body.
+ // Source-only lookup is valid only for a unique instance; callers mapping a
+ // nested return must identify the actual executing entry when ambiguous.
+ static constexpr unsigned maximumBindings=1024;
+ const Binding* source(unsigned at,unsigned actualEntry=0)const noexcept{
+  const Binding* found=nullptr;for(unsigned i=0;i<count_;++i)if(items_[i].source==at&&(!actualEntry||items_[i].actual==actualEntry)){if(found)return nullptr;found=&items_[i];}return found;
+ }
  const Binding* actual(unsigned at)const noexcept{for(unsigned i=0;i<count_;++i)if(items_[i].actual==at)return &items_[i];return nullptr;}
- std::optional<unsigned> returnPC(unsigned sourceEntry,unsigned originalReturnPC)const noexcept{
-  const auto* binding=source(sourceEntry);if(!binding||originalReturnPC<sourceEntry||originalReturnPC-sourceEntry>=binding->words-1)return {};return binding->actual+(originalReturnPC-sourceEntry);
+ std::optional<unsigned> returnPC(unsigned sourceEntry,unsigned originalReturnPC,unsigned actualEntry=0)const noexcept{
+  const auto* binding=source(sourceEntry,actualEntry);if(!binding||originalReturnPC<sourceEntry||originalReturnPC-sourceEntry>=binding->words-1)return {};return binding->actual+(originalReturnPC-sourceEntry);
  }
  unsigned size()const noexcept{return count_;}
 private:
@@ -51,14 +57,15 @@ private:
   if(!words||!actual||actual>=0xc0000||words>0xc0000-actual)return false;
   for(unsigned i=0;i<count_;++i){
    const auto& binding=items_[i];
-   if(binding.source==source)return binding.actual==actual&&binding.words==words;
+   if(binding.actual==actual)return binding.source==source&&binding.words==words;
+   if(binding.source==source&&binding.words!=words)return false;
    if(actual<binding.actual+binding.words&&binding.actual<actual+words)return false;
   }
   if(count_==items_.size())return false;
   items_[count_++]={source,actual,words};
   return true;
  }
- std::array<Binding,64> items_{};
+ std::array<Binding,maximumBindings> items_{};
  unsigned count_=0;
 };
 } // namespace virion::ti2::canonical_fx_code
