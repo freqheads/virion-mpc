@@ -104,6 +104,7 @@ TI2_COMPLETION_SOURCES += tests/ti2_pitch_parameters_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_distortion_parameters_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_analog_boost_runtime_test.cpp tests/ti2_equalizer_stream_test.cpp tests/ti2_equalizer_runtime_test.cpp
 TI2_COMPLETION_SOURCES += tests/ti2_canonical_source_midi_frame_test.cpp tests/ti2_canonical_source_midi_pre_serial_test.cpp
+TI2_COMPLETION_SOURCES += tests/ti2_canonical_delay_construction_test.cpp
 TI2_COMPLETION_BINS := $(patsubst tests/%_test.cpp,build/%-test,$(TI2_COMPLETION_SOURCES))
 .PHONY: ti2-completion-test
 all: $(TI2_COMPLETION_BINS)

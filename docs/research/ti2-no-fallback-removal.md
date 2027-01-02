@@ -418,3 +418,15 @@ the six literal system-value receivers also share one native owner with cold
 defaults. Unknown indirect targets, complete incoming-byte and peripheral
 epochs, ordinary retained playback and the remaining normal source/effect
 substitutes remain open. This is not complete fallback removal.
+
+The [native delay memory and clock nodes](ti2-native-delay-memory.md) now share
+P5C3EA/P5C3DE allocation with MAIN Raw511 and supply the real clear, Tape writer,
+fractional reader, capacity, clock and ratio bodies to canonical graph dispatch.
+Original and copied bodies pass 1,344 controlled visits and 1,409,327,808 exact
+RAM/register checks per optimized/sanitized build. The typed Tape processor also
+retains untouched single-bank descriptor words and the original high-delay
+absent-bank constant-reader branch; its old and two additional cohorts all pass.
+These changes remove invalid admission and processing behavior in the recovered
+components. Other Tape scalar/filter/nested nodes, live graph/global/control
+joins and ordinary Tape wet-path replacement remain open, alongside the broader
+continuous native source/output work. Complete fallback removal is unfinished.

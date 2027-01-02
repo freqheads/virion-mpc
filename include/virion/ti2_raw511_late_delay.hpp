@@ -33,8 +33,8 @@ struct Allocation {
   if(identity>0xffffff)return false;for(auto w:descriptor)if(!word(w))return false;
   if(!identity)return true;
   if(descriptor[1]<1||descriptor[1]>32765||descriptor[3]!=descriptor[1]+1)return false;
-  if(descriptor[5]<0||descriptor[5]>32765)return false;
-  if(descriptor[4]&&(descriptor[1]!=32765||descriptor[5]<1||descriptor[7]!=descriptor[5]+1))return false;
+  // Single-bank P5C3EA leaves words5..7 untouched in the actual heap.
+  if(descriptor[4]&&(descriptor[1]!=32765||descriptor[5]<1||descriptor[5]>32765||descriptor[7]!=descriptor[5]+1))return false;
   return true;
  }
 };

@@ -1,7 +1,6 @@
 #pragma once
 
-#include "ti2_canonical_aligned_allocation.hpp"
-#include "ti2_canonical_allocation.hpp"
+#include "ti2_canonical_delay_construction.hpp"
 #include "ti2_canonical_program_supervisor.hpp"
 #include "ti2_raw511_late_delay.hpp"
 
@@ -14,7 +13,6 @@ using canonical_clock::Space;
 using canonical_clock::Word;
 
 namespace detail {
-constexpr unsigned allocationChain=0x1f02;
 constexpr unsigned registerMask=0xffffff;
 using raw511_late_delay::secondaryOrigin;
 using raw511_late_delay::secondaryThreshold;
@@ -41,23 +39,12 @@ public:
     Visit(const Read& read,Writes& pending,Registers& registers)noexcept:Base{read,pending,registers} {}
 
     Status allocate(unsigned arithmeticMode) noexcept {
-        r.a=I(take(3))*q;
-        r.r[1]=bits(take(3));
-        r.r[4]=bits(transfer(r.a));
-        if(!good())return convert(status);
-        if(!r.a){
-            const auto built=allocateDescriptor(arithmeticMode);
-            if(built!=Status::applied)return built;
-        }
-        r.r[1]=bits(take(3));
-        r.r[2]=0;
-        r.r[5]=bits(take(3));
-        if(!r.a)r.r[4]=r.r[2];
-        put(r.r[1],word(r.r[4]));
-        return convert(status);
+        return convert(canonical_delay_construction::process(
+            canonical_delay_construction::Entry::graph5C3DE,
+            arithmeticMode,r,original,writes));
     }
 
-    Status writeSignal() noexcept {
+    Status writeSignal(bool advanceFirst=true) noexcept {
         r.r[4]=bits(take(3));
         r.r[0]=bits(take(3));
         r.n[0]=bits(y(0x27));
@@ -69,14 +56,14 @@ public:
 
         r.r[6]=bits(x(r.r[4]));
         r.m[6]=bits(x(r.r[4]+1));
-        r.n[6]=bits(y(0x22));
+        if(advanceFirst)r.n[6]=bits(y(0x22));
         r.n[2]=bits(y(0x25));
-        if(r.n[6]>512||r.n[2]<1||r.n[2]>256)return Status::invalidInput;
+        if((advanceFirst&&r.n[6]>512)||r.n[2]<1||r.n[2]>256)return Status::invalidInput;
         prefetch(Space::x,0);
-        step(6,word(r.n[6]));
-        put(r.r[4],word(r.r[6]));
+        if(advanceFirst){step(6,word(r.n[6]));put(r.r[4],word(r.r[6]));}
         copyPairs(Space::x,0,Space::y,6,r.n[2]);
-        r.m[6]=r.m[0];
+        if(!advanceFirst)put(r.r[4],word(r.r[6]));
+        r.m[6]=advanceFirst?r.m[0]:r.m[1];
         r.b=I(x(r.r[4]+4))*q;
         if(!good()||!r.b)return convert(status);
 
@@ -86,12 +73,12 @@ public:
         r.n[6]=bits(transfer(r.a));
         r.m[0]=bits(x(r.r[4]+5));
         r.r[0]=bits(transfer(r.b));
-        r.n[0]=bits(y(0x22));
+        if(advanceFirst)r.n[0]=bits(y(0x22));
         step(6,-word(r.n[6]));
         prefetch(Space::x,6);
-        step(0,word(r.n[0]));
-        put(r.r[4]+4,word(r.r[0]));
+        if(advanceFirst){step(0,word(r.n[0]));put(r.r[4]+4,word(r.r[0]));}
         copyPairs(Space::x,6,Space::y,0,r.n[2]);
+        if(!advanceFirst)put(r.r[4]+4,word(r.r[0]));
         r.m[6]=r.m[0]=r.m[1];
         return convert(status);
     }
@@ -185,53 +172,6 @@ private:
         return convert(status);
     }
 
-    Status allocateDescriptor(unsigned arithmeticMode) noexcept {
-        const auto capacity=x(r.r[1]);
-        r.x0=0x8000;
-        store(Space::y,0x34,capacity);
-        r.a=dsp_lab::runtime::detail::floorShiftI64<7>((I(std::min(capacity,secondaryThreshold))+r.x0)*q)-2*q;
-        r.y0=transfer(r.a);
-        store(Space::y,0x36,r.y0);
-        if(!good())return convert(status);
-        if(r.y0<1)return Status::invalidInput;
-        r.r[6]=allocationChain;
-        auto result=convert(canonical_aligned_allocation::process(arithmeticMode,r,original,writes));
-        if(result!=Status::applied)return result;
-        store(Space::y,0x35,transfer(r.a));
-        if(!good()||!r.a)return convert(status);
-
-        r.y0=8;
-        r.r[6]=allocationChain;
-        result=convert(canonical_allocation::process(canonical_allocation::Entry::linked53B71,r,original,writes));
-        if(result!=Status::applied)return result;
-        r.r[4]=bits(r.y1);
-        if(r.r[3]<2||r.r[4]>=0xc0000-7)return Status::invalidAddress;
-        put(r.r[3]-2,r.y1);
-        r.y0=y(0x36);
-        r.y1=y(0x35);
-        r.b=I(r.y0-1)*q;
-        put(r.r[4],r.y1);
-        put(r.r[4]+1,transfer(r.b));
-        put(r.r[4]+2,r.y1);
-        put(r.r[4]+3,r.y0);
-        put(r.r[4]+4,0);
-        r.a=I(y(0x34))*q;
-        r.x0=secondaryOrigin;
-        if(!good()||r.a<I(secondaryThreshold)*q)return convert(status);
-
-        r.x0=0x400000;
-        r.a=dsp_lab::runtime::detail::floorShiftI64<7>(r.a-I(secondaryOrigin)*q)-2*q;
-        r.y0=transfer(r.a);
-        r.r[6]=allocationChain;
-        result=convert(canonical_aligned_allocation::process(arithmeticMode,r,original,writes));
-        if(result!=Status::applied)return result;
-        r.b=I(r.y0-1)*q;
-        put(r.r[4]+4,r.y1);
-        put(r.r[4]+5,transfer(r.b));
-        put(r.r[4]+6,r.y1);
-        put(r.r[4]+7,r.y0);
-        return convert(status);
-    }
 };
 } // namespace detail
 
@@ -239,7 +179,7 @@ private:
 // and reader use its actual words, and staged source/heap aliases stay live.
 template<class Read,class Writes>
 Result process(unsigned body,unsigned arithmeticMode,Registers& registers,const Read& read,Writes& writes) noexcept {
-    if(body!=0x5c3de&&body!=0x5c34a&&body!=0x5c273)return {Status::unsupportedGraph,body};
+    if(body!=0x5c3de&&body!=0x5c34a&&body!=0x5c30d&&body!=0x5c273)return {Status::unsupportedGraph,body};
     if(arithmeticMode>detail::registerMask||(arithmeticMode&0x326c00u))return {Status::invalidInput,body};
     if((registers.m[3]&0xffffu)!=0xffffu||(registers.m[4]&0xffffu)!=0xffffu)
         return {Status::unsupportedAddressing,body};
@@ -248,7 +188,7 @@ Result process(unsigned body,unsigned arithmeticMode,Registers& registers,const 
     detail::Visit<Read,Writes> visit{read,pending,returned};
     if(!visit.valid())return {detail::convert(visit.status),body};
     const auto status=body==0x5c3de?visit.allocate(arithmeticMode):
-                      body==0x5c34a?visit.writeSignal():visit.readNearest();
+                      body==0x5c34a||body==0x5c30d?visit.writeSignal(body==0x5c34a):visit.readNearest();
     if(status!=Status::applied)return {status,body};
     registers=returned;
     writes=pending;

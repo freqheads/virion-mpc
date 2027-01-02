@@ -49,8 +49,14 @@ public:
   activity=std::max(activity,transfer(floor(I(history.previousDelay)*unit,7)+I(0x89d)*unit));
   if(!stateEvents(ReadEvent::activity,activity))return false;
   if(!present_){history.previousDelay=target;if(!stateEvents(ReadEvent::delay,target))return false;for(unsigned i=0;i<frames;++i){output[i]=0;if(!publish(i,0))return false;}return true;}
-  auto old=history.previousDelay?history.previousDelay:target;const auto delta=I(target)-old;history.previousDelay=target;if(!stateEvents(ReadEvent::delay,target))return false;
-  const auto& d=allocation_.descriptor;unsigned bank=0;if(old>=0x3f8000&&d[4]){bank=4;old-=0x3f0000;}
+  auto old=history.previousDelay?history.previousDelay:target;auto delta=I(target)-old;history.previousDelay=target;if(!stateEvents(ReadEvent::delay,target))return false;
+  const auto& d=allocation_.descriptor;unsigned bank=0;
+  if(old>=0x3f8000){
+   if(d[4]){bank=4;old-=0x3f0000;}
+   // P5C1EA loads the bank pointer into A, replacing the delay delta.
+   // With no second bank its zero selects P5C234's constant reader.
+   else delta=0;
+  }
   const auto modulus=unsigned(d[bank+1]);auto phase=wrap(I(d[bank+3])*unit-2*I(old)*65536);I change=delta;
   if(phase<0){phase=0;change=0;}
   const auto coefficient=transfer(floor(shift(I(0x400000)*unit,1),unsigned(actualShiftY21)&63u));

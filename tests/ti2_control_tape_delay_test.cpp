@@ -20,6 +20,17 @@ static wo::Visit visit(){wo::Visit v;v.classicEqPhaserNull=virion::ti2::classic_
 int main(int argc,char**argv){assert(argc==1||argc==3);auto table=synthetic();auto controls=distortion_native_fixture::controls();if(argc==3){for(unsigned i=1;i<3;++i){std::ifstream f(argv[i],std::ios::binary);std::vector<std::uint8_t>b((std::istreambuf_iterator<char>(f)),{});if(i==1){const auto r=t::Resources::parse(b.data(),b.size());assert(r);table=*r;assert(!t::Resources::parse(nullptr,b.size()));assert(!t::Resources::parse(b.data(),b.size()-1));}else{const auto r=virion::ti2::distortion_classic_word::ControlResources::parse(b.data(),b.size());assert(r);controls=*r;}}}
  assert(table.valid()&&controls.valid());std::vector<int> heap(0x20000);for(unsigned i=0;i<heap.size();++i)heap[i]=int(i*977u%1000000)-500000;t::Memory memory{heap.data(),0x78000,heap.size()};t::Allocation allocation{0x68000,{0x80000,32765,0x80000,32766,0,0,0,0}};
  t::Context context;context.memory=memory;context.random={12345,-77777};context.rateY43=controls.firstOrder.rateWords[1];context.rateY45=0x400000;context.tempo1F75=16384;context.offsetY16=1;context.unityY17=context.unity1F04=0x7fffff;context.half1F05=0x400000;context.reload1FA7=128;context.driveOffset1FA8=0xc0000;context.cpu55248=0x200000;context.originalR1=0x1000;
+ // Original P5C1EA replaces A(delta) with the absent second-bank pointer.
+ // Both target directions use the same constant reader and publish the new
+ // target history without a retune scratch write.
+ {
+  t::MemoryVisit owner;assert(owner.restore(allocation)&&owner.begin(memory));
+  t::Reader up{0x3f8002,-17},down=up;std::array<int,64> a{},b{};int activityA=0,activityB=0;t::ReadEffects first,second;
+  const auto earlier=[](unsigned)->std::optional<int>{return {};};const auto publish=[](unsigned,int){return true;};
+  assert(owner.readTo(up,0x408002,activityA,a,earlier,64,13,publish,&first));
+  assert(owner.readTo(down,0x3e8002,activityB,b,earlier,64,13,publish,&second));
+  assert(a==b&&up.previousDelay==0x408002&&down.previousDelay==0x3e8002&&up.previousOutput==down.previousOutput&&!first.retuned&&!second.retuned);
+ }
  t::Sources source;source.mix=0x300000;source.time=0x180000;source.sync=0x20000;source.leftClock=0x20000;source.rightClock=0x40000;source.feedback=0x300000;source.color=0x200000;source.tuning=0x300000;source.wow=0x300000;
  t::Audio input{};for(unsigned i=0;i<64;++i){input[0][i]=int(i)*177-2300;input[1][i]=5000-int(i)*103;}
  for(unsigned selected=1;selected<=3;++selected){

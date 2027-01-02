@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--asan', action='store_true', help='Also run the native contract with AddressSanitizer')
     parser.add_argument('--force-interpreter', action='store_true', required=True)
     boundary = parser.add_mutually_exclusive_group()
+    boundary.add_argument('--delay-construction', action='store_true', help='Check native delay allocation, clear, writer, fractional reader and capacity/clock/ratio nodes')
     boundary.add_argument('--source-clock-prefix', action='store_true',
                           help='Check the preceding P53840 through pre-global P5384B boundary')
     boundary.add_argument('--host-packet', action='store_true',
@@ -68,7 +69,8 @@ def main():
     spec = importlib.util.spec_from_file_location('virion_reference_diagnostics', root / 'comparison/reference_diagnostics.py')
     diagnostics = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(diagnostics)
-    comparison = ('source_midi_frame' if args.source_midi_frame else
+    comparison = ('delay_construction' if args.delay_construction else
+                  'source_midi_frame' if args.source_midi_frame else
                   'source_midi_controls' if args.source_midi_controls else
                   'source_midi_global_frame' if args.joined_midi_clock else
                   'wait_esai' if args.wait_esai else
@@ -89,6 +91,7 @@ def main():
         native_source = Path('tests/ti2_canonical_source_midi_pre_serial_test.cpp')
     global_dependencies = Path('comparison/reference/canonical_global_reset_dependencies.hpp')
     scope = {
+        'delay_construction': 'Native delay allocation, clear, writer, fractional reader and capacity/clock/ratio nodes; original/copy RAM and register checks under controlled contexts, no ordinary playback claim',
         'source_midi_frame': 'Native P53840..P5384B with active retained notes,67 stride31 scenes x3retained visits; no IRQ timing or ordinary playback claim',
         'source_midi_controls': 'Native P53840..P5384B with active retained controllers,115 queued stride7 scenes x3visits; no IRQ timing or ordinary playback claim',
         'source_midi_global_frame': 'Native MIDI-aware P53840..P5633F join,132 original joined-clock scenes x3visits; active queued notes/controllers are separate cohorts; no serial completion or ordinary playback claim',
@@ -203,7 +206,7 @@ def main():
             native_flags=[*flags,'-fsanitize=address'] if args.asan else flags
             original,native = scratch/'original',scratch/'native'
             commands = [
-                ('original-build', ['c++', *(native_flags if args.wait_esai or args.board_prelude else flags),
+                ('original-build', ['c++', *(native_flags if args.delay_construction or args.wait_esai or args.board_prelude else flags),
                                     '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     source_root/reference_source,

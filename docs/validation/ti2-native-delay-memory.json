@@ -1,0 +1,215 @@
+{
+  "scope": "Qualified native TI2 delay memory/lifecycle/clock node family and typed Tape corrections; ordinary Tape playback remains approximate",
+  "base_revision": "5f3216b4a2b902ec040d03cc025316c2bd3f4b4b",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "native_visits_per_build": 1344,
+  "native_exact_ram_register_checks_per_build": 1409327808,
+  "native_max_error": 0,
+  "typed_tape_cohorts": [
+    "original",
+    "retained-neighbors",
+    "high-delay"
+  ],
+  "typed_checks_per_cohort_per_build": 674349056,
+  "typed_max_error": 0,
+  "source_sha256": {
+    "Makefile": "971946e0fe6545c36eb84739e30822829b1b5f3b85c1edfb4be2214534497f03",
+    "comparison/reference/canonical_delay_construction_check.cpp": "63b4d0c9a1a38e9b9d7b594fbb8b869a64d0fd00008019939dadf327911068f7",
+    "comparison/reference/tape_delay_word_check.cpp": "84066b10e426f86dbcd395eed823268e0ee07d6bca52577b805853d45a5ae5e6",
+    "include/virion/ti2_canonical_delay_construction.hpp": "35f50ac6f9eba9b6eebdbb9d9066a94f029eed0693691f89f54b5858282124d4",
+    "include/virion/ti2_canonical_delay_controls.hpp": "6a06c426f9ae739bc3b4a75814e4f032e976c008cd673abc20471d635b20ce9c",
+    "include/virion/ti2_canonical_fractional_delay.hpp": "e121436f76a8ef754c68b9343e81c6a3278a53c1ab89faaa1d097d788aee4b32",
+    "include/virion/ti2_canonical_fx_code.hpp": "ef9311717708c7aaebfc477468617f90e34c703f9382e0ec0e0f57210ad68adb",
+    "include/virion/ti2_canonical_main_raw511.hpp": "62c376b194b7f78a50e5f6fbd59cce5bc5a30c1da5c20f49bf3abb6d41631f37",
+    "include/virion/ti2_canonical_threaded_fx_graph.hpp": "b6e90b4f431f17cd5f62dff0039ce304866567b9a38aed34ca280a051a9a1a0c",
+    "include/virion/ti2_raw511_late_delay.hpp": "d14910b3fab81502c4b247e1afa75451aa40290be91c7f57412aec01d9dcef50",
+    "include/virion/ti2_tape_delay_memory.hpp": "04682caceb3c4c01014f618a4c77ad25bd2f7592c0328f470412dea4d1761c5b",
+    "research/check_canonical_global_frame.py": "837a4b15e1a32921e347b851561f3b16bc943321a8e42980bfbcdf75edd9717f",
+    "research/check_tape_delay_word.py": "1a0b3f72a8ea2bbf462efa87d81290e27f0e8564aefaefab3164f56487236b70",
+    "tests/ti2_canonical_delay_construction_test.cpp": "0b7132c45d749497c9105655d5cfabe35aef6dc1a3710a17008a94bf242fe0b6",
+    "tests/ti2_control_tape_delay_test.cpp": "908c4a889cf43207bb6e99576ecf6b637a10047f391ab908d247280c3236e097"
+  },
+  "evidence": [
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-delay-all-01-o2.json",
+      "receipt_sha256": "2e0de16a19f23692f7474baf337e872f8c30a6feb933eb1462d9a37a617779d0",
+      "passes": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful",
+        "Jit@154: No profiler detected",
+        "PASS delay clear visits=192 checks=201332544 maxError=0; actual caller/cpu/current-previous gates, one/two-bank full clears, complete RAM/register comparison",
+        "PASS Tape writer visits=96 checks=100666272 maxError=0; one/two banks, wrap, source aliases, prefix, live cursor and pipeline tail; full RAM/register comparison",
+        "PASS Tape fractional reader visits=384 checks=402665088 maxError=0; null/constant/retuned, one/two banks, wrap, aliases, prefix, retained histories and physical scratch; full RAM/register comparison",
+        "PASS Tape capacity/clock/ratio controls visits=384 checks=402665088 maxError=0; original tables and rate cells, compact/Q16 boundaries, tempo extremes, copied bodies and source/output aliases; full RAM/register comparison",
+        "PASS delay construction visits=288 checks=301998816 firstNull=113 secondNull=8 twoBanks=32 reused=45 maxError=0; controlled heaps, independent retained RAM/registers, untouched original bodies; no ordinary playback claim",
+        "",
+        "PASS shared native delay constructor, clear/writer/reader registry, capacity/clock/ratio contracts, untouched single-bank words, real MAIN dispatch, checked null, late rollback, mode/capacity rejection and zero allocations"
+      ],
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-delay-all-02-sanitized.json",
+      "receipt_sha256": "380b3d65fda446676b521aa1387c34458c294fd4352d675741b6deecc4a91f71",
+      "passes": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful",
+        "Jit@154: No profiler detected",
+        "PASS delay clear visits=192 checks=201332544 maxError=0; actual caller/cpu/current-previous gates, one/two-bank full clears, complete RAM/register comparison",
+        "PASS Tape writer visits=96 checks=100666272 maxError=0; one/two banks, wrap, source aliases, prefix, live cursor and pipeline tail; full RAM/register comparison",
+        "PASS Tape fractional reader visits=384 checks=402665088 maxError=0; null/constant/retuned, one/two banks, wrap, aliases, prefix, retained histories and physical scratch; full RAM/register comparison",
+        "PASS Tape capacity/clock/ratio controls visits=384 checks=402665088 maxError=0; original tables and rate cells, compact/Q16 boundaries, tempo extremes, copied bodies and source/output aliases; full RAM/register comparison",
+        "PASS delay construction visits=288 checks=301998816 firstNull=113 secondNull=8 twoBanks=32 reused=45 maxError=0; controlled heaps, independent retained RAM/registers, untouched original bodies; no ordinary playback claim",
+        "",
+        "PASS shared native delay constructor, clear/writer/reader registry, capacity/clock/ratio contracts, untouched single-bank words, real MAIN dispatch, checked null, late rollback, mode/capacity rejection and zero allocations"
+      ],
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/main-raw511-02-final-ubsan.json",
+      "receipt_sha256": "9805324670082aa0fab7d6c122a9ec9f859c904fdfb5d225aa263e9eac22efcc",
+      "passes": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful",
+        "Jit@154: No profiler detected",
+        "PASS MAIN Raw511 allocation, writer and reader, scenarios=576 exact_checks=603997056 aligned_calls=168 linked_calls=72 active_readers=120 mirrored_readers=48 nonzero_reader_words=6791 nested_stack=3,0,0 source_tail_rollback=true",
+        "",
+        "PASS nonzero64samplemix and real supervisor prefix/node/ring-meter return; unknownnext/missingword/capacity/budget rollback and zeroallocation"
+      ],
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/tape-high-delay-02-sanitized.json",
+      "receipt_sha256": "a2cf2e3ef0b9508e3be26968e0c5f2e598d00cc980495ce87b598dfdfce77e9f",
+      "passes": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful",
+        "Jit@154: No profiler detected",
+        "PASS Tape complete graph vectors=3072 graphChecks=403138560 totalChecks=674349056 maxError=0",
+        "PASS Tape memory cases=2048 memoryChecks=268589056 maxError=0",
+        "PASS Tape control kernels contexts=65536 exactChecks=2621440 maxError=0",
+        "",
+        "MemoryBuffer@213: MMU based DSP memory setup successful",
+        "Jit@154: No profiler detected",
+        "PASS Tape complete graph vectors=3072 graphChecks=403138560 totalChecks=674349056 maxError=0",
+        "PASS Tape memory cases=2048 memoryChecks=268589056 maxError=0",
+        "PASS Tape control kernels contexts=65536 exactChecks=2621440 maxError=0",
+        "",
+        "MemoryBuffer@213: MMU based DSP memory setup successful",
+        "Jit@154: No profiler detected",
+        "PASS Tape complete graph vectors=3072 graphChecks=403138560 totalChecks=674349056 maxError=0",
+        "PASS Tape memory cases=2048 memoryChecks=268589056 maxError=0",
+        "PASS Tape control kernels contexts=65536 exactChecks=2621440 maxError=0",
+        "",
+        "Synthetic contract fixture; PASS Tape1\u20133 typed admission, retained graphs, canonical heap staging, rollback/retry, copy isolation and zero allocations",
+        "",
+        "Original resource fixture; PASS Tape1\u20133 typed admission, retained graphs, canonical heap staging, rollback/retry, copy isolation and zero allocations",
+        "",
+        "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation",
+        "",
+        "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations",
+        "",
+        "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX and full-refresh rollback/retry and1024 allocation-free visits; Graph bytes=72784 Owner bytes=24",
+        "",
+        "PASS synthetic Raw511 contract; no original-resource claim",
+        "",
+        "Synthetic native fixture: PASS six rate-family selectors, typed before-HP composition, canonical PART history, rollback/copy/dormant state and zero allocations",
+        "",
+        "PASS six spice typed graphs: before-HP composition, late rollback/retry, copied/interleaved owners, canonical PART preserved, dormant prefixes, invalid/missing memory and zero render allocations; no-argument mode uses synthetic contract resources",
+        "",
+        "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24"
+      ],
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/tape-high-delay-03-o2.json",
+      "receipt_sha256": "6ca7fd0e352081ff58182e8772804c662f6f88328fa2b395340f22b831837172",
+      "passes": [
+        "MemoryBuffer@213: MMU based DSP memory setup successful",
+        "Jit@154: No profiler detected",
+        "PASS Tape complete graph vectors=3072 graphChecks=403138560 totalChecks=674349056 maxError=0",
+        "PASS Tape memory cases=2048 memoryChecks=268589056 maxError=0",
+        "PASS Tape control kernels contexts=65536 exactChecks=2621440 maxError=0",
+        "",
+        "MemoryBuffer@213: MMU based DSP memory setup successful",
+        "Jit@154: No profiler detected",
+        "PASS Tape complete graph vectors=3072 graphChecks=403138560 totalChecks=674349056 maxError=0",
+        "PASS Tape memory cases=2048 memoryChecks=268589056 maxError=0",
+        "PASS Tape control kernels contexts=65536 exactChecks=2621440 maxError=0",
+        "",
+        "MemoryBuffer@213: MMU based DSP memory setup successful",
+        "Jit@154: No profiler detected",
+        "PASS Tape complete graph vectors=3072 graphChecks=403138560 totalChecks=674349056 maxError=0",
+        "PASS Tape memory cases=2048 memoryChecks=268589056 maxError=0",
+        "PASS Tape control kernels contexts=65536 exactChecks=2621440 maxError=0",
+        "",
+        "Synthetic contract fixture; PASS Tape1\u20133 typed admission, retained graphs, canonical heap staging, rollback/retry, copy isolation and zero allocations",
+        "",
+        "Original resource fixture; PASS Tape1\u20133 typed admission, retained graphs, canonical heap staging, rollback/retry, copy isolation and zero allocations",
+        "",
+        "PASS admitted original word graph/output composition; Engine ring consumer, retained failed vectors, exact final decode, independent owner histories, explicit graph/resource failures, zero allocation",
+        "",
+        "PASS Classic Delay retained physical part, old/new graph sharing, staged/late rollback, copy isolation and no processing allocations",
+        "",
+        "Synthetic contract fixture; PASS Reverb resources, actual subregion guards, retained histories, independent copies, shared part owner, simultaneous Delay/Reverb, late POSTMIX and full-refresh rollback/retry and1024 allocation-free visits; Graph bytes=72784 Owner bytes=24",
+        "",
+        "PASS synthetic Raw511 contract; no original-resource claim",
+        "",
+        "Synthetic native fixture: PASS six rate-family selectors, typed before-HP composition, canonical PART history, rollback/copy/dormant state and zero allocations",
+        "",
+        "PASS six spice typed graphs: before-HP composition, late rollback/retry, copied/interleaved owners, canonical PART preserved, dormant prefixes, invalid/missing memory and zero render allocations; no-argument mode uses synthetic contract resources",
+        "",
+        "PASS Comb4 resources,controls,recursive subvector scheduler,retained two-bank delays,transaction rollback,independent copies,empty descriptors and zero render allocations; Graph bytes=524368 Owner bytes=24"
+      ],
+      "scratch_removed": true
+    }
+  ],
+  "retained_failures": [
+    {
+      "private_receipt": "constructor-03-sanitized.json",
+      "sha256": "dff2cb8fa94751f12e382a4a97cbff9bfa0563bb913c6d74778e99752cb402ae",
+      "finding": "Native test incorrectly hid a scratch word already forwarded by an earlier store; corrected to a late missing graph word.",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "constructor-clear-01-o2.json",
+      "sha256": "56f12b08a58c486d5610a841bee1fa09e218539292ba9c258ce2573c6d0c9b15",
+      "finding": "Returned X0 exposed incorrect short-immediate interpretation; corrected 0x40 to0x400000 and0x80 to signed0x800000.",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "constructor-clear-writer-02-o2.json",
+      "sha256": "558529a22ed0efcd3e5c971a9e0ef66cc4e1ec112c8f5743f6c750db9e6470a4",
+      "finding": "Reference checker compilation typo; no processing evidence from this attempt.",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "native-delay-graph-01-sanitized.json",
+      "sha256": "edf143ebb2f899642f703c7be645035bf22c0f2b8a23a0b63fc851b11554a4ed",
+      "finding": "Invalid copied reference: direct Memory::set omitted program-cache notification; corrected fixture uses DSP::memWriteP.",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "native-delay-graph-02-sanitized.json",
+      "sha256": "e0fcc8f07126cad1721c4c0b5648eadeb0101195a1a13c747290e88a89678fdf",
+      "finding": "Invalid expanded fixture: inconsistent vector shift and a target beyond its1022-word bank produced original invalid reads; corrected vector geometry and bounded directed retunes, with exact failed-source replay retained.",
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "tape-high-delay-01-diagnostic.json",
+      "sha256": "22ec9c1906772a157055552102783e226496d0a58459312208f67bf3f6b1564b",
+      "finding": "New directed test exposed the typed high-delay absent-bank reader mismatch; original baseline and untouched-descriptor cohorts still passed. Corrected P5C1EA branch behavior passes all three cohorts.",
+      "scratch_removed": true
+    }
+  ],
+  "replay_receipts": {
+    "failed-source-replays.json": "5c590ceb740c364a7b888411c2b510b5e4d6ca7e1810904b6aee5d74c9840f1a",
+    "copied-reference-failure-replays.json": "dcda2d11c92529c84c1647fbf2785402ba320cfabcefae96cfe882c9ec49c8a0",
+    "expanded-reader-invalid-fixture-replay.json": "d5eac4cf6429530b6a34b16e9e289aa2159ed084b4ca4f8452ae7a8a92a5606a",
+    "high-delay-defect-replay.json": "264cfd770b3aa93ac021b563e9128390964c331e3a321e99a15d6719db9fb2ad"
+  },
+  "cleanup": "DSP Lab workspaces removed their source copies, generated resources, seeds and binaries. Three verified duplicate static logs removed; small scalar/provenance/replay records retained privately.",
+  "limits": [
+    "Controlled canonical RAM/register contexts and copied bodies, not a complete uncut Tape template or ordinary host activation.",
+    "Counts are dominated by full RAM comparisons; no fitted audio comparison or aggregate sonic-parity claim.",
+    "Complete SR/CCR, real IRQ/global/heap lifecycle, continuous full-preset streaming, ARM/device CPU and physical TI2 sound remain separate."
+  ]
+}

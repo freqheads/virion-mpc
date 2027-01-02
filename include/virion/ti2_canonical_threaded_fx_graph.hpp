@@ -5,6 +5,8 @@
 #include "ti2_canonical_postmix.hpp"
 #include "ti2_canonical_main_output_nodes.hpp"
 #include "ti2_canonical_main_raw511.hpp"
+#include "ti2_canonical_fractional_delay.hpp"
+#include "ti2_canonical_delay_controls.hpp"
 #include "ti2_canonical_default_graphs.hpp"
 #include "ti2_canonical_matrix_frame.hpp"
 #include "ti2_canonical_receiver_services.hpp"
@@ -78,7 +80,7 @@ template<class Read,class Writes,class Calls>Result processGraph(unsigned entry,
   // legacy owner has no stack carrier. Reject real stack exhaustion before it.
   if(node==0x563c6&&actualEntryStack->size>59)return {Status::invalidInput,next,0,count};
   if((node==0x5cc0e||node==0x5cbd5||node==0x5cb83||node==0x59525||node==0x5af5f||
-      node==0x5c34a||node==0x5c273)&&actualEntryStack->size>61)
+      node==0x5c34a||node==0x5c273||node==0x5c30d||node==0x5c38d||node==0x5c1d3)&&actualEntryStack->size>61)
    return {Status::invalidInput,next,0,count};
   if(node==0x5c3de&&actualEntryStack->size>60)return {Status::invalidInput,next,0,count};
   if((node==0x5634a||node==0x56373||node==0x5638e||node==0x563af||node==0x57330||
@@ -94,7 +96,22 @@ template<class Read,class Writes,class Calls>Result processGraph(unsigned entry,
    if(!result)return {result.status,result.endpoint?result.endpoint:next,0,count};
    next=result.nextEntry;
   }
-  else if(node==0x5c3de||node==0x5c34a||node==0x5c273){
+  else if(node==0x5c38d){
+   const auto status=canonical_delay_construction::process(canonical_delay_construction::Entry::clear5C38D,actualArithmeticModeWord,returned,read,pending);
+   if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
+   next=returned.r[5];
+  }
+  else if(node==0x5c1d3){
+   const auto status=canonical_fractional_delay::process(actualArithmeticModeWord,returned,read,pending);
+   if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
+   next=returned.r[5];
+  }
+  else if(node==0x5c3c1||node==0x5c48d||node==0x5c4b3){
+   const auto status=canonical_delay_controls::process(static_cast<canonical_delay_controls::Entry>(node),actualArithmeticModeWord,returned,read,pending);
+   if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
+   next=returned.r[5];
+  }
+  else if(node==0x5c3de||node==0x5c34a||node==0x5c273||node==0x5c30d){
    const auto result=canonical_main_raw511::process(node,actualArithmeticModeWord,returned,read,pending);
    if(!result)return {result.status,result.endpoint?result.endpoint:next,0,count};
    next=result.nextEntry;
