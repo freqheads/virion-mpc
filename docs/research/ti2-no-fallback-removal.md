@@ -441,3 +441,14 @@ Y-array fixture was corrected; its earlier contract passes are superseded and
 failed-source replay is retained. Other Tape filter/nested/control-lifetime joins
 and the ordinary approximate wet path remain open. Complete fallback removal is
 still unfinished.
+
+The [Tape arithmetic/bypass stage](ti2-native-tape-arithmetic.md) adds eight
+concrete bodies for signed shifting, add/complement, rounded product/MAC,
+minimum bound and actual clear/fade masks (44 registry identities). Both original/
+copied optimized and sanitizer cohorts pass 2,048 visits and 2,147,551,232 exact
+RAM/register checks each, including native copied dispatch. All 44 missing-read
+rollback points and the positive-shift second-store capacity failure pass. Ten
+related native tests and actual CLI/source/effect extraction regressions pass.
+Activity/skip/switch/filter nodes, full Tape template/lifecycle integration,
+ordinary wet-path replacement and wider source/output work remain open.
+Complete fallback removal remains unfinished.

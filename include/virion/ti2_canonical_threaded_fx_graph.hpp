@@ -8,6 +8,7 @@
 #include "ti2_canonical_fractional_delay.hpp"
 #include "ti2_canonical_delay_controls.hpp"
 #include "ti2_canonical_tape_scalars.hpp"
+#include "ti2_canonical_tape_arithmetic.hpp"
 #include "ti2_canonical_default_graphs.hpp"
 #include "ti2_canonical_matrix_frame.hpp"
 #include "ti2_canonical_receiver_services.hpp"
@@ -109,6 +110,11 @@ template<class Read,class Writes,class Calls>Result processGraph(unsigned entry,
   }
   else if(node==0x5c3c1||node==0x5c48d||node==0x5c4b3){
    const auto status=canonical_delay_controls::process(static_cast<canonical_delay_controls::Entry>(node),actualArithmeticModeWord,returned,read,pending);
+   if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
+   next=returned.r[5];
+  }
+  else if(node==0x5b90e||node==0x5b92c||node==0x5b944||node==0x5b98e||node==0x5b9c1||node==0x5b9dc||node==0x5ceac||node==0x5cec1){
+   const auto status=canonical_tape_arithmetic::process(static_cast<canonical_tape_arithmetic::Entry>(node),actualArithmeticModeWord,returned,read,pending);
    if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
    next=returned.r[5];
   }

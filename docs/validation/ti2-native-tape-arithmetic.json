@@ -1,0 +1,72 @@
+{
+  "scope": "Eight native Tape arithmetic/shift/bypass bodies, original/copy firmware and native copied registry plus transaction contracts. Ordinary Tape wet path remains approximate.",
+  "base_revision": "ae04eb0f",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "nodes": 8,
+  "registry_identities": 44,
+  "visits_per_build": 2048,
+  "exact_ram_register_checks_per_build": 2147551232,
+  "max_error": 0,
+  "missing_read_contracts": 44,
+  "processing_allocations": 0,
+  "source_sha256": {
+    "Makefile": "3407473b259f7d1f5b7cf47a292df58d536f7cf592f471c8ad2c4e8126f4cb97",
+    "include/virion/ti2_canonical_tape_arithmetic.hpp": "5d7ba5ea413c0ff12c3e92a555faaf6d4181e854847fcb0eb75e5d929cd65d4f",
+    "include/virion/ti2_canonical_fx_code.hpp": "367c92ea830da3f400ec76e51e2a4d3458043fc8e0d1c2d918c2e0d9c5764acc",
+    "include/virion/ti2_canonical_threaded_fx_graph.hpp": "d5e1d3501d8ae41d10f48937885579d27fbbe39214d9f9c8c3251bad98b2bdd1",
+    "comparison/reference/canonical_tape_arithmetic_check.cpp": "7d1e3e4313ef7f1d516b08dc670af1eec7f34e8919aaf441c32f6c029c5440ef",
+    "tests/ti2_canonical_tape_arithmetic_test.cpp": "9a9bb46741561c47a4b3aae4aa508e928ad0c0534fdf82b9d857c9498313cece",
+    "research/check_canonical_global_frame.py": "1a9c8e70b128e19d42ea9e860354c3f4b48636f444b01f55b0de7ef75bc92eab"
+  },
+  "evidence": [
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-arithmetic-01-o2.json",
+      "sha256": "70e4bbde1208c6a1da0ca58a4f2c956cd6d4c4cd897cac04fbb8c8fff2ab059e",
+      "passes": [
+        "PASS native Tape arithmetic nodes visits=2048 checks=2147551232 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, arithmetic/rounding/shift/bypass gates, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape arithmetic registry/rollback contracts all late reads=44 mode/entry/two-store shift/capacity rollback and zero allocations"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-arithmetic-02-sanitized.json",
+      "sha256": "0c1c4d30eeceb0284642e4a429dd75e071016a75abdad3006bfba3e72de2c699",
+      "passes": [
+        "PASS native Tape arithmetic nodes visits=2048 checks=2147551232 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, arithmetic/rounding/shift/bypass gates, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape arithmetic registry/rollback contracts all late reads=44 mode/entry/two-store shift/capacity rollback and zero allocations"
+      ],
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/arithmetic-combined-01.json",
+      "sha256": "c3582788f0b115904af809303447c3dbd740ba263b8dc1aff3177fc0130d8edc",
+      "operations": 14,
+      "native_cases": 10,
+      "cli_passed": true,
+      "python_unit_tests": 10,
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "retained_failures": [
+    {
+      "name": "arithmetic-contract-candidate-02-sanitized.json",
+      "sha256": "4405341e015dde05031fccb6043edf965fcd1e1a84e3ab52287afeb32d2b0295"
+    },
+    {
+      "name": "external-table-fixture-failure-replay.json",
+      "sha256": "df747e4622fc67f13acd44d00264e3934875a03c1276a4dcaa4ca85cce389b5d"
+    }
+  ],
+  "limits": [
+    "No complete condition-flag/SR reconstruction.",
+    "No ordinary Tape/full-template execution or complete TI2 sonic parity claim.",
+    "No SDK/ARM/device/desktop VST3 rebuild for this arithmetic stage; prior SDK evidence qualifies the prior delay stage separately.",
+    "The earlier SDK browser matching-row failure remains unresolved intermittent evidence; three focused unchanged-predicate replays passed."
+  ]
+}
