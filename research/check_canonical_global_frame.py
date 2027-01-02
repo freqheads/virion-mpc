@@ -24,11 +24,15 @@ def main():
     boundary = parser.add_mutually_exclusive_group()
     boundary.add_argument('--tape-branch', action='store_true', help='Native P54DF3 relative threaded branch and copied code')
     boundary.add_argument('--tape-resonance', action='store_true', help='Native Tape P5ABDA resonance current-memory and copied graph contracts')
-    boundary.add_argument('--tape-color-coefficients', action='store_true', help='Native P595BD with Tape bandpass callback or genuine direct continuation')
+    boundary.add_argument('--tape-bandpass-coefficients', action='store_true', help='Native P595BD with Tape bandpass callback or genuine direct continuation')
     boundary.add_argument('--tape-color-filter', action='store_true', help='Native P596A1 color-filter vector register/history and copied graph contracts')
     boundary.add_argument('--tape-saturation-audio', action='store_true', help='Check native Tape saturation vector pipeline, conditional prescale and copied graph dispatch')
     boundary.add_argument('--tape-switch', action='store_true', help='Check native Tape retained switching and copied registry contracts')
     boundary.add_argument('--tape-saturation-controls', action='store_true', help='Check native Tape saturation controls with maintained P143 reuse')
+    boundary.add_argument('--tape-saturation', action='store_true', help='Check Tape saturation control and processing on original and copied bodies')
+    boundary.add_argument('--tape-color', action='store_true', help='Check Tape Color resonance on original and copied bodies')
+    boundary.add_argument('--tape-color-coefficients', action='store_true', help='Check Tape Color coefficient driver and exact P5960E callback')
+    boundary.add_argument('--tape-biquad', action='store_true', help='Check full-State ordinary biquad on original and copied bodies')
     boundary.add_argument('--tape-gates', action='store_true', help='Check native Tape activity/skip/quiet nodes and copied-code registry contracts')
     boundary.add_argument('--tape-arithmetic', action='store_true', help='Check native Tape arithmetic/shift/bypass nodes and copied-code registry contracts')
     boundary.add_argument('--tape-scalars', action='store_true', help='Check native Tape scalar nodes, copied-code registry and native rollback/stack contracts')
@@ -81,14 +85,14 @@ def main():
     spec.loader.exec_module(diagnostics)
     comparison = ('tape_branch' if args.tape_branch else
                   'tape_resonance' if args.tape_resonance else
-                  'tape_color_coefficients' if args.tape_color_coefficients else
+                  'tape_color_coefficients' if args.tape_bandpass_coefficients else
                   'tape_color_filter' if args.tape_color_filter else
                   'tape_saturation_audio' if args.tape_saturation_audio else
                   'tape_switch' if args.tape_switch else
                   'tape_saturation_controls' if args.tape_saturation_controls else
                   'tape_gates' if args.tape_gates else
                   'tape_arithmetic' if args.tape_arithmetic else
-                  'tape_scalars' if args.tape_scalars else
+                  'tape_scalars' if args.tape_scalars or args.tape_saturation or args.tape_color or args.tape_color_coefficients or args.tape_biquad else
                   'delay_construction' if args.delay_construction else
                   'source_midi_frame' if args.source_midi_frame else
                   'source_midi_controls' if args.source_midi_controls else
@@ -105,7 +109,7 @@ def main():
     reference_comparison = 'global_frame' if args.joined_clock else comparison
     reference_source = Path(f'comparison/reference/canonical_{reference_comparison}_check.cpp')
     native_source = None if args.wait_esai or args.host_packet or args.hdi08 or args.board_prelude else Path(f'tests/ti2_canonical_{comparison}_test.cpp')
-    if args.tape_branch or args.tape_resonance or args.tape_color_coefficients or args.tape_color_filter:
+    if args.tape_branch or args.tape_resonance or args.tape_bandpass_coefficients or args.tape_color_filter:
         native_source = Path('tests/ti2_canonical_tape_color_test.cpp') if args.tape_color_filter else None
     elif args.source_midi_controls:
         native_source = Path('tests/ti2_canonical_source_midi_frame_test.cpp')
@@ -138,6 +142,14 @@ def main():
         'post_cache_frame': 'Native post-cache frame P5385B through pre-output P5385F, no host playback',
         'wait_esai': 'Native P5200A wait using real serial prelude, IRQs and physical ring-to-TX words',
     }[comparison]
+    if args.tape_saturation:
+        scope = 'Native Tape saturation control/audio, original/copy registers, RAM, pre-pass and physical aliases'
+    if args.tape_color:
+        scope = 'Native Tape Color resonance, original/copy registers, RAM and control aliases'
+    if args.tape_color_coefficients:
+        scope = 'Native Tape Color coefficient driver and P5960E callback, original/copy registers and RAM'
+    if args.tape_biquad:
+        scope = 'Native full-State ordinary biquad using the existing audio kernel, original/copy registers and RAM'
     report=dict(scope=scope,runs=[],ubsan=args.ubsan,native_asan=args.asan,
                 driver_sha256=sha256(Path(__file__).resolve()))
     scratch=None
@@ -238,7 +250,7 @@ def main():
             native_flags=[*flags,'-fsanitize=address'] if args.asan else flags
             original,native = scratch/'original',scratch/'native'
             commands = [
-                ('original-build', ['c++', *(native_flags if args.tape_branch or args.tape_resonance or args.tape_color_coefficients or args.tape_color_filter or args.tape_saturation_audio or args.tape_switch or args.tape_saturation_controls or args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude else flags),
+                ('original-build', ['c++', *(native_flags if args.tape_branch or args.tape_resonance or args.tape_bandpass_coefficients or args.tape_color_filter or args.tape_saturation_audio or args.tape_switch or args.tape_saturation_controls or args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude or args.tape_saturation or args.tape_color or args.tape_color_coefficients or args.tape_biquad else flags),
                                     '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     source_root/reference_source,
@@ -247,6 +259,14 @@ def main():
             ]
             if not authored or args.host_packet_controls:
                 arguments = [] if args.hdi08 else [seed, *(['--joined-clock'] if args.joined_clock or args.joined_midi_clock else [])]
+                if args.tape_saturation:
+                    arguments.append('--saturation')
+                if args.tape_color:
+                    arguments.append('--color')
+                if args.tape_color_coefficients:
+                    arguments.append('--color-coefficients')
+                if args.tape_biquad:
+                    arguments.append('--biquad')
                 commands.append(('original', [original, *arguments]))
             forced_mode = ['--forced-edit-buffer'] if args.host_packet_forced else []
             commands += [('authored-original', [original, seed, program, *forced_mode]) for program in authored]

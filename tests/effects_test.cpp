@@ -419,7 +419,10 @@ void verifyTITapeClocks() {
         settings.delayMix = 1.;
         for (const double tempo : {90.,120.}) {
             const auto beat = static_cast<unsigned>(std::llround(60.*rate/tempo));
-            const std::array<unsigned,2> expected{beat,beat/2};
+            // At 48 kHz and 90 BPM the original Q7 targets are just below
+            // 32,000 and 16,000; the interpolator reaches those preceding frames.
+            const unsigned early=rate==48000.&&tempo==90.?1u:0u;
+            const std::array<unsigned,2> expected{beat-early,beat/2-early};
             check(measure(settings,tempo) == expected,
                   "TI Tape Clocked reads its independently stored stereo times");
             auto shared = settings;
@@ -431,6 +434,62 @@ void verifyTITapeClocks() {
             check(measure(shared,tempo) == std::array<unsigned,2>{expected[1],expected[0]},
                   "swapping the Tape clocks swaps the first stereo echoes");
         }
+    }
+}
+void verifyRecoveredTapeClockTargets() {
+    constexpr double rate=48000.;
+    constexpr double capped=8388607./(128.*rate);
+    auto settings=dry();
+    settings.expanded=false;
+    settings.delayType=1;
+    settings.delayMode=1;
+    settings.delayMix=1.;
+    settings.delayFeedback=0.;
+    settings.delayModDepthMs=0.;
+    settings.tapeLeftClock=4;
+    settings.tapeRightClock=8;
+    auto extended=std::make_unique<ExtendedEffects>();
+    extended->prepare(rate);
+    extended->setSettings(settings,63.);
+    const auto portable=extended->preparedDelayTimes();
+    check(portable==std::array<double,2>{60./63.,120./63.},"native-authored Clocked targets retain existing timing");
+    extended->setTITapeClockProfile(true);
+    extended->setSettings(settings,63.);
+    check(extended->preparedDelayTimes()==std::array<double,2>{45714.375/rate,capped},"original clock profile refreshes both targets");
+    extended->setSettings(settings,120.);
+    check(extended->preparedDelayTimes()==std::array<double,2>{.5,1.},"tempo change reads the new clock word");
+    extended->setSettings(settings,63.5);
+    check(extended->preparedDelayTimes()==std::array<double,2>{60./63.5,120./63.5},"fractional tempo retains portable targets");
+    extended->setSettings(settings,63.);
+    extended->setTITapeClockProfile(false);
+    extended->setSettings(settings,63.);
+    check(extended->preparedDelayTimes()==portable,"profile transition refreshes cached targets");
+    extended->setTITapeClockProfile(true);
+    extended->setSettings(settings,63.);
+    extended->prepare(44100.);
+    extended->setSettings(settings,63.);
+    check(extended->preparedDelayTimes()==std::array<double,2>{42000.1875/44100.,8388607./(128.*44100.)},
+          "44.1 kHz uses the original tempo word for that rate");
+    extended->prepare(96000.);
+    extended->setSettings(settings,63.);
+    check(extended->preparedDelayTimes()==portable,"unsupported rate retains portable targets");
+
+    for(bool routed:{false,true}) for(double sampleRate:{44100.,48000.}) {
+        auto effects=std::make_unique<Effects>();
+        effects->prepare(sampleRate);
+        if(routed)effects->setTILegacyModules(Effects::tiLegacyModuleForMatrixDestination(70));
+        effects->setSettings(settings,63.,true,true);
+        std::array<unsigned,2> first{0,0};
+        for(unsigned frame=0;frame<70000;++frame) {
+            const double impulse=frame==0?.2:0.;
+            const auto output=effects->process({impulse,impulse});
+            if(!frame)check(std::abs(output.left)<1e-6 && std::abs(output.right)<1e-6,
+                            "fully wet Clocked path limits initial dry return to the fixed-point floor");
+            if(!first[0]&&std::abs(output.left)>1e-6)first[0]=frame;
+            if(!first[1]&&std::abs(output.right)>1e-6)first[1]=frame;
+        }
+        const unsigned left=sampleRate==48000.?45714:42000;
+        check(first==std::array<unsigned,2>{left,65535},"ordinary and routed Clocked playback consume recovered stereo targets");
     }
 }
 void verifyTIClassicClock17() {
@@ -1189,6 +1248,7 @@ void verifySelectiveTITailModules() {
 }
 int main(){
     verifyTITapeClocks();
+    verifyRecoveredTapeClockTargets();
     verifyTIClassicClock17();
     verifyTIShifterBeforeOldRateReducer();
     using namespace virion;

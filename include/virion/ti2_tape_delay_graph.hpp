@@ -44,7 +44,7 @@ inline std::optional<Rate> rate(const Resources& r,Word speed,Word frequency,Wor
 }
 inline std::optional<Word> tempo(const Resources& r,Word coordinate,Word actualTempo)noexcept {
  if(!word(coordinate)||!word(actualTempo))return {};auto index=coordinate>=0x10000?Word(floor(coordinate,16)):coordinate;index=std::min(index,r.controls[0x5e692-0x5e64b]);
- const auto v=r.at(I(0x5e693)+index);if(!v)return {};return transfer(shift(2*I(actualTempo)* *v,22));
+ const auto v=r.at(I(0x5e693)+index);if(!v)return {};return clockedTempoTarget(actualTempo,*v);
 }
 inline std::optional<std::array<Word,2>> ratios(const Resources& r,Word coordinate)noexcept {
  if(!word(coordinate))return {};auto index=coordinate>=0x10000?Word(floor(coordinate,16)):coordinate;index=std::min(Word(2*index),r.controls[0x5e6a0-0x5e64b]);
@@ -52,19 +52,91 @@ inline std::optional<std::array<Word,2>> ratios(const Resources& r,Word coordina
 }
 class Graph final {
 public:
+ enum class Destination { separate, inPlace };
+
+ class Vector final {
+ public:
+  Vector()=default;
+  Vector(const Vector&)=delete;
+  Vector& operator=(const Vector&)=delete;
+
+  // A Tape vector reads its complete delayed return before consuming the
+  // current input. Each output is therefore available at its input sample.
+  // Results are provisional until finish() accepts the complete vector.
+  std::optional<character::WordStereo> step(character::WordStereo input)noexcept {
+   if(!pending_||index_==64||!word(input[0])||!word(input[1]))return {};
+   const auto i=index_;
+   if(skipped_) {
+    if(destination_==Destination::inPlace) {
+     pending_->output_[0][i]=input[0];
+     pending_->output_[1][i]=input[1];
+    }
+    ++index_;
+    return character::WordStereo{pending_->output_[0][i],pending_->output_[1][i]};
+   }
+   const auto feedback=feedback_.stepShifted(delayed_[0][i],1);
+   if(!feedback)return {};
+   const auto left=send_[0].stepAdd(input[0],*feedback);
+   if(!left)return {};
+   const auto mono=send_[1].stepAdd(input[1],*left);
+   const auto outLeft=dry_[0].stepAdd(input[0],delayed_[0][i]);
+   const auto outRight=dry_[1].stepAdd(input[1],delayed_[1][i]);
+   if(!mono||!outLeft||!outRight)return {};
+   mono_[i]=*mono;
+   pending_->output_[0][i]=*outLeft;
+   pending_->output_[1][i]=*outRight;
+   ++index_;
+   return character::WordStereo{*outLeft,*outRight};
+  }
+
+  // No history or word-memory store has been published by the vector.
+  void discard()noexcept { pending_=nullptr; }
+ private:
+  friend class Graph;
+  Vector& operator=(Vector&&)=default;
+  Graph* pending_=nullptr;
+  const Resources* resources_=nullptr;
+  const distortion_classic_word::ControlResources* controls_=nullptr;
+  Context context_{};
+  Audio delayed_{};
+  std::array<Word,64> mono_{};
+  character::GainVector feedback_;
+  std::array<character::GainVector,2> send_{},dry_{};
+  Word saturation_=0,tuning_=0,color_=0;
+  unsigned index_=0;
+  Destination destination_=Destination::separate;
+  bool skipped_=false;
+ };
+
  bool construct(unsigned selected,const Allocation& originalAllocation,const Audio& originalOutput)noexcept {
   if(!selector(selected))return false;for(auto ch:originalOutput)for(auto v:ch)if(!word(v))return false;
   Graph next;next.selected_=selected;if(!next.memory_.restore(originalAllocation))return false;next.output_=originalOutput;*this=next;return true;
  }
- template<class Earlier> bool process(Graph& pending,const Resources& resource,const distortion_classic_word::ControlResources& controls,
-   const Sources& source,Context& actual,const Audio& input,Audio& output,const Earlier& earlier)const noexcept {
-  if(!selector(selected_)||&pending==this||!resource.valid()||!controls.valid()||!actual.valid())return false;
+ // pending, the tables and the physical memory view must stay alive until
+ // finish or discard. Commit pending only after a successful finish.
+ template<class Earlier> bool begin(Graph& pending,Vector& vector,const Resources& resource,
+   const distortion_classic_word::ControlResources& controls,const Sources& source,
+   const Context& actual,const Earlier& earlier,Destination destination=Destination::separate)const noexcept {
+  if(vector.pending_||!selector(selected_)||&pending==this||!resource.valid()||!controls.valid()||!actual.valid())return false;
   for(auto v:{source.mix,source.time,source.sync,source.leftClock,source.rightClock,source.feedback,source.color,source.tuning,source.wow})if(!word(v))return false;
-  for(auto ch:input)for(auto v:ch)if(!word(v))return false;
-  pending=*this;auto& n=pending;auto c=actual;if(!n.memory_.begin(c.memory,earlier))return false;
+  Vector next;
+  next.pending_=&pending;
+  next.resources_=&resource;
+  next.controls_=&controls;
+  next.context_=actual;
+  next.destination_=destination;
+  auto& c=next.context_;
+  pending=*this;
+  auto& n=pending;
+  n.finished_=false;
+  if(!n.memory_.begin(c.memory,earlier))return false;
   const auto allocation=I(n.memory_.allocation().identity);const auto sum=I(source.mix)+allocation+c.zero1F03;
   n.activeCountdown_=sum?c.reload1FA7:std::max(Word(0),n.activeCountdown_-64);
-  if(sum+n.activeCountdown_==0){output=n.output_;actual=c;return true;}
+  if(sum+n.activeCountdown_==0) {
+   next.skipped_=true;
+   vector=std::move(next);
+   return true;
+  }
   auto dry=lookup(resource,0x5e658,source.mix,c.offsetY16);auto wet=lookup(resource,0x5e652,source.mix,c.offsetY16);
   if(!dry||!wet)return false;wet=lookup(resource,0x5bbfd,*wet,c.offsetY16);if(!wet)return false;*wet=transfer(floor(I(*wet)*unit,1));
   std::array<Word,2> targets{};Word actualTime=0;
@@ -79,7 +151,7 @@ public:
   const auto modulation=rate(resource,*speed,*frequency,resource.controls[5],resource.controls[4]);if(!modulation)return false;
   const auto phase=integrate(n.phase_,modulation->scale,6,c.random);if(!phase)return false;
   const auto wave=oscillator(resource,*phase,c.zero1F03,c.half1F05);if(!wave)return false;
-  Audio delay{};
+  auto& delay=next.delayed_;
   for(unsigned ch=0;ch<2;++ch){
    const auto sw=switchDelay(resource,n.switch_[ch],targets[ch],6,c.offsetY16,c.unityY17);if(!sw)return false;
    auto from=sw->from,to=sw->to;if(selected_==3){from=rounded(2*I(from)*actualTime);to=rounded(2*I(to)*actualTime);}
@@ -95,28 +167,63 @@ public:
   const auto clear=c.bypass1FAF== -131072?0x10000:0;if(!n.memory_.clear(clear,n.clearPrevious_,c.cpu55248,c.originalR1))return false;
   const auto mask=c.bypass1FAF==0?c.unityY17:c.bypass1FAF== -65536?c.bypassFade1FAC:0;
   if(mask<0x7ffff0){*wet=rounded(2*I(mask)* *wet);*feedback=rounded(2*I(mask)* *feedback);}
-  std::array<Word,64> mono{};character::GainVector fb,left,right;
-  if(!fb.begin(*feedback,n.feedback_,64,6,true)||!left.begin(*wet,n.send_[0],64,6,true)||!right.begin(*wet,n.send_[1],64,6,true))return false;
-  for(unsigned i=0;i<64;++i){const auto f=fb.stepShifted(delay[0][i],1);if(!f)return false;const auto l=left.stepAdd(input[0][i],*f);if(!l)return false;const auto r=right.stepAdd(input[1][i],*l);if(!r)return false;mono[i]=*r;}
+  next.saturation_=*saturation;
+  next.tuning_=source.tuning;
+  next.color_=source.color;
+  if(!next.feedback_.begin(*feedback,n.feedback_,64,6,true))return false;
+  for(unsigned ch=0;ch<2;++ch)
+   if(!next.send_[ch].begin(*wet,n.send_[ch],64,6,true)||
+      !next.dry_[ch].begin(*dry,n.dry_[ch],64,6,true))return false;
+  vector=std::move(next);
+  return true;
+ }
+
+ template<class Earlier> static bool finish(Vector& vector,Context& actual,const Earlier& earlier)noexcept {
+  if(!vector.pending_||vector.index_!=64)return false;
+  auto& n=*vector.pending_;
+  vector.discard();
+  auto& c=vector.context_;
+  if(vector.skipped_){actual=c;n.finished_=true;return true;}
+  const auto& resource=*vector.resources_;
+  const auto& controls=*vector.controls_;
+  auto& mono=vector.mono_;
   const auto gate=[&](Word current,Word& countdown){countdown=current?c.reload1FA7:std::max(Word(0),countdown-64);return I(current)+countdown!=0;};
-  if(gate(*saturation,n.saturationCountdown_)){
+  if(gate(vector.saturation_,n.saturationCountdown_)){
    I level=0;for(unsigned i=0;i<64;i+=8)level+=std::abs(I(mono[i]))*unit;
    if(shift(floor(level,6),3)<=I(resource.constants[7])*unit)mono.fill(0);
-   const auto sc=saturationControls(resource,controls,*saturation,c.driveOffset1FA8,c.unityY17);if(!sc)return false;
+   const auto sc=saturationControls(resource,controls,vector.saturation_,c.driveOffset1FA8,c.unityY17);if(!sc)return false;
    for(auto& v:mono){const auto out=saturate(resource,*sc,v);if(!out)return false;v=*out;}
   }
-  if(gate(source.tuning,n.colorCountdown_)){
-   const auto cutoff=transfer((I(source.color)+c.colorBase1E71)*unit);
-   const auto q=transfer(I(resource.controls[0])*unit+2*I(source.tuning)*(I(resource.controls[1])-resource.controls[0]));
+  if(gate(vector.tuning_,n.colorCountdown_)){
+   const auto cutoff=transfer((I(vector.color_)+c.colorBase1E71)*unit);
+   const auto q=transfer(I(resource.controls[0])*unit+2*I(vector.tuning_)*(I(resource.controls[1])-resource.controls[0]));
    const auto filter=colorFilter(resource,controls,cutoff,q,c.unity1F04,c.rateY43);if(!filter)return false;
    for(auto& v:mono)v=character::biquad(v,*filter,n.color_);
   }
   if(!n.memory_.write(mono,earlier))return false;
-  for(unsigned ch=0;ch<2;++ch){character::GainVector g;if(!g.begin(*dry,n.dry_[ch],64,6,true))return false;for(unsigned i=0;i<64;++i){const auto out=g.stepAdd(input[ch][i],delay[ch][i]);if(!out)return false;n.output_[ch][i]=*out;}}
-  actual=c;output=n.output_;return true;
+  n.finished_=true;
+  actual=c;
+  return true;
+ }
+
+ template<class Earlier> bool process(Graph& pending,const Resources& resource,
+   const distortion_classic_word::ControlResources& controls,const Sources& source,
+   Context& actual,const Audio& input,Audio& output,const Earlier& earlier)const noexcept {
+  for(const auto& channel:input)for(auto value:channel)if(!word(value))return false;
+  Vector vector;
+  const auto destination=&input==&output?Destination::inPlace:Destination::separate;
+  if(!begin(pending,vector,resource,controls,source,actual,earlier,destination))return false;
+  for(unsigned i=0;i<64;++i)if(!vector.step({input[0][i],input[1][i]}))return false;
+  if(!finish(vector,actual,earlier))return false;
+  output=pending.output_;
+  return true;
  }
  bool process(Graph& pending,const Resources& r,const distortion_classic_word::ControlResources& c,const Sources& s,Context& actual,const Audio& in,Audio& out)const noexcept{return process(pending,r,c,s,actual,in,out,[&](unsigned at)->std::optional<Word>{return actual.priorWrites?actual.priorWrites->latest(at):std::nullopt;});}
- void commit()noexcept{memory_.commit();}
+ void commit()noexcept{
+  if(!finished_)return;
+  memory_.commit();
+  finished_=false;
+ }
  unsigned selected()const noexcept{return selected_;}
  const MemoryVisit& memory()const noexcept{return memory_;}
  const auto& readers()const noexcept{return reader_;}
@@ -142,5 +249,6 @@ private:
  std::array<character::GainHistory,2> send_{},dry_{};character::GainHistory feedback_{};
  character::BiquadState color_{};
  Word activeCountdown_=0,saturationCountdown_=0,colorCountdown_=0,clearPrevious_=0;
+ bool finished_=false;
 };
 } // namespace virion::ti2::tape_delay

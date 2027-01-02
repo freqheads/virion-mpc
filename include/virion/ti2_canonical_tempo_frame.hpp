@@ -21,6 +21,9 @@ inline constexpr unsigned terminal = 0x53107;
 inline constexpr unsigned pulseEntry = 0x53109;
 inline constexpr unsigned pulseTerminal = 0x5310b;
 inline constexpr unsigned clockTerminal = 0x53844;
+inline constexpr unsigned secondaryPhaseEntry = 0x53141, secondaryPhaseEnd = 0x5317a;
+inline constexpr unsigned midiSystemReturn = 0x522e7;
+inline constexpr unsigned midiByteReturn = 0x522d3, midiPanelReturn = 0x5384b;
 inline constexpr unsigned globalControlEntry = 0x5630a, globalControlReturn = 0x5384d;
 inline constexpr unsigned selectedProgramReturn = 0x5632e;
 inline constexpr unsigned globalArpeggiatorEntry = 0x560a6, globalArpeggiatorReturn = 0x56330;
@@ -99,7 +102,8 @@ struct Cursor {
 
 enum class Status { applied, complete, invalidContext, eventBoundary, missingWord,
                     unsupportedSelector, capacity, clockOverflow };
-enum class End { pulse, clock, globalControl, postSerial, schedule, cacheIdle, postCache, retainedProgram };
+enum class End { pulse, clock, globalControl, postSerial, schedule, cacheIdle, postCache, retainedProgram,
+                 midiTransport };
 
 namespace detail {
 using namespace canonical_clock::detail;
@@ -188,6 +192,7 @@ Status step(Cursor& current, const Read& read, Writes& writes, bool ordinaryAdmi
         current.savedStatus().value_or(0)>0xffffffu)
         return Status::invalidContext;
     const auto complete = [end](unsigned pc) {
+        if(end==End::midiTransport)return pc==midiSystemReturn;
         if(end==End::retainedProgram)return pc==scheduleWorkEntry||pc==outputPrepare;
         if(end==End::postCache)return pc==retainedProgramEntry;
         if(end==End::cacheIdle)return pc==cacheReturn;
@@ -423,7 +428,14 @@ Status step(Cursor& current, const Read& read, Writes& writes, bool ordinaryAdmi
     if(insideGovernorLoop&&(current.loop.address!=governorDelayBody||!current.loop.count||
        current.loop.count>0x61a||stack.size<4||stack.top[0]!=governorDelayBody||
        !(sr&canonical_cold_x_tail::detail::countedLoop)))return Status::invalidContext;
-    if(end==End::retainedProgram){
+    if(end==End::midiTransport){
+        // Start and Continue tail-call the same phase routine as the frame
+        // clock. Keep the MIDI receiver's return frame and both outer calls.
+        if(current.pc<secondaryPhaseEntry||current.pc>secondaryPhaseEnd||
+           !next.tempoStatus||next.nestedCount!=1||stack.size<3||
+           stack.top[0]!=midiSystemReturn||stack.top[1]!=midiByteReturn||
+           stack.top[2]!=midiPanelReturn)return Status::invalidContext;
+    }else if(end==End::retainedProgram){
         if(current.pc<retainedProgramEntry||current.pc>0x5460e||next.tempoStatus||next.nestedCount)
             return Status::invalidContext;
     }else if(end==End::postCache){
@@ -1432,7 +1444,7 @@ Status step(Cursor& current, const Read& read, Writes& writes, bool ordinaryAdmi
     case 0x531b6: putY(0x48574, transfer(r.b)); longWord(); break;
     case 0x531b8: put(Space::x, 0xb54, transfer(r.a)); longWord(); break;
     case 0x531ba: accumulatorReturn(); break;
-    case pulseTerminal: pushClockCall(0x53141); break;
+    case pulseTerminal: pushClockCall(secondaryPhaseEntry); break;
     case 0x5310d: pushClockCall(0x531bb); break;
     case 0x5310f: pushClockCall(0x5317b); break;
     case 0x53111: r.a=aligned(getY(0x4a)); longWord(); break;
@@ -1442,7 +1454,7 @@ Status step(Cursor& current, const Read& read, Writes& writes, bool ordinaryAdmi
     case 0x53117: putY(0x4a,high(r.a)); longWord(); break;
     case 0x53119: putY(0x4b,high(r.b)); longWord(); break;
     case 0x5311b: accumulatorReturn(); break;
-    case 0x53141: loadSecondaryPhase(); longWord(); cycles=2; break;
+    case secondaryPhaseEntry: loadSecondaryPhase(); longWord(); cycles=2; break;
     case 0x53143: add(r.b,r.a); r.a=aligned(getX(0x53eba)); longWord(); break;
     case 0x53145: jumpConditional(!(sr&4u),0x53148); break;
     case 0x53146: test(r.a); break;
@@ -1490,7 +1502,7 @@ Status step(Cursor& current, const Read& read, Writes& writes, bool ordinaryAdmi
     case 0x53176: shiftLeft(r.a,0); break;
     case 0x53177: break;
     case 0x53178: putY(0x48573,transfer(r.a)); longWord(); break;
-    case 0x5317a: accumulatorReturn(); break;
+    case secondaryPhaseEnd: accumulatorReturn(); break;
     case 0x5317b: r.a=aligned(getY(0x53eb2)); longWord(); break;
     case 0x5317d: compare(r.a,aligned(0x20000)); longWord(); cycles=2; break;
     case 0x5317f: jumpConditional(!(sr&4u),0x101); break;

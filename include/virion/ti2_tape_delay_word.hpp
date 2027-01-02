@@ -41,6 +41,12 @@ struct Resources {
   for(unsigned i=0;i<addresses.size();++i)if(address==addresses[i])return constants[i];return {};
  }
 };
+// P5C48D publishes a signed Q7 sample coordinate. Its coefficient table
+// stores three times the number of eighth-beats for each Clocked selector.
+inline constexpr std::array<Word,9> clockedTempoCoefficients{{3,6,12,18,24,30,36,42,48}};
+inline Word clockedTempoTarget(Word actualTempo,Word coefficient)noexcept {
+ return transfer(shift(2*I(actualTempo)*coefficient,22));
+}
 // P5BA4C; offsets are the real Y16 word, including the predecessor cell.
 inline std::optional<Word> lookup(const Resources& r,unsigned table,Word input,Word offset)noexcept {
  const auto slope=r.at(table);if(!slope||!word(input)||!word(offset))return {};

@@ -1241,13 +1241,19 @@ private:
         // Free phase keeps the existing allocation path.
         const double phaseOffset=patch_.ti2OscInitPhase!=0?
             (int(patch_.ti2OscInitPhase)-64)/128.:0.;
-        const bool startsWithResidentWave=patch_.ti2OscInitPhase!=0 && patch_.wavetableIds[1]==0 &&
-            nativeWavePhase(1,patch_.oscillator2) && !patch_.ti2WavePWM[1] && !patch_.ti2GrainMode[1];
+        const auto startsWithResidentWave=[&](unsigned index,Waveform wave) {
+            return patch_.ti2OscInitPhase!=0 && patch_.wavetableIds[index]==0 &&
+                nativeWavePhase(index,wave) && !patch_.ti2WavePWM[index] && !patch_.ti2GrainMode[index];
+        };
+        const bool oscillator1Resident=patch_.unison==UnisonCount::one &&
+            startsWithResidentWave(0,patch_.oscillator1) && !usesTI2WaveFm(patch_);
+        const bool oscillator2Resident=startsWithResidentWave(1,patch_.oscillator2);
         for (std::size_t lane = 0; lane < selected->lanes.size(); ++lane) {
             auto& state = selected->lanes[lane];
             state.allocationPhase=allocation[lane];
             state.initialPhaseWord=int32_t(patch_.ti2OscInitPhase)*65536;
-            state.waveSelections[1].residentAtNoteOn=startsWithResidentWave;
+            state.waveSelections[0].residentAtNoteOn=oscillator1Resident;
+            state.waveSelections[1].residentAtNoteOn=oscillator2Resident;
             state.noise = Noise(static_cast<std::uint32_t>(serial_ + lane * 104729));
             // Empirical constant-angle approximation for two coincident Classic sine lanes.
             const double phase = usesTIFreePhaseSineUnison(patch_) && lane == 1
@@ -4380,7 +4386,12 @@ private:
             if(phaseState.needsInitialization) {
                 // Confirm the note's original topology at its first wave read,
                 // then preserve that startup decision across live edits.
-                selection.residentStartup=selection.residentAtNoteOn && selection.identity==0 && !patch_.ti2WavePWM[index] &&
+                const bool qualifiedSource=index==1 || (index==0 && sampleRate_==48000 &&
+                    !patch_.oscillatorSync && patch_.fmMode==FmMode::off && !tiClassicFm_ &&
+                    !usesTI2WaveFm(patch_) && patch_.tiModulation.portamento==0 && !tiPortamento_);
+                // A previously admitted plain source keeps its resident identity
+                // even if a later held edit selects a two-tap mode.
+                selection.residentStartup=qualifiedSource && selection.residentAtNoteOn && selection.identity==0 && !patch_.ti2WavePWM[index] &&
                     patch_.ti2OriginalParameters.present && patch_.unison==UnisonCount::one &&
                     patch_.ti2OscInitPhase!=0 && !tiInitialPhaseRouted_ && !hyperSaw1ReceivesCommonSync(patch_) &&
                     preparedPitch!=ti2::unpreparedOscillatorPitch && patch_.ti2FineRaw==0 && controls[detune]==0. && amount==0;
@@ -5436,10 +5447,49 @@ private:
         effects_.setTILegacyModules(tiLegacyEffectModules_);
         effects_.setSettings(patch_.effects, tempo_, immediate, patch_.tiModulation.enabled);
     }
+    // The part's recovered Data Entry source is already stored in Q23.
+    // A single static controller leg can publish the original phase word
+    // when a note starts without approximating it through floating offsets.
+    std::optional<int32_t> importedDataEntryInitialPhase() const noexcept {
+        constexpr unsigned initialPhase=88, dataEntry=7;
+        const auto& settings=patch_.tiModulation;
+        if(!settings.enabled || !patch_.ti2OriginalParameters.present || !patch_.ti2PitchControls ||
+           !ti2OscillatorsLoaded_ || !ti2Oscillators_.hasRawPitch || sampleRate_!=48000. ||
+           patch_.unison!=UnisonCount::one || !patch_.ti2OscInitPhase || patch_.ti2ClassicCoupled ||
+           patch_.oscillatorSync || patch_.fmMode!=FmMode::off || usesTI2WaveFm(patch_) ||
+           !nativeWavePhase(1,patch_.oscillator2) || patch_.wavetableIds[1]!=0 ||
+           patch_.ti2WavePWM[1] || patch_.ti2GrainMode[1])return {};
+
+        std::optional<unsigned> route;
+        for(unsigned i=0;i<tiMatrixRouteCount_;++i) {
+            const auto address=tiMatrixRoutes_[i];
+            const auto& slot=settings.slots[address/3];
+            if(slot.destinations[address%3]!=initialPhase)continue;
+            if(route || slot.source!=dataEntry)return {};
+            route=address;
+        }
+        if(!route)return {};
+        for(unsigned i=0;i<2;++i) {
+            const auto destination=settings.lfos[i].destination;
+            if(destination==initialPhase || tiMatrixDepthLeg(destination)==int(*route))return {};
+        }
+        for(unsigned i=0;i<tiMatrixRouteCount_;++i) {
+            const auto address=tiMatrixRoutes_[i];
+            if(tiMatrixDepthLeg(settings.slots[address/3].destinations[address%3])==int(*route))return {};
+        }
+        const auto controller=tiControllerSlots_.slot(*route/3);
+        if(!controller || controller->sourceId!=dataEntry)return {};
+        const auto amount=settings.slots[*route/3].amounts[*route%3];
+        ti2::MatrixTarget target(int32_t(patch_.ti2OscInitPhase)*65536);
+        // Keep a published zero so the note takes the free-phase branch.
+        return target.replaceSource(0,controller->word,ti2::matrixDepthWord(amount));
+    }
+
     void latchTIInitialPhase(Voice& voice) {
         if(!voice.initialPhasePending)return;
         voice.initialPhasePending=false;
-        const auto word=int32_t(std::clamp(std::llround(patch_.ti2OscInitPhase*65536.+
+        const auto original=importedDataEntryInitialPhase();
+        const auto word=original?*original:int32_t(std::clamp(std::llround(patch_.ti2OscInitPhase*65536.+
             voice.tiOffsets[88]*8388608.),0LL,0x7fffffLL));
         std::array<int32_t,8> allocation{};
         if(!word && patch_.ti2PitchControls && ti2OscillatorsLoaded_ && ti2Oscillators_.hasRawPitch) {

@@ -54,7 +54,7 @@ separate from reconstruction of every hardware stack state. No gain, timing,
 phase or waveform fitting is performed.
 
 Use `research/check_canonical_global_frame.py --force-interpreter` with one of
-`--tape-branch`, `--tape-resonance`, `--tape-color-coefficients` or
+`--tape-branch`, `--tape-resonance`, `--tape-bandpass-coefficients` or
 `--tape-color-filter`, authenticated `--firmware`, `--original-source`,
 `--original-build`, and a fresh `--output`. Add `--ubsan --asan` for sanitizers.
 The filter driver also runs the shared four-body native contracts. Other flags

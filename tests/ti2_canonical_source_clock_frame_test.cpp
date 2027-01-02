@@ -103,9 +103,10 @@ static void checkPopulatedShortReceive(){
         {0x25,0x82},{0x26,0xff},{0xff,-0x6e0001},{0x80,60<<16},{0x81,100<<16},
         {0x482c2,0x522be},{0x482c9,0},{0x482c8,0x1234},
         {0x5586a,0},{0x482be,1},{0x55866,0},
-        {0x482c0,0x101},{0x48157,0}
+        {0x482c0,0x101},{0x48157,0},{0x54f9f,0x53337}
     };
     const auto read=[&](queue::Space area,unsigned at)->std::optional<int> {
+        if(area==queue::Space::y&&at==0x16)return 1;
         if(area!=queue::Space::x)return {};
         const auto found=state.find(at);
         return found==state.end()?std::nullopt:std::optional<int>(found->second);
@@ -147,6 +148,21 @@ static void checkPopulatedShortReceive(){
            cursor.nestedCount==1&&cursor.returns.top[0]==0x522e3&&
            cursor.registers.y0==100<<16&&cursor.registers.y1==60<<16&&
            cursor.registers.b==-0x6f0000LL*0x1000000&&writes.latest(0x482c0)==0x52303);
+    auto malformed=cursor;
+    malformed.returns.top[0]=v::canonical_tempo_frame::midiSystemReturn;
+    assert(queue::step(malformed,read,writes,true)==Status::invalidContext);
+    allocation_probe::trackAllocations=true;
+    for(unsigned i=0;i<32&&cursor.pc!=0x54fc1;++i)
+        assert(queue::step(cursor,read,writes,true)==Status::applied);
+    assert(cursor.pc==0x54fc1&&cursor.registers.r[2]==0x54f9f);
+    const auto lookup=cursor;
+    assert(queue::step(cursor,missing,writes,true)==Status::missingWord&&cursor.pc==lookup.pc&&
+           cursor.counters.instructions==lookup.counters.instructions&&same(cursor.registers,lookup.registers));
+    assert(queue::step(cursor,read,writes,true)==Status::applied&&cursor.registers.r[5]==0x53337);
+    assert(queue::step(cursor,read,writes,true)==Status::applied&&cursor.pc==queue::channelFanout&&
+           cursor.nestedCount==3&&cursor.returns.top[0]==0x54fc4);
+    allocation_probe::trackAllocations=false;
+    assert(!allocation_probe::allocations);
     const auto dispatch=cursor;
     assert(queue::step(cursor,read,writes,true)==Status::eventBoundary);
     assert(cursor.counters.instructions==dispatch.counters.instructions&&
@@ -264,11 +280,106 @@ static void checkMidiEchoHcr(){
            cursor.returns.size==2&&cursor.savedStatus()==0x390);
 }
 
+static void checkTimedSystemDispatch(){
+    namespace queue=v::canonical_retained_midi_queue;
+    using queue::Status;
+    dsp_lab::runtime::FixedWriteJournal<int,unsigned,4> writes;
+    queue::Cursor cursor;
+    cursor.pc=queue::systemMessageEntry;
+    cursor.counters={100,200,true,false};
+    cursor.status=0x390;
+    cursor.outerStatus=0x380;
+    cursor.tempoStatus=0x390;
+    cursor.nestedCount=1;
+    cursor.nestedStatus[0]=0x394;
+    cursor.returns.size=3;
+    cursor.returns.top[0]=0x522e7;
+    cursor.returns.top[1]=queue::shortByteReturn;
+    cursor.returns.top[2]=queue::receiveTerminal;
+    cursor.registers.a=-0x20000LL*0x1000000; // FE active sense.
+    int tableTarget=0x52377;
+    const auto read=[&](queue::Space space,unsigned at)->std::optional<int>{
+        if(space==queue::Space::y&&at==0x482df&&tableTarget)return tableTarget;
+        return {};
+    };
+    const auto samePosition=[&](const queue::Cursor& before){
+        return cursor.pc==before.pc&&cursor.status==before.status&&
+               cursor.counters.instructions==before.counters.instructions&&
+               cursor.counters.cycles==before.counters.cycles&&cursor.returns.top==before.returns.top&&
+               same(cursor.registers,before.registers);
+    };
+    const auto initial=cursor;
+    assert(queue::step(cursor,read,writes,false)==Status::eventBoundary&&samePosition(initial));
+    auto malformed=cursor;
+    malformed.returns.top[0]=queue::echoEntry;
+    assert(queue::step(malformed,read,writes,true)==Status::invalidContext);
+    for(unsigned i=0;i<16&&cursor.pc!=0x52372;++i)
+        assert(queue::step(cursor,read,writes,true)==Status::applied);
+    assert(cursor.pc==0x52372&&cursor.registers.r[2]==0x482df&&writes.size()==0);
+    const auto lookup=cursor;
+    tableTarget=0;
+    assert(queue::step(cursor,read,writes,true)==Status::missingWord&&samePosition(lookup));
+    tableTarget=0x76543;
+    while(cursor.pc!=0x52376)assert(queue::step(cursor,read,writes,true)==Status::applied);
+    const auto jump=cursor;
+    assert(queue::step(cursor,read,writes,true)==Status::unsupportedSelector&&samePosition(jump));
+    assert(writes.stage(0x482df,0x52377));
+    cursor=lookup;
+    allocation_probe::allocations=0;
+    allocation_probe::trackAllocations=true;
+    for(unsigned i=0;i<16&&cursor.pc!=0x52378;++i)
+        assert(queue::step(cursor,read,writes,true)==Status::applied);
+    assert(cursor.pc==0x52378&&cursor.registers.x0==0x10000);
+    dsp_lab::runtime::FixedWriteJournal<int,unsigned,1> full;
+    assert(full.stage(9,7));
+    const auto pendingSense=cursor;
+    assert(queue::step(cursor,read,full,true)==Status::capacity&&samePosition(pendingSense)&&full.latest(9)==7);
+    for(unsigned i=0;i<4&&cursor.pc!=0x522e7;++i)
+        assert(queue::step(cursor,read,writes,true)==Status::applied);
+    allocation_probe::trackAllocations=false;
+    assert(cursor.pc==0x522e7&&cursor.returns.size==2&&cursor.nestedCount==0&&
+           writes.latest(0x482c9)==0x10000&&writes.latest(0x482c8)==0&&!allocation_probe::allocations);
+
+    cursor=initial;
+    cursor.pc=queue::tempoProgramReturn;
+    cursor.nestedStatus[1]=0x380;
+    cursor.nestedCount=2;
+    cursor.returns.size=4;
+    cursor.returns.top[0]=0x5408c;
+    cursor.returns.top[1]=0x522e7;
+    cursor.returns.top[2]=queue::shortByteReturn;
+    cursor.returns.top[3]=queue::receiveTerminal;
+    const auto hook=cursor;
+    const auto hookCode=[](unsigned)->std::optional<int>{return 0;};
+    assert(queue::step(cursor,read,writes,true)==Status::missingWord&&samePosition(hook));
+    assert(queue::step(cursor,read,writes,true,hookCode)==Status::unsupportedSelector&&samePosition(hook));
+    namespace memory=v::canonical_memory;
+    const auto hookKey=memory::Owner::key(memory::Area::p,queue::tempoProgramReturn);
+    assert(hookKey&&writes.stage(*hookKey,0xc));
+    assert(queue::step(cursor,read,writes,false,hookCode)==Status::eventBoundary&&samePosition(hook));
+    assert(queue::step(cursor,read,writes,true,hookCode)==Status::applied);
+    assert(cursor.pc==0x5408c&&cursor.returns.size==3&&cursor.nestedCount==1&&
+           cursor.savedStatus()==initial.nestedStatus[0]&&cursor.counters.cycles==203);
+    assert(queue::step(cursor,read,writes,true,hookCode)==Status::applied&&
+           cursor.pc==v::canonical_tempo_frame::secondaryPhaseEntry&&cursor.counters.cycles==207);
+    const auto phaseEntry=cursor;
+    assert(queue::step(cursor,read,writes,true,hookCode)==Status::missingWord&&samePosition(phaseEntry));
+    const auto phaseRead=[](queue::Space space,unsigned at)->std::optional<int>{
+        if(at==0xb57||(space==queue::Space::x&&at==0x53eba))return 0;
+        return {};
+    };
+    for(unsigned i=0;i<8&&cursor.pc!=v::canonical_tempo_frame::midiSystemReturn;++i)
+        assert(queue::step(cursor,phaseRead,writes,true,hookCode)==Status::applied);
+    assert(cursor.pc==v::canonical_tempo_frame::midiSystemReturn&&cursor.nestedCount==0&&
+           cursor.returns.size==2&&cursor.returns.top[0]==queue::shortByteReturn);
+}
+
 int main(){
     checkTempoRetirement();
     checkPopulatedShortReceive();
     checkDeferredShortReceive();
     checkMidiEchoHcr();
+    checkTimedSystemDispatch();
     std::map<unsigned,int> memory;
     const auto x=[&](unsigned at,int word){memory[*v::canonical_bus::key(frame::Space::x,at)]=word;};
     const auto y=[&](unsigned at,int word){memory[*v::canonical_bus::key(frame::Space::y,at)]=word;};

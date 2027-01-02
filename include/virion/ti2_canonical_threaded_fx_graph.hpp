@@ -16,6 +16,9 @@
 #include "ti2_canonical_tape_color_coefficients.hpp"
 #include "ti2_canonical_tape_color_filter.hpp"
 #include "ti2_canonical_tape_branch.hpp"
+#include "ti2_canonical_tape_saturation.hpp"
+#include "ti2_canonical_fixed_filter_nodes.hpp"
+#include "ti2_canonical_filterbank_nodes.hpp"
 #include "ti2_canonical_default_graphs.hpp"
 #include "ti2_canonical_matrix_frame.hpp"
 #include "ti2_canonical_receiver_services.hpp"
@@ -125,20 +128,19 @@ template<class Read,class Writes,class Calls>Result processGraph(unsigned entry,
    if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
    next=returned.r[5];
   }
-  else if(node==0x5abda||node==0x595bd||node==0x596a1){
-   const auto status=node==0x5abda?canonical_tape_color::process(actualArithmeticModeWord,returned,read,pending):
-    node==0x595bd?canonical_tape_color_coefficients::process(actualArithmeticModeWord,returned,read,pending):
-    canonical_tape_color_filter::process(actualArithmeticModeWord,returned,read,pending,actualEntryStack);
+  else if(canonical_filterbank_nodes::supports(node)){
+   const auto status=canonical_filterbank_nodes::process(static_cast<canonical_filterbank_nodes::Entry>(node),actualArithmeticModeWord,returned,read,pending);
    if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
    next=returned.r[5];
   }
-  else if(node==0x5bd34){
-   const auto status=canonical_tape_saturation_audio::process(actualArithmeticModeWord,returned,read,pending,actualEntryStack);
-   if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
+  else if(node==0x596a1){
+   const auto status=canonical_fixed_filter_nodes::processBiquad(actualArithmeticModeWord,returned,read,pending,actualEntryStack);
+   using S=canonical_fixed_filter_nodes::Status;
+   if(status!=S::applied)return {status==S::missingWord?Status::missingWord:status==S::invalidAddress?Status::invalidAddress:status==S::capacity?Status::capacity:status==S::unsupportedAddressing?Status::unsupportedAddressing:Status::invalidInput,next,0,count};
    next=returned.r[5];
   }
-  else if(node==0x5c4e2||node==0x5bd0e){
-   const auto status=canonical_tape_controls::process(static_cast<canonical_tape_controls::Entry>(node),actualArithmeticModeWord,returned,read,pending,actualEntryStack);
+  else if(node==0x5bd0e||node==0x5bd34){
+   const auto status=canonical_tape_saturation::process(static_cast<canonical_tape_saturation::Entry>(node),actualArithmeticModeWord,returned,read,pending,actualEntryStack);
    if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
    next=returned.r[5];
   }
@@ -152,7 +154,7 @@ template<class Read,class Writes,class Calls>Result processGraph(unsigned entry,
    if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
    next=returned.r[5];
   }
-  else if(node==0x5ba4c||node==0x59234||node==0x5b78b||node==0x5b75e||node==0x5b836||node==0x5c54e){
+  else if(node==0x5ba4c||node==0x59234||node==0x5b78b||node==0x5b75e||node==0x5b836||node==0x5c54e||node==0x5c4e2||node==0x5abda||node==0x595bd){
    const auto status=canonical_tape_scalars::process(static_cast<canonical_tape_scalars::Entry>(node),actualArithmeticModeWord,returned,read,pending,actualEntryStack);
    if(status!=canonical_release::Status::applied)return {canonical_main_raw511::detail::convert(status),next,0,count};
    next=returned.r[5];

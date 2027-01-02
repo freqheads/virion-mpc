@@ -84,3 +84,64 @@ selector nodes, full-template execution and live control, global state and
 lifecycle joins still need recovery and qualification.
 Hard4 and wider continuous source/output ownership also remain open. This
 stage does not establish complete fallback removal or TI2 sonic parity.
+
+## Delay switch
+
+The copied FX graph now executes the original Tape delay switch body at
+P5C4E2. It reads the current target, transition, and pointer state, then
+publishes updated state and its crossfade coordinates in original order.
+The original and copied-body comparison covers 256 additional visits,
+including unchanged targets, retunes, completed transitions and aliased
+history words. Optimized and ASan/UBSan runs match the original register and
+memory results, and the runtime contracts cover 71 rejected reads and
+allocation-free processing.
+
+A separate genuine-MMU comparison follows the original MAIN compiler and
+storage handoff for all three Tape algorithms and a checked-null allocation
+control. It matches the original constructor descriptor, switch and first
+fractional-read prefix. In the extended comparison, the native run starts
+from original RAM, registers and stack at the first activity gate and retains
+its own state through first-use RNG, the constructor, switch and first reader.
+All four arms pass, including the checked-null case.
+
+## Saturation and compiled playback boundary
+
+The threaded graph now runs the recovered P5BD0E control setup and P5BD34
+shaping body. It uses the actual descriptor coefficients, the limited
+transfer and overload pre-pass, both interpolation scratch words, and the
+original source lookahead and store order. The original and copied-code
+component comparison passes 512 visits, including 128 visits through the
+overload pre-pass. Native contracts check missing reads, capacity, stack
+and downstream rollback, and allocation-free execution.
+
+The compiled MAIN replay now continues through saturation for Tape Clocked,
+Free and Doppler and a checked-null Clocked allocation control. A controlled
+nonzero marker at the original quiet-gate input is identical in both arms.
+Each replay produces 64 nonzero saturation words and matches the original
+retained RAM, represented registers and next continuation. A first-frame
+replay with the unstimulated authored ingress reached the same stage with
+zero output. It supplies a zero-input control only.
+
+The post-saturation Color path now reaches P5ABDA after the activity gate,
+Color-base addition and tuning interpolation. The recovered resonance node
+uses the live addressing and table words and preserves ordered writes to
+aliased addresses. The optimized and ASan/UBSan runs pass 256 original and
+copied node visits with exact RAM and register comparisons. The four compiled
+MAIN cases continue through the nonzero Color node and P595BD/P5960E
+coefficient stage to the original P596A1 biquad. The native coefficient
+stage preserves the table-prefetch reads and publication order. Its
+optimized comparison matches 256 original and copied visits, and the
+compiled cases retain nonzero numerator coefficients.
+
+The P596A1 path uses the existing paired biquad kernel and now returns the
+original terminal registers, including the final prefetched input and
+full rounded accumulators. The four compiled MAIN cases continue through
+the delay writer and both wet returns into the Reverb entry with exact
+retained words and registers. The separate Clocked control reads zero from
+fresh allocated delay history and reads 64 nonzero words when the same
+history is seeded in both arms. Both arms match through the stereo returns.
+
+These are controlled first-vector replays. The regular host callback still
+uses the approximate Tape wet path, pending the persistent scheduler,
+physical input and control publication, and history lifecycle that supply the
+original graph in continuous playback.
