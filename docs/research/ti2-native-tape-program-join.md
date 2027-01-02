@@ -1,0 +1,91 @@
+# Native TI2 Tape construction and program graph join
+
+Original no-cache construction may emit multiple copies of the same native
+body. `canonical_fx_code::Bindings` now identifies each copy by its actual
+entry address. Source-only lookup succeeds only when that source has one
+instance. Copied matrix and shared-LFO wrappers map nested return addresses
+from the actual executing copy. Ambiguous lookup, overlapping ranges, changed
+lengths and capacity exhaustion reject rather than choose a different copy.
+The fixed capacity covers the compiler's 1,024-node manifest without allocating
+during processing. Existing unique-instance calls retain their prior API.
+
+The native contracts cover real gain forwarding through two copies, nested
+return transport through two copied matrix wrappers, rejected ambiguous
+lookup, the full binding capacity, late code-epoch failure, journal exhaustion
+and node-budget rollback. The nested-return transport fixture is synthetic;
+it qualifies caller context transport, not matrix DSP arithmetic.
+
+The complete Tape reference fixture executes the actual workspace initializer,
+control/audio construction, both census passes and both physical-storage
+passes before entering the retained program control/audio graph. It authors
+one of the three actual four-port Tape wrappers (573A9, 574A6, 575BF), explicit
+stereo input/output buffers and declared supervisor inputs. Native and original
+physical banks evolve independently; native results never repair original
+memory. Firmware execution is confined to the reference process.
+
+The initial optimized comparison passes six construction scenarios and 48
+retained supervisor visits, with 56,624,724 exact physical P/X/Y and register
+checks. Original execution reaches saturation 24 times and resonance,
+coefficients and color filtering 48 times each. It produces 4,212 nonzero
+output words with zero compared differences and zero reference faults. The
+same grouped cohort also passes UBSan with genuine MMU mapping. Counts include
+unchanged RAM and are not independent audio samples. These visits run four
+controls followed by four audio calls per constructed graph.
+
+A separate optimized cohort alternates four control/audio pairs on the same
+retained banks. Its six construction scenarios, 48 calls and 56,624,724 exact
+checks also pass with genuine MMU mapping and zero reference faults. Kernel
+entry counts remain 24/48/48/48; it produces 4,221 nonzero output words. The
+fixture explicitly authors supervisor inputs before each selected visit; it
+does not generate a continuous outer-frame clock.
+
+Optimized and ASan/UBSan native contracts pass, including all 1,024 copied
+bindings and zero allocations. The complete `make -j6 all test` gate passes
+with 355 compiler invocations, followed by successful `make comparison-test`.
+Its frozen includes/tests/Makefile hashes remain unchanged, and its DSP Lab
+workspace and temporary build link were removed.
+
+Run the maintained comparison with `research/check_canonical_compiled_fx.py
+--tape-program grouped --force-interpreter` and the authenticated firmware,
+reference source/build and fresh output paths. Select `interleaved` for four
+alternating control/audio pairs. Select `wet-tail` for the unchanged first six
+cases plus six 32-pair silent-input tail cases. Add `--ubsan` for the sanitizer
+build. These flags imply `--program-frame`; the original gain cohorts remain
+available with their existing arguments.
+
+The appended tail cases use only the earlier 64/128-word geometry. An exploratory
+larger 256/512-word cohort reached P5C1D3 on control visit21 of case6, where the
+original issued174 invalid memory reads and native execution rejected before
+publication. Changing only those appended cases' geometry to64/128 made the
+O0 diagnostic complete432 calls with465,581,064 exact checks and32,720 nonzero
+silent-input output words. This isolates a geometry-dependent boundary; its
+storage/lifetime cause remains unresolved. The O0 diagnostic is distinct from
+optimized/sanitizer qualification. The larger-domain failure remains visible
+and is not a passing full-template or long-term lifetime claim.
+
+## Retained failures and scope
+
+Earlier construction-only admission found the real repeated-copy defect.
+A later exploratory fixture omitted actual workspace/census/physical storage:
+the original consequently made invalid memory reads. That run is invalid
+reference evidence. The corrected fixture runs those real native and original
+owners on independently retained banks and verifies the reference diagnostic
+log. It does not fix invalid graphs by copying native output into the reference.
+A separate admission-only fixture failed strict compilation because of an
+unused output counter; it is not counted as a successful run. Two later
+sandboxed comparisons matched data but failed the required genuine-MMU check
+because `shm_open` was denied. They remain rejected reference attempts; the
+successful reruns above used genuine mapping and kept the same DSP inputs.
+
+Completed private color source copies were removed only after retained patches
+reconstructed all six files byte for byte from maintained sources. The raw
+static listing was replaced by its digest, source ranges and extraction recipe.
+Scalar measurements and failed hypotheses remain retained; user resources and
+other checkouts were left in place.
+
+The complete ordinary Tape wet path is not activated by this change. The
+retained graph still needs genuine live controls, shared globals, program/event
+lifetime, code-cache epochs and continuous source/output scheduling. Full SR,
+interrupt/DMA/serial timing, host/ARM/device behavior and full-preset sonic
+parity remain separate qualification boundaries. Hard4 and the wider source
+approximations remain. Complete fallback removal is unfinished.

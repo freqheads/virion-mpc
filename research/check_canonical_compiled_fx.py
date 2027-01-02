@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Check actual TI2 graph construction, native FX admission and concrete gain processing."""
+"""Check actual TI2 graph construction and native gain or Tape program processing."""
 import argparse
 import importlib.metadata
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 from dsp_lab.cpp import get_include
@@ -17,11 +18,17 @@ def main():
         parser.add_argument('--' + name, type=Path, required=True)
     parser.add_argument('--ubsan', action='store_true')
     parser.add_argument('--program-frame', action='store_true', help='Join original E04/E65 supervisor prefix and return around the compiled native FX graph')
+    parser.add_argument('--tape-program', choices=('grouped', 'interleaved', 'wet-tail'),
+                        help='Use the actual Tape workspace, constructors, storage and retained E04/E65 graph; implies --program-frame')
     parser.add_argument('--force-interpreter', action='store_true', help='Use the qualified matching FORCE_INTERPRETER archives')
     args = parser.parse_args()
+    if args.tape_program:
+        args.program_frame = True
     if args.output.exists():
         raise RuntimeError('Use a fresh receipt')
     root = Path(__file__).resolve().parents[1]
+    reference_source = root / ('comparison/reference/canonical_tape_program_fx_check.cpp'
+                               if args.tape_program else 'comparison/reference/canonical_compiled_fx_check.cpp')
     frozen = [root / p for p in (
         'include/virion/engine.hpp',
         'include/virion/ti2_canonical_graph_construction.hpp',
@@ -38,12 +45,21 @@ def main():
         'research/check_canonical_compiled_fx.py')]
     frozen += [p for p in sorted((root / 'include/virion').glob('*.hpp')) if p not in frozen]
     frozen += [root / 'tests/ti2_canonical_program_fx_test.cpp']
+    if args.tape_program:
+        frozen += [reference_source]
+    frozen += [root / 'comparison/reference_diagnostics.py']
     before = {str(p.relative_to(root)): sha256(p) for p in frozen}
     report = dict(scope='Uncut P5513D/P55177 allocation/emission/relocation/shrink then native compiled-manifest gain processing, all three graph roles, actual aliases/code-cache placement/misses; not full MAIN/preset/stream playback',
                   source_sha256=before, runs=[], ubsan=args.ubsan)
     report['program_frame'] = args.program_frame
     if args.program_frame:
         report['scope'] = 'Uncut5513D/55177 construction then original E04/E65 supervisor prefix/geometry, compiled native gain and cost/RTS; four retained frames per constructed control/audio graph, independent full P/X/Y; not complete MAIN/preset/stream playback'
+    if args.tape_program:
+        report['tape_program'] = args.tape_program
+        report['scope'] = ('Actual Tape workspace551CC, construction5513D/55177, census55196/551A2, '
+                           'physical storage551AA/551C2 and retained E04/E65 native graphs; '
+                           + args.tape_program + ' visits on independent physical banks with explicit caller inputs; '
+                           'not continuous startup, ordinary playback activation or full-preset parity')
     try:
         with audio_workspace() as scratch:
             from extract_effect_presets import extract
@@ -85,12 +101,16 @@ def main():
             if args.force_interpreter: flags += ['-DDSP56K_FORCE_INTERPRETER']
             flags += ['-O1', '-fsanitize=undefined', '-fno-sanitize-recover=all'] if args.ubsan else ['-O2']
             if args.program_frame: flags += ['-DVIRION_COMPILED_FX_PROGRAM_FRAME']
+            if args.tape_program in ('interleaved', 'wet-tail'):
+                flags += ['-DVIRION_TAPE_INTERLEAVED']
+            if args.tape_program == 'wet-tail':
+                flags += ['-DVIRION_TAPE_WET_TAIL']
             native_test = 'ti2_canonical_program_fx' if args.program_frame else 'ti2_canonical_compiled_fx'
             original, native = scratch / 'original', scratch / 'native'
             commands = [
                 ('original-build', ['c++', *flags, '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
-                                    root / 'comparison/reference/canonical_compiled_fx_check.cpp',
+                                    reference_source,
                                     *libraries, '-lpthread', '-o', original]),
                 ('original', [original, seed, bindings]),
                 ('native-build', ['c++', *flags, root / ('tests/' + native_test + '_test.cpp'),
@@ -104,6 +124,11 @@ def main():
                 if result.returncode or result.stderr:
                     raise RuntimeError(name + ' failed')
                 if name == 'original':
+                    sys.path.insert(0, str(root / 'comparison'))
+                    from reference_diagnostics import check_reference_log
+                    log = scratch / 'original.log'
+                    log.write_text(result.stdout + result.stderr)
+                    report['reference_diagnostics'] = check_reference_log(log)
                     if result.stdout.count('MMU based DSP memory setup successful') != 1 or 'fallback' in result.stdout.lower() or 'set_m@' in result.stdout or 'Configured multiple' in result.stdout:
                         raise RuntimeError('Genuine MMU mapping required')
             report['source_stable'] = before == {str(p.relative_to(root)): sha256(p) for p in frozen}
