@@ -55,3 +55,15 @@ saturation/filter/nested nodes, complete-template execution and actual live
 control/global/lifecycle joins remain open, alongside Hard4 and continuous
 source/output ownership. This stage does not complete fallback removal or
 establish TI2 sonic parity, SDK/ARM/device or desktop VST3 qualification.
+
+## Combined source-engine merge
+
+This stage is merged with main `20b2a9d0`, preserving the newly verified ordinary
+high-Fine and ROM source paths and the retained tempo/MIDI-echo continuation.
+The changed source/tempo headers and source/FX joins pass eleven focused native
+cases, two additional actual-resource Fine/oscillator audio/lifecycle/allocation
+runs, and actual CLI/source/effect extraction checks. The original tempo,
+secondary-clock and retained MIDI echo cohort also passes under UBSan. Only
+reviewed scalar hashes/receipts are public; extracted resources remain private
+and the owned validation workspaces were removed. This source integration does
+not activate ordinary Tape wet playback.

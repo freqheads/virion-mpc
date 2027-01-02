@@ -81,5 +81,59 @@
     "No complete SR/condition-flag reconstruction or ordinary Tape/full-template/lifecycle integration.",
     "No SDK/ARM/device/desktop VST3 rebuild for this gate stage; earlier SDK evidence qualifies the earlier delay stage separately.",
     "Prior SDK browser matching-row failure remains unresolved intermittent evidence; three unchanged-predicate focused replays passed."
-  ]
+  ],
+  "source_main_merge": {
+    "merged_main": "20b2a9d00231a6b38269513753f1746052727920",
+    "merge_revision": "4a9fab92e3aa743bf27f13c1f412476f24251a8a",
+    "scope": "Merged default high-Fine/ROM oscillator and tempo/MIDI-echo changes. Eleven source/FX native cases plus two actual-resource Fine/oscillator runs, actual CLI/sourceCLI/effect extraction pass. Original tempo/retained MIDI echo qualification passes under UBSan.",
+    "native_cases": 11,
+    "additional_actual_resource_runs": 2,
+    "python_unit_tests": 10,
+    "source_stable": true,
+    "scratch_removed": true,
+    "changed_sources_since_prior_gate": {
+      "include/virion/engine.hpp": {
+        "qualified": "a76331453afdcce280ed2f78e0c2171d228f03869c166725484a86969f0aff5d",
+        "current": "6ce1e6d01463bb9e8c88c21c9a9d269d1b0296d2991d89c5256325bfd28e04d7"
+      },
+      "include/virion/ti2_canonical_retained_midi_queue.hpp": {
+        "qualified": "66e59fc574dca9b8fd84540212bc136edd31c9a6bb3dc85ce68a34f0c908f9f8",
+        "current": "f9d5f48bedab306bfeb014309c03530bdec359e60b6b7818ea839f517774136b"
+      },
+      "include/virion/ti2_canonical_tempo_frame.hpp": {
+        "qualified": "6e9b0e16c6b1a656ce5560b01659fa314ea9f6c7bfd802e7bb892dd337eb44ab",
+        "current": "0eca8aab43cc50bef28cb88c5812bb1f41267f2ab16d870a1a75aa52eefbc599"
+      },
+      "include/virion/ti2_raw_fine_pitch.hpp": {
+        "qualified": "2473839a11180e6dfca34638e0a4dcda7f91ead17c701511335c5cda4ff85d5b",
+        "current": "08bd970c77f4d022831202e3e36ab068d0ed23ed79f632d29b98b8cd584f8a3a"
+      },
+      "tests/ti2_canonical_source_clock_frame_test.cpp": {
+        "qualified": "bd7fb81f23736a07907bba47ae6b83f8152454d72fac9ed23594bb288745724b",
+        "current": "634f3c3cc43898c853f0ce797fe30dcf78c42f8e529c08f88bf4c6e8723276cb"
+      },
+      "tests/ti2_fine_state_test.cpp": {
+        "qualified": "39337bcba95ab7aa2ec7c84d06303e5f15059dd5d5553e0adef9078be076474c",
+        "current": "1958ad5964e1d26777de9c5731aabd8678f1b3095259b0b144f00fe38135d6dc"
+      },
+      "tests/ti2_oscillator_engine_test.cpp": {
+        "qualified": "fe720947e91967c5c4fdb773c4f86f78aa13f0e292ce1564351a84bdf63e4918",
+        "current": "55448e3f35d198d86e9d50cd69b77f255e468f11bdc9ce426c1de447a9511680"
+      }
+    },
+    "private_receipts": [
+      {
+        "name": "gate-source-merge-01.json",
+        "sha256": "4be897ffb4b1411cb5d95d29790c28df5c0bd784561cc3562f1d31a57add6523"
+      },
+      {
+        "name": "gate-source-merge-tempo-01.json",
+        "sha256": "76fc5dd132020638b71f52fe10ae49bf6e97df7bd05f45e29906425b2dbd0c91"
+      }
+    ],
+    "private_resources_sha256": {
+      "ti2-oscillators.tables": "51e612da4e34a98fbc82a3da2595b4fc2658c9bab603dc7d154e1789a7b29e36",
+      "ti2-waves.t2w": "c6ca176f6a9fa7c38a29136563d09d81f51d20db06e2dc678b5db2b586e36796"
+    }
+  }
 }
