@@ -464,3 +464,14 @@ and exact-source replay remain retained. Eleven related native tests and actual
 CLI/source/effect extraction regressions pass. Delay switching, saturation/filter
 and complete-template/live-lifetime joins remain open; ordinary Tape wet playback
 and the broader all-fallback target are still unfinished.
+
+The [Tape switching/saturation-control stage](ti2-native-tape-controls.md) adds
+P5C4E2 and P5BD0E (50 registry identities), reusing the maintained P143 body
+through a native atomic leaf API. Original/copy optimized and sanitizer cohorts
+pass 1,040 switch visits/1,090,553,360 exact RAM/register checks and 256 saturation
+control visits/268,443,904 checks each. All seven switch branch witnesses, 154
+missing-read contracts, copied dispatch, stack/capacity/mode/address guards,
+pending-table forwarding and zero allocations pass. Fourteen related native
+regressions and actual CLI/source/effect extraction checks pass. Saturation audio,
+filters/nested nodes and real full-template/shared-state/lifecycle joins remain
+open; ordinary Tape wet playback and complete fallback removal remain unfinished.

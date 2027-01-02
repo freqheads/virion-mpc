@@ -22,6 +22,8 @@ def main():
     parser.add_argument('--asan', action='store_true', help='Also run the native contract with AddressSanitizer')
     parser.add_argument('--force-interpreter', action='store_true', required=True)
     boundary = parser.add_mutually_exclusive_group()
+    boundary.add_argument('--tape-switch', action='store_true', help='Check native Tape retained switching and copied registry contracts')
+    boundary.add_argument('--tape-saturation-controls', action='store_true', help='Check native Tape saturation controls with maintained P143 reuse')
     boundary.add_argument('--tape-gates', action='store_true', help='Check native Tape activity/skip/quiet nodes and copied-code registry contracts')
     boundary.add_argument('--tape-arithmetic', action='store_true', help='Check native Tape arithmetic/shift/bypass nodes and copied-code registry contracts')
     boundary.add_argument('--tape-scalars', action='store_true', help='Check native Tape scalar nodes, copied-code registry and native rollback/stack contracts')
@@ -72,7 +74,9 @@ def main():
     spec = importlib.util.spec_from_file_location('virion_reference_diagnostics', root / 'comparison/reference_diagnostics.py')
     diagnostics = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(diagnostics)
-    comparison = ('tape_gates' if args.tape_gates else
+    comparison = ('tape_switch' if args.tape_switch else
+                  'tape_saturation_controls' if args.tape_saturation_controls else
+                  'tape_gates' if args.tape_gates else
                   'tape_arithmetic' if args.tape_arithmetic else
                   'tape_scalars' if args.tape_scalars else
                   'delay_construction' if args.delay_construction else
@@ -97,6 +101,8 @@ def main():
         native_source = Path('tests/ti2_canonical_source_midi_pre_serial_test.cpp')
     global_dependencies = Path('comparison/reference/canonical_global_reset_dependencies.hpp')
     scope = {
+        'tape_switch': 'Native Tape retained switch, original/copy independent RAM/registers, actual branch witnesses and native registry contracts, not ordinary playback',
+        'tape_saturation_controls': 'Native Tape saturation controls with maintained P143 reuse, original/copy RAM/registers and native registry contracts, not ordinary playback',
         'tape_gates': 'Native Tape activity/skip/quiet nodes; original/copy independent RAM/registers and native registry contracts, not ordinary playback',
         'tape_arithmetic': 'Native Tape arithmetic/rounding/shift/bypass nodes; original/copy independent RAM/registers and native registry contracts, not ordinary playback',
         'tape_scalars': 'Native Tape lookup/coefficient/raw48 smoothing/phase RNG/oscillator/rate nodes; original/copy independent RAM/registers and native registry contracts, not ordinary playback',
@@ -215,7 +221,7 @@ def main():
             native_flags=[*flags,'-fsanitize=address'] if args.asan else flags
             original,native = scratch/'original',scratch/'native'
             commands = [
-                ('original-build', ['c++', *(native_flags if args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude else flags),
+                ('original-build', ['c++', *(native_flags if args.tape_switch or args.tape_saturation_controls or args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude else flags),
                                     '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     source_root/reference_source,
