@@ -1446,3 +1446,16 @@ admission and atomic rollback are preserved; full SR stays caller-owned.
 It is registered for original and authenticated copied threaded graph entries.
 [Qualification and remaining integration](research/ti2-native-tape-saturation-audio.md)
 distinguish this endpoint from ordinary approximate Tape wet playback.
+
+### Canonical Tape color and branch
+
+The native P54DF3/P5ABDA/P595BD/P596A1 bodies use actual constructor records,
+current coefficient/curve memory and caller-owned registers/pending writes.
+`ti2_canonical_tape_color_filter.hpp` reuses the maintained TI2 ClassicVisit
+scaled rounding/transfer schedule over pinned DSP Lab primitives, preserving
+paired overlap, signed Y27, history stores and actual M6 restoration. Y26 admits
+1..255; the filter's actual-entry stack carrier must admit its two-word DO frame.
+The coefficient API admits only direct continuation and Tape callback5960E;
+other callback shapes remain explicitly outside this contract. The relative
+branch requires no journal headroom. Full SR/hardware-stack ownership stays
+separate. [Cohorts and remaining integration](research/ti2-native-tape-color.md).

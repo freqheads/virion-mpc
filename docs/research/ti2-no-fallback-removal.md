@@ -488,3 +488,16 @@ fixtures, plus the inherited keyfollow CLI expectation, remain retained failures
 Remaining color/filter and complete-template/control/global/lifecycle joins keep
 ordinary Tape wet playback approximate. Hard4 and wider continuous source/output
 ownership also remain open. Complete fallback removal is still unfinished.
+
+The [Tape color and relative-branch stage](ti2-native-tape-color.md) adds four
+concrete native bodies and a55-identity registry: P54DF3, P5ABDA, P595BD with
+Tape bandpass/direct continuation, and P596A1. Original/copy optimized and
+ASan/UBSan cohorts each pass2,440 visits/2,558,605,960 whole-RAM/register checks,
+including4..512-word filter vectors and native copied dispatch. Contracts pass
+133 missing reads, ordered/late rollback, stack/count/callback/mode guards and
+zero allocations. Full-template exploratory admission still rejects actual
+multiple copies of one source body; that binding/return-context defect is now
+identified, not hidden by a different processor. The complete native build also
+needs its explicit-include rerun after one auto-discovery invocation returned an
+empty include path. Ordinary Tape wet playback, Hard4 and wider source/output
+ownership remain open. Complete fallback removal is unfinished.

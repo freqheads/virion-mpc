@@ -22,6 +22,10 @@ def main():
     parser.add_argument('--asan', action='store_true', help='Also run the native contract with AddressSanitizer')
     parser.add_argument('--force-interpreter', action='store_true', required=True)
     boundary = parser.add_mutually_exclusive_group()
+    boundary.add_argument('--tape-branch', action='store_true', help='Native P54DF3 relative threaded branch and copied code')
+    boundary.add_argument('--tape-resonance', action='store_true', help='Native Tape P5ABDA resonance current-memory and copied graph contracts')
+    boundary.add_argument('--tape-color-coefficients', action='store_true', help='Native P595BD with Tape bandpass callback or genuine direct continuation')
+    boundary.add_argument('--tape-color-filter', action='store_true', help='Native P596A1 color-filter vector register/history and copied graph contracts')
     boundary.add_argument('--tape-saturation-audio', action='store_true', help='Check native Tape saturation vector pipeline, conditional prescale and copied graph dispatch')
     boundary.add_argument('--tape-switch', action='store_true', help='Check native Tape retained switching and copied registry contracts')
     boundary.add_argument('--tape-saturation-controls', action='store_true', help='Check native Tape saturation controls with maintained P143 reuse')
@@ -75,7 +79,11 @@ def main():
     spec = importlib.util.spec_from_file_location('virion_reference_diagnostics', root / 'comparison/reference_diagnostics.py')
     diagnostics = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(diagnostics)
-    comparison = ('tape_saturation_audio' if args.tape_saturation_audio else
+    comparison = ('tape_branch' if args.tape_branch else
+                  'tape_resonance' if args.tape_resonance else
+                  'tape_color_coefficients' if args.tape_color_coefficients else
+                  'tape_color_filter' if args.tape_color_filter else
+                  'tape_saturation_audio' if args.tape_saturation_audio else
                   'tape_switch' if args.tape_switch else
                   'tape_saturation_controls' if args.tape_saturation_controls else
                   'tape_gates' if args.tape_gates else
@@ -97,12 +105,18 @@ def main():
     reference_comparison = 'global_frame' if args.joined_clock else comparison
     reference_source = Path(f'comparison/reference/canonical_{reference_comparison}_check.cpp')
     native_source = None if args.wait_esai or args.host_packet or args.hdi08 or args.board_prelude else Path(f'tests/ti2_canonical_{comparison}_test.cpp')
-    if args.source_midi_controls:
+    if args.tape_branch or args.tape_resonance or args.tape_color_coefficients or args.tape_color_filter:
+        native_source = Path('tests/ti2_canonical_tape_color_test.cpp') if args.tape_color_filter else None
+    elif args.source_midi_controls:
         native_source = Path('tests/ti2_canonical_source_midi_frame_test.cpp')
     elif args.joined_midi_clock:
         native_source = Path('tests/ti2_canonical_source_midi_pre_serial_test.cpp')
     global_dependencies = Path('comparison/reference/canonical_global_reset_dependencies.hpp')
     scope = {
+        'tape_branch': 'Native P54DF3 relative threaded branch, independent original/copied RAM/registers and graph dispatch, not ordinary playback',
+        'tape_resonance': 'Native Tape P5ABDA resonance, independent original/copied RAM/registers and native graph/rollback contracts, not ordinary playback',
+        'tape_color_coefficients': 'Native P595BD with Tape bandpass callback or direct continuation, independent original/copied RAM/registers and native graph/rollback contracts, not general callbacks or ordinary playback',
+        'tape_color_filter': 'Native P596A1 vector full register/history processing, independent original/copied RAM/registers and native graph/rollback contracts, not ordinary playback',
         'tape_saturation_audio': 'Native Tape saturation vector pipeline and conditional prescale; original/copy independent RAM/registers, graph dispatch and native rollback/stack contracts, not ordinary playback',
         'tape_switch': 'Native Tape retained switch, original/copy independent RAM/registers, actual branch witnesses and native registry contracts, not ordinary playback',
         'tape_saturation_controls': 'Native Tape saturation controls with maintained P143 reuse, original/copy RAM/registers and native registry contracts, not ordinary playback',
@@ -224,7 +238,7 @@ def main():
             native_flags=[*flags,'-fsanitize=address'] if args.asan else flags
             original,native = scratch/'original',scratch/'native'
             commands = [
-                ('original-build', ['c++', *(native_flags if args.tape_saturation_audio or args.tape_switch or args.tape_saturation_controls or args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude else flags),
+                ('original-build', ['c++', *(native_flags if args.tape_branch or args.tape_resonance or args.tape_color_coefficients or args.tape_color_filter or args.tape_saturation_audio or args.tape_switch or args.tape_saturation_controls or args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude else flags),
                                     '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     source_root/reference_source,

@@ -1,0 +1,189 @@
+{
+  "scope": "Four native Tape branch/resonance/bandpass/filter bodies and original/copied native registry; ordinary playback and complete-template/multicopy lifetime remain open",
+  "base_revision": "84689599",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "registry_identities": 55,
+  "reference_visits_per_build": 2440,
+  "whole_ram_register_checks_per_build": 2558605960,
+  "max_error": 0,
+  "native_missing_read_contracts": 133,
+  "processing_allocations": 0,
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "source_sha256": {
+    "Makefile": "7e8ea504ca725fe1f7175d1375bcdf940d1585f4fa4e7bbc49531c473465c711",
+    "include/virion/ti2_canonical_fx_code.hpp": "e39ff42d44b285e17300cac2fbf76e2640a95589cbf401afd4842100652e75a9",
+    "include/virion/ti2_canonical_threaded_fx_graph.hpp": "6227fbdd0b916516d4ae18376c2c06a2fdba4a7ce006a0c764a42e68473c78d6",
+    "research/check_canonical_global_frame.py": "f2b6d3cd5871ca529303e7daf75768cb96f9f73c2d4a6f3c5b1b5ecbabdcdbe0",
+    "tests/ti2_canonical_tape_color_test.cpp": "eab884c56a2d189fb84f17664b5479b2d94af4e45a05c681d4c2aac847f27101",
+    "docs/RUNTIME_DSP.md": "9978992f453abe01a7f092fac80e672d436676c2a4da55e0fca6e9fa794e2b7c",
+    "docs/research/ti2-native-tape-color.md": "aad92ea47f3eaf60117dde0f6590631bf69e598d00dc9d26d73fb6619044c7df",
+    "docs/research/ti2-no-fallback-removal.md": "e335354d5807c45a70ce42a977e04b2057f8fcb989dd1f83fb03da9a28fa8ecc",
+    "include/virion/ti2_canonical_tape_branch.hpp": "83f2c29377c2672fa214dcabd077c0b90ee2722582b87b33dacffb47b2393403",
+    "include/virion/ti2_canonical_tape_color.hpp": "fbf0b7225df2067bd5aa72f78de03aa48b08090bf7ae7013fa73c4d95b79e6af",
+    "include/virion/ti2_canonical_tape_color_coefficients.hpp": "93067c95a4415a3805f19ad3fb715a097f65f34ace886bdcce67f1a7cb1b797b",
+    "include/virion/ti2_canonical_tape_color_filter.hpp": "b7e04d3d2c16281220db491ff25ccac053918974643210a35558e19d1c882b37",
+    "comparison/reference/canonical_tape_branch_check.cpp": "c653271f8e9c95af604af1d199dfcfda13d2c5a52e31eaf703c394bd375d421a",
+    "comparison/reference/canonical_tape_resonance_check.cpp": "a2b9f5d989e980145e3f74ba582168a06e79dc072dcd2ab66d49b8838a763ec5",
+    "comparison/reference/canonical_tape_color_coefficients_check.cpp": "417bc96ae107ccecb30bab1152000fe3211849f58a5e3f5df4cf74aa8e4cd4bd",
+    "comparison/reference/canonical_tape_color_filter_check.cpp": "a4555f6a2c52239350ac492c40b6a81be1a79d158b6bac810d45ebe755138b50"
+  },
+  "qualification": [
+    {
+      "private_receipt": "private/tape-saturation-audio/branch-native-01-o2.json",
+      "sha256": "7b4c6c76f079155a2f922341055efbae0fa94fdef5a479cf7bc7e764c84ac51a",
+      "passes": [
+        "PASS native Tape relative branch visits=256 checks=268443904 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, signed relative targets, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification"
+      ],
+      "reference_diagnostics": {
+        "sha256": "4500331c826c3cfa7cff34941f682110582e32a65e22fad3a6f1925c4a90aaf3",
+        "emulator_faults": 0
+      },
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/tape-resonance-final-o2-01.json",
+      "sha256": "5dd4e3337f4eb98cf57a189a30ff8919749de4d43cd81c56bbc83d35c502e888",
+      "passes": [
+        "PASS native Tape resonance visits=648 checks=679498632 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, resonance edges; initial256 visits/RNG preserved and full7-resonance x7-shape x4-gain cohort appended, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification"
+      ],
+      "reference_diagnostics": {
+        "sha256": "93cbf0954371f297245fd0903e94373b523761b73bd1957695fa649382c48490",
+        "emulator_faults": 0
+      },
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/tape-color-coefficients-final-o2-01.json",
+      "sha256": "dc9a0555f7e574cdb7cdfcd3d27d737a5271abfa4bd1fe6a1b8d586a618dd0b5",
+      "passes": [
+        "PASS native Tape bandpass coefficients visits=768 checks=805331712 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, resonance edges; initial256 visits/RNG preserved and full8-frequency x8-resonance x4-rate cohort appended, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification"
+      ],
+      "reference_diagnostics": {
+        "sha256": "ce186aa3f2b64260705152a09c5459029d2732c1f3c5fd54e69f3ab9e0677e5b",
+        "emulator_faults": 0
+      },
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/tape-color-filter-final-o2-01.json",
+      "sha256": "22412f0855f2bdeb978fd34fa6159385a6061f3caa30f9ac78eac5f7761be40f",
+      "passes": [
+        "PASS native Tape color filter visits=768 checks=805331712 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, signed coefficients/geometry/overlap and retained histories; initial256 visits/RNG preserved and full8-length x4-prefix x8-overlap cohort appended, 4-512 output words, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape branch/resonance/bandpass/filter copied registry contracts, all missing reads=133, callback/mode/address/DO-stack/geometry/partial-capacity/late-graph rollback, pending forwarding and zero allocations"
+      ],
+      "reference_diagnostics": {
+        "sha256": "251b94d7c96e90f6f8d4c5c698350df8e080cd9b69f0bcca339bea4943b7a7c6",
+        "emulator_faults": 0
+      },
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/tape-branch-final-sanitized-01.json",
+      "sha256": "38632c973fdfdde246261e4f45435191c845527e7eac20d016eae5c60f350ab9",
+      "passes": [
+        "PASS native Tape relative branch visits=256 checks=268443904 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, signed relative targets, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification"
+      ],
+      "reference_diagnostics": {
+        "sha256": "4500331c826c3cfa7cff34941f682110582e32a65e22fad3a6f1925c4a90aaf3",
+        "emulator_faults": 0
+      },
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/tape-resonance-final-sanitized-01.json",
+      "sha256": "2c16f25c2725c67fc830b97835109c2cfd465ca03d3af7baa25153033773ae23",
+      "passes": [
+        "PASS native Tape resonance visits=648 checks=679498632 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, resonance edges; initial256 visits/RNG preserved and full7-resonance x7-shape x4-gain cohort appended, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification"
+      ],
+      "reference_diagnostics": {
+        "sha256": "93cbf0954371f297245fd0903e94373b523761b73bd1957695fa649382c48490",
+        "emulator_faults": 0
+      },
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/tape-color-coefficients-final-sanitized-01.json",
+      "sha256": "d60c122480d9aa505bbc0de6bafc131fa41f89f1612935ae278ba4c6704563b0",
+      "passes": [
+        "PASS native Tape bandpass coefficients visits=768 checks=805331712 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, resonance edges; initial256 visits/RNG preserved and full8-frequency x8-resonance x4-rate cohort appended, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification"
+      ],
+      "reference_diagnostics": {
+        "sha256": "ce186aa3f2b64260705152a09c5459029d2732c1f3c5fd54e69f3ab9e0677e5b",
+        "emulator_faults": 0
+      },
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "private_receipt": "private/tape-saturation-audio/tape-color-filter-final-sanitized-01.json",
+      "sha256": "076c5d5ab10acaec7c46cc73a80d20816c9c81c3115b3392d2ec3b9a5a92db6a",
+      "passes": [
+        "PASS native Tape color filter visits=768 checks=805331712 firstUse=0 rescaled=0 maxError=0; original/copy bodies, current memory, independent RAM/registers, signed coefficients/geometry/overlap and retained histories; initial256 visits/RNG preserved and full8-length x4-prefix x8-overlap cohort appended, 4-512 output words, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape branch/resonance/bandpass/filter copied registry contracts, all missing reads=133, callback/mode/address/DO-stack/geometry/partial-capacity/late-graph rollback, pending forwarding and zero allocations"
+      ],
+      "reference_diagnostics": {
+        "sha256": "251b94d7c96e90f6f8d4c5c698350df8e080cd9b69f0bcca339bea4943b7a7c6",
+        "emulator_faults": 0
+      },
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "retained_failures": [
+    {
+      "name": "color-coefficients-candidate-01.json",
+      "sha256": "122ed1ee4548eedccfbd35710608251d975a37050312c2a1c58f34149fad60ba"
+    },
+    {
+      "name": "color-coefficients-build-failure-replay.json",
+      "sha256": "6cc4e34536d9862ab648d6341a5d844e1b8b4047609b21e4fad1a0f30aa26566"
+    },
+    {
+      "name": "color-filter-candidate-01.json",
+      "sha256": "32780442b7cbf9399dd0deca8553f6dfac1079e8036f65eb2f9c67f801504548"
+    },
+    {
+      "name": "color-filter-prefix-failure-replay.json",
+      "sha256": "798388d22cbf77a36e191955f85c15c7b4e8e7b6a884780e4dbed680ec79c537"
+    },
+    {
+      "name": "full-native-main-color-01.json",
+      "sha256": "7998ad6b0d0801edb8854f7ff1a8ae5bf47908cca0d6a9516ba61eed3a903cc4"
+    },
+    {
+      "name": "compiled-tape-join-01.json",
+      "sha256": "aaddac392be50ddf65852c0f428b41138c01aac02f76a76dc5a23cf05a6a233a"
+    },
+    {
+      "name": "compiled-join-driver-import-replay.json",
+      "sha256": "d1c800d3b08855435337d043a074478382ba1c2d6168bc4bd6a7f7deb55b54e2"
+    },
+    {
+      "name": "compiled-tape-join-02.json",
+      "sha256": "a8f5aa847e86df590ae50a60ed9e1a07d9051deed124f0c8ea821e8cf6ca86e7"
+    }
+  ],
+  "limits": [
+    "Whole-RAM counts include unchanged cells and do not count independent audio samples.",
+    "Only P5960E bandpass and original direct continuation qualify for P595BD; other callbacks reject atomically.",
+    "Original entry SP/SC is zero; full SR/physical stack images and hardware epochs are outside this component contract.",
+    "Actual complete Tape wrapper admission still fails multiple distinct copied instances of P5BA4C; retained exploratory failure is not passing evidence.",
+    "Full native all/test compiled339 targets before one empty include discovery; complete native/comparison gates did not pass.",
+    "No ordinary Tape wet-path, Hard4, full native source/output activation or SDK/ARM/device/desktop rebuild claim."
+  ],
+  "ordinary_compatibility": {
+    "reference": "20afbf71",
+    "equal": true,
+    "bytes": 15360480,
+    "private_receipt": "private/tape-saturation-audio/ordinary-render-main-color-compatibility.json",
+    "sha256": "99bc64b3c163d126acf29025214d052ff43873b9c5d7459c88e8438c93525cbc"
+  }
+}
