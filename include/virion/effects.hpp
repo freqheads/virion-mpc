@@ -965,7 +965,7 @@ private:
            matrixOffsets_[71]!=0. || matrixOffsets_[92]!=0.) {
             staticDelay_.leaveFixedDomain();return {};
         }
-        if(!s.delayEnabled || s.delayMix<=0.) {staticDelay_.reset();return input;}
+        if(!s.delayEnabled || (s.delayMix<=0. && !staticDelay_.started())) {staticDelay_.reset();return input;}
         const auto raw=[](double value){return unsigned(std::clamp(std::llround(value),0LL,127LL));};
         if(!staticDelay_.configure(s.delayMode,raw(s.delayMix*127.),raw(s.delayFeedback*(127./.95)),
                                    raw(s.delayColor*64.+64.),tempo_))return {};

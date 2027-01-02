@@ -25,7 +25,7 @@ public:
     void setSendCurve(const std::array<Word,33>* curve) noexcept {
         sendReady_=curve!=nullptr;if(curve)resources_.mix=*curve;reset();
     }
-    void reset() noexcept {configured_=started_=rejected_=false;}
+    void reset() noexcept {configured_=started_=rejected_=pending_=false;}
     void leaveFixedDomain() noexcept {if(started_)rejected_=true;}
     bool started()const noexcept{return started_;}
     bool configure(unsigned mode,unsigned mixRaw,unsigned feedbackRaw,unsigned colorRaw,double tempo) noexcept {
@@ -37,9 +37,20 @@ public:
         }
         const std::array<unsigned,5> controls{{mode,mixRaw,feedbackRaw,colorRaw,unsigned(tempo)}};
         if(configured_ && controls==controls_)return true;
-        // Changing an already audible fixed epoch leaves this contract.
-        // Do not clear/recreate the ring on the next sample after fallback.
-        if(started_) {rejected_=true;return false;}
+        // A retuned reader still needs its separate original ramp owner.
+        // Send/feedback/Color receivers leave that fixed read geometry intact.
+        if(started_ && (mode!=controls_[0] || unsigned(tempo)!=controls_[4])) {
+            rejected_=true;return false;
+        }
+        if(started_) {
+            auto state=stream_[0].state();
+            if(!classic_delay::mix(state,resources_,Word(mixRaw*65536u)) ||
+               !classic_delay::feedback(state,Word(feedbackRaw*65536u)) ||
+               !classic_delay::color(state,resources_,Word(colorRaw*65536u),colorRate_))return false;
+            pendingWet_=state.wetX63;pendingDry_=state.dryY63;
+            pendingFeedback_=state.feedbackY6A;pendingFilter_=state.filter;
+            controls_=controls;pending_=true;return true;
+        }
         State state;Word release=0;
         if(classic_delay::mode(state,resources_,Word(mode*65536u),release)!=Status::applied ||
            !classic_delay::mix(state,resources_,Word(mixRaw*65536u)) ||
@@ -50,10 +61,14 @@ public:
         state.stampY6F=1;
         if(!updateTime(state,context))return false;
         if(!stream_[0].clear(state))return false;
-        controls_=controls;configured_=true;return true;
+        controls_=controls;configured_=true;pending_=false;return true;
     }
     std::optional<virion::Stereo> process(virion::Stereo input) noexcept {
         if(!configured_ || rejected_ || stream_.empty())return {};
+        if(pending_ && stream_[0].index()==0) {
+            if(!stream_[0].setControls(pendingWet_,pendingDry_,pendingFeedback_,pendingFilter_))return {};
+            pending_=false;
+        }
         const auto convert=[](double value) {
             if(!std::isfinite(value))value=0.;
             return Word(std::clamp(std::llround(std::clamp(value,-1.,8388607./8388608.)*8388608.),-8388608LL,8388607LL));
@@ -68,6 +83,7 @@ private:
     std::array<Word,128> tempo_{};
     std::vector<StaticStream> stream_{};std::array<unsigned,5> controls_{};
     Word colorRate_=0;bool clockReady_=false,filterReady_=false,sendReady_=false;
-    bool configured_=false,started_=false,rejected_=false;
+    Word pendingWet_=0,pendingDry_=0,pendingFeedback_=0;Coefficients pendingFilter_{};
+    bool configured_=false,started_=false,rejected_=false,pending_=false;
 };
 } // namespace virion::ti2::classic_delay

@@ -32,6 +32,17 @@ public:
     const Ring& ring()const noexcept{return ring_;}
     const State& state()const noexcept{return state_;}
     unsigned index()const noexcept{return frame_;}
+    // Receiver113/115/119 change these carriers without rebuilding the ring.
+    // The sample projection retains the original vector's shared controls;
+    // publish the next visit's words only at its real 64-sample boundary.
+    bool setControls(Word wetX63,Word dryY63,Word feedbackY6A,const Coefficients& filter) noexcept {
+        if(!ready_ || frame_)return false;
+        for(auto value:{wetX63,dryY63,feedbackY6A,filter.b0,filter.b1,filter.feedback})
+            if(!word(value))return false;
+        state_.wetX63=wetX63;state_.dryY63=dryY63;
+        state_.feedbackY6A=feedbackY6A;state_.filter=filter;
+        return true;
+    }
     std::optional<std::array<Word,2>> step(std::array<Word,2> input) noexcept {
         if(!ready_ || !word(input[0]) || !word(input[1]))return {};
         if(!frame_) {
