@@ -475,3 +475,16 @@ pending-table forwarding and zero allocations pass. Fourteen related native
 regressions and actual CLI/source/effect extraction checks pass. Saturation audio,
 filters/nested nodes and real full-template/shared-state/lifecycle joins remain
 open; ordinary Tape wet playback and complete fallback removal remain unfinished.
+
+The [native Tape saturation audio stage](ti2-native-tape-saturation-audio.md)
+adds P5BD34 and its real conditional P5BD77 prescale to the copied-code registry
+(51 identities). Optimized and ASan/UBSan original/copy checks each pass3,456
+visits and3,623,992,704 exact RAM/register comparisons, including native copied
+graph dispatch. Contracts cover748 missing reads, geometry/stack/capacity and
+late-graph rollback with zero allocations. Fifteen related native cases and
+actual CLI/source/extraction checks pass; the ordinary-render probe remains
+byte-identical against ab56f2c6. Initial invalid-MMU and reversed synthetic curve
+fixtures, plus the inherited keyfollow CLI expectation, remain retained failures.
+Remaining color/filter and complete-template/control/global/lifecycle joins keep
+ordinary Tape wet playback approximate. Hard4 and wider continuous source/output
+ownership also remain open. Complete fallback removal is still unfinished.

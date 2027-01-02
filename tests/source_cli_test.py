@@ -114,7 +114,9 @@ class SourceCliTest(unittest.TestCase):
                     rate,audio=read_wav(output);samples=audio[8192:32768,0];indices=np.flatnonzero((samples[:-1]<0)&(samples[1:]>=0));self.assertGreater(len(indices),5)
                     crossings=indices-samples[indices]/(samples[indices+1]-samples[indices]);hz=rate*(len(crossings)-1)/(crossings[-1]-crossings[0]);expected=261.6255653 if mode else 1046.5022612
                     self.assertLess(abs(1200*math.log2(hz/expected)),.05)
-            self.assertEqual(outputs[None],outputs[0]);self.assertNotEqual(outputs[0],outputs[1])
+            # The authored uncoupled Classic case uses the recovered keyfollow
+            # law by default after de65f038. Explicit off remains distinct.
+            self.assertEqual(outputs[None],outputs[1]);self.assertNotEqual(outputs[0],outputs[1])
             explicit_off=base/'high-fine-off.wav'
             subprocess.run([str(ROOT/'build/render-sequence'),str(explicit_off),*geometry,'--ti2-high-fine-pitch','0'],capture_output=True,check=True)
             self.assertEqual(explicit_off.read_bytes(),outputs[None])

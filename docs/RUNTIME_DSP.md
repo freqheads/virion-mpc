@@ -1432,3 +1432,17 @@ and the Triangle Engine regression. The static V5-to-V6 upgrade also matches
 the independently retained resource hash and preserves its core bytes. All
 owned test artifacts were removed. No LSan, full SDK/ARM/device, listening or
 whole-patch fidelity qualification is implied by these component checks.
+
+### Canonical Tape saturation audio
+
+`ti2_canonical_tape_saturation_audio.hpp` composes the pinned DSP Lab raw56
+arithmetic, signed transfers, DSP56300 address updates and indexed pending
+journal with the TI2-specific P5BD34/P5BD77 schedule. It consumes actual current
+drive/gain/curve/geometry words, X/Y E/F scratch and retained caller context;
+it does not design coefficients or derive geometry from a host callback.
+The main count Y26 admits1..255, conditional prescale count Y25 admits1..256.
+Ordered overlap, pending forwarding, full data/address outputs, real stack
+admission and atomic rollback are preserved; full SR stays caller-owned.
+It is registered for original and authenticated copied threaded graph entries.
+[Qualification and remaining integration](research/ti2-native-tape-saturation-audio.md)
+distinguish this endpoint from ordinary approximate Tape wet playback.
