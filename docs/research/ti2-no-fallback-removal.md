@@ -430,3 +430,14 @@ These changes remove invalid admission and processing behavior in the recovered
 components. Other Tape scalar/filter/nested nodes, live graph/global/control
 joins and ordinary Tape wet-path replacement remain open, alongside the broader
 continuous native source/output work. Complete fallback removal is unfinished.
+
+The [Tape scalar node stage](ti2-native-tape-scalars.md) adds native curve lookup,
+coefficient generation, raw48 smoothing, phase/RNG, oscillator morph and rate
+processing to the copied threaded registry (36 identities). Optimized and
+sanitizer original/copy gates pass 1,536 visits and 1,610,663,424 exact RAM/register
+checks each, with real first-use RNG and rescale branches. Missing-read, stack,
+mode, capacity, copied dispatch and allocation contracts pass. An invalid external
+Y-array fixture was corrected; its earlier contract passes are superseded and
+failed-source replay is retained. Other Tape filter/nested/control-lifetime joins
+and the ordinary approximate wet path remain open. Complete fallback removal is
+still unfinished.

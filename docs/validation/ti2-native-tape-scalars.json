@@ -1,0 +1,78 @@
+{
+  "scope": "Six native Tape scalar bodies with original/copy execution and native copied graph dispatch. Ordinary Tape wet path remains approximate.",
+  "base_revision": "0d7d3dcb2ee7c361dc29cee2425806466d30d2ea",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "nodes": 6,
+  "registry_identities": 36,
+  "visits_per_build": 1536,
+  "exact_ram_register_checks_per_build": 1610663424,
+  "max_error": 0,
+  "first_use_rng_calls_per_build": 86,
+  "rescale_paths_per_build": 152,
+  "missing_read_contracts": 57,
+  "processing_allocations": 0,
+  "source_sha256": {
+    "Makefile": "28ed190c68b6cd5ee3b33f3c8b16aaf41dab9f938f147aa008aa28377a1b483c",
+    "include/virion/ti2_canonical_tape_scalars.hpp": "303cb576563800333379bbaf2016fe3cf09532bfaf456059d9d5b78cbf04b558",
+    "include/virion/ti2_canonical_fx_code.hpp": "662f9d696bbd5daaad4782229300f750db24745b612343626bb811bf612d5436",
+    "include/virion/ti2_canonical_threaded_fx_graph.hpp": "53753167224835b63b3759cd339ec9f58715c16dfb1205a54992127357fe0342",
+    "comparison/reference/canonical_tape_scalars_check.cpp": "7ba7a2b2a4dcafdd2459a65693aac6a30a7cd667128884d2543aac49dfb9c867",
+    "tests/ti2_canonical_tape_scalars_test.cpp": "b1ba96cf585f58185d0c0d5b5f5a67a0c3a14589c27f11057bc676ae85af7c88",
+    "research/check_canonical_global_frame.py": "8c09f666a1df17bfe5f4ac40550a3c26b21ba811cc931d3785ffb9b6f26bb7d8"
+  },
+  "evidence": [
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-scalars-03-sanitized.json",
+      "sha256": "8802063e1f33c3c2f174dfcf6c0ce0afdec064d265f6569b75dd7e739a55e853",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passes": [
+        "PASS native Tape scalar nodes visits=1536 checks=1610663424 firstUse=86 rescaled=152 maxError=0; original/copy bodies, current memory, independent RAM/registers, actual rate cells and RNG, raw48 smoothing, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape scalar registry/rollback contracts all late reads=57 mode/entry/stack/capacity rollback and zero allocations"
+      ]
+    },
+    {
+      "private_receipt": "private/tape-delay-runtime-recovery-01/native-scalars-04-o2.json",
+      "sha256": "c1674f10774b57a5632e5cad1028523940a892e51379804e63fd2c3f0dc3d9d8",
+      "source_stable": true,
+      "scratch_removed": true,
+      "passes": [
+        "PASS native Tape scalar nodes visits=1536 checks=1610663424 firstUse=86 rescaled=152 maxError=0; original/copy bodies, current memory, independent RAM/registers, actual rate cells and RNG, raw48 smoothing, aliases and no allocation; native copied registry dispatch; no ordinary playback qualification",
+        "PASS native Tape scalar registry/rollback contracts all late reads=57 mode/entry/stack/capacity rollback and zero allocations"
+      ]
+    }
+  ],
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "focused_integration": {
+    "receipt_sha256": "d8796bcdf61a625dc2bafc85d6d69ec6a8741e14e16b7435af412ea94e33c2fd",
+    "scope": "Retained unaffected8 native cases plus CLI/sourceCLI/effectExtraction on identical production core. New scalar contract from this run used invalid external-Y fixture and is superseded by both corrected native reports above.",
+    "retained_native_cases": 8,
+    "cli_passed": true,
+    "python_unit_tests": 10,
+    "source_stable_during_run": true,
+    "production_core_unchanged": true,
+    "scratch_removed": true
+  },
+  "retained_failures": [
+    {
+      "name": "native-scalars-02-sanitized.json",
+      "sha256": "51b48e587e42fa4301d7c7f11188551aec4dd51dde471c1b6bdeedc4fcefdb6c"
+    },
+    {
+      "name": "external-table-fixture-failure-replay.json",
+      "sha256": "df747e4622fc67f13acd44d00264e3934875a03c1276a4dcaa4ca85cce389b5d"
+    },
+    {
+      "name": "scalar-rate-parallel-transfer-failure-replay.json",
+      "sha256": "d30916a2ce0b18c5b08d9a405134e385e7cd3ce56c2607f08eca060347136ab8"
+    }
+  ],
+  "limits": [
+    "No complete SR/condition-flag reconstruction.",
+    "No ordinary Tape/full-template activation or TI2 sonic-parity claim.",
+    "Prior delay-stage SDK host and adapter evidence is recorded separately; SDK has not been rebuilt for this scalar stage.",
+    "Prior SDK browser matching-row failure remains unresolved intermittent evidence; three focused unchanged-predicate replays passed."
+  ]
+}

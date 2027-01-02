@@ -9,7 +9,7 @@ namespace virion::ti2::canonical_fx_code {
 // words is the original copied count: executable words plus one prefetch.
 // The next allocation header may legally replace that final prefetch word.
 struct Spec {unsigned source=0,constructor=0,words=0;};
-inline constexpr std::array<Spec,30> specs{{
+inline constexpr std::array<Spec,36> specs{{
  {0x5634a,0x56343,34},{0x56373,0x5636c,20},{0x5638e,0x56387,26},
  {0x563af,0x563a8,16},{0x563c6,0x563bf,16},{0x5ee65,0x5ee57,23},
  {0x5af96,0x5af84,28},{0x5afc4,0x5afb2,28},{0x5aff2,0x5afe0,37},
@@ -19,7 +19,9 @@ inline constexpr std::array<Spec,30> specs{{
  {0x57330,0x57329,16},{0x5ba12,0x5ba02,13},{0x57c8d,0x57c81,55},
  {0x5c3de,0x5c3d0,13},{0x5c34a,0x5c33e,53},{0x5c273,0x5c263,66},
  {0x5c30d,0x5c301,49},{0x5c38d,0x5c37f,40},{0x5c1d3,0x5c1c1,144},
- {0x5c3c1,0x5c3b5,15},{0x5c48d,0x5c47f,22},{0x5c4b3,0x5c4a3,23}
+ {0x5c3c1,0x5c3b5,15},{0x5c48d,0x5c47f,22},{0x5c4b3,0x5c4a3,23},
+ {0x5ba4c,0x5ba3e,22},{0x59234,0x59228,32},{0x5b78b,0x5b779,26},
+ {0x5b75e,0x5b74f,27},{0x5b836,0x5b826,30},{0x5c54e,0x5c53a,39}
 }};
 inline const Spec* spec(unsigned source)noexcept{for(const auto& item:specs)if(item.source==source)return &item;return nullptr;}
 struct Binding {unsigned source=0,actual=0,words=0;};
