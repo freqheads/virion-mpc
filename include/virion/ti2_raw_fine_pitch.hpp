@@ -5,6 +5,13 @@ struct HighFineGuards {
     unsigned rate = 48000, lanes = 1, fineRaw = 0, fmRaw = 0, syncRaw = 0;
     double nativeDetune = 0;
 };
+// The Engine's installed oscillator tables and sanitized raw control have already
+// passed range and monotonicity checks.
+inline int64_t fineDetuneCoefficientFromValidatedTables(const OscillatorTables& tables,unsigned raw) noexcept {
+    const unsigned index=raw>>4,fraction=raw&15;
+    const int64_t low=tables.fineDetuneCurve[index],high=tables.fineDetuneCurve[index+1];
+    return (16*low+(high-low)*fraction)>>4;
+}
 // Resource-derived low/high regime. Share the exact lookup with the runtime;
 // a raw-number cutoff would be valid only for one private resource cohort.
 inline bool fineDetuneCoefficient(const OscillatorTables& tables, unsigned raw,
@@ -13,9 +20,7 @@ inline bool fineDetuneCoefficient(const OscillatorTables& tables, unsigned raw,
     for (unsigned i = 0; i < tables.fineDetuneCurve.size(); ++i)
         if (tables.fineDetuneCurve[i] < 0 || tables.fineDetuneCurve[i] > 0x7fffff ||
             (i && tables.fineDetuneCurve[i] < tables.fineDetuneCurve[i - 1])) return false;
-    const unsigned index = raw >> 4, fraction = raw & 15;
-    coefficient = (16 * int64_t(tables.fineDetuneCurve[index]) +
-        (int64_t(tables.fineDetuneCurve[index + 1]) - tables.fineDetuneCurve[index]) * fraction) >> 4;
+    coefficient=fineDetuneCoefficientFromValidatedTables(tables,raw);
     return true;
 }
 namespace fine_pitch_detail {
