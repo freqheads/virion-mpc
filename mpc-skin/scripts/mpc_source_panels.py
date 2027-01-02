@@ -1,6 +1,7 @@
 """Oscillator editor sections and the mixer."""
 from PIL import Image, ImageDraw
 import math
+import mpc_classic_shape_icons
 import mpc_extra_panels
 import mpc_osc_overview
 import mpc_source_grid
@@ -139,6 +140,31 @@ def row_bounds(left, width, top, height, count):
     return [(start+4, top, end-start-8, height) for start, end in zip(edges, edges[1:])]
 
 
+def wavetable_tuning_row(upper, lower, tuning_count):
+    above = [x + w/2 for x, _, w, _ in upper]
+    middle = (above[0] + above[-1])/2
+    gaps = [(left + right)/2 for left, right in zip(above, above[1:])]
+    table_controls = len(lower) - tuning_count
+    control_width = upper[0][2]  # Position occupies one of the four standard cells.
+    if table_controls:
+        # A separate table Detune already occupies the left of this row.
+        centers = gaps[-tuning_count:]
+    elif tuning_count == 1:
+        centers = [middle]
+    elif len(gaps) == 1:
+        # Position and Interp offer only one gap. Group the tuning pair there.
+        half_cell = (control_width+8)/2
+        centers = [middle-half_cell, middle+half_cell]
+    else:
+        centers = [gaps[0], gaps[-1]]
+
+    tuning = lower[table_controls:]
+    if all(abs(x+w/2-center)<=.5 for (x, _, w, _), center in zip(tuning, centers, strict=True)):
+        return lower
+    return lower[:table_controls] + [(round(center-control_width/2), y, control_width, h)
+                                    for (_, y, _, h), center in zip(tuning, centers, strict=True)]
+
+
 def source_control_bounds(osc, algorithm, controls, *, paired, combined, native):
     if combined:
         left, plot_top, width, plot_height = OSC3_PLOT
@@ -150,12 +176,25 @@ def source_control_bounds(osc, algorithm, controls, *, paired, combined, native)
         if algorithm>=2 or len(controls)>4:
             # Match PWM's four upper cells in the complex modes. Their extra
             # Detune control sits with the other tuning controls below.
-            first_row = (min(4,len(controls)-len(mpc_source_grid.tuning_keys(osc)))
+            tuning_count = len(mpc_source_grid.tuning_keys(osc))
+            first_row = (min(4,len(controls)-tuning_count)
                          if algorithm>=2 else (len(controls)+1)//2)
             gap = 2
             height = (PAIRED_CONTROL_BOTTOM-top-gap)//2
-            return (row_bounds(left,width,top,height,first_row) +
-                    row_bounds(left,width,top+height+gap,height,len(controls)-first_row))
+            upper = row_bounds(left,width,top,height,first_row)
+            lower = row_bounds(left,width,top+height+gap,height,len(controls)-first_row)
+            if algorithm>=2:
+                position_x, _, position_width, _ = row_bounds(left,width,top,height,4)[0]
+                if algorithm==2:
+                    # Mirror the actual dial centers, including the pixel
+                    # rounding of the unequal control widths.
+                    interp_x, _, interp_width, _ = upper[1]
+                    interp_center = interp_x + oscillator_dial_center_offset(interp_width,height)
+                    position_center = 2*left+width-interp_center
+                    position_x = round(position_center-oscillator_dial_center_offset(position_width,height))
+                upper[0] = (position_x,top,position_width,height)
+                lower = wavetable_tuning_row(upper, lower, tuning_count)
+            return upper + lower
         height = 154
         return row_bounds(left,width,(top+PAIRED_CONTROL_BOTTOM-height)//2,height,len(controls))
     width=NATIVE_CONTROL_WIDTH if native else CONTROL_WIDTH
@@ -166,6 +205,21 @@ def oscillator_dial_geometry(width,height):
     value_top=height-OSC_VALUE_HEIGHT
     diameter=min(96,width-4,value_top-OSC_LABEL_HEIGHT-1)
     return OSC_LABEL_HEIGHT,diameter,value_top,OSC_VALUE_HEIGHT
+
+
+def oscillator_dial_center_offset(width,height):
+    _,diameter,_,_=oscillator_dial_geometry(width,height)
+    return (width-diameter)//2 + diameter/2
+
+
+def classic_shape_geometry(width, height, *, oscillator_dial=False, native_tabs=False):
+    if oscillator_dial:
+        return (*oscillator_dial_geometry(width, height), 80)
+    filmstrip_size, dial_y, value_y = (48, 18, 66) if height < 100 else (64, 22, 82)
+    value_height = 22 if native_tabs else 18
+    value_y = min(value_y, height - value_height)
+    diameter = min(filmstrip_size, value_y - dial_y - 2) if native_tabs else filmstrip_size
+    return dial_y, diameter, value_y, value_height, filmstrip_size
 
 
 def set_source_link(c,osc,slot,index,*,paired):
@@ -445,8 +499,15 @@ def build(c,*,native_tabs=False):
                     if legacy:targets=[b[f'source{osc}.grain.{legacy}']]
                 if targets:c.slots[-1]['targets']=targets
         shape_bounds=bounds_by_mode[classic][0]
-        for name,xx,yy in shape_icons(*shape_bounds,oscillator_dial=paired or combined):
-            node=ui.entry('Classic '+name+' endpoint','Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),('image',f'classic-shape-{name}.png')),f'{xx} {yy} 24 16','No','Show','Always')
+        for name,xx,yy in shape_icons(*shape_bounds,oscillator_dial=paired or combined,native_tabs=native_tabs):
+            if native_tabs:
+                kind,data='Path',mpc_classic_shape_icons.native_data(ui,name)
+            else:
+                kind,data='Image',ui.obj(('version',2),('imageType','Regular'),('colour','0'),
+                                         ('image',f'classic-shape-{name}.png'))
+            node=ui.entry('Classic '+name+' endpoint',kind,data,
+                          f'{xx} {yy} {mpc_classic_shape_icons.ICON_WIDTH} {mpc_classic_shape_icons.ICON_HEIGHT}',
+                          'No','Show','Always')
             mpc_extra_panels.when(node,f'IndexedEnabling/{classic}/{mode_count}/Parameter {family}',ui)
             c.children.append(node)
         if not native_tabs:
@@ -598,14 +659,12 @@ def render_shape_icons(c,osc,classic):
     shape=next(slot for slot in c.page['slots'] if slot.get('source')==osc and
                slot.get('family')==classic and slot['style']=='classicShape')
     bounds=(shape[key] for key in ('x','y','w','h'))
-    for name,x,y in shape_icons(*bounds,oscillator_dial=shape.get('oscillator_dial',False)):
+    for name,x,y in shape_icons(*bounds,oscillator_dial=shape.get('oscillator_dial',False),
+                               native_tabs=c.page.get('native_source_viewport',False)):
         c.paste(c.image,f'classic-shape-{name}.png',x,y)
 
 
-def shape_icons(x,y,width,height,*,oscillator_dial=False):
-    center=x+width//2
-    edge=width//2 if oscillator_dial else min(width//2,56)
-    bottom=y+(height-(OSC_VALUE_HEIGHT+16)//2 if oscillator_dial else 84)
-    top=y+((OSC_LABEL_HEIGHT-16)//2 if oscillator_dial else 2)
-    return [('spectral',center-edge,bottom),('sawtooth',center-12,top),
-            ('pulse',center+edge-24,bottom)]
+def shape_icons(x, y, width, height, *, oscillator_dial=False, native_tabs=False):
+    dial_y, diameter, *_ = classic_shape_geometry(width, height, oscillator_dial=oscillator_dial,
+                                                native_tabs=native_tabs)
+    return mpc_classic_shape_icons.positions(x + (width - diameter) // 2, y + dial_y, diameter)

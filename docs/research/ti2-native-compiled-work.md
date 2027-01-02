@@ -404,3 +404,12 @@ profiles through the complete wait and retirement cycle. The separate
 prelude on the next producer's opening call. Use
 `research/check_canonical_program_supervisor.py --force-interpreter --wait-epoch`
 for the independent bridge and cursor controls.
+
+Use `--engine --voice-schedule main-live-fx-program` for the retained
+48 kHz MAIN case with XFade 5 and Tape Free active. The case checks that both
+Tape banks advance, the writer receives nonzero Classic/Wavetable audio,
+the delayed return begins after the cold interval, and both stereo lanes
+reach the final output. It also checks the scheduled cache-aging pass and
+compares the full physical image and returned context throughout the eight
+visits. The fixture uses separate on-chip X and Y buffers for the MAIN
+drains and enough contiguous heap for the original stereo Tape allocation.

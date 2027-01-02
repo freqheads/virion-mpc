@@ -25,6 +25,9 @@ struct Cursor {
 struct Result : supervisor::Result {
  unsigned compiledSources=0;
  bool workReturned=false;
+ // Valid only after publishing this step's complete journal. The allocation's
+ // RAM stays under the original deferred resource owner until reclamation.
+ std::optional<canonical_program_cleanup::RetiredProgram> retiredProgram=std::nullopt;
 };
 
 // Original DE0 through its cache frontier at P53859, or P545FE from its
@@ -105,6 +108,7 @@ Result step(Cursor& cursor,Registers& registers,const Read& read,const Code& cod
   }
   const auto applied=machine.result();
   if(!applied)return {applied};
+  if(cursor.stage==Stage::select)result.retiredProgram=machine.retiredProgram;
   registers=q;
   writes=pending;
  }else{

@@ -18,6 +18,77 @@ static wo::Resources resources(){wo::Resources r;r.volume.hasSustainSlope=true;f
 static wo::Setup setup(){wo::Setup s;s.sampleRate=48000;s.owner=75;s.generation=1;s.graph={wo::Branch::absent,wo::Branch::present,wo::Branch::absent,wo::Branch::present,wo::Branch::absent,wo::Branch::absent,wo::Branch::absent,0};s.highpass={4194304,0,0};s.single={{0x7f0000,0x500000,0x400000,0x7f0000,true},{false,true,true},0x451ec4,0,8388607,0,0x7f0000,0x741e5};return s;}
 static wo::Visit visit(){wo::Visit v;v.classicEqPhaserNull=virion::ti2::classic_eq_phaser::ImmediateNull{};v.owner=75;v.generation=1;v.commonGain=0x400000;v.silence.countdown=1;v.program.voices=1;v.program.deadline=v.program.reload=0x33ae;v.patchVolumeCoordinate=0x500000;v.decrement=64;v.coefficients.values[0]={0x520b7,0};v.classicReverbNull=virion::ti2::classic_reverb::ImmediateNull{0,0};return v;}
 
+static void checkPublishedTapeControls(const t::Resources& table,
+    const virion::ti2::distortion_classic_word::ControlResources& controls,
+    const t::Allocation& allocation,const t::Context& context,const std::vector<int>& heap,
+    t::Sources source,const t::Audio& input) {
+ namespace cm=virion::ti2::canonical_memory;
+ constexpr unsigned current=0x5668e,replacement=0x61027;
+ const std::array<t::Word,t::publishedControlCount> expected{{
+    0x10000,source.mix,source.time,source.sync,source.leftClock,source.rightClock,
+    source.feedback,source.color,source.tuning,source.wow}};
+ std::vector<cm::Seed> seeds;
+ seeds.reserve(heap.size()+expected.size()*2);
+ for(unsigned i=0;i<heap.size();++i)seeds.push_back({cm::Area::x,context.memory.base+i,heap[i]});
+ cm::Owner physical,missing;
+ assert(missing.prepare(seeds.data(),seeds.size())==cm::Status::applied);
+ for(unsigned i=0;i<expected.size();++i) {
+  seeds.push_back({cm::Area::x,current+i,expected[i]});
+  seeds.push_back({cm::Area::y,replacement+i,i?expected[i]:0x20000});
+ }
+ assert(physical.prepare(seeds.data(),seeds.size())==cm::Status::applied);
+ auto* const boundHeap=physical.initializedSpan(cm::Area::x,context.memory.base,heap.size());
+ auto* const missingHeap=missing.initializedSpan(cm::Area::x,context.memory.base,heap.size());
+ assert(boundHeap&&missingHeap&&boundHeap!=missingHeap);
+ const auto sameHeap=[&](const std::vector<int>& other){return std::equal(other.begin(),other.end(),boundHeap);};
+ auto r=resources();r.tapeDelay=wo::TapeDelayResources{table,controls};
+ auto setupBound=setup();setupBound.graph.postWatchSelector=1;
+ setupBound.tapeDelayAllocation=allocation;setupBound.tapeDelayOutput=t::Audio{};
+ auto setupDirect=setupBound;
+ setupBound.tapeDelayControlAddress=current;
+ auto invalidSetup=setupBound;invalidSetup.tapeDelayControlAddress=cm::Owner::end-8;
+ assert(wo::admit(r,invalidSetup)==wo::Status::invalidInput);
+ auto bound=std::make_unique<wo::Runtime>(),direct=std::make_unique<wo::Runtime>();
+ auto boundOutput=std::make_unique<wo::SingleOutputOwner>(),directOutput=std::make_unique<wo::SingleOutputOwner>();
+ assert(bound->construct(r,setupBound)==wo::Status::applied&&direct->construct(r,setupDirect)==wo::Status::applied);
+ assert(boundOutput->construct(r,setupBound.single,{})==wo::Status::applied);
+ assert(directOutput->construct(r,setupDirect.single,{})==wo::Status::applied);
+ auto boundVisit=visit(),directVisit=boundVisit;
+ auto directHeap=heap;
+ boundVisit.tapeDelayContext=context;directVisit.tapeDelayContext=context;
+ boundVisit.tapeDelayContext->memory.data=missingHeap;
+ directVisit.tapeDelayContext->memory.data=directHeap.data();
+ boundVisit.tapeDelayControlOwner=&missing;
+ directVisit.tapeDelaySources=source;
+ wo::Result actual,reference;actual.words[0][0]=13;
+ assert(bound->process(input,boundVisit,*boundOutput,actual)==wo::Status::missingMemory);
+ assert(sameHeap(heap)&&std::equal(heap.begin(),heap.end(),missingHeap)&&actual.words[0][0]==13);
+ boundVisit.tapeDelayControlOwner=&physical;
+ assert(bound->process(input,boundVisit,*boundOutput,actual)==wo::Status::ownerMismatch);
+ assert(sameHeap(heap)&&std::equal(heap.begin(),heap.end(),missingHeap)&&actual.words[0][0]==13);
+ boundVisit.tapeDelayContext->memory.data=boundHeap;
+ auto conflicting=boundVisit;conflicting.tapeDelaySources=source;
+ assert(bound->process(input,conflicting,*boundOutput,actual)==wo::Status::invalidInput);
+ assert(physical.write(cm::Area::p,current,0x30000)==cm::Status::applied);
+ assert(bound->process(input,boundVisit,*boundOutput,actual)==wo::Status::ownerMismatch);
+ assert(sameHeap(heap)&&actual.words[0][0]==13);
+ assert(physical.write(cm::Area::y,current,expected[0])==cm::Status::applied);
+ for(unsigned vector=0;vector<16;++vector) {
+  // A newly edited program does not switch the held program's source bank.
+  assert(physical.write(cm::Area::y,replacement,(vector%3+1)*65536)==cm::Status::applied);
+  source.feedback=t::Word(0x300000+vector*0x21000);
+  assert(physical.write(cm::Area::p,current+6,source.feedback)==cm::Status::applied);
+  directVisit.tapeDelaySources=source;
+  assert(bound->process(input,boundVisit,*boundOutput,actual)==wo::Status::applied);
+  assert(direct->process(input,directVisit,*directOutput,reference)==wo::Status::applied);
+  assert(actual.words==reference.words&&sameHeap(directHeap));
+  assert(actual.tapeDelayContext&&reference.tapeDelayContext);
+  boundVisit.tapeDelayContext=actual.tapeDelayContext;
+  directVisit.tapeDelayContext=reference.tapeDelayContext;
+ }
+ assert(!sameHeap(heap));
+}
+
 static void checkSampleVisits(const t::Resources& table,
     const virion::ti2::distortion_classic_word::ControlResources& controls,
     const t::Allocation& allocation,const t::Context& context,const std::vector<int>& initial,
@@ -106,6 +177,7 @@ int main(int argc,char**argv){assert(argc==1||argc==3);auto table=synthetic();au
  t::Sources source;source.mix=0x300000;source.time=0x180000;source.sync=0x20000;source.leftClock=0x20000;source.rightClock=0x40000;source.feedback=0x300000;source.color=0x200000;source.tuning=0x300000;source.wow=0x300000;
  t::Audio input{};for(unsigned i=0;i<64;++i){input[0][i]=int(i)*177-2300;input[1][i]=5000-int(i)*103;}
  checkSampleVisits(table,controls,allocation,context,heap,source,input);
+ checkPublishedTapeControls(table,controls,allocation,context,heap,source,input);
  {
   auto secondBank=allocation;
   secondBank.descriptor[4]=secondBank.descriptor[6]=0x88000;

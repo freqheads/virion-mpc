@@ -239,7 +239,7 @@ class ParameterCatalogTests(unittest.TestCase):
                 self.assertIn(current_categories,bound)
                 self.assertTrue(self.parameters[current_categories]['readonly'])
                 replacements=dict(dict(projected)['pageData'])['replacementStrings']
-                for identity in ('browser.cursor','ui.presetCategories.cursor',
+                for identity in ('browser.cursor',
                                  'ui.choice.shared.cursor','ui.softDestinationPicker.cursor'):
                     cursor=by_id[identity]
                     cursor_handle=f'Parameter {mapping.index(cursor)}'
@@ -247,6 +247,10 @@ class ParameterCatalogTests(unittest.TestCase):
                     self.assertEqual([dict(entry)['value'] for entry in replacements
                                       if dict(entry)['key']==cursor_handle],
                                      [[str(rank) for rank in range(1,steps+1)]],identity)
+                retired_category=mapping.index(by_id['ui.presetCategories.cursor'])
+                self.assertNotIn(retired_category,host.bindings(projected))
+                self.assertNotIn(f'Parameter {retired_category}',
+                                 [dict(entry)['key'] for entry in replacements])
                 for osc in (0,1):
                     self.assertIn(by_id[f'wavetable{osc}.sharpness'],bound)
                 handles=host.bindings(projected)
@@ -272,7 +276,7 @@ class ParameterCatalogTests(unittest.TestCase):
                             for pair in map(dict,dict(node['handle remapping'])['map'])}
 
                 wheel_cursors={handle(identity) for identity in (
-                    'browser.cursor','ui.presets.categoryCursor','ui.presetCategories.cursor',
+                    'browser.cursor','ui.presets.categoryCursor',
                     'ui.choice.shared.cursor','ui.softDestinationPicker.cursor')}
                 mounted_cursors=set()
                 roots=[dict(dict(tab)['componentDefinition']) for tab in page['tabs']]

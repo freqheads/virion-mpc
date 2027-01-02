@@ -303,6 +303,9 @@ public:
             }
         }
         expanded_ = baseSettings_.expanded;
+        tapeFreeTime_=usesTIFreeTapeTime()
+            ? ti2::tape_delay::FreeTimeControl::prepare(baseSettings_.delaySeconds,baseSettings_.tapeRatio,rate_)
+            : std::nullopt;
         if(rotaryWasSelected!=usesTIRotary()) {
             extended_.resetModule(EffectModule::chorus);
             resetChorus();
@@ -508,7 +511,8 @@ public:
 private:
     void setLegacyControls(const EffectsSettings& settings, bool immediate) {
         double delayTime=settings.delaySeconds;
-        if (settings.delaySync) {
+        // The recorded Classic clock does not own Tape Free/Doppler Time.
+        if (settings.delaySync && !usesTIFreeTapeTime()) {
             delayTime=60.0*settings.delayBeats/bounded(tempo_,20.0,300.0,120.0);
             const bool foldsClassicClock=importedTI_ && !expanded_ && !researchModels_ &&
                 !(legacyModules_ & delayModule) && settings.delayType==0 && settings.delayMode>=1 &&
@@ -596,7 +600,8 @@ private:
         }
         if (s.delayMode || s.delayType) {
             linear(67, s.delayMix, 1, 0, 1);
-            if (!s.delaySync && (s.delayType != 1 || !expanded_)) linear(68, s.delaySeconds, .6936, .001, 2);
+            if ((!s.delaySync || usesTIFreeTapeTime()) && (s.delayType != 1 || !expanded_))
+                linear(68, s.delaySeconds, .6936, .001, 2);
             linear(69, s.delayFeedback, .95, 0, .95);
         }
         if (s.reverbMode) {
@@ -808,6 +813,7 @@ private:
         }
 
         const bool delay=admit(EffectModule::delay,baseSettings_.delayEnabled&&(baseSettings_.delayMode||baseSettings_.delayType)&&c[delayMix]>0);
+        const auto* tapeTargets=delay && tapeFreeTime_?&tapeFreeTime_->targets(c[delayTime]):nullptr;
         // A Color assignment can update the ordinary Classic filter without switching histories.
         const bool ordinaryColorRoute = (legacyModules_ & delayColorRoute) && !(legacyModules_ & delayModule) &&
             importedTI_ && !expanded_ && !researchModels_ && baseSettings_.delayType == 0 &&
@@ -825,16 +831,16 @@ private:
                 (recoveredLegacy || establishedResearch);
             // A selective control assignment does not make Tape Bandwidth
             // active in a Classic algorithm. Keep the research profile separate.
-            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve,importedTI_ && !researchModels_,importedTI_ && !expanded_ && !researchModels_);
+            result = extended_.processTIDelay(result,delay_,c[delayTime],c[delayFeedback],c[delayMix],sendCurve,
+                importedTI_ && !researchModels_,importedTI_ && !expanded_ && !researchModels_,tapeTargets);
         } else if(delay) {
             recordWetWork(EffectModule::delay);
             const bool classicMono=importedTI_ && !expanded_ && baseSettings_.delayType==0 &&
                 baseSettings_.delayMode>=1 && baseSettings_.delayMode<=5;
             constexpr std::array pingPongRatios{1.,.5,.75,.25,.875};
             const auto rightRatio=classicMono?pingPongRatios[baseSettings_.delayMode-1]:1.;
-            const auto times = importedTI_ && baseSettings_.delayType==1
-                ? extended_.preparedDelayTimes()
-                : std::array<double,2>{c[delayTime],c[delayTime]*rightRatio};
+            const auto times = tapeTargets?*tapeTargets:importedTI_ && baseSettings_.delayType==1
+                ? extended_.preparedDelayTimes() : std::array<double,2>{c[delayTime],c[delayTime]*rightRatio};
             const double left=delay_[0].read(rate_*times[0]);
             const double right=delay_[1].read(rate_*times[1]);
             if(classicMono) {
@@ -1079,6 +1085,9 @@ private:
     bool usesTIRotary() const noexcept {
         return importedTI_ && !expanded_ && !researchModels_ && baseSettings_.chorusType==6;
     }
+    bool usesTIFreeTapeTime() const noexcept {
+        return importedTI_ && !expanded_ && !researchModels_ && baseSettings_.delayType>=2;
+    }
     bool equalizerAdmitted()const {
         return ti2::equalizer::enabledBands(baseSettings_) &&
             (baseSettings_.ti2EqualizerRawValid || staticEqualizer_ || researchModels_ || equalizerRouted());
@@ -1197,6 +1206,7 @@ private:
 #endif
     bool researchModels_=false,importedTI_=false,staticEqualizer_=false,staticPhaserProfile_=false;
     bool legacySendCurve_ = false;
+    std::optional<ti2::tape_delay::FreeTimeControl> tapeFreeTime_;
     double legacyDelayMix_=-1.;std::array<double,2> legacyDelaySend_{};
     double legacyFeedbackReverbMix_=-1.;std::array<double,2> legacyReverbWeights_{};
     enum Control : std::size_t { drive, distortionMix, chorusRate, chorusDepth, chorusMix,

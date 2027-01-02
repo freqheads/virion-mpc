@@ -18,6 +18,56 @@ static wo::Setup setup(){
  s.single={{0x7f0000,0x500000,0x400000,0x7f0000,true},{false,true,true},0x451ec4,0,8388607,0,0x7f0000,0x741e5};return s;
 }
 static wo::Visit visit(){wo::Visit v;v.classicEqPhaserNull=virion::ti2::classic_eq_phaser::ImmediateNull{0,0,0,0,0};v.classicReverbNull=virion::ti2::classic_reverb::ImmediateNull{0,0};v.owner=67;v.generation=1;v.commonGain=0x400000;v.silence.countdown=1;v.program.voices=1;v.program.deadline=0x33ae;v.program.reload=0x33ae;v.patchVolumeCoordinate=0x500000;v.decrement=64;v.coefficients.values[0]={0x520b7,0};return v;}
+
+static void verifyHardCurveOwner(c::Resources curve,const c::ControlResources& control,bool synthetic) {
+ namespace cm=virion::ti2::canonical_memory;
+ constexpr unsigned firstAddress=0x45b61-512;
+ if(synthetic)curve.drive.fill(0x600000); // The ordinary synthetic fixture never reaches the live neighbor.
+ auto r=resources();r.classicDistortion=wo::ClassicDistortionResources{control,curve};
+ auto settings=setup();settings.rateWord=control.firstOrder.rateWords[1];
+ settings.graph.distortion=wo::Branch::present;settings.graph.distortionSelector=4;
+ c::GraphVisit raw;raw.mix=0x7fffff;raw.unity=0x7fffff;raw.rate=settings.rateWord;
+ raw.legacySelector=4;raw.legacy={0x200000,0x7fffff};
+ const auto coefficients=c::controls(curve,4,raw.legacy);
+ assert(coefficients&&coefficients->scale>257&&coefficients->scale<=512);
+ const unsigned liveIndex=511+unsigned(coefficients->scale);
+ assert(firstAddress+liveIndex>=0x45c63);
+ cm::Owner owner;
+ std::vector<cm::Seed> seed;
+ for(unsigned i=0;i<curve.curve[3].size();++i) {
+  const auto word=int(i)*2048-0x100000;
+  curve.curve[3][i]=word;curve.initialized[3][i]=1;
+  if(i!=liveIndex+1)seed.push_back({cm::Area::y,firstAddress+i,word});
+ }
+ assert(owner.prepare(seed.data(),seed.size())==cm::Status::applied);
+ raw.hardCurveOwner=&owner;
+ auto runtime=std::make_unique<wo::Runtime>(),baseline=std::make_unique<wo::Runtime>();
+ auto output=std::make_unique<wo::SingleOutputOwner>(),baseOutput=std::make_unique<wo::SingleOutputOwner>();
+ assert(runtime->construct(r,settings)==wo::Status::applied);
+ assert(baseline->construct(r,settings)==wo::Status::applied);
+ assert(output->construct(r,settings.single,{})==wo::Status::applied);
+ assert(baseOutput->construct(r,settings.single,{})==wo::Status::applied);
+ auto v=visit();v.classicDistortion=raw;v.classicDistortionResources=curve;
+ wo::Stereo input{};input[0].fill(-0x800000);input[1].fill(0x7fffff);
+ wo::Result result,baseResult;result.words[0][0]=11;
+ // The archived snapshot deliberately contains the missing current word.
+ // The live visit must reject without consuming a snapshot or publishing audio.
+ assert(runtime->process(input,v,*output,result)==wo::Status::invalidInput&&result.words[0][0]==11);
+ assert(owner.write(cm::Area::p,firstAddress+liveIndex+1,curve.curve[3][liveIndex+1])==cm::Status::applied);
+ auto dryVisit=v;dryVisit.classicDistortion->hardCurveOwner=nullptr;
+ assert(runtime->process(input,v,*output,result)==wo::Status::applied);
+ assert(baseline->process(input,dryVisit,*baseOutput,baseResult)==wo::Status::applied&&result.words==baseResult.words);
+ const auto first=result.words;
+ assert(owner.write(cm::Area::y,firstAddress+liveIndex+1,-0x300000)==cm::Status::applied);
+ assert(runtime->process(input,v,*output,result)==wo::Status::applied);
+ assert(baseline->process(input,dryVisit,*baseOutput,baseResult)==wo::Status::applied);
+ assert(result.words[0]==baseResult.words[0]&&result.words[1]!=baseResult.words[1]&&result.words!=first);
+ assert(owner.write(cm::Area::x,firstAddress+liveIndex+1,curve.curve[3][liveIndex+1])==cm::Status::applied);
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ assert(runtime->process(input,v,*output,result)==wo::Status::applied);
+ allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations);
+}
+
 int main(int argc,char** argv){
  assert(argc==1||argc==4);
  std::optional<c::Resources> curve=distortion_native_fixture::legacy();
@@ -49,6 +99,7 @@ int main(int argc,char** argv){
  auto dormant=runtime;auto dormantOutput=output;auto silent=v;silent.silence.countdown=0;assert(dormant.process(input,silent,dormantOutput,result)==wo::Status::applied);const auto history=dormant.classicDistortionGraph().dryHistory();silent.classicDistortion.reset();assert(dormant.process(input,silent,dormantOutput,result)==wo::Status::applied);assert(dormant.classicDistortionGraph().dryHistory()[0].previousTarget==history[0].previousTarget);
  c::Graph graph;assert(graph.construct(4));auto copy=graph;auto first=input,second=input;assert(graph.processOriginal(*curve,*control,raw,first)&&copy.processOriginal(*curve,*control,raw,second)&&first==second);raw.treble=-1;second=input;assert(!graph.processOriginal(*curve,*control,raw,second)&&second==input);
  allocation_probe::trackAllocations=false;assert(!allocation_probe::allocations);
+ verifyHardCurveOwner(*curve,*control,argc==1);
  for(unsigned selector=1;selector<=5;++selector){auto selected=distortion_native_fixture::plan(selector);if(plan){for(unsigned i=0;i<7;++i){const auto m=virion::ti2::main_graph::Module(i);selected.selections[i]={m,0,plan->row(m).choices[0]};}const auto m=virion::ti2::main_graph::Module::distortion;selected.selections[2]={m,selector,plan->row(m).choices[selector]};}auto bound=setup();assert(wo::bindPlan(selected,bound)==wo::Status::applied);assert(bound.graph.distortion==wo::Branch::present&&bound.graph.distortionSelector==selector);}
  std::cout<<(argc==1?"Synthetic native fixture: ":"Explicit original resources: ")<<"PASS primary distortion typed plan, before-HP composition, retained/copy/retry state, invalid guards and zero allocations\n";
 }

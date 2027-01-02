@@ -70,6 +70,8 @@ inline constexpr ParameterBinding parameterBindings[]{
  {"tiModulation.lfo2.destination",139,0,6,0},{"tiModulation.lfo2.amount",140,0,127,0},
  {"tiModulation.lfo2.fade",141,0,127,0},
  {"tiModulation.unisonLfoPhase",507,0,127,0},
+ {"effects.delayType",266,0,3,0},{"effects.tapeRatio",268,0,6,0},
+ {"effects.tapeLeftClock",269,0,8,0},{"effects.tapeRightClock",270,0,8,0},
  {"effects.phaserFrequencyHz",216,0,127,0},{"effects.phaserDepth",215,0,127,0},
  {"effects.phaserSpread",218,0,127,0},{"effects.phaserRateHz",214,0,127,0},
  {"effects.phaserMix",213,0,127,0},{"effects.phaserFeedback",217,0,127,0},

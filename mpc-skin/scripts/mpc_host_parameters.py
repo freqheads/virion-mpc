@@ -12,7 +12,7 @@ from build_mpc_skin import dump_tui, readable_size
 from mpc_choice_panels import (
     ITEM_SIZE, PAGE_SIZE, close_items, item_button, item_grid, item_panel, mount_item_panel,
 )
-from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases
+from mpc_graphics import NATIVE_MPC_PARAMETER_LIMIT, native_mpc_parameter_aliases, native_table_key
 import mpc_matrix_choice_picker
 from mpc_navigation import NATIVE_FUNCTION_KEYS, get
 from mpc_parameter_catalog import ENVELOPE_SLOPES, sort_key
@@ -23,6 +23,7 @@ PROFILE_NAME = 'virion-mpc-parameters.profile'
 PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_1'
 # V2 stored separate picker names. V3 keeps the live host names and stores only the permutation.
 GROUPED_PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_3'
+SPARSE_GROUPED_PROFILE_VERSION = 'VIRION_MPC_PARAMETERS_4'
 HANDLE = re.compile(r'\bParameter (\d+)\b')
 
 
@@ -122,7 +123,8 @@ def install_shared_picker(ui, definitions, tabs, physical):
                                                           [f"IndexedEnabling/1/4/{handle('open')}"]))
 
 
-def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
+def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=(), retire_unused_plots=False,
+            vacant_slots=()):
     """Project the skin and Q-Links onto one shared host parameter ordering."""
     page = get(tui, 'pageData')
     definitions = get(get(page, 'componentDefinitions'), 'localComponentDefinitions')
@@ -216,14 +218,36 @@ def project(ui, tui, qlinks, parameters, *, grouped=False, prior_mapping=()):
     # when fewer widgets bind the old visual outputs.
     prior_order = [aliases.get(index,index) for index in prior_mapping]
     prior_slots = set(prior_order)
-    published.update(prior_slots)
-    count = len(published) if grouped else max(max(sound) + 1, len(published))
+    retain=prior_slots
+    if retire_unused_plots:
+        if not prior_slots:
+            raise ValueError('Adaptive plots require a baseline host projection')
+        old_plots={physical[parameter['id']] for parameter in parameters
+                   if parameter['id'].startswith(('visual.filter.', 'visual.curve.', 'visual.lfo.',
+                                                   'visual.table.surface.', 'visual.envelope.'))}
+        retain=prior_slots-old_plots
+        # The previous adaptive skin published 25 Path carriers per wavetable
+        # view. Reserve their original indices so the envelope overlays that
+        # follow them retain their published assignments.
+        published.update(physical[native_table_key(osc, layer, point)]
+                         for osc in range(2) for layer in range(2) for point in range(25))
+    published.update(retain)
+    count = len(published|prior_slots) if grouped else max(max(sound) + 1, len(published))
     if not all(0 <= index < NATIVE_MPC_PARAMETER_LIMIT for index in published) or count >= len(parameters):
         raise ValueError('The full skin cannot be compacted within the MPC parameter range')
     if grouped:
-        ordered = prior_order + sorted(published-prior_slots,
-                                       key=lambda old: sort_key(canonical.get(old, old), parameters))
-        remap = {old: new for new, old in enumerate(ordered)}
+        ordered = prior_order.copy()
+        added = iter(sorted(published-prior_slots, key=lambda old: sort_key(canonical.get(old, old), parameters)))
+        for slot in vacant_slots:
+            if ordered[slot] in published:
+                continue
+            replacement = next(added, None)
+            if replacement is None:
+                break
+            ordered[slot] = replacement
+        ordered.extend(added)
+        count = len(ordered)
+        remap = {old: new for new, old in enumerate(ordered) if old in published}
     else:
         # The legacy profile keeps sound automation and former automation slots pinned.
         reserved = {aliases.get(index, index) for index, parameter in enumerate(parameters)
@@ -274,7 +298,8 @@ def four_knob_links(links):
     return variant
 
 
-def install(ui, plugin_folder, parameters_path, *, grouped=False, prior_tui=None):
+def install(ui, plugin_folder, parameters_path, *, grouped=False, prior_tui=None,
+            retire_unused_plots=False, baseline_profile=None, scalar_oscillator_tui=None):
     skins = plugin_folder / 'Plugin Skins'
     tui_path = skins / 'TUI.json'
     links_path = skins / 'Q-Links.json'
@@ -282,10 +307,26 @@ def install(ui, plugin_folder, parameters_path, *, grouped=False, prior_tui=None
     links = json.loads(links_path.read_text(), object_pairs_hook=ui.Obj)
     parameters = json.loads(parameters_path.read_text())
     prior_mapping=()
+    vacant_slots=()
     if prior_tui is not None:
         baseline=json.loads(prior_tui.read_text(),object_pairs_hook=ui.Obj)
         _,prior_mapping=project(ui,baseline,copy.deepcopy(links),parameters,grouped=grouped)
-    projected, mapping = project(ui, tui, links, parameters, grouped=grouped,prior_mapping=prior_mapping)
+    if baseline_profile is not None:
+        if not prior_mapping or not grouped:
+            raise ValueError('A baseline profile requires the unprojected grouped comparison skin')
+        baseline_profile.write_text(f'{GROUPED_PROFILE_VERSION} {len(parameters)} {len(prior_mapping)}\n' +
+                                    ' '.join(map(str, prior_mapping)) + '\n')
+    if scalar_oscillator_tui is not None:
+        scalar_oscillators = json.loads(scalar_oscillator_tui.read_text(), object_pairs_hook=ui.Obj)
+        _, previous = project(ui, scalar_oscillators, copy.deepcopy(links), parameters,
+                              grouped=grouped, prior_mapping=prior_mapping, retire_unused_plots=True)
+        # Retain the original reservations for retired slots and the published
+        # adaptive tail. A returning carrier can then reuse its old index.
+        prior_mapping += previous[len(prior_mapping):]
+        vacant_slots = (slot for slot,index in enumerate(previous) if index < 0)
+    projected, mapping = project(ui, tui, links, parameters, grouped=grouped,
+                                 prior_mapping=prior_mapping,retire_unused_plots=retire_unused_plots,
+                                 vacant_slots=vacant_slots)
     tui_path.write_text(dump_tui(ui, projected) + '\n')
     standard_links = ui.dump_json(links) + '\n'
     links_path.write_text(standard_links)
@@ -293,6 +334,8 @@ def install(ui, plugin_folder, parameters_path, *, grouped=False, prior_tui=None
     (skins/'Q-Links - 1by4.json').write_text(ui.dump_json(four_knob_links(links)) + '\n')
     profile = plugin_folder / 'Content' / PROFILE_NAME
     version = GROUPED_PROFILE_VERSION if grouped else PROFILE_VERSION
+    if retire_unused_plots:
+        version = SPARSE_GROUPED_PROFILE_VERSION
     profile.write_text(f'{version} {len(parameters)} {len(mapping)}\n' +
                        ' '.join(map(str, mapping)) + '\n')
     bound = sum(index >= 0 for index in mapping)
@@ -308,10 +351,19 @@ def main():
                         help='Group the physical host order by parameter prefix')
     parser.add_argument('--preserve-grouped-slots-from', type=Path,
                         help='Append new bindings after those of an unprojected comparison skin')
+    parser.add_argument('--preserve-adaptive-oscillator-slots-from', type=Path,
+                        help='Include the published scalar-oscillator adaptive bindings')
+    parser.add_argument('--retire-unused-plots', action='store_true',
+                        help='Leave unused legacy plot indices vacant in the preserved mapping')
+    parser.add_argument('--baseline-profile-out',type=Path,
+                        help='Export the preserved pre-change profile for comparison tests')
     args = parser.parse_args()
     sys.path.insert(0, str(args.sdk / 'tools'))
     import gen_ui as ui
-    install(ui, args.plugin, args.parameters, grouped=args.group_by_prefix,prior_tui=args.preserve_grouped_slots_from)
+    install(ui, args.plugin, args.parameters, grouped=args.group_by_prefix,
+            prior_tui=args.preserve_grouped_slots_from,retire_unused_plots=args.retire_unused_plots,
+            baseline_profile=args.baseline_profile_out,
+            scalar_oscillator_tui=args.preserve_adaptive_oscillator_slots_from)
 
 
 if __name__ == '__main__':

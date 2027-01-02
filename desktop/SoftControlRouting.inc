@@ -234,7 +234,8 @@ int softSoundTarget(int slot)const {
         if(expandedOnly(code) && !expanded && !hasSelectedModule)return unavailable;
         const int delayType=getInt(kTISoftDelayTypeIndex);
         const int reverbMode=getInt(kTIReverbModeIndex);
-        if(code==28 && (getBool(kTIDelaySyncIndex) || (expanded && delayType==1)))return unavailable;
+        const bool freeTape=!expanded && delayType>=2 && getBool(kTIRawMatrixEnabledIndex);
+        if(code==28 && ((getBool(kTIDelaySyncIndex) && !freeTape) || (expanded && delayType==1)))return unavailable;
         const bool delay=(code>=27 && code<=31) || code==84;
         const bool reverb=(code>=100 && code<=103) || code==118;
         if(expanded && ((delay && delayType==0 && getInt(kTIDelayModeIndex)==0) ||

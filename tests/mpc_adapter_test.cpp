@@ -814,6 +814,13 @@ void testChoiceWheel() {
     plugin->set(kArpPatternIndex,3);plugin->process(ctx);
     const auto baseline=plugin->internalSaveState();
     for(const auto& choice:kChoicePanelBindings) {
+        // The former oversampling menu keeps reserved handles. Quality is
+        // now a seven-bit knob covered by testNativeDistortionCoordinates.
+        if(choice.target==kDistortionParameters[5]) {
+            check(choice.count==0 && choice.valueCount==0,"the retired Quality menu reserves no selectable rows");
+            continue;
+        }
+        check(choice.count>1 && choice.valueCount>1,"every live wheel menu has selectable rows");
         check(plugin->internalLoadState(baseline.data(),baseline.size()) && reference->internalLoadState(baseline.data(),baseline.size()),"wheel oracle baseline loads");
         plugin->reset();reference->reset();plugin->process(ctx);reference->process(ctx);
         const int savedValue=int(std::lround(plugin->getNormalised(choice.target)*(choice.valueCount-1)));
@@ -2590,11 +2597,27 @@ void testColdOscillatorPlotEdits() {
         }
         return false;
     };
+    std::ifstream marker(mpc::contentPath("virion-adaptive-plot-paths.profile"));
+    std::string profile;
+    const bool nativePaths=std::getline(marker,profile) && profile=="VIRION_ADAPTIVE_PLOT_PATHS_4";
     const auto points=[&] {
-        std::array<float,virion_native_graph::segments(0)+1> result{};
-        for(size_t point=0;point<result.size();++point)
-            result[point]=host.values[size_t(virion_native_graph::parameter(0,int(point)))].load();
-        return result;
+        std::pair<std::array<float,virion_native_graph::segments(0)+1>,
+                  std::array<std::string,virion_plot_paths::scopeChunks>> trace{};
+        if(nativePaths) {
+            for(size_t tile=0;tile<trace.second.size();++tile) {
+                const auto slot=virion_plot_paths::scopeSlot(0,false,tile);
+                const int index=virion_plot_paths::parameterAt(slot);
+                const int physical=plugin->hostParameter(index);
+                check(physical>=0,"the cold oscillator scope has a published native Path tile");
+                char display[32]{};
+                effect.dispatcher(&effect,effGetParamDisplay,physical,0,display,0);
+                trace.second[tile]=display;
+            }
+        } else {
+            for(size_t point=0;point<trace.first.size();++point)
+                trace.first[point]=host.values[size_t(virion_native_graph::parameter(0,int(point)))].load();
+        }
+        return trace;
     };
     const auto load=[&] {
         check(effect.dispatcher(&effect,effSetChunk,0,VstIntPtr(initial.size()),const_cast<uint8_t*>(initial.data()),0)==1 &&
@@ -3383,6 +3406,39 @@ void testSwitchedEffectModes() {
     check(plugin->internalLoadState(legacy.data(),legacy.size()) && plugin->getBool(delayEnabled) &&
           plugin->getInt(kTISoftDelayTypeIndex)==1 && plugin->getInt(kTIDelayModeIndex)==1,
           "an active old Tape preset with a latent Classic Off value stays active");
+    const auto [leftClock,originalLeftClock]=kTapeOriginalChoices[2];
+    {
+        Virion::ChoiceRestoreScope restoring(*plugin);
+        plugin->set(kTIOriginalCharacterPresentIndex,1);
+        plugin->set(leftClock,8);
+        plugin->set(originalLeftClock,12);
+        legacy=parameterPrefixState(*plugin,kParamCount);
+    }
+    check(plugin->internalLoadState(legacy.data(),legacy.size()) && plugin->getInt(originalLeftClock)==12,
+          "bulk recall preserves original Tape Clocked choices outside the editor range");
+    plugin->setNormalised(leftClock,plugin->getNormalised(leftClock));
+    check(plugin->getInt(originalLeftClock)==12,
+          "an unchanged Tape clock host write preserves the original out-of-range byte");
+    const auto& tapeClockPicker=kChoicePanelBindings[size_t(kChoicePanelForControl[size_t(kChoiceOpenForParameter[size_t(leftClock)])])];
+    plugin->set(tapeClockPicker.open,1);
+    plugin->set(tapeClockPicker.cursor,8);
+    plugin->set(tapeClockPicker.confirm,1);
+    const auto pendingTapeChoice=plugin->internalSaveState();
+    check(plugin->internalLoadState(pendingTapeChoice.data(),pendingTapeChoice.size()) &&
+          plugin->getInt(originalLeftClock)==8,
+          "saving an explicit Tape clock re-selection writes the selected byte");
+    constexpr std::array<float,4> editedTapeValues{{3,6,5,2}};
+    for(size_t axis=0;axis<kTapeOriginalChoices.size();++axis) {
+        const auto [editor,original]=kTapeOriginalChoices[axis];
+        const auto before=plugin->getInt(editor);
+        const int selected=before==int(editedTapeValues[axis])?0:int(editedTapeValues[axis]);
+        set(editor,float(selected));
+        if(plugin->getInt(original)!=selected)
+            std::cerr<<"Tape choice "<<axis<<" previous="<<before<<" selected="<<selected
+                     <<" editor="<<plugin->getInt(editor)<<" original="<<plugin->getInt(original)<<'\n';
+        check(plugin->getInt(editor)==selected && plugin->getInt(original)==selected,
+              "a changed Tape menu value updates the corresponding original parameter");
+    }
     std::cout<<"PASS: legacy FX bypass, active-only mode changes, switches, and Tape recall\n";
 }
 
@@ -8677,10 +8733,12 @@ void testCompactHostParameters() {
         const int canonical=plugin.canonicalHostParameter(physical);
         const auto canAutomate=effect->dispatcher(effect,effCanBeAutomated,physical,0,nullptr,0);
         if(canonical<0) {
-            if(reordered)
-                check(std::find(kRetainedInsertBypassParameters.begin(),kRetainedInsertBypassParameters.end(),listed)
-                          !=kRetainedInsertBypassParameters.end(),
-                      "only retired insert bypass slots are holes in a reordered profile");
+            if(reordered) {
+                const bool retiredInsert=std::find(kRetainedInsertBypassParameters.begin(),
+                    kRetainedInsertBypassParameters.end(),listed)!=kRetainedInsertBypassParameters.end();
+                check(retiredInsert || (version=="VIRION_MPC_PARAMETERS_4" && listed==-1),
+                      "reordered holes belong to retained insert slots or a sparse grouped profile");
+            }
             ++holes;
             effect->setParameter(effect,physical,.43f);
             char name[64]={'?'};
@@ -9687,6 +9745,7 @@ int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--picker-undo-test"){testHostedPickerUndo();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-row-clear-test"){testMatrixRowClear();return 0;}
     if(argc==2 && std::string(argv[1])=="--cold-oscillator-plots-test"){testColdOscillatorPlotEdits();return 0;}
+    if(argc==2 && std::string(argv[1])=="--compact-host-surface-test"){testCompactHostParameters();return 0;}
     if(argc==2 && std::string(argv[1])=="--compact-host-parameter-test"){testLegacyOscillator3StateRecall();testColdSoftKnobPresetSteppers();testCompactHostParameters();testCompactPresetCategories();testSoftKnobBrowserRecall();testArpVelocityKnobEcho();testFilterEnvelopeAmountKnobs();testModEnvelopeSlopeState();testMatrixMenuRestore();testEngineProjectSettings();testMatrixDestinationSearchDelivery();testSoftKnobControllerProjectRecall();testSettingsView();testFilterResponseSlope();return 0;}
     if(argc==2 && std::string(argv[1])=="--filter-envelope-amount-test"){testFilterEnvelopeAmountKnobs();return 0;}
     if(argc==2 && std::string(argv[1])=="--mod-envelope-slope-test"){testModEnvelopeSlopeState();return 0;}

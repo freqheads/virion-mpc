@@ -99,6 +99,23 @@ static int emitStoredWavePlots(const char* path) {
 
 int main(int argc,const char* argv[]) {
     if(argc==3 && std::string_view(argv[1])=="--stored-wave-plots")return emitStoredWavePlots(argv[2]);
+    if(argc==2 && std::string_view(argv[1])=="--lfo-plot-samples") {
+        auto plugin=std::make_unique<Virion>(false);
+        std::cout<<std::setprecision(9)<<'[';
+        for(int wave=0;wave<virion_adaptive_plot::lfoChoices;++wave) {
+            std::array<float,virion_visual::wavePoints+1> samples{};
+            virion_native_graph::lfoScope(samples.data(),virion::LfoWave(wave),plugin->previewOscillatorTables());
+            if(wave)std::cout<<',';
+            std::cout<<'[';
+            for(size_t i=0;i<samples.size();++i) {
+                if(i)std::cout<<',';
+                std::cout<<samples[i];
+            }
+            std::cout<<']';
+        }
+        std::cout<<"]\n";
+        return 0;
+    }
     if(argc>=2 && std::string_view(argv[1])=="--dense-table-samples") {
         unsigned slices=100;
         if(argc==3) {

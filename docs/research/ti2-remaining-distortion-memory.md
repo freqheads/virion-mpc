@@ -59,3 +59,26 @@ The [scalar receipt](../validation/ti2-remaining-distortion-memory.json) retains
 source and evidence hashes, exact-PCM/readback gates, address counts and failed
 attempts. It contains no extracted lookup values. Engine-wide fallback removal
 remains incomplete.
+
+## Native lookup from the retained physical owner
+
+The explicit signed-word graph can now run Hard with the executing DSP's
+canonical memory owner. P0B62's two lookup addresses use the same signed
+coordinate and fixed-point interpolation as the existing native kernel. The
+current physical contents take effect even when the original graph reads
+through another alias. If a reached live word is missing, the complete
+word-output transaction rejects without changing audio or graph histories.
+
+Optimized and UBSan runs against the original P506DE each matched 524,288
+words across 4,096 stereo vectors, including 73,333 samples that reached the
+mutable neighbor region. Both DSP memory images received independent authored
+neighbor edits before each vector. Native integration tests check the real
+word-output order, a missing reached word despite a complete legacy snapshot,
+live alias edits, and allocation-free processing. The initial synthetic test
+never reached a mutable word. An explicit higher-drive synthetic fixture
+exercises that branch while retaining the original-resource comparison.
+
+Use `research/check_distortion_classic_word.py --hard-live` to reproduce this
+restricted original comparison. Ordinary Hard playback still needs the
+retained physical source and voice-template owners before it can use this
+path.

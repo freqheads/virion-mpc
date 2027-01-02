@@ -22,6 +22,13 @@ int main(int argc,char** argv){
     check(plugin->groupedHostParameters()==grouped,"profile selects prefix groups");
     AEffect effect{};effect.object=plugin.get();effect.numParams=plugin->publishedParameterCount();
     effect.dispatcher=&virionDispatcher;effect.setParameter=&virionSetParameter;effect.getParameter=&virionGetParameter;
+    std::ifstream projection(mpc::contentPath("virion-mpc-parameters.profile"));
+    std::string profileVersion;
+    if(reordered) {
+        int internal=0,advertised=0;
+        check(bool(projection>>profileVersion>>internal>>advertised) && internal==kParamCount &&
+              advertised==effect.numParams,"the grouped declaration matches the host interface");
+    }
     const std::array<std::string_view,16> groups{{"Main","Osc 1","Osc 2","Osc 3","Osc Mix","Filters","Envelopes","LFO 1","LFO 2","LFO 3","Modulation","Arpeggiator","Effects","Settings","Presets","Editor"}};
     std::array<float,kEditableParameters.size()> original{};
     for(size_t i=0;i<original.size();++i)original[i]=plugin->getNormalised(kEditableParameters[i]);
@@ -29,7 +36,17 @@ int main(int argc,char** argv){
     int lastGroup=-1,bound=0;std::string lastName;
     for(int host=0;host<effect.numParams;++host){
         const int canonical=plugin->canonicalHostParameter(host);
-        if(canonical<0){check(!reordered,"reordered interface has no empty slots");continue;}
+        int listed=-1;
+        if(reordered)check(bool(projection>>listed),"physical slot has a declaration");
+        if(canonical<0) {
+            if(reordered) {
+                const bool legacyInsert=std::find(kRetainedInsertBypassParameters.begin(),
+                    kRetainedInsertBypassParameters.end(),listed)!=kRetainedInsertBypassParameters.end();
+                check(legacyInsert || (profileVersion=="VIRION_MPC_PARAMETERS_4" && listed==-1),
+                      "only explicit vacant grouped slots or retained inserts have no host binding");
+            }
+            continue;
+        }
         ++bound;
         if(reordered || effect.numParams<kParamCount)check(plugin->hostParameter(canonical)==host,"projected host/canonical mappings are bijective");
         if(grouped)check(!isRetiredLegacyModulationParameter(canonical) && !isHostHiddenParameter(canonical),
@@ -60,7 +77,7 @@ int main(int argc,char** argv){
         }
     }
     for(size_t i=0;i<original.size();++i)check(original[i]==plugin->getNormalised(kEditableParameters[i]),"picker queries do not edit sound values");
-    if(reordered)check(bound==effect.numParams,"published surface is dense");
+    if(sorted)check(bound==effect.numParams,"sorted presentation has no vacant slots");
     if(sorted)check(plugin->canonicalHostParameter(0)!=0,"parameter enumeration was genuinely reordered");
     if(grouped){
         check(plugin->canonicalHostParameter(0)==0,"MPC initialization still addresses Patch at slot zero");

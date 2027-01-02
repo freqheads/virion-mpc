@@ -1,10 +1,26 @@
 #pragma once
 #include "ti2_tape_delay_memory.hpp"
+#include "ti2_canonical_memory.hpp"
 #include <dsp_lab/runtime_division.hpp>
 namespace virion::ti2::tape_delay {
 using Audio=std::array<std::array<Word,64>,2>;
 struct Sources {Word mix=0,time=0,sync=0,leftClock=0,rightClock=0,feedback=0,color=0,tuning=0,wow=0;};
 struct Receive {bool applied=false,rebuild=false;Word selector=0;};
+struct PublishedControls {Word selector=0;Sources source;};
+inline constexpr unsigned publishedControlCount=10;
+inline bool validPublishedControlAddress(unsigned address)noexcept {
+ return address>=canonical_memory::Owner::externalBegin &&
+        address<=canonical_memory::Owner::end-publishedControlCount;
+}
+// The actual program's X control block has the X5668E..X56697 layout. The
+// caller supplies its retained address for this graph, not an editor view.
+inline std::optional<PublishedControls> readPublishedControls(
+    const canonical_memory::Owner& memory,unsigned address)noexcept {
+ if(!validPublishedControlAddress(address))return {};
+ const auto* values=memory.initializedSpan(canonical_memory::Area::x,address,publishedControlCount);
+ if(!values)return {};
+ return PublishedControls{values[0],{values[1],values[2],values[3],values[4],values[5],values[6],values[7],values[8],values[9]}};
+}
 // Actual dispatched post-upgrade Y0 values. The existing frontend owns raw
 // edit eligibility, smoothing and graph reconstruction timing.
 inline Receive receive(Sources& s,unsigned rawParameter,Word y0,Word actualRateY45)noexcept {
@@ -12,7 +28,7 @@ inline Receive receive(Sources& s,unsigned rawParameter,Word y0,Word actualRateY
  switch(rawParameter){
  case 266:return {true,true,y0};
  case 113:{I a=I(y0)-0x7e0000;if(a>=0)a*=2;s.mix=transfer((a+0x7e0000)*unit);break;}
- case 114:{const auto value=transfer(2*I(y0)*0x22220);s.time=transfer(shift(std::min(2*I(actualRateY45)*value,I(0x7fc0)*unit),7));break;}
+ case 114:s.time=freeTimeWord(y0,actualRateY45);break;
  case 115:s.feedback=y0;break;
  case 117:s.wow=y0;break;
  case 119:s.color=y0;break;

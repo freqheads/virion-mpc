@@ -28,6 +28,28 @@ and the first stereo arrivals in the ordinary and modulation-routed paths.
 Other rates, fractional/out-of-range tempo and native-authored or comparison
 profiles retain their original Virion time calculation.
 
+## Free and Doppler base timing
+
+Ordinary and modulation-routed imported Tape Free and Doppler use their
+original stereo Time receiver at 44.1 and 48 kHz. The receiver applies the
+original full-Time Q7 cap, the seven stereo ratio pairs, and the 196-sample
+minimum on each tap. The renderer feeds smoothed edits and Time modulation
+into the same receiver at fractional coordinates, so these changes preserve
+the ratio. Tape Time remains active when the preset retains a Classic Delay
+Clock. Cold routed Doppler initializes both taps from the recovered target.
+The warm reader movement, Wow, and remaining wet algorithms still rely on
+the existing renderer pending the retained graph integration.
+
+The original instruction checks cover 1,792 combinations of rate, authored
+Time, and Ratio. They include controls passed through the MPC SDK's normalized
+parameter round trip. Ordinary and routed playback reach the first integer
+sample of the original Q7 target in all 64 static impulse cases. All 64 stored
+Classic Clock contrasts null. Targeted playback checks also cover a tiny
+Time offset, a larger offset with a 1:4 ratio, and the minimum and cap. A
+separate original receiver check adds 924 fractional cases under three
+host anchors, including the raw-zero carrier and both ends of the Time range.
+All three anchors reproduce the corresponding stereo targets exactly.
+
 ## Retained Tape sample visits
 
 The native Tape graph now exposes its 64-word original visit as begin, sample
@@ -47,6 +69,28 @@ The native word-output path now preserves those current words as well.
 This qualifies the signed-word Tape boundary. Ordinary MIDI playback still
 requires a continuous producer for its signed insert words, original control
 cadence and allocation lifecycle before it can select the complete Tape graph.
+
+## Retained program controls
+
+The word-output runtime can now bind a Tape graph to its executing program's
+ten published control words. The controls and the borrowed Tape heap must
+come from the same physical DSP. Each visit reads the current X/Y/P aliases
+and validates the selector. Tests cover missing controls, a second DSP with
+the same addresses, and a conflicting diagnostic snapshot. The separate
+snapshot input remains available for independent comparisons.
+
+Settled snapshots at 44.1 and 48 kHz verified 200 original control receiver
+words and eight allocation transitions. A selector edit updates the pending
+program while older held-note graphs keep their original history and advancing
+delay cursors. A new note opens the new program's allocation. Zero Mix can
+leave an existing allocation active. These observations establish ownership
+for the retained path. Four further runs crossed 44.1 and 48 kHz with raw
+Feedback 0 and 112. With the successor note held and no further edits, both
+banks advanced through the predecessor's note-off and the next 4,096- and
+16,384-frame render chunks. The predecessor was gone by the snapshot after
+the following 65,536-frame chunk, while the successor kept advancing. These
+snapshots bound retirement for the tested programs. Determining its exact
+trigger requires a finer trace of the live program scheduler.
 
 ## Native ownership
 
@@ -161,3 +205,18 @@ runtime change. The first failure remains unresolved intermittent evidence,
 so the full SDK run is not represented as clean. All owned workspaces were
 removed after retaining scalar reports and replay provenance. ARM, hardware,
 desktop VST3 and full TI2 audio parity remain separate qualification.
+
+## Whole-preset follow-up
+
+The three Factory EDM presets with active Tape Free or Doppler were replayed
+with the same verified 0.1.46 resources before and after the stereo Time
+change. The original OsTIrus captures passed the archived source, control,
+event, and audio checks. All six native renders completed.
+
+SW_HseChrd improved by 2.27 dB in attack spectral error and 2.55 dB in
+sustain spectral error. Its tail level moved 1.55 dB farther below the
+reference, and its 88 near-rail attack samples persisted. Disabling only
+the recovered Tape Time receiver reproduced the previous native WAV
+exactly, isolating the change to the Time path. The remaining wet
+processing and upstream gain require separate controls. The other two
+presets and their full-window metrics remain in the private receipt.

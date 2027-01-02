@@ -9,7 +9,6 @@
 #include "ti2_distortion_parameters.hpp"
 #include "ti2_filterbank_carrier.hpp"
 #include "ti2_tape_clock.hpp"
-#include "ti2_tape_delay_word.hpp"
 #include "ti2_vari_slope.hpp"
 #include <complex>
 #include <optional>
@@ -251,9 +250,10 @@ public:
         const auto result=chorus({input.left,input.right},history,phase,depth,mix,profile);
         return {result[0],result[1]};
     }
-    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve,bool classicBandwidthBypass=false,bool tapeDrySend=false) {
+    Stereo processTIDelay(Stereo input,std::array<DelayLine,2>& history,double seconds,double feedback,double mix,bool sendCurve,bool classicBandwidthBypass=false,bool tapeDrySend=false,
+                          const std::array<double,2>* tapeTargets=nullptr) {
         delayStateDirty_=true;
-        const auto result=delay({input.left,input.right},history,sendCurve,seconds,feedback,mix,classicBandwidthBypass,tapeDrySend);
+        const auto result=delay({input.left,input.right},history,sendCurve,seconds,feedback,mix,classicBandwidthBypass,tapeDrySend,tapeTargets);
         if(active(EffectModule::delay))delayPhase_=fract(delayPhase_+settings_.delayModRateHz/rate_);
         return {result[0],result[1]};
     }
@@ -689,13 +689,23 @@ private:
         ++sample_;
         return x;
     }
-    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix,bool classicBandwidthBypass=false,bool tapeDrySend=false){
+    std::array<double,2> delay(std::array<double,2> x,std::array<DelayLine,2>& history,bool applySendCurve,double seconds,double feedback,double mix,bool classicBandwidthBypass=false,bool tapeDrySend=false,
+                               const std::array<double,2>* tapeTargets=nullptr){
         const auto& s=settings_;
+        const bool coldTape=tapeTargets && !active(EffectModule::delay);
         if(!admit(EffectModule::delay,s.delayEnabled&&(s.delayMode||s.delayType)&&mix>0))return x;
+        if(coldTape)delayPrevious_=*tapeTargets;
         recordWetWork(EffectModule::delay);
         const double mod=.001*s.delayModDepthMs*wave(s.delayWaveform,delayPhase_);std::array<double,2> wet{};
         const double timeScale=s.delayType==1?1.:seconds/delayTime_;
-        for(unsigned c=0;c<2;++c){const double target=std::clamp((c?delayR_:delayL_)*timeScale+mod,.0001,8.);const double smooth=s.delayType==3?.0001:.01;delayPrevious_[c]+=smooth*(target-delayPrevious_[c]);const double readSeconds=s.delayType==3?delayPrevious_[c]:target;wet[c]=history[c].read(rate_*readSeconds);}
+        for(unsigned c=0;c<2;++c) {
+            const double base=tapeTargets?(*tapeTargets)[c]:(c?delayR_:delayL_)*timeScale;
+            const double target=std::clamp(base+mod,.0001,8.);
+            const double smooth=s.delayType==3?.0001:.01;
+            delayPrevious_[c]+=smooth*(target-delayPrevious_[c]);
+            const double readSeconds=s.delayType==3?delayPrevious_[c]:target;
+            wet[c]=history[c].read(rate_*readSeconds);
+        }
         // Audible taps retain their equal-power sum. Recirculate their mean:
         // otherwise N coherent taps multiply feedback by sqrt(N), making
         // legal feedback settings grow during silence until the ring clips.
@@ -725,7 +735,8 @@ private:
     }
     void configureDelayTimes() {
         const auto& s=settings_;
-        delayTime_=s.delaySync?std::clamp(60*s.delayBeats/tempo_,.001,8.):s.delaySeconds;
+        const bool classicClock=s.delaySync && !(tiTapeClockProfile_ && s.delayType>=2);
+        delayTime_=classicClock?std::clamp(60*s.delayBeats/tempo_,.001,8.):s.delaySeconds;
         static constexpr double clocks[]{.125,.25,.5,.75,1,1.25,1.5,1.75,2};
         static constexpr double ratios[]{.25,.5,.75,1,4./3,2,4};
         delayL_=delayR_=delayTime_;

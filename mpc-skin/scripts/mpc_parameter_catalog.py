@@ -22,7 +22,18 @@ MOD_ENVELOPE_SLOPES = ('modEnvelope0.slope','modEnvelope1.slope')
 ENVELOPE_SLOPES = {'amplitude': 'ti2Amplitude3', 'filterEnvelope': 'filterEnvelopeSlope',
                    **{key.split('.')[0]: key for key in MOD_ENVELOPE_SLOPES}}
 ENVELOPE_FADE_LEVELS = tuple(f'visual.envelope.{prefix}.fade' for prefix in ENVELOPE_SLOPES)
+ENVELOPE_ATTACK_PATHS = ('mask', 'strokeFirst', 'strokeSecond')
+ENVELOPE_FADE_PATHS = ('fadeLeftFirst', 'fadeLeftSecond', 'fadeRightFirst', 'fadeRightSecond')
+ENVELOPE_PLOT_PATHS = ENVELOPE_ATTACK_PATHS + ENVELOPE_FADE_PATHS
+ENVELOPE_PLOT_VIEWS = (
+    *((prefix, 'summary', 280, 70, 1, 2) for prefix in ('amplitude', 'filterEnvelope')),
+    *((prefix, 'detail', 1204, 112, 24, 5) for prefix in ENVELOPE_SLOPES),
+)
 MATRIX_CLEAR_CONTROLS = ('ui.tiMatrix.clearCommand', 'ui.tiMatrix.clearPending')
+
+
+def envelope_plot_key(prefix, view, path):
+    return f'visual.envelope.{prefix}.{view}.plot.{path}'
 
 
 def host_name(parameter):
@@ -102,5 +113,8 @@ def sort_key(index, parameters):
         appended = 19
     if identity.startswith('visual.eqPath.'):
         appended = 20
+    if identity.startswith('visual.envelope.') and '.plot.' in identity:
+        # Append the envelope paths after the established oscillator and filter carriers.
+        return 21, GROUPS.index('Editor'), True, '', index
     # Keep Patch at its existing host index 0.
     return appended, GROUPS.index(group(parameter)), index != 0, host_name(parameter).casefold(), index

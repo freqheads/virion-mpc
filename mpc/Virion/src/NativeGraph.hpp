@@ -14,6 +14,8 @@ constexpr int pointCount=3*97+2*289+2*97;
 constexpr int scopePeriods=4;
 constexpr int lfoScopePeriods=3;
 constexpr size_t tableActiveStart=kNativeTableLayers*kNativeTablePoints;
+// MAIN and OSC share the same 13 levels for the native Envelope highlight.
+constexpr size_t tableActiveStride=2;
 constexpr size_t tableReferenceSize=kNativeTableReferenceLayers*kNativeTableReferencePoints;
 constexpr size_t tableFocusDepth=tableReferenceSize;
 static_assert(tableFocusDepth<tableActiveStart);

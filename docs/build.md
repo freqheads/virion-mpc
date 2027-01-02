@@ -173,6 +173,16 @@ the matching samples. HyperSaw selects the nearest stored display trace.
 The filter plot combines its precomputed frequency basis with the current
 filter coefficients, so the curves stay live as Cutoff and Res change.
 
+Add `--adaptive-plot-paths` to a grouped all-target MPC build for native Paths
+on the oscillator and filter plots, cached LFO outlines, and linear Attack and
+signed Fade envelope displays. Wavetable highlights use live native Paths
+with 30 pre-rendered reference traces. MAIN and OSC use the same waveform
+samples, drawn at each viewport’s size.
+
+The separate `--all-plot-paths` profile uses closed live Paths and 50 wavetable
+reference traces. Both profiles require the native oscillator and wavetable
+resources.
+
 The native target checks the MPC wrapper on your computer. Native amplitude
 and filter envelope controls require the extracted envelope resource. Native
 amplitude velocity also requires its version-3-or-later lookup guard; validation

@@ -96,6 +96,10 @@ double plain(const virion::Patch& p,std::string_view id){
  if(id=="tiModulation.lfo2.amount")return double(p.tiModulation.lfos[2].amount);
  if(id=="tiModulation.lfo2.fade")return double(p.tiModulation.lfos[2].fade);
  if(id=="tiModulation.unisonLfoPhase")return double(p.tiModulation.unisonLfoPhase);
+ if(id=="effects.delayType")return p.effects.delayType;
+ if(id=="effects.tapeRatio")return p.effects.tapeRatio;
+ if(id=="effects.tapeLeftClock")return p.effects.tapeLeftClock;
+ if(id=="effects.tapeRightClock")return p.effects.tapeRightClock;
  if(id=="effects.ti2PhaserFrequencyRaw")return double(p.effects.ti2PhaserFrequencyRaw);
  if(id=="effects.ti2PhaserDepthRaw")return double(p.effects.ti2PhaserDepthRaw);
  if(id=="effects.ti2PhaserSpreadRaw")return double(p.effects.ti2PhaserSpreadRaw);

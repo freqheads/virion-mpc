@@ -18,7 +18,9 @@ int main(int argc,char**argv){try{
  const auto reg=[&](EReg reg){TReg24 value;if(!dsp.readReg(reg,value))throw std::runtime_error("register read");return unsigned(value.var);};
  std::mt19937 random(0x53e1401);const auto word=[&](){return int(dsp_lab::sign_extend(random()&0xffffffu,24));};
  std::vector<int> x(0xc0000),y(0x20000),code(0x20000),expectedX(x.size()),expectedY(y.size()),expectedCode(code.size());
- using Journal=dsp_lab::runtime::IndexedWriteJournal<int,unsigned,8192>;auto journal=std::make_unique<Journal>();std::uint64_t checks=0,scenarios=0;
+ using Journal=dsp_lab::runtime::IndexedWriteJournal<int,unsigned,8192>;
+ auto journal=std::make_unique<Journal>(), cleanupJournal=std::make_unique<Journal>();
+ std::uint64_t checks=0,scenarios=0,retirements=0;
  for(unsigned test=0;test<768;++test){
   const unsigned entry=std::array<unsigned,12>{{0x51acd,0x56261,0x55add,0x548be,0x54691,0x5c85e,0x5c867,0x55132,0x542eb,0x54bfc,0x54bfd,0x542b8}}[(test/16)%12];
   p::Registers input;input.m.fill(test&128?0x12ffff:0xffffff);for(unsigned i=0;i<8;++i){input.r[i]=0x74000+(random()&255);input.n[i]=random()&0xffffffu;}
@@ -54,7 +56,33 @@ int main(int argc,char**argv){try{
   if(!result){std::cerr<<"rejected test="<<test<<" entry="<<std::hex<<entry<<" status="<<int(result.status)<<" endpoint="<<result.endpoint<<'\n';return 1;}
   const unsigned stop=0x1ef2;
   for(unsigned i=0;i<journal->size();++i){const auto e=*journal->at(i);const auto area=e.address>>24,at=e.address&0xffffffu;if(area==0&&at==0xffffe0)expectedControl=e.value;else (area==2?expectedCode:area==1?expectedY:expectedX).at(at)=e.value;}
-  dsp.setPC(0x1ef0);unsigned steps=0;if(stop==entry){dsp.execInterpreter();dsp.execInterpreter();}while(unsigned(dsp.getPC().var)!=stop&&steps++<2000000)dsp.execInterpreter();if(unsigned(dsp.getPC().var)!=stop)throw std::runtime_error("watchdog");
+  std::optional<p::RetiredProgram> nativeRetired,originalRetired;
+  if(entry==0x542b8){
+   auto cleanup=input;
+   cleanupJournal->clear();
+   const auto metadata=p::process(entry,cleanup,read,*cleanupJournal);
+   if(!metadata||!metadata.retiredProgram||cleanupJournal->size()!=journal->size())
+    throw std::runtime_error("native cleanup retirement witness missing");
+   nativeRetired=metadata.retiredProgram;
+  }
+  dsp.setPC(0x1ef0);
+  unsigned steps=0,contextReturn=0;
+  while(unsigned(dsp.getPC().var)!=stop&&steps++<2000000){
+   const auto pc=unsigned(dsp.getPC().var);
+   if(entry==0x542b8&&!originalRetired){
+    if(pc==0x5430b)contextReturn=reg(Reg_SSH);
+    if(contextReturn&&pc==contextReturn)
+     originalRetired=p::RetiredProgram{unsigned(get(MemArea_X,0x54133)),get(MemArea_X,0x1f3a)};
+   }
+   dsp.execInterpreter();
+  }
+  if(unsigned(dsp.getPC().var)!=stop)throw std::runtime_error("watchdog");
+  if(entry==0x542b8){
+   if(!originalRetired||nativeRetired->program!=originalRetired->program||
+      nativeRetired->identity!=originalRetired->identity||get(MemArea_X,0x54133)!=0)
+    throw std::runtime_error("retirement address or identity differs from the original cleanup");
+   ++retirements;
+  }
   const auto check=[&](EMemArea area,unsigned at,int predicted){++checks;const auto actual=get(area,at);if(actual!=predicted){std::cerr<<"memory test="<<test<<" entry="<<std::hex<<entry<<" area="<<unsigned(area)<<" address="<<at<<" native="<<predicted<<" original="<<actual<<'\n';throw std::runtime_error("memory mismatch");}};
   for(unsigned i=0;i<x.size();++i)check(MemArea_X,i,expectedX[i]);for(unsigned i=0;i<y.size();++i){check(MemArea_Y,i,expectedY[i]);check(MemArea_P,i,expectedCode[i]);}
   if(int(dsp_lab::sign_extend(px.getDMA().getDCR(3),24))!=expectedControl)throw std::runtime_error("DMA control mismatch");++checks;
@@ -63,5 +91,5 @@ int main(int argc,char**argv){try{
   for(unsigned i=0;i<2;++i){++checks;TReg56 value;dsp.readReg(i?Reg_B:Reg_A,value);const auto actual=dsp_lab::sign_extend(value.var,56),wanted=i?native.b:native.a;if(actual!=wanted){std::cerr<<"accumulator test="<<test<<" index="<<i<<" native="<<std::hex<<wanted<<" original="<<actual<<'\n';return 1;}}
   TReg5 sc;if(!dsp.readReg(Reg_SC,sc)||unsigned(sc.var)!=0||reg(Reg_SP)!=0||reg(Reg_LA)!=0x12345||reg(Reg_LC)!=7||dsp.hasPendingInterrupts())throw std::runtime_error("stack/loop return mismatch");++scenarios;
  }
- std::cout<<"PASS native cleanup CPU bodies, part matrix clear, small synchronous list frees, inactive DMA-control write, empty deferred chains and program unlink; full physical P/X/Y and R/N/M/data/accumulators scenarios="<<scenarios<<" checks="<<checks<<" max_error=0\n";
+ std::cout<<"PASS native cleanup CPU bodies, part matrix clear, small synchronous list frees, inactive DMA-control write, empty deferred chains and program unlink; full physical P/X/Y and R/N/M/data/accumulators scenarios="<<scenarios<<" retired_programs="<<retirements<<" checks="<<checks<<" max_error=0\n";
  }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}

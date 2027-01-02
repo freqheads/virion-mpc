@@ -384,9 +384,8 @@ def browser(c):
     list_gate='IndexedEnabling/0/2/'+search_open
     keyboard_gate='IndexedEnabling/1/2/'+search_open
 
-    def entry(index,key,kids,bounds,actions,*,background='00000000',background_image='',focused_image=''):
+    def entry(index,key,kids,bounds,actions,*,background='00000000',background_image=''):
         c.define(key,kids,actions,background=background,background_image=background_image,
-                 focused_image=focused_image,
                  fine_wheel=index in (cursor,category_cursor))
         return picker.component(ui,key,key,bounds,target=f'Parameter {index}',focus='Yes')
 
@@ -443,10 +442,8 @@ def browser(c):
         if c.page.get('main_overview'):
             step=b['browser.previous' if command==1 else 'browser.next']
             handle=f'Parameter {step}'
-            # Keep the outline in the background image so a Focus widget
-            # cannot cover the arrows, and keep focus on the step command.
-            c.children.append(entry(step,name,[],bounds,picker.toggle_actions(ui,handle),
-                background_image=face,focused_image=f'preset-step-{command}-focus.png'))
+            c.children.append(picker.command_button(ui,name,1,bounds,handle,
+                f'preset-step-{command}-focus.png',off=face,group_size=1,focus='Yes',invalid='Show'))
         else:
             c.children.append(picker.command_button(ui,name,command,bounds,search_command,face))
     for x,w in [(24,280),(456,736)]:

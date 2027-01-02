@@ -57,6 +57,9 @@ static void activeGraph() {
     for(unsigned model:{5u,6u,7u,8u})for(unsigned color:{1u,2u,4u,5u,6u}) {
         s.graph.filterbank=wo::Branch::present;s.graph.character=wo::Branch::present;s.graph.characterSelector=color;
         s.filterbank=*fb::storedControls({model,127,64,64,64,64,64});
+        auto wrongRate=s;
+        wrongRate.rateWord=f.denominator.rateWords[0];
+        assert(wo::admit(r,wrongRate)==wo::Status::invalidInput);
         auto runtime=std::make_unique<wo::Runtime>();auto output=std::make_unique<wo::SingleOutputOwner>();
         assert(runtime->construct(r,s)==wo::Status::applied&&output->construct(r,s.single,{})==wo::Status::applied);
         auto coefficients=fb::XFadeProcessor::generate(s.filterbank,s.rateWord,f.controls,f.denominator);assert(coefficients);

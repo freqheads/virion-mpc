@@ -69,6 +69,9 @@ struct Visit {
     std::optional<distortion_classic_word::Resources> classicDistortionResources;
     std::optional<distortion_classic_word::CommonResources> commonDistortionResources;
     std::optional<ti2_filterbank::comb::canonical::Context> filterbankCombMemoryContext;
+    // Borrowed for this process call only. A bound Tape graph reads this
+    // executing DSP's current program bank instead of a diagnostic snapshot.
+    const canonical_memory::Owner* tapeDelayControlOwner=nullptr;
 };
 struct Result {
     Stereo words{};
@@ -495,16 +498,34 @@ private:
         std::optional<tape_delay::Context> tapeContext;tape_delay::Graph tapeNext;
         if(setup_.graph.postWatch==Branch::present&&setup_.graph.postWatchSelector>0) {
             if(combStaged)return Status::missingMemory; // bounded Comb has no canonical staged heap
-            if(!visit.tapeDelayContext||!visit.tapeDelaySources)return Status::invalidInput;
+            if(!visit.tapeDelayContext)return Status::invalidInput;
             auto context=*visit.tapeDelayContext;context.activity1F48=program.reload;
             if(!context.valid())return Status::invalidInput;
+            auto sources=visit.tapeDelaySources;
+            if(setup_.tapeDelayControlAddress) {
+                if(sources)return Status::invalidInput;
+                if(!visit.tapeDelayControlOwner)return Status::missingMemory;
+                const auto& owner=*visit.tapeDelayControlOwner;
+                const auto& heap=context.memory;
+                // The original control bank and Tape history belong to the
+                // same DSP. Check the base of the already initialized borrow.
+                if(heap.base<canonical_memory::Owner::externalBegin || heap.base>=canonical_memory::Owner::end ||
+                   !heap.count || heap.count>canonical_memory::Owner::end-heap.base ||
+                   owner.initializedSpan(canonical_memory::Area::x,heap.base,1)!=heap.data)
+                    return Status::ownerMismatch;
+                const auto controls=tape_delay::readPublishedControls(owner,*setup_.tapeDelayControlAddress);
+                if(!controls)return Status::missingMemory;
+                if(controls->selector!=Word(setup_.graph.postWatchSelector*65536u))return Status::ownerMismatch;
+                sources=controls->source;
+            }
+            if(!sources)return Status::invalidInput;
             const auto same=[&](const classic_delay::Memory& m){return m.data==context.memory.data&&m.base==context.memory.base&&m.count==context.memory.count;};
             if(output.classicReverb_.graph()&&(!visit.classicReverbContext||!visit.classicReverbContext->common.memory||!same(*visit.classicReverbContext->common.memory)))return Status::missingMemory;
             if(visit.raw511LateDelayContext&&!same(visit.raw511LateDelayContext->memory))return Status::missingMemory;
             if(globals){const auto base=frequencyShiftContext?frequencyShiftContext:ringContext?ringContext:globals->snapshot();if(!base)return Status::uninitialized;context.random=modernContext?tape_delay::Random{modernContext->y[0x4a],modernContext->y[0x4b]}:tape_delay::Random{base->randomY4A,base->randomY4B};}
             if(!sameCombAperture(context.memory)||!sameEqAperture(context.memory)||!sameChorusAperture(context.memory))return Status::missingMemory;
             const auto earlierTape=[&](unsigned at)->std::optional<Word>{if(modernContext)if(const auto w=modernChorus_.stagedGraph()->writes().latest(at))return w;if(chorusWrites)if(const auto w=chorusWrites->latest(at))return w;if(eqPhaserWrites)if(const auto w=eqPhaserWrites->latest(at))return w;if(combWrites)if(const auto w=combWrites->latest(at))return w;return context.priorWrites?context.priorWrites->latest(at):std::nullopt;};
-            if(!tape_.process(tapeNext,resources_.tapeDelay->tables,resources_.tapeDelay->controls,*visit.tapeDelaySources,context,words,words,earlierTape))return Status::invalidInput;
+            if(!tape_.process(tapeNext,resources_.tapeDelay->tables,resources_.tapeDelay->controls,*sources,context,words,words,earlierTape))return Status::invalidInput;
             program.reload=context.activity1F48;context.priorWrites=nullptr;tapeContext=context;
         } else if(setup_.graph.postWatch==Branch::present) {
             if(output.classicDelay_.graph()) {

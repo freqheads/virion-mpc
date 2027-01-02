@@ -14,7 +14,9 @@ import mpc_source_grid
 import mpc_source_panels
 import mpc_settings_view
 from mpc_choice_panels import PAGE_SIZE
-from mpc_parameter_catalog import BROWSER_CATEGORY_PICKER, BROWSER_CURRENT_CATEGORIES, ENVELOPE_SLOPES, FILTER_ENVELOPE_AMOUNT_CONTROLS, MOD_ENVELOPE_SLOPES
+from mpc_parameter_catalog import (BROWSER_CATEGORY_PICKER, BROWSER_CURRENT_CATEGORIES,
+    ENVELOPE_ATTACK_PATHS, ENVELOPE_PLOT_PATHS, ENVELOPE_PLOT_VIEWS, ENVELOPE_SLOPES,
+    FILTER_ENVELOPE_AMOUNT_CONTROLS, MOD_ENVELOPE_SLOPES, envelope_plot_key)
 import argparse
 import json
 import math
@@ -687,6 +689,14 @@ def generate_header(parameters):
            'inline constexpr std::array<EnvelopeFadeBinding,4> kEnvelopeFadeBindings{{'+
                ','.join(f'{{{byid[prefix+".sustain"]},{byid[slope]},{byid[f"visual.envelope.{prefix}.fade"]}}}'
                         for prefix,slope in ENVELOPE_SLOPES.items())+'}};',
+           'struct EnvelopePlotBinding {int attack,decay,sustain,slope,first,width,height,handleSize,lineWidth;};',
+           f'constexpr int kEnvelopeAttackPathCount={len(ENVELOPE_ATTACK_PATHS)};',
+           f'constexpr int kEnvelopePathsPerView={len(ENVELOPE_PLOT_PATHS)};',
+           f'inline constexpr std::array<EnvelopePlotBinding,{len(ENVELOPE_PLOT_VIEWS)}> kEnvelopePlotBindings{{{{'+
+               ','.join(f'{{{byid[prefix+".attack"]},{byid[prefix+".decay"]},{byid[prefix+".sustain"]},'
+                        f'{byid[ENVELOPE_SLOPES[prefix]]},{byid[envelope_plot_key(prefix,view,ENVELOPE_PLOT_PATHS[0])]},'
+                        f'{width},{height},{handle},{line}}}'
+                        for prefix,view,width,height,handle,line in ENVELOPE_PLOT_VIEWS)+'}};',
            'struct FilterEnvelopeAmountBinding {int knob,depth,positive;};',
            'inline constexpr std::array<FilterEnvelopeAmountBinding,2> kFilterEnvelopeAmountBindings{{'+
                ','.join('{'+','.join(str(byid[key]) for key in (knob,f'filter{number}EnvelopeOctaves',
@@ -761,6 +771,9 @@ def generate_header(parameters):
            f'constexpr int kCharacterTypeIndex={byid["effects.characterType"]};',
            f'constexpr int kTIOriginalCharacterTypeIndex={byid["ti2OriginalRaw282"]};',
            f'constexpr int kTIOriginalCharacterPresentIndex={byid["ti2OriginalPresent"]};',
+           'inline constexpr std::array<std::array<int,2>,4> kTapeOriginalChoices{{'+','.join(
+               '{{'+str(byid[f'effects.{key}'])+','+str(byid[f'ti2OriginalRaw{ordinal}'])+'}}'
+               for key,ordinal in (('delayType',266),('tapeRatio',268),('tapeLeftClock',269),('tapeRightClock',270)))+'}};',
            f'constexpr int kTI2CharacterRawValidIndex={byid["effects.ti2CharacterRawValid"]};',
            'struct TIPitchBinding {int editor,raw,original;unsigned axis;};',
            'inline constexpr std::array<TIPitchBinding,8> kTIPitchBindings{{'+','.join(
@@ -1902,6 +1915,13 @@ def main():
         if identity not in existing:
             parameters.append(dict(id=identity,name=f'EQ Curve Segment {segment+1:02d}',
                                    kind='float',min=0,max=1,default=0,scale=1,unit='',readonly=True))
+    existing_ids={p['id'] for p in parameters}
+    for prefix,view,*_ in ENVELOPE_PLOT_VIEWS:
+        for path in ENVELOPE_PLOT_PATHS:
+            identity=envelope_plot_key(prefix,view,path)
+            if identity not in existing_ids:
+                parameters.append(dict(id=identity,name=f'{ENVELOPE_PREFIXES[prefix]} {view.title()} Plot',
+                                       kind='float',min=0,max=1,default=0,scale=1,unit='',readonly=True))
     configure_native_mpc_aliases(parameters,previous_aliases)
     schema.write_text(json.dumps(parameters,indent=2)+'\n');generate_header(parameters)
     print(f'{len(fields)} native fields, {len(parameters)} total parameters; every native field bound.')
