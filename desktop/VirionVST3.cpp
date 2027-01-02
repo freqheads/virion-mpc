@@ -227,6 +227,7 @@ public:
                 }
             }
             tempo_ = 120.;
+            wasPlaying_=false;
             renderable_ = engine_->setPatch(state_.patch,state_.sourceMask);
         } catch (...) {
             engine_.reset();
@@ -303,6 +304,11 @@ public:
         }
 
         takePendingState();
+        if (engine_ && data.processContext) {
+            const bool playing=(data.processContext->state&ProcessContext::kPlaying)!=0;
+            if (wasPlaying_ && !playing) engine_->allNotesOff();
+            wasPlaying_=playing;
+        }
         if (engine_ && data.processContext && (data.processContext->state & ProcessContext::kTempoValid)
             && std::isfinite(data.processContext->tempo) && data.processContext->tempo > 0.) {
             const auto hostTempo = std::clamp(data.processContext->tempo, 20., 300.);
@@ -469,18 +475,11 @@ private:
         switch (controller) {
         case kPitchBend: engine_->midiPitchBend(value * 2. - 1.); break;
         case kAfterTouch: engine_->aftertouch(value); break;
-        case 120: engine_->panic(); converter_.clearHistory(); break;
-        case 121:
-            engine_->midiPitchBend(0.);
-            engine_->aftertouch(0.);
-            engine_->midiController(7, 1.);
-            for (const auto cc : tiMatrixControllers) engine_->midiController(cc, 0.);
-            break;
-        case 123: engine_->allNotesOff(); break;
-        default: engine_->midiController(unsigned(controller), value); break;
+        default: engine_->midiControllerByte(unsigned(controller),unsigned(std::lround(value*127.))); break;
         }
     }
 
+    bool wasPlaying_=false;
     std::unique_ptr<Engine> engine_;
     NativeOutputRate converter_;
     State state_;
@@ -625,6 +624,7 @@ public:
             if (!restored) return kResultFalse;
             browser_ = std::move(restored->settings);
             EditControllerEx1::setParamNormalized(2000, restored->page);
+            ++plotRevision_;
             return kResultOk;
         } catch (...) { return kResultFalse; }
     }
@@ -724,6 +724,7 @@ public:
         return *plotEngine_;
     }
 
+    void editorSettingsChanged() {++plotRevision_;setDirty(true);}
     BrowserSettings& browserSettings() noexcept { return browser_; }
     const std::vector<Program>& programs() const noexcept { return desktopContent().programs(); }
     const Program& currentProgramEntry() { return programs()[programIndex(getParamNormalized(programParameterId))]; }

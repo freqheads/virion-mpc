@@ -37,6 +37,7 @@ struct Owner {
     void editSoftParameter(unsigned,unsigned,double next){value=next;++edits;++revision;}
     std::string softCaption(unsigned slot)const {return settings.softNames[slot].empty()?"Patch Volume":settings.softNames[slot];}
     std::string softReadout(unsigned)const {return std::to_string(value);}
+    void editorSettingsChanged(){++revision;}
     auto& browserSettings() { return settings; }
     const auto& programs() const { return library; }
     const auto& currentProgramEntry() const { return library[selected]; }
@@ -115,6 +116,7 @@ int main() {
     soft.valueChanged(knob);
     require(owner.edits==0,"A soft readback without a gesture cannot alter sound");
     soft.controlBeginEdit(knob);
+    knob->setValueNormalized(.75);
     soft.valueChanged(knob);
     require(owner.edits==1 && owner.value==.75 && owner.begins==1,"Soft gesture edits the canonical host target");
     owner.target=10001;

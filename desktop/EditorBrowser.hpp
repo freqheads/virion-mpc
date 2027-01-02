@@ -59,6 +59,7 @@ public:
                     search_->setText(text.c_str());
                 }
                 owner_.browserSettings().search = std::move(text);
+                owner_.editorSettingsChanged();
             }
             refresh();
             break;
@@ -73,6 +74,7 @@ public:
                 const auto selected=unsigned(category_->getCurrentIndex());
                 settings.selectedCategories=selected ? settings.selectedCategories^(1u<<selected) : 0u;
                 settings.category=0;
+                owner_.editorSettingsChanged();
             }
             refresh();
             break;
@@ -81,6 +83,7 @@ public:
                 const auto& program = owner_.currentProgramEntry();
                 auto& favorites = owner_.browserSettings().favorites;
                 if (!favorites.erase(program.favoriteKey)) favorites.insert(program.favoriteKey);
+                owner_.editorSettingsChanged();
                 refresh();
             }
             break;

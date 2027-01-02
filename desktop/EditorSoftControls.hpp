@@ -1,6 +1,7 @@
 #pragma once
 #include "vstgui/lib/controls/ctextedit.h"
 #include "vstgui/lib/cvstguitimer.h"
+#include "vstgui/lib/cframe.h"
 #include "vstgui/lib/controls/ctextlabel.h"
 #include "vstgui/uidescription/icontroller.h"
 
@@ -60,6 +61,7 @@ public:
                 text.resize(length);
             }
             owner_.browserSettings().softNames[unsigned(name)] = text;
+            owner_.editorSettingsChanged();
             names_[unsigned(name)]->setText(text.c_str());
             refresh();
             return;
@@ -82,6 +84,8 @@ private:
                 knobs_[slot]->setAlphaValue(target >= 0 ? 1.f : .35f);
                 knobs_[slot]->invalid();
             }
+            if (names_[slot] && (!names_[slot]->getFrame() || names_[slot]->getFrame()->getFocusView()!=names_[slot]))
+                names_[slot]->setText(owner_.browserSettings().softNames[slot].c_str());
             if (labels_[slot]) { labels_[slot]->setText(owner_.softCaption(slot).c_str()); labels_[slot]->invalid(); }
             if (readouts_[slot]) { readouts_[slot]->setText(owner_.softReadout(slot).c_str()); readouts_[slot]->invalid(); }
         }

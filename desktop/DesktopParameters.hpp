@@ -158,9 +158,9 @@ template<auto Group, auto Member, std::size_t Stage>
 constexpr Parameter envelope(std::uint32_t id, const char* title) {
     constexpr bool amplitude = Group == &Patch::amplitude;
     return {id, title, "", 127, 0., 127., Mapping::linear, nullptr,
-            [](const Patch& patch) noexcept { return double(ti2::envelopeParameter(patch, amplitude, Stage)); },
+            [](const Patch& patch) noexcept { return double(ti2::envelopeParameter(patch, Group == &Patch::amplitude, Stage)); },
             [](Patch& patch, double plain) noexcept {
-                ti2::setEnvelopeParameter(patch, amplitude, Stage, unsigned(plain));
+                ti2::setEnvelopeParameter(patch, Group == &Patch::amplitude, Stage, unsigned(plain));
             }, std::int16_t((amplitude ? 59 : 54) + Stage)};
 }
 

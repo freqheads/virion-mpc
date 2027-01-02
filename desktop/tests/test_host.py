@@ -134,6 +134,15 @@ def check_midi_controllers(bundle):
     ])
     require(rms(sustained, rate, 0.55, 0.65) > 1e-3, "MIDI sustain did not keep the released note sounding")
     require(rms(sustained, rate, 1.10, 1.20) < 1e-5, "MIDI sustain release left a hanging note")
+    original_reset = render(synth, rate, controllers=[
+        Message("control_change", control=64, value=127, time=0.30),
+        Message("control_change", control=121, value=0, time=0.45),
+        Message("control_change", control=64, value=0, time=0.68),
+    ])
+    require(rms(original_reset, rate, 0.55, 0.65) > 1e-3,
+            "CC121 must preserve the shared TI2/MPC no-op rule and the held sustain")
+    killed = render(synth, rate, controllers=[Message("control_change", control=120, value=0, time=0.30)])
+    require(rms(killed, rate, 0.55, 0.65) < 1e-5, "CC120 did not reach shared all-sound-off handling")
 
 
 def check_edm(bundle):
