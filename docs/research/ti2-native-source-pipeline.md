@@ -326,7 +326,7 @@ expanded phase history. Slave requires the Classic atlas even when OSC2 is Saw.
 
 | Source | Normal playback | Remaining integration |
 | --- | --- | --- |
-| Classic pair, Sync, FM and Sub | `oscillatorSample`, `oscillatorAt` and the normal source mixer still use portable waveform or control processing in some modes. | Use the recovered P430 owner and qualified mixed Split routing in normal playback. |
+| Classic pair, Sync, FM and Sub | Eligible imported Classic pairs use the [recovered keyfollow slope](ti2-classic-keyfollow.md). `oscillatorSample`, `oscillatorAt` and the normal source mixer still use portable processing in some modes. | Use the recovered P430 owner and qualified mixed Split routing in normal playback. |
 | OSC3 and Slave | `oscillatorSlaveSample` and the ordinary OSC3 renderer still approximate the third-source path, including its shared waveform, pitch and phase history. | Reach P56421/P4F946 from normal note admission and retain the expanded voice owner through release and reuse. |
 | HyperSaw | Active HyperSaw uses the native Curve, Sub Mix and applicable Cross-Sync resources. | Route live descriptor and controller words, random state, pitch and quality changes through the original compiled graph schedule. |
 | Wavetable and Wave PWM | TI2 modes use the selected decoded identity and native word samplers. Eligible OSC2 notes use recovered high-Fine pitch and immediate ROM reads. Other starts still use the modeled cache wait. | Use the current TI2 cache descriptors and actual loader, cache service, partial-table and retirement events. Connect compiled source controls and history. |

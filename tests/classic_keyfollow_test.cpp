@@ -28,23 +28,40 @@ virion::ti2::OscillatorTables hyperTables(){
     return t;
 }
 struct OriginalResources { virion::ti2::OscillatorTables oscillators;virion::ti2::WaveLibrary waves; };
-Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resources=false,int profile=1,const OriginalResources* original=nullptr,int highFine=-1,int classicPitch=-1){
-    virion::Engine e;
-    if(profile>=0)check(e.setTI2ClassicKeyfollow(profile!=0),"explicit instance profile configures before notes");
+Audio render(const virion::Patch& p,unsigned note,unsigned block=256,bool resources=false,int profile=1,
+             const OriginalResources* original=nullptr,int highFine=-1,int classicPitch=-1,bool bank=false,
+             std::optional<unsigned> phaseEdit={}){
+    auto primary=std::make_unique<virion::Engine>();
+    if(profile>=0)check(primary->setTI2ClassicKeyfollow(profile!=0),"explicit instance profile configures before notes");
     if(original){
-        check(e.setTI2Waves(original->waves)&&e.setTI2OscillatorTables(original->oscillators),"original pitch resources bind");
+        check(primary->setTI2Waves(original->waves)&&primary->setTI2OscillatorTables(original->oscillators),"original pitch resources bind");
     } else if(resources){
         virion::ti2::WaveLibrary w;w.indexSharpness.fill(32768);
         auto& table=w.waves[1];table.frames=1;table.bands.push_back({0x7fffff,2,2,false});
         table.samples={-4194304,0,4194304,0,-4194304,0};
-        check(e.setTI2Waves(w)&&e.setTI2OscillatorTables(hyperTables()),"authored advanced resources bind");
+        check(primary->setTI2Waves(w)&&primary->setTI2OscillatorTables(hyperTables()),"authored advanced resources bind");
     }
-    if(highFine>=0)check(e.setTI2HighFinePitch(highFine!=0),"high-fine instance profile configures before notes");
-    if(classicPitch>=0)check(e.setTI2ClassicPitch(classicPitch!=0),"classic base-pitch profile configures before notes");
+    if(highFine>=0)check(primary->setTI2HighFinePitch(highFine!=0),"high-fine instance profile configures before notes");
+    if(classicPitch>=0)check(primary->setTI2ClassicPitch(classicPitch!=0),"classic base-pitch profile configures before notes");
+    auto worker=bank?primary->prepareVoiceBank(48000,false,false,false):nullptr;
+    check(!bank||bool(worker),"keyfollow worker bank prepares");
+    auto& e=bank?*worker:*primary;
     check(e.setPatch(p),"keyfollow patch accepted");e.prepare(48000);e.noteOn(int(note),100);
+    if(phaseEdit){
+        auto edited=p;edited.ti2OscInitPhase=uint8_t(*phaseEdit);
+        check(e.setPatch(edited),"held phase edit accepted");
+    }
     Audio result{{std::vector<float>(32768),std::vector<float>(32768)}};
+    std::array<virion::Stereo,256> segment{};
+    check(block<=segment.size(),"keyfollow fixture block fits the local buffer");
     allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
-    for(unsigned at=0;at<result[0].size();at+=block){const auto n=std::min<std::size_t>(block,result[0].size()-at);e.render(result[0].data()+at,result[1].data()+at,n);}
+    for(unsigned at=0;at<result[0].size();at+=block){
+        const auto n=std::min<std::size_t>(block,result[0].size()-at);
+        if(bank){
+            e.renderVoiceBank(segment.data(),n);
+            for(unsigned i=0;i<n;++i){result[0][at+i]=float(segment[i].left);result[1][at+i]=float(segment[i].right);}
+        } else e.render(result[0].data()+at,result[1].data()+at,n);
+    }
     allocation_probe::trackAllocations=false;check(!allocation_probe::allocations,"keyfollow render allocates nothing");
     return result;
 }
@@ -106,7 +123,7 @@ int main(int argc,char** argv){
     for(unsigned source=0;source<2;++source){
         auto p=patch(source);p.ti2KeyfollowRaw[source]=64;
         const auto audio=render(p,84);check(audio==render(p,84,37),"classic keyfollow ignores host callback partitions");
-        check(render(p,84,256,false,-1)==render(p,84,256,false,0),"default instance profile stays off");
+        check(render(p,84,256,false,-1)==render(p,84,256,false,0),"default leaves the non-imported fixture alone");
         auto neutral=p;neutral.ti2KeyfollowRaw[source]=96;
         check(render(p,84,256,false,-1)==render(neutral,84,256,false,-1),"default preserves legacy source pitch PCM");
         p.ti2PitchControls=false;const auto generic=render(p,84);p.ti2KeyfollowRaw[source]=127;
@@ -136,6 +153,36 @@ int main(int argc,char** argv){
         p=patch(source);p.ti2KeyfollowRaw[source]=127;std::ostringstream saved;
         check(savePreset(saved,p),"retained source keyfollow serializes");Patch loaded;std::istringstream input(saved.str());
         check(loadPreset(input,loaded)&&render(loaded,84)==render(p,84),"existing preset metadata restores keyfollow behavior");
+    }
+    for(bool bank:{false,true})for(unsigned source=0;source<2;++source){
+        auto p=patch(source);p.ti2OriginalParameters.present=true;p.ti2OriginalParameters.values[0]=12;
+        p.ti2KeyfollowRaw[source]=64;
+        const auto capture=[&](const Patch& test,unsigned note,int profile,unsigned block=256,bool resources=false){
+            return render(test,note,block,resources,profile,nullptr,-1,-1,bank);
+        };
+        const auto automatic=capture(p,84,-1,37);
+        check(automatic==capture(p,84,1),"ordinary Classic playback uses the recovered law");
+        check(automatic!=capture(p,84,0),"explicit OFF bypasses the recovered law");
+        check(automatic==capture(p,60,-1),"zero tracking holds the MIDI60 pitch on both render paths");
+        auto free=p;free.ti2OscInitPhase=0;
+        check(render(p,84,256,false,-1,nullptr,-1,-1,bank,0)==automatic,
+              "a held fixed-phase note keeps its admitted keyfollow after a phase edit");
+        check(render(free,84,256,false,-1,nullptr,-1,-1,bank,1)==capture(free,84,0),
+              "changing a held free-phase note to fixed cannot enable the automatic correction");
+        auto synced=p;synced.oscillatorSync=true;
+        auto unison=p;unison.unison=UnisonCount::two;
+        auto glide=p;glide.tiModulation.portamento=1;
+        for(const auto* excluded:{&free,&synced,&unison,&glide})
+            check(capture(*excluded,84,-1)==capture(*excluded,84,0),"unqualified Classic contexts leave the pitch route unchanged");
+        auto mixed=p;
+        (source?mixed.oscillator1:mixed.oscillator2)=Waveform::wavetable;
+        mixed.wavetableIds[1-source]=1;
+        check(capture(mixed,84,-1,37,true)==capture(mixed,84,0,256,true),
+              "mixed wavetable and Classic pairs do not inherit the automatic correction");
+        p.classicKeyFollowOverride[source]=true;p.classicKeyFollow[source]=1;
+        const auto override=capture(p,84,-1);
+        const double expected=440.*std::exp2((84.-69.)/12.);
+        check(std::abs(1200*std::log2(frequency(override)/expected))<.02,"manual Classic Key Follow remains a replacement slope");
     }
     // Optional local resources exercise the real prepared-pitch overwrite,
     // including fine/detune fallthrough, without embedding original payloads.

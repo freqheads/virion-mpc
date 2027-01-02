@@ -475,7 +475,8 @@ public:
         // Keep bandwidth admission separate from the shared Send policy.
         const bool classicSendFamily=s.delayType==0&&s.delayMode>=1&&s.delayMode<=22;
         const bool classicDelaySend=sendCurve_||(importedSend&&classicSendFamily);
-        x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,imported);
+        const bool expandedTapeDrySend=imported&&s.delayType==1;
+        x=delay(x,delay_,classicDelaySend,delayTime_,s.delayFeedback,s.delayMix,imported&&classicDelay,expandedTapeDrySend);
         if(const auto room=reverbStage({x[0],x[1]})) {
             // Replace only the reverb wet owner; do not revive its portable
             // history after a later native-to-portable transition.
@@ -698,7 +699,7 @@ private:
             if(delaySendMix_!=mix){delaySendMix_=mix;delaySend_=classicDelaySendWeights(mix);}
             return {x[0]*delaySend_[0]+wet[0]*delaySend_[1],x[1]*delaySend_[0]+wet[1]*delaySend_[1]};
         }
-        if(tapeDrySend && s.delayType==1) {
+        if(tapeDrySend && s.delayType!=0) {
             const auto dry=ti2::tapeDelayDryWeight(mix);
             return {x[0]*dry+wet[0]*mix,x[1]*dry+wet[1]*mix};
         }
