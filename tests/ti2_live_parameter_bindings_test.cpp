@@ -8,6 +8,15 @@
 #include <string>
 namespace lc=virion::ti2::live_controls;
 double plain(const virion::Patch& p,std::string_view id){
+ for(unsigned row=0;row<6;++row) {
+  const auto prefix="tiModulation.slot"+std::to_string(row)+".";
+  const auto& slot=p.tiModulation.slots[row];
+  if(id==prefix+"source")return slot.source;
+  for(unsigned leg=0;leg<3;++leg) {
+   if(id==prefix+"destination"+std::to_string(leg))return slot.destinations[leg];
+   if(id==prefix+"amount"+std::to_string(leg))return slot.amounts[leg];
+  }
+ }
  constexpr std::string_view distortionIds[]{"effects.drive","effects.distortionMix","effects.distortionTreble",
      "effects.distortionHighCutHz","effects.distortionTone","effects.distortionQuality","effects.distortionType"};
  constexpr std::string_view distortionRawIds[]{"effects.ti2DistortionDriveRaw","effects.ti2DistortionMixRaw",

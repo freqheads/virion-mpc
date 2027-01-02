@@ -6,6 +6,7 @@
 #include "ti2_effect_presets.hpp"
 #include "ti2_effect_send.hpp"
 #include "ti2_equalizer_controls.hpp"
+#include "ti2_distortion_parameters.hpp"
 #include "ti2_filterbank_carrier.hpp"
 #include "ti2_tape_clock.hpp"
 #include "ti2_tape_delay_word.hpp"
@@ -382,11 +383,11 @@ public:
         // These selectors belong to native graph owners, including Mix0 visits.
         // A standalone portable caller must supply that owner rather than
         // selecting a different transfer or treating the request as bypass.
-        if(usePortableTransfer&&s.distortionEnabled&&((s.distortionType>=1&&s.distortionType<=3)||(s.distortionType>=5&&s.distortionType<=25))) {
+        if(usePortableTransfer&&ti2::distortion_parameters::enabled(s)&&((s.distortionType>=1&&s.distortionType<=3)||(s.distortionType>=5&&s.distortionType<=25))) {
             admit(EffectModule::distortion,false);
             return std::nullopt;
         }
-        if(!admit(EffectModule::distortion,usePortableTransfer&&s.distortionEnabled&&s.distortionType&&s.distortionMix>0))return input;
+        if(!admit(EffectModule::distortion,usePortableTransfer&&ti2::distortion_parameters::enabled(s)&&s.distortionType&&s.distortionMix>0))return input;
         recordWetWork(EffectModule::distortion);
         std::array<double,2> x{{input.left,input.right}};
         for(unsigned c=0;c<2;++c) {

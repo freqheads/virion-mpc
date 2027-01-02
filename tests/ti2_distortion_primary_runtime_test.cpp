@@ -207,6 +207,7 @@ int main(int argc,char** argv) {
     assert(!oldRuntime.supports(light,false));oldRuntime.setBase(light,false);assert(!oldRuntime.process({.125,-.25}));
     auto incomplete=tables;incomplete.firstSelector=1;incomplete.transfer.initialized[0][0]=0;incomplete.transfer.curve[0][0]=0;
     assert(!incomplete.valid()&&!oldRuntime.setTables(&incomplete));
+    distortion_native_fixture::nativeBypass<r::PrimaryRuntime>(tables);
     controls(tables);processors(tables);lifecycle(tables);dryWithoutCurves(tables);effects(tables);engine(tables);
     if(argc==3)desktop(argv[2],tables);
     std::cout<<"PASS primary runtime firstSelector="<<tables.firstSelector<<": exact legacy Drive/Mix/PART carriers, matrix endpoints, "<<(tables.supports(1)?768:512)<<" retained vectors, mid-vector controls/selector, Effects/Engine/Desktop, reset/copy/admission and zero processing allocations; "

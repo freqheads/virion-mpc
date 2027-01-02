@@ -10571,7 +10571,6 @@
     "title": "DISTORTION / COLORIZER",
     "params": [
       4262,
-      5661,
       173,
       174,
       4263,
@@ -10590,14 +10589,6 @@
     ],
     "native_extra": false,
     "slots": [
-      {
-        "index": 5661,
-        "x": 222,
-        "y": 92,
-        "w": 100,
-        "h": 48,
-        "style": "fxswitch"
-      },
       {
         "index": 4262,
         "x": 346,

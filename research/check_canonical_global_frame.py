@@ -22,6 +22,10 @@ def main():
     parser.add_argument('--asan', action='store_true', help='Also run the native contract with AddressSanitizer')
     parser.add_argument('--force-interpreter', action='store_true', required=True)
     boundary = parser.add_mutually_exclusive_group()
+    boundary.add_argument('--tape-saturation', action='store_true', help='Check Tape saturation control and processing on original and copied bodies')
+    boundary.add_argument('--tape-color', action='store_true', help='Check Tape Color resonance on original and copied bodies')
+    boundary.add_argument('--tape-color-coefficients', action='store_true', help='Check Tape Color coefficient driver and exact P5960E callback')
+    boundary.add_argument('--tape-biquad', action='store_true', help='Check full-State ordinary biquad on original and copied bodies')
     boundary.add_argument('--tape-branch', action='store_true', help='Native P54DF3 relative threaded branch and copied code')
     boundary.add_argument('--tape-resonance', action='store_true', help='Native Tape P5ABDA resonance current-memory and copied graph contracts')
     boundary.add_argument('--tape-bandpass-coefficients', action='store_true', help='Native P595BD with Tape bandpass callback or genuine direct continuation')
@@ -29,10 +33,6 @@ def main():
     boundary.add_argument('--tape-saturation-audio', action='store_true', help='Check native Tape saturation vector pipeline, conditional prescale and copied graph dispatch')
     boundary.add_argument('--tape-switch', action='store_true', help='Check native Tape retained switching and copied registry contracts')
     boundary.add_argument('--tape-saturation-controls', action='store_true', help='Check native Tape saturation controls with maintained P143 reuse')
-    boundary.add_argument('--tape-saturation', action='store_true', help='Check Tape saturation control and processing on original and copied bodies')
-    boundary.add_argument('--tape-color', action='store_true', help='Check Tape Color resonance on original and copied bodies')
-    boundary.add_argument('--tape-color-coefficients', action='store_true', help='Check Tape Color coefficient driver and exact P5960E callback')
-    boundary.add_argument('--tape-biquad', action='store_true', help='Check full-State ordinary biquad on original and copied bodies')
     boundary.add_argument('--tape-gates', action='store_true', help='Check native Tape activity/skip/quiet nodes and copied-code registry contracts')
     boundary.add_argument('--tape-arithmetic', action='store_true', help='Check native Tape arithmetic/shift/bypass nodes and copied-code registry contracts')
     boundary.add_argument('--tape-scalars', action='store_true', help='Check native Tape scalar nodes, copied-code registry and native rollback/stack contracts')
@@ -250,7 +250,7 @@ def main():
             native_flags=[*flags,'-fsanitize=address'] if args.asan else flags
             original,native = scratch/'original',scratch/'native'
             commands = [
-                ('original-build', ['c++', *(native_flags if args.tape_branch or args.tape_resonance or args.tape_bandpass_coefficients or args.tape_color_filter or args.tape_saturation_audio or args.tape_switch or args.tape_saturation_controls or args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.delay_construction or args.wait_esai or args.board_prelude or args.tape_saturation or args.tape_color or args.tape_color_coefficients or args.tape_biquad else flags),
+                ('original-build', ['c++', *(native_flags if args.tape_branch or args.tape_resonance or args.tape_bandpass_coefficients or args.tape_color_filter or args.tape_saturation_audio or args.tape_switch or args.tape_saturation_controls or args.tape_gates or args.tape_arithmetic or args.tape_scalars or args.tape_saturation or args.tape_color or args.tape_color_coefficients or args.tape_biquad or args.delay_construction or args.wait_esai or args.board_prelude else flags),
                                     '-DDSP56300_DEBUGGER=0', '-DASMJIT_STATIC',
                                     '-isystem', cpu, '-isystem', cpu / 'asmjit/src',
                                     source_root/reference_source,

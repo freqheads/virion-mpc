@@ -361,7 +361,7 @@ class MpcSkinTests(unittest.TestCase):
         pages=[page for page in self.layout if page['section']=='FX' and not page.get('native_hidden')]
         expected=[('REVERB / DELAY',('REVERB','DELAY'),('reverbEnabled','delayEnabled')),
                   ('CHORUS / PHASER',('CHORUS','PHASER'),('chorusEnabled',None)),
-                  ('DISTORTION / COLORIZER',('DISTORTION','ANALOG COLORIZER'),('distortionEnabled',None)),
+                  ('DISTORTION / COLORIZER',('DISTORTION','ANALOG COLORIZER'),(None,None)),
                   ('ATOMIZER / FILTER BANK',('ATOMIZER','FILTER BANK'),('atomizerEnabled','filterBankEnabled'))]
         self.assertEqual([page['logical_subtab'] for page in pages],list(range(4)))
         byid={parameter['id']:index for index,parameter in enumerate(self.params)}

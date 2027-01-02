@@ -2707,33 +2707,33 @@ void testPatchComplexityReadbacksProfile(bool automaticGraphs) {
                         "eqEnabled","chorusEnabled","phaserEnabled",
                         "delayEnabled","reverbEnabled","atomizerEnabled"}) {
         const auto parameter=std::string("effects.")+id;
-        if(std::string_view(id)!="eqEnabled" && std::string_view(id)!="phaserEnabled" &&
+        if(std::string_view(id)!="distortionEnabled" && std::string_view(id)!="eqEnabled" && std::string_view(id)!="phaserEnabled" &&
            std::string_view(id)!="characterEnabled")++enabled;
         effectEdit(parameter.c_str(),1,enabled);
     }
-    effectEdit("effects.chorusMix",50,6);
-    effectEdit("effects.chorusMix",0,6);
-    effectEdit("effects.phaserMix",64,7);
-    effectEdit("effects.characterAmount",64,8);
-    effectEdit("effects.eqLowGainDb",88,9);
-    effectEdit("effects.eqEnabled",0,9);
-    effectEdit("effects.eqEnabled",1,9);
-    for(unsigned mask=0;mask<8;++mask) {
+    effectEdit("effects.chorusMix",50,5);
+    effectEdit("effects.chorusMix",0,5);
+    effectEdit("effects.phaserMix",64,6);
+    effectEdit("effects.characterAmount",64,7);
+    effectEdit("effects.eqLowGainDb",88,8);
+    effectEdit("effects.eqEnabled",0,8);
+    effectEdit("effects.eqEnabled",1,8);
+    for(unsigned mask=0;mask<16;++mask) {
         size_t bit=0;
-        for(const auto* id:{"effects.phaserEnabled","effects.characterEnabled","effects.eqEnabled"}) {
+        for(const auto* id:{"effects.phaserEnabled","effects.characterEnabled","effects.eqEnabled","effects.distortionEnabled"}) {
             const auto canonical=indexOf(*plugin,id);
             check(plugin->hostParameter(canonical)<0 && !plugin->param(canonical).automatable,
                   "retired insert bypasses remain hidden nonautomatable state");
-            effectEdit(id,float((mask>>bit++)&1u),9);
+            effectEdit(id,float((mask>>bit++)&1u),8);
         }
     }
     const auto activeInserts=plugin->internalSaveState();
-    effectEdit("effects.phaserMix",0,8);
-    effectEdit("effects.characterAmount",0,7);
-    effectEdit("effects.eqLowGainDb",64,6);
+    effectEdit("effects.phaserMix",0,7);
+    effectEdit("effects.characterAmount",0,6);
+    effectEdit("effects.eqLowGainDb",64,5);
     check(plugin->internalLoadState(activeInserts.data(),activeInserts.size()),"recall native insert coordinates");
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
-    check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==9;}),
+    check(wait([&]{return plugin->visualsReady() && plugin->getInt(kPatchFxIndex)==8;}),
           "recall restores native insert activity independently of retained flags");
     plugin->set(kAmpParameters[3],100.f);
     mpc::detail::processReplacing(&effect,nullptr,outputs,32);
@@ -3344,6 +3344,17 @@ void testSwitchedEffectModes() {
     for(const auto& fx:kSwitchedEffectModes) {
         check(plugin->getInt(fx.mode)==1 && !plugin->getBool(fx.enabled),
               "old Off restores the first active mode with the switch off");
+        if(fx.mode==kDistortionTypeIndex) {
+            check(plugin->hostParameter(fx.enabled)<0 && !plugin->param(fx.enabled).automatable,
+                  "the retained distortion switch has no live host control");
+            set(fx.mode,2);
+            check(plugin->getInt(fx.mode)==2 && !plugin->getBool(fx.enabled) &&
+                  plugin->getBool(kTI2DistortionRawValidIndex),"a native selector gesture supersedes the legacy bypass");
+            set(fx.mode,0);
+            check(plugin->getInt(fx.mode)==0 && !plugin->getBool(fx.enabled),"native Off is owned by the selector");
+            set(fx.mode,2);
+            continue;
+        }
         set(fx.mode,2);
         check(plugin->getInt(fx.mode)==2 && !plugin->getBool(fx.enabled),"choosing a type does not switch on the effect");
         set(fx.enabled,1);
@@ -9087,6 +9098,71 @@ void testNativeEQResponse() {
     std::cout<<"PASS: EQ response and native edits ignore all16 retained bypass masks; neutral-gain and chunk restore use native host bindings\n";
 }
 
+#include "mpc_native_matrix_state_fixture.hpp"
+
+void testNativeDistortionBypassState() {
+    using namespace virion;
+    namespace dp=ti2::distortion_parameters;
+    for(unsigned selector:{2u,5u,6u,9u,15u,18u,20u}) {
+        auto* effect=createVirionEffect(nullptr);auto* referenceEffect=createVirionEffect(nullptr);
+        check(effect&&referenceEffect,"native distortion comparison opens both real host projections");
+        auto& plugin=*static_cast<Virion*>(effect->object);
+        auto& reference=*static_cast<Virion*>(referenceEffect->object);
+        for(auto* p:{&plugin,&reference}) {
+            p->internalSetSampleRate(48000);p->internalSetBlockSize(32);p->internalResume();
+            check(p->hostParameter(kLegacyDistortionEnabledIndex)<0 && !p->param(kLegacyDistortionEnabledIndex).automatable,
+                  "the distortion bypass remains hidden nonautomatable state");
+        }
+        auto patch=presets::make("init");patch.effects.expanded=true;
+        patch.effects.distortionType=std::uint8_t(selector);
+        check(dp::setParameters(patch.effects,64,64,32,100,64,64),"the native comparison authors original distortion controls");
+        auto values=valuesForPatch(patch);values[kEngineThreadIndex]=0;
+        for(auto* p:{&plugin,&reference}) {loadPatchFixture(*p,values);p->reset();}
+        using Audio=std::array<std::array<float,32>,2>;
+        Audio actual{},expected{};double energy=0;
+        const auto process=[&](Virion& p,Audio& output,bool note=false) {
+            float* channels[]{output[0].data(),output[1].data()};
+            const auto event=mpc::MidiEvent::noteOn(0,60,100,0);
+            mpc::ProcessContext context;context.outputs=channels;context.numOutputs=2;
+            context.numFrames=32;context.sampleRate=48000;
+            if(note){context.midi=&event;context.numMidiEvents=1;}
+            allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+            p.process(context);allocation_probe::trackAllocations=false;
+            check(!allocation_probe::allocations && p.ready(),"native distortion edits render without allocation or missing-resource substitution");
+        };
+        for(unsigned block=0;block<24;++block) {
+            plugin.set(kLegacyDistortionEnabledIndex,float((block/3)&1u));
+            process(plugin,actual,block==0);process(reference,expected,block==0);
+            check(actual==expected,"the saved bypass bit changes neither native audio nor a running graph");
+            for(const auto& channel:actual)for(const float sample:channel)energy+=double(sample)*sample;
+        }
+        check(energy>0,"the native bypass comparison is audible");
+        plugin.set(kLegacyDistortionEnabledIndex,0);process(plugin,actual);
+        const auto saved=plugin.internalSaveState();
+        const int typeHost=plugin.hostParameter(kDistortionTypeIndex);check(typeHost>=0,"the original selector is editable");
+        effect->setParameter(effect,typeHost,0);process(plugin,actual);
+        check(plugin.internalLoadState(saved.data(),saved.size()),"native distortion state recalls");process(plugin,actual);
+        check(plugin.getInt(kDistortionTypeIndex)==int(selector) && !plugin.getBool(kLegacyDistortionEnabledIndex) &&
+              plugin.audiblePatch().effects.ti2DistortionRawValid && plugin.audiblePatch().effects.distortionType==selector,
+              "recall keeps native selection with the retained switch false");
+        if(selector==2) {
+            patch.effects.ti2DistortionRawValid=false;patch.effects.distortionEnabled=false;
+            values=valuesForPatch(patch);values[kEngineThreadIndex]=0;loadPatchFixture(plugin,values);plugin.reset();
+            const auto old=plugin.internalSaveState();process(plugin,actual);
+            check(plugin.getInt(kDistortionTypeIndex)==0 && plugin.getBool(kTI2DistortionRawValidIndex) &&
+                  plugin.audiblePatch().effects.distortionType==0,"a legacy bypass migrates once into original selector Off");
+            check(plugin.internalLoadState(old.data(),old.size()),"an old bypassed chunk reloads");process(plugin,actual);
+            check(plugin.getInt(kDistortionTypeIndex)==0,"saving before audio preserves legacy bypass migration");
+            effect->setParameter(effect,typeHost,plugin.param(kDistortionTypeIndex).toNormalised(2));process(plugin,actual);
+            check(plugin.getInt(kDistortionTypeIndex)==2 && !plugin.getBool(kLegacyDistortionEnabledIndex) &&
+                  plugin.audiblePatch().effects.distortionType==2,"a selector gesture enables the original processor without a Virion switch");
+        }
+        effect->dispatcher(effect,effClose,0,0,nullptr,0);
+        referenceEffect->dispatcher(referenceEffect,effClose,0,0,nullptr,0);
+    }
+    std::cout<<"PASS: seven native distortion families ignore the saved switch during audio and recall; old bypassed state migrates to selector Off\n";
+}
+
 void testLegacyOscillator3StateRecall() {
     auto* effect=createVirionEffect(nullptr);
     check(effect,"legacy OSC3 recall uses the real host projection");
@@ -9597,12 +9673,14 @@ void testNativePitchCoordinates() {
 int main(int argc,char** argv) {
     if(argc==2 && std::string(argv[1])=="--oscillator-output-admission-ready"){testOscillatorOutputAdmission(true);return 0;}
     if(argc==2 && std::string(argv[1])=="--oscillator-output-admission-unready"){testOscillatorOutputAdmission(false);return 0;}
+    if(argc==2 && std::string(argv[1])=="--native-matrix-state-test"){testNativeMatrixOriginalState();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-distortion-coordinate-test"){testNativeDistortionCoordinates();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-pitch-coordinate-test"){testNativePitchCoordinates();return 0;}
     if(argc==2 && std::string(argv[1])=="--wavetable-control-state-test"){testWavetableControls();return 0;}
     if(argc==2 && std::string(argv[1])=="--patch-volume-state-test"){testPatchVolumeProvenance();return 0;}
     if(argc==2 && std::string(argv[1])=="--oscillator-type-state-test"){testOscillatorTypes();return 0;}
     if(argc==2 && std::string(argv[1])=="--native-eq-response-test"){testNativeEQResponse();return 0;}
+    if(argc==2 && std::string(argv[1])=="--native-distortion-bypass-test"){testNativeDistortionBypassState();return 0;}
     if(argc==2 && std::string(argv[1])=="--preset-menu-order-test"){testPresetMenuOrder();return 0;}
     if(argc==2 && std::string(argv[1])=="--legacy-osc3-state-test"){testLegacyOscillator3StateRecall();return 0;}
     if(argc==2 && std::string(argv[1])=="--matrix-destination-search-test"){testMatrixDestinationSearchDelivery();return 0;}
@@ -9957,6 +10035,8 @@ int main(int argc,char** argv) {
     testAutomaticNativeOscillatorPlots();
     testPresetMenuOrder();
     testLegacyOscillator3StateRecall();
+    testNativeDistortionBypassState();
+    testNativeMatrixOriginalState();
     testPatchComplexityReadbacks();
     std::cout<<"PASS: cached-host graphic refresh and notifications, all "<<offset<<" bindings, "<<kEditableParameters.size()<<" editable parameters, full ranges, macros, sample offsets, host blocks and resource failure/recovery\n";
 }
