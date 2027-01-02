@@ -1,6 +1,7 @@
 #pragma once
 #include "DesktopContent.hpp"
 #include "DesktopParameters.hpp"
+#include "SoftControlRouting.inc"
 
 namespace virion::desktop {
 // Apply contextual MPC actions identically in the controller and processor.
@@ -32,6 +33,13 @@ inline bool applyDesktopEdit(Patch& patch, unsigned& sourceMask, std::uint32_t i
     for(unsigned index=0;index<3;++index)
         if (id==14332+index*3 || id==14333+index*3 || id==14341+index)
             sourceMask &= ~(1u<<index);
-    return applyHostParameter(patch,id,value);
+    const auto accepted=applyHostParameter(patch,id,value);
+    if (accepted && id>=15492 && id<=15533) {
+        // MPC selects its TI route owner from the configured six slots even
+        // for a native-authored patch with the imported-TI profile disabled.
+        patch.matrixMode=soft_controls::mpcMatrixModeForPatch(patch);
+        patch.modulationMatrix={};
+    }
+    return accepted;
 }
 } // namespace virion::desktop

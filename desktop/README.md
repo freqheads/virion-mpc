@@ -17,6 +17,10 @@ Start with a `Virion.vst3` bundle. For compilation instructions, see
    - **Windows ARM64:** the same Windows folder, using the ARM64 build with a
      native ARM64 DAW. An x64 DAW running under emulation needs the x64 plugin.
    Match the plugin architecture to the DAW process. These are 64-bit plugins.
+The standard Windows builds use Microsoft’s Visual C++ v14 runtime. Install
+the [current Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
+for the plugin’s architecture if it is not already installed.
+
 2. Rescan VST3 plugins in your DAW, add **Virion** to an instrument track, and
    play a MIDI note.
 3. Open Virion's editor and choose a sound with **Preset**. The

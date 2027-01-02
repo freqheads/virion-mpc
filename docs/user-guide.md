@@ -67,6 +67,8 @@ The category list comes from the patches in the library. **SETTINGS** shows the 
 ### Install and play in a DAW
 
 1. On **macOS 11 or later**, copy the complete `Virion.vst3` bundle to `~/Library/Audio/Plug-Ins/VST3/`. The universal bundle contains Apple Silicon ARM64 and Intel x86-64 code. On **Windows**, copy the complete bundle to `C:\Program Files\Common Files\VST3\`. Choose x64 for an Intel/AMD DAW or an x64 DAW under emulation; choose ARM64 for a native Windows ARM64 DAW. Match the DAW process architecture. Virion VST3 is 64-bit.
+Windows builds also require the matching Microsoft Visual C++ v14 runtime; see the [desktop setup guide](../desktop/README.md#install-and-play) for the Redistributable link.
+
 2. Rescan your DAW’s VST3 plugins. Add **Virion** to an instrument track, route a keyboard or MIDI clip to the track, and open the plugin.
 3. Use the DAW’s **Preset** selector or the **Preset** parameter in its generic editor. Start with **Init** to check routing. The standard bundle includes **Init**, **Pluck**, **Pad**, **Bass**, **Brass**, and **Motion**.
 

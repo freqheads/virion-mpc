@@ -98,6 +98,13 @@ inline constexpr int kTISoftReverbTypeIndex=4278;
 inline constexpr std::array<const char*,4> kTISoftReverbTypeNames{"Ambience","Small Room","Large Room","Hall"};
 inline constexpr std::array<int,128> kTISoftSoundTargets{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,0,-1,172,4171,5590,148,149,5838,177,175,176,4229,4230,180,178,179,4272,4273,-1,-1,158,-1,-1,-1,-1,5596,-1,157,162,166,4132,4133,4136,4137,5536,5560,5562,5564,5566,5568,5545,5561,5563,5565,5567,5569,5570,5559,5592,5593,-1,5597,4141,4142,4143,4144,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,4187,5598,36,5591,4276,4242,4243,173,-1,33,34,35,5541,5550,4235,4236,4237,4238,4239,4240,183,184,4282,4283,-1,41,42,44,45,46,43,48,4246,4247,4248,-1,-1,-1,185,-1,-1,4193,4205,4192,4204,4190,4202,4252};
 inline constexpr std::array<int,3> kWavetableIdParameters{17,22,27};
+inline virion::MatrixMode mpcMatrixModeForPatch(const virion::Patch& patch) {
+    if(!patch.tiModulation.enabled)
+        for(const auto& slot:patch.tiModulation.slots)if(slot.source>0 && slot.source<40)
+            for(const unsigned destination:slot.destinations)
+                if(destination && virion::hasTIMatrixDestination(destination))return virion::MatrixMode::ti;
+    return virion::MatrixMode::automatic;
+}
 struct Context {
 const Patch& patch; const Content& content; unsigned sourceMask=0;
 double get(int index) const {

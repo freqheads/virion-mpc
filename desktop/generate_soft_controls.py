@@ -32,6 +32,7 @@ def generate():
         'namespace virion_ti_soft {', 'constexpr int unavailable=-1, modWheel=-2;', helpers, '}',
         'struct TIRawMatrixSlot { int source; std::array<int,3> destinations,amounts; };',
         *constants,
+        body(parameters,'inline virion::MatrixMode mpcMatrixModeForPatch('),
         'struct Context {',
         'const Patch& patch; const Content& content; unsigned sourceMask=0;',
         'double get(int index) const {',

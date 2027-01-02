@@ -59,8 +59,9 @@ commands stay the same. The Windows ARM64 CI runner uses that generator.
 The output is `build/desktop-windows-x64/VST3/Release/Virion.vst3` or
 `build/desktop-windows-arm64/VST3/Release/Virion.vst3`. The SDK places the binary
 under `Contents/x86_64-win` or `Contents/arm64-win`; distribute the entire
-bundle. An ARM64 build can be compiled on an x64 Windows development machine,
-but its validator must run on Windows ARM64.
+bundle. Run the ARM64 preset on Windows ARM64 so the SDK’s module-info tool and
+validator execute natively. The documented presets qualify native builds;
+a separate host-tools configuration is needed for x64-to-ARM64 cross-builds.
 
 For the equivalent named macOS preset, set `VST3_SDK_DIR` and run
 `cmake --preset macos-universal`, then the matching build and test presets,

@@ -65,6 +65,29 @@ int main() {
     patch.filter1Mode=FilterMode::lowpass12;patch.filterSlopeOverrides=0;
     require(applyDesktopEdit(patch,mask,10167,2./3.,content) && patch.ti2Serial6 && patch.filter1Mode==FilterMode::lowpass24,
             "Serial 6 routing applies the maintained default filter slope and retained serial owner");
+    patch=presets::make("init");mask=0;
+    patch.modulationMatrix[0].source=ModSource::aftertouch;
+    require(applyDesktopEdit(patch,mask,15492,3./39.,content),"Matrix source edit");
+    require(applyDesktopEdit(patch,mask,15493,1./127.,content) && usesTIMatrix(patch) && !patch.tiModulation.enabled &&
+            patch.modulationMatrix[0].source==ModSource::none,
+            "Native patches acquire the same six-slot TI matrix owner as MPC without enabling an imported voice profile");
+    require(applyDesktopEdit(patch,mask,15494,96./127.,content),"Matrix amount edit");
+    auto baseline=std::make_unique<Engine>(48000.);
+    auto routed=std::make_unique<Engine>(48000.);
+    require(baseline->setPatch(patch) && routed->setPatch(patch),"Native-authored TI matrix patch is playable");
+    baseline->noteOn(60,100);routed->noteOn(60,100);
+    std::array<float,8192> left{},right{},peerLeft{},peerRight{};
+    baseline->render(left.data(),right.data(),left.size());
+    routed->render(peerLeft.data(),peerRight.data(),peerLeft.size());
+    routed->midiControllerByte(1,127);
+    baseline->render(left.data(),right.data(),left.size());
+    routed->render(peerLeft.data(),peerRight.data(),peerLeft.size());
+    bool changed=false;
+    for(std::size_t frame=0;frame<left.size();++frame) {
+        require(std::isfinite(peerLeft[frame]) && std::isfinite(peerRight[frame]),"Matrix audio remains finite");
+        changed=changed || std::abs(left[frame]-peerLeft[frame])>1e-4f;
+    }
+    require(changed,"A desktop-created TI matrix route changes actual Engine audio after its MIDI controller moves");
     patch.arpeggiator.pattern=17;
     require(applyDesktopEdit(patch,mask,10052,.5,content) && patch.arpeggiator.pattern==0,
             "Arp step edits select User without changing the host's other steps");
