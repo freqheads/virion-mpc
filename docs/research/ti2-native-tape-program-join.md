@@ -122,3 +122,22 @@ The first maintained-fixture builds caught a loop-variable scope error added
 while combining grouped and interleaved modes. The fixture now uses its actual
 outer frame index for the appended silence injection. No DSP code changed;
 the failed builds and exact failed-source reconstruction patch remain retained.
+
+## Subsequent control-state main merge
+
+Concurrent main integration `1e1fcef8` already contains the native Tape code
+above, along with the native distortion-coordinate and matrix-authority work.
+The later unsigned merge `f19f19c3` preserves that production source exactly;
+the delivery adds the corrected reference fixture and validation documentation.
+Fresh optimized and UBSan wet-tail comparisons on this final combined source
+each reproduce all 432 calls, 465,581,064 exact checks and 32,720 nonzero
+silent-input output words with genuine MMU mapping and zero faults. Their
+maintained native E04/E65 contracts also pass. Source hashes stay fixed and
+all temporary workspaces are removed.
+
+[The final-main receipt](../validation/ti2-native-tape-program-join-main.json)
+keeps these two fresh comparisons separate from the earlier frozen 612-source
+complete/focused/grouped/ASan checks. It does not recast those earlier gates as
+new complete-suite or wrapper qualification. Ordinary Tape activation, Hard4,
+remaining source/output approximations and the larger-geometry failure remain
+unfinished.

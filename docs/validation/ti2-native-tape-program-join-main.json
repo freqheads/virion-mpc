@@ -1,0 +1,83 @@
+{
+  "scope": "Fresh original/native wet-tail qualification after concurrent native distortion/matrix main updates. Earlier complete/focused/grouped/native-ASan results retain their frozen612 source scope in the linked prior receipt.",
+  "validation_parent": "f19f19c35d02b9f34493cbcf72b048344a2bfafa",
+  "upstream_main": "1e1fcef8957477f16fd03c62c4977bc343877264",
+  "production_runtime_diff_from_upstream": [],
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "include/virion/ti2_canonical_fx_code.hpp": "5488e17669b9da5e6acecc9553556ca46f55186da701d45dec4454fe441c35bd",
+    "include/virion/ti2_canonical_default_graphs.hpp": "6523a5542cea00ed963e5e4e2e03ce0d5862f16e53f8c502a339255d7482a61c",
+    "include/virion/ti2_canonical_threaded_fx_graph.hpp": "78f3566405a5dd43611b749d30751ee3380d3adb072e64da47b0df4ea3e0b447",
+    "research/check_canonical_compiled_fx.py": "78e12a669e3d67ed1b427e56593d5a799cf4a9c469309505d5e89d9479f32dc0",
+    "research/check_canonical_global_frame.py": "1298775b0888e448880a850d3c1de2e363a68fe2989095c964b5fb4bad9194d0",
+    "comparison/reference/canonical_tape_program_fx_check.cpp": "94c036f77d31a539f60f102faba67b59d6f9a45179ce11ce6d54c263cb6189a1"
+  },
+  "references": [
+    {
+      "receipt": "final-main-tape-wet-o2-01.json",
+      "sha256": "0ed763546fa01fcc975ca05825935c3dba7748e37d8be11eb011eca1c03f9623",
+      "ubsan": false,
+      "reference_backend": "matching_FORCE_INTERPRETER",
+      "reference_diagnostics": {
+        "sha256": "c15544a7396d3dd009bca9401a841afdfc8f67a4e6f9918fe7614f1980f84e61",
+        "emulator_faults": 0
+      },
+      "source_manifest_sha256": "8e6ba33684eb4e59bda7a91024eeab37c809d81b45a14d6a033c5a8761f14dec",
+      "source_files": 481,
+      "source_stable": true,
+      "scratch_removed": true,
+      "metrics": {
+        "saturation": 216,
+        "resonance": 432,
+        "coefficients": 432,
+        "filter": 432,
+        "original_nonzero_output_words": 38004,
+        "zero_input_tail_words": 32720,
+        "construction_calls": 12,
+        "fx_visits": 432,
+        "checks": 465581064,
+        "code_stores": 14652,
+        "no_cache_cases": 4
+      }
+    },
+    {
+      "receipt": "final-main-tape-wet-ubsan-01.json",
+      "sha256": "81fce9446d56d36d05ec0e7716acd1f48eea3eb68703dee6e9c7b0883f35f767",
+      "ubsan": true,
+      "reference_backend": "matching_FORCE_INTERPRETER",
+      "reference_diagnostics": {
+        "sha256": "c15544a7396d3dd009bca9401a841afdfc8f67a4e6f9918fe7614f1980f84e61",
+        "emulator_faults": 0
+      },
+      "source_manifest_sha256": "8e6ba33684eb4e59bda7a91024eeab37c809d81b45a14d6a033c5a8761f14dec",
+      "source_files": 481,
+      "source_stable": true,
+      "scratch_removed": true,
+      "metrics": {
+        "saturation": 216,
+        "resonance": 432,
+        "coefficients": 432,
+        "filter": 432,
+        "original_nonzero_output_words": 38004,
+        "zero_input_tail_words": 32720,
+        "construction_calls": 12,
+        "fx_visits": 432,
+        "checks": 465581064,
+        "code_stores": 14652,
+        "no_cache_cases": 4
+      }
+    }
+  ],
+  "prior_receipt": "ti2-native-tape-program-join.json",
+  "prior_receipt_sha256": "2fcf999c6964824b6ecff7d4bb71c8c70a9478404d2495c6bb7dde4b338ee2e5",
+  "delivery": "Fixture scope correction and validation documentation on top of the already integrated native Tape code; preserve concurrent main runtime work",
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "remaining": [
+    "Ordinary Tape live-control/global/heap/program lifetime activation",
+    "Hard4 and wider source/phase/cache/output approximations",
+    "Larger256/512 graph geometry, continuous startup and serial/DMA/IRQ scheduling"
+  ],
+  "limits": "No fresh complete final-main suite, wrapper/ARM/device, CPU, listening or complete preset-parity claim. Two final original comparisons also pass their maintained native E04/E65 contract."
+}
