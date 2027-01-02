@@ -86,6 +86,35 @@ int main(){
  for(unsigned i=0;i<engineWrites.size();++i)assert(engineWrites.at(i)->address==expectedEngine.at(i)->address&&engineWrites.at(i)->value==expectedEngine.at(i)->value);
  auto worker=std::make_unique<virion::Engine>(*engine);assert(!worker->ti2CanonicalSourceInitializationConfigured());
  const auto engineBefore=engineWrites.size();assert(!worker->initializeTI2CanonicalSource(engineCall,read,engineWrites)&&engineWrites.size()==engineBefore);
+ // Exercise the retained supervisor's actual Engine dispatch binding. This
+ // explicitly empty caller bank reaches the cache frontier without inventing
+ // a program/plan or requiring a source-code epoch that was never selected.
+ namespace retained=virion::ti2::canonical_retained_schedule;
+ s::Owner executing;assert(executing.freshOsTirusAllocation()==s::Status::applied);
+ constexpr cm::Seed startupSeeds[]={{cm::Area::p,0xd0c,0x84},{cm::Area::p,0x53c3b,0x60f400},
+  {cm::Area::x,0x53b03,0x53983},{cm::Area::x,0x53b04,0x53983},{cm::Area::x,0x53b05,0x53b03},
+  {cm::Area::p,0x53c40,0x6f8bd},{cm::Area::p,0x53c43,0x50743},{cm::Area::y,0x16,1},
+  {cm::Area::y,0x4d,-7}};
+ assert(executing.load(startupSeeds,std::size(startupSeeds))==s::Status::applied);
+ assert(executing.initializeHeap()==s::Status::applied);
+ auto programs=std::make_unique<retained::registry::Registry<1>>();
+ auto retainedScratch=std::make_unique<retained::Scratch>();
+ virion::ti2::canonical_bus::Peripherals ports;
+ assert(ports.prepareActual(nullptr,0)==virion::ti2::canonical_bus::Status::applied);
+ retained::schedule::Cursor visit;retained::schedule::Registers context;context.m.fill(0xffffff);
+ const retained::schedule::ReturnStack stack{};
+ const auto noCode=[](unsigned)->std::optional<a::Word>{return {};};
+ const auto advance=[](unsigned at,int n,unsigned m){return dsp_lab::runtime::advanceDsp56300Address24(at,n,m,dsp_lab::runtime::AddressDirection::add);};
+ const auto retainedStep=[&](const virion::Engine& selected){
+  return selected.stepTI2CanonicalRetainedSupervisorSchedule(*programs,executing,ports,visit,context,
+   *retainedScratch,noCode,noCode,advance,stack,0x123,0);
+ };
+ assert(retainedStep(*worker).status==retained::Status::scheduleRejected&&visit.stage==retained::schedule::Stage::begin);
+ allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+ const auto began=retainedStep(*engine);const auto completed=retainedStep(*engine);
+ allocation_probe::trackAllocations=false;
+ assert(began&&completed&&!allocation_probe::allocations&&completed.visit.nextEntry==0x53859&&
+        visit.stage==retained::schedule::Stage::complete);
  assert(!engine->configureFreshTI2CanonicalControls(resources,meta,externalPart,0x45c80,carrier,&invalid)&&engine->ti2CanonicalSourceInitializationConfigured());
  auto moved=std::make_unique<virion::Engine>(std::move(*engine));
  assert(moved->ti2CanonicalSourceInitializationConfigured()&&!engine->ti2CanonicalSourceInitializationConfigured());
@@ -95,4 +124,5 @@ int main(){
  while(journal.size()<journal.capacity())assert(journal.stage(0x70000,7));const auto originalCalls=matrix.matrix.calls;
  assert(!matrix(invocation,read,journal)&&matrix.matrix.calls==originalCalls&&journal.size()==journal.capacity());
  std::cout<<"PASS canonical source zero allocations, default real C79/Panorama, actual register results, staged-only publication, missing-context/resource/capacity rollback, matrix-policy rollback and independent copies\n";
+ std::cout<<"PASS retained Engine supervisor empty-program cache frontier, configured/copy admission and zero allocations\n";
 }

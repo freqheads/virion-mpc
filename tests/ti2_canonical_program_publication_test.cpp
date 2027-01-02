@@ -1,4 +1,6 @@
 #include "virion/ti2_canonical_program_publication.hpp"
+#include "virion/ti2_canonical_program_registry.hpp"
+#include "virion/ti2_canonical_retained_schedule.hpp"
 #include "allocation_probe.hpp"
 
 #include <cassert>
@@ -19,6 +21,7 @@ namespace b=p::builder;
 namespace s=p::startup;
 namespace cm=p::cm;
 namespace ti=virion::ti2;
+namespace registry=ti::canonical_program_registry;
 using cm::Area;
 using b::Phase;
 using p::Status;
@@ -192,10 +195,12 @@ ti::source_bindings::Resources sourceTemplates() {
 }
 
 void nativeBuilder() {
-    constexpr p::Key key{0x6f700,0x110000,4};
     s::Owner bank;
     initialize(bank);
     assert(bank.bootstrapCompiler()==s::Status::applied);
+    p::Word allocated=0;
+    assert(bank.allocateInterval(63,true,allocated)==s::Status::applied);
+    const p::Key key{unsigned(allocated),0x110000,4};
     descriptor(bank,key);
     select(bank,key,key.program,key.program);
     constexpr std::array<std::pair<unsigned,p::Word>,17> fixture{{
@@ -209,10 +214,10 @@ void nativeBuilder() {
     assert(words.stage(0x57cfd,0x124c)&&words.stage(0x57cfe,64));
     assert(bank.publish(words)==s::Status::applied);
 
-    auto slot=std::make_unique<p::Owner>();
+    auto slot=std::make_unique<registry::Registry<2>>();
     auto pending=std::make_unique<b::Output>();
     auto scratch=std::make_unique<b::Scratch>();
-    assert(slot->bind(bank,key));
+    assert(slot->reserve(bank,key));
     const auto sources=sourceTemplates();
     b::Cursor cursor;
     b::Programs programs;
@@ -243,7 +248,159 @@ void nativeBuilder() {
     }
     assert(slot->activePlan(bank,key)&&!slot->buildPlan(bank,key));
     assert(bank.read(Area::x,0x1f3b)==0x70000&&programs.stores==4);
-    std::cout<<"PASS seven native builder phases on a real canonical heap, including combined code relocation\n";
+    const auto* retained=slot->find(bank,key.program,key.identity);
+    assert(retained&&retained==slot->activePlan(bank,key));
+    assert(!slot->find(bank,key.program,key.identity+1));
+    assert(slot->currentKey(bank,key.program,key.identity)==key);
+
+    const p::Key wrongGeneration{key.program,key.identity,5};
+    assert(!slot->activePlan(bank,wrongGeneration));
+    assert(slot->reserve(bank,wrongGeneration).status==registry::Status::allocationRetained);
+    assert(slot->reclaim(bank,key).status==registry::Status::notReclaimed);
+    auto alien=std::make_unique<s::Owner>(bank);
+    assert(!slot->find(*alien,key.program,key.identity));
+    assert(slot->reserve(*alien,wrongGeneration).status==registry::Status::ownerMismatch);
+
+    // Keep a second physical allocation through the first one's retirement.
+    p::Word secondAddress=0;
+    assert(bank.allocateInterval(63,true,secondAddress)==s::Status::applied);
+    const p::Key second{unsigned(secondAddress),key.identity,5};
+    descriptor(bank,second);
+    assert(slot->reserve(bank,second));
+    assert(!slot->find(bank,second.program,second.identity)&&slot->buildPlan(bank,second));
+    assert(slot->find(bank,key.program,key.identity)==retained);
+    p::Word thirdAddress=0;
+    assert(bank.allocateInterval(63,true,thirdAddress)==s::Status::applied);
+    const p::Key third{unsigned(thirdAddress),0x120000,6};
+    descriptor(bank,third);
+    assert(slot->reserve(bank,third).status==registry::Status::capacity);
+
+    // A rejected mixed RAM/I/O or allocator journal must preserve lookup.
+    ti::canonical_bus::Peripherals ports;
+    const ti::canonical_bus::Seed timer{ti::wave_cache::Space::x,0xffff8f,0x260};
+    assert(ports.prepareActual(&timer,1)==ti::canonical_bus::Status::applied);
+    const registry::Retirement retired{key.program,key.identity};
+    ti::source_bindings::Journal cleanup;
+    assert(cleanup.stage(0x1f39,123)&&cleanup.stage(timer.address,0x262));
+    assert(cleanup.stage(0x53b04,0xc0000));
+    assert(slot->publishRetirement(bank,ports,key,retired,cleanup).status==registry::Status::bankRejected);
+    assert(bank.read(Area::x,0x1f39)==0&&ports.read(timer.space,timer.address)==0x260);
+    assert(slot->find(bank,key.program,key.identity)==retained);
+    cleanup.clear();
+    assert(cleanup.stage(0x1f39,123)&&cleanup.stage(timer.address,0x262));
+    assert(slot->publishRetirement(bank,key,retired,cleanup).status==registry::Status::bankRejected);
+    assert(slot->find(bank,key.program,key.identity)==retained);
+    assert(slot->publishRetirement(bank,ports,wrongGeneration,retired,cleanup).status==registry::Status::missingAllocation);
+    allocation_probe::allocations=0;
+    allocation_probe::trackAllocations=true;
+    const auto published=slot->publishRetirement(bank,ports,key,retired,cleanup);
+    allocation_probe::trackAllocations=false;
+    assert(published&&!allocation_probe::allocations);
+    assert(bank.read(Area::x,0x1f39)==123&&ports.read(timer.space,timer.address)==0x262);
+    assert(!slot->find(bank,key.program,key.identity)&&!slot->currentKey(bank,key.program,key.identity));
+    assert(slot->buildPlan(bank,second));
+    assert(slot->reserve(bank,wrongGeneration).status==registry::Status::staleGeneration);
+    const p::Key reused{key.program,key.identity,6};
+    assert(slot->reserve(bank,reused).status==registry::Status::allocationRetained);
+    assert(slot->reclaim(bank,key).status==registry::Status::notReclaimed);
+
+    // Use the maintained P53B8C free-range algorithm and publish its exact
+    // table. A partial interval is insufficient; only all 63 payload words
+    // permit releasing metadata. These are explicit interval allocations,
+    // not a claim to have run asynchronous program-chain/DMA reclamation.
+    auto freed=std::make_unique<ti::wave_cache::Plan>();
+    freed->manager=*bank.resourceManager();
+    assert(ti::resource_completion::planFreeRange(freed->manager,key.program,62)==ti::resource_completion::Status::applied);
+    assert(bank.publish(*freed)==s::Status::applied);
+    assert(slot->reclaim(bank,key).status==registry::Status::notReclaimed);
+    freed->manager=*bank.resourceManager();
+    assert(ti::resource_completion::planFreeRange(freed->manager,key.program+62,1)==ti::resource_completion::Status::applied);
+    assert(bank.publish(*freed)==s::Status::applied);
+    assert(slot->reclaim(bank,key));
+    descriptor(bank,reused);
+    assert(slot->reserve(bank,reused).status==registry::Status::invalidAllocation);
+    assert(bank.allocateInterval(63,true,allocated)==s::Status::applied&&unsigned(allocated)==key.program);
+    descriptor(bank,reused);
+    assert(slot->reserve(bank,reused));
+    cleanup.clear();assert(cleanup.stage(0x1f39,456));
+    assert(slot->publishRetirement(bank,key,retired,cleanup).status==registry::Status::missingAllocation);
+    assert(bank.read(Area::x,0x1f39)==123&&slot->buildPlan(bank,reused));
+    assert(!slot->activePlan(bank,key)&&!slot->find(bank,reused.program,reused.identity));
+    assert(slot->reserve(bank,third).status==registry::Status::staleGeneration);
+    assert(slot->reclaim(bank,key).status==registry::Status::missingAllocation);
+    std::cout<<"PASS seven native builder phases, retained generation lookup, atomic RAM/I/O retirement, full descriptor reclamation and same-address/identity reuse\n";
+}
+
+void scheduledRegistryRetirement() {
+    namespace owned=ti::canonical_retained_schedule;
+    namespace schedule=owned::schedule;
+    s::Owner bank;
+    initialize(bank);
+    p::Word allocated=0;
+    assert(bank.allocateInterval(63,true,allocated)==s::Status::applied);
+    const p::Key key{unsigned(allocated),0,1};
+    ti::source_bindings::Journal initial;
+    for(unsigned offset=0;offset<63;++offset)assert(initial.stage(key.program+offset,0));
+    for(const auto& cell:std::array<std::pair<unsigned,p::Word>,8>{{
+            {key.program+3,0x10000},{0x54131,allocated},{0x5412f,2},{0x54130,1},
+            {0x5c69c,1},{0x5c69a,allocated},{0x1f3a,0},{0x1f3b,0}}})
+        assert(initial.stage(cell.first,cell.second));
+    assert(bank.publish(initial)==s::Status::applied);
+    ti::canonical_bus::Peripherals ports;
+    const ti::canonical_bus::Seed grain{ti::wave_cache::Space::x,0xffffe0,-1};
+    assert(ports.prepareActual(&grain,1)==ti::canonical_bus::Status::applied);
+    auto programs=std::make_unique<registry::Registry<1>>();
+    auto scratch=std::make_unique<owned::Scratch>();
+    schedule::Cursor cursor;
+    schedule::Registers registers;
+    registers.m.fill(0xffffff);
+    const schedule::ReturnStack stack{};
+    const auto code=[](unsigned)->std::optional<p::Word>{return {};};
+    const auto unexpected=[](auto&...){assert(false);return schedule::voices::Status::invalidInput;};
+    const auto step=[&](){return owned::step(*programs,bank,ports,cursor,registers,*scratch,
+                         code,code,unexpected,unexpected,stack,0x123,0);};
+    assert(step()&&cursor.stage==schedule::Stage::select);
+    const auto before=registers;
+    const auto verifyUncommitted=[&](){
+        assert(cursor.stage==schedule::Stage::select&&!cursor.visits);
+        assert(registers.r==before.r&&registers.n==before.n&&registers.m==before.m&&
+               registers.a==before.a&&registers.b==before.b&&registers.x0==before.x0&&
+               registers.x1==before.x1&&registers.y0==before.y0&&registers.y1==before.y1);
+        assert(bank.read(Area::x,0x54131)==allocated&&bank.read(Area::x,0x5412f)==2&&
+               bank.read(Area::x,0x5c69c)==1);
+    };
+    const auto missingOwner=step();
+    assert(missingOwner.status==owned::Status::registryRejected&&
+           missingOwner.allocation.status==registry::Status::missingAllocation&&
+           !missingOwner.visit.retiredProgram);
+    verifyUncommitted();
+
+    descriptor(bank,key);
+    assert(programs->reserve(bank,key));
+    initial.clear();assert(initial.stage(key.program+3,0x10000));
+    assert(bank.publish(initial)==s::Status::applied);
+    assert(ports.prepareActual(nullptr,0)==ti::canonical_bus::Status::applied);
+    const auto missingPort=step();
+    assert(missingPort.status==owned::Status::scheduleRejected&&
+           missingPort.visit.status==schedule::Status::missingWord&&!missingPort.visit.retiredProgram);
+    verifyUncommitted();
+    assert(programs->currentKey(bank,key.program,key.identity)==key);
+    assert(ports.prepareActual(&grain,1)==ti::canonical_bus::Status::applied);
+
+    allocation_probe::allocations=0;allocation_probe::trackAllocations=true;
+    const auto retired=step();
+    allocation_probe::trackAllocations=false;
+    assert(retired&&!allocation_probe::allocations&&retired.visit.retiredProgram&&
+           retired.visit.retiredProgram->program==key.program&&
+           retired.visit.retiredProgram->identity==key.identity);
+    assert(cursor.stage==schedule::Stage::select&&cursor.visits==1);
+    assert(bank.read(Area::x,0x54131)==0&&bank.read(Area::x,0x5412f)==1&&
+           bank.read(Area::x,0x5c69c)==0&&ports.read(grain.space,grain.address)==0x7fffff);
+    assert(!programs->currentKey(bank,key.program,key.identity));
+    assert(programs->reclaim(bank,key).status==registry::Status::notReclaimed);
+    const auto following=step();
+    assert(following&&following.visit.nextEntry==0x53859&&cursor.stage==schedule::Stage::complete);
+    std::cout<<"PASS owned native supervisor cleanup: missing allocation/late peripheral rollback, atomic retirement and next published visit with zero allocations\n";
 }
 }
 
@@ -332,4 +489,5 @@ int main() {
     std::cout<<"PASS three program lifetimes, two independently retained manifests, stopped finish, "
                 "ordered combined P/X writes and "<<rejections<<" atomic rejection cases with zero allocations\n";
     nativeBuilder();
+    scheduledRegistryRetirement();
 }

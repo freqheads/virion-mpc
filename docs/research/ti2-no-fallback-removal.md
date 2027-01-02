@@ -580,6 +580,13 @@ uses the active program's ten published control words. Hard4 reads the current
 physical curve neighborhood, including mutable cells. The typed XFade path
 validates the denominator word for the selected native sample rate.
 
+The [retained program registry](ti2-native-retained-program-registry.md)
+now connects active physical program identities to their allocation
+generations. The owned supervisor boundary publishes RAM/I/O and logical
+retirement together, and retains metadata until actual free-table coverage
+permits reclamation. This supplies the missing lookup/publication connection;
+it does not yet activate the ordinary Tape or Hard4 native playback paths.
+
 The combined MAIN comparison lowers XFade 5 and Tape Free through the
 original graph builder and runs eight scheduled visits at 48 kHz with the
 retained Classic and Wavetable voices. Both Tape banks keep their physical

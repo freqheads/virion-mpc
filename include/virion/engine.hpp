@@ -17,6 +17,7 @@
 #include "ti2_canonical_work_voice_graph.hpp"
 #include "ti2_canonical_voice_schedule.hpp"
 #include "ti2_canonical_supervisor_schedule.hpp"
+#include "ti2_canonical_retained_schedule.hpp"
 #include "ti2_matrix_target.hpp"
 #include "ti2_arp_phaser_frequency.hpp"
 #include "polyphony_budget.hpp"
@@ -1847,9 +1848,54 @@ public:
             const Original& authentic,TI2CanonicalControlJournal& writes,const Plans& findPlan,const Advance& advance,
             const ti2::canonical_registers::ReturnStack& stack,unsigned loopAddress,unsigned arithmeticMode)const noexcept {
         namespace Supervisor=ti2::canonical_supervisor_schedule;
+        if(!ti2CanonicalSourceInitializationConfigured())return {{Supervisor::Status::unsupportedGraph}};
+        return ti2CanonicalSupervisorCalls(authentic,advance,[&](const auto& voice,const auto& work){
+            return Supervisor::step(cursor,context,read,readCode,authentic,writes,findPlan,voice,work,
+                stack,loopAddress,arithmeticMode);
+        });
+    }
+    // Retained allocation lookup and supervisor publication on the real bank.
+    // Caller owns startup, generation reservation, actual peripheral events and
+    // later physical reclamation. Advance must stage into its supplied state;
+    // it must not mutate captured external state during a provisional visit.
+    template<std::size_t Capacity,class ReadCode,class Original,class Advance>
+    ti2::canonical_retained_schedule::Result stepTI2CanonicalRetainedSupervisorSchedule(
+            ti2::canonical_program_registry::Registry<Capacity>& programs,
+            ti2::canonical_startup::Owner& bank,ti2::canonical_bus::Peripherals& peripherals,
+            ti2::canonical_supervisor_schedule::Cursor& cursor,
+            ti2::canonical_supervisor_schedule::Registers& context,
+            ti2::canonical_retained_schedule::Scratch& scratch,const ReadCode& readCode,
+            const Original& authentic,const Advance& advance,
+            const ti2::canonical_registers::ReturnStack& stack,unsigned loopAddress,unsigned arithmeticMode)const noexcept {
+        namespace Owned=ti2::canonical_retained_schedule;
+        if(!ti2CanonicalSourceInitializationConfigured())
+            return {Owned::Status::scheduleRejected,{{ti2::canonical_supervisor_schedule::Status::unsupportedGraph}}};
+        return ti2CanonicalSupervisorCalls(authentic,advance,[&](const auto& voice,const auto& work){
+            return Owned::step(programs,bank,peripherals,cursor,context,scratch,readCode,authentic,
+                voice,work,stack,loopAddress,arithmeticMode);
+        });
+    }
+    // One supervisor-owned retained work call. This includes P543D0 allocation
+    // and copy when reached, and the original P0F59/P0F60 prefix and return.
+    template<class Read,class ReadCode,class Advance>
+    ti2::canonical_program_supervisor::Result processTI2CanonicalRetainedWork(
+            unsigned entry,const ti2::canonical_graph_construction::Plan& plan,
+            ti2::quality_owner::OscillatorCode sourceEpoch,
+            ti2::canonical_program_supervisor::Registers& context,const Read& read,const ReadCode& readCode,
+            TI2CanonicalControlJournal& writes,const Advance& advance)const noexcept {
+        namespace Supervisor=ti2::canonical_program_supervisor;
+        if(entry!=0xf51&&entry!=0xf59&&entry!=0x543d0)return {Supervisor::Status::unsupportedEntry,entry};
+        if(!ti2CanonicalSourceInitializationConfigured())return {Supervisor::Status::unsupportedGraph,entry};
+        const auto voice=ti2CanonicalVoiceDispatch(sourceEpoch,readCode,advance,&plan);
+        using ProgramState=ti2::compiled_source::HyperSawProgramState<ReadCode>;
+        ti2::canonical_work_voice_graph::SupervisorWork<decltype(voice),ProgramState> work{&plan,&voice,512,ProgramState{readCode}};
+        return Supervisor::process(entry,context,read,writes,work);
+    }
+private:
+    template<class Original,class Advance,class Dispatch>
+    auto ti2CanonicalSupervisorCalls(const Original& authentic,const Advance& advance,const Dispatch& dispatch)const noexcept {
         namespace Schedule=ti2::canonical_voice_schedule;
         namespace Quality=ti2::canonical_quality;
-        if(!ti2CanonicalSourceInitializationConfigured())return {{Supervisor::Status::unsupportedGraph}};
         const auto sourceEpoch=[&](const auto& actualCode,const auto& journal,auto& epoch){
             const auto live=Quality::readOscillatorCode(actualCode,authentic,journal,epoch);
             if(live==Quality::Status::missingWord)return Schedule::Status::missingWord;
@@ -1871,26 +1917,8 @@ public:
             return this->stepTI2CanonicalWorkVoiceGraph(selection,epoch,registers,
                 memory,actualCode,journal,result,advance,&plan);
         };
-        return Supervisor::step(cursor,context,read,readCode,authentic,writes,findPlan,voice,work,
-            stack,loopAddress,arithmeticMode);
+        return dispatch(voice,work);
     }
-    // One supervisor-owned retained work call. This includes P543D0 allocation
-    // and copy when reached, and the original P0F59/P0F60 prefix and return.
-    template<class Read,class ReadCode,class Advance>
-    ti2::canonical_program_supervisor::Result processTI2CanonicalRetainedWork(
-            unsigned entry,const ti2::canonical_graph_construction::Plan& plan,
-            ti2::quality_owner::OscillatorCode sourceEpoch,
-            ti2::canonical_program_supervisor::Registers& context,const Read& read,const ReadCode& readCode,
-            TI2CanonicalControlJournal& writes,const Advance& advance)const noexcept {
-        namespace Supervisor=ti2::canonical_program_supervisor;
-        if(entry!=0xf51&&entry!=0xf59&&entry!=0x543d0)return {Supervisor::Status::unsupportedEntry,entry};
-        if(!ti2CanonicalSourceInitializationConfigured())return {Supervisor::Status::unsupportedGraph,entry};
-        const auto voice=ti2CanonicalVoiceDispatch(sourceEpoch,readCode,advance,&plan);
-        using ProgramState=ti2::compiled_source::HyperSawProgramState<ReadCode>;
-        ti2::canonical_work_voice_graph::SupervisorWork<decltype(voice),ProgramState> work{&plan,&voice,512,ProgramState{readCode}};
-        return Supervisor::process(entry,context,read,writes,work);
-    }
-private:
     template<class ReadCode,class Advance>
     auto ti2CanonicalVoiceDispatch(ti2::quality_owner::OscillatorCode sourceEpoch,
             const ReadCode& readCode,const Advance& advance,

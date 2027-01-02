@@ -55,10 +55,12 @@ The native test drives all seven phases on a prepared canonical heap. It
 covers ordered code relocation, distinct predecessor and successor plans,
 and nine rejections that preserve the physical and metadata state. Optimized
 and address/undefined-behavior-sanitized builds pass with zero measured
-allocations in the scoped publication calls. Ordinary MIDI playback still
-needs the registry that resolves active program identities to their current
-allocation generations, plus continuous signed-word output from the selected
-voice chain.
+allocations in the scoped publication calls. The
+[retained program registry](ti2-native-retained-program-registry.md) now
+resolves active physical program identities to their allocation generations
+and publishes supervisor retirement with its RAM/I/O boundary. Ordinary MIDI
+playback still needs continuous real construction, event scheduling and
+signed-word output from the selected voice chain.
 
 The staged supervisor now reports the logical retirement from the full
 P542B8 cleanup. The result names the physical descriptor and identity loaded

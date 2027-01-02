@@ -1,0 +1,181 @@
+{
+  "scope": "Retained native descriptor generation lookup and atomic supervisor RAM/I/O retirement, with allocator-confirmed metadata reclamation and Engine dispatch binding. This supplies a prerequisite; ordinary Tape/Hard4 portable fallbacks remain.",
+  "main_base": "3532c9836af451afd623accebe3d012882d5cdfe",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "source_sha256": {
+    "include/virion/ti2_canonical_program_registry.hpp": "53f3350ca479acfee6d5ff1ca478e59624dccde3ac3f21e13284d129185f4974",
+    "include/virion/ti2_canonical_retained_schedule.hpp": "d3c80f3aad416018c16eb0dd1f6dd328cfc203c8ca5626c45b5b051df1448f85",
+    "include/virion/engine.hpp": "bce356e06f05cdd1273914b610271d57132e658f85fab3dadefc3f7b2e76be47",
+    "tests/ti2_canonical_program_publication_test.cpp": "1b5602598ac6615c0ae1ce55752c693f4971bb2647810738ed4bab45f138ab5d",
+    "tests/ti2_canonical_source_voice_init_test.cpp": "afaf80f0a7947635d064ee68dcac82f25b42830b183644dd2b6720bf8f9a4287"
+  },
+  "original_comparisons": [
+    {
+      "receipt": "original-program-o2-01.json",
+      "sha256": "0291457c5d4039a9645dc2c014c352334bff785641de167957dd3dd24253707e",
+      "source_stable": true,
+      "scratch_removed": true,
+      "all_passed": true,
+      "mode": "O2",
+      "metrics": {
+        "journal_stores": 205,
+        "scratch_words": 1634,
+        "frames": 2,
+        "work_returns": 4,
+        "compiled_sources": 8,
+        "stages": 90,
+        "stores": 24449,
+        "idle_cache_returns": 2,
+        "active_output_visits": 2,
+        "decoded_cache_frames": 0,
+        "cache_dma_returns": 0,
+        "cached_sample_reads": 0,
+        "nonzero_ring_words": 0,
+        "nonzero_insert_words": 0,
+        "nonzero_primary_words": 0,
+        "live_late_delay_owners": 0,
+        "live_tape_visits": 0,
+        "nonzero_tape_read_histories": 0,
+        "alternate_source_code_stores": 0,
+        "exact_image_words": 8388608
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "diagnostics": {
+        "sha256": "6336c4fbaccdf569057c43e83120385bb55d188357ba3a72693e39e7a40cd60c",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "backend": "matching_debugger_off_FORCE_INTERPRETER",
+      "reference_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+      "scope": "Existing Engine program-supervisor cohort after common voice/work callback extraction. Declared caller fixtures; registry/full-bootstrap/ordinary Tape wet qualification is separate.",
+      "exact_image_words_is_not_check_or_audio_sample_count": true
+    },
+    {
+      "receipt": "original-program-ubsan-01.json",
+      "sha256": "2d49159dde70059366b8395422445d9adf56a5c525a4dd389a821a467a27a047",
+      "source_stable": true,
+      "scratch_removed": true,
+      "all_passed": true,
+      "mode": "UBSan",
+      "metrics": {
+        "journal_stores": 205,
+        "scratch_words": 1634,
+        "frames": 2,
+        "work_returns": 4,
+        "compiled_sources": 8,
+        "stages": 90,
+        "stores": 24449,
+        "idle_cache_returns": 2,
+        "active_output_visits": 2,
+        "decoded_cache_frames": 0,
+        "cache_dma_returns": 0,
+        "cached_sample_reads": 0,
+        "nonzero_ring_words": 0,
+        "nonzero_insert_words": 0,
+        "nonzero_primary_words": 0,
+        "live_late_delay_owners": 0,
+        "live_tape_visits": 0,
+        "nonzero_tape_read_histories": 0,
+        "alternate_source_code_stores": 0,
+        "exact_image_words": 8388608
+      },
+      "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+      "diagnostics": {
+        "sha256": "6336c4fbaccdf569057c43e83120385bb55d188357ba3a72693e39e7a40cd60c",
+        "emulator_faults": 0,
+        "mmu_mappings": 1
+      },
+      "backend": "matching_debugger_off_FORCE_INTERPRETER",
+      "reference_provenance_sha256": "535054987904c8f0d3f8bca107728c869701fc142cf2017e6ac4f02dddbef81f",
+      "scope": "Existing Engine program-supervisor cohort after common voice/work callback extraction. Declared caller fixtures; registry/full-bootstrap/ordinary Tape wet qualification is separate.",
+      "exact_image_words_is_not_check_or_audio_sample_count": true
+    }
+  ],
+  "native": {
+    "receipt": "native-01.json",
+    "sha256": "b70a8ade270f8f3260bb596e26772b823b7afff68594fb035fe649f10e517a60",
+    "source_stable": true,
+    "scratch_removed": true,
+    "all_passed": true,
+    "scope": "Native retained descriptor registry, seven builder phases, scheduler cleanup publication, allocator interval reclamation, same-address/identity generations, and Engine empty-program cache frontier. Authored caller fixtures; no full program bootstrap, firmware numerical or audible fallback-removal claim.",
+    "tests": [
+      {
+        "name": "ti2_canonical_program_publication",
+        "mode": "o2"
+      },
+      {
+        "name": "ti2_canonical_source_voice_init",
+        "mode": "o2"
+      },
+      {
+        "name": "ti2_canonical_program_cleanup",
+        "mode": "o2"
+      },
+      {
+        "name": "ti2_canonical_program_builder",
+        "mode": "o2"
+      },
+      {
+        "name": "ti2_canonical_compiled_fx",
+        "mode": "o2"
+      },
+      {
+        "name": "ti2_canonical_program_fx",
+        "mode": "o2"
+      },
+      {
+        "name": "ti2_canonical_startup",
+        "mode": "o2"
+      },
+      {
+        "name": "ti2_canonical_retained_tail",
+        "mode": "o2"
+      },
+      {
+        "name": "ti2_canonical_program_publication",
+        "mode": "asan-ubsan"
+      },
+      {
+        "name": "ti2_canonical_source_voice_init",
+        "mode": "asan-ubsan"
+      }
+    ],
+    "focused_modes": [
+      "O2",
+      "ASan+UBSan"
+    ],
+    "seven_builder_phases": true,
+    "processing_allocations": 0,
+    "reclaim_requires_all_63_descriptor_words": true,
+    "adjacent_free_rows_supported": true,
+    "same_address_and_identity_generation_reuse": true,
+    "late_missing_peripheral_and_missing_registry_rollback": true,
+    "original_full_program_or_dma_reclamation_qualification": false
+  },
+  "desktop": {
+    "receipt": "desktop-01.json",
+    "sha256": "83d28c101e7c3436820437ad1394c89f369cad9ca7fbd3e8b9cfc1e0e23b366d",
+    "source_stable": true,
+    "scratch_removed": true,
+    "all_passed": true,
+    "scope": "Real arm64 generic-editor VST3 and native wrapper CTests/Steinberg validator. Uses existing shared CMake read-only; no installation. No TI2 Content, external Pedalboard host smoke, audible original parity, device or CPU claim.",
+    "architecture": "arm64",
+    "ctests": 9,
+    "binary_sha256": "713c4e6758cdf8f3b9a6affedeff759b47e35fb3c6b3763efbdc196c545f51de",
+    "ti2_content_packaged": false,
+    "plugin_installed": false,
+    "external_pedalboard_host_smoke": false,
+    "audible_original_parity": false
+  },
+  "all_fallback_removal_complete": false,
+  "limits": [
+    "Registry capacity and strictly increasing allocation generations are explicit caller inputs",
+    "Bank must remain at the same address and must not reset/reload during registry lifetime; execution is serialized",
+    "Voice/work/code policies may not mutate captured external owners during provisional callbacks",
+    "Actual clock observations, IRQ/DMA events, program construction and continuous signed-word output are still caller-owned",
+    "Native registry fixtures use explicitly allocated intervals and direct free-range publication, not a complete asynchronous resource-chain reclamation",
+    "Engine new-boundary integration test has an explicitly empty caller program list; it does not qualify full-program ordinary playback",
+    "Ordinary Tape wet, Hard4 physical neighborhoods, Classic warm retunes, Room guarded footprints/routes and source/OSC3/phase/cache/output gaps remain",
+    "No full-preset, separate Pedalboard host, MPC/device, CPU or listening qualification"
+  ]
+}
