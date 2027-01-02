@@ -213,10 +213,62 @@ static void checkDeferredShortReceive(){
     assert(queue::step(cursor,read,writes,true)==Status::applied&&cursor.pc==0x522be);
 }
 
+static void checkMidiEchoHcr(){
+    namespace queue=v::canonical_retained_midi_queue;
+    using Status=queue::Status;
+    using Writes=dsp_lab::runtime::FixedWriteJournal<int,unsigned,1>;
+    Writes writes;
+    bool known=false;
+    const auto read=[&](queue::Space area,unsigned at)->std::optional<int>{
+        if(known&&area==queue::Space::x&&at==0xffffc2)return 0;
+        return {};
+    };
+    queue::Cursor cursor;
+    cursor.pc=0x523c1;
+    cursor.counters={100,200,true,false};
+    cursor.status=0x391;
+    cursor.outerStatus=0x380;
+    cursor.tempoStatus=0x390;
+    cursor.nestedCount=1;
+    cursor.nestedStatus[0]=0x384;
+    cursor.returns.size=3;
+    cursor.returns.top[0]=0x523e1;
+    cursor.returns.top[1]=queue::shortByteReturn;
+    cursor.returns.top[2]=queue::receiveTerminal;
+    const auto before=cursor;
+    const auto checkUnchanged=[&](const queue::Cursor& state){
+        assert(state.pc==before.pc&&state.status==before.status&&
+               same(state.registers,before.registers)&&state.returns.top==before.returns.top&&
+               state.nestedCount==before.nestedCount&&state.counters.instructions==100&&state.counters.cycles==200);
+    };
+    auto wrong=cursor;
+    wrong.returns.top[0]=0x53111;
+    assert(queue::step(wrong,read,writes,true)==Status::invalidContext&&!writes.size());
+    assert(queue::step(cursor,read,writes,false)==Status::eventBoundary&&!writes.size());
+    checkUnchanged(cursor);
+    assert(queue::step(cursor,read,writes,true)==Status::missingWord&&!writes.size());
+    checkUnchanged(cursor);
+    known=true;
+    assert(writes.stage(1,7));
+    assert(queue::step(cursor,read,writes,true)==Status::capacity&&writes.latest(1)==7);
+    checkUnchanged(cursor);
+    writes.clear();
+    allocation_probe::allocations=0;
+    allocation_probe::trackAllocations=true;
+    const auto next=queue::step(cursor,read,writes,true);
+    allocation_probe::trackAllocations=false;
+    assert(next==Status::applied&&!allocation_probe::allocations&&writes.latest(0xffffc2)==2&&
+           cursor.pc==0x523c2&&cursor.status==0x390&&
+           cursor.counters.instructions==101&&cursor.counters.cycles==202);
+    assert(queue::step(cursor,read,writes,true)==Status::applied&&cursor.pc==0x523e1&&
+           cursor.returns.size==2&&cursor.savedStatus()==0x390);
+}
+
 int main(){
     checkTempoRetirement();
     checkPopulatedShortReceive();
     checkDeferredShortReceive();
+    checkMidiEchoHcr();
     std::map<unsigned,int> memory;
     const auto x=[&](unsigned at,int word){memory[*v::canonical_bus::key(frame::Space::x,at)]=word;};
     const auto y=[&](unsigned at,int word){memory[*v::canonical_bus::key(frame::Space::y,at)]=word;};

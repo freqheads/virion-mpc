@@ -772,29 +772,85 @@ void residentBootstrap(const virion::ti2::WaveLibrary& library,const virion::ti2
 }
 void residentBankProfile(const virion::ti2::WaveLibrary& library,const virion::ti2::OscillatorTables& tables,unsigned streamed) {
  using namespace virion;
- const auto audibleFirstVector=[&](unsigned identity,bool immediate) {
+ enum class Edit {none,pwm,grain,fromSine};
+ const auto capture=[&](unsigned identity,std::optional<bool> immediate,bool imported,
+                         bool workerBank,unsigned phase,Edit edit=Edit::none,unsigned fm=0) {
   auto primary=std::make_unique<Engine>();
   check(primary->setTI2OscillatorTables(tables)&&primary->setTI2Waves(library),"worker resident-wave resources install");
-  check(primary->setTI2ResidentWave(immediate),"worker resident-wave profile configures before creation");
-  auto worker=primary->prepareVoiceBank(48000,false,false,false);
+  if(immediate)check(primary->setTI2ResidentWave(*immediate),"resident-wave override configures before creation");
+  auto worker=workerBank?primary->prepareVoiceBank(48000,false,false,false):nullptr;
+  check(!workerBank||bool(worker),"resident-wave worker prepares");
+  auto& engine=workerBank?*worker:*primary;
   Patch patch;
   patch.oscillator1=patch.oscillator2=Waveform::wavetable;
-  patch.wavetableIds={uint8_t(identity),uint8_t(identity),0};
+  if(edit==Edit::fromSine)patch.oscillator2=Waveform::sine;
+  patch.wavetableIds={uint8_t(streamed),uint8_t(identity),0};
   patch.ti2WavePhase=patch.ti2WaveBootstrap=true;
-  patch.ti2OscInitPhase=43;
+  patch.ti2OscInitPhase=uint8_t(phase);
+  patch.oscillator2Semitones=0.;patch.oscillatorMix=1.;
+  patch.ti2PitchControls=imported;
+  patch.ti2OriginalParameters.present=imported;
+  patch.ti2OriginalParameters.values[0]=12;
+  patch.ti2FineRaw=0;patch.detuneCents=0.;
+  patch.ti2WaveFmAmount=uint8_t(fm);
   patch.filter1Mode=patch.filter2Mode=FilterMode::bypass;
   patch.amplitude={0.,0.,1.,0.};patch.gain=.01;
-  check(worker && worker->loadSingleProgram(patch),"worker recalls resident-wave comparison patch");
-  worker->noteOn(57,100);
+  check(engine.loadSingleProgram(patch),"renderer recalls resident-wave comparison patch");
+  engine.prepare(48000);
+  engine.noteOn(57,100);
   std::array<Stereo,128> result{};
-  worker->renderVoiceBank(result.data(),37);
-  worker->renderVoiceBank(result.data()+37,result.size()-37);
-  const auto audible=[](Stereo x){return x.left!=0.||x.right!=0.;};
+  const auto render=[&](unsigned offset,unsigned count) {
+   if(workerBank)engine.renderVoiceBank(result.data()+offset,count);
+   else {
+    std::array<float,128> left{},right{};
+    engine.render(left.data(),right.data(),count);
+    for(unsigned i=0;i<count;++i)result[offset+i]={left[i],right[i]};
+   }
+  };
+  render(0,37);
+  if(edit!=Edit::none) {
+   if(edit==Edit::fromSine) {
+    patch.oscillator2=Waveform::wavetable;
+    patch.ti2OscInitPhase=43;
+   }
+   patch.ti2WavePWM[1]=edit==Edit::pwm;
+   patch.ti2GrainMode[1]=edit==Edit::grain?5:0;
+   check(engine.setPatch(patch),"resident source can change model during its first vector");
+  }
+  render(37,result.size()-37);
+  return result;
+ };
+ const auto audible=[](Stereo x){return x.left!=0.||x.right!=0.;};
+ const auto audibleFirstVector=[&](unsigned identity,std::optional<bool> immediate,bool imported=false,
+                                   bool workerBank=true,unsigned phase=43,unsigned fm=0) {
+  const auto result=capture(identity,immediate,imported,workerBank,phase,Edit::none,fm);
   check(std::any_of(result.begin()+64,result.end(),audible),"worker source is audible after its first vector");
   return std::any_of(result.begin(),result.begin()+64,audible);
  };
  check(audibleFirstVector(0,true) && !audibleFirstVector(0,false),"worker inherits the explicit resident-wave comparison profile");
  check(!audibleFirstVector(streamed,true) && !audibleFirstVector(streamed,false),"streamed waves keep the same first-vector behavior on a worker");
+ if(tables.hasRawPitch)for(bool worker:{false,true}) {
+  check(audibleFirstVector(0,std::nullopt,true,worker),"fixed-phase TI2 OSC2 reads resident ROM during its first vector");
+  check(!audibleFirstVector(0,false,true,worker),"explicit OFF still gives a cold-vector control");
+  check(!audibleFirstVector(0,std::nullopt,true,worker,0) &&
+        !audibleFirstVector(streamed,std::nullopt,true,worker),"free-phase and streamed programs retain their existing startup");
+  check(!audibleFirstVector(0,std::nullopt,true,worker,43,12),"an active FM vector does not qualify for the automatic ROM start");
+  for(auto edit:{Edit::pwm,Edit::grain}) {
+   const auto automatic=capture(0,std::nullopt,true,worker,43,edit);
+   const auto explicitRom=capture(0,true,true,worker,43,edit);
+   check(std::equal(automatic.begin(),automatic.end(),explicitRom.begin(),[](Stereo a,Stereo b){
+     return a.left==b.left&&a.right==b.right;
+   }),"both wave taps keep the latched ROM reads across a held model edit");
+  }
+  const auto heldFree=capture(0,std::nullopt,true,worker,0,Edit::fromSine);
+  const auto heldFreeControl=capture(0,false,true,worker,0,Edit::fromSine);
+  const auto forcedRom=capture(0,true,true,worker,0,Edit::fromSine);
+  const auto sameStereo=[](Stereo a,Stereo b){return a.left==b.left&&a.right==b.right;};
+  check(std::equal(heldFree.begin(),heldFree.end(),heldFreeControl.begin(),sameStereo),
+        "editing a held free-phase sine into a fixed ROM wave does not enable automatic ROM startup");
+  check(!std::equal(heldFree.begin()+37,heldFree.end(),forcedRom.begin()+37,sameStereo),
+        "forcing ROM playback changes the held model edit control");
+ }
 }
 }
 int main(int argc,char** argv){

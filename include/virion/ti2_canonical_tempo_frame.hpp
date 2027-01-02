@@ -126,6 +126,41 @@ inline void pop(ReturnStack& returns) noexcept {
 struct UnavailableProgram {
     std::optional<Word> operator()(unsigned) const noexcept {return {};}
 };
+
+inline constexpr unsigned transmitEntry=0x523b9, transmitReturn=0x523c2;
+
+// The receive parser and tempo clock reach this same transmit-ring writer.
+// Their callers supply per-step admission, stack/clock ownership and
+// publication of the HCR write to the live HDI peripheral.
+template<class ReadX,class StoreX,class Return>
+Status retireTransmit(unsigned pc,Cursor& next,unsigned& cycles,const ReadX& x,
+                      const StoreX& put,const Return& returnToCaller) noexcept {
+    auto& r=next.registers;
+    switch(pc){
+    case transmitEntry: r.r[0]=bits(x(0x29));break;
+    case 0x523ba: r.m[0]=0x27f;++next.pc;cycles=3;break;
+    case 0x523bc: case 0x523bd: break;
+    case 0x523be: {
+        const auto address=dsp::advanceDsp56300Address24(r.r[0],1,r.m[0],dsp::AddressDirection::add);
+        if(!address||!wave_cache::word(r.y0))return Status::invalidContext;
+        put(r.r[0],r.y0);
+        r.r[0]=*address;
+        break;
+    }
+    case 0x523bf: put(0x29,raw(r.r[0]));cycles=2;break;
+    case 0x523c0: r.m[0]=r.m[1];break;
+    case 0x523c1: {
+        const auto hcr=bits(x(0xffffc2));
+        next.status=(next.status&~1u)|((hcr>>1)&1u);
+        put(0xffffc2,raw(hcr|2u));
+        cycles=2;
+        break;
+    }
+    case transmitReturn: returnToCaller();break;
+    default: return Status::invalidContext;
+    }
+    return Status::applied;
+}
 } // namespace detail
 
 // Retire a single original tempo operation after the board/IRQ owner admits
@@ -1568,27 +1603,13 @@ Status step(Cursor& current, const Read& read, Writes& writes, bool ordinaryAdmi
     case 0x11e: put(Space::x,0x54132,r.x1); longWord(); break;
     case 0x11d:
     case 0x120: accumulatorReturn(); break;
-    case 0x523b9: r.r[0]=bits(getX(0x29)); break;
-    case 0x523ba: r.m[0]=0x27f; longWord(); break;
-    case 0x523bc:
-    case 0x523bd: break;
-    case 0x523be: {
-        const auto nextAddress=dsp::advanceDsp56300Address24(r.r[0],1,r.m[0],dsp::AddressDirection::add);
-        if(!nextAddress)return Status::invalidContext;
-        put(Space::x,r.r[0],r.y0);
-        r.r[0]=*nextAddress;
+    case transmitEntry: case 0x523ba: case 0x523bc: case 0x523bd:
+    case 0x523be: case 0x523bf: case 0x523c0: case 0x523c1: case transmitReturn: {
+        const auto storeX=[&](unsigned address,Word word){put(Space::x,address,word);};
+        const auto status=retireTransmit(current.pc,next,cycles,getX,storeX,accumulatorReturn);
+        if(status!=Status::applied)return status;
         break;
     }
-    case 0x523bf: put(Space::x,0x29,raw(r.r[0])); cycles=2; break;
-    case 0x523c0: r.m[0]=r.m[1]; break;
-    case 0x523c1: {
-        const auto hcr=bits(getX(0xffffc2));
-        sr=(sr&~1u)|((hcr>>1)&1u);
-        put(Space::x,0xffffc2,raw(hcr|2u));
-        cycles=2;
-        break;
-    }
-    case 0x523c2: accumulatorReturn(); break;
     case 0x53ed0: r.a = aligned(getY(0x53eb7)); longWord(); break;
     case 0x53ed2: r.a = lowInto(r.a, getY(0x53eb8)); longWord(); break;
     case 0x53ed4: r.b = aligned(getY(0x53eb5)); longWord(); break;

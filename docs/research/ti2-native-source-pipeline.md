@@ -329,7 +329,7 @@ expanded phase history. Slave requires the Classic atlas even when OSC2 is Saw.
 | Classic pair, Sync, FM and Sub | `oscillatorSample`, `oscillatorAt` and the normal source mixer still use portable waveform or control processing in some modes. | Use the recovered P430 owner and qualified mixed Split routing in normal playback. |
 | OSC3 and Slave | `oscillatorSlaveSample` and the ordinary OSC3 renderer still approximate the third-source path, including its shared waveform, pitch and phase history. | Reach P56421/P4F946 from normal note admission and retain the expanded voice owner through release and reuse. |
 | HyperSaw | Active HyperSaw uses the native Curve, Sub Mix and applicable Cross-Sync resources. | Route live descriptor and controller words, random state, pitch and quality changes through the original compiled graph schedule. |
-| Wavetable and Wave PWM | TI2 modes use the selected decoded identity and native word samplers. `originalWaveSample` still models startup with a 64-frame warm-up. | Use the current TI2 cache descriptors and actual loader, cache service, partial-table and retirement events. Connect compiled source controls and history. |
+| Wavetable and Wave PWM | TI2 modes use the selected decoded identity and native word samplers. Eligible OSC2 notes use recovered high-Fine pitch and immediate ROM reads. Other starts still use the modeled cache wait. | Use the current TI2 cache descriptors and actual loader, cache service, partial-table and retirement events. Connect compiled source controls and history. |
 | Grain and Formant | `grainSample` uses the decoded table and the native grain window, with work-pitch and frame adaptation in the ordinary Engine. | Execute the selected model in `compiled_source` with the live compiler records, native clocks, buffers and histories. |
 
 P565BA is the per-voice work graph. Its census and physical-binding stages
@@ -375,25 +375,90 @@ optimized and UBSan builds. The channel dispatcher still needs the live
 caller stack and LA, the MIDI word and serial events on the board timeline,
 and the same voice owner that performs allocation and source rendering.
 
-The original cache returns wave identity zero directly from ROM. An
-independent six-case transport check confirmed the reference export carries
-a 255-sample MIDI-to-output delay, with the first substantive PCM between
-samples 255 and 257. After accounting for that transport in the comparison,
-immediate reads improved the onset spectrum in six naturally fixed-phase
-source cases. In four other presets, changing only the retained initial
-phase from 0 to 43 failed to reproduce those improvements. The two streamed
-controls were exact nulls. The immediate-read profile therefore stays
-diagnostic while the first source vector and its consumers are traced.
-Prepared workers inherit the explicit profile so that their startup can be
-compared under the same setting as the primary Engine.
+## Default OSC2 playback routes
 
-Live note captures confirm both Chippy7 and VeloRing select ROM on the first
-64-frame source visit. The ordinary Engine matches VeloRing's first phase
-vector. Chippy7's native increment is 1,811,846 with Fine 89, compared with
-TI2's 1,743,607. Setting Fine to zero gives the original 1,723,373 increment
-and all 64 phase words match, yet the onset spectral error still rises with
-immediate reads. This locates an independent pitch-preparation difference and
-shows the onset regression persists with a correct first phase vector.
+Normal MPC and VST3 rendering uses the recovered D-bypass pitch branch for an
+imported, single-lane plain OSC2 wavetable when the Fine coefficient exceeds
+`0x300000`. Admission requires a fixed phase at note start, the settled
+imported Fine carrier, valid raw pitch tables and a 48 kHz Engine. An active
+OSC2 pitch or FM receiver, hard sync or OSC1 HyperSaw Cross-Sync excludes this
+route. In a controlled SimmFill derivative with OSC1 Wave PWM retained,
+toggling the stored Sync bit changed just A28 in the original readback and
+produced a whole-render PCM null. A Classic sync control changed audibly.
+
+Eligible fixed-phase, single-lane imports whose OSC2 starts as plain wavetable
+identity zero now read ROM immediately when Fine, settled Detune and effective
+FM are zero and the recovered pitch is available. The note must start with
+that topology. The first wave read confirms the live controls and latches
+the decision. If a held edit enters Wave PWM or Grain, both taps keep that
+decision. Tests exercise ordinary and banked rendering, including a held
+free-phase sine edited into a ROM wave. `--ti2-high-fine-pitch 0` and
+`--ti2-resident-wave 0` select the previous behavior for comparisons. Worker
+banks inherit explicit overrides.
+
+Live Chippy7 and VeloRing captures select ROM on the first 64-frame source
+visit. With independent captured inputs, native calculations match the phase,
+sampler and gain words of both first vectors. Chippy7 at Fine 89 still has a
+separate pitch-preparation discrepancy. At Fine zero all 64 phase words match.
+Erasing the first 64 samples of exported immediate-read PCM recreates its
+apparent disadvantage in the raw equal-bin spectral comparison. The immediate
+read improves transport-aligned onset waveform and envelope error in the tested
+Chippy7, VeloRing and KiKk cases. Weak-band spectral differences remain. The
+streamed and free-phase controls are exact PCM nulls between automatic and OFF.
+
+The reference export has an independently measured 255-frame transport delay.
+For isolated CLASSICARP OSC2, accounting for this delay keeps correlation above
+0.9976 across five held-note windows. The recovered branch accumulates 0.00046
+radians of phase difference over 1.28 seconds. The OFF comparison accumulates
+31.43 radians over that interval. Aligned spectral differences remain and the
+test excludes the stock preset's ARP and modulation.
+
+The 256-program EDM comparison uses archived version-12 edit buffers and plays
+notes 57, 69 and 81 at 48 kHz. Compared with explicit OFF for both routes,
+253 WAVs are byte-identical. VeloRing, KiKk and SimmFill change and none reaches
+a PCM rail in this fixture. The four existing rail samples elsewhere in the
+bank are unchanged. Repeating the same test directly on the two shipped MIDI
+banks leaves 255 of 256 WAVs byte-identical. Only KiKk changes and the existing
+2,895 rail samples elsewhere remain unchanged. A separate 12-case
+source-isolation comparison uses original program readback and genuine MMU
+mappings. Its low-Fine, streamed and free-phase controls retain their previous
+output. Optimized and UBSan native tests also cover note admission, worker
+banks, held edits and zero rendering allocations.
+
+Three fresh full-program TI2 comparisons preserve the 32,768-frame prefix of
+the same renders used for original program readback. Both native arms use the
+fresh readback. VeloRing and SimmFill are exact on/off render nulls in these
+controls. KiKk's transport-aligned spectral RMSE rises by 0.21 dB, while
+envelope and level errors improve slightly. Over 99.99% of KiKk's render
+difference is in the first 1,024 note-on frames. The strongest spectral bins,
+which carry 99% of the reference spectral energy, improve. Exchanging the
+first 64 frames between the two renders removes the apparent penalty in both
+directions, implicating how that first vector interacts with the rest of the
+attack. The frame exchange is an analysis control. Existing SimmFill clipping
+is unchanged at 178 rail samples in the automatic versus OFF comparison.
+
+The focused MPC adapter passes the 257-program state and note-on comparison,
+held wavetable Position edits, 3,072 pitch edits and resource admission with
+and without the oscillator resource. The Apple Silicon VST3 build passes the
+Steinberg validator and the MIDI, automation, catalogue and state smoke test.
+
+The previous DRY DRUM keyfollow clipping case depends on note admission. The
+current import recalls the authored Mono1 mode. The last note in the historical
+same-frame chord is MIDI 60, where the keyfollow correction is zero. Separate
+notes 48 and 55 exercise the correction without hitting a PCM rail. Forcing
+polyphonic playback of the same chord increases its near-rail count from 47 to
+145. The separate keyfollow profile changes ten shipped EDM renders and the
+rail count rises from 2,895 to 3,082. SimmFill's OSC2 pitch modulation falls
+outside the static high-Fine guard. The generic pitch path still responds to
+the broader keyfollow profile even though OSC2 is a wavetable, and SimmFill's
+rail count rises from 178 to 539. The profile remains opt-in while the live
+modulated pitch route is qualified.
+
+The timed MIDI parser also hands echo transmission to the verified clock
+transmit-ring routine. Optimized and UBSan original comparisons each pass
+516,555 immediate-parser checks and 33 echo scenes, including wraparound and
+the expected transmit interrupt. The parser still needs the live note-dispatch
+caller.
 
 Normal MPC and VST3 playback still needs note admission, asynchronous cache
 service, cold boot and the physical voice histories on one retained timeline.

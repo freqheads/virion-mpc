@@ -21,9 +21,8 @@ inline constexpr unsigned channelMessageEntry=0x5231d, systemMessageEntry=0x5236
 // shared RTS and the pending drain is inactive. Its clock and IRQ epoch
 // remains with the caller. Panel service can then take its idle return;
 // the short receive ring stages one populated byte for its parser. The
-// parser retires channel status and data or deferred storage in the same
-// caller epoch. Completed messages and enabled MIDI echo retain their actual
-// continuation for the corresponding owner.
+// parser retires channel status, data, echo and deferred storage in the same
+// caller epoch. Completed messages retain the actual receiver continuation.
 template<class Read,class Writes>
 Status step(Cursor& cursor,const Read& read,Writes& writes,bool ordinaryAdmitted) noexcept {
     using namespace tempo::detail;
@@ -39,9 +38,10 @@ Status step(Cursor& cursor,const Read& read,Writes& writes,bool ordinaryAdmitted
     if(cursor.pc==globalEntry)return Status::complete;
     const auto depth=next.nestedCount;
     const bool parser=cursor.pc>=shortImmediateEntry&&cursor.pc<=channelMessageEntry;
-    const bool echo=cursor.pc>=0x523d3&&cursor.pc<=echoEntry;
-    const bool dispatch=cursor.pc==channelMessageEntry||cursor.pc==systemMessageEntry||cursor.pc==echoEntry;
-    const bool byteService=cursor.pc==shortByteEntry||parser||echo||dispatch||
+    const bool echo=cursor.pc>=0x523d3&&cursor.pc<=0x523e3;
+    const bool transmit=cursor.pc>=transmitEntry&&cursor.pc<=transmitReturn;
+    const bool dispatch=cursor.pc==channelMessageEntry||cursor.pc==systemMessageEntry;
+    const bool byteService=cursor.pc==shortByteEntry||parser||echo||transmit||dispatch||
                            (cursor.pc==returnBody&&next.tempoStatus&&stack.size>=depth+2&&
                             stack.top[depth]==shortByteReturn)||
                            (cursor.pc>=0x55920&&cursor.pc<=0x55938);
@@ -49,6 +49,7 @@ Status step(Cursor& cursor,const Read& read,Writes& writes,bool ordinaryAdmitted
                     stack.top[depth]!=shortByteReturn||stack.top[depth+1]!=receiveTerminal))
         return Status::invalidContext;
     if(depth&&(!byteService||next.nestedStatus[depth-1]>0xffffffu))return Status::invalidContext;
+    if(transmit&&(!depth||stack.top[0]!=0x523e1))return Status::invalidContext;
     if(dispatch)return Status::eventBoundary;
 
     const bool atCall=cursor.pc==entry||cursor.pc==terminal||cursor.pc==panelTerminal||cursor.pc==receiveTerminal;
@@ -301,6 +302,15 @@ Status step(Cursor& cursor,const Read& read,Writes& writes,bool ordinaryAdmitted
     case 0x523d9: jump(true,echoEntry);break;
     case 0x523dc: test(r.a);r.y0=x(0x482bd);longMove();break;
     case 0x523de: jump(bool(sr&4u),returnBody);break;
+    case echoEntry: ++next.pc;callParser(transmitEntry,4);break;
+    case 0x523e1: r.y0=x(0x482bd);longMove();break;
+    case 0x523e3: returnToCaller();break;
+    case transmitEntry: case 0x523ba: case 0x523bc: case 0x523bd:
+    case 0x523be: case 0x523bf: case 0x523c0: case 0x523c1: case transmitReturn: {
+        const auto status=retireTransmit(cursor.pc,next,cycles,x,put,returnToCaller);
+        if(status!=Status::applied)return status;
+        break;
+    }
     case shortDeferredEntry: r.r[0]=bits(x(0x55863));longMove();break;
     case 0x5592f: r.m[0]=0x7fd;longMove();break;
     case 0x55931: case 0x55932: case 0x55933: break;
