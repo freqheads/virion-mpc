@@ -144,7 +144,7 @@ inline double storedClassicWave(const StoredWavePlots& samples,const virion::Pat
     switch(kind) {
         case Waveform::sine:return samples.sine(point);
         case Waveform::triangle:return samples.triangle(point);
-        case Waveform::saw:return saw;
+        case Waveform::saw:return virion_visual::classicSawEndpoint(patch,osc,saw,audibleWeights);
         case Waveform::pulse:return pulse;
         case Waveform::classic:break;
         default:return 0;
