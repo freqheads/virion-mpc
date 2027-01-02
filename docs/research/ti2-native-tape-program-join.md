@@ -54,10 +54,10 @@ build. These flags imply `--program-frame`; the original gain cohorts remain
 available with their existing arguments.
 
 The appended tail cases use only the earlier 64/128-word geometry. An exploratory
-larger 256/512-word cohort reached P5C1D3 on control visit21 of case6, where the
-original issued174 invalid memory reads and native execution rejected before
-publication. Changing only those appended cases' geometry to64/128 made the
-O0 diagnostic complete432 calls with465,581,064 exact checks and32,720 nonzero
+larger 256/512-word cohort reached P5C1D3 on control visit 21 of case 6, where the
+original issued 174 invalid memory reads and native execution rejected before
+publication. Changing only those appended cases' geometry to 64/128 made the
+O0 diagnostic complete 432 calls with 465,581,064 exact checks and 32,720 nonzero
 silent-input output words. This isolates a geometry-dependent boundary; its
 storage/lifetime cause remains unresolved. The O0 diagnostic is distinct from
 optimized/sanitizer qualification. The larger-domain failure remains visible
@@ -89,3 +89,36 @@ lifetime, code-cache epochs and continuous source/output scheduling. Full SR,
 interrupt/DMA/serial timing, host/ARM/device behavior and full-preset sonic
 parity remain separate qualification boundaries. Hard4 and the wider source
 approximations remain. Complete fallback removal is unfinished.
+
+## Current main integration
+
+The unsigned source merge includes main `8b509640` and all 61 native registry
+identities. The dispatcher preserves main's saturation, scalar Color/switch,
+full-register biquad and XFade owners. The independently recovered component
+APIs remain available; processing does not retry a second implementation after
+an owner's rejection. The unique relative branch and per-instance return
+mapping extend that dispatcher. The existing `--tape-color-coefficients` cohort
+keeps its main behavior; `--tape-bandpass-coefficients` selects the separately
+recovered component cohort.
+
+On the combined source, all 18 focused native gates pass. The 1,024-instance
+binding contract also passes fresh optimized and ASan/UBSan builds. The grouped
+reference mode passes 48 calls and 56,624,724 exact checks. The extended
+interleaved wet-tail mode passes optimized and UBSan comparisons, each with
+12 construction scenarios, 432 calls, 465,581,064 exact checks and 32,720 nonzero
+silent-input output words. Every reference uses genuine MMU mapping, reports
+zero faults and retains independent original/native banks. These results do
+not qualify the larger geometry failure above.
+
+Ordinary render output matches main byte for byte across 15,360,480 bytes in
+the existing same-platform probe. This is compatibility evidence. The earlier
+complete native gate with 355 compiler invocations and comparison-test pass
+belongs to the premerge source; it is not claimed as a complete postmerge run.
+All final reference and native source hashes stayed fixed, and their temporary
+workspaces were removed. [The scalar receipt](../validation/ti2-native-tape-program-join.json)
+records the exact scopes, hashes, failed attempts and cleanup.
+
+The first maintained-fixture builds caught a loop-variable scope error added
+while combining grouped and interleaved modes. The fixture now uses its actual
+outer frame index for the appended silence injection. No DSP code changed;
+the failed builds and exact failed-source reconstruction patch remain retained.

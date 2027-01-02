@@ -1,0 +1,158 @@
+{
+  "scope": "Per-instance native FX code bindings, actual relative branch, workspace/construction/census/physical-storage to retained Tape program graphs. Preserve current main processing owners. Complete engine fallback removal remains unfinished.",
+  "implementation_commit": "a85c6994",
+  "combined_merge": "612ad66838dfc399ba1eb64724981dcf8dd388bd",
+  "main_base": "8b5096403ab38e96b7a835c68d08ee58d205dae6",
+  "dsp_lab_pin": "a5805e7b7645f9d62a6ecd4030991bab52bf9edf",
+  "firmware_sha256": "8e3daea8552f9ecb1b7205bb5f81e7391dcf406e86af81fc7124dba00fb5cd6a",
+  "registry_identities": 61,
+  "maximum_bindings": 1024,
+  "source_sha256": {
+    "include/virion/ti2_canonical_fx_code.hpp": "5488e17669b9da5e6acecc9553556ca46f55186da701d45dec4454fe441c35bd",
+    "include/virion/ti2_canonical_default_graphs.hpp": "6523a5542cea00ed963e5e4e2e03ce0d5862f16e53f8c502a339255d7482a61c",
+    "include/virion/ti2_canonical_threaded_fx_graph.hpp": "3fdb8ea018c8e00aec939cce20ba715ac7528caf8db9929a9c955a0f6a4f5f59",
+    "research/check_canonical_compiled_fx.py": "78e12a669e3d67ed1b427e56593d5a799cf4a9c469309505d5e89d9479f32dc0",
+    "research/check_canonical_global_frame.py": "5b255a93aaa3649350f11aeb7e7f872f826a4656e90f565dc212b57b2150f15e",
+    "comparison/reference/canonical_tape_program_fx_check.cpp": "94c036f77d31a539f60f102faba67b59d6f9a45179ce11ce6d54c263cb6189a1",
+    "tests/ti2_canonical_fx_code_test.cpp": "031251797303ebefa00657fac349172a0098033572869f3b67c497f638b7c7d6"
+  },
+  "references": [
+    {
+      "receipt": "merged-tape-wet-final-o2-02.json",
+      "sha256": "e9939a3e7962dfeee38cd01b46e782e9df813f37781b71b2c7421f75eb38b6b7",
+      "mode": "wet-tail",
+      "ubsan": false,
+      "saturation": 216,
+      "resonance": 432,
+      "coefficients": 432,
+      "filter": 432,
+      "original_nonzero_output_words": 38004,
+      "zero_input_tail_words": 32720,
+      "construction_calls": 12,
+      "fx_visits": 432,
+      "checks": 465581064,
+      "code_stores": 14652,
+      "no_cache_cases": 4,
+      "max_error": 0,
+      "reference_faults": 0,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "receipt": "merged-tape-wet-final-ubsan-02.json",
+      "sha256": "dddee6de9dd88ce96fb4f5d001b67411c8e1499ef175203c7cdcbabcffe81504",
+      "mode": "wet-tail",
+      "ubsan": true,
+      "saturation": 216,
+      "resonance": 432,
+      "coefficients": 432,
+      "filter": 432,
+      "original_nonzero_output_words": 38004,
+      "zero_input_tail_words": 32720,
+      "construction_calls": 12,
+      "fx_visits": 432,
+      "checks": 465581064,
+      "code_stores": 14652,
+      "no_cache_cases": 4,
+      "max_error": 0,
+      "reference_faults": 0,
+      "source_stable": true,
+      "scratch_removed": true
+    },
+    {
+      "receipt": "merged-tape-grouped-final-o2-01.json",
+      "sha256": "524d184ca5216f9c29018af56fa32fc361073f909016b67f6bb14f9bb644a432",
+      "mode": "grouped",
+      "ubsan": false,
+      "saturation": 24,
+      "resonance": 48,
+      "coefficients": 48,
+      "filter": 48,
+      "original_nonzero_output_words": 4212,
+      "construction_calls": 6,
+      "fx_visits": 48,
+      "checks": 56624724,
+      "code_stores": 7326,
+      "no_cache_cases": 2,
+      "max_error": 0,
+      "reference_faults": 0,
+      "source_stable": true,
+      "scratch_removed": true
+    }
+  ],
+  "native": {
+    "tests": 18,
+    "all_passed": true,
+    "receipt_sha256": "3a0de2a561d33b691aa7762c937c50c920b9fa44a5f90ec7753fa042547bc5a7",
+    "source_stable": true,
+    "scratch_removed": true
+  },
+  "binding_contract": {
+    "modes": [
+      "O2",
+      "ASan+UBSan"
+    ],
+    "all_passed": true,
+    "maximum_instances": 1024,
+    "processing_allocations": 0,
+    "receipt_sha256": "2c0e180a1b017ad7b4798e9640702465a6d2558453858c95fe250420e013c4a9",
+    "scratch_removed": true
+  },
+  "premerge_full_gate": {
+    "scope": "Before main processor-owner integration, frozen source. Not a complete postmerge full-suite claim.",
+    "native_all_test_exit": 0,
+    "compiler_invocations": 355,
+    "comparison_test_exit": 0,
+    "receipt_sha256": "e32cd55cb9503f1c1397eceb679af26c5ebe35339cb8723242cc05a914ae3d90",
+    "scratch_removed": true
+  },
+  "ordinary_render": {
+    "scope": "Same-platform existing probe compatibility against main; not TI2 parity.",
+    "equal": true,
+    "compared_bytes": 15360480,
+    "receipt_sha256": "631ec73a00a4f4750fee22ae89b00907753ba4db7839a40c65c993dadbc35083"
+  },
+  "retained_failures": [
+    {
+      "receipt": "tape-wet-join-01-o2-mmu.json",
+      "sha256": "ef21ac59b9065f5c0df75b32e7d9333f6b2d1045d5dbc79055fc41d95e6fecfa",
+      "scope": "Appended256/512 geometry, first failure case6 control visit21 P5C1D3,174 original memory faults; invalid reference. Geometry/storage/retained caller cause unresolved. The earlier six cases remain unchanged."
+    },
+    {
+      "receipt": "tape-wet-geometry-only-01.json",
+      "sha256": "ae9f648409d3d8adca1465afaab934b76f120cd549dc44ec446d1bd16cdbe14f",
+      "scope": "O0 diagnostic only: changing appended geometry to64/128 completes432 calls,465581064 checks,32720 silent-input output words. Separate from final O2/UBSan."
+    },
+    {
+      "receipts": [
+        "tape-physical-join-02-ubsan.json",
+        "tape-interleaved-join-01-o2.json"
+      ],
+      "scope": "Sandbox denied shm_open. Despite equal data, genuine-MMU gate rejected both; qualified reruns remain separate."
+    },
+    {
+      "receipts": [
+        "merged-tape-wet-final-o2-01.json",
+        "merged-tape-wet-final-ubsan-01.json"
+      ],
+      "scope": "Maintained fixture promotion had an out-of-scope loop variable. Corrected only the fixture to the actual outer frameGroup; no production DSP change.",
+      "replay_sha256": "44418423279d5f949cb39f017b4687b8a775a0f8488b3dfb3b85d074a5750c14"
+    }
+  ],
+  "cleanup": {
+    "completed_color_sources_replay_sha256": "56c01d20900cd6e2940fef0f3484e456357952a8c5c7d6eff8088f6ee58b6781",
+    "completed_tape_fixtures_replay_sha256": "1ed9e6030e8ffec6e0df107941ce699542ed41a6bebd024186691d9e6f7ac8b6",
+    "removed_private_source_copies": 12,
+    "removed_raw_listings": 1,
+    "all_verified_absent": true,
+    "preserved": "Scalar evidence and exact replay patches; user firmware/resources, reference archives and shared active environments preserved."
+  },
+  "ordinary_tape_activated": false,
+  "all_fallback_removal_complete": false,
+  "limits": [
+    "Hard4 and remaining ordinary source/phase/output approximations",
+    "Actual live controls, globals, program/event/code-cache lifetime and continuous source/output scheduling",
+    "Larger256/512 retained graph geometry and complete SR/DMA/IRQ/serial ownership",
+    "No fresh desktop VST3, MPC SDK/ARM/device, CPU, listening or full-preset parity qualification in this change"
+  ]
+}

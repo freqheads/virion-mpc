@@ -473,6 +473,8 @@ CLI/source/effect extraction regressions pass. Delay switching, saturation/filte
 and complete-template/live-lifetime joins remain open; ordinary Tape wet playback
 and the broader all-fallback target are still unfinished.
 
+## Earlier Tape component checkpoints
+
 The [Tape switching/saturation-control stage](ti2-native-tape-controls.md) adds
 P5C4E2 and P5BD0E (50 registry identities), reusing the maintained P143 body
 through a native atomic leaf API. Original/copy optimized and sanitizer cohorts

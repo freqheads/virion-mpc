@@ -107,7 +107,7 @@ int main(int argc,char**argv){auto engine=std::make_unique<virion::Engine>();try
    x(0x54147,test&8?1:0);x(0x1f3b,std::array<int,4>{{0x10000,0x40000,0x50000,-1}}[test%4]);y(0x53eba,test&2?1:0);
    for(unsigned at=0x1f72;at<=0x1f75;++at)x(at,word());for(unsigned at:std::array<unsigned,4>{{0x53eb7,0x53eb8,0x53ec0,0x53ec4}})y(at,word());
    x(0x1f6e,word());x(0x1f6d,test&4?1:0);x(0x5412d,int(test*77));y(0x16,1);y(0x29,int(6+(test%6)/3));y(0x48,6);
-   if(test>=6){x(0x1f75,0x1000);if(retainedFrame)for(unsigned i=0;i<512;++i){x(0x72000+i,0);x(0x72200+i,0);}}
+   if(test>=6){x(0x1f75,0x1000);if(frameGroup)for(unsigned i=0;i<512;++i){x(0x72000+i,0);x(0x72200+i,0);}}
    x(0x1f4f,word());x(0x55c5e,0x10000);x(0x53c5d,0);x(0x1f55,word());x(0x1f57,word());x(0x548de,int(test*43));
    for(unsigned frameVisit=0;frameVisit<(interleaved?1u:4u);++frameVisit){
    const unsigned retainedFrame=interleaved?frameGroup:frameVisit;

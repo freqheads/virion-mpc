@@ -89,3 +89,10 @@ qualification and remaining playback boundaries are recorded in the
 [Tape construction and program join](ti2-native-tape-program-join.md). The
 original failed admission and invalid-memory fixture remain separate failures;
 neither is counted as a successful DSP comparison.
+
+The explicit-include rerun subsequently passed the complete native and
+comparison-test gates with 355 compiler invocations on the frozen premerge
+source. The current merged source preserves main's processor owners and passes
+18 focused native gates plus the maintained grouped and wet-tail original
+comparisons. See the [program-join receipt](../validation/ti2-native-tape-program-join.json)
+for the separate source scopes; the initial failed build remains retained.
